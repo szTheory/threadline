@@ -45,7 +45,11 @@ Earlier milestones and their archives are recorded in [MILESTONES](MILESTONES.md
   2. The maintainer can assess purpose, hierarchy, Threadline vocabulary, content density and responsive composition across the represented task steps.
   3. Ordinary Acme #4521 data is coherent across examples, and any long-content stress example is clearly separate from ordinary product data.
   4. The examples do not imply that Storybook proves live routing, authorization, query/focus behavior, database results or mutations.
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 255-01-PLAN.md — Render the ordinary Transaction excerpt and measure its Storybook breakpoint width
+
 **UI hint**: yes
 
 ### Phase 256: Review the Mounted Investigation Journey
