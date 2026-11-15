@@ -241,6 +241,15 @@
       min-width: 0;
     }
 
+    /* Storybook previews share production tokens, but have no live shell navigation. */
+    .threadline-ui[data-threadline-storybook-preview="true"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .threadline-ui[data-threadline-storybook-preview="true"] > .tl-storybook-preview[data-threadline-preview-container="true"] {
+      grid-column: 1 / -1;
+    }
+
     .threadline-ui .tl-shell-nav__item {
       min-height: var(--tl-control-height-compact);
     }
