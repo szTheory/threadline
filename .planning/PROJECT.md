@@ -10,14 +10,14 @@ Every row mutation that matters is captured durably and linked to who did it and
 
 ## Current State
 
-The v1.48 Admin milestone is complete and archived: six phases 248–253, 36 plan contributions and 34/34 requirements. PR #105 merged as `b9dba172`; repair PR #107 merged as `5fcac23`. PR #106 squash-merged as `93d57ddb`, creating GitHub tag/release v1.2.0. Main CI passed all 17 jobs on that SHA in [run 43558647541](https://github.com/szTheory/threadline/actions/runs/43558647541); the Release workflow's CI verification also passed and `Publish to Hex.pm` is waiting for `production-hex` approval. Hex still lists 1.1.0. See [release evidence](milestones/v1.47-phases/247.1-close-gap-rel-01-rel-02-releasable-type-guard-and-release-pr/247.1-REL01-EVIDENCE.md). No new milestone is selected. v1.48 remains complete and closed.
+v1.49 Storybook-led Core Investigation UI is the active planning milestone; v1.48 remains complete, archived, merged and closed. Current main is `7ebb3149`: all 22 applicable checks passed, including [required CI run 43662616629](https://github.com/szTheory/threadline/actions/runs/43662616629). Threadline 1.2.0 is published on Hex; [release run 43558647534](https://github.com/szTheory/threadline/actions/runs/43558647534) passed published-package verification, smoke test and distribution sync. REL-01 is observed. The nine-iteration Flake Detection run passed and closed #90. Keep CI partition weights unchanged while observing natural runs. See [release evidence](milestones/v1.47-phases/247.1-close-gap-rel-01-rel-02-releasable-type-guard-and-release-pr/247.1-REL01-EVIDENCE.md) and [the v1.48 closeout](milestones/v1.48-CLOSEOUT.md).
 
 **Previous release history:**
 
-Threadline **1.1.0** is the latest version published on Hex.pm with ExDoc (released 2026-10-24, before v1.47 opened). The **v1.47 — Release on autopilot** quality milestone closed on 2026-10-29: five phases (244–247 plus gap phase 247.1), 66 plans, 68 tasks, and 13/14 requirements. REL-01 was deferred-with-trigger and accepted at close; its first-natural-release clause is now observed after #105/#106 (see the evidence file). The milestone audit is `tech_debt`. GitHub's v1.2.0 release/tag now exists and source main is 1.2.0; Hex publication is waiting for `production-hex` approval.
+Threadline **1.2.0** is the latest version published on Hex.pm with ExDoc (published 2026-11-14). The **v1.47 — Release on autopilot** quality milestone closed on 2026-10-29: five phases (244–247 plus gap phase 247.1), 66 plans, 68 tasks, and 13/14 requirements. REL-01 was deferred-with-trigger and accepted at close; its first-natural-release clause was observed by PR #106, which was published to Hex after the required approval (see the evidence file). The milestone audit is `tech_debt`.
 
-**Shipped state (updated 2026-10-29, America/New_York):**
-- origin/main is at `ba0d80aa` (PR #103). v1.47 landed through squash PRs #91 and #93–#103 (except #101, the closed release PR). Release PR #101 ("release 1.1.1", opened by the CI-only `fix(ci):` PR #100) was closed unmerged after the releasable-type guard landed; there is no 1.1.1 tag.
+**Shipped state (baseline checked 2026-11-15):**
+- origin/main is at `7ebb3149` after PRs #105–#111. PR #105 delivered v1.48; PRs #109–#111 completed CI-weight refresh, evidence and distribution sync. Release PR #101 ("release 1.1.1", opened by the CI-only `fix(ci):` PR #100) was closed unmerged after the releasable-type guard landed; there is no 1.1.1 tag.
 - v1.47: CI-02 browser split median 461 s over five main runs (limit 540 s); CI-03 slowest/fastest partition ratio at or below 1.15 on every lane; release-please ignores unshipped-only commits.
 - v1.46: 6/6 phases, 27/27 plans, 49 tasks, and 26/26 requirements (planning milestone; operator UI refinement).
 
@@ -27,7 +27,16 @@ Engineers and support staff can complete the existing investigation and permitte
 
 All34 requirements and six independent phase goals are verified. Current required CI includes both voting browser projects, all31 required journey identities and strict actual200% tab zoom. Original failed attempts, restart loss, new controlled-pair custody and inherited design/sampling limits remain explicit; no universal accessibility or human-comprehension claim is made. See [requirements](milestones/v1.48-REQUIREMENTS.md), [audit](milestones/v1.48-MILESTONE-AUDIT.md) and [roadmap](milestones/v1.48-ROADMAP.md).
 
-Scope was approved2026-11-10. The original grant covered the review branch/ordinary PR/existing CI and bounded fixes; merges, tags, version changes, publication and risk acceptance remained separate decisions. PR #107 and then release PR #106 were merged only after their respective maintainer authorizations. REL-01's natural-release trigger is observed; GitHub published the v1.2.0 tag/release, while Hex publication remains behind its separate required approval. Brand sources remain authoritative; no React/Fablebook adapter, public Storybook distribution, new login API or runtime dependency was introduced.
+Scope was approved2026-11-10. The original grant covered the review branch/ordinary PR/existing CI and bounded fixes; merges, tags, version changes, publication and risk acceptance remained separate decisions. PR #107 and then release PR #106 were merged only after their respective maintainer authorizations. REL-01's natural-release trigger is observed; v1.2.0 is published to Hex. Brand sources remain authoritative; no React/Fablebook adapter, public Storybook distribution, new login API or runtime dependency was introduced.
+
+## Current Milestone: v1.49 Storybook-led Core Investigation UI
+
+**Goal:** Make one complete, existing Support investigation coherent to review in PhoenixStorybook while preserving the mounted product journey and keeping functional/API churn low.
+
+**Target features:**
+- Use the existing Acme #4521 fixture, route/job/state inventory and mounted Home → Timeline → Transaction → History drawer → Row history journey.
+- Add or refine only deterministic, static Storybook examples that faithfully reuse production renderers; improve task hierarchy, Threadline domain language, density and responsive composition.
+- Keep the overall UI program open across future milestones, with maintainer review and bounded `$gsd-quick` cleanup between slices.
 
 ## Latest Milestone Shipped: v1.47 Release on autopilot (2026-10-29)
 
@@ -178,8 +187,8 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ### Active
 
-- No new feature milestone is selected. All 34 v1.48 Admin requirements are validated and PR #105 is merged on main; v1.48 remains archived and complete.
-- **REL-01** is observed on the first natural release PR: #106 opened fresh, carried its own Unreleased prose, and required CI passed on final head `032aea5` without a separate changelog-dating PR. #106 later merged and GitHub published tag/release v1.2.0. The Release workflow verified CI on main and is waiting for `production-hex` approval; Hex still lists 1.1.0.
+- v1.49 Storybook-led Core Investigation UI is active. Its requirements and phased roadmap are in [REQUIREMENTS](REQUIREMENTS.md) and [ROADMAP](ROADMAP.md).
+- **REL-01 is observed** on the first natural release PR: #106 carried its own Unreleased prose, and required CI passed on final head `032aea5` without a separate changelog-dating PR. Release PR #106 merged, v1.2.0 was published to Hex, and the release verification, package smoke test and distribution sync passed.
 
 ### Out of Scope
 
@@ -215,7 +224,7 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 **First-hour config (2026-05-28):** `config :threadline, ecto_repos: [MyApp.Repo]` documented in getting-started §2 and production-checklist; doc-contract locked (v1.27 CFG-01–03).
 
-**Hex distribution (2026-10-29):** **threadline 1.1.0** is the published package with ExDoc (1.0.1 was the 2026-10-08 patch; release PR #82 and distribution-sync PR #84). v1.45 introduced the 1.0.0 API contract. The 1.0 upgrade procedure is `guides/upgrading-to-1.0.md`; 0.10.x adopters follow `guides/upgrading-to-0.11.md`. The default `storage_schema` has been `"public"` since 0.10.0.
+**Hex distribution (2026-11-15):** **threadline 1.2.0** is the published package with ExDoc; PR #106 completed the first natural release handoff, and the release workflow verified the published version, package smoke test and distribution sync. v1.45 introduced the 1.0.0 API contract. The 1.0 upgrade procedure is `guides/upgrading-to-1.0.md`; 0.10.x adopters follow `guides/upgrading-to-0.11.md`. The default `storage_schema` has been `"public"` since 0.10.0.
 
 **Operator UI refinement (v1.46, 2026-10-11):** Existing workflows preserve query identity during pending replacement, retain scope through row/actor/correlation pivots, and report operation outcomes truthfully through disconnect/reconnect. The candidate-bound review preview is indexed in the archived v1.46 evidence. Two visual-evidence requirements remain bounded rather than claiming pixel equivalence or unsupported browser/device coverage. No successor is selected.
 
@@ -362,18 +371,18 @@ This document evolves at phase transitions and milestone boundaries.
 
 **After each phase transition** (e.g. GSD `phase.complete` / roadmap update after `/gsd-execute-phase` when applicable):
 
-1. Requirements invalidated? → Move to Out of Scope with reason  
-2. Requirements validated? → Move to Validated with phase reference  
-3. New requirements emerged? → Add to Active  
-4. Decisions to log? → Add to Key Decisions  
-5. "What This Is" still accurate? → Update if drifted  
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
 
 **After each milestone** (via `/gsd-complete-milestone`):
 
-1. Full review of all sections  
-2. Core Value check — still the right priority?  
-3. Audit Out of Scope — reasons still valid?  
-4. Update Context with current state  
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
 
 ---
-*Last updated: 2026-11-14 after PR #106 merged and GitHub v1.2.0 release; Hex publication remains behind its separate approval.*
+*Last updated: 2026-11-15 after v1.2.0 publication and v1.49 milestone selection.*

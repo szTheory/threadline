@@ -1,10 +1,10 @@
 # Project milestones: Threadline
 
-## v1.48 Threadline Admin: brand and complete journeys (Planning complete:2026-11-13)
+## v1.48 Threadline Admin: brand and complete journeys (Completed: 2026-11-15)
 
-**Delivered in the reviewed branch:** coherent brand/ordinary scenarios, complete investigation and permitted Operations flows, fail-closed mounting, shared example catalog, inclusive proof and aligned docs/package assets. [PR105](https://github.com/szTheory/threadline/pull/105) remains open/unmerged; package remains1.1.0. No tag or publication was created.
+**Delivered:** coherent brand/ordinary scenarios, complete investigation and permitted Operations flows, fail-closed mounting, shared example catalog, inclusive proof and aligned docs/package assets. [PR #105](https://github.com/szTheory/threadline/pull/105) merged as `b9dba172`; repair PR #107 and release PR #106 also merged. Release PR #106 produced v1.2.0, which is published on Hex. v1.48 remains complete and closed.
 
-**Verified:** six phases248–253,36plan contributions,34/34requirements; final independent integration/goal checks and required candidate CI pass. There are82 authored task declarations. The SDK's31-task statistic reads only some summary actual fields and is not used as a total executed-task claim.
+**Verified:** six phases 248–253, 36 plan contributions, 34/34 requirements; final independent integration/goal checks and required candidate CI passed. There are 82 authored task declarations. The SDK's 31-task statistic reads only some summary actual fields and is not used as a total executed-task claim. The post-release Flake Detection run passed nine iterations and closed #90; all 22 applicable checks passed on current main `7ebb3149`.
 
 **Accomplishments:**
 - Require explicit host authorization or deliberate public opt-out across mounted and HTTP boundaries.
@@ -14,9 +14,9 @@
 - Align current docs/package and prove supported inclusive behavior, actual strict200%zoom and fail-closed journey reconciliation.
 - Retain real failures, new controlled comparisons, bounded review and actionable process lessons.
 
-**Known verification overrides:**0 newly acknowledged. The global artifact scanner still discloses78 prior historical acknowledgments across earlier work; none is newly accepted or relabeled fixed here. Current open items:0. Non-authoritative descriptor/edge flags and inherited UI/sampling limits remain explicit. REL-01 separately awaits the first natural release trigger.
+**Known verification overrides:** 0 newly acknowledged. The global artifact scanner still discloses 78 prior historical acknowledgments across earlier work; none is newly accepted or relabeled fixed here. Current open items: 0. Non-authoritative descriptor/edge flags and inherited UI/sampling limits remain explicit. REL-01 is observed on the first natural release; the v1.2.0 Hex publication, package verification, smoke test and distribution sync all passed.
 
-**Archive:** [roadmap](milestones/v1.48-ROADMAP.md), [requirements](milestones/v1.48-REQUIREMENTS.md), [audit](milestones/v1.48-MILESTONE-AUDIT.md), [closeout](milestones/v1.48-CLOSEOUT.md). [Lessons](research/2026-11-12-autonomous-run-retrospective.md) retained. Next: separate merge decision; no new milestone selected.
+**Archive:** [roadmap](milestones/v1.48-ROADMAP.md), [requirements](milestones/v1.48-REQUIREMENTS.md), [audit](milestones/v1.48-MILESTONE-AUDIT.md), [closeout](milestones/v1.48-CLOSEOUT.md). [Lessons](research/2026-11-12-autonomous-run-retrospective.md) retained. Next: v1.49 Storybook-led Core Investigation UI; v1.48 is not reopened.
 
 ---
 

@@ -106,6 +106,11 @@ the point of diminishing returns. Return ONE coherent recommendation set with a 
 confirm. Ask the maintainer only about major architect-level decisions where research
 found no clear winner. Research depth does not follow the advisor calibration tier.
 
+Before asking what to build next, synthesize existing project ideas and current evidence
+into ranked candidates, a clear recommendation, and an updated rolling milestone roadmap.
+Do not send an open-ended "what next?" prompt when actionable candidates already exist.
+Ask for confirmation only after presenting that concrete proposal.
+
 **Research and delivery policy.** Before milestone scoping, phase discussion,
 verification, CI or release/CD work, read
 `.planning/conventions/research-verification-and-efficiency.md`. It records the
@@ -157,6 +162,24 @@ Accrue's brand/UI refresh is work in progress. Treat its lessons as comparison
 evidence and hypotheses to evaluate against Threadline, not as authority or a
 blueprint. Distinguish owner feedback, implemented safeguards, design proposals
 and unresolved findings before transferring a lesson.
+
+Treat Admin UI refinement as a long-running program likely to span several or
+many milestones, not a one-milestone polish pass. Systematically connect
+supported screens/states in PhoenixStorybook to the existing route/job inventory,
+JTBD, actors, domain language, fixtures and complete user flows; do not create a
+parallel registry. Use PhoenixStorybook as the main visual iteration and
+coverage surface as far as it faithfully represents production components and
+screens, while preserving mounted LiveView checks for real routing, authorization
+and interactions. Keep behavior/API churn low unless evidence shows a concrete
+task blocker. Do not treat one milestone as overall UI completion. At the end of
+each UI milestone, stop for the maintainer's requested review, capture ad-hoc
+feedback, complete bounded `$gsd-quick` cleanup tasks where appropriate, then
+continue with the next UI milestone. Carry larger feedback items into the rolling
+UI backlog. This requested review loop is project steering, not a manual UAT
+gate for behavior that can be verified automatically. Keep persistence/connection
+safety, measured performance, adopter-led integrations, and measured dependency
+work in the rolling horizon; promote safety ahead of UI only if a bounded check
+proves a material failure.
 
 PhoenixStorybook and Phoenix LiveView/HEEx are the approved implementation for
 this milestone, not React. Revisit migration to Fablebook only when it is ready
