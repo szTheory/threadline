@@ -216,15 +216,21 @@ The official changelog dates 1.2.0 to 2026-06-11; use it for release history, an
 
 ## Assumptions Log
 
-| # | Claim | Section | Risk if Wrong |
-|---|-------|---------|---------------|
-| A1 | A pure ordinary projection in the existing Fixtures module is the cheapest stable data source. | Architecture Patterns | An existing ordinary helper elsewhere could be reused; inspect before adding. [ASSUMED] |
-| A2 | Omit the generated transaction UUID from the static excerpt and show canonical correlation instead. | Static content boundary | If the primary key must be visible, static scope cannot meet that without a database read. [ASSUMED] |
+| # | Claim | Section | Resolution |
+|---|-------|---------|------------|
+| A1 | A pure ordinary projection in the existing Fixtures module is the smallest stable data source for this excerpt. | Architecture Patterns | **RESOLVED for Phase 255:** the pattern map found only general pure examples in `Fixtures` and no existing Acme #4521 projection. Add one narrowly scoped projection from the already approved ordinary manifest/seed facts; this is a local phase choice, not a claim that this is the only reusable design system-wide. [VERIFIED: 255-PATTERNS.md, `Fixtures` analogs] |
+| A2 | Omit the generated transaction UUID from the static excerpt and show canonical correlation instead. | Static content boundary | **RESOLVED:** the approved UI contract specifies runtime-resolved transaction and reply IDs are omitted and documents why; `walk-acme-4521-close` is the canonical stable reference. This is the accepted phase scope, not a product/API change. [DECIDED: 255-UI-SPEC.md, Story Composition Contract] |
 
 ## Open Questions
 
-1. Should the generated transaction identifier appear as a note that the live route resolves it, or be omitted from static metadata? Recommend omitting the primary key, documenting its dynamic resolution, and showing canonical correlation. [ASSUMED]
-2. Include the safe [REDACTED] label only if it supports the selected excerpt; never include the note value. [VERIFIED: examples/threadline_phoenix/e2e/support/operator-journey-inventory.json:2290-2292; examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/anchors.ex:80-87]
+None remain. The accepted UI contract resolves the static-identity question and includes the redaction-safe marker in the selected excerpt.
+
+## Resolved questions
+
+| Earlier question | Resolution | Evidence |
+|------------------|------------|----------|
+| Show or omit the generated transaction/reply primary keys in static metadata? | Omit both; document that runtime owners resolve them and show the canonical correlation. | `255-UI-SPEC.md`, Story Composition Contract and Copywriting Contract. |
+| Include the safe redaction marker in this example? | Include `[REDACTED]` for the selected internal-note field while excluding the private value and seed canary. | `e2e/support/operator-journey-inventory.json:2290-2292`; `lib/threadline_phoenix/demo/seed/anchors.ex:80-87`; `255-UI-SPEC.md`, Copywriting Contract. |
 
 ## Environment Availability
 
