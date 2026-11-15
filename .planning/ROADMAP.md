@@ -61,7 +61,9 @@ Plans:
   2. Changed owners satisfy focused keyboard/accessibility and responsive checks at the existing relevant widths.
   3. A reviewer can compare matched visual evidence tied to source revision, route/state, fixture, container, viewport, theme and zoom.
   4. An independent whole-task review records findings and proof limits without claiming that automated or agent review establishes human comprehension.
-**Plans**: TBD
+**Plans**: 0/2 plans executed
+- [ ] 256-01-PLAN.md — Complete the ordinary mounted journey and preserve verified baseline captures
+- [ ] 256-02-PLAN.md — Correct confirmed visual findings and accept matched whole-task evidence
 **UI hint**: yes
 
 ### Cross-cutting verification
@@ -74,7 +76,7 @@ Run cheap formatting, story-fixture/contracts and route-inventory consistency ch
 |-------|----------------|--------|-----------|
 | 254. Scope the Core Investigation Stories | 1/1 | Complete    | 2026-11-15 |
 | 255. Storybook the Core Investigation | 1/1 | Complete    | 2026-11-15 |
-| 256. Review the Mounted Investigation Journey | 0/TBD | Not started | - |
+| 256. Review the Mounted Investigation Journey | 0/2 | Planned     | - |
 
 ## Current position
 
