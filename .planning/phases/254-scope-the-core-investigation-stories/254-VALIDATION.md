@@ -1,7 +1,7 @@
 ---
 phase: "254"
 slug: "scope-the-core-investigation-stories"
-status: complete
+status: validated
 nyquist_compliant: true
 wave_0_complete: true
 created: "2026-11-15"
@@ -48,11 +48,11 @@ Existing inventory and proof owners cover the phase requirements. No runtime tes
 
 ---
 
-## Manual-Only Verifications
+## Review-Based Verification (No Maintainer UAT)
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| The map accurately describes the existing operator task and separates each proof boundary. | INV-01, INV-02, STORY-02 | The claim is source interpretation and cannot be established by JSON parsing alone. | Review the five map rows against inventory `sourceRefs`, `proofRefs`, `uiCoverage`, the ordinary scenario record, and cited production renderers. Mark synthetic browser examples as synthetic, and every static-story exclusion with its concrete behavior or data dependency. |
+| The map accurately describes the existing operator task and separates each proof boundary. | INV-01, INV-02, STORY-02 | The claim needs source interpretation across inventory, host routes, fixtures and renderers; the independent `gsd-doc-verifier` completed that review. | See the source-review receipt in `254-01-SUMMARY.md`. No maintainer UAT is required. |
 
 ---
 
@@ -66,3 +66,11 @@ Existing inventory and proof owners cover the phase requirements. No runtime tes
 - [x] `nyquist_compliant: true` set in frontmatter after validation.
 
 **Approval:** Passed 2026-11-15. The route, scenario-order and proof-owner assertions and `git diff --check` passed. Map-to-source review and independent link verification are recorded in `254-01-SUMMARY.md`. No runtime suite was needed for this mapping-only phase.
+
+## Validation Audit 2026-11-15
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
