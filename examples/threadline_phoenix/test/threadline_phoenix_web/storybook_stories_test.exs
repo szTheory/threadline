@@ -353,6 +353,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
+  test "Phase255 Acme #4521 Transaction has a dedicated static Storybook page" do
+    story_path = Path.join(@storybook_root, "patterns/acme_4521_transaction.story.exs")
+
+    assert File.exists?(story_path),
+           "expected the approved Acme #4521 Transaction excerpt story at #{story_path}"
+  end
+
   test "Phase252 Operations stories link the existing semantic resource and route inventory" do
     inventory = Jason.decode!(File.read!("e2e/support/operator-journey-inventory.json"))
     catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
