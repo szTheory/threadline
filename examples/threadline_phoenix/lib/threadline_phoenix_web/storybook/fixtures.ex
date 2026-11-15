@@ -88,6 +88,35 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   def sample(case_name) when is_binary(case_name), do: Map.fetch!(@samples, case_name)
 
   @doc false
+  def acme_4521_transaction do
+    %{
+      ticket: "Acme #4521",
+      audit_action: "ticket_replied_and_closed",
+      actor: "closer@acme.example.com",
+      correlation: "walk-acme-4521-close",
+      changes: [
+        %{
+          table: "ticket_replies",
+          operation: :insert,
+          fields: [
+            %{
+              name: "body",
+              before_value: "(absent)",
+              after_value: "Thanks — we're closing this out."
+            },
+            %{name: "internal_note_body", before_value: "(absent)", after_value: "[REDACTED]"}
+          ]
+        },
+        %{
+          table: "tickets",
+          operation: :update,
+          fields: [%{name: "status", before_value: "open", after_value: "closed"}]
+        }
+      ]
+    }
+  end
+
+  @doc false
   def group_story_ids, do: @group_story_allowlist |> Map.values() |> Enum.sort()
 
   @doc false

@@ -354,10 +354,141 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   test "Phase255 Acme #4521 Transaction has a dedicated static Storybook page" do
-    story_path = Path.join(@storybook_root, "patterns/acme_4521_transaction.story.exs")
+    fixture = ThreadlinePhoenixWeb.Storybook.Fixtures.acme_4521_transaction()
 
-    assert File.exists?(story_path),
-           "expected the approved Acme #4521 Transaction excerpt story at #{story_path}"
+    assert fixture == %{
+             ticket: "Acme #4521",
+             audit_action: "ticket_replied_and_closed",
+             actor: "closer@acme.example.com",
+             correlation: "walk-acme-4521-close",
+             changes: [
+               %{
+                 table: "ticket_replies",
+                 operation: :insert,
+                 fields: [
+                   %{
+                     name: "body",
+                     before_value: "(absent)",
+                     after_value: "Thanks — we're closing this out."
+                   },
+                   %{
+                     name: "internal_note_body",
+                     before_value: "(absent)",
+                     after_value: "[REDACTED]"
+                   }
+                 ]
+               },
+               %{
+                 table: "tickets",
+                 operation: :update,
+                 fields: [%{name: "status", before_value: "open", after_value: "closed"}]
+               }
+             ]
+           }
+
+    assert fixture == ThreadlinePhoenixWeb.Storybook.Fixtures.acme_4521_transaction()
+    assert length(fixture.changes) == 2
+    assert Enum.map(fixture.changes, & &1.operation) == [:insert, :update]
+    assert Enum.flat_map(fixture.changes, & &1.fields) |> length() == 3
+
+    for theme <- ~w(dark light) do
+      html = render_acme_4521_story(theme)
+      assert html =~ ~s|data-tl-theme="#{theme}"|
+      assert html =~ "Acme #4521 Support investigation"
+      assert html =~ "Transaction · populated ordinary fixture"
+      assert html =~ "Audit Transaction"
+      assert html =~ "Ticket"
+      assert html =~ "Acme #4521"
+      assert html =~ "Audit Action"
+      assert html =~ "ticket_replied_and_closed"
+      assert html =~ "Actor"
+      assert html =~ "closer@acme.example.com"
+      assert html =~ "Correlation"
+      assert html =~ "walk-acme-4521-close"
+      assert html =~ "Audit Changes"
+      assert html =~ "INSERT"
+      assert html =~ "UPDATE"
+      assert html =~ "ticket_replies"
+      assert html =~ "tickets"
+
+      for value <- [
+            "body",
+            "internal_note_body",
+            "status",
+            "(absent)",
+            "[REDACTED]",
+            "open",
+            "closed"
+          ] do
+        assert html =~ value, "missing selected ordinary value #{value} in #{theme} theme"
+      end
+
+      reply =
+        Phoenix.HTML.safe_to_string(Phoenix.HTML.html_escape("Thanks — we're closing this out."))
+
+      assert html =~ reply
+
+      assert length(Regex.scan(~r/>Before</, html)) == 3
+      assert length(Regex.scan(~r/>After</, html)) == 3
+      assert html =~ "tl-change__op--insert"
+      assert html =~ "tl-change__op--update"
+      assert html =~ "tl-value--redacted"
+
+      redacted_token =
+        Regex.run(~r/<span class="tl-value tl-value--redacted"([^>]*)>\[REDACTED\]<\/span>/, html)
+
+      assert redacted_token
+      refute Enum.at(redacted_token, 1) =~ "title="
+      refute html =~ "<details"
+
+      ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
+
+      assert length(ids) == length(Enum.uniq(ids)),
+             "static compositions must retain unique document IDs"
+
+      refute Regex.match?(~r/<form\b/i, html)
+      refute Regex.match?(~r/<[^>]*\sphx-(?:submit|click)=/i, html)
+      refute Regex.match?(~r/<a\b[^>]*\s(?:href|navigate|patch)=/i, html)
+      refute html =~ "Copied"
+
+      copy_values =
+        Regex.scan(~r/\bdata-tl-copy="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
+
+      assert copy_values != []
+      assert Enum.all?(copy_values, &(&1 == "walk-acme-4521-close"))
+    end
+
+    story_source = story_file!("patterns/acme_4521_transaction.story.exs")
+    assert story_source =~ ~s|copy_label="Copy correlation id"|
+
+    for marker <- [
+          "job.acme-4521-investigation",
+          "scenario.acme-4521-investigation",
+          "route.transaction",
+          "fixture-manifest-ticket",
+          "fixture-manifest-correlation",
+          "fixture-seed-action",
+          "proof-4521-db",
+          "proof-4521-action",
+          "source-transaction-4",
+          "source-txn-state-populated",
+          "proof-txn-state-populated",
+          "source-txn-state-identity",
+          "proof-txn-state-identity",
+          "Transaction and reply IDs are resolved at runtime and are omitted here; the canonical correlation is the stable reference shown.",
+          "no route, authorization, query, database, clipboard,",
+          "focus or mutation behavior, and no human comprehension",
+          "Audience:",
+          "authenticated, read-only, organization-scoped support"
+        ] do
+      assert story_source =~ marker,
+             "missing required static Storybook documentation marker #{marker}"
+    end
+
+    refute story_source =~ "Demo.Seed"
+    refute story_source =~ "Repo."
+    refute story_source =~ "synthetic-secret-canary"
+    refute story_source =~ "Internal:"
   end
 
   test "Phase252 Operations stories link the existing semantic resource and route inventory" do
@@ -377,6 +508,52 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert Enum.any?(surface["sourceRefs"], &(&1["path"] == reference["path"]))
       for proof <- surface["proofRefs"], do: assert(source =~ proof["id"])
     end
+
+    story_path = "patterns/acme_4521_transaction.story.exs"
+    story_source = story_file!(story_path)
+
+    resource_reference =
+      Enum.find(catalog["sourceRefs"], &(&1["id"] == "patterns-acme-4521-transaction"))
+
+    assert resource_reference,
+           "the Transaction story must be linked from the existing Storybook resource"
+
+    assert resource_reference["path"] == "examples/threadline_phoenix/storybook/#{story_path}"
+    assert story_source =~ resource_reference["locator"]
+
+    surface = Enum.find(inventory["surfaces"], &(&1["routeId"] == "route.transaction"))
+
+    route_reference =
+      Enum.find(surface["sourceRefs"], &(&1["id"] == "source-transaction-story-acme-4521"))
+
+    assert route_reference, "route.transaction must point to the same selected static story"
+    assert route_reference["path"] == resource_reference["path"]
+    assert route_reference["locator"] == resource_reference["locator"]
+    assert story_source =~ surface["routeId"]
+    assert story_source =~ surface["jobId"]
+    assert surface["jobId"] == "job.acme-4521-investigation"
+    assert surface["journeyOrder"] == 2
+    assert Enum.any?(surface["sourceRefs"], &(&1["path"] == resource_reference["path"]))
+
+    scenario =
+      Enum.find(inventory["scenarios"], &(&1["id"] == "scenario.acme-4521-investigation"))
+
+    assert scenario["jobId"] == surface["jobId"]
+    assert scenario["selection"]["routeIds"] |> Enum.at(2) == surface["routeId"]
+    assert story_source =~ scenario["id"]
+
+    for proof <- surface["uiCoverage"]["populated"]["proofRefIds"],
+        do: assert(story_source =~ proof)
+  end
+
+  defp render_acme_4521_story(theme) do
+    module = ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory
+    Code.ensure_loaded!(module)
+
+    Phoenix.LiveViewTest.render_component(
+      fn assigns -> apply(module, :render, [assigns]) end,
+      %{theme: theme}
+    )
   end
 
   defp rendered_or_source_backed?(source, component, markers) do
