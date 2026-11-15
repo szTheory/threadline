@@ -62,7 +62,10 @@ Plans:
   3. A reviewer can compare matched visual evidence tied to source revision, route/state, fixture, container, viewport, theme and zoom.
   4. An independent whole-task review records findings and proof limits without claiming that automated or agent review establishes human comprehension.
 **Plans**: 0/2 plans executed
+**Wave 1**
 - [ ] 256-01-PLAN.md — Complete the ordinary mounted journey and preserve verified baseline captures
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 256-02-PLAN.md — Correct confirmed visual findings and accept matched whole-task evidence
 **UI hint**: yes
 
@@ -84,6 +87,6 @@ v1.49 is the active planning milestone. v1.48 remains complete, merged and close
 
 ## Next
 
-**Phase 255: Storybook the Core Investigation** — the single plan is executed; parent source/security and story-content review plus phase verification remain before any Phase 256 planning.
+**Phase 256: Review the Mounted Investigation Journey** — execute the two checked plans in order, then complete final verification and stop at the v1.49 maintainer review.
 
 After this milestone's automated behavior and evidence checks pass, stop for the maintainer's requested UI review. Capture feedback, complete bounded `$gsd-quick` cleanup tasks where appropriate, then continue the multi-milestone UI roadmap. This review is a steering loop, not a manual UAT gate for behavior that can be verified automatically.
