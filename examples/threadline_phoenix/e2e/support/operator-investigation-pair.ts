@@ -6,17 +6,20 @@ import {
   mkdirSync,
   readFileSync,
   realpathSync,
+  writeFileSync,
 } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import type { Browser, Page, TestInfo } from "@playwright/test";
+import { chromium, type Browser, type BrowserContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 import {
   atomicWriteFile,
   resolveContainedPath,
 } from "./operator-surface-paths.js";
 import { assertNoCanaryLeak } from "./operator-evidence-manifest.js";
+import { installControlledClipboard, login } from "./operator-browser-evidence.js";
+import { setAndReadTabZoom, withIsolatedZoomContext, type TabZoomObservation } from "./operator-tab-zoom.js";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const canary = "synthetic-secret-canary-239-6f71";
@@ -25,6 +28,31 @@ const expectedCorrelation = "walk-acme-4521-close";
 const expectedDatabase = "threadline_phoenix_testp250pair";
 const expectedPartition = "p250pair";
 const expectedSystemId = "7706932079119234489";
+const mountedDatabase = "threadline_phoenix_testthreadline256pair";
+const mountedPartition = "threadline256pair";
+const mountedCaptureIds = [
+  "home-dark", "home-light", "transaction-dark", "transaction-light",
+  "ticket-prior-dark", "ticket-prior-light", "reply-history-dark", "reply-history-light",
+  "row-history-dark", "row-history-light", "timeline-restored-dark", "timeline-restored-light",
+] as const;
+const mountedInstrumentationFiles = [
+  "e2e/tests/operator-earned-flows.spec.ts",
+  "e2e/tests/operator-storybook.spec.ts",
+  "e2e/support/operator-investigation-pair.ts",
+  "e2e/support/operator-investigation-pair.test.ts",
+  "e2e/support/operator-tab-zoom.ts",
+  "e2e/support/operator-browser-evidence.ts",
+  "e2e/playwright.config.ts",
+];
+const mountedFixtureFiles = [
+  "DEMO-MANIFEST.md",
+  "lib/threadline_phoenix/demo/manifest.ex",
+  "lib/threadline_phoenix/demo/seed/anchors.ex",
+  "lib/threadline_phoenix_web/router.ex",
+  "test/threadline_phoenix/demo_contract_test.exs",
+  "lib/threadline_phoenix_web/storybook/fixtures.ex",
+  "storybook/patterns/acme_4521_transaction.story.exs",
+];
 const forbiddenAppPorts = new Set([5432, 60025]);
 const digestPattern = /^[a-f0-9]{64}$/;
 
@@ -69,6 +97,11 @@ const productionSources = [
   "brand/assets/fonts/web/IBMPlexMono-normal-400.woff2",
   "brand/assets/fonts/web/IBMPlexMono-normal-500.woff2",
 ];
+const mountedProductionSources = [
+  ...productionSources,
+  "lib/threadline/operator_surface/live/start_live.ex",
+  "lib/threadline/operator_surface/ui/page.ex",
+];
 
 type Materialization = {
   readonly sha256: string;
@@ -100,6 +133,8 @@ type AppReceipt = {
   readonly status: string;
   readonly url: string;
   readonly materialization: string;
+  readonly instrumentation_source?: SourceIdentity;
+  readonly fixture_source?: SourceIdentity;
 };
 
 export type InvestigationJourney = {
@@ -142,7 +177,17 @@ type BrowserCondition = {
   readonly effectiveTheme: string;
   readonly systemScheme: string;
   readonly reducedMotion: boolean;
-  readonly browserZoom: "unverified";
+  readonly browserZoom: "unverified" | 1 | 2;
+  readonly zoomObservation?: TabZoomObservation;
+};
+type MeasuredRegion = {
+  readonly selector: string;
+  readonly rect: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+  readonly coordinateSpace: "viewport-css-px";
+  readonly scale: "css";
+  readonly scroll: { readonly x: number; readonly y: number };
+  readonly image: { readonly width: number; readonly height: number };
+  readonly clipping: { readonly ancestorSelector: string; readonly overflowX: string; readonly overflowY: string };
 };
 export type InvestigationCapture = {
   readonly id: string;
@@ -153,6 +198,11 @@ export type InvestigationCapture = {
   readonly content: AssetIdentity & { readonly file: string };
   readonly observation: AssetIdentity & { readonly file: string };
   readonly assets: ServedAssetIdentity;
+  readonly regions?: {
+    readonly shell: MeasuredRegion;
+    readonly content: MeasuredRegion;
+    readonly screenshotMasks: readonly string[];
+  };
 };
 type CaptureSession = {
   readonly root: string;
@@ -170,7 +220,8 @@ type CaptureSession = {
 };
 const captureSessions = new WeakMap<TestInfo, CaptureSession>();
 export type InvestigationHalf = {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 1 | 2;
+  readonly contract?: "mounted-256";
   readonly half: "before" | "after";
   readonly capturedAt: string;
   readonly canonical: boolean;
@@ -204,9 +255,16 @@ export type InvestigationHalf = {
   readonly browser: { readonly project: string; readonly version: string; readonly playwright: string };
   readonly journey: InvestigationJourney;
   readonly captures: readonly InvestigationCapture[];
+  readonly instrumentationSource?: SourceIdentity;
+  readonly fixtureSource?: SourceIdentity;
+  readonly app?: { readonly pid: number; readonly url: string; readonly checkout: string; readonly cwd: string; readonly dbHost: string; readonly dbPort: number; readonly pgSystemId: string };
 };
 
 const sha256 = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
+
+export function mountedInlineScriptDigest(value: string | null): string {
+  return value === null ? sha256("") : value;
+}
 const now = () => new Date().toISOString();
 const require = createRequire(import.meta.url);
 const playwrightVersion = () => require("@playwright/test/package.json").version as string;
@@ -223,7 +281,9 @@ function pairRoot(): string {
 }
 
 function appReceiptPath(root = pairRoot()): string {
-  return resolve(dirname(root), "threadline-250-app.json");
+  return process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256"
+    ? resolve(root, "mounted-app.json")
+    : resolve(dirname(root), "threadline-250-app.json");
 }
 
 function materializationPath(root = pairRoot()): string {
@@ -236,8 +296,37 @@ function readJson<T>(path: string): T {
 
 export function readInvestigationMaterialization(): Materialization {
   const value = readJson<Materialization>(materializationPath());
-  assertMaterialization(value);
+  if (process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256") assertMountedMaterialization(value);
+  else assertMaterialization(value);
   return value;
+}
+
+function assertMountedMaterialization(value: Materialization): void {
+  if (value.snapshot.database !== mountedDatabase || value.snapshot.actions.length !== 1 ||
+      value.snapshot.transactions.length !== 1 || value.snapshot.changes.length !== 2 ||
+      !validDigest(value.history_sha256) || !Number.isInteger(value.history_change_count) || value.history_change_count! < 3) {
+    throw new Error("mounted-256 materialization must bind one seeded action, transaction, two changes and complete history");
+  }
+  const [action] = value.snapshot.actions as Array<Record<string, any>>;
+  const [transaction] = value.snapshot.transactions as Array<Record<string, any>>;
+  const byTable = new Map(value.snapshot.changes.map((change: any) => [change.table_name, change]));
+  const reply: any = byTable.get("ticket_replies");
+  const ticket: any = byTable.get("tickets");
+  if (action.name !== expectedAction || action.correlation_id !== expectedCorrelation || action.actor_ref?.type !== "user" ||
+      !action.id || !action.actor_ref?.id || !Number.isFinite(Date.parse(action.inserted_at)) ||
+      transaction.action_id !== action.id || transaction.actor_ref?.id !== action.actor_ref.id || !transaction.id ||
+      !Number.isFinite(Date.parse(transaction.occurred_at)) || Date.parse(action.inserted_at) === Date.parse(transaction.occurred_at) ||
+      !reply || !ticket || reply.op !== "insert" || ticket.op !== "update" ||
+      reply.transaction_id !== transaction.id || ticket.transaction_id !== transaction.id ||
+      reply.data_after?.body !== "Thanks — we're closing this out." || reply.data_after?.internal_note_body !== "[REDACTED]" ||
+      ticket.data_after?.number !== 4521 || ticket.data_after?.status !== "closed" ||
+      ticket.data_after?.closed_at !== "2026-05-26T14:30:00" ||
+      new Set(value.snapshot.changes.map((change: any) => change.id)).size !== 2 ||
+      !value.snapshot.ticket_row_hashes.some((row) => row.id === ticket.table_pk?.id && validDigest(row.sha256)) ||
+      !value.snapshot.reply_row_hashes.some((row) => row.id === reply.table_pk?.id && validDigest(row.sha256)) ||
+      !validDigest(value.sha256) || JSON.stringify(value).includes(canary)) {
+    throw new Error("mounted-256 materialization does not match the safe Acme #4521 seeded evidence");
+  }
 }
 
 function assertMaterialization(value: Materialization): void {
@@ -281,6 +370,21 @@ function assertMaterialization(value: Materialization): void {
 
 function readAppReceipt(): AppReceipt {
   const receipt = readJson<AppReceipt>(appReceiptPath());
+  if (process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256") {
+    const root = pairRoot();
+    if (receipt.status !== "ready" || receipt.database !== mountedDatabase || receipt.pair_partition !== mountedPartition ||
+        receipt.db_port !== Number(process.env.THREADLINE_OWNED_DB_PORT) || receipt.db_host !== "127.0.0.1" ||
+        !/^[0-9]+$/.test(receipt.pg_system_id) || !Number.isInteger(receipt.pid) || receipt.pid <= 0 ||
+        !Number.isInteger(receipt.port) || receipt.port < 1 || receipt.port > 65535 || forbiddenAppPorts.has(receipt.port) ||
+        receipt.url !== `http://127.0.0.1:${receipt.port}` || process.env.THREADLINE_INVESTIGATION_APP_URL !== receipt.url ||
+        Number(process.env.THREADLINE_INVESTIGATION_APP_PID) !== receipt.pid || receipt.materialization !== materializationPath(root) ||
+        !/^[a-f0-9]{40}$/.test(receipt.source_head) || !validMountedProductionIdentity(receipt.launched_source) ||
+        !validSourceIdentity(receipt.instrumentation_source) || !validSourceIdentity(receipt.fixture_source) ||
+        !Number.isFinite(Date.parse(receipt.launched_source_observed_at))) {
+      throw new Error("mounted-256 app receipt does not match the task-owned listener, DB partition and current source contract");
+    }
+    return receipt;
+  }
   if (receipt.status !== "ready" || receipt.database !== expectedDatabase || receipt.pair_partition !== expectedPartition ||
       !Number.isInteger(receipt.port) || receipt.port < 1 || receipt.port > 65535 || forbiddenAppPorts.has(receipt.port) ||
       receipt.db_port !== 60025 || receipt.db_host !== "127.0.0.1" || receipt.pg_system_id !== expectedSystemId ||
@@ -299,6 +403,35 @@ export function sourceIdentity(root: string): SourceIdentity {
     files[path] = { sha256: sha256(bytes), bytes: bytes.byteLength };
   }
   return { files };
+}
+
+function mountedSourceIdentity(root: string, files: readonly string[]): SourceIdentity {
+  const identities: Record<string, AssetIdentity> = {};
+  for (const path of files) {
+    const fullPath = resolve(root, path);
+    const stat = lstatSync(fullPath);
+    if (!stat.isFile() || stat.isSymbolicLink()) throw new Error(`Mounted source must be a regular file: ${path}`);
+    const bytes = readFileSync(fullPath);
+    identities[path] = { sha256: sha256(bytes), bytes: bytes.byteLength };
+  }
+  return { files: identities };
+}
+
+function mountedInstrumentationIdentity(exampleRoot: string): SourceIdentity {
+  return mountedSourceIdentity(exampleRoot, mountedInstrumentationFiles);
+}
+
+function mountedFixtureIdentity(exampleRoot: string): SourceIdentity {
+  return mountedSourceIdentity(exampleRoot, mountedFixtureFiles);
+}
+
+function mountedProductionIdentity(root: string): SourceIdentity {
+  return mountedSourceIdentity(root, mountedProductionSources);
+}
+
+function validMountedProductionIdentity(value: any): boolean {
+  return validSourceIdentity(value) &&
+    JSON.stringify(Object.keys(value.files).sort()) === JSON.stringify([...mountedProductionSources].sort());
 }
 
 const additionalRuntimePath = "lib/threadline/operator_surface/live/timeline_live/helpers.ex";
@@ -329,6 +462,15 @@ function currentAdditionalSources(receipt: AppReceipt) {
   const test = additionalSourceIdentity(repoRoot);
   assertAdditionalSourceFreshness(receipt.launched_source_extras, serving, test);
   return { launched: receipt.launched_source_extras!, serving, test };
+}
+
+function assertMountedSourceFreshness(launched: SourceIdentity, serving: SourceIdentity, test: SourceIdentity): void {
+  if (!validMountedProductionIdentity(launched) || !validMountedProductionIdentity(serving) || !validMountedProductionIdentity(test)) {
+    throw new Error("mounted-256 launch, serving and test source identities must include StartLive and Page");
+  }
+  if (!sameSource(launched, serving) || !sameSource(launched, test)) {
+    throw new Error("mounted-256 launch, serving and test production sources differ");
+  }
 }
 
 function sameSource(left: SourceIdentity, right: SourceIdentity): boolean {
@@ -383,14 +525,88 @@ export function assertListenerIdentity(pid: number, listener: string, actualCwd:
 }
 
 async function assertLivePair(receipt = readAppReceipt()) {
-  if (assertServingCheckout(receipt.checkout) === realpathSync(repoRoot)) throw new Error("The serving app and test source checkout must be distinct");
+  if (process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT !== "mounted-256" &&
+      assertServingCheckout(receipt.checkout) === realpathSync(repoRoot)) throw new Error("The serving app and test source checkout must be distinct");
   const listener = inspectOwnedListener(receipt);
   const response = await fetch(`${receipt.url}/users/log_in`, { signal: AbortSignal.timeout(5000) });
   if (response.status !== 200) throw new Error(`Retained app readiness returned HTTP ${response.status}`);
-  const servingSource = sourceIdentity(receipt.checkout);
-  const testSource = sourceIdentity(repoRoot);
-  assertLaunchedSourceFreshness(receipt.launched_source, servingSource, testSource);
-  return { listener, servingSource, testSource, additionalRuntimeSources: currentAdditionalSources(receipt) };
+  const mounted = process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256";
+  const servingSource = mounted ? mountedProductionIdentity(receipt.checkout) : sourceIdentity(receipt.checkout);
+  const testSource = mounted ? mountedProductionIdentity(repoRoot) : sourceIdentity(repoRoot);
+  if (mounted) assertMountedSourceFreshness(receipt.launched_source, servingSource, testSource);
+  else assertLaunchedSourceFreshness(receipt.launched_source, servingSource, testSource);
+  const additionalRuntimeSources = currentAdditionalSources(receipt);
+  if (process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256") {
+    if (receipt.pg_system_id !== mountedSystemIdentifier()) throw new Error("mounted-256 PostgreSQL system identity changed after preparation");
+    assertMountedAppPgBinding(receipt);
+    const servingInstrumentation = mountedInstrumentationIdentity(resolve(receipt.checkout, "examples/threadline_phoenix"));
+    const testInstrumentation = mountedInstrumentationIdentity(resolve(repoRoot, "examples/threadline_phoenix"));
+    const servingFixtures = mountedFixtureIdentity(resolve(receipt.checkout, "examples/threadline_phoenix"));
+    const testFixtures = mountedFixtureIdentity(resolve(repoRoot, "examples/threadline_phoenix"));
+    if (!sameSource(servingInstrumentation, testInstrumentation) || !sameSource(receipt.instrumentation_source!, testInstrumentation) ||
+        !sameSource(servingFixtures, testFixtures) || !sameSource(receipt.fixture_source!, testFixtures)) {
+      throw new Error("mounted-256 launch, serving and test instrumentation/fixture sources differ");
+    }
+  }
+  return { listener, servingSource, testSource, additionalRuntimeSources };
+}
+
+function assertMountedAppPgBinding(receipt: AppReceipt): void {
+  const output = execFileSync("lsof", ["-nP", "-a", "-p", String(receipt.pid), `-iTCP:${receipt.db_port}`, "-sTCP:ESTABLISHED", "-Fn"], { encoding: "utf8" });
+  const clientPorts = [...output.matchAll(/n(?:127\.0\.0\.1|\[::ffff:127\.0\.0\.1\]):(\d+)->127\.0\.0\.1:\d+/g)]
+    .map((match) => Number(match[1]));
+  if (clientPorts.length === 0 || clientPorts.some((port) => !Number.isInteger(port) || port < 1 || port > 65535)) {
+    throw new Error("The recorded mounted app PID has no owned loopback connection to its PostgreSQL cluster");
+  }
+  const ports = [...new Set(clientPorts)].join(",");
+  const count = psql("postgres", `SELECT count(*) FROM pg_stat_activity WHERE datname = '${mountedDatabase}' AND client_addr = '127.0.0.1' AND client_port = ANY(ARRAY[${ports}]::integer[])`, 5_000);
+  if (Number(count) < 1) throw new Error("The app's actual PostgreSQL client socket is not connected to the selected mounted-256 database");
+}
+
+export function prepareMountedPair() {
+  const appPid = Number(process.env.THREADLINE_INVESTIGATION_APP_PID);
+  const appUrl = process.env.THREADLINE_INVESTIGATION_APP_URL;
+  const dbPort = Number(process.env.THREADLINE_OWNED_DB_PORT);
+  if (process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT !== "mounted-256" ||
+      process.env.MIX_TEST_PARTITION !== mountedPartition || !Number.isInteger(appPid) || appPid <= 0 ||
+      !Number.isInteger(dbPort) || dbPort < 1 || dbPort > 65535 ||
+      !appUrl || new URL(appUrl).origin !== appUrl || new URL(appUrl).hostname !== "127.0.0.1") {
+    throw new Error("prepare-mounted requires mounted-256, threadline256pair, an owned app PID/loopback URL and numeric owned DB port");
+  }
+  const root = pairRoot();
+  if (existsSync(materializationPath(root)) || existsSync(appReceiptPath(root)) || existsSync(resolve(root, "executor-invocations.jsonl"))) {
+    throw new Error("mounted-256 pair root is already prepared; preserve it and select a fresh root");
+  }
+  const url = new URL(appUrl);
+  const receipt: AppReceipt = {
+    checkout: realpathSync(repoRoot), database: mountedDatabase, db_host: "127.0.0.1", db_port: dbPort,
+    pair_partition: mountedPartition, pg_system_id: mountedSystemIdentifier(), pid: appPid, port: Number(url.port),
+    source_head: execFileSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).trim(),
+    launched_source: mountedProductionIdentity(repoRoot), launched_source_extras: additionalSourceIdentity(repoRoot),
+    instrumentation_source: mountedInstrumentationIdentity(resolve(repoRoot, "examples/threadline_phoenix")),
+    fixture_source: mountedFixtureIdentity(resolve(repoRoot, "examples/threadline_phoenix")),
+    launched_source_observed_at: now(), status: "ready", url: appUrl, materialization: materializationPath(root),
+  };
+  const binding = inspectOwnedListener(receipt);
+  assertMountedAppPgBinding(receipt);
+  const responseStatus = execFileSync("node", ["-e", "fetch(process.argv[1] + '/users/log_in').then(r => process.stdout.write(String(r.status))).catch(() => process.exit(1))", appUrl], { encoding: "utf8", timeout: 7_000 }).trim();
+  if (responseStatus !== "200") throw new Error(`The task-owned mounted app readiness returned HTTP ${responseStatus || "no response"}`);
+  if (!Number.isInteger(receipt.port) || receipt.port < 1 || receipt.port > 65535 || forbiddenAppPorts.has(receipt.port)) {
+    throw new Error("The mounted app must own an allowed non-database loopback port");
+  }
+  const materialization = createMountedMaterialization();
+  for (const [path, value] of [[materializationPath(root), materialization], [appReceiptPath(root), receipt]] as const) {
+    const serialized = `${JSON.stringify(value, null, 2)}\n`;
+    assertNoCanaryLeak(canary, path, serialized);
+    writeFileSync(path, serialized, { flag: "wx", mode: 0o600 });
+  }
+  appendInvocation({ type: "prepare-mounted", database: mountedDatabase, partition: mountedPartition,
+    systemId: receipt.pg_system_id, pid: receipt.pid, port: receipt.port, cwd: binding.actualCwd,
+    materializationSha256: materialization.sha256, historySha256: materialization.history_sha256,
+    instrumentationSha256: sha256(JSON.stringify(receipt.instrumentation_source)), fixtureSha256: sha256(JSON.stringify(receipt.fixture_source)), status: "passed" });
+  return { prepared: true, database: mountedDatabase, partition: mountedPartition, systemId: receipt.pg_system_id,
+    pid: receipt.pid, port: receipt.port, materializationSha256: materialization.sha256,
+    historySha256: materialization.history_sha256, historyChangeCount: materialization.history_change_count };
 }
 
 type LiveMaterialization = {
@@ -402,6 +618,7 @@ type LiveMaterialization = {
 };
 
 function checkMaterialization(): LiveMaterialization {
+  if (process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256") return checkMountedMaterialization();
   const materialization = readInvestigationMaterialization();
   const helper = resolve(dirname(pairRoot()), "threadline-250-materialization.py");
   const result = execFileSync("python3", [helper, "--check"], { encoding: "utf8", timeout: 15_000 });
@@ -413,6 +630,103 @@ function checkMaterialization(): LiveMaterialization {
   assertMaterialization({ sha256: parsed.sha256, snapshot: parsed.snapshot });
   assertSelectedMaterialization(materialization.snapshot, parsed.snapshot);
   return parsed;
+}
+
+function psql(database: string, sql: string, timeout = 15_000): string {
+  const port = process.env.THREADLINE_OWNED_DB_PORT;
+  if (!port || !/^\d+$/.test(port)) throw new Error("THREADLINE_OWNED_DB_PORT must name the task-owned PostgreSQL listener");
+  return execFileSync("psql", ["-X", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", port,
+    "-U", "postgres", "-d", database, "-Atqc", sql], {
+    encoding: "utf8", timeout,
+    env: { ...process.env, PGHOST: "127.0.0.1", PGPORT: port, PGUSER: "postgres", PGPASSWORD: "postgres", PGCONNECT_TIMEOUT: "5" },
+  }).trim();
+}
+
+function mountedRawSnapshot() {
+  const query = `
+WITH chosen_action AS (
+  SELECT id, name, correlation_id, actor_ref, inserted_at
+  FROM threadline.audit_actions
+  WHERE name = '${expectedAction}' AND correlation_id = '${expectedCorrelation}'
+), chosen_transaction AS (
+  SELECT t.id, t.action_id, t.actor_ref, t.occurred_at
+  FROM threadline.audit_transactions t JOIN chosen_action a ON a.id = t.action_id
+), chosen_changes AS (
+  SELECT c.id, c.transaction_id, c.table_name, c.op, c.table_pk, c.data_after, c.captured_at
+  FROM threadline.audit_changes c JOIN chosen_transaction t ON t.id = c.transaction_id
+  WHERE c.table_name IN ('tickets', 'ticket_replies')
+), selected_rows AS (
+  SELECT table_name, table_pk ->> 'id' AS id
+  FROM chosen_changes
+)
+SELECT jsonb_build_object(
+  'snapshot', jsonb_build_object(
+    'database', current_database(),
+    'actions', COALESCE((SELECT jsonb_agg(to_jsonb(a) ORDER BY a.inserted_at, a.id) FROM chosen_action a), '[]'::jsonb),
+    'transactions', COALESCE((SELECT jsonb_agg(to_jsonb(t) ORDER BY t.occurred_at, t.id) FROM chosen_transaction t), '[]'::jsonb),
+    'changes', COALESCE((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.captured_at, c.id) FROM chosen_changes c), '[]'::jsonb),
+    'ticket_rows', COALESCE((SELECT jsonb_agg(to_jsonb(t)) FROM public.tickets t JOIN selected_rows s ON s.table_name = 'tickets' AND t.id::text = s.id), '[]'::jsonb),
+    'reply_rows', COALESCE((SELECT jsonb_agg(to_jsonb(r)) FROM public.ticket_replies r JOIN selected_rows s ON s.table_name = 'ticket_replies' AND r.id::text = s.id), '[]'::jsonb)
+  ),
+  'history_rows', COALESCE((
+    SELECT jsonb_agg(to_jsonb(h) ORDER BY h.captured_at, h.id)
+    FROM threadline.audit_changes h
+    WHERE h.table_name IN ('tickets', 'ticket_replies')
+      AND h.table_pk ->> 'id' IN (SELECT id FROM selected_rows)
+  ), '[]'::jsonb)
+)::text;`;
+  return JSON.parse(psql(mountedDatabase, query, 15_000)) as {
+    snapshot: Materialization["snapshot"] & { ticket_rows: Record<string, unknown>[]; reply_rows: Record<string, unknown>[] };
+    history_rows: Record<string, unknown>[];
+  };
+}
+
+function createMountedMaterialization() {
+  const raw = mountedRawSnapshot();
+  const snapshot = raw.snapshot;
+  const [ticketChange] = snapshot.changes.filter((change: any) => change.table_name === "tickets") as any[];
+  const [replyChange] = snapshot.changes.filter((change: any) => change.table_name === "ticket_replies") as any[];
+  const ticketRows = (snapshot as any).ticket_rows as Record<string, unknown>[];
+  const replyRows = (snapshot as any).reply_rows as Record<string, unknown>[];
+  const safeSnapshot = {
+    database: snapshot.database,
+    actions: snapshot.actions,
+    transactions: snapshot.transactions,
+    changes: snapshot.changes,
+    ticket_row_hashes: ticketRows.map((row: any) => ({ id: String(row.id), sha256: sha256(JSON.stringify(row)) })),
+    reply_row_hashes: replyRows.map((row: any) => ({ id: String(row.id), sha256: sha256(JSON.stringify(row)) })),
+  };
+  const historySha = sha256(JSON.stringify(raw.history_rows));
+  const value: Materialization = {
+    sha256: sha256(JSON.stringify({ snapshot: safeSnapshot, history_sha256: historySha, history_change_count: raw.history_rows.length })),
+    history_sha256: historySha,
+    history_change_count: raw.history_rows.length,
+    snapshot: safeSnapshot,
+    method: "read-only PostgreSQL 15 psql JSON snapshot; private row bytes hashed in process",
+  };
+  assertMountedMaterialization(value);
+  if (!ticketChange || !replyChange || ticketRows.length !== 1 || replyRows.length !== 1) {
+    throw new Error("mounted-256 requires exactly one selected ticket row and reply row");
+  }
+  return value;
+}
+
+function checkMountedMaterialization(): LiveMaterialization {
+  const saved = readInvestigationMaterialization();
+  const actual = createMountedMaterialization();
+  if (actual.sha256 !== saved.sha256 || actual.history_sha256 !== saved.history_sha256 ||
+      actual.history_change_count !== saved.history_change_count) {
+    throw new Error("mounted-256 selected rows or complete ticket/reply history changed after the preserved snapshot");
+  }
+  assertSelectedMaterialization(saved.snapshot, actual.snapshot);
+  return { matched: true, sha256: actual.sha256, snapshot: actual.snapshot,
+    history_sha256: actual.history_sha256!, history_change_count: actual.history_change_count! };
+}
+
+function mountedSystemIdentifier(): string {
+  const value = psql("postgres", "SELECT system_identifier::text FROM pg_control_system()", 5_000);
+  if (!/^\d+$/.test(value)) throw new Error("Could not identify the task-owned PostgreSQL cluster");
+  return value;
 }
 
 function assertSelectedMaterialization(expected: Materialization["snapshot"], actual: Materialization["snapshot"]): void {
@@ -640,6 +954,149 @@ async function captureLane(
   };
 }
 
+function pngSize(bytes: Buffer): { width: number; height: number } {
+  if (bytes.length < 24 || !bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) || bytes.toString("ascii", 12, 16) !== "IHDR") {
+    throw new Error("Mounted capture is not a complete PNG image");
+  }
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+async function mountedRegion(
+  page: Page,
+  locator: Locator,
+  selector: string,
+  imageBytes: Buffer,
+): Promise<MeasuredRegion> {
+  const measured = await locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    let ancestor: Element | null = element.parentElement;
+    let clipping = element.closest(".threadline-ui");
+    let overflowX = "visible";
+    let overflowY = "visible";
+    while (ancestor) {
+      const style = getComputedStyle(ancestor);
+      if (style.overflowX !== "visible" || style.overflowY !== "visible") {
+        clipping = ancestor;
+        overflowX = style.overflowX;
+        overflowY = style.overflowY;
+        break;
+      }
+      ancestor = ancestor.parentElement;
+    }
+    const clip = clipping as HTMLElement | null;
+    return {
+      rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      scroll: { x: window.scrollX, y: window.scrollY },
+      clipping: {
+        ancestorSelector: clip?.id ? `#${clip.id}` : clip?.classList.length ? `.${[...clip.classList].join(".")}` : "document",
+        overflowX, overflowY,
+      },
+    };
+  });
+  const image = pngSize(imageBytes);
+  if (![measured.rect.x, measured.rect.y, measured.rect.width, measured.rect.height, measured.scroll.x, measured.scroll.y].every(Number.isFinite) ||
+      measured.rect.width <= 0 || measured.rect.height <= 0 || Math.abs(image.width - Math.round(measured.rect.width)) > 1 ||
+      Math.abs(image.height - Math.round(measured.rect.height)) > 1) {
+    throw new Error(`Mounted ${selector} image dimensions do not match its measured CSS rectangle`);
+  }
+  return { selector, rect: measured.rect, coordinateSpace: "viewport-css-px", scale: "css", scroll: measured.scroll, image, clipping: measured.clipping };
+}
+
+async function captureMountedLane(
+  page: Page,
+  context: BrowserContext,
+  browser: Browser,
+  info: TestInfo,
+  session: CaptureSession,
+  id: string,
+  state: string,
+  preference: "dark" | "light",
+  themePrepared = false,
+): Promise<InvestigationCapture> {
+  const selectedPreference = await page.locator('.threadline-ui button[name="theme"][aria-pressed="true"]').getAttribute("value");
+  if (selectedPreference !== preference) {
+    if (themePrepared) throw new Error(`Mounted ${id} checkpoint was not themed through its supported parent route`);
+    await applyTheme(page, preference, "dark");
+  }
+  await page.evaluate(async () => { await document.fonts.ready; await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))); });
+  await page.evaluate(() => { window.scrollTo(0, 0); });
+  await page.waitForTimeout(50);
+  const zoomObservation = await setAndReadTabZoom(context, page, 1);
+  const browserCondition = await observeCondition(page, browser, info);
+  const condition: BrowserCondition = { ...browserCondition, browserZoom: 1, zoomObservation };
+  if (condition.effectiveTheme !== preference || condition.preference !== preference || condition.reducedMotion !== true ||
+      condition.viewport.width !== 1280 || condition.viewport.height !== 900 || condition.viewport.dpr !== 1 ||
+      zoomObservation.zoomFactor !== 1 || zoomObservation.url !== page.url()) {
+    throw new Error(`mounted-256 browser condition is incomplete for ${id}`);
+  }
+  const shell = page.locator(".threadline-ui").first();
+  const content = page.locator("#tl-main");
+  await shell.waitFor({ state: "visible" });
+  await content.waitFor({ state: "visible" });
+  const shellBytes = await shell.screenshot({ animations: "disabled", scale: "css" });
+  const contentBytes = await content.screenshot({ animations: "disabled", scale: "css", mask: [page.locator("time"), page.locator('[data-dynamic="true"]')], maskColor: preference === "light" ? "#F8FAFC" : "#0B1020" });
+  const shellPath = resolveContainedPath(session.root, `${session.relativeDir}/${id}-shell.png`);
+  const contentPath = resolveContainedPath(session.root, `${session.relativeDir}/${id}-content.png`);
+  const observationPath = resolveContainedPath(session.root, `${session.relativeDir}/${id}-observation.json`);
+  assertNoCanaryLeak(canary, shellPath, shellBytes);
+  assertNoCanaryLeak(canary, contentPath, contentBytes);
+  writeFileSync(shellPath, shellBytes, { flag: "wx", mode: 0o600 });
+  writeFileSync(contentPath, contentBytes, { flag: "wx", mode: 0o600 });
+  const regions = {
+    shell: await mountedRegion(page, shell, ".threadline-ui", shellBytes),
+    content: await mountedRegion(page, content, "#tl-main", contentBytes),
+    screenshotMasks: ["time", '[data-dynamic="true"]'],
+  };
+  const url = new URL(page.url());
+  const rawAssets = await pageAssetIdentity(page, session.receipt.checkout);
+  const assets = { ...rawAssets, inlineScriptSha256: mountedInlineScriptDigest(rawAssets.inlineScriptSha256) };
+  const serving = mountedProductionIdentity(session.receipt.checkout);
+  const test = mountedProductionIdentity(repoRoot);
+  const instrumentationSource = mountedInstrumentationIdentity(resolve(repoRoot, "examples/threadline_phoenix"));
+  const fixtureSource = mountedFixtureIdentity(resolve(repoRoot, "examples/threadline_phoenix"));
+  const observation = {
+    id, route: url.pathname + url.search, state, condition, assets, regions,
+    source: { test, serving }, instrumentationSource, fixtureSource,
+    capturedAt: now(), masks: ["time", '[data-dynamic="true"]'],
+  };
+  const serialized = `${JSON.stringify(observation, null, 2)}\n`;
+  assertNoCanaryLeak(canary, observationPath, serialized);
+  writeFileSync(observationPath, serialized, { flag: "wx", mode: 0o600 });
+  const identity = (file: string, bytes: Buffer) => ({ file: relative(session.root, file), sha256: sha256(bytes), bytes: bytes.byteLength });
+  return { id, route: observation.route, state, condition, shell: identity(shellPath, shellBytes), content: identity(contentPath, contentBytes),
+    observation: identity(observationPath, Buffer.from(serialized)), assets, regions };
+}
+
+async function captureMountedSystemObservations(
+  page: Page, context: BrowserContext, browser: Browser, info: TestInfo, session: CaptureSession,
+) {
+  const output = [];
+  for (const system of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme: system, reducedMotion: "reduce" });
+    await page.getByRole("button", { name: "System", exact: true }).click();
+    await page.waitForFunction((value) => document.querySelector(".threadline-ui")?.getAttribute("data-tl-theme") === "system" &&
+      (getComputedStyle(document.querySelector(".threadline-ui")!).colorScheme === value), system);
+    const zoomObservation = await setAndReadTabZoom(context, page, 1);
+    const condition = { ...await observeCondition(page, browser, info), browserZoom: 1 as const, zoomObservation };
+    if (condition.preference !== "system" || condition.mountedTheme !== "system" || condition.effectiveTheme !== system ||
+        condition.systemScheme !== system || zoomObservation.url !== page.url() || zoomObservation.zoomFactor !== 1) {
+      throw new Error(`mounted-256 system theme observation did not resolve to ${system}`);
+    }
+    const rawAssets = await pageAssetIdentity(page, session.receipt.checkout);
+    const assets = { ...rawAssets, inlineScriptSha256: mountedInlineScriptDigest(rawAssets.inlineScriptSha256) };
+    const observation = {
+      id: `system-${system}`, route: new URL(page.url()).pathname + new URL(page.url()).search, condition,
+      assets, capturedAt: now(),
+    };
+    const text = `${JSON.stringify(observation, null, 2)}\n`;
+    const path = resolveContainedPath(session.root, `${session.relativeDir}/${observation.id}-observation.json`);
+    assertNoCanaryLeak(canary, path, text);
+    writeFileSync(path, text, { flag: "wx", mode: 0o600 });
+    output.push({ id: observation.id, route: observation.route, file: relative(session.root, path), sha256: sha256(text), condition });
+  }
+  return output;
+}
+
 async function captureSystemObservations(
   page: Page,
   browser: Browser,
@@ -688,7 +1145,9 @@ async function beginCaptureSession(info: TestInfo): Promise<CaptureSession> {
   const receipt = readAppReceipt();
   const materialization = checkMaterialization();
   const live = await assertLivePair(receipt);
-  if (process.env.MIX_TEST_PARTITION !== expectedPartition || process.pid === receipt.pid || forbiddenAppPorts.has(receipt.port)) {
+  const mounted = process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256";
+  const assignedPartition = mounted ? mountedPartition : expectedPartition;
+  if (process.env.MIX_TEST_PARTITION !== assignedPartition || process.pid === receipt.pid || forbiddenAppPorts.has(receipt.port)) {
     throw new Error("Pair materialization, protected port, or assigned partition differs from the parent binding");
   }
   const capturedAt = now();
@@ -712,15 +1171,112 @@ async function beginCaptureSession(info: TestInfo): Promise<CaptureSession> {
   return session;
 }
 
+async function captureMountedCheckpoint(
+  sourceRoute: string,
+  info: TestInfo,
+  session: CaptureSession,
+  id: "home" | "transaction" | "ticket-prior" | "reply-history" | "row-history",
+  state: "home-start" | "transaction-detail" | "prior-ticket-history-snapshot" | "transaction-origin-reply-history" | "first-class-row-history",
+): Promise<void> {
+  if (info.project.name !== "desktop-chromium") throw new Error("mounted-256 evidence is restricted to desktop-chromium");
+  const capturePageUrl = new URL(sourceRoute);
+  if (capturePageUrl.origin !== process.env.THREADLINE_INVESTIGATION_APP_URL) throw new Error("Mounted checkpoint must come from the task-owned loopback app");
+  await withIsolatedZoomContext(chromium, async (context, page) => {
+    await installControlledClipboard(page);
+    await login(page);
+    const actualBrowser = context.browser();
+    if (!actualBrowser) throw new Error("Isolated mounted-256 context did not expose its actual browser identity");
+    for (const preference of ["dark", "light"] as const) {
+      await prepareMountedCheckpoint(page, capturePageUrl, id, preference);
+      session.captures.push(await captureMountedLane(page, context, actualBrowser, info, session,
+        `${id}-${preference}`, state, preference, true));
+    }
+  });
+}
+
+async function prepareMountedCheckpoint(
+  page: Page,
+  target: URL,
+  id: "home" | "transaction" | "ticket-prior" | "reply-history" | "row-history",
+  preference: "dark" | "light",
+): Promise<void> {
+  let parent: URL;
+  if (id === "home" || id === "transaction") {
+    parent = target;
+  } else if (id === "ticket-prior" || id === "reply-history") {
+    const historyIndex = target.pathname.indexOf("/history/");
+    if (historyIndex < 0) throw new Error(`Mounted ${id} checkpoint has no emitted transaction history route`);
+    parent = new URL(target);
+    parent.pathname = target.pathname.slice(0, historyIndex);
+    parent.searchParams.delete("as_of");
+  } else {
+    const row = target.pathname.match(/^\/audit\/rows\/([^/]+)\/([^/]+)$/);
+    if (!row) throw new Error("Mounted row-history checkpoint has no first-class row route");
+    parent = new URL("/audit/timeline", target.origin);
+    for (const key of ["from", "to", "table", "correlation_id"] as const) {
+      const value = target.searchParams.get(key);
+      if (!value) throw new Error(`Mounted first-class row route is missing ${key}`);
+      parent.searchParams.set(key, value);
+    }
+  }
+
+  await page.goto(parent.toString(), { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.querySelector("[data-phx-main]")?.classList.contains("phx-connected") === true);
+  await applyTheme(page, preference, "dark");
+
+  if (id === "ticket-prior" || id === "reply-history") {
+    const selected = target.pathname.match(/^\/audit\/transactions\/[^/]+\/history\/(tickets|ticket_replies)\/([^/]+)$/);
+    if (!selected) throw new Error(`Mounted ${id} checkpoint has an unsupported transaction history route`);
+    const row = page.getByTestId("transaction-change-row").filter({ hasText: selected[1]! });
+    const link = row.getByTestId("row-history-link");
+    const href = await link.getAttribute("href");
+    if (!href || new URL(href, page.url()).pathname !== target.pathname) {
+      throw new Error(`Mounted ${id} checkpoint does not match the transaction's rendered row-history link`);
+    }
+    await link.click();
+    await page.waitForFunction(() => document.querySelector("[data-phx-main]")?.classList.contains("phx-connected") === true);
+    const wantedAsOf = target.searchParams.get("as_of");
+    if (wantedAsOf && new URL(page.url()).searchParams.get("as_of") !== wantedAsOf) {
+      const links = page.locator(".tl-subview__timeline li a");
+      const index = await links.evaluateAll((nodes, timestamp) => nodes.findIndex((node) =>
+        new URL((node as HTMLAnchorElement).href).searchParams.get("as_of") === timestamp), wantedAsOf);
+      if (index < 0) throw new Error(`Mounted ${id} target is absent from its rendered history timeline`);
+      await links.nth(index).click();
+      await page.waitForFunction(() => document.querySelector("[data-phx-main]")?.classList.contains("phx-connected") === true);
+    }
+  } else if (id === "row-history") {
+    const row = target.pathname.match(/^\/audit\/rows\/([^/]+)\/([^/]+)$/)!;
+    const correlation = target.searchParams.get("correlation_id")!;
+    const selectedRow = page.getByTestId("timeline-row").filter({ hasText: correlation }).filter({ hasText: row[1]! });
+    const link = selectedRow.getByTestId("timeline-row-history-link");
+    const href = await link.getAttribute("href");
+    if (!href || new URL(href, page.url()).pathname !== target.pathname) {
+      throw new Error("Mounted first-class row route does not match the Timeline's rendered history link");
+    }
+    await link.click();
+    await page.waitForFunction(() => document.querySelector("[data-phx-main]")?.classList.contains("phx-connected") === true);
+  }
+
+  const actual = new URL(page.url());
+  if (actual.pathname + actual.search !== target.pathname + target.search) {
+    throw new Error(`Mounted checkpoint UI path resolved to ${actual.pathname + actual.search}, expected ${target.pathname + target.search}`);
+  }
+}
+
 export async function captureInvestigationCheckpoint(
   page: Page,
   browser: Browser,
   info: TestInfo,
-  id: "transaction" | "ticket-prior" | "reply-history",
-  state: "transaction-detail" | "prior-ticket-history-snapshot" | "transaction-origin-reply-history" | "timeline-origin-reply-history",
+  id: "home" | "transaction" | "ticket-prior" | "reply-history" | "row-history",
+  state: "home-start" | "transaction-detail" | "prior-ticket-history-snapshot" | "transaction-origin-reply-history" | "timeline-origin-reply-history" | "first-class-row-history",
 ): Promise<void> {
   const session = await beginCaptureSession(info);
   if (session.captures.some((capture) => capture.id.startsWith(`${id}-`))) throw new Error(`Duplicate capture checkpoint: ${id}`);
+  if (process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256") {
+    if (state === "timeline-origin-reply-history") throw new Error("mounted-256 cannot capture the legacy timeline-origin route as current evidence");
+    await captureMountedCheckpoint(page.url(), info, session, id, state);
+    return;
+  }
   // Theme controls can add navigation history on legacy surfaces. Capture a
   // same-context copy so the tested journey's Back stack remains untouched.
   const capturePage = await page.context().newPage();
@@ -747,6 +1303,9 @@ export async function captureInvestigationHalf(
   journey: InvestigationJourney,
 ): Promise<InvestigationHalf> {
   const session = await beginCaptureSession(info);
+  if (process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256") {
+    return captureMountedHalf(info, journey, session);
+  }
   const { half, candidateId, root, relativeDir, pairId, capturedAt, receipt } = session;
   if (info.project.name !== "desktop-chromium") throw new Error("The selected pair capture is limited to desktop-chromium");
   const materialization = readInvestigationMaterialization();
@@ -826,6 +1385,121 @@ export async function captureInvestigationHalf(
   return final as InvestigationHalf;
 }
 
+function assertMountedJourney(journey: InvestigationJourney, materialization: Materialization, half: "before" | "after"): void {
+  const [action] = materialization.snapshot.actions as Array<Record<string, any>>;
+  const [transaction] = materialization.snapshot.transactions as Array<Record<string, any>>;
+  const reply: any = materialization.snapshot.changes.find((change: any) => change.table_name === "ticket_replies");
+  const ticket: any = materialization.snapshot.changes.find((change: any) => change.table_name === "tickets");
+  const route = localPathAndQuery(journey.timelineUrl) ? new URL(journey.timelineUrl, "http://127.0.0.1") : null;
+  void half;
+  if (!route || route.pathname !== "/audit/timeline" ||
+      [...route.searchParams.keys()].sort().join(",") !== "correlation_id,from,table,to" ||
+      route.searchParams.get("from") !== "2020-01-01T00:00" || route.searchParams.get("to") !== "2099-01-01T00:00" ||
+      route.searchParams.get("table") !== "ticket_replies" || route.searchParams.get("correlation_id") !== expectedCorrelation ||
+      journey.navigationMode !== "strict-after" || journey.copyContext !== "transaction-history" || journey.returnMode !== "ui-links" ||
+      journey.actionId !== action.id || journey.transactionId !== transaction.id || journey.replyId !== reply?.table_pk?.id ||
+      journey.ticketId !== ticket?.table_pk?.id || journey.actorId !== action.actor_ref?.id ||
+      journey.eventTime !== transaction.occurred_at || journey.actionInsertedAt !== action.inserted_at ||
+      JSON.stringify([...journey.changeIds].sort()) !== JSON.stringify(materialization.snapshot.changes.map((change: any) => change.id).sort()) ||
+      journey.copyValue !== reply.table_pk.id || journey.copyStatus !== "Copied." || journey.keyboardActivation !== true ||
+      journey.filtersRestored !== true) {
+    throw new Error("mounted-256 journey does not bind the strict ordinary seeded Home-to-row-history return");
+  }
+}
+
+async function captureMountedHalf(info: TestInfo, journey: InvestigationJourney, session: CaptureSession): Promise<InvestigationHalf> {
+  const { half, candidateId, root, relativeDir, pairId, capturedAt, receipt } = session;
+  if (info.project.name !== "desktop-chromium") throw new Error("mounted-256 pair is restricted to desktop-chromium");
+  const materialization = readInvestigationMaterialization();
+  const live = checkMaterialization();
+  const current = await assertLivePair(receipt);
+  assertMountedJourney(journey, { ...materialization, snapshot: live.snapshot }, half);
+  if (live.sha256 !== session.materialization.sha256 || live.history_sha256 !== session.materialization.history_sha256 ||
+      live.history_change_count !== session.materialization.history_change_count ||
+      !sameSource(session.live.servingSource, current.servingSource) || !sameSource(session.live.testSource, current.testSource)) {
+    throw new Error("mounted-256 app source or selected materialization/history changed during the journey");
+  }
+  const captureRoute = new URL(journey.timelineUrl, receipt.url).toString();
+  let systemObservations: Awaited<ReturnType<typeof captureMountedSystemObservations>> = [];
+  let browserVersion: string | undefined;
+  await withIsolatedZoomContext(chromium, async (context, page) => {
+    await installControlledClipboard(page);
+    await login(page);
+    await page.goto(captureRoute, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => document.querySelector("[data-phx-main]")?.classList.contains("phx-connected") === true);
+    const actualBrowser = context.browser();
+    if (!actualBrowser) throw new Error("Isolated mounted-256 context did not expose its actual browser identity");
+    browserVersion = actualBrowser.version();
+    for (const preference of ["dark", "light"] as const) {
+      session.captures.push(await captureMountedLane(page, context, actualBrowser, info, session,
+        `timeline-restored-${preference}`, "filtered-timeline-return", preference));
+    }
+    systemObservations = await captureMountedSystemObservations(page, context, actualBrowser, info, session);
+  });
+  const selected = live.snapshot;
+  if (!browserVersion) throw new Error("Isolated mounted-256 context did not report its running browser version");
+  const [action] = selected.actions as Array<Record<string, any>>;
+  const [transaction] = selected.transactions as Array<Record<string, any>>;
+  const manifest: InvestigationHalf = {
+    schemaVersion: 2,
+    contract: "mounted-256",
+    half,
+    capturedAt,
+    canonical: session.canonical,
+    ...(candidateId ? { candidateId } : {}),
+    pairId,
+    materializationSha256: live.sha256,
+    historySha256: live.history_sha256,
+    historyChangeCount: live.history_change_count,
+    selected: {
+      database: selected.database,
+      partition: mountedPartition,
+      httpPort: receipt.port,
+      actionId: action.id,
+      actionName: action.name,
+      transactionId: transaction.id,
+      changeIds: selected.changes.map((change: any) => change.id).sort(),
+      replyId: selected.changes.find((change: any) => change.table_name === "ticket_replies")!.table_pk.id,
+      ticketId: selected.changes.find((change: any) => change.table_name === "tickets")!.table_pk.id,
+      actorId: action.actor_ref.id,
+      eventTime: transaction.occurred_at,
+      actionInsertedAt: action.inserted_at,
+    },
+    server: { pid: receipt.pid, port: receipt.port, sourceHeadAtStart: receipt.source_head, servingSource: current.servingSource },
+    testSource: current.testSource,
+    instrumentationSource: mountedInstrumentationIdentity(resolve(repoRoot, "examples/threadline_phoenix")),
+    fixtureSource: mountedFixtureIdentity(resolve(repoRoot, "examples/threadline_phoenix")),
+    app: { pid: receipt.pid, port: receipt.port, url: receipt.url, checkout: receipt.checkout, cwd: current.listener.actualCwd,
+      dbHost: receipt.db_host, dbPort: receipt.db_port, pgSystemId: receipt.pg_system_id },
+    additionalRuntimeSources: current.additionalRuntimeSources,
+    browser: { project: info.project.name, version: browserVersion, playwright: playwrightVersion() },
+    journey,
+    captures: session.captures,
+    systemObservations,
+  } as InvestigationHalf;
+  const output = resolveContainedPath(root, session.outputFile);
+  mkdirSync(dirname(output), { recursive: true, mode: 0o700 });
+  const serialized = `${JSON.stringify(manifest, null, 2)}\n`;
+  assertNoCanaryLeak(canary, output, serialized);
+  writeFileSync(output, serialized, { flag: "wx", mode: 0o600 });
+  if (session.canonical) {
+    const pointer = resolveContainedPath(root, `captures/${half}/canonical.json`);
+    writeFileSync(pointer, JSON.stringify({ file: relative(root, output), sha256: sha256(serialized), pairId }, null, 2) + "\n", { flag: "wx", mode: 0o600 });
+  }
+  if (candidateId) {
+    const candidateReceipt = { schemaVersion: 1, contract: "mounted-256", candidateId, createdAt: now(),
+      half: { file: session.outputFile, sha256: sha256(serialized), pairId } };
+    const candidatePath = resolveContainedPath(root, `candidates/${candidateId}/candidate.json`);
+    writeFileSync(candidatePath, `${JSON.stringify(candidateReceipt, null, 2)}\n`, { flag: "wx", mode: 0o600 });
+  }
+  appendInvocation({ type: "pair-capture", contract: "mounted-256", half, pairId, canonical: session.canonical,
+    candidateId: candidateId ?? null, materializationSha256: live.sha256, historySha256: live.history_sha256,
+    output: relative(root, output), outputSha256: sha256(serialized), runnerPid: process.pid,
+    appPid: receipt.pid, appCheckout: receipt.checkout, appCwd: current.listener.actualCwd, status: "passed" });
+  captureSessions.delete(info);
+  return manifest;
+}
+
 function validDigest(value: unknown): value is string {
   return typeof value === "string" && digestPattern.test(value);
 }
@@ -878,6 +1552,7 @@ function captureRouteWithoutAfterContext(route: string): string {
 }
 
 function validateHalf(value: any, expectedHalf: "before" | "after") {
+  if (value?.contract === "mounted-256") return validateMountedHalf(value, expectedHalf);
   const selected = value?.selected;
   const browser = value?.browser;
   const journey = value?.journey;
@@ -996,6 +1671,144 @@ function validateHalf(value: any, expectedHalf: "before" | "after") {
   return value;
 }
 
+function exactMountedRoute(routeValue: unknown, selected: any, journeyRoute: URL, capture: any): boolean {
+  if (!localPathAndQuery(routeValue)) return false;
+  const route = new URL(routeValue, "http://127.0.0.1");
+  const hasTimelineContext = (includeAsOf: boolean) => exactAfterContext(route, journeyRoute, includeAsOf);
+  if (capture.id.startsWith("home-")) return route.pathname === "/audit" && route.search === "" && capture.state === "home-start";
+  if (capture.id.startsWith("transaction-")) {
+    return route.pathname === `/audit/transactions/${selected.transactionId}` && capture.state === "transaction-detail" && hasTimelineContext(false);
+  }
+  if (capture.id.startsWith("ticket-prior-")) {
+    return route.pathname === `/audit/transactions/${selected.transactionId}/history/tickets/${selected.ticketId}` &&
+      capture.state === "prior-ticket-history-snapshot" && hasTimelineContext(true);
+  }
+  if (capture.id.startsWith("reply-history-")) {
+    return route.pathname === `/audit/transactions/${selected.transactionId}/history/ticket_replies/${selected.replyId}` &&
+      capture.state === "transaction-origin-reply-history" && hasTimelineContext(true) &&
+      Date.parse(route.searchParams.get("as_of") ?? "") === Date.parse(selected.eventTime);
+  }
+  if (capture.id.startsWith("row-history-")) {
+    return route.pathname === `/audit/rows/ticket_replies/${selected.replyId}` &&
+      capture.state === "first-class-row-history" && hasTimelineContext(false);
+  }
+  if (capture.id.startsWith("timeline-restored-")) {
+    return route.pathname + route.search === journeyRoute.pathname + journeyRoute.search && capture.state === "filtered-timeline-return";
+  }
+  return false;
+}
+
+function normalizeMountedCondition(condition: any) {
+  const { zoomObservation, ...stable } = condition;
+  return {
+    ...stable,
+    zoomObservation: zoomObservation ? { url: zoomObservation.url, zoomFactor: zoomObservation.zoomFactor } : null,
+  };
+}
+
+function validateMountedHalf(value: any, expectedHalf: "before" | "after") {
+  const selected = value?.selected;
+  const browser = value?.browser;
+  const journey = value?.journey;
+  const candidateId = value?.candidateId;
+  const isCandidate = candidateId !== undefined;
+  const journeyRoute = localPathAndQuery(journey?.timelineUrl) ? new URL(journey.timelineUrl, "http://127.0.0.1") : null;
+  const expectedCandidate = expectedHalf === "before" && isCandidate;
+  if (!value || value.contract !== "mounted-256" || value.schemaVersion !== 2 || value.half !== expectedHalf ||
+      (isCandidate && (!validCandidateId(candidateId) || expectedHalf !== "before" || value.canonical !== false)) ||
+      (!isCandidate && expectedHalf === "before" && value.canonical !== true) ||
+      (expectedHalf === "after" && value.canonical !== true) ||
+      typeof value.pairId !== "string" || !value.pairId || !validDigest(value.materializationSha256) ||
+      !validDigest(value.historySha256) || !Number.isInteger(value.historyChangeCount) || value.historyChangeCount < 3 ||
+      !Number.isFinite(Date.parse(value.capturedAt)) || selected?.database !== mountedDatabase || selected?.partition !== mountedPartition ||
+      !Number.isInteger(selected?.httpPort) || selected.httpPort < 1 || selected.httpPort > 65535 || forbiddenAppPorts.has(selected.httpPort) ||
+      !selected.actionId || selected.actionName !== expectedAction || !selected.transactionId || !selected.replyId || !selected.ticketId || !selected.actorId ||
+      !Array.isArray(selected.changeIds) || selected.changeIds.length !== 2 || new Set(selected.changeIds).size !== 2 ||
+      !Number.isFinite(Date.parse(selected.eventTime)) || !Number.isFinite(Date.parse(selected.actionInsertedAt)) ||
+      Date.parse(selected.eventTime) === Date.parse(selected.actionInsertedAt) ||
+      !Number.isInteger(value.server?.pid) || value.server.pid <= 0 || value.server.port !== selected.httpPort ||
+      !/^[a-f0-9]{40}$/.test(value.server?.sourceHeadAtStart ?? "") ||
+      !validMountedProductionIdentity(value.server?.servingSource) || !validMountedProductionIdentity(value.testSource) ||
+      !sameSource(value.server.servingSource, value.testSource) ||
+      !validSourceIdentity(value.instrumentationSource) || !validSourceIdentity(value.fixtureSource) ||
+      JSON.stringify(Object.keys(value.instrumentationSource.files).sort()) !== JSON.stringify([...mountedInstrumentationFiles].sort()) ||
+      JSON.stringify(Object.keys(value.fixtureSource.files).sort()) !== JSON.stringify([...mountedFixtureFiles].sort()) ||
+      !value.app || value.app.pid !== value.server.pid || value.app.port !== value.server.port || value.app.url !== `http://127.0.0.1:${value.app.port}` ||
+      value.app.dbHost !== "127.0.0.1" || !Number.isInteger(value.app.dbPort) || value.app.dbPort < 1 ||
+      !/^\d+$/.test(String(value.app.pgSystemId)) ||
+      !journey || journey.navigationMode !== "strict-after" || journey.copyContext !== "transaction-history" || journey.returnMode !== "ui-links" ||
+      journey.actionId !== selected.actionId || journey.transactionId !== selected.transactionId || journey.replyId !== selected.replyId ||
+      journey.ticketId !== selected.ticketId || journey.actorId !== selected.actorId || journey.eventTime !== selected.eventTime ||
+      journey.actionInsertedAt !== selected.actionInsertedAt || journey.copyValue !== selected.replyId || journey.copyStatus !== "Copied." ||
+      journey.keyboardActivation !== true || journey.filtersRestored !== true ||
+      JSON.stringify([...(journey.changeIds ?? [])].sort()) !== JSON.stringify([...selected.changeIds].sort()) ||
+      !journeyRoute || journeyRoute.pathname !== "/audit/timeline" || [...journeyRoute.searchParams.keys()].sort().join(",") !== "correlation_id,from,table,to" ||
+      journeyRoute.searchParams.get("from") !== "2020-01-01T00:00" || journeyRoute.searchParams.get("to") !== "2099-01-01T00:00" ||
+      journeyRoute.searchParams.get("table") !== "ticket_replies" || journeyRoute.searchParams.get("correlation_id") !== expectedCorrelation ||
+      browser?.project !== "desktop-chromium" || !browser.version || !browser.playwright ||
+      !Array.isArray(value.captures) || value.captures.length !== mountedCaptureIds.length ||
+      !Array.isArray(value.systemObservations) || value.systemObservations.length !== 2 ||
+      (expectedHalf === "before" && !expectedCandidate)) {
+    throw new Error(`Invalid or incomplete mounted-256 ${expectedHalf} half`);
+  }
+  if (expectedHalf === "after") assertAdditionalSourceFreshness(value.additionalRuntimeSources?.launched, value.additionalRuntimeSources?.serving, value.additionalRuntimeSources?.test);
+  const ids = value.captures.map((capture: any) => capture?.id);
+  if (new Set(ids).size !== mountedCaptureIds.length || mountedCaptureIds.some((id) => !ids.includes(id))) {
+    throw new Error(`mounted-256 ${expectedHalf} half lacks the exact Home-to-row-history checkpoint set`);
+  }
+  for (const capture of value.captures) {
+    const theme = capture.id.endsWith("dark") ? "dark" : "light";
+    const observation = capture.condition?.zoomObservation;
+    const expectedZoomUrl = `http://127.0.0.1:${selected.httpPort}${capture.route}`;
+    const fontNames = Object.keys(capture.assets?.fonts ?? {}).sort();
+    const regions = capture.regions;
+    const validRegion = (region: any, selector: string) => region?.selector === selector &&
+      region.coordinateSpace === "viewport-css-px" && region.scale === "css" &&
+      [region.rect?.x, region.rect?.y, region.rect?.width, region.rect?.height, region.scroll?.x, region.scroll?.y].every(Number.isFinite) &&
+      region.rect.width > 0 && region.rect.height > 0 && Number.isInteger(region.image?.width) && Number.isInteger(region.image?.height) &&
+      region.image.width > 0 && region.image.height > 0 && Math.abs(region.image.width - Math.round(region.rect.width)) <= 1 &&
+      Math.abs(region.image.height - Math.round(region.rect.height)) <= 1 && typeof region.clipping?.ancestorSelector === "string" &&
+      typeof region.clipping?.overflowX === "string" && typeof region.clipping?.overflowY === "string";
+    if (!mountedCaptureIds.some((id) => id === capture.id) || !exactMountedRoute(capture.route, selected, journeyRoute!, capture) ||
+        capture.condition?.project !== browser.project || capture.condition?.browser !== browser.version ||
+        capture.condition?.playwright !== browser.playwright || capture.condition?.viewport?.width !== 1280 ||
+        capture.condition?.viewport?.height !== 900 || capture.condition?.viewport?.dpr !== 1 ||
+        capture.condition?.preference !== theme || capture.condition?.mountedTheme !== theme || capture.condition?.effectiveTheme !== theme ||
+        !["dark", "light"].includes(capture.condition?.systemScheme) || capture.condition?.reducedMotion !== true || capture.condition?.browserZoom !== 1 ||
+        !Number.isInteger(observation?.tabId) || observation.tabId <= 0 || observation.url !== expectedZoomUrl ||
+        observation.zoomFactor !== 1 || !Number.isFinite(Date.parse(observation.observedAt)) ||
+        !validAssetIdentity(capture.shell) || !capturedFileBelongsToHalf(capture.shell.file, expectedHalf, candidateId) ||
+        !validAssetIdentity(capture.content) || !capturedFileBelongsToHalf(capture.content.file, expectedHalf, candidateId) ||
+        !validAssetIdentity(capture.observation) || !capturedFileBelongsToHalf(capture.observation.file, expectedHalf, candidateId) ||
+        !validDigest(capture.assets?.stylesheetSha256) || !validDigest(capture.assets?.inlineScriptSha256) ||
+        !validDigest(capture.assets?.svgMarkupSha256) || !Number.isInteger(capture.assets?.svgCount) || capture.assets.svgCount <= 0 ||
+        capture.assets.fontFaceCount !== embeddedFonts.length ||
+        JSON.stringify(fontNames) !== JSON.stringify(embeddedFonts.map(([, , file]) => file).sort()) ||
+        JSON.stringify(capture.assets.fontFaces) !== JSON.stringify(embeddedFonts.map(([family, weight, file]) => ({ family, weight, file }))) ||
+        !Object.values(capture.assets.fonts).every((font: any) => validAssetIdentity(font)) ||
+        !regions || !validRegion(regions.shell, ".threadline-ui") || !validRegion(regions.content, "#tl-main") ||
+        JSON.stringify(regions.screenshotMasks) !== JSON.stringify(["time", '[data-dynamic="true"]'])) {
+      throw new Error(`mounted-256 ${expectedHalf} half has incomplete zoom, route, region or asset evidence for ${capture.id}`);
+    }
+  }
+  for (const [index, observation] of value.systemObservations.entries()) {
+    const system = index === 0 ? "dark" : "light";
+    const zoom = observation.condition?.zoomObservation;
+    if (observation.id !== `system-${system}` || !capturedFileBelongsToHalf(observation.file, expectedHalf, candidateId) ||
+        !validDigest(observation.sha256) || observation.condition?.project !== browser.project ||
+        observation.condition?.browser !== browser.version || observation.condition?.playwright !== browser.playwright ||
+        observation.condition?.preference !== "system" || observation.condition?.mountedTheme !== "system" ||
+        observation.condition?.effectiveTheme !== system || observation.condition?.systemScheme !== system ||
+        observation.condition?.viewport?.width !== 1280 || observation.condition?.viewport?.height !== 900 ||
+        observation.condition?.viewport?.dpr !== 1 || observation.condition?.reducedMotion !== true ||
+        observation.condition?.browserZoom !== 1 || zoom?.zoomFactor !== 1 || !Number.isInteger(zoom?.tabId) ||
+        zoom.url !== `http://127.0.0.1:${selected.httpPort}${observation.route}` || !Number.isFinite(Date.parse(zoom.observedAt))) {
+      throw new Error(`mounted-256 ${expectedHalf} half lacks actual 100% system preference observation for ${system}`);
+    }
+  }
+  return value;
+}
+
 function readContainedRegularFile(root: string, relativePath: string): Buffer {
   const actualRoot = realpathSync(root);
   const file = resolveContainedPath(actualRoot, relativePath);
@@ -1044,11 +1857,12 @@ export function validateBeforeCandidateReceipt(root: string, candidateId: string
   if (!validCandidateId(candidateId)) throw new Error("Invalid before-candidate selector");
   const candidateBytes = readContainedRegularFile(root, `candidates/${candidateId}/candidate.json`);
   const candidate = JSON.parse(candidateBytes.toString("utf8")) as {
-    schemaVersion: number; candidateId: string; createdAt: string;
+    schemaVersion: number; contract?: string; candidateId: string; createdAt: string;
     half: { file: string; sha256: string; pairId: string };
   };
   if (candidate.schemaVersion !== 1 || candidate.candidateId !== candidateId || !Number.isFinite(Date.parse(candidate.createdAt)) ||
       candidate.half?.file !== `candidates/${candidateId}/captures/before/half.json` ||
+      (process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256" && candidate.contract !== "mounted-256") ||
       !validDigest(candidate.half?.sha256) || !candidate.half?.pairId) {
     throw new Error("Selected before candidate receipt has invalid identity or custody metadata");
   }
@@ -1068,6 +1882,46 @@ export function validateBeforeCandidateReceipt(root: string, candidateId: string
 }
 
 export function assertInvestigationPair(before: unknown, after: unknown) {
+  const beforeIsMounted = (before as any)?.contract === "mounted-256";
+  const afterIsMounted = (after as any)?.contract === "mounted-256";
+  if (beforeIsMounted || afterIsMounted) {
+    if (!beforeIsMounted || !afterIsMounted) throw new Error("mounted-256 evidence cannot be paired with a historical capture contract");
+    const b: any = validateHalf(before, "before");
+    const a: any = validateHalf(after, "after");
+    if (a.canonical !== true || b.canonical !== false || b.pairId === a.pairId) {
+      throw new Error("mounted-256 pair must have distinct before candidate and canonical after identities");
+    }
+    for (const key of ["database", "partition", "httpPort", "actionId", "actionName", "transactionId", "replyId", "ticketId", "actorId", "eventTime", "actionInsertedAt"] as const) {
+      if (b.selected[key] !== a.selected[key]) throw new Error(`mounted-256 pair mismatch: selected.${key}`);
+    }
+    if (JSON.stringify([...b.selected.changeIds].sort()) !== JSON.stringify([...a.selected.changeIds].sort()) ||
+        b.materializationSha256 !== a.materializationSha256 || b.historySha256 !== a.historySha256 ||
+        b.historyChangeCount !== a.historyChangeCount || b.journey.timelineUrl !== a.journey.timelineUrl ||
+        b.browser.project !== a.browser.project || b.browser.version !== a.browser.version || b.browser.playwright !== a.browser.playwright ||
+        !sameSource(b.instrumentationSource, a.instrumentationSource) || !sameSource(b.fixtureSource, a.fixtureSource) ||
+        JSON.stringify(b.app) !== JSON.stringify(a.app) || JSON.stringify(b.journey) !== JSON.stringify(a.journey)) {
+      throw new Error("mounted-256 selected source, fixture, route or materialization differs between halves");
+    }
+    const beforeById = new Map(b.captures.map((capture: any) => [capture.id, capture]));
+    for (const capture of a.captures as any[]) {
+      const previous: any = beforeById.get(capture.id);
+      if (!previous || previous.route !== capture.route || previous.state !== capture.state ||
+          JSON.stringify(normalizeMountedCondition(previous.condition)) !== JSON.stringify(normalizeMountedCondition(capture.condition)) ||
+          previous.regions.shell.selector !== capture.regions.shell.selector || previous.regions.content.selector !== capture.regions.content.selector ||
+          previous.regions.shell.coordinateSpace !== capture.regions.shell.coordinateSpace || previous.regions.content.coordinateSpace !== capture.regions.content.coordinateSpace ||
+          previous.regions.shell.scale !== capture.regions.shell.scale || previous.regions.content.scale !== capture.regions.content.scale ||
+          JSON.stringify(previous.regions.screenshotMasks) !== JSON.stringify(capture.regions.screenshotMasks) ||
+          JSON.stringify(previous.regions.shell.clipping) !== JSON.stringify(capture.regions.shell.clipping) ||
+          JSON.stringify(previous.regions.content.clipping) !== JSON.stringify(capture.regions.content.clipping)) {
+        throw new Error(`mounted-256 capture route, condition or region identity differs for ${capture.id}`);
+      }
+    }
+    if (JSON.stringify(b.systemObservations.map((v: any) => normalizeMountedCondition(v.condition))) !==
+        JSON.stringify(a.systemObservations.map((v: any) => normalizeMountedCondition(v.condition)))) {
+      throw new Error("mounted-256 system preference or browser condition differs between halves");
+    }
+    return { matched: true as const, contract: "mounted-256" as const, pairId: `${b.pairId}/${a.pairId}`, materializationSha256: b.materializationSha256 };
+  }
   const b: any = validateHalf(before, "before");
   const a: any = validateHalf(after, "after");
   if (a.canonical !== true) throw new Error("After pair half must be the selected canonical capture");
@@ -1137,15 +1991,28 @@ export function assertInvestigationReview(value: unknown, expected: Investigatio
 export function verifyBeforeReceipt() {
   const root = pairRoot();
   const candidateId = process.env.THREADLINE_PHASE250_PAIR_CANDIDATE;
-  if (!validCandidateId(candidateId)) throw new Error("Select the parent-reviewed complete Phase250 before candidate with THREADLINE_PHASE250_PAIR_CANDIDATE");
+  if (!validCandidateId(candidateId)) throw new Error(process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256"
+    ? "Select the fresh mounted-256 before candidate with THREADLINE_PHASE250_PAIR_CANDIDATE"
+    : "Select the parent-reviewed complete Phase250 before candidate with THREADLINE_PHASE250_PAIR_CANDIDATE");
   const live = checkMaterialization();
   const before = validateBeforeCandidateReceipt(root, candidateId, live);
   const captureFileCount = before.captures.length * 3 + before.systemObservations.length;
   const receipt = readAppReceipt();
   const custody = inspectOwnedListener(receipt);
-  const servingSource = sourceIdentity(receipt.checkout);
-  const testSource = sourceIdentity(repoRoot);
-  assertLaunchedSourceFreshness(receipt.launched_source, servingSource, testSource);
+  const mounted = process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256";
+  const servingSource = mounted ? mountedProductionIdentity(receipt.checkout) : sourceIdentity(receipt.checkout);
+  const testSource = mounted ? mountedProductionIdentity(repoRoot) : sourceIdentity(repoRoot);
+  if (mounted) assertMountedSourceFreshness(receipt.launched_source, servingSource, testSource);
+  else assertLaunchedSourceFreshness(receipt.launched_source, servingSource, testSource);
+  if (process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256") {
+    assertMountedAppPgBinding(receipt);
+    if (receipt.pg_system_id !== mountedSystemIdentifier() || !sameSource(receipt.instrumentation_source!, mountedInstrumentationIdentity(resolve(repoRoot, "examples/threadline_phoenix"))) ||
+        !sameSource(receipt.fixture_source!, mountedFixtureIdentity(resolve(repoRoot, "examples/threadline_phoenix")))) {
+      throw new Error("mounted-256 baseline is not bound to its current PostgreSQL, instrumentation and fixture identities");
+    }
+    const status = execFileSync("node", ["-e", "fetch(process.argv[1] + '/users/log_in').then(r => process.stdout.write(String(r.status))).catch(() => process.exit(1))", receipt.url], { encoding: "utf8", timeout: 7_000 }).trim();
+    if (status !== "200") throw new Error(`mounted-256 retained app readiness returned HTTP ${status || "no response"}`);
+  }
   if (live.sha256 !== before.materializationSha256 || live.history_sha256 !== before.historySha256 ||
       live.history_change_count !== before.historyChangeCount || receipt.port !== before.selected.httpPort ||
       realpathSync(custody.actualCwd) !== realpathSync(appWorkingDirectory(receipt))) {
@@ -1160,7 +2027,14 @@ export function verifyBeforeReceipt() {
     historySha256: live.history_sha256,
     historyChangeCount: live.history_change_count,
     captureFileCount,
-    source: "startup-bound runtime inventory, selected live rows/history and capture bytes",
+    source: process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256"
+      ? "task-owned loopback app/DB identity, exact current source and fixture inventories, live selected rows/history and immutable capture bytes"
+      : "startup-bound runtime inventory, selected live rows/history and capture bytes",
+    ...(process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256" ? {
+      contract: "mounted-256", appPid: receipt.pid, appPort: receipt.port, database: receipt.database,
+      pgSystemId: receipt.pg_system_id, instrumentationSha256: sha256(JSON.stringify(receipt.instrumentation_source)),
+      fixtureSha256: sha256(JSON.stringify(receipt.fixture_source)),
+    } : {}),
   };
   appendInvocation({ type: "check-before", ...result, status: "passed" });
   return result;
@@ -1392,6 +2266,7 @@ export async function browserCheck(gateValue: string) {
 function main() {
   const [command, argument] = process.argv.slice(2);
   const run = async () => {
+    if (command === "prepare-mounted") return prepareMountedPair();
     if (command === "check-before") return verifyBeforeReceipt();
     if (command === "browser-begin" && argument) return browserBegin(argument);
     if (command === "browser-check" && argument) return browserCheck(argument);
@@ -1400,9 +2275,11 @@ function main() {
       const live = checkMaterialization();
       const before = validateBeforeCandidateReceipt(root, argument, live);
       const receipt = readAppReceipt();
-      const serving = sourceIdentity(receipt.checkout);
-      const test = sourceIdentity(repoRoot);
-      assertLaunchedSourceFreshness(receipt.launched_source, serving, test);
+      const mounted = process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256";
+      const serving = mounted ? mountedProductionIdentity(receipt.checkout) : sourceIdentity(receipt.checkout);
+      const test = mounted ? mountedProductionIdentity(repoRoot) : sourceIdentity(repoRoot);
+      if (mounted) assertMountedSourceFreshness(receipt.launched_source, serving, test);
+      else assertLaunchedSourceFreshness(receipt.launched_source, serving, test);
       return {
         candidateIntegrity: true,
         parentAcceptance: false,
@@ -1454,7 +2331,7 @@ function main() {
       }
       return { ...matched, ...identity };
     }
-    throw new Error("Usage: operator-investigation-pair.ts check-before|candidate-check <id>|pair|browser-begin <gate>|browser-check <gate>");
+    throw new Error("Usage: operator-investigation-pair.ts prepare-mounted|check-before|candidate-check <id>|pair|browser-begin <gate>|browser-check <gate>");
   };
   void run().then((value) => process.stdout.write(`${JSON.stringify(value)}\n`)).catch((error) => {
     const message = error instanceof Error ? error.message : String(error);

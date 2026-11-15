@@ -15,6 +15,7 @@ import {
   assertLaunchedSourceFreshness,
   assertListenerIdentity,
   assertServingCheckout,
+  mountedInlineScriptDigest,
   sourceIdentity,
   validateBeforeCandidateReceipt,
   validateBrowserReport,
@@ -173,7 +174,12 @@ function makeMountedHalf(half: "before" | "after") {
   value.canonical = half === "after";
   value.pairId = `${half}-mounted-pair`;
   if (id) value.candidateId = id;
-  const route = (path: string) => `${path}?origin=timeline&from=2020-01-01T00%3A00&to=2099-01-01T00%3A00&table=ticket_replies&correlation_id=walk-acme-4521-close`;
+  const route = (path: string) => {
+    const url = new URL(path, "http://127.0.0.1");
+    url.searchParams.set("origin", "timeline");
+    for (const [key, entry] of new URL(timelineUrl, "http://127.0.0.1").searchParams) url.searchParams.set(key, entry);
+    return url.pathname + url.search;
+  };
   const specs = [
     ["home", "/audit", "home-start"],
     ["transaction", `/audit/transactions/${selected.transactionId}?origin=timeline&from=2020-01-01T00%3A00&to=2099-01-01T00%3A00&table=ticket_replies&correlation_id=walk-acme-4521-close`, "transaction-detail"],
@@ -197,7 +203,7 @@ function makeMountedHalf(half: "before" | "after") {
       route: captureRoute,
       state,
       condition: {
-        ...condition(theme, "dark"), browserZoom: 1,
+        ...condition(theme, theme), browserZoom: 1,
         zoomObservation: { tabId: 100 + captureIndex * 2 + themeIndex, url: zoomUrl, zoomFactor: 1, observedAt: "2026-11-15T10:00:00.000Z" },
       },
       shell: { file: file("shell.png"), sha256: hash("a"), bytes: 1000 },
@@ -223,8 +229,39 @@ function makeMountedHalf(half: "before" | "after") {
   value.journey.copyContext = "transaction-history";
   value.journey.returnMode = "ui-links";
   value.additionalRuntimeSources ??= structuredClone(value.additionalRuntimeSources);
-  value.instrumentationSource = { files: { "examples/threadline_phoenix/e2e/tests/operator-earned-flows.spec.ts": { sha256: hash("7"), bytes: 10 } } };
-  value.fixtureSource = { files: { "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/anchors.ex": { sha256: hash("8"), bytes: 10 } } };
+  const instrumentationFiles = [
+    "e2e/tests/operator-earned-flows.spec.ts", "e2e/tests/operator-storybook.spec.ts",
+    "e2e/support/operator-investigation-pair.ts", "e2e/support/operator-investigation-pair.test.ts",
+    "e2e/support/operator-tab-zoom.ts", "e2e/support/operator-browser-evidence.ts", "e2e/playwright.config.ts",
+  ];
+  const fixtureFiles = [
+    "DEMO-MANIFEST.md", "lib/threadline_phoenix/demo/manifest.ex", "lib/threadline_phoenix/demo/seed/anchors.ex",
+    "lib/threadline_phoenix_web/router.ex", "test/threadline_phoenix/demo_contract_test.exs",
+    "lib/threadline_phoenix_web/storybook/fixtures.ex", "storybook/patterns/acme_4521_transaction.story.exs",
+  ];
+  const identity = (files: string[]) => ({ files: Object.fromEntries(files.map((path) => {
+    const bytes = readFileSync(resolve(repoRoot, "examples/threadline_phoenix", path));
+    return [path, { sha256: digest(bytes), bytes: bytes.byteLength }];
+  })) });
+  const production = { files: { ...sourceIdentity(repoRoot).files } };
+  for (const path of ["lib/threadline/operator_surface/live/start_live.ex", "lib/threadline/operator_surface/ui/page.ex"]) {
+    const bytes = readFileSync(resolve(repoRoot, path));
+    production.files[path] = { sha256: digest(bytes), bytes: bytes.byteLength };
+  }
+  value.server.servingSource = structuredClone(production);
+  value.testSource = structuredClone(production);
+  value.instrumentationSource = identity(instrumentationFiles);
+  value.fixtureSource = identity(fixtureFiles);
+  value.app = { pid: value.server.pid, port: 4010, url: "http://127.0.0.1:4010", checkout: repoRoot,
+    cwd: resolve(repoRoot, "examples/threadline_phoenix"), dbHost: "127.0.0.1", dbPort: 60456, pgSystemId: "7708520804119234489" };
+  value.systemObservations = value.systemObservations.map((observation: any, index: number) => {
+    const system = index === 0 ? "dark" : "light";
+    const route = timelineUrl;
+    const captureRoot = id ? `candidates/${id}/captures/before/attempt` : "captures/after/attempt";
+    const currentCondition = { ...observation.condition, browserZoom: 1,
+      zoomObservation: { tabId: 200 + index, url: `http://127.0.0.1:4010${route}`, zoomFactor: 1, observedAt: "2026-11-15T10:00:00.000Z" } };
+    return { ...observation, file: `${captureRoot}/system-${system}-observation.json`, route, condition: currentCondition };
+  });
   return value;
 }
 
@@ -397,6 +434,45 @@ test("mounted-256 accepts strict Home-to-row evidence and rejects a missing chec
   const wrongRegion = structuredClone(pair.after);
   wrongRegion.captures[0]!.regions.content.image.width = 0;
   assert.throws(() => assertInvestigationPair(pair.before, wrongRegion), /region|dimension|incomplete/i);
+
+  const historicalRoute = structuredClone(pair.before);
+  historicalRoute.captures.find((capture: any) => capture.id === "reply-history-dark")!.route =
+    `/audit/rows/ticket_replies/${historicalRoute.selected.replyId}?origin=timeline&from=2020-01-01T00%3A00&to=2099-01-01T00%3A00&table=ticket_replies&correlation_id=walk-acme-4521-close`;
+  assert.throws(() => assertInvestigationPair(historicalRoute, pair.after), /route|checkpoint|incomplete/i, "legacy equivalence cannot enter mounted-256");
+
+  const staleTab = structuredClone(pair.after);
+  staleTab.captures[0]!.condition.zoomObservation.url = "http://127.0.0.1:4011/audit";
+  assert.throws(() => assertInvestigationPair(pair.before, staleTab), /zoom|condition|incomplete/i, "zoom readback must identify its own capture route");
+
+  const staleInstrumentation = structuredClone(pair.after);
+  staleInstrumentation.instrumentationSource.files["e2e/tests/operator-earned-flows.spec.ts"].sha256 = hash("9");
+  assert.throws(() => assertInvestigationPair(pair.before, staleInstrumentation), /instrumentation|source|fixture|differs/i);
+
+  const staleFixture = structuredClone(pair.after);
+  staleFixture.fixtureSource.files["storybook/patterns/acme_4521_transaction.story.exs"].sha256 = hash("8");
+  assert.throws(() => assertInvestigationPair(pair.before, staleFixture), /source|fixture|differs/i);
+
+  const staleViewport = structuredClone(pair.after);
+  staleViewport.captures[0]!.condition.viewport.dpr = 2;
+  assert.throws(() => assertInvestigationPair(pair.before, staleViewport), /condition|incomplete/i);
+});
+
+test("mounted-256 asset identity hashes an absent inline script as empty bytes", () => {
+  assert.equal(mountedInlineScriptDigest(null), digest(""));
+  assert.equal(mountedInlineScriptDigest(hash("e")), hash("e"));
+});
+
+test("mounted-256 accepts the actual light system scheme and binds system observation routes", () => {
+  const pair = makeMountedPair();
+  for (const half of [pair.before, pair.after]) {
+    const restoredDark = half.captures.find((capture: any) => capture.id === "timeline-restored-dark") as any;
+    restoredDark.condition.systemScheme = "light";
+  }
+  assert.doesNotThrow(() => assertInvestigationPair(pair.before, pair.after));
+
+  const missingRoute = makeMountedPair();
+  delete (missingRoute.before.systemObservations[0] as any).route;
+  assert.throws(() => assertInvestigationPair(missingRoute.before, missingRoute.after), /system preference|100%/i);
 });
 
 test("missing, wrong-half, noncanonical and out-of-custody halves fail closed", () => {

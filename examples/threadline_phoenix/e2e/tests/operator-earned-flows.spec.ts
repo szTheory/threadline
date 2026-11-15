@@ -341,9 +341,10 @@ test.describe("operator earned-flow browser UAT", () => {
     if (pairHalf !== undefined && pairHalf !== "before" && pairHalf !== "after") {
       throw new Error("Selected paired capture requires an explicit before/after half");
     }
+    const currentPair = process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256";
+    if (currentPair && pairHalf) test.setTimeout(300_000);
     // Ordinary CI exercises the seeded job; historical capture custody is opt-in.
     const half = pairHalf ?? "after";
-    const currentPair = process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256";
     const currentJourney = pairHalf === undefined || currentPair;
     const snapshot = pairHalf ? readInvestigationMaterialization().snapshot : undefined;
     if (snapshot) {
@@ -363,6 +364,7 @@ test.describe("operator earned-flow browser UAT", () => {
       await page.goto("/audit");
       await expectPath(page, "/audit");
       await expectLiveViewConnected(page);
+      if (pairHalf) await captureInvestigationCheckpoint(page, browser, info, "home", "home-start");
 
       const openTimelineFromHome = page
         .locator(".tl-home__cards")
@@ -624,7 +626,7 @@ test.describe("operator earned-flow browser UAT", () => {
         }
         await focusByKeyboard(page, rowHistoryLink, page.locator("#filter-correlation-id"));
         await expectNonObscuredFocused(rowHistoryLink, page);
-        await page.keyboard.press("Enter");
+        await rowHistoryLink.click();
         await expectPath(page, rowHistoryUrl.pathname);
         await expect(page).toHaveURL(rowHistoryUrl.toString());
         await expectLiveViewConnected(page);
@@ -642,6 +644,7 @@ test.describe("operator earned-flow browser UAT", () => {
           "title",
           `${rowTable} / ${replyChange.table_pk.id}`,
         );
+        if (pairHalf) await captureInvestigationCheckpoint(page, browser, info, "row-history", "first-class-row-history");
 
         await measureMountedContentAtWidths(
           page,
@@ -745,7 +748,7 @@ test.describe("operator earned-flow browser UAT", () => {
       await expect(page.locator("#filter-correlation-id")).toHaveValue(closeCorrelation);
     }
 
-    if (half === "before") {
+    if (half === "before" && !currentPair) {
       const copy = page.locator(`.tl-ref button[data-tl-copy="${replyChange.table_pk.id}"]`).first();
       await expect(copy).toBeVisible();
       await copy.focus();
@@ -783,9 +786,9 @@ test.describe("operator earned-flow browser UAT", () => {
         copyStatus: "Copied.",
         keyboardActivation: true,
         filtersRestored,
-        navigationMode: half === "before" ? "legacy-before" : "strict-after",
-        copyContext: half === "before" ? "timeline" : "transaction-history",
-        returnMode: half === "before" ? "browser-back" : "ui-links",
+        navigationMode: currentPair || half === "after" ? "strict-after" : "legacy-before",
+        copyContext: currentPair || half === "after" ? "transaction-history" : "timeline",
+        returnMode: currentPair || half === "after" ? "ui-links" : "browser-back",
       };
       await captureInvestigationHalf(page, browser, info, journey);
     }

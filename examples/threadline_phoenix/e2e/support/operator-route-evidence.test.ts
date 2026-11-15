@@ -73,6 +73,7 @@ const semanticSourcePaths = [
   "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/retention_runs.ex",
   "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/exports.ex",
   "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
+  "examples/threadline_phoenix/storybook/patterns/acme_4521_transaction.story.exs",
   "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
   "examples/threadline_phoenix/test/threadline_phoenix_web/operator_surface_test.exs",
   "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json",
