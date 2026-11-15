@@ -10,13 +10,13 @@ Make one existing Support investigation coherent to review visually across its c
 
 ### Investigation mapping
 
-- [ ] **INV-01**: A maintainer can trace the `job.acme-4521-investigation` task through its existing Home, Timeline, Transaction, History drawer and Row history steps using the current route/job/state inventory, canonical ordinary Acme #4521 fixture, audience, actor/access context, domain meaning and expected outcome.
-- [ ] **INV-02**: The investigation map identifies which compositions can reuse production UI faithfully and records a reason for each excluded step or state; it does not duplicate the whole-app inventory or force five full-page stories.
+- [x] **INV-01**: A maintainer can trace the `job.acme-4521-investigation` task through its existing Home, Timeline, Transaction, History drawer and Row history steps using the current route/job/state inventory, canonical ordinary Acme #4521 fixture, audience, actor/access context, domain meaning and expected outcome.
+- [x] **INV-02**: The investigation map identifies which compositions can reuse production UI faithfully and records a reason for each excluded step or state; it does not duplicate the whole-app inventory or force five full-page stories.
 
 ### Storybook review
 
 - [ ] **STORY-01**: PhoenixStorybook includes a bounded set of deterministic, read-only examples for the highest-value render compositions in the core investigation wherever they can faithfully reuse production renderers without substantial extraction or duplicate markup.
-- [ ] **STORY-02**: Each included example is connected to the investigation job and identifies its audience/actor, access context, domain meaning, route or flow step, fixture and represented state using the existing inventory as the coverage ledger.
+- [x] **STORY-02**: Each included example is connected to the investigation job and identifies its audience/actor, access context, domain meaning, route or flow step, fixture and represented state using the existing inventory as the coverage ledger.
 - [ ] **STORY-03**: A maintainer can use the represented examples to review task purpose, hierarchy, Threadline vocabulary, content density and responsive composition across the selected investigation; ordinary product data stays distinct from any long-content stress case.
 
 ### Behavior and evidence
@@ -42,10 +42,10 @@ Make one existing Support investigation coherent to review visually across its c
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| INV-01 | Phase 254 | Pending |
-| INV-02 | Phase 254 | Pending |
+| INV-01 | Phase 254 | Complete |
+| INV-02 | Phase 254 | Complete |
 | STORY-01 | Phase 255 | Pending |
-| STORY-02 | Phase 254 | Pending |
+| STORY-02 | Phase 254 | Complete |
 | STORY-03 | Phase 255 | Pending |
 | VERIFY-01 | Phase 256 | Pending |
 | EVIDENCE-01 | Phase 256 | Pending |

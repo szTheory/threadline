@@ -19,7 +19,7 @@ Earlier milestones and their archives are recorded in [MILESTONES](MILESTONES.md
 
 **v1.49 — Storybook-led Core Investigation UI**
 
-- [ ] **Phase 254: Scope the Core Investigation Stories** - Trace the existing Acme #4521 Support task against the route/job/state inventory and decide which compositions can be represented faithfully in Storybook.
+- [x] **Phase 254: Scope the Core Investigation Stories** - Trace the existing Acme #4521 Support task against the route/job/state inventory and decide which compositions can be represented faithfully in Storybook. (completed 2026-11-15)
 - [ ] **Phase 255: Storybook the Core Investigation** - Add or refine a bounded static story set that uses production renderers to review the task's hierarchy, vocabulary, density and responsive layout.
 - [ ] **Phase 256: Review the Mounted Investigation Journey** - Preserve the real mounted flow and produce focused, source-bound behavioral, accessibility, responsive and visual evidence.
 
@@ -68,7 +68,7 @@ Run cheap formatting, story-fixture/contracts and route-inventory consistency ch
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 254. Scope the Core Investigation Stories | 0/TBD | Not started | - |
+| 254. Scope the Core Investigation Stories | 1/1 | Complete    | 2026-11-15 |
 | 255. Storybook the Core Investigation | 0/TBD | Not started | - |
 | 256. Review the Mounted Investigation Journey | 0/TBD | Not started | - |
 
@@ -78,6 +78,6 @@ v1.49 is the active planning milestone. v1.48 remains complete, merged and close
 
 ## Next
 
-**Phase 254: Scope the Core Investigation Stories** — map the existing five-step investigation and identify faithful Storybook candidates.
+**Phase 255: Storybook the Core Investigation** — plan and implement the bounded populated transaction excerpt identified by Phase 254.
 
 After this milestone's automated behavior and evidence checks pass, stop for the maintainer's requested UI review. Capture feedback, complete bounded `$gsd-quick` cleanup tasks where appropriate, then continue the multi-milestone UI roadmap. This review is a steering loop, not a manual UAT gate for behavior that can be verified automatically.

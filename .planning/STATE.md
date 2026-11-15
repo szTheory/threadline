@@ -1,16 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.49
-milestone_name: Storybook-led Core Investigation UI
+current_phase: 255
+current_phase_name: Storybook the Core Investigation
 status: planning
-last_updated: "2026-11-15T14:58:38.365Z"
+last_updated: "2026-11-15T16:33:06.460Z"
 last_activity: 2026-11-15
+last_activity_desc: Phase 254 complete, transitioned to Phase 255
+state_head: a228275e85107e741919978a480ef9596e32e94e
 progress:
   total_phases: 3
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 1
+  completed_plans: 1
+  percent: 33
+milestone_name: Storybook-led Core Investigation UI
 ---
 
 # Project State: Threadline
@@ -21,10 +25,10 @@ See [PROJECT](PROJECT.md), updated 2026-11-15 after the v1.2.0 Hex publication a
 
 ## Current position
 
-Phase: 254 of 3 (Scope the Core Investigation Stories)
-Plan: —
+Phase: 255 of 3 (Storybook the Core Investigation)
+Plan: Not started
 Status: Ready to plan
-Last activity: 2026-11-15 — v1.49 requirements and three-phase roadmap created
+Last activity: 2026-11-15 — Phase 254 complete, transitioned to Phase 255
 
 
 ## Retained lessons and boundaries
@@ -39,4 +43,4 @@ Current open items: 0. New acknowledgments/overrides: 0. The scanner retains 78 
 
 ## Next actor
 
-The maintainer expects a long UI program across several or many milestones, systematically connecting Storybook to supported screens/states, JTBD, domain language and user flows. v1.49 is the approved Storybook-led core Acme #4521 investigation slice, not a completion attempt: reuse its existing fixture and mounted journey, add only faithful static stories that avoid duplicate screens, and minimize behavior churn. At every UI milestone close, collect maintainer feedback, do bounded `$gsd-quick` cleanup tasks, then continue to another UI milestone. Persistence/connection safety remains later unless a bounded preflight proves a material restore or PgBouncer cleanup failure; any restore-key migration that breaks the additive-only 1.x storage contract must be a deliberate 2.0 change. Accrue feedback and SEED-008 inform the UI method; v1.48 remains complete and closed. See the approved phase scope, multi-milestone UI horizon and setup reconciliation in [MILESTONE-ARC](MILESTONE-ARC.md). Next: plan Phase 254.
+The maintainer expects a long UI program across several or many milestones, systematically connecting Storybook to supported screens/states, JTBD, domain language and user flows. v1.49 is the approved Storybook-led core Acme #4521 investigation slice, not a completion attempt: reuse its existing fixture and mounted journey, add only faithful static stories that avoid duplicate screens, and minimize behavior churn. At every UI milestone close, collect maintainer feedback, do bounded `$gsd-quick` cleanup tasks, then continue to another UI milestone. Persistence/connection safety remains later unless a bounded preflight proves a material restore or PgBouncer cleanup failure; any restore-key migration that breaks the additive-only 1.x storage contract must be a deliberate 2.0 change. Accrue feedback and SEED-008 inform the UI method; v1.48 remains complete and closed. See the approved phase scope, multi-milestone UI horizon and setup reconciliation in [MILESTONE-ARC](MILESTONE-ARC.md). Next: plan Phase 255.
