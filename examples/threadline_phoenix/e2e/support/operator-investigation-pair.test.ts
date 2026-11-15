@@ -163,6 +163,75 @@ function makePair() {
   return { before: makeHalf("before"), after: makeHalf("after") };
 }
 
+function makeMountedHalf(half: "before" | "after") {
+  const value = structuredClone(makeHalf("after")) as any;
+  const selected = value.selected;
+  const id = half === "before" ? "mounted-baseline-test" : undefined;
+  value.contract = "mounted-256";
+  value.schemaVersion = 2;
+  value.half = half;
+  value.canonical = half === "after";
+  value.pairId = `${half}-mounted-pair`;
+  if (id) value.candidateId = id;
+  const route = (path: string) => `${path}?origin=timeline&from=2020-01-01T00%3A00&to=2099-01-01T00%3A00&table=ticket_replies&correlation_id=walk-acme-4521-close`;
+  const specs = [
+    ["home", "/audit", "home-start"],
+    ["transaction", `/audit/transactions/${selected.transactionId}?origin=timeline&from=2020-01-01T00%3A00&to=2099-01-01T00%3A00&table=ticket_replies&correlation_id=walk-acme-4521-close`, "transaction-detail"],
+    ["ticket-prior", route(`/audit/transactions/${selected.transactionId}/history/tickets/${selected.ticketId}?as_of=2026-05-01T00%3A00%3A00Z`), "prior-ticket-history-snapshot"],
+    ["reply-history", route(`/audit/transactions/${selected.transactionId}/history/ticket_replies/${selected.replyId}?as_of=2026-05-26T14%3A30%3A00Z`), "transaction-origin-reply-history"],
+    ["row-history", route(`/audit/rows/ticket_replies/${selected.replyId}`), "first-class-row-history"],
+    ["timeline-restored", "/audit/timeline?from=2020-01-01T00%3A00&to=2099-01-01T00%3A00&table=ticket_replies&correlation_id=walk-acme-4521-close", "filtered-timeline-return"],
+  ] as const;
+  value.captures = specs.flatMap(([prefix, captureRoute, state], captureIndex) => ( ["dark", "light"] as const).map((theme, themeIndex) => {
+    const captureId = `${prefix}-${theme}`;
+    const base = id ? `candidates/${id}/captures/before` : "captures/after";
+    const file = (name: string) => `${base}/attempt/${captureId}-${name}`;
+    const region = (selector: string, x: number, y: number, width: number, height: number) => ({
+      selector, rect: { x, y, width, height }, coordinateSpace: "viewport-css-px", scale: "css",
+      scroll: { x: 0, y: 0 }, image: { width: Math.round(width), height: Math.round(height) },
+      clipping: { ancestorSelector: ".threadline-ui", overflowX: "visible", overflowY: "visible" },
+    });
+    const zoomUrl = `http://127.0.0.1:4010${captureRoute}`;
+    return {
+      id: captureId,
+      route: captureRoute,
+      state,
+      condition: {
+        ...condition(theme, "dark"), browserZoom: 1,
+        zoomObservation: { tabId: 100 + captureIndex * 2 + themeIndex, url: zoomUrl, zoomFactor: 1, observedAt: "2026-11-15T10:00:00.000Z" },
+      },
+      shell: { file: file("shell.png"), sha256: hash("a"), bytes: 1000 },
+      content: { file: file("content.png"), sha256: hash("b"), bytes: 2000 },
+      observation: { file: file("observation.json"), sha256: hash("c"), bytes: 3000 },
+      assets: {
+        stylesheetSha256: hash("d"), fontFaceCount: currentFontNames.length,
+        fonts: Object.fromEntries(currentFontNames.map((name, index) => [name, { sha256: hash("abcdef"[index]!), bytes: 12000 + index }])),
+        fontFaces: currentFontFaces, inlineScriptSha256: hash("e"), svgCount: 26, svgMarkupSha256: hash("f"),
+      },
+      regions: {
+        shell: region(".threadline-ui", 0, 0, 1280, 1100),
+        content: region("#tl-main", 250, 80, 900, 900),
+        screenshotMasks: ["time", "[data-dynamic=\"true\"]"],
+      },
+    };
+  }));
+  value.selected.database = "threadline_phoenix_testthreadline256pair";
+  value.selected.partition = "threadline256pair";
+  value.selected.httpPort = 4010;
+  value.server.port = 4010;
+  value.journey.navigationMode = "strict-after";
+  value.journey.copyContext = "transaction-history";
+  value.journey.returnMode = "ui-links";
+  value.additionalRuntimeSources ??= structuredClone(value.additionalRuntimeSources);
+  value.instrumentationSource = { files: { "examples/threadline_phoenix/e2e/tests/operator-earned-flows.spec.ts": { sha256: hash("7"), bytes: 10 } } };
+  value.fixtureSource = { files: { "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/anchors.ex": { sha256: hash("8"), bytes: 10 } } };
+  return value;
+}
+
+function makeMountedPair() {
+  return { before: makeMountedHalf("before"), after: makeMountedHalf("after") };
+}
+
 function snapshotFor(half: ReturnType<typeof makeHalf>) {
   const selected = half.selected;
   const replyChange = {
@@ -306,6 +375,28 @@ test("legacy before keeps five font files while current after binds four approve
   const staleAfter = makeHalf("after");
   Object.assign(staleAfter.captures[0]!.assets, { fontFaces: [] });
   assert.throws(() => assertInvestigationPair(before, staleAfter), /after half has incomplete/i);
+});
+
+test("mounted-256 accepts strict Home-to-row evidence and rejects a missing checkpoint or measured condition", () => {
+  const pair = makeMountedPair();
+  assert.doesNotThrow(() => assertInvestigationPair(pair.before, pair.after), "mounted-256 must accept the complete strict pair");
+
+  const missingHome = structuredClone(pair.after);
+  missingHome.captures = missingHome.captures.filter((capture: any) => !capture.id.startsWith("home-"));
+  assert.throws(() => assertInvestigationPair(pair.before, missingHome), /Home|checkpoint|incomplete/i);
+
+  const missingRow = structuredClone(pair.after);
+  missingRow.captures = missingRow.captures.filter((capture: any) => !capture.id.startsWith("row-history-"));
+  assert.throws(() => assertInvestigationPair(pair.before, missingRow), /Row|checkpoint|incomplete/i);
+
+  const wrongZoom = structuredClone(pair.after);
+  wrongZoom.captures[0]!.condition.zoomObservation.zoomFactor = 2;
+  wrongZoom.captures[0]!.condition.browserZoom = 2;
+  assert.throws(() => assertInvestigationPair(pair.before, wrongZoom), /zoom|incomplete|condition/i);
+
+  const wrongRegion = structuredClone(pair.after);
+  wrongRegion.captures[0]!.regions.content.image.width = 0;
+  assert.throws(() => assertInvestigationPair(pair.before, wrongRegion), /region|dimension|incomplete/i);
 });
 
 test("missing, wrong-half, noncanonical and out-of-custody halves fail closed", () => {
