@@ -1,7 +1,7 @@
 ---
 phase: "255"
 slug: "storybook-the-core-investigation"
-status: complete
+status: validated
 nyquist_compliant: true
 wave_0_complete: true
 created: "2026-11-15"
@@ -79,3 +79,11 @@ All Phase 255 facts have automated source, rendered-component, inventory, or sel
 - [x] `nyquist_compliant: true` set in frontmatter after verification
 
 **Approval:** Automated validation complete; comprehensive mounted and four backstop truths remain assigned to Phase 256.
+
+## Validation Audit 2026-11-15
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
