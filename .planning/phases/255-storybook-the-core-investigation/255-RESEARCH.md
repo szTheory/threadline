@@ -1,7 +1,7 @@
 # Phase 255: Storybook the Core Investigation - Research
 
-**Researched:** 2026-11-15  
-**Domain:** Elixir, Phoenix LiveView/HEEx, PhoenixStorybook static composition  
+**Researched:** 2026-11-15<br>
+**Domain:** Elixir, Phoenix LiveView/HEEx, PhoenixStorybook static composition<br>
 **Confidence:** HIGH for local APIs, fixture boundaries and project conventions; MEDIUM for external documentation because current official PhoenixStorybook docs are newer than the locked version
 
 <user_constraints>
@@ -185,21 +185,21 @@ Keep attribution clear: an AuditTransaction groups changes; an AuditAction names
 ## Common Pitfalls
 
 ### Generated primary keys become constants
-**What goes wrong:** A plausible UUID/record key becomes an invented transaction or reply identity.  
-**Why it happens:** The live route resolves IDs from persisted captures, but static fixtures tempt authors to use literals.  
-**How to avoid:** Omit generated IDs; use canonical business identity/correlation; describe runtime resolution.  
+**What goes wrong:** A plausible UUID/record key becomes an invented transaction or reply identity.<br>
+**Why it happens:** The live route resolves IDs from persisted captures, but static fixtures tempt authors to use literals.<br>
+**How to avoid:** Omit generated IDs; use canonical business identity/correlation; describe runtime resolution.<br>
 **Warning signs:** New UUID literals, Repo/seed calls in the story, or claims it renders actual seeded resolution. [VERIFIED: examples/threadline_phoenix/e2e/support/operator-journey-inventory.json:2284-2292]
 
 ### Static rendering becomes route proof
-**What goes wrong:** HTML assertions are described as proof of auth, organization scope, persistence, navigation, clipboard or focus.  
+**What goes wrong:** HTML assertions are described as proof of auth, organization scope, persistence, navigation, clipboard or focus.<br>
 **How to avoid:** State the proof limit and retain existing mounted/seed owners; Phase 256 owns its separate route and visual checks. [VERIFIED: .planning/phases/254-scope-the-core-investigation-stories/254-STORY-MAP.md:43-46; examples/threadline_phoenix/e2e/support/operator-journey-inventory.json:171-180]
 
 ### Story becomes disconnected from the inventory
-**What goes wrong:** It cannot be traced to job, scenario, route, fixture, audience, access or state.  
+**What goes wrong:** It cannot be traced to job, scenario, route, fixture, audience, access or state.<br>
 **How to avoid:** Add its source path/locator to resource.storybook and extend the existing source-link test. [VERIFIED: examples/threadline_phoenix/e2e/support/operator-journey-inventory.json:734-745; examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs:356-373]
 
 ### Color carries all operation meaning
-**What goes wrong:** Theme or color-vision differences obscure meaning.  
+**What goes wrong:** Theme or color-vision differences obscure meaning.<br>
 **How to avoid:** Keep status/redaction words visible, semantic color as backup, and use existing dark-default/light-capable wrapper. [VERIFIED: brand/BRAND.md:25-29,338-346; examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex:6-19]
 
 ## State of the Art
@@ -326,6 +326,5 @@ Use the current stable OWASP ASVS 5.0.0 taxonomy. It renumbered chapters from ea
 - Architecture: HIGH — story, fixture, component, seed and inventory sources were inspected.
 - Pitfalls: HIGH — boundaries are explicit in locked context and Phase 254 map; newer docs do not override local source.
 
-**Research date:** 2026-11-15  
+**Research date:** 2026-11-15<br>
 **Valid until:** 2026-12-15 for this pinned stack and scope; recheck installed source before a version change.
-
