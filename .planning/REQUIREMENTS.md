@@ -15,9 +15,9 @@ Make one existing Support investigation coherent to review visually across its c
 
 ### Storybook review
 
-- [ ] **STORY-01**: PhoenixStorybook includes a bounded set of deterministic, read-only examples for the highest-value render compositions in the core investigation wherever they can faithfully reuse production renderers without substantial extraction or duplicate markup.
+- [x] **STORY-01**: PhoenixStorybook includes a bounded set of deterministic, read-only examples for the highest-value render compositions in the core investigation wherever they can faithfully reuse production renderers without substantial extraction or duplicate markup.
 - [x] **STORY-02**: Each included example is connected to the investigation job and identifies its audience/actor, access context, domain meaning, route or flow step, fixture and represented state using the existing inventory as the coverage ledger.
-- [ ] **STORY-03**: A maintainer can use the represented examples to review task purpose, hierarchy, Threadline vocabulary, content density and responsive composition across the selected investigation; ordinary product data stays distinct from any long-content stress case.
+- [x] **STORY-03**: A maintainer can use the represented examples to review task purpose, hierarchy, Threadline vocabulary, content density and responsive composition across the selected investigation; ordinary product data stays distinct from any long-content stress case.
 
 ### Behavior and evidence
 
@@ -44,8 +44,8 @@ Make one existing Support investigation coherent to review visually across its c
 | --- | --- | --- |
 | INV-01 | Phase 254 | Complete |
 | INV-02 | Phase 254 | Complete |
-| STORY-01 | Phase 255 | Pending |
+| STORY-01 | Phase 255 | Complete |
 | STORY-02 | Phase 254 | Complete |
-| STORY-03 | Phase 255 | Pending |
+| STORY-03 | Phase 255 | Complete |
 | VERIFY-01 | Phase 256 | Pending |
 | EVIDENCE-01 | Phase 256 | Pending |

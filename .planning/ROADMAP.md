@@ -45,10 +45,10 @@ Earlier milestones and their archives are recorded in [MILESTONES](MILESTONES.md
   2. The maintainer can assess purpose, hierarchy, Threadline vocabulary, content density and responsive composition across the represented task steps.
   3. Ordinary Acme #4521 data is coherent across examples, and any long-content stress example is clearly separate from ordinary product data.
   4. The examples do not imply that Storybook proves live routing, authorization, query/focus behavior, database results or mutations.
-**Plans**: 1 plan
+**Plans**: 1/1 plans executed
 
 Plans:
-- [ ] 255-01-PLAN.md — Render the ordinary Transaction excerpt and measure its Storybook breakpoint width
+- [x] 255-01-PLAN.md — Render the ordinary Transaction excerpt and measure its Storybook breakpoint width
 
 **UI hint**: yes
 
@@ -73,7 +73,7 @@ Run cheap formatting, story-fixture/contracts and route-inventory consistency ch
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 254. Scope the Core Investigation Stories | 1/1 | Complete    | 2026-11-15 |
-| 255. Storybook the Core Investigation | 0/TBD | Not started | - |
+| 255. Storybook the Core Investigation | 1/1 | In Progress | - |
 | 256. Review the Mounted Investigation Journey | 0/TBD | Not started | - |
 
 ## Current position
@@ -82,6 +82,6 @@ v1.49 is the active planning milestone. v1.48 remains complete, merged and close
 
 ## Next
 
-**Phase 255: Storybook the Core Investigation** — plan and implement the bounded populated transaction excerpt identified by Phase 254.
+**Phase 255: Storybook the Core Investigation** — the single plan is executed; parent source/security and story-content review plus phase verification remain before any Phase 256 planning.
 
 After this milestone's automated behavior and evidence checks pass, stop for the maintainer's requested UI review. Capture feedback, complete bounded `$gsd-quick` cleanup tasks where appropriate, then continue the multi-milestone UI roadmap. This review is a steering loop, not a manual UAT gate for behavior that can be verified automatically.
