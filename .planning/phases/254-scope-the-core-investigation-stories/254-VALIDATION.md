@@ -1,0 +1,68 @@
+---
+phase: "254"
+slug: "scope-the-core-investigation-stories"
+status: draft
+nyquist_compliant: false
+wave_0_complete: false
+created: "2026-11-15"
+---
+
+# Phase 254 — Validation Strategy
+
+> Per-phase validation contract for feedback sampling during execution.
+
+---
+
+## Test Infrastructure
+
+| Property | Value |
+|----------|-------|
+| **Framework** | Existing JSON source inventory plus GSD source/map review; no runtime test framework is needed for a planning artifact. |
+| **Config file** | `examples/threadline_phoenix/e2e/support/operator-journey-inventory.json` |
+| **Quick run command** | `jq -e '.surfaces | map(select(.id == "route.home" or .id == "route.timeline" or .id == "route.transaction" or .id == "route.drawer" or .id == "route.row")) | length == 5' examples/threadline_phoenix/e2e/support/operator-journey-inventory.json` |
+| **Full suite command** | `git diff --check` plus map-to-source review for every row |
+| **Estimated runtime** | < 1 second for the JSON assertion; source review is bounded to five route rows. |
+
+---
+
+## Sampling Rate
+
+- **After each map section:** Check its existing route/job/scenario identifiers and proof owner in the JSON inventory.
+- **Before phase completion:** Run the JSON identity assertion and `git diff --check`; independently review the map against its cited source locators.
+- **Max feedback latency:** < 1 second for the automated identity check.
+
+---
+
+## Per-Task Verification Map
+
+| Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
+|---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
+| 254-01-01 | 01 | 1 | INV-01 | — | Preserve read-only, org-scoped access semantics and distinguish the seeded event actor from the support operator. | source consistency | `jq -e '.scenarios[] | select(.id == "scenario.acme-4521-investigation" and .jobId == "job.acme-4521-investigation") | .selection.routeIds == ["route.home", "route.timeline", "route.transaction", "route.drawer", "route.row"]' examples/threadline_phoenix/e2e/support/operator-journey-inventory.json` | ✅ | ⬜ pending |
+| 254-01-02 | 01 | 1 | INV-02, STORY-02 | — | Do not imply that static stories perform authorization, queries, navigation, focus, or database reads. | source/map consistency | `jq -e '[.surfaces[] | select(.jobId == "job.acme-4521-investigation" and (.id == "route.home" or .id == "route.timeline" or .id == "route.transaction" or .id == "route.drawer" or .id == "route.row")) | (.proofRefs | length > 0)] | length == 5 and all' examples/threadline_phoenix/e2e/support/operator-journey-inventory.json` | ✅ | ⬜ pending |
+
+---
+
+## Wave 0 Requirements
+
+Existing inventory and proof owners cover the phase requirements. No runtime tests, new fixture registry, or new test harness are needed for this map-only phase.
+
+---
+
+## Manual-Only Verifications
+
+| Behavior | Requirement | Why Manual | Test Instructions |
+|----------|-------------|------------|-------------------|
+| The map accurately describes the existing operator task and separates each proof boundary. | INV-01, INV-02, STORY-02 | The claim is source interpretation and cannot be established by JSON parsing alone. | Review the five map rows against inventory `sourceRefs`, `proofRefs`, `uiCoverage`, the ordinary scenario record, and cited production renderers. Mark synthetic browser examples as synthetic, and every static-story exclusion with its concrete behavior or data dependency. |
+
+---
+
+## Validation Sign-Off
+
+- [ ] The map is traceable to current source identities and current route/job/scenario records.
+- [ ] Every task has a passing automated identity/source command or explicit source-review instruction.
+- [ ] Sampling continuity: every route row is checked as it is written.
+- [ ] No runtime behavior, test harness or UI implementation was added in Phase 254.
+- [ ] Static Storybook evidence and mounted behavior proof remain separate.
+- [ ] `nyquist_compliant: true` set in frontmatter after validation.
+
+**Approval:** pending
