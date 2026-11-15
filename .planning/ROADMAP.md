@@ -20,7 +20,7 @@ Earlier milestones and their archives are recorded in [MILESTONES](MILESTONES.md
 **v1.49 — Storybook-led Core Investigation UI**
 
 - [x] **Phase 254: Scope the Core Investigation Stories** - Trace the existing Acme #4521 Support task against the route/job/state inventory and decide which compositions can be represented faithfully in Storybook. (completed 2026-11-15)
-- [ ] **Phase 255: Storybook the Core Investigation** - Add or refine a bounded static story set that uses production renderers to review the task's hierarchy, vocabulary, density and responsive layout.
+- [x] **Phase 255: Storybook the Core Investigation** - Add or refine a bounded static story set that uses production renderers to review the task's hierarchy, vocabulary, density and responsive layout. (completed 2026-11-15)
 - [ ] **Phase 256: Review the Mounted Investigation Journey** - Preserve the real mounted flow and produce focused, source-bound behavioral, accessibility, responsive and visual evidence.
 
 ## Phase Details
@@ -45,7 +45,7 @@ Earlier milestones and their archives are recorded in [MILESTONES](MILESTONES.md
   2. The maintainer can assess purpose, hierarchy, Threadline vocabulary, content density and responsive composition across the represented task steps.
   3. Ordinary Acme #4521 data is coherent across examples, and any long-content stress example is clearly separate from ordinary product data.
   4. The examples do not imply that Storybook proves live routing, authorization, query/focus behavior, database results or mutations.
-**Plans**: 1/1 plans executed
+**Plans**: 1/1 plans complete
 
 Plans:
 - [x] 255-01-PLAN.md — Render the ordinary Transaction excerpt and measure its Storybook breakpoint width
@@ -73,7 +73,7 @@ Run cheap formatting, story-fixture/contracts and route-inventory consistency ch
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 254. Scope the Core Investigation Stories | 1/1 | Complete    | 2026-11-15 |
-| 255. Storybook the Core Investigation | 1/1 | In Progress | - |
+| 255. Storybook the Core Investigation | 1/1 | Complete    | 2026-11-15 |
 | 256. Review the Mounted Investigation Journey | 0/TBD | Not started | - |
 
 ## Current position
