@@ -1,4 +1,4 @@
-import { chromium, expect, Page, test } from "@playwright/test";
+import { chromium, expect, Locator, Page, TestInfo, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { installControlledClipboard, seedPaths } from "../support/operator-browser-evidence.js";
 import { fileURLToPath } from "node:url";
@@ -20,6 +20,7 @@ const rowTable = "ticket_replies";
 const investigationTitle = "Acme 4521 whole investigation";
 const investigationFrom = "2020-01-01T00:00";
 const investigationTo = "2099-01-01T00:00";
+const investigationResponsiveWidths = [375, 767, 768, 769] as const;
 const demoManifest = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../DEMO-MANIFEST.md"), "utf8");
 const closerId = demoManifest.match(/^\| Acme closer \| `closer@acme\.example\.com` \| `([^`]+)` \|$/m)?.[1];
 if (!closerId) throw new Error("DEMO-MANIFEST.md does not declare the Acme closer identity");
@@ -47,6 +48,215 @@ async function expectNoHorizontalOverflow(page: Page) {
   });
 
   expect(overflow).toBeLessThanOrEqual(1);
+}
+
+async function expectNonObscuredFocused(locator: Locator, page: Page) {
+  await expect(locator).toBeFocused();
+  await expect(locator).toBeInViewport({ ratio: 1 });
+  const focusEvidence = await locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const hit = document.elementFromPoint(
+      rect.left + Math.min(rect.width / 2, Math.max(1, rect.width - 1)),
+      rect.top + Math.min(rect.height / 2, Math.max(1, rect.height - 1)),
+    );
+
+    return {
+      focusRing:
+        style.boxShadow !== "none" ||
+        (style.outlineStyle !== "none" && style.outlineWidth !== "0px"),
+      hitTag: hit?.tagName ?? null,
+      rect: {
+        bottom: rect.bottom,
+        height: rect.height,
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        width: rect.width,
+      },
+      visible:
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.top >= 0 &&
+        rect.left >= 0 &&
+        rect.bottom <= window.innerHeight + 1 &&
+        rect.right <= window.innerWidth + 1 &&
+        !!hit &&
+        (hit === element || element.contains(hit)),
+    };
+  });
+
+  expect(focusEvidence.focusRing, JSON.stringify(focusEvidence)).toBe(true);
+  expect(
+    focusEvidence.visible,
+    `expected visible, non-obscured focus: ${JSON.stringify(focusEvidence)}`,
+  ).toBe(true);
+}
+
+async function focusByKeyboard(page: Page, locator: Locator, startFrom?: Locator, maxTabs = 40) {
+  await expect(locator).toBeVisible();
+  if (startFrom) {
+    await expect(startFrom).toBeVisible();
+    await startFrom.focus();
+    await page.keyboard.press("Tab");
+  }
+  for (let index = 0; index < maxTabs; index += 1) {
+    if (await locator.evaluate((element) => element === document.activeElement)) return;
+    await page.keyboard.press("Tab");
+  }
+  await expect(locator).toBeFocused();
+}
+
+async function measureMountedContentAtWidths(
+  page: Page,
+  owner: Locator,
+  selectors: string[],
+  label: string,
+  testInfo: TestInfo,
+) {
+  const originalViewport = page.viewportSize();
+  expect(originalViewport, `${label} needs a measured viewport`).not.toBeNull();
+  await expect(owner).toBeVisible();
+
+  const measurements = [];
+
+  for (const width of investigationResponsiveWidths) {
+    await page.setViewportSize({ width, height: 900 });
+    const measurement = await owner.evaluate(
+      (root, args) => {
+        const rect = (element: Element) => {
+          const bounds = element.getBoundingClientRect();
+          return {
+            bottom: bounds.bottom,
+            height: bounds.height,
+            left: bounds.left,
+            right: bounds.right,
+            top: bounds.top,
+            width: bounds.width,
+          };
+        };
+        const isClipping = (value: string) =>
+          ["auto", "clip", "hidden", "scroll"].includes(value);
+        const targets = args.selectors.flatMap((selector) =>
+          Array.from(root.querySelectorAll<HTMLElement>(selector)).map((element) => {
+            const bounds = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            const textRects = Array.from(range.getClientRects()).map((textRect) => ({
+              bottom: textRect.bottom,
+              height: textRect.height,
+              left: textRect.left,
+              right: textRect.right,
+              top: textRect.top,
+              width: textRect.width,
+            }));
+            const clippingAncestors = [];
+
+            for (let ancestor: HTMLElement | null = element; ancestor; ancestor = ancestor.parentElement) {
+              const ancestorStyle = getComputedStyle(ancestor);
+              const clipsX = isClipping(ancestorStyle.overflowX);
+              // Vertical scrolling is a supported way to inspect long changes and history.
+              // Only non-scrollable vertical clipping is a baseline defect.
+              const clipsY = ["clip", "hidden"].includes(ancestorStyle.overflowY);
+              if (!clipsX && !clipsY) continue;
+
+              const ancestorRect = ancestor.getBoundingClientRect();
+              const contentLeft = ancestorRect.left + ancestor.clientLeft;
+              const contentTop = ancestorRect.top + ancestor.clientTop;
+              const contentRight = contentLeft + ancestor.clientWidth;
+              const contentBottom = contentTop + ancestor.clientHeight;
+              const clipped = textRects.some((textRect) =>
+                (clipsX && (textRect.left < contentLeft - 1 || textRect.right > contentRight + 1)) ||
+                (clipsY && (textRect.top < contentTop - 1 || textRect.bottom > contentBottom + 1)),
+              );
+
+              if (clipped) {
+                clippingAncestors.push({
+                  className: typeof ancestor.className === "string" ? ancestor.className : "",
+                  id: ancestor.id || null,
+                  overflowX: ancestorStyle.overflowX,
+                  overflowY: ancestorStyle.overflowY,
+                  rect: rect(ancestor),
+                });
+              }
+            }
+
+            return {
+              className: typeof element.className === "string" ? element.className : "",
+              clippingAncestors,
+              computed: {
+                overflowWrap: style.overflowWrap,
+                textOverflow: style.textOverflow,
+                whiteSpace: style.whiteSpace,
+                wordBreak: style.wordBreak,
+              },
+              rect: rect(element),
+              scroll: {
+                clientHeight: element.clientHeight,
+                clientWidth: element.clientWidth,
+                scrollHeight: element.scrollHeight,
+                scrollWidth: element.scrollWidth,
+              },
+              selector: args.selectors.find((selector) => element.matches(selector)),
+              text: (element.textContent ?? "").trim().replace(/\\s+/g, " "),
+              textRects,
+            };
+          }),
+        );
+        const rootStyle = getComputedStyle(root);
+        const rootRect = root.getBoundingClientRect();
+
+        return {
+          document: {
+            clientWidth: document.documentElement.clientWidth,
+            horizontalOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            scrollWidth: document.documentElement.scrollWidth,
+          },
+          label: args.label,
+          owner: {
+            rect: rect(root),
+            scroll: {
+              clientWidth: root.clientWidth,
+              scrollWidth: root.scrollWidth,
+            },
+            withinViewport: rootRect.left >= -1 && rootRect.right <= window.innerWidth + 1,
+            xOverflow: rootStyle.overflowX,
+          },
+          targets,
+          viewport: { height: window.innerHeight, width: window.innerWidth },
+        };
+      },
+      { label, selectors },
+    );
+
+    expect(measurement.targets.length, `${label} measurement at ${width}px`).toBeGreaterThan(0);
+    expect(
+      Number.isFinite(measurement.document.horizontalOverflow),
+      `${label} document overflow measurement at ${width}px must be finite`,
+    ).toBe(true);
+    expect.soft(
+      measurement.document.horizontalOverflow,
+      `VISUAL BASELINE [${label}] document horizontal overflow at ${width}px: ${JSON.stringify(measurement.document)}`,
+    ).toBeLessThanOrEqual(1);
+    expect.soft(
+      measurement.owner.withinViewport,
+      `VISUAL BASELINE [${label}] owner bounds at ${width}px: ${JSON.stringify(measurement.owner)}`,
+    ).toBe(true);
+    for (const target of measurement.targets) {
+      expect.soft(
+        target.clippingAncestors,
+        `VISUAL BASELINE [${label}] text clipping at ${width}px: ${JSON.stringify(target)}`,
+      ).toEqual([]);
+    }
+    measurements.push(measurement);
+  }
+
+  await testInfo.attach(`${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-responsive-geometry`, {
+    body: Buffer.from(`${JSON.stringify({ label, measurements }, null, 2)}\n`),
+    contentType: "application/json",
+  });
+  await page.setViewportSize(originalViewport!);
 }
 
 async function expectPath(page: Page, path: string) {
@@ -133,6 +343,8 @@ test.describe("operator earned-flow browser UAT", () => {
     }
     // Ordinary CI exercises the seeded job; historical capture custody is opt-in.
     const half = pairHalf ?? "after";
+    const currentPair = process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256";
+    const currentJourney = pairHalf === undefined || currentPair;
     const snapshot = pairHalf ? readInvestigationMaterialization().snapshot : undefined;
     if (snapshot) {
       const [action] = snapshot.actions as Array<Record<string, any>>;
@@ -147,8 +359,33 @@ test.describe("operator earned-flow browser UAT", () => {
     }
 
     const timelineUrl = investigationSearch();
-    await page.goto(timelineUrl);
-    await expectLiveViewConnected(page);
+    if (currentJourney) {
+      await page.goto("/audit");
+      await expectPath(page, "/audit");
+      await expectLiveViewConnected(page);
+
+      const openTimelineFromHome = page
+        .locator(".tl-home__cards")
+        .getByRole("link", { name: "Open the timeline", exact: true });
+      await expect(openTimelineFromHome).toBeVisible();
+      await expect(openTimelineFromHome).toHaveAttribute("href", "/audit/timeline");
+      await openTimelineFromHome.click();
+      await expectPath(page, "/audit/timeline");
+      await expectLiveViewConnected(page);
+
+      const filters = page.locator("#timeline-filters");
+      await expect(filters).toBeVisible();
+      await filters.locator("#filter-from").fill(investigationFrom);
+      await filters.locator("#filter-to").fill(investigationTo);
+      await filters.locator("#filter-table").fill(rowTable);
+      await filters.locator("#filter-correlation-id").fill(closeCorrelation);
+      await filters.locator("#filter-correlation-id").press("Enter");
+      await expect(page).toHaveURL(new URL(timelineUrl, page.url()).toString());
+      await expectLiveViewConnected(page);
+    } else {
+      await page.goto(timelineUrl);
+      await expectLiveViewConnected(page);
+    }
     const actualUrl = new URL(page.url());
     expect(actualUrl.pathname + actualUrl.search).toBe(timelineUrl);
     await expect(page.locator("#filter-from")).toHaveValue(investigationFrom);
@@ -205,6 +442,23 @@ test.describe("operator earned-flow browser UAT", () => {
     const replyChange = snapshot?.changes.find((change: any) => change.table_name === rowTable) as any ?? await changeIdentity(rowTable);
     const ticketChange = snapshot?.changes.find((change: any) => change.table_name === "tickets") as any ?? await changeIdentity("tickets");
     if (pairHalf) await captureInvestigationCheckpoint(page, browser, info, "transaction", "transaction-detail");
+    if (currentJourney) {
+      await measureMountedContentAtWidths(
+        page,
+        page.locator("#tl-main"),
+        [
+          ".tl-detail-header__title",
+          ".tl-detail-header__meta .tl-kv__row",
+          ".tl-change__op",
+          ".tl-change__table",
+          ".tl-kv__key",
+          ".tl-diff__axis-label",
+          ".tl-value",
+        ],
+        "Transaction",
+        info,
+      );
+    }
 
     const replyRow = transactionRows.filter({ hasText: rowTable });
     await expect(replyRow).toContainText("Thanks — we're closing this out.");
@@ -249,22 +503,77 @@ test.describe("operator earned-flow browser UAT", () => {
     await expectPath(page, `/audit/transactions/${transaction.id}`);
     await expectLiveViewConnected(page);
 
-    if (half === "after") {
+    if (half === "after" || currentPair) {
       const transactionReplyRow = page.getByTestId("transaction-change-row").filter({ hasText: rowTable });
       const transactionReplyHistoryLink = transactionReplyRow.getByTestId("row-history-link");
       const transactionReplyHistoryHref = await transactionReplyHistoryLink.getAttribute("href");
       expect(transactionReplyHistoryHref).not.toBeNull();
       const transactionReplyHistoryUrl = new URL(transactionReplyHistoryHref!, page.url());
       expect(transactionReplyHistoryUrl.pathname).toBe(`/audit/transactions/${transaction.id}/history/${rowTable}/${replyChange.table_pk.id}`);
-      await transactionReplyHistoryLink.click();
+      if (currentJourney) {
+        expect(transactionReplyHistoryUrl.searchParams.get("origin")).toBe("timeline");
+        for (const key of ["from", "to", "table", "correlation_id"] as const) {
+          expect(transactionReplyHistoryUrl.searchParams.get(key)).toBe(
+            new URL(timelineUrl, page.url()).searchParams.get(key),
+          );
+        }
+        await transactionReplyHistoryLink.scrollIntoViewIfNeeded();
+        await focusByKeyboard(page, transactionReplyHistoryLink);
+        await expectNonObscuredFocused(transactionReplyHistoryLink, page);
+        await page.keyboard.press("Enter");
+      } else {
+        await transactionReplyHistoryLink.click();
+      }
       await expectPath(page, transactionReplyHistoryUrl.pathname);
+      await expect(page).toHaveURL(transactionReplyHistoryUrl.toString());
       await expectLiveViewConnected(page);
       const strictHistory = page.getByTestId("row-history-drawer");
       await expect(strictHistory).toBeVisible();
+      const transactionHistoryDialog = strictHistory.getByRole("dialog", { name: /Row history/ });
+      await expect(transactionHistoryDialog).toBeVisible();
+      await expect(transactionHistoryDialog).toHaveAttribute("aria-modal", "true");
+      const transactionHistoryClose = transactionHistoryDialog.getByRole("link", { name: "Close", exact: true });
+      await expectNonObscuredFocused(transactionHistoryClose, page);
       await expect(strictHistory).toContainText("Row timeline");
       await expect(strictHistory).toContainText("Thanks — we're closing this out.");
       await expect(strictHistory).toContainText("[REDACTED]");
       if (pairHalf) await captureInvestigationCheckpoint(page, browser, info, "reply-history", "transaction-origin-reply-history");
+      if (currentJourney) {
+        await measureMountedContentAtWidths(
+          page,
+          strictHistory,
+          [
+            ".tl-subview__title",
+            ".tl-subview__timeline li",
+            ".tl-subview__timeline time",
+            "label",
+            ".tl-kv__key",
+            ".tl-value",
+          ],
+          "Transaction history drawer",
+          info,
+        );
+      }
+
+      const transactionHistorySnapshot = transactionHistoryDialog.getByLabel("View snapshot at");
+      if (currentJourney) {
+        await focusByKeyboard(page, transactionHistorySnapshot);
+        await expectNonObscuredFocused(transactionHistorySnapshot, page);
+        await transactionHistorySnapshot.fill("2026-05-26T14:31");
+        await expect
+          .poll(() => new URL(page.url()).searchParams.get("as_of"))
+          .toBe("2026-05-26T14:31:00Z");
+        await expectLiveViewConnected(page);
+        await expectNonObscuredFocused(transactionHistorySnapshot, page);
+        const patchedHistoryUrl = new URL(page.url());
+        expect(patchedHistoryUrl.pathname).toBe(transactionReplyHistoryUrl.pathname);
+        expect(patchedHistoryUrl.searchParams.get("origin")).toBe("timeline");
+        for (const key of ["from", "to", "table", "correlation_id"] as const) {
+          expect(patchedHistoryUrl.searchParams.get(key)).toBe(
+            new URL(timelineUrl, page.url()).searchParams.get(key),
+          );
+        }
+      }
 
       const historyCopy = strictHistory.locator(`.tl-ref button[data-tl-copy="${replyChange.table_pk.id}"]`).first();
       await expect(historyCopy).toBeVisible();
@@ -280,9 +589,12 @@ test.describe("operator earned-flow browser UAT", () => {
       await expect(historyCopy).toBeFocused();
       expect(await page.evaluate(() => (window as any).__threadlinePhase250Clipboard.fallbackCalls)).toBe(0);
 
-      await strictHistory.getByRole("link", { name: "Close", exact: true }).click();
-      await expectPath(page, `/audit/transactions/${transaction.id}`);
+      if (currentJourney) await transactionHistoryClose.press("Enter");
+      else await transactionHistoryClose.click();
+      await expectPath(page, transactionUrl.pathname);
+      await expect(page).toHaveURL(transactionUrl.toString());
       await expectLiveViewConnected(page);
+      if (currentJourney) await expectNonObscuredFocused(transactionReplyHistoryLink, page);
       const openTimeline = page.getByRole("link", { name: "Open timeline", exact: true }).first();
       await expect(openTimeline).toBeVisible();
       await openTimeline.click();
@@ -297,6 +609,83 @@ test.describe("operator earned-flow browser UAT", () => {
         .filter({ hasText: closeCorrelation })
         .filter({ hasText: rowTable });
       await expect(restoredRow).toHaveCount(1);
+
+      if (currentJourney) {
+        const rowHistoryLink = restoredRow.getByTestId("timeline-row-history-link");
+        const rowHistoryHref = await rowHistoryLink.getAttribute("href");
+        expect(rowHistoryHref).not.toBeNull();
+        const rowHistoryUrl = new URL(rowHistoryHref!, page.url());
+        expect(rowHistoryUrl.pathname).toBe(`/audit/rows/${rowTable}/${replyChange.table_pk.id}`);
+        expect(rowHistoryUrl.searchParams.get("origin")).toBe("timeline");
+        for (const key of ["from", "to", "table", "correlation_id"] as const) {
+          expect(rowHistoryUrl.searchParams.get(key)).toBe(
+            new URL(timelineUrl, page.url()).searchParams.get(key),
+          );
+        }
+        await focusByKeyboard(page, rowHistoryLink, page.locator("#filter-correlation-id"));
+        await expectNonObscuredFocused(rowHistoryLink, page);
+        await page.keyboard.press("Enter");
+        await expectPath(page, rowHistoryUrl.pathname);
+        await expect(page).toHaveURL(rowHistoryUrl.toString());
+        await expectLiveViewConnected(page);
+
+        const rowHistoryDrawer = page.getByTestId("row-history-drawer");
+        const rowHistoryDialog = rowHistoryDrawer.getByRole("dialog", { name: /Row history/ });
+        await expect(rowHistoryDrawer).toBeVisible();
+        await expect(rowHistoryDialog).toBeVisible();
+        await expect(rowHistoryDialog).toHaveAttribute("aria-modal", "true");
+        const rowHistoryClose = rowHistoryDialog.getByRole("link", { name: "Close", exact: true });
+        await expect(rowHistoryClose).toBeFocused();
+        await expect(rowHistoryDrawer).toContainText("Thanks — we're closing this out.");
+        await expect(rowHistoryDrawer).toContainText("[REDACTED]");
+        await expect(rowHistoryDrawer.locator("h3")).toHaveAttribute(
+          "title",
+          `${rowTable} / ${replyChange.table_pk.id}`,
+        );
+
+        await measureMountedContentAtWidths(
+          page,
+          rowHistoryDrawer,
+          [
+            ".tl-subview__title",
+            ".tl-subview__timeline li",
+            ".tl-subview__timeline time",
+            "label",
+            ".tl-kv__key",
+            ".tl-value",
+          ],
+          "First-class row history drawer",
+          info,
+        );
+        const rowHistorySnapshot = rowHistoryDialog.getByLabel("View snapshot at");
+        await focusByKeyboard(page, rowHistorySnapshot);
+        await expectNonObscuredFocused(rowHistorySnapshot, page);
+        await rowHistorySnapshot.fill("2026-05-26T14:31");
+        await expect
+          .poll(() => new URL(page.url()).searchParams.get("as_of"))
+          .toBe("2026-05-26T14:31:00Z");
+        await expectLiveViewConnected(page);
+        await expectNonObscuredFocused(rowHistorySnapshot, page);
+        const selectedRowHistoryUrl = new URL(page.url());
+        expect(selectedRowHistoryUrl.pathname).toBe(rowHistoryUrl.pathname);
+        expect(selectedRowHistoryUrl.searchParams.get("origin")).toBe("timeline");
+        for (const key of ["from", "to", "table", "correlation_id"] as const) {
+          expect(selectedRowHistoryUrl.searchParams.get(key)).toBe(
+            new URL(timelineUrl, page.url()).searchParams.get(key),
+          );
+        }
+
+        await rowHistoryClose.press("Enter");
+        await expectPath(page, "/audit/timeline");
+        await expect(page).toHaveURL(expectedTimelineUrl);
+        await expectLiveViewConnected(page);
+        const returnedTimelineUrl = new URL(page.url());
+        expect(returnedTimelineUrl.searchParams.has("origin")).toBe(false);
+        expect(returnedTimelineUrl.searchParams.has("as_of")).toBe(false);
+        for (const [selector, expected] of [["#filter-from", investigationFrom], ["#filter-to", investigationTo], ["#filter-table", rowTable], ["#filter-correlation-id", closeCorrelation]] as const) {
+          await expect(page.locator(selector)).toHaveValue(expected);
+        }
+      }
     } else {
 
       // Legacy before evidence records the routes the current UI actually supports.
