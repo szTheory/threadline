@@ -61,12 +61,12 @@ Plans:
   2. Changed owners satisfy focused keyboard/accessibility and responsive checks at the existing relevant widths.
   3. A reviewer can compare matched visual evidence tied to source revision, route/state, fixture, container, viewport, theme and zoom.
   4. An independent whole-task review records findings and proof limits without claiming that automated or agent review establishes human comprehension.
-**Plans**: 0/2 plans executed
+**Plans**: 2/2 plans executed
 **Wave 1**
-- [ ] 256-01-PLAN.md — Complete the ordinary mounted journey and preserve verified baseline captures
+- [x] 256-01-PLAN.md — Complete the ordinary mounted journey and preserve verified baseline captures
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 256-02-PLAN.md — Correct confirmed visual findings and accept matched whole-task evidence
+- [x] 256-02-PLAN.md — Correct confirmed visual findings and accept matched whole-task evidence
 **UI hint**: yes
 
 ### Cross-cutting verification
@@ -79,14 +79,14 @@ Run cheap formatting, story-fixture/contracts and route-inventory consistency ch
 |-------|----------------|--------|-----------|
 | 254. Scope the Core Investigation Stories | 1/1 | Complete    | 2026-11-15 |
 | 255. Storybook the Core Investigation | 1/1 | Complete    | 2026-11-15 |
-| 256. Review the Mounted Investigation Journey | 0/2 | Planned     | - |
+| 256. Review the Mounted Investigation Journey | 2/2 | In Progress | - |
 
 ## Current position
 
-v1.49 is the active planning milestone. v1.48 remains complete, merged and closed; its archive preserves verification evidence and limits. No implementation phase has started.
+v1.49 is the active milestone. Both Phase 256 plans are executed; normal phase verification remains before the maintainer review handoff. v1.48 remains complete, merged and closed; its archive preserves verification evidence and limits. No successor milestone is selected.
 
 ## Next
 
-**Phase 256: Review the Mounted Investigation Journey** — execute the two checked plans in order, then complete final verification and stop at the v1.49 maintainer review.
+**Phase 256: Review the Mounted Investigation Journey** — complete normal phase verification, then stop at the v1.49 maintainer review. Do not start another phase or milestone here.
 
 After this milestone's automated behavior and evidence checks pass, stop for the maintainer's requested UI review. Capture feedback, complete bounded `$gsd-quick` cleanup tasks where appropriate, then continue the multi-milestone UI roadmap. This review is a steering loop, not a manual UAT gate for behavior that can be verified automatically.
