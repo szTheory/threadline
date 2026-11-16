@@ -1342,8 +1342,53 @@ First-class light mode for the operator surface without disturbing the dark defa
 
 Actual final browser report durations are317.890s desktop/263.130s mobile, with no retries/flakes/unexpected results. No total-session, whole-workflow speedup or token-cost percentage is inferred. Measured archive-contract and input-volume observations remain in the [detailed retained retrospective](research/2026-11-12-autonomous-run-retrospective.md). No speculative cache, concurrency or dependency change was introduced.
 
+## Milestone: v1.49 — Storybook-led Core Investigation UI
+
+**Completed:** 2026-11-16 (planning milestone; no package release)
+**Phases:** 3 | **Plans:** 4 | **Requirements:** 7/7
+
+### What was built
+
+- Mapped the existing Acme #4521 investigation job to its routes, ordinary fixture, actors/access, renderer candidates and proof limits.
+- Added a static Storybook Transaction excerpt composed from production renderers, while keeping real route/query/return/focus behavior with the mounted journey.
+- Verified the retained mounted flow and source-bound evidence, with visual-evidence limits and carry-forwards recorded in the archive.
+- The maintainer reviewed the UI, supplied screenshots and authorized a multi-milestone continuation; one bounded Storybook preview/overlay quick task followed separately.
+
+### What worked
+
+- Reusing the canonical job and fixture kept the first Storybook slice task-coherent and avoided a parallel screen inventory.
+- Separating static rendering claims from mounted behavior preserved clear security and product boundaries.
+- Reviewing current source before treating screenshots as proof prevented old preview captures from becoming false evidence of today's output.
+- Archiving the complete phase tree and recording approved carry-forwards made the next slice's scope legible.
+
+### What was inefficient
+
+- The retained responsive Storybook receipt predated a later preview CSS change, so it could not establish the current browser output.
+- The Acme Storybook excerpt does not yet match the final mounted Transaction correlation hierarchy; this is an explicit fidelity warning for later UI review.
+- A retained screenshot stops before the bottom of its second card; it supports only the visible content and viewport that it actually contains.
+
+### Patterns established
+
+- Treat PhoenixStorybook as a static component/state catalog; keep navigation, authorization, query behavior, focus return, database reads and mutations with mounted owners.
+- Check the served revision and assets before interpreting visual evidence; bind screenshots to source, fixture, state, theme, viewport and zoom.
+- Continue the UI as bounded JTBD milestones with maintainer feedback and small quick-cleanup work between cycles.
+
+### Key lessons
+
+1. A green story contract or correct asset reference does not prove the browser served the expected output; verify the rendered page.
+2. Do not call a job missing until the catalog has been checked. Exports and Retention already had stories; Coverage readiness is the next distinct missing job.
+3. Keep old images as reports of the state they captured, and recapture only after confirming the current checkout and asset custody.
+4. Carry-forward acknowledgment preserves an issue and its trigger; it does not fix it or justify expanding the current milestone.
+
+### Cost observations
+
+- Model mix and total session usage: not instrumented in this planning archive.
+- Verification receipts were reviewed from phase artifacts; no fresh browser, runtime, tests, CI or screenshot capture was started during closeout.
+- No package release, remote push or Git tag was produced.
+
 ## Cross-Milestone Trends
 
+- v1.49 confirms that Storybook visual evidence must bind to the served source/assets and show the content under review; a stale or cropped screenshot cannot establish the current rendered state.
 - v1.47 shows that release automation needs the commit-type discipline to hold up: a correct pipeline still opened an empty, red release PR because a CI-only change used a releasable type. It also shows pre-registered replays can replace paid measurement rounds.
 - v1.43 shows that measure-first also works as a way to decline work: the SEED-006 classifier was closed on data, and a phase that did not move the critical path took no credit for it. It also showed that release hygiene is part of shipping: a correct fix under a non-releasable squash subject never reaches adopters.
 - v1.42 shows the value of landing a milestone within days of finishing it: the release came out exactly as proposed, and PR CI (fresh database) caught what local gates could not.

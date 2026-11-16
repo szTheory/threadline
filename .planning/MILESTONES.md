@@ -14,7 +14,7 @@
 
 **Closeout type:** `override_closeout` because the maintainer explicitly approved three audit carry-forwards; 3 newly acknowledged and 78 previously acknowledged entries carried forward (81 total, see [STATE.md](STATE.md)). No item is claimed fixed by acknowledgment. Two additional non-blocking Storybook fidelity/evidence warnings remain disclosed in the audit.
 
-**Archive:** [roadmap](milestones/v1.49-ROADMAP.md), [requirements](milestones/v1.49-REQUIREMENTS.md), [audit](milestones/v1.49-MILESTONE-AUDIT.md), [phase records](milestones/v1.49-phases/). No package version, release or Git tag was created for this planning milestone.
+**Archive:** [roadmap](milestones/v1.49-ROADMAP.md), [requirements](milestones/v1.49-REQUIREMENTS.md), [audit](milestones/v1.49-MILESTONE-AUDIT.md), [phase records](milestones/v1.49-phases/). The local GSD milestone tag `v1.49` marks the planning archive; it is not a package version or Hex release and is not pushed.
 
 **What is next:** v1.50 Storybook Brand Foundation and Coverage Readiness; apply the approved brand to shared Threadline preview/content, verify the served revision and assets, then add one missing supported Coverage-readiness job slice if the production renderer can be reused faithfully. Continue the multi-milestone UI program; v1.48 remains complete and closed.
 
