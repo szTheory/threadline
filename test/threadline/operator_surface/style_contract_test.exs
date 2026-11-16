@@ -15,6 +15,15 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     refute selector_block!(src, ".tl-card__title") =~ "var(--tl-font-heading)"
   end
 
+  test "card body copy uses the approved reading size and body line height" do
+    src = File.read!("lib/threadline/operator_surface/style/06_layout_primitives.css")
+
+    assert_exact_selector_contains(src, ".tl-card__body", [
+      "font-size: var(--tl-font-size-body);",
+      "line-height: var(--tl-line-body);"
+    ])
+  end
+
   test "investigation results keep card emphasis and history clears the fixed app bar" do
     src = StyleSource.read!()
 
@@ -252,14 +261,10 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
   end
 
   test "phase 139 shell navigation primitives stay mobile-reachable and token-backed" do
-    src = StyleSource.read!()
-
     topbar_section =
-      src
+      File.read!("lib/threadline/operator_surface/style/02_base_shell.css")
       |> String.split(".tl-topbar {")
       |> Enum.at(1)
-      |> String.split("/* Mobile-first base:")
-      |> List.first()
 
     for selector <- [
           ".tl-topbar__brand-logo",

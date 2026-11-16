@@ -1,0 +1,790 @@
+{
+  "route": "/dev/storybook/overlays/modal",
+  "fixtureMarker": "Destructive confirmation modal",
+  "widths": [
+    320,
+    375,
+    768,
+    1280
+  ],
+  "measurements": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [
+        "dark"
+      ],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [
+        {
+          "theme": "dark",
+          "className": "tl-page__title",
+          "text": "Destructive confirmation modal",
+          "rect": {
+            "x": 30,
+            "y": 313,
+            "width": 260,
+            "height": 67.1875,
+            "top": 313,
+            "right": 290,
+            "bottom": 380.1875,
+            "left": 30
+          },
+          "textRects": [
+            {
+              "top": 312,
+              "right": 170.421875,
+              "bottom": 347,
+              "left": 30,
+              "width": 140.421875,
+              "height": 35
+            },
+            {
+              "top": 345.59375,
+              "right": 271.875,
+              "bottom": 380.59375,
+              "left": 30,
+              "width": 241.875,
+              "height": 35
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Familjen Grotesk\", \"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "28px",
+            "fontWeight": "600",
+            "lineHeight": "33.6px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "dark",
+          "className": "tl-page__lede",
+          "text": "An isolated, inert example of the permanent retention-prune confirmation.",
+          "rect": {
+            "x": 30,
+            "y": 384.1875,
+            "width": 260,
+            "height": 28.78125,
+            "top": 384.1875,
+            "right": 290,
+            "bottom": 412.96875,
+            "left": 30
+          },
+          "textRects": [
+            {
+              "top": 383.1875,
+              "right": 268.53125,
+              "bottom": 399.1875,
+              "left": 30,
+              "width": 238.53125,
+              "height": 16
+            },
+            {
+              "top": 397.578125,
+              "right": 189.890625,
+              "bottom": 413.578125,
+              "left": 30,
+              "width": 159.890625,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "dark",
+          "className": "tl-button tl-button--primary",
+          "text": "Review prune confirmation",
+          "rect": {
+            "x": 30,
+            "y": 412.96875,
+            "width": 220.765625,
+            "height": 42.796875,
+            "top": 412.96875,
+            "right": 250.765625,
+            "bottom": 455.765625,
+            "left": 30
+          },
+          "textRects": [
+            {
+              "top": 422.96875,
+              "right": 237.765625,
+              "bottom": 443.96875,
+              "left": 43,
+              "width": 194.765625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 375,
+        "scrollWidth": 375,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [
+        "dark"
+      ],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [
+        {
+          "theme": "dark",
+          "className": "tl-page__title",
+          "text": "Destructive confirmation modal",
+          "rect": {
+            "x": 30,
+            "y": 313,
+            "width": 315,
+            "height": 67.1875,
+            "top": 313,
+            "right": 345,
+            "bottom": 380.1875,
+            "left": 30
+          },
+          "textRects": [
+            {
+              "top": 312,
+              "right": 170.421875,
+              "bottom": 347,
+              "left": 30,
+              "width": 140.421875,
+              "height": 35
+            },
+            {
+              "top": 345.59375,
+              "right": 271.875,
+              "bottom": 380.59375,
+              "left": 30,
+              "width": 241.875,
+              "height": 35
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Familjen Grotesk\", \"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "28px",
+            "fontWeight": "600",
+            "lineHeight": "33.6px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "dark",
+          "className": "tl-page__lede",
+          "text": "An isolated, inert example of the permanent retention-prune confirmation.",
+          "rect": {
+            "x": 30,
+            "y": 384.1875,
+            "width": 315,
+            "height": 28.78125,
+            "top": 384.1875,
+            "right": 345,
+            "bottom": 412.96875,
+            "left": 30
+          },
+          "textRects": [
+            {
+              "top": 383.1875,
+              "right": 325.65625,
+              "bottom": 399.1875,
+              "left": 30,
+              "width": 295.65625,
+              "height": 16
+            },
+            {
+              "top": 397.578125,
+              "right": 135.75,
+              "bottom": 413.578125,
+              "left": 30,
+              "width": 105.75,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "dark",
+          "className": "tl-button tl-button--primary",
+          "text": "Review prune confirmation",
+          "rect": {
+            "x": 30,
+            "y": 412.96875,
+            "width": 220.765625,
+            "height": 42.796875,
+            "top": 412.96875,
+            "right": 250.765625,
+            "bottom": 455.765625,
+            "left": 30
+          },
+          "textRects": [
+            {
+              "top": 422.96875,
+              "right": 237.765625,
+              "bottom": 443.96875,
+              "left": 43,
+              "width": 194.765625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [
+        "dark"
+      ],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [
+        {
+          "theme": "dark",
+          "className": "tl-page__title",
+          "text": "Destructive confirmation modal",
+          "rect": {
+            "x": 183.296875,
+            "y": 283,
+            "width": 401.40625,
+            "height": 33.59375,
+            "top": 283,
+            "right": 584.703125,
+            "bottom": 316.59375,
+            "left": 183.296875
+          },
+          "textRects": [
+            {
+              "top": 282,
+              "right": 571.171875,
+              "bottom": 317,
+              "left": 183.296875,
+              "width": 387.875,
+              "height": 35
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Familjen Grotesk\", \"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "28px",
+            "fontWeight": "600",
+            "lineHeight": "33.6px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "dark",
+          "className": "tl-page__lede",
+          "text": "An isolated, inert example of the permanent retention-prune confirmation.",
+          "rect": {
+            "x": 183.296875,
+            "y": 320.59375,
+            "width": 401.40625,
+            "height": 14.390625,
+            "top": 320.59375,
+            "right": 584.703125,
+            "bottom": 334.984375,
+            "left": 183.296875
+          },
+          "textRects": [
+            {
+              "top": 319.59375,
+              "right": 584.703125,
+              "bottom": 335.59375,
+              "left": 183.296875,
+              "width": 401.40625,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "dark",
+          "className": "tl-button tl-button--primary",
+          "text": "Review prune confirmation",
+          "rect": {
+            "x": 183.296875,
+            "y": 334.984375,
+            "width": 220.765625,
+            "height": 42.796875,
+            "top": 334.984375,
+            "right": 404.0625,
+            "bottom": 377.78125,
+            "left": 183.296875
+          },
+          "textRects": [
+            {
+              "top": 344.984375,
+              "right": 391.0625,
+              "bottom": 365.984375,
+              "left": 196.296875,
+              "width": 194.765625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 1280,
+        "scrollWidth": 1280,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [
+        "dark"
+      ],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [
+        {
+          "theme": "dark",
+          "className": "tl-page__title",
+          "text": "Destructive confirmation modal",
+          "rect": {
+            "x": 302,
+            "y": 817.609375,
+            "width": 340,
+            "height": 67.1875,
+            "top": 817.609375,
+            "right": 642,
+            "bottom": 884.796875,
+            "left": 302
+          },
+          "textRects": [
+            {
+              "top": 816.609375,
+              "right": 442.421875,
+              "bottom": 851.609375,
+              "left": 302,
+              "width": 140.421875,
+              "height": 35
+            },
+            {
+              "top": 850.203125,
+              "right": 543.875,
+              "bottom": 885.203125,
+              "left": 302,
+              "width": 241.875,
+              "height": 35
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Familjen Grotesk\", \"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "28px",
+            "fontWeight": "600",
+            "lineHeight": "33.6px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "dark",
+          "className": "tl-page__lede",
+          "text": "An isolated, inert example of the permanent retention-prune confirmation.",
+          "rect": {
+            "x": 302,
+            "y": 888.796875,
+            "width": 340,
+            "height": 28.78125,
+            "top": 888.796875,
+            "right": 642,
+            "bottom": 917.578125,
+            "left": 302
+          },
+          "textRects": [
+            {
+              "top": 887.796875,
+              "right": 597.65625,
+              "bottom": 903.796875,
+              "left": 302,
+              "width": 295.65625,
+              "height": 16
+            },
+            {
+              "top": 902.1875,
+              "right": 407.75,
+              "bottom": 918.1875,
+              "left": 302,
+              "width": 105.75,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "dark",
+          "className": "tl-button tl-button--primary",
+          "text": "Review prune confirmation",
+          "rect": {
+            "x": 302,
+            "y": 917.578125,
+            "width": 220.765625,
+            "height": 42.796875,
+            "top": 917.578125,
+            "right": 522.765625,
+            "bottom": 960.375,
+            "left": 302
+          },
+          "textRects": [
+            {
+              "top": 927.578125,
+              "right": 509.765625,
+              "bottom": 948.578125,
+              "left": 315,
+              "width": 194.765625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        }
+      ]
+    }
+  ],
+  "tableScroll": null,
+  "verticalScroll": {
+    "before": [
+      {
+        "tagName": "div",
+        "id": "psb-live-container",
+        "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+        "rect": {
+          "x": 240,
+          "y": 0,
+          "width": 1040,
+          "height": 900
+        },
+        "clientHeight": 900,
+        "scrollHeight": 1597,
+        "scrollTop": 0
+      }
+    ],
+    "after": [
+      {
+        "tagName": "div",
+        "id": "psb-live-container",
+        "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+        "rect": {
+          "x": 240,
+          "y": 0,
+          "width": 1040,
+          "height": 900
+        },
+        "clientHeight": 900,
+        "scrollHeight": 1597,
+        "scrollTop": 697
+      }
+    ]
+  },
+  "lowerContent": {
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "visualViewportScale": 1,
+      "cssZoom": "1",
+      "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+    },
+    "document": {
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "scrollHeight": 900,
+      "horizontalOverflow": 0
+    },
+    "threadlineThemes": [
+      "dark"
+    ],
+    "storybook": {
+      "colorModeEnabled": "",
+      "selectedColorMode": "system",
+      "systemScheme": "light"
+    },
+    "targets": [
+      {
+        "theme": "dark",
+        "className": "tl-page__title",
+        "text": "Destructive confirmation modal",
+        "rect": {
+          "x": 302,
+          "y": 120.609375,
+          "width": 340,
+          "height": 67.1875,
+          "top": 120.609375,
+          "right": 642,
+          "bottom": 187.796875,
+          "left": 302
+        },
+        "textRects": [
+          {
+            "top": 119.609375,
+            "right": 442.421875,
+            "bottom": 154.609375,
+            "left": 302,
+            "width": 140.421875,
+            "height": 35
+          },
+          {
+            "top": 153.203125,
+            "right": 543.875,
+            "bottom": 188.203125,
+            "left": 302,
+            "width": 241.875,
+            "height": 35
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Familjen Grotesk\", \"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "28px",
+          "fontWeight": "600",
+          "lineHeight": "33.6px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "tl-page__lede",
+        "text": "An isolated, inert example of the permanent retention-prune confirmation.",
+        "rect": {
+          "x": 302,
+          "y": 191.796875,
+          "width": 340,
+          "height": 28.78125,
+          "top": 191.796875,
+          "right": 642,
+          "bottom": 220.578125,
+          "left": 302
+        },
+        "textRects": [
+          {
+            "top": 190.796875,
+            "right": 597.65625,
+            "bottom": 206.796875,
+            "left": 302,
+            "width": 295.65625,
+            "height": 16
+          },
+          {
+            "top": 205.1875,
+            "right": 407.75,
+            "bottom": 221.1875,
+            "left": 302,
+            "width": 105.75,
+            "height": 16
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "14.4px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "tl-button tl-button--primary",
+        "text": "Review prune confirmation",
+        "rect": {
+          "x": 302,
+          "y": 220.578125,
+          "width": 220.765625,
+          "height": 42.796875,
+          "top": 220.578125,
+          "right": 522.765625,
+          "bottom": 263.375,
+          "left": 302
+        },
+        "textRects": [
+          {
+            "top": 230.578125,
+            "right": 509.765625,
+            "bottom": 251.578125,
+            "left": 315,
+            "width": 194.765625,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      }
+    ]
+  },
+  "screenshots": {
+    "viewport": ".planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts/after/p02-six-routes-after-20261116-overlay-1280-after-png",
+    "foundationBodySample": null,
+    "lowerContent": null
+  },
+  "limitations": [
+    "Managed headless browser chrome zoom is not observable; CSS zoom and visualViewport scale are recorded at each width.",
+    "A table-wrap horizontal scroll is recorded as an intentional scroll container, not classified as document clipping."
+  ]
+}

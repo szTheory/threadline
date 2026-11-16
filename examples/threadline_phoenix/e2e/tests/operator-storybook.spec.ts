@@ -46,9 +46,11 @@ async function expectThreadlinePreview(page: Page, marker: string) {
 
 const repositoryRoot = resolve(process.cwd(), "../../..");
 const exampleRoot = resolve(repositoryRoot, "examples/threadline_phoenix");
+const captureState = process.env.THREADLINE_PHASE257_CAPTURE_STATE === "after" ? "after" : "before";
 const phaseArtifactRoot = resolve(
   repositoryRoot,
-  ".planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts/before",
+  ".planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts",
+  captureState,
 );
 const captureRunId = (process.env.THREADLINE_PHASE257_CAPTURE_ID ?? new Date().toISOString())
   .replace(/[^a-zA-Z0-9-]/g, "-")
@@ -338,7 +340,7 @@ async function retainEvidence(
   writeFileSync(path, body, { flag: "wx" });
   await testInfo.attach(filename, { path, contentType });
 
-  return `.planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts/before/${filename}`;
+  return `.planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts/${captureState}/${filename}`;
 }
 
 async function measureVisibleStoryContent(page: Page) {
@@ -604,7 +606,7 @@ async function collectReportedStoryLayout(
     if (width === 1280) {
       viewportScreenshot = await retainEvidence(
         testInfo,
-        `${story.category}-1280-before.png`,
+        `${story.category}-1280-${captureState}.png`,
         await page.screenshot({ animations: "disabled" }),
         "image/png",
       );
@@ -614,7 +616,7 @@ async function collectReportedStoryLayout(
         expect.soft(await bodyCard.count(), "Foundation must retain the real body-text sample").toBe(1);
         bodySampleScreenshot = await retainEvidence(
           testInfo,
-          "foundation-body-role-before.png",
+          `foundation-body-role-${captureState}.png`,
           await bodyCard.screenshot({ animations: "disabled" }),
           "image/png",
         );
@@ -644,7 +646,7 @@ async function collectReportedStoryLayout(
   ) {
     lowerScreenshot = await retainEvidence(
       testInfo,
-      `${story.category}-lower-content-before.png`,
+      `${story.category}-lower-content-${captureState}.png`,
       await page.screenshot({ animations: "disabled" }),
       "image/png",
     );
@@ -925,10 +927,20 @@ function assertFoundationProof(proof: Awaited<ReturnType<typeof collectFoundatio
   }
 
   const expectedRoles = {
-    heading: { family: "Threadline Familjen Grotesk", size: "28px", weight: "600" },
-    body: { family: "Threadline Geist", size: "16px", weight: "400" },
-    label: { family: "Threadline Geist", size: "12px", weight: "600" },
-    identifier: { family: "Threadline IBM Plex Mono", size: "13px", weight: "400" },
+    heading: {
+      family: "Threadline Familjen Grotesk",
+      size: "28px",
+      weight: "600",
+      lineHeight: "33.6px",
+    },
+    body: { family: "Threadline Geist", size: "16px", weight: "400", lineHeight: "24.8px" },
+    label: { family: "Threadline Geist", size: "12px", weight: "600", lineHeight: "14.4px" },
+    identifier: {
+      family: "Threadline IBM Plex Mono",
+      size: "13px",
+      weight: "400",
+      lineHeight: "19.5px",
+    },
   };
 
   for (const [name, expected] of Object.entries(expectedRoles)) {
@@ -937,6 +949,7 @@ function assertFoundationProof(proof: Awaited<ReturnType<typeof collectFoundatio
     expect.soft(actual?.fontFamily.toLowerCase(), `${name} must use the approved family`).toContain(expected.family.toLowerCase());
     expect.soft(actual?.fontSize, `${name} must use the approved size`).toBe(expected.size);
     expect.soft(actual?.fontWeight, `${name} must use the approved weight`).toBe(expected.weight);
+    expect.soft(actual?.lineHeight, `${name} must use the approved line height`).toBe(expected.lineHeight);
   }
 
   for (const request of proof.rendered.fontRequests) {
@@ -1007,11 +1020,14 @@ async function collectReportedStoryScenario(
       break;
     }
     case "/dev/storybook/foundations/index": {
+      const darkPreview = page.locator(".threadline-ui[data-tl-theme='dark']").first();
       scenario = {
-        foundationText: await page.locator(".threadline-ui[data-tl-theme='dark']").innerText(),
-        typographySample: await page.locator(".threadline-ui[data-tl-theme='dark'] .tl-card").filter({
-          hasText: "Body text stays readable at 16px",
-        }).innerText(),
+        foundationText: await darkPreview.innerText(),
+        typographySample: await darkPreview
+          .locator(".tl-card")
+          .filter({ hasText: "Body text stays readable at 16px" })
+          .first()
+          .innerText(),
       };
       break;
     }
@@ -1060,7 +1076,7 @@ async function collectReportedStoryScenario(
       };
       const openScreenshot = await retainEvidence(
         testInfo,
-        "modal-open-before.png",
+        `modal-open-${captureState}.png`,
         await page.screenshot({ animations: "disabled" }),
         "image/png",
       );
