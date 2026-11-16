@@ -5,10 +5,10 @@ current_phase: 257
 current_phase_name: Trust and Brand the Served Storybook Preview
 status: executing
 stopped_at: Plan 257-02-01 — correct the reproduced shared Foundation body-size role
-last_updated: "2026-11-16T19:04:57Z"
+last_updated: "2026-11-16T19:10:38Z"
 last_activity: 2026-11-16
-last_activity_desc: Plan 257-01 completed; confirmed shared style owner added to Plan 02; Plan 257-02 execution started
-state_head: 81f492ad
+last_activity_desc: Plan 257-02 amended to include a failing-then-passing source contract for the confirmed body-size rule
+state_head: c6ca6ca1
 progress:
   total_phases: 2
   completed_phases: 0
@@ -31,7 +31,7 @@ See [PROJECT](PROJECT.md), updated 2026-11-16 after v1.49 closeout and v1.50 sel
 Phase: 257 (Trust and Brand the Served Storybook Preview) — EXECUTING
 Plan: 2 of 3
 Status: Executing Phase 257
-Last activity: 2026-11-16 — Plan 01 classified all six served routes; Plan 02 now includes the confirmed `.tl-card__body` style owner.
+Last activity: 2026-11-16 — Plan 02 now includes the confirmed `.tl-card__body` style owner and its exact source contract.
 
 Progress: [░░░░░░░░░░] 0% (0/2 phases; 1/3 plans)
 

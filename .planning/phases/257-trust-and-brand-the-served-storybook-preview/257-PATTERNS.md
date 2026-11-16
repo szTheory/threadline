@@ -1,8 +1,8 @@
 # Phase 257: Trust and Brand the Served Storybook Preview - Pattern Map
 
 **Mapped:** 2026-11-16  
-**Files analyzed:** 13 candidate existing owners
-**Analogs found:** 13 / 13 (all named analogs are git-tracked)
+**Files analyzed:** 14 candidate existing owners
+**Analogs found:** 14 / 14 (all named analogs are git-tracked)
 
 The candidates below are deliberately conditional. First establish that the app process, checkout, route and served assets match the source under review. Until that identity check passes, assign no specific CSS or story file as the owner of a reported defect. The existing Storybook browser spec is the verification surface; source repairs stay limited to the shared owner or individual story that a matched reproduction identifies.
 
@@ -14,6 +14,7 @@ The candidates below are deliberately conditional. First establish that the app 
 | `examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex` | component | request-response / static render | Existing `threadline_preview/1` in the same file | exact current owner; edit only if a reproduced shared preview-boundary issue requires it |
 | `lib/threadline/operator_surface/style/01_tokens.css` | config / stylesheet | transform (tokens to rendered styles) | Existing scoped typography and theme tokens in the same file | exact style owner; conditional on a reproduced token/cascade defect |
 | `lib/threadline/operator_surface/style/06_layout_primitives.css` | config / stylesheet | transform (shared card slots to rendered styles) | Existing `.tl-card__body` rule in the same file | exact owner for Plan 01's reproduced Foundation reading-size mismatch; change only the body prose role |
+| `test/threadline/operator_surface/style_contract_test.exs` | test | transform (CSS source to role assertions) | Existing selector-block contracts in the same file | exact source-test owner for the confirmed base `.tl-card__body` reading role |
 | `lib/threadline/operator_surface/style/08_overlays_motion.css` | config / stylesheet | transform (overlay styles to rendered preview) | Existing modal/drawer shell rules in the same file | exact style owner; conditional on a reproduced overlay-style defect |
 | `lib/threadline/operator_surface/style/09_responsive.css` | config / stylesheet | transform (viewport rules to rendered preview) | Existing responsive table and breakpoint rules in the same file | exact style owner; conditional on measured local clipping/overflow |
 | `examples/threadline_phoenix/storybook/data_display/data_table.story.exs` | component / Storybook page | request-response / static render | Existing Data Table story composition in the same file | exact current owner; conditional on a story-specific composition defect |
