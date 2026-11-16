@@ -283,7 +283,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <:lede>Changes captured together in one database transaction. Open row history when you need the record state before or after this moment.</:lede>
             </UI.Page.page_header>
 
-            <UI.Page.detail_header title={transaction_title}>
+            <UI.Page.detail_header title={transaction_title} class="tl-transaction__detail-header">
+              <:metadata :if={transaction_correlation_value(@bundle.transaction)} key="Correlation">
+                <% correlation_id = transaction_correlation_value(@bundle.transaction) %>
+                <UI.Display.ref
+                  value={correlation_id}
+                  kind="correlation"
+                  copy_label="Copy correlation id"
+                  class="tl-transaction__correlation"
+                />
+                <a href={timeline_correlation_path(surface_root(@base_path), correlation_id, @timeline_context_query)} class="tl-link tl-link--deep" title="View correlated changes in Timeline">
+                  <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
+                  Open timeline
+                </a>
+              </:metadata>
               <:metadata key="Transaction id">
                 <UI.Display.ref value={@bundle.transaction.id} kind="uuid" copy_label="Copy transaction id" />
               </:metadata>
@@ -311,14 +324,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               </:metadata>
               <:metadata key="Tables"><%= transaction_table_count(@bundle.changes) %></:metadata>
               <:metadata key="Changes"><%= transaction_change_count(@bundle.changes) %></:metadata>
-              <:metadata :if={transaction_correlation_value(@bundle.transaction)} key="Correlation">
-                <% correlation_id = transaction_correlation_value(@bundle.transaction) %>
-                <UI.Display.ref value={correlation_id} kind="correlation" copy_label="Copy correlation id" />
-                <a href={timeline_correlation_path(surface_root(@base_path), correlation_id, @timeline_context_query)} class="tl-link tl-link--deep" title="View correlated changes in Timeline">
-                  <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
-                  Open timeline
-                </a>
-              </:metadata>
               <:metadata :if={transaction_time(@bundle.transaction)} key="Captured">
                 <% captured_at = transaction_time(@bundle.transaction) %>
                 <time datetime={Presentation.exact_time(captured_at)} title={Presentation.exact_time(captured_at)}>

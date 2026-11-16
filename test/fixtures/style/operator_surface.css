@@ -3971,6 +3971,25 @@
     line-height: var(--tl-line-label);
   }
 
+  /* The selected Transaction puts its correlation alongside the record identity. */
+  .tl-transaction__detail-header .tl-kv__value {
+    font-size: var(--tl-font-size-dense);
+  }
+
+  .tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref {
+    color: var(--tl-color-signal-cyan);
+  }
+
+  .threadline-ui[data-tl-theme="light"] .tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref {
+    color: #0B6F67;
+  }
+
+  @media (prefers-color-scheme: light) {
+    .threadline-ui[data-tl-theme="system"] .tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref {
+      color: #0B6F67;
+    }
+  }
+
   .tl-page-band {
     display: grid;
     gap: var(--tl-space-3);
@@ -4449,6 +4468,15 @@
     .threadline-ui > :not(.tl-skip-link):not(.tl-topbar):not(.tl-shell-nav) {
       grid-column: 2;
       min-width: 0;
+    }
+
+    /* Storybook previews share production tokens, but have no live shell navigation. */
+    .threadline-ui[data-threadline-storybook-preview="true"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .threadline-ui[data-threadline-storybook-preview="true"] > .tl-storybook-preview[data-threadline-preview-container="true"] {
+      grid-column: 1 / -1;
     }
 
     .threadline-ui .tl-shell-nav__item {
