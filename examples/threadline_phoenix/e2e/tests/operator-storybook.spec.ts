@@ -1,7 +1,10 @@
 import { installControlledClipboard } from "../support/operator-browser-evidence.js";
 import { expect, Page, test } from "@playwright/test";
+import type { Response, TestInfo } from "@playwright/test";
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 
 test.beforeEach(async ({ page }) => {
   if (process.env.THREADLINE_PHASE253_CONTROLLED_CLIPBOARD === "1") await installControlledClipboard(page);
@@ -40,6 +43,611 @@ async function expectThreadlinePreview(page: Page, marker: string) {
   await expectNoHorizontalOverflow(page);
 }
 
+const repositoryRoot = resolve(process.cwd(), "../../..");
+const exampleRoot = resolve(repositoryRoot, "examples/threadline_phoenix");
+const phaseArtifactRoot = resolve(
+  repositoryRoot,
+  ".planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts/before",
+);
+const captureRunId = (process.env.THREADLINE_PHASE257_CAPTURE_ID ?? new Date().toISOString())
+  .replace(/[^a-zA-Z0-9-]/g, "-")
+  .toLowerCase();
+const orderedStyleSegments = [
+  "01_tokens.css",
+  "02_base_shell.css",
+  "03_page_home.css",
+  "04_controls.css",
+  "05_feedback.css",
+  "06_layout_primitives.css",
+  "07_find_detail.css",
+  "08_overlays_motion.css",
+  "09_responsive.css",
+];
+const reportedStorySources = [
+  "examples/threadline_phoenix/storybook/data_display/data_table.story.exs",
+  "examples/threadline_phoenix/storybook/forms/field.story.exs",
+  "examples/threadline_phoenix/storybook/foundations/index.story.exs",
+  "examples/threadline_phoenix/storybook/groups/operator_groups.story.exs",
+  "examples/threadline_phoenix/storybook/operations/exports.story.exs",
+  "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
+];
+const approvedFontAssets = [
+  {
+    family: "Threadline Familjen Grotesk",
+    weight: "400 700",
+    file: "FamiljenGrotesk-normal-400-700.woff2",
+  },
+  {
+    family: "Threadline Geist",
+    weight: "400 700",
+    file: "Geist-normal-400-700.woff2",
+  },
+  {
+    family: "Threadline IBM Plex Mono",
+    weight: "400",
+    file: "IBMPlexMono-normal-400.woff2",
+  },
+  {
+    family: "Threadline IBM Plex Mono",
+    weight: "500",
+    file: "IBMPlexMono-normal-500.woff2",
+  },
+];
+const sourceReceiptPaths = [
+  "brand/brand.json",
+  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex",
+  "lib/threadline/operator_surface/style.ex",
+  "lib/threadline/operator_surface/fonts.ex",
+  ...orderedStyleSegments.map((file) => `lib/threadline/operator_surface/style/${file}`),
+  ...reportedStorySources,
+  ...approvedFontAssets.map((font) => `brand/assets/fonts/web/${font.file}`),
+];
+
+function sha256(bytes: Buffer | string) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+function runCapture(command: string, args: string[], cwd = repositoryRoot) {
+  const result = spawnSync(command, args, { cwd, encoding: "utf8" });
+
+  return {
+    exitCode: result.status,
+    stdout: result.stdout?.trim() ?? "",
+    stderr: result.stderr?.trim() ?? "",
+    error: result.error?.message ?? null,
+  };
+}
+
+function beginResourceCapture(page: Page) {
+  const pending: Promise<Record<string, unknown>>[] = [];
+  const listener = (response: Response) => {
+    const resourceType = response.request().resourceType();
+    if (!new Set(["stylesheet", "script", "font"]).has(resourceType)) return;
+
+    pending.push(
+      response
+        .body()
+        .then((body) => ({
+          resourceType,
+          url: response.url(),
+          status: response.status(),
+          bytes: body.byteLength,
+          sha256: sha256(body),
+        }))
+        .catch((error: unknown) => ({
+          resourceType,
+          url: response.url(),
+          status: response.status(),
+          bodyError: error instanceof Error ? error.message : String(error),
+        })),
+    );
+  };
+
+  page.on("response", listener);
+
+  return async () => {
+    const resources = await Promise.all(pending);
+    page.off("response", listener);
+    return resources;
+  };
+}
+
+function collectServingIdentity(page: Page, route: string, resources: Record<string, unknown>[]) {
+  const baseUrl = process.env.E2E_BASE_URL ?? "";
+  const parsedBase = baseUrl ? new URL(baseUrl) : null;
+  const listener = parsedBase
+    ? runCapture("lsof", ["-t", "-nP", `-iTCP:${parsedBase.port || 80}`, "-sTCP:LISTEN"])
+    : { exitCode: null, stdout: "", stderr: "E2E_BASE_URL is unset", error: null };
+  const pids = [...new Set(listener.stdout.split(/\s+/).filter(Boolean))];
+  const pid = pids.length === 1 ? pids[0] : null;
+  const commandResult = pid
+    ? runCapture("lsof", ["+c", "0", "-a", "-p", pid, "-Fc"])
+    : { exitCode: null, stdout: "", stderr: "one listener PID was not found", error: null };
+  const cwdResult = pid
+    ? runCapture("lsof", ["-a", "-p", pid, "-d", "cwd", "-Fn"])
+    : { exitCode: null, stdout: "", stderr: "one listener PID was not found", error: null };
+  const gitRoot = runCapture("git", ["rev-parse", "--show-toplevel"]);
+  const revision = runCapture("git", ["rev-parse", "HEAD"]);
+  const branch = runCapture("git", ["branch", "--show-current"]);
+  const dirtyPaths = runCapture("git", ["status", "--porcelain", "--untracked-files=no"]);
+  const sourceDigests = Object.fromEntries(
+    sourceReceiptPaths.map((path) => [
+      path,
+      sha256(readFileSync(resolve(repositoryRoot, path))),
+    ]),
+  );
+
+  return {
+    route,
+    baseUrl,
+    expectedOrigin: parsedBase?.origin ?? null,
+    actualUrl: page.url(),
+    actualOrigin: page.url() ? new URL(page.url()).origin : null,
+    listener: {
+      port: parsedBase?.port ?? "",
+      pids,
+      commandExitCode: commandResult.exitCode,
+      command: commandResult.stdout
+        .split(/\r?\n/)
+        .find((line) => line.startsWith("c"))
+        ?.slice(1),
+      commandError: (commandResult.error ?? commandResult.stderr) || null,
+      cwdExitCode: cwdResult.exitCode,
+      cwd: cwdResult.stdout
+        .split(/\r?\n/)
+        .find((line) => line.startsWith("n"))
+        ?.slice(1),
+      cwdError: (cwdResult.error ?? cwdResult.stderr) || null,
+    },
+    candidate: {
+      expectedRepositoryRoot: repositoryRoot,
+      actualRepositoryRoot: gitRoot.stdout,
+      gitRootExitCode: gitRoot.exitCode,
+      revision: revision.stdout,
+      revisionExitCode: revision.exitCode,
+      branch: branch.stdout,
+      dirtyPaths: dirtyPaths.stdout
+        .split(/\r?\n/)
+        .filter(Boolean),
+      sourceDigests,
+      exampleRoot,
+    },
+    resources,
+  };
+}
+
+async function retainEvidence(
+  testInfo: TestInfo,
+  name: string,
+  body: Buffer | string,
+  contentType: string,
+) {
+  const safeName = name.replace(/[^a-zA-Z0-9-]/g, "-").toLowerCase();
+  const filename = `${captureRunId}-${safeName}`;
+  const path = resolve(phaseArtifactRoot, filename);
+  mkdirSync(phaseArtifactRoot, { recursive: true });
+  writeFileSync(path, body, { flag: "wx" });
+  await testInfo.attach(filename, { path, contentType });
+
+  return `.planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts/before/${filename}`;
+}
+
+async function measureVisibleStoryContent(page: Page) {
+  return page.evaluate(() => {
+    const roots = Array.from(document.querySelectorAll<HTMLElement>(".threadline-ui[data-tl-theme]"));
+    const selector = [
+      ".tl-page__title",
+      ".tl-page__lede",
+      ".tl-detail-header__title",
+      ".tl-kv__row",
+      ".tl-secondary-ref",
+      ".tl-code",
+      ".tl-table-wrap",
+      ".tl-data-table",
+      ".tl-label",
+      ".tl-control",
+      ".tl-error",
+      ".tl-alert",
+      ".tl-modal__panel",
+      "h1",
+      "h2",
+      "h3",
+      "p",
+      "th",
+      "td",
+      "dt",
+      "dd",
+      "button",
+      "a",
+      "code",
+      "[role=alert]",
+      "[role=status]",
+    ].join(",");
+    const isClip = (value: string) => ["clip", "hidden", "auto", "scroll"].includes(value);
+    const rect = (element: Element) => {
+      const bounds = element.getBoundingClientRect();
+      return {
+        x: bounds.x,
+        y: bounds.y,
+        width: bounds.width,
+        height: bounds.height,
+        top: bounds.top,
+        right: bounds.right,
+        bottom: bounds.bottom,
+        left: bounds.left,
+      };
+    };
+    const targets = roots.flatMap((root) =>
+      Array.from(root.querySelectorAll<HTMLElement>(selector)).map((element) => {
+        const style = getComputedStyle(element);
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const textRects = Array.from(range.getClientRects()).map((bounds) => ({
+          top: bounds.top,
+          right: bounds.right,
+          bottom: bounds.bottom,
+          left: bounds.left,
+          width: bounds.width,
+          height: bounds.height,
+        }));
+        const clippingAncestors = [];
+
+        for (
+          let ancestor: HTMLElement | null = element;
+          ancestor && root.contains(ancestor);
+          ancestor = ancestor.parentElement
+        ) {
+          const ancestorStyle = getComputedStyle(ancestor);
+          const clipsX = isClip(ancestorStyle.overflowX);
+          const clipsY = ["clip", "hidden"].includes(ancestorStyle.overflowY);
+          if (!clipsX && !clipsY) continue;
+
+          const ancestorRect = ancestor.getBoundingClientRect();
+          const contentLeft = ancestorRect.left + ancestor.clientLeft;
+          const contentTop = ancestorRect.top + ancestor.clientTop;
+          const contentRight = contentLeft + ancestor.clientWidth;
+          const contentBottom = contentTop + ancestor.clientHeight;
+          const clipped = textRects.some(
+            (textRect) =>
+              (clipsX && (textRect.left < contentLeft - 1 || textRect.right > contentRight + 1)) ||
+              (clipsY && (textRect.top < contentTop - 1 || textRect.bottom > contentBottom + 1)),
+          );
+
+          if (clipped) {
+            clippingAncestors.push({
+              className: typeof ancestor.className === "string" ? ancestor.className : "",
+              id: ancestor.id || null,
+              overflowX: ancestorStyle.overflowX,
+              overflowY: ancestorStyle.overflowY,
+              rect: rect(ancestor),
+            });
+          }
+        }
+
+        return {
+          theme: root.getAttribute("data-tl-theme"),
+          className: typeof element.className === "string" ? element.className : "",
+          text: (element.innerText || element.textContent || "").trim().slice(0, 180),
+          rect: rect(element),
+          textRects,
+          clippingAncestors,
+          computed: {
+            fontFamily: style.fontFamily,
+            fontSize: style.fontSize,
+            fontWeight: style.fontWeight,
+            lineHeight: style.lineHeight,
+            overflowWrap: style.overflowWrap,
+            textOverflow: style.textOverflow,
+            whiteSpace: style.whiteSpace,
+            wordBreak: style.wordBreak,
+          },
+        };
+      }),
+    );
+
+    return {
+      viewport: {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        deviceScaleFactor: window.devicePixelRatio,
+        visualViewportScale: window.visualViewport?.scale ?? null,
+        cssZoom: getComputedStyle(document.documentElement).zoom,
+        browserChromeZoom: "not observable in the managed headless browser; not inferred from device scale",
+      },
+      document: {
+        clientWidth: document.documentElement.clientWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        scrollHeight: document.documentElement.scrollHeight,
+        horizontalOverflow:
+          document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      },
+      threadlineThemes: roots.map((root) => root.getAttribute("data-tl-theme")),
+      storybook: {
+        colorModeEnabled: document.querySelector("[data-psb-color-mode]")?.getAttribute("data-psb-color-mode") ?? null,
+        selectedColorMode: document.querySelector("#psb-colormode-dropdown")?.getAttribute("data-psb-selected-mode") ?? null,
+        systemScheme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+      },
+      targets,
+    };
+  });
+}
+
+function colorHex(value: string) {
+  const trimmed = value.trim().toLowerCase();
+  if (/^#[0-9a-f]{6}$/.test(trimmed)) return trimmed;
+  const rgb = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (!rgb) return trimmed;
+  return `#${rgb.slice(1, 4).map((channel) => Number(channel).toString(16).padStart(2, "0")).join("")}`;
+}
+
+function browserWeightMatches(descriptor: string, requested: number) {
+  const weights = descriptor.match(/\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+  if (weights.length >= 2) return requested >= weights[0] && requested <= weights[1];
+  return weights[0] === requested;
+}
+
+async function collectFoundationProof(page: Page, route: string, resources: Record<string, unknown>[]) {
+  const localCss = orderedStyleSegments
+    .map((file) => readFileSync(resolve(repositoryRoot, `lib/threadline/operator_surface/style/${file}`), "utf8"))
+    .join("");
+  const renderedPreviews = await page.locator(".threadline-ui[data-tl-theme]").evaluateAll((roots) =>
+    roots.map((root) => ({
+      theme: root.getAttribute("data-tl-theme"),
+      styles: Array.from(root.querySelectorAll(":scope > style")).map((style) => style.textContent ?? ""),
+    })),
+  );
+  const cssCopies = renderedPreviews.flatMap((preview) =>
+    preview.styles
+      .filter((css) => css.includes("--tl-color-bg"))
+      .map((css) => ({ theme: preview.theme, sha256: sha256(css), exactLocalMatch: css === localCss })),
+  );
+  const fontCss = renderedPreviews
+    .flatMap((preview) => preview.styles)
+    .find((css) => css.includes("@font-face")) ?? "";
+  const faceBlocks = [...fontCss.matchAll(/@font-face\s*\{([^}]*)\}/gs)].map(([, block]) => {
+    const family = block.match(/font-family:\s*"([^"]+)"/)?.[1] ?? "";
+    const weight = block.match(/font-weight:\s*([^;]+);/)?.[1]?.trim() ?? "";
+    const encoded = block.match(/url\("data:font\/woff2;base64,([^"]+)"\)/)?.[1] ?? "";
+    const asset = approvedFontAssets.find((font) => font.family === family && font.weight === weight);
+    const servedBytes = encoded ? Buffer.from(encoded, "base64") : Buffer.alloc(0);
+    const localBytes = asset
+      ? readFileSync(resolve(repositoryRoot, `brand/assets/fonts/web/${asset.file}`))
+      : Buffer.alloc(0);
+
+    return {
+      family,
+      weight,
+      style: block.match(/font-style:\s*([^;]+);/)?.[1]?.trim() ?? "",
+      display: block.match(/font-display:\s*([^;]+);/)?.[1]?.trim() ?? "",
+      formatWoff2: block.includes('format("woff2")'),
+      asset: asset?.file ?? null,
+      servedSha256: sha256(servedBytes),
+      localSha256: asset ? sha256(localBytes) : null,
+      bytesMatch: Boolean(asset && servedBytes.equals(localBytes)),
+    };
+  });
+  const brand = JSON.parse(readFileSync(resolve(repositoryRoot, "brand/brand.json"), "utf8"));
+  const namedColor = (colors: Array<{ name: string; hex: string }>, name: string) =>
+    colors.find((color) => color.name === name)?.hex ?? null;
+  const deletedOperation = brand.color.operations.find((operation: { name: string }) => operation.name === "Delete");
+  const expectedThemeColors = {
+    dark: {
+      "--tl-color-bg": namedColor(brand.color.dark, "Threadline Black"),
+      "--tl-color-surface": namedColor(brand.color.dark, "Graphite"),
+      "--tl-color-text": namedColor(brand.color.dark, "Fog"),
+      "--tl-color-accent": namedColor(brand.color.dark, "Thread Blue"),
+      "--tl-color-danger": deletedOperation?.textDark ?? null,
+    },
+    light: {
+      "--tl-color-bg": namedColor(brand.color.light, "Paper"),
+      "--tl-color-surface": namedColor(brand.color.light, "Card White"),
+      "--tl-color-text": namedColor(brand.color.light, "Ink"),
+      "--tl-color-accent": namedColor(brand.color.light, "Thread Blue Deep"),
+      "--tl-color-danger": deletedOperation?.textLight ?? null,
+    },
+  };
+  const rendered = await page.evaluate(async () => {
+    const dark = document.querySelector<HTMLElement>('.threadline-ui[data-tl-theme="dark"]');
+    const light = document.querySelector<HTMLElement>('.threadline-ui[data-tl-theme="light"]');
+    const leafText = (root: HTMLElement | null, text: string) =>
+      root
+        ? Array.from(root.querySelectorAll<HTMLElement>("*"))
+            .find((element) => !element.children.length && element.textContent?.trim() === text) ?? null
+        : null;
+    const heading = dark?.querySelector<HTMLElement>(".tl-page__title") ?? null;
+    const body =
+      Array.from(dark?.querySelectorAll<HTMLElement>(".tl-card p") ?? []).find((element) =>
+        element.textContent?.includes("Body text stays readable at 16px"),
+      ) ?? null;
+    const label = leafText(dark, "theme support");
+    const identifier = dark?.querySelector<HTMLElement>("code") ?? null;
+    const requested = [
+      { family: "Threadline Familjen Grotesk", weight: 600, size: 28, element: heading },
+      { family: "Threadline Geist", weight: 400, size: 16, element: body },
+      { family: "Threadline Geist", weight: 600, size: 12, element: label },
+      { family: "Threadline IBM Plex Mono", weight: 400, size: 13, element: identifier },
+    ];
+    const fontRequests = [];
+
+    for (const request of requested) {
+      const sample = request.element?.textContent?.trim() || "Threadline";
+      const loaded = await document.fonts.load(
+        `${request.weight} ${request.size}px "${request.family}"`,
+        sample,
+      );
+      fontRequests.push({
+        family: request.family,
+        weight: request.weight,
+        loaded: loaded.map((face) => ({
+          family: face.family,
+          weight: face.weight,
+          status: face.status,
+        })),
+      });
+    }
+
+    await document.fonts.ready;
+    const role = (element: HTMLElement | null) => {
+      if (!element) return null;
+      const style = getComputedStyle(element);
+      return {
+        text: element.textContent?.trim() ?? "",
+        className: typeof element.className === "string" ? element.className : "",
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        lineHeight: style.lineHeight,
+        fontVariantNumeric: style.fontVariantNumeric,
+      };
+    };
+    const resolveColor = (root: HTMLElement | null, token: string) => {
+      if (!root) return null;
+      const style = getComputedStyle(root);
+      let value = style.getPropertyValue(token).trim();
+
+      for (let depth = 0; depth < 4; depth += 1) {
+        const variable = value.match(/^var\(\s*(--[a-zA-Z0-9_-]+)\s*\)$/);
+        if (!variable) break;
+        value = style.getPropertyValue(variable[1]).trim();
+      }
+
+      const rgb = value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+      if (!rgb) return value.toLowerCase();
+      return `#${rgb.slice(1, 4).map((channel) => Number(channel).toString(16).padStart(2, "0")).join("")}`;
+    };
+    const themeColors = (root: HTMLElement | null) =>
+      Object.fromEntries(
+        ["--tl-color-bg", "--tl-color-surface", "--tl-color-text", "--tl-color-accent", "--tl-color-danger"].map(
+          (token) => [token, resolveColor(root, token)],
+        ),
+      );
+    const viewport = {
+      width: window.innerWidth,
+      height: window.innerHeight,
+      deviceScaleFactor: window.devicePixelRatio,
+      visualViewportScale: window.visualViewport?.scale ?? null,
+      cssZoom: getComputedStyle(document.documentElement).zoom,
+      browserChromeZoom: "not observable in the managed headless browser; not inferred from device scale",
+    };
+
+    return {
+      viewport,
+      threadlineThemes: Array.from(document.querySelectorAll(".threadline-ui[data-tl-theme]")).map((root) =>
+        root.getAttribute("data-tl-theme"),
+      ),
+      systemScheme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+      storybook: {
+        colorModeEnabled: document.querySelector("[data-psb-color-mode]")?.getAttribute("data-psb-color-mode") ?? null,
+        selectedColorMode: document.querySelector("#psb-colormode-dropdown")?.getAttribute("data-psb-selected-mode") ?? null,
+      },
+      themeColors: {
+        dark: themeColors(dark),
+        light: themeColors(light),
+      },
+      roles: {
+        heading: role(heading),
+        body: role(body),
+        label: role(label),
+        identifier: role(identifier),
+        tabularRefs: Array.from(document.querySelectorAll<HTMLElement>(".threadline-ui[data-tl-theme=dark] .tl-secondary-ref")).map(role),
+      },
+      fontRequests,
+      loadedFaces: Array.from(document.fonts).map((face) => ({
+        family: face.family,
+        weight: face.weight,
+        status: face.status,
+      })),
+      content: Array.from(document.querySelectorAll<HTMLElement>(".threadline-ui[data-tl-theme] .tl-storybook-preview")).map(
+        (preview) => ({
+          theme: preview.closest<HTMLElement>(".threadline-ui")?.getAttribute("data-tl-theme") ?? null,
+          text: (preview.innerText || "").trim().slice(0, 3000),
+        }),
+      ),
+    };
+  });
+  const layout = await measureVisibleStoryContent(page);
+  const expectedLocalStylesheet = sha256(localCss);
+  const fontCssSha256 = fontCss ? sha256(fontCss) : null;
+
+  return {
+    route,
+    renderedPreviews: renderedPreviews.map((preview) => ({
+      theme: preview.theme,
+      inlineStyleCount: preview.styles.length,
+    })),
+    css: {
+      declaredCascadeOrder: orderedStyleSegments,
+      localSha256: expectedLocalStylesheet,
+      servedCopies: cssCopies,
+      exactMatch: cssCopies.length > 0 && cssCopies.every((copy) => copy.exactLocalMatch),
+      matchingCopies: cssCopies.filter((copy) => copy.exactLocalMatch).length,
+    },
+    fonts: {
+      localCssSha256: fontCssSha256,
+      faceCount: faceBlocks.length,
+      faces: faceBlocks,
+    },
+    expectedThemeColors,
+    rendered,
+    externalResources: resources,
+    layout,
+    limitations: [
+      "Managed headless browser chrome zoom is not observable; only CSS zoom and visualViewport scale are recorded.",
+      "Embedded font byte equality does not establish glyph coverage outside the approved Latin subset.",
+    ],
+  };
+}
+
+function assertFoundationProof(proof: Awaited<ReturnType<typeof collectFoundationProof>>) {
+  expect.soft(proof.css.exactMatch, "served Threadline CSS must match the declared local cascade").toBe(true);
+  expect.soft(proof.fonts.faceCount, "the served stylesheet must carry all four approved font faces").toBe(4);
+
+  for (const face of proof.fonts.faces) {
+    expect.soft(face.bytesMatch, `${face.family} ${face.weight} bytes must match the approved WOFF2`).toBe(true);
+    expect.soft(face.style).toBe("normal");
+    expect.soft(face.display).toBe("swap");
+    expect.soft(face.formatWoff2).toBe(true);
+  }
+
+  for (const [theme, expectedColors] of Object.entries(proof.expectedThemeColors)) {
+    const actual = proof.rendered.themeColors[theme as "dark" | "light"];
+    expect.soft(actual, `${theme} Threadline theme must be present`).not.toBeNull();
+
+    for (const [token, expected] of Object.entries(expectedColors)) {
+      expect.soft(actual?.[token], `${theme} ${token} must match brand/brand.json`).toBe(colorHex(expected ?? ""));
+    }
+  }
+
+  const expectedRoles = {
+    heading: { family: "Threadline Familjen Grotesk", size: "28px", weight: "600" },
+    body: { family: "Threadline Geist", size: "16px", weight: "400" },
+    label: { family: "Threadline Geist", size: "12px", weight: "600" },
+    identifier: { family: "Threadline IBM Plex Mono", size: "13px", weight: "400" },
+  };
+
+  for (const [name, expected] of Object.entries(expectedRoles)) {
+    const actual = proof.rendered.roles[name as keyof typeof expectedRoles];
+    expect.soft(actual, `${name} sample must exist in the real Foundation story`).not.toBeNull();
+    expect.soft(actual?.fontFamily.toLowerCase(), `${name} must use the approved family`).toContain(expected.family.toLowerCase());
+    expect.soft(actual?.fontSize, `${name} must use the approved size`).toBe(expected.size);
+    expect.soft(actual?.fontWeight, `${name} must use the approved weight`).toBe(expected.weight);
+  }
+
+  for (const request of proof.rendered.fontRequests) {
+    const matches = request.loaded.filter(
+      (face) =>
+        face.family.replaceAll('"', "").toLowerCase() === request.family.toLowerCase() &&
+        browserWeightMatches(face.weight, request.weight),
+    );
+    expect.soft(matches.length, `${request.family} ${request.weight} must resolve to a FontFace`).toBeGreaterThan(0);
+    expect.soft(matches.every((face) => face.status === "loaded"), `${request.family} ${request.weight} must be loaded`).toBe(true);
+  }
+
+  for (const reference of proof.rendered.roles.tabularRefs) {
+    expect.soft(reference.fontVariantNumeric, "identifier references must retain tabular numerals").toContain("tabular-nums");
+  }
+}
+
 test.describe("operator Storybook maintainer lane", () => {
   test("light/system Playwright lane includes only the bounded Storybook smoke", () => {
     const config = readFileSync(resolve(process.cwd(), "playwright.config.ts"), "utf8");
@@ -64,9 +672,50 @@ test.describe("operator Storybook maintainer lane", () => {
   });
 
   for (const story of representativeStories) {
-    test(`renders the representative ${story.category} story`, async ({
-      page,
-    }) => {
+    test(`renders the representative ${story.category} story`, async ({ page }, testInfo) => {
+      if (story.category === "foundation") {
+        await page.setViewportSize({ width: 1280, height: 900 });
+        const finishResourceCapture = beginResourceCapture(page);
+        await page.goto(story.path);
+        const resources = await finishResourceCapture();
+        const identity = collectServingIdentity(page, story.path, resources);
+        const identityArtifact = await retainEvidence(
+          testInfo,
+          "foundation-process-and-source.json",
+          `${JSON.stringify(identity, null, 2)}\n`,
+          "application/json",
+        );
+
+        console.info(`[phase-257 identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
+        expect(identity.candidate.gitRootExitCode, "git must identify the candidate checkout").toBe(0);
+        expect(identity.candidate.actualRepositoryRoot).toBe(identity.candidate.expectedRepositoryRoot);
+        expect(identity.actualOrigin, "the browser must use the runner's effective origin").toBe(identity.expectedOrigin);
+        expect(identity.actualUrl).toContain(story.path);
+        expect(identity.listener.pids, "the effective URL must have exactly one listener").toHaveLength(1);
+        expect(identity.listener.command, "the listener must be the example BEAM VM").toContain("beam.smp");
+        expect(identity.listener.cwd, "the listener cwd must be this example checkout").toBe(exampleRoot);
+
+        await page.locator(".threadline-ui[data-tl-theme]").first().waitFor({ state: "visible" });
+        const proof = await collectFoundationProof(page, story.path, resources);
+        const proofArtifact = await retainEvidence(
+          testInfo,
+          "foundation-render-and-brand.json",
+          `${JSON.stringify(proof, null, 2)}\n`,
+          "application/json",
+        );
+        const screenshotArtifact = await retainEvidence(
+          testInfo,
+          "foundation-1280-before.png",
+          await page.screenshot({ animations: "disabled" }),
+          "image/png",
+        );
+
+        console.info(`[phase-257 render] ${proofArtifact} ${screenshotArtifact}`);
+        await expectThreadlinePreview(page, story.marker);
+        assertFoundationProof(proof);
+        return;
+      }
+
       await page.goto(story.path);
 
       await expectThreadlinePreview(page, story.marker);

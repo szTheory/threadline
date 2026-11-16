@@ -557,6 +557,12 @@ if [[ "$(printf '%s\n' "$listener_pids" | sed '/^$/d' | wc -l | tr -d ' ')" != "
 fi
 PHX_PID="$listener_pids"
 vm_command=$(ps -p "$PHX_PID" -o command= 2>/dev/null || true)
+# Some managed macOS environments deny process-list access to child shells.
+# Keep the same listener-PID check by reading its executable mapping through
+# lsof, which the runner already uses to bind the PID and working directory.
+if [[ -z "$vm_command" ]]; then
+  vm_command=$(lsof +c 0 -a -p "$PHX_PID" -Fc 2>/dev/null | sed -n 's/^c//p' | head -n 1)
+fi
 vm_cwd=$(lsof -a -p "$PHX_PID" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -n 1)
 if [[ "$vm_command" != *beam.smp* || "$vm_cwd" != "$EXAMPLE" ]]; then
   PHX_PID="$LAUNCH_PID"
