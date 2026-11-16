@@ -1,25 +1,22 @@
 ---
 phase: quick-261115-v4g
-verified: 2026-11-16T05:09:07Z
-status: verified
+verified: 2026-11-16T05:14:22Z
+status: passed
 score: 5/5 must-haves verified
 covered_files:
   - .planning/quick/261115-v4g-fix-storybook-preview-layout-and-isolate/261115-v4g-PLAN.md
   - .planning/quick/261115-v4g-fix-storybook-preview-layout-and-isolate/261115-v4g-SUMMARY.md
   - examples/threadline_phoenix/lib/threadline_phoenix_web/storybook.ex
-  - examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex
   - examples/threadline_phoenix/storybook/data_display/data_table.story.exs
   - examples/threadline_phoenix/storybook/forms/field.story.exs
   - examples/threadline_phoenix/storybook/groups/operator_groups.story.exs
   - examples/threadline_phoenix/storybook/overlays/disclosures.story.exs
   - examples/threadline_phoenix/storybook/overlays/drawer.story.exs
   - examples/threadline_phoenix/storybook/overlays/modal.story.exs
-  - lib/threadline/operator_surface/style.ex
-  - lib/threadline/operator_surface/style/02_base_shell.css
   - lib/threadline/operator_surface/style/05_feedback.css
   - lib/threadline/operator_surface/style/09_responsive.css
   - lib/threadline/operator_surface/ui/overlay.ex
-covered_digest: pending
+covered_digest: "v4:sha256:2d6ad71e14cc526e47d4a84fe85c8bdd13635a36f739bfbdfe0c9118739a6b1c"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -34,7 +31,7 @@ human_verification: []
 
 **Goal:** Make the reported PhoenixStorybook examples readable and keep full-screen overlays independently inspectable.
 
-**Status:** `verified` — current source passed formatting and diff hygiene checks, and the affected routes and overlay interactions were inspected in the isolated local Storybook. No maintainer UAT is required for this quick cleanup.
+**Status:** `passed` — current source passed formatting and diff hygiene checks, and the affected routes and overlay interactions were inspected in the isolated local Storybook. No maintainer UAT is required for this quick cleanup.
 
 This bounded task does not complete the approved brandbook migration or full Storybook inventory. It does not select a milestone or reopen v1.48.
 
@@ -75,6 +72,6 @@ Read-only Accrue source and notes showed early Storybook failure modes relevant 
 | Tests and full CI | Not run. The quick-task plan explicitly limits verification to static checks and local browser inspection. |
 | Brandbook and catalog | Not evaluated here. The new identity has not yet been applied to these stories; the full JTBD/screen/state catalog remains future milestone work. |
 
-The canonical artifact query and final fingerprint are recorded after this document is updated. There are no remaining human-only verification steps for this cleanup.
+The quick-task PLAN and SUMMARY plus every implementation file are bound in `covered_digest`. There are no remaining human-only verification steps for this cleanup.
 
-_Verified: 2026-11-16T05:09:07Z_
+_Verified: 2026-11-16T05:14:22Z_

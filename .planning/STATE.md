@@ -5,10 +5,10 @@ current_phase: 256
 current_phase_name: Review the Mounted Investigation Journey
 status: completed
 stopped_at: Phase 256 verified; v1.49 maintainer review handoff
-last_updated: "2026-11-16T04:15:53.986Z"
-last_activity: 2026-11-15
-last_activity_desc: Quick task 261115-v4g committed; source and static checks complete, browser verification remains human_needed
-state_head: db6b2896d10735b38e3955107550400edb5ed7eb
+last_updated: "2026-11-16T05:14:22Z"
+last_activity: 2026-11-16
+last_activity_desc: Quick task 261115-v4g complete; reported Storybook preview defects fixed and browser verified
+state_head: 5545da494a83a4ee880271c93821b4732eed8bd4
 progress:
   total_phases: 3
   completed_phases: 3
@@ -29,7 +29,7 @@ See [PROJECT](PROJECT.md), updated 2026-11-15 after the v1.2.0 Hex publication a
 Phase: 256 (Review the Mounted Investigation Journey) — VERIFIED
 Plan: 2 of 2 complete
 Status: Phase complete; v1.49 maintainer review ready
-Last activity: 2026-11-15 — Quick task 261115-v4g committed Storybook layout and overlay fixes; visual verification is partial
+Last activity: 2026-11-16 — Quick task 261115-v4g fixed the reported Storybook preview defects and verified the affected routes
 
 
 ## Retained lessons and boundaries
@@ -60,7 +60,7 @@ The maintainer expects a long UI program across several or many milestones, syst
 
 | # | Description | Date | Commit | Status | Directory |
 |---|-------------|------|--------|--------|-----------|
-| 261115-v4g | Fix Storybook preview layout and isolate overlays | 2026-11-15 | db6b2896 | Needs Review | [261115-v4g-fix-storybook-preview-layout-and-isolate](./quick/261115-v4g-fix-storybook-preview-layout-and-isolate/) |
+| 261115-v4g | Fix Storybook preview layout and isolate overlays | 2026-11-16 | 5545da49 | Complete | [261115-v4g-fix-storybook-preview-layout-and-isolate](./quick/261115-v4g-fix-storybook-preview-layout-and-isolate/) |
 
 ## Decisions
 

@@ -13,7 +13,7 @@ actuals:
   tasks: 3
   commits: 4
 plan_head_before: f062d93c9dd582ddb2706e65b9c7d148b0ed6cca
-plan_head_after: pending
+plan_head_after: 5545da494a83a4ee880271c93821b4732eed8bd4
 tech-stack:
   added: []
   patterns:
@@ -104,7 +104,7 @@ This quick task did not apply the new brandbook tokens, complete the Storybook i
 - `5384eff0` — isolate the Storybook preview shell layout.
 - `83e0afe8` — separate overlay and disclosure examples.
 - `db6b2896` — mount modal and drawer stories on open.
-- Follow-up screenshot-driven fixes: commit pending.
+- `5545da49` — fix the screenshot-confirmed preview and overlay defects.
 
 ## Self-Check: COMPLETE
 
