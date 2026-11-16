@@ -1,6 +1,6 @@
 import { installControlledClipboard } from "../support/operator-browser-evidence.js";
 import { expect, Page, test } from "@playwright/test";
-import type { Response, TestInfo } from "@playwright/test";
+import type { Locator, Response, TestInfo } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -25,6 +25,31 @@ const representativeStories = [
 ];
 const viewportWidths = [320, 375, 768];
 const reportedViewportWidths = [320, 375, 768, 1280];
+const dataTablePanelChecks = [
+  { id: "storybook-data-panel-region-ok", selector: "#storybook-data-panel-region-ok", text: "Mixed severity" },
+  {
+    id: "storybook-loading-panel-region-loading",
+    selector: "#storybook-loading-panel-region-loading",
+    text: "Loading audit changes…",
+  },
+  { id: "storybook-empty-panel-region-empty", selector: "#storybook-empty-panel-region-empty", text: "No audit changes yet" },
+  {
+    id: "storybook-error-panel-region-error",
+    selector: "#storybook-error-panel-region-error",
+    text: "Could not load audit data",
+  },
+];
+const exportSceneChecks = [
+  { name: "ordinary", jobCount: 1, text: ["Completed", "Download export"] },
+  { name: "empty", jobCount: 0, text: ["No export jobs"] },
+  { name: "loading", jobCount: 0, text: ["Pending projection — no new read has completed."] },
+  { name: "error", jobCount: 0, text: ["Export history could not be loaded"] },
+  { name: "denied", jobCount: 0, text: ["You do not have access to this audit data"] },
+  { name: "partial", jobCount: 1, text: ["Completed", "File unavailable"] },
+  { name: "zero", jobCount: 0, text: ["No export jobs"] },
+  { name: "many", jobCount: 5, text: ["Completed", "Queued", "Running", "Failed"] },
+  { name: "long_text", jobCount: 1, text: ["Failed", "Export failed."] },
+];
 
 async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => {
@@ -42,6 +67,71 @@ async function expectThreadlinePreview(page: Page, marker: string) {
   await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system)$/);
   await expect(preview).toContainText(marker);
   await expectNoHorizontalOverflow(page);
+}
+
+async function inspectVisibleStoryText(locator: Locator, expectedText: string) {
+  const count = await locator.count();
+  if (count !== 1) {
+    return { count, textMatches: false, visible: false, renderedText: "", box: null, textRectCount: 0 };
+  }
+
+  return locator.evaluate((element, expected) => {
+    const normalize = (value: string) => value.replace(/\s+/g, " ").trim();
+    const renderedText = normalize((element as HTMLElement).innerText || element.textContent || "");
+    const bounds = element.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const textRects = Array.from(range.getClientRects()).filter((rect) => rect.width > 0 && rect.height > 0);
+    let visibleAncestors = true;
+
+    for (let ancestor: Element | null = element; ancestor; ancestor = ancestor.parentElement) {
+      const style = getComputedStyle(ancestor);
+      if (style.display === "none" || ["hidden", "collapse"].includes(style.visibility) || Number(style.opacity) <= 0) {
+        visibleAncestors = false;
+        break;
+      }
+    }
+
+    return {
+      count: 1,
+      textMatches: renderedText.includes(normalize(expected)),
+      visible: visibleAncestors && bounds.width > 0 && bounds.height > 0 && textRects.length > 0,
+      renderedText,
+      box: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height },
+      textRectCount: textRects.length,
+    };
+  }, expectedText);
+}
+
+async function assertRequiredStoryText(locator: Locator, expectedText: string, description: string) {
+  const observation = await inspectVisibleStoryText(locator, expectedText);
+  expect.soft(observation.count, `${description} must exist exactly once`).toBe(1);
+  expect.soft(
+    observation.textMatches && observation.visible && observation.textRectCount > 0,
+    `${description} must contain visible rendered text: ${JSON.stringify(observation)}`,
+  ).toBe(true);
+  return observation;
+}
+
+async function runHiddenStoryTextNegativeControl(locator: Locator, expectedText: string) {
+  if ((await locator.count()) !== 1) return { passed: false, reason: "target count was not one" };
+
+  const previousStyle = await locator.evaluate((element) => ({
+    display: (element as HTMLElement).style.getPropertyValue("display"),
+    priority: (element as HTMLElement).style.getPropertyPriority("display"),
+  }));
+
+  try {
+    await locator.evaluate((element) => (element as HTMLElement).style.setProperty("display", "none"));
+    const hiddenObservation = await inspectVisibleStoryText(locator, expectedText);
+    return { passed: !hiddenObservation.visible, hiddenObservation };
+  } finally {
+    await locator.evaluate((element, previous) => {
+      const style = (element as HTMLElement).style;
+      if (previous.display) style.setProperty("display", previous.display, previous.priority);
+      else style.removeProperty("display");
+    }, previousStyle);
+  }
 }
 
 const repositoryRoot = resolve(process.cwd(), "../../..");
@@ -578,7 +668,74 @@ async function collectReportedStoryLayout(
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
     const layout = await measureVisibleStoryContent(page);
-    measurements.push(layout);
+    let requiredContent: Record<string, unknown> | null = null;
+
+    if (story.path === "/dev/storybook/data_display/data_table") {
+      const selector = dataTablePanelChecks.map(({ selector: panelSelector }) => panelSelector).join(", ");
+      const actualPanelIds = await page.locator(selector).evaluateAll((elements) => elements.map((element) => element.id).sort());
+      const expectedPanelIds = dataTablePanelChecks.map(({ id }) => id).sort();
+      expect.soft(actualPanelIds, `Data Table must retain the exact required state panel set at ${width}px`).toEqual(expectedPanelIds);
+
+      const panelObservations = [];
+      for (const panel of dataTablePanelChecks) {
+        panelObservations.push({
+          id: panel.id,
+          expectedText: panel.text,
+          observation: await assertRequiredStoryText(
+            page.locator(panel.selector),
+            panel.text,
+            `Data Table ${panel.id} at ${width}px`,
+          ),
+        });
+      }
+
+      let negativeControl = null;
+      if (width === 1280) {
+        const errorPanel = dataTablePanelChecks.find(({ id }) => id === "storybook-error-panel-region-error")!;
+        negativeControl = await runHiddenStoryTextNegativeControl(page.locator(errorPanel.selector), errorPanel.text);
+        expect.soft(negativeControl.passed, "the visibility predicate must reject a hidden Data Table error state").toBe(true);
+      }
+
+      requiredContent = { expectedPanelIds, actualPanelIds, panelObservations, negativeControl };
+    }
+
+    if (story.path === "/dev/storybook/operations/exports") {
+      const scenesLocator = page.locator('section[aria-label^="Export "]');
+      const actualSceneLabels = await scenesLocator.evaluateAll((sections) =>
+        sections.map((section) => section.getAttribute("aria-label") ?? "").sort(),
+      );
+      const expectedSceneLabels = exportSceneChecks.map(({ name }) => `Export ${name} static example`).sort();
+      expect.soft(actualSceneLabels, `Exports must retain all nine named static scenes at ${width}px`).toEqual(expectedSceneLabels);
+
+      const sceneObservations = [];
+      for (const scene of exportSceneChecks) {
+        const label = `Export ${scene.name} static example`;
+        const section = page.locator(`section[aria-label="${label}"]`);
+        const heading = `${scene.name} — static example`;
+        const jobCount = await section.locator('[data-testid="export-job"]').count();
+        expect.soft(jobCount, `Exports ${scene.name} scene must retain its expected fixture rows at ${width}px`).toBe(scene.jobCount);
+
+        const textObservations = [];
+        textObservations.push(await assertRequiredStoryText(section, heading, `Exports ${scene.name} scene heading at ${width}px`));
+        for (const expectedText of scene.text) {
+          textObservations.push(
+            await assertRequiredStoryText(section, expectedText, `Exports ${scene.name} content at ${width}px`),
+          );
+        }
+        sceneObservations.push({ name: scene.name, label, jobCount, textObservations });
+      }
+
+      let negativeControl = null;
+      if (width === 1280) {
+        const errorSection = page.locator('section[aria-label="Export error static example"]');
+        negativeControl = await runHiddenStoryTextNegativeControl(errorSection, "Export history could not be loaded");
+        expect.soft(negativeControl.passed, "the visibility predicate must reject a hidden Exports error scene").toBe(true);
+      }
+
+      requiredContent = { expectedSceneLabels, actualSceneLabels, sceneObservations, negativeControl };
+    }
+
+    measurements.push({ ...layout, requiredContent });
 
     const unexpectedClips = layout.targets.flatMap((target) =>
       target.clippingAncestors.filter((ancestor) =>
