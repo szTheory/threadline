@@ -70,8 +70,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   ]
 
   @overlay_contracts [
-    {"modal", ["<UI.Overlay.modal"]},
-    {"drawer", ["<UI.Overlay.drawer"]},
+    {"modal", ["def function, do: &UI.Overlay.modal/1"]},
+    {"drawer", ["def function, do: &UI.Overlay.drawer/1"]},
     {"toast", ["<UI.Overlay.toast"]},
     {"tooltip", ["<UI.Overlay.tooltip"]},
     {"popover", ["<UI.Overlay.popover"]},
@@ -195,18 +195,62 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   test "overlay stories cover the UI-SPEC minimum with inert focus-contract examples" do
-    source = story_file!("overlays/modal.story.exs")
+    overlay_catalog_source =
+      ["overlays/modal.story.exs", "overlays/drawer.story.exs", "overlays/disclosures.story.exs"]
+      |> Enum.map_join("\n", &story_file!/1)
+
+    modal_source = story_file!("overlays/modal.story.exs")
 
     for {component, markers} <- @overlay_contracts do
-      assert rendered_or_source_backed?(source, component, markers),
+      assert rendered_or_source_backed?(overlay_catalog_source, component, markers),
              "missing overlay Storybook coverage or source-backed rationale for #{component}"
     end
 
-    assert source =~ "focus"
-    assert source =~ "keyboard"
-    assert source =~ "inert destructive"
-    refute source =~ "phx-submit"
-    refute source =~ "JS.push"
+    assert modal_source =~ "focus"
+    assert modal_source =~ "keyboard"
+    assert modal_source =~ "inert destructive"
+    refute modal_source =~ "phx-submit"
+
+    assert modal_source =~
+             ~s|JS.push("psb-assign", value: %{variation_id: :default, show: true})|
+
+    assert length(Regex.scan(~r/JS\.push\(/, modal_source)) == 3
+
+    assert length(
+             Regex.scan(
+               ~r/JS\.push\("psb-assign", value: %\{variation_id: :default, show: false\}\)/,
+               modal_source
+             )
+           ) == 2
+
+    assert modal_source =~ ~r/attributes:\s*%\{\s*show:\s*false,\s*on_cancel:/s
+    refute modal_source =~ "<form"
+
+    [destructive_button] =
+      Regex.run(~r/<button\b[^>]*>\s*Prune records permanently\s*<\/button>/s, modal_source)
+
+    is_inert_button = fn button ->
+      button =~
+        ~r/\A<button\b[^>]*\btype="button"[^>]*>\s*Prune records permanently\s*<\/button>\z/s and
+        not Regex.match?(
+          ~r/\b(?:phx-[\w-]+|on[a-z]+|href|formaction|formmethod|form)\s*=/i,
+          button
+        )
+    end
+
+    assert is_inert_button.(destructive_button)
+
+    wired_button =
+      String.replace(
+        destructive_button,
+        ">Prune records permanently",
+        ~s| phx-click={JS.push("retention.prune")}>Prune records permanently|
+      )
+
+    refute wired_button == destructive_button
+
+    refute is_inert_button.(wired_button),
+           "the destructive-action negative control must reject event wiring"
   end
 
   test "data-display stories cover the UI-SPEC minimum with representative ugly data" do

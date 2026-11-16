@@ -29,7 +29,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.ModalStory do
         <button
           type="button"
           class="tl-button tl-button--primary"
-          phx-click={JS.push("psb-assign", value: %{show: true})}
+          phx-click={JS.push("psb-assign", value: %{variation_id: :default, show: true})}
         >
           Review prune confirmation
         </button>

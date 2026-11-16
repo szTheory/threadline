@@ -359,7 +359,7 @@ async function measureVisibleStoryContent(page: Page) {
       ".tl-control",
       ".tl-error",
       ".tl-alert",
-      ".tl-modal__panel",
+      ".tl-modal",
       "h1",
       "h2",
       "h3",
@@ -1034,7 +1034,7 @@ async function collectReportedStoryScenario(
     case "/dev/storybook/groups/operator_groups": {
       const modalLink = page.getByRole("link", { name: "Review the modal interaction", exact: true });
       await expect(modalLink).toHaveAttribute("href", "/dev/storybook/overlays/modal");
-      const modalCount = await page.locator(".tl-modal__panel").count();
+      const modalCount = await page.locator(".tl-modal-container").count();
       const dialogCount = await page.getByRole("dialog").count();
       expect(modalCount, "the Groups route must not open the separate Modal story").toBe(0);
       expect(dialogCount, "the Groups route must not block on an unrelated dialog").toBe(0);
@@ -1060,34 +1060,126 @@ async function collectReportedStoryScenario(
       break;
     }
     case "/dev/storybook/overlays/modal": {
-      const panel = page.locator(".tl-modal__panel");
+      const modalContainer = page.locator(".tl-modal-container");
+      const dialog = page.getByRole("dialog");
       const trigger = page.getByRole("button", { name: "Review prune confirmation", exact: true });
-      const initiallyOpen = await panel.count();
+      const hasBodyScrollLock = () =>
+        page.locator("body").evaluate((body) => body.classList.contains("overflow-hidden"));
+      const initiallyOpen = await dialog.count();
       await expect(trigger).toBeVisible();
       expect(initiallyOpen, "the Modal story must enter closed").toBe(0);
 
-      await trigger.click();
-      await expect(panel).toBeVisible();
+      const openFromTrigger = async () => {
+        await expect(trigger).toBeVisible();
+        await trigger.click();
+        await expect(modalContainer).toBeVisible();
+        await expect(dialog).toBeVisible();
+        await expect.poll(hasBodyScrollLock, { message: "opening the Modal must lock body scrolling" }).toBe(true);
+      };
+
+      const assertDismissed = async (path: string) => {
+        await expect(modalContainer, `${path} must remove its modal container`).toHaveCount(0);
+        await expect(dialog, `${path} must remove its dialog`).toHaveCount(0);
+        await expect
+          .poll(hasBodyScrollLock, { message: `${path} must release the body scroll lock` })
+          .toBe(false);
+        await expect(trigger, `${path} must leave the review trigger usable`).toBeVisible();
+        await expect(trigger).toBeEnabled();
+      };
+
+      await openFromTrigger();
       const openState = {
-        title: await panel.locator("h2").innerText(),
-        text: (await panel.innerText()).trim().replace(/\s+/g, " "),
-        buttons: await panel.getByRole("button").allTextContents(),
+        title: await dialog.locator("h2").innerText(),
+        text: (await dialog.innerText()).trim().replace(/\s+/g, " "),
+        buttons: await dialog.getByRole("button").allTextContents(),
+        confirmationValue: await dialog.locator("#storybook-prune-confirm").inputValue(),
         url: page.url(),
       };
+      await expect(dialog.locator("h2")).toHaveText("Prune retention window permanently?");
+      await expect(dialog.locator("#storybook-prune-confirm")).toHaveValue("default");
+      await expect(dialog).toContainText(
+        "Type default exactly. This static preview documents focus and keyboard expectations only.",
+      );
+      const pruneButton = dialog.getByRole("button", { name: "Prune records permanently", exact: true });
+      await expect(pruneButton).toHaveAttribute("type", "button");
+      const pruneBindings = await pruneButton.evaluate((button) =>
+        Array.from(button.attributes)
+          .map((attribute) => attribute.name)
+          .filter((name) => /^(phx-|on[a-z]+$|href$|formaction$|formmethod$|form$)/i.test(name)),
+      );
+      expect(pruneBindings, "the illustrative prune button must remain unwired").toEqual([]);
       const openScreenshot = await retainEvidence(
         testInfo,
         `modal-open-${captureState}.png`,
         await page.screenshot({ animations: "disabled" }),
         "image/png",
       );
-      const cancel = panel.getByRole("button", { name: "Cancel", exact: true });
-      await cancel.click();
-      await expect(panel).toHaveCount(0);
+      const openViewportLayouts = [];
+      for (const width of reportedViewportWidths) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
+        const layout = await measureVisibleStoryContent(page);
+        const modal = layout.targets.find((target) => target.className.split(/\s+/).includes("tl-modal"));
+        const unexpectedClips = layout.targets.flatMap((target) =>
+          target.clippingAncestors.map((ancestor) => ({
+            target: target.text,
+            targetClass: target.className,
+            ancestor,
+          })),
+        );
+        const modalBox = await dialog.locator(".tl-modal").evaluate((element) => {
+          const node = element as HTMLElement;
+          const bounds = node.getBoundingClientRect();
+          return {
+            rect: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height },
+            scrollHeight: node.scrollHeight,
+            clientHeight: node.clientHeight,
+            overflowY: getComputedStyle(node).overflowY,
+          };
+        });
+
+        expect(layout.document.horizontalOverflow, `the open Modal must not overflow the document at ${width}px`).toBeLessThanOrEqual(1);
+        expect(unexpectedClips, `the open Modal must not clip local text at ${width}px`).toEqual([]);
+        expect(modalBox.rect.x, `the open Modal must stay inside the viewport at ${width}px`).toBeGreaterThanOrEqual(-1);
+        expect(modalBox.rect.x + modalBox.rect.width, `the open Modal must stay inside the viewport at ${width}px`).toBeLessThanOrEqual(width + 1);
+        expect(modal, `the visible Modal content must be measured at ${width}px`).toBeDefined();
+        openViewportLayouts.push({
+          viewport: layout.viewport,
+          document: layout.document,
+          modal,
+          modalBox,
+        });
+      }
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
+      const responsiveLayout = await retainEvidence(
+        testInfo,
+        `modal-open-responsive-layout-${captureState}.json`,
+        `${JSON.stringify(openViewportLayouts, null, 2)}\n`,
+        "application/json",
+      );
+      await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+      await assertDismissed("Cancel");
+
+      await openFromTrigger();
+      await page.keyboard.press("Escape");
+      await assertDismissed("Escape");
+
+      await openFromTrigger();
+      await page.locator(".tl-modal-scrim").click({ position: { x: 8, y: 8 } });
+      await assertDismissed("backdrop click");
+
       scenario = {
         initialState: { openPanels: initiallyOpen, trigger: await trigger.innerText() },
         openedState: openState,
-        cancel: { closedAfterClick: true, actionButtonClicked: false },
+        closePaths: {
+          cancel: { closed: true },
+          escape: { closed: true },
+          backdrop: { closed: true },
+        },
+        destructiveAction: { buttonUnwired: true, clicked: false },
         openScreenshot,
+        responsiveLayout,
       };
       break;
     }
