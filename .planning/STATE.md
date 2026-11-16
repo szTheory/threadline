@@ -1,16 +1,21 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.50
-milestone_name: Storybook Brand Foundation and Coverage Readiness
+current_phase: 257
+current_phase_name: Trust and Brand the Served Storybook Preview
 status: planning
+stopped_at: Phase 257 plans verified; ready to execute
 last_updated: "2026-11-16"
 last_activity: 2026-11-16
+last_activity_desc: Planned Phase 257 in three verified sequential plans; implementation has not started.
+state_head: dfd84e5bfc01b7ac86ea88ecbfc6de75d6813974
 progress:
   total_phases: 2
   completed_phases: 0
-  total_plans: 0
+  total_plans: 3
   completed_plans: 0
   percent: 0
+milestone_name: Storybook Brand Foundation and Coverage Readiness
 ---
 
 # Project State: Threadline
@@ -20,16 +25,16 @@ progress:
 See [PROJECT](PROJECT.md), updated 2026-11-16 after v1.49 closeout and v1.50 selection.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.50 roadmap review; Phase 257, Trust and Brand the Served Storybook Preview, is the first planned phase.
+**Current focus:** v1.50 Phase 257 is planned and ready to execute; Phase 258 remains unplanned.
 
 ## Current Position
 
-Phase: 257 of 258 (1 of 2 in v1.50; not started)
-Plan: None; phase plans TBD
-Status: Roadmap prepared; awaiting maintainer approval before phase planning/execution
-Last activity: 2026-11-16 — Wrote the two-phase v1.50 roadmap and mapped all six requirements exactly once.
+Phase: 257 of 258 (1 of 2 in v1.50; planned, not started)
+Plan: 0/3 plans complete; none started
+Status: Phase 257 plans verified and ready to execute
+Last activity: 2026-11-16 — Created three sequential plans and passed requirement, decision and independent plan checks.
 
-Progress: [░░░░░░░░░░] 0% (0/2 phases; plan totals unknown)
+Progress: [░░░░░░░░░░] 0% (0/2 phases; 0/3 plans)
 
 ## Performance Metrics
 
@@ -45,7 +50,7 @@ No v1.50 plans executed. Historical timing is retained below, not used as a v1.5
 
 ### Decisions
 
-- v1.50 has two coarse phases: current served preview/shared-brand correction (257), then one faithful Coverage-readiness slice with focused final evidence and regression proof (258). Six requirements remain pending; no phase plan or runtime work has started.
+- v1.50 has two coarse phases: current served preview/shared-brand correction (257), then one faithful Coverage-readiness slice with focused final evidence and regression proof (258). Phase 257 is planned; all six requirements remain pending, and no runtime work has started.
 - Use approved `brand/` assets, type roles and shared production style owners; inspect existing font loading/token parity before changes. Keep PhoenixStorybook chrome recognizable, the current runtime token system, and the example/dev/test boundary.
 - The canonical journey inventory owns `job.operator-coverage-readiness` and `/coverage`. Exports and Retention already have stories. Coverage currently has private presentation helpers: prove a small shared-renderer seam during planning, or document a defer/scope gate without duplicate markup, fake behavior or a false requirement pass.
 - Static stories do not own routing, authorization, selected-schema/query state, database reads, refresh, downloads or focus. Keep those with mounted owners and reuse affected existing checks; cheap consistency checks precede longer checks.
@@ -88,9 +93,9 @@ At v1.49 close: 0 open items, 3 newly acknowledged carry-forwards plus 78 prior 
 ## Session Continuity
 
 Last session: 2026-11-16
-Stopped at: v1.50 roadmap and traceability written; no app/browser/test/CI run, runtime edit, commit, phase planning or execution.
-Resume file: None
+Stopped at: Phase 257 plans verified; no implementation, app, browser, test or CI run.
+Resume file: .planning/phases/257-trust-and-brand-the-served-storybook-preview/257-01-PLAN.md
 
 ## Next Actor
 
-The orchestrator presents the concrete [roadmap](ROADMAP.md) for the maintainer's approval. After approval, plan Phase 257; no further execution is authorized by this roadmapping handoff. At each UI milestone end, collect requested maintainer design feedback, handle bounded quick cleanup, carry larger items forward, then select the next slice. Persistence/connection safety stays later unless a bounded check proves material failure; a restore-key change that breaks additive-only 1.x storage remains a deliberate 2.0 decision. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+Phase 257 is planned and ready to execute with three sequential plans. Next command: `$gsd-execute-phase 257`. At each UI milestone end, collect requested maintainer design feedback, handle bounded quick cleanup, carry larger items forward, then select the next slice. Persistence/connection safety stays later unless a bounded check proves material failure; a restore-key change that breaks additive-only 1.x storage remains a deliberate 2.0 decision. Follow [MILESTONE-ARC](MILESTONE-ARC.md).

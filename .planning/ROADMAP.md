@@ -4,7 +4,7 @@
 
 - [x] **v1.48 Threadline Admin: brand and complete journeys** — Completed and closed; six phases (248–253), 34/34 requirements. [Archive](milestones/v1.48-ROADMAP.md), [audit](milestones/v1.48-MILESTONE-AUDIT.md), [closeout](milestones/v1.48-CLOSEOUT.md).
 - [x] **v1.49 Storybook-led Core Investigation UI** — Completed 2026-11-16; three phases (254–256), 7/7 requirements, no unsatisfied requirements or broken flows. Non-blocking visual/evidence warnings and three approved carry-forwards remain explicit. [Archive](milestones/v1.49-ROADMAP.md), [audit](milestones/v1.49-MILESTONE-AUDIT.md).
-- [ ] **v1.50 Storybook Brand Foundation and Coverage Readiness** — Two phases (257–258), six requirements. Roadmap prepared for maintainer approval; phase planning and execution have not started. This is a planning milestone, not a package release.
+- [ ] **v1.50 Storybook Brand Foundation and Coverage Readiness** — Approved two-phase rolling milestone (257–258), six requirements. Phase 257 has three verified plans across three sequential waves and is ready to execute; Phase 258 remains unplanned. This is a planning milestone, not a package release.
 
 Earlier milestones and their archives are recorded in [MILESTONES](MILESTONES.md).
 
@@ -16,7 +16,7 @@ Scope is the [six milestone requirements](REQUIREMENTS.md). Use the [upstream sa
 
 ## Phases
 
-Sequential numbering continues after archived Phase 256. Execute 257 → 258; plan counts remain TBD until phase planning.
+Sequential numbering continues after archived Phase 256. Phase 257 is planned below; execute it before planning Phase 258.
 
 - [ ] **Phase 257: Trust and Brand the Served Storybook Preview** - Review current served examples with known assets and render conditions, and apply the approved identity through shared production styles.
 - [ ] **Phase 258: Present Coverage Readiness with Honest Evidence** - Add one faithful static Coverage job slice, preserve mounted behavior, and bind focused visual and regression proof to the final candidate.
@@ -32,7 +32,7 @@ Sequential numbering continues after archived Phase 256. Execute 257 → 258; pl
   1. A maintainer can inspect the reported Storybook examples against a recorded checkout, served CSS/JS/font identities, route, viewport, zoom and theme; each report is classified from the current render, with pre-cleanup captures retained only as historical reports.
   2. Threadline preview content visibly uses the approved Familjen Grotesk heading, Geist reading/table and IBM Plex Mono identifier/code roles, with actual font loading established in the served Storybook document.
   3. Threadline content renders the approved dark/light brand roles through shared production style owners; explicit operation/status words remain readable, and PhoenixStorybook's tooling chrome remains recognizable.
-**Plans**: TBD
+**Plans**: 257-01 (2 tasks, Wave 1); 257-02 (2 tasks, Wave 2, depends on 257-01); 257-03 (3 tasks, Wave 3, depends on 257-01 and 257-02).
 **UI hint**: yes
 
 **Planning constraints**: Reuse existing embedded fonts/assets and inspect the approved-brand token parity contract before any shared-style correction. Diagnose current reported pages, including Exports, before widening changes. Keep the runtime token system and optional Phoenix/example-only Storybook boundary. Collect necessary before evidence before edits; Phase 258 owns consolidated final-source evidence and milestone regression acceptance.
@@ -59,7 +59,7 @@ Sequential numbering continues after archived Phase 256. Execute 257 → 258; pl
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 257. Trust and Brand the Served Storybook Preview | 0/TBD | Not started | - |
+| 257. Trust and Brand the Served Storybook Preview | 0/3 | Planned | - |
 | 258. Present Coverage Readiness with Honest Evidence | 0/TBD | Not started | - |
 
 **Requirement coverage**: 6/6 mapped exactly once; Phase 257 owns two requirements and Phase 258 owns four. No orphaned or duplicate mappings. All requirements remain pending.
@@ -68,7 +68,7 @@ Sequential numbering continues after archived Phase 256. Execute 257 → 258; pl
 
 No new dependency, React/Fablebook migration, whole-catalog rebuild, parallel inventory, Storybook chrome rebrand, public component/customization/login API, runtime-token migration or package version/publication work. Keep routing, authorization, query/database, refresh, download and focus behavior with mounted owners. Unrelated safety/retention/export changes and broad SEED-008 cleanup remain outside this milestone.
 
-The orchestrator presents this concrete roadmap for maintainer approval before phase planning/execution. Automate behavior verification and use independent agent review for bounded visual/copy judgment. At milestone close, stop for the maintainer's requested design feedback, capture ad-hoc findings, complete bounded quick cleanup where appropriate, and carry larger items into the rolling backlog. This steering review does not replace automated acceptance or declare the overall UI program complete.
+The v1.50 roadmap and Phase 257 scope are approved. Phase 257 is planned; execute its three sequential waves before planning Phase 258. Automate behavior verification and use independent agent review for bounded visual/copy judgment. At milestone close, stop for the maintainer's requested design feedback, capture ad-hoc findings, complete bounded quick cleanup where appropriate, and carry larger items into the rolling backlog. This steering review does not replace automated acceptance or declare the overall UI program complete.
 
 ## Rolling Horizon
 
