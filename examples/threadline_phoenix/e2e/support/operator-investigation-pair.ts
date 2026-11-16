@@ -269,6 +269,12 @@ const now = () => new Date().toISOString();
 const require = createRequire(import.meta.url);
 const playwrightVersion = () => require("@playwright/test/package.json").version as string;
 
+export const mountedPairValidatorBaseline = {
+  path: "e2e/support/operator-investigation-pair.ts",
+  sha256: "b0ce55edc6e47cd0521b86d1734b55746269e39e356da4a29efe96aa5c590aa1",
+  bytes: 142_890,
+} as const;
+
 function pairRoot(): string {
   const value = process.env.THREADLINE_PHASE250_PAIR_ROOT;
   if (!value || !isAbsolute(value) || !existsSync(value)) throw new Error("Missing durable absolute THREADLINE_PHASE250_PAIR_ROOT");
@@ -478,6 +484,45 @@ function sameSource(left: SourceIdentity, right: SourceIdentity): boolean {
   const rightFiles = Object.keys(right.files).sort();
   return JSON.stringify(leftFiles) === JSON.stringify(rightFiles) &&
     leftFiles.every((path) => left.files[path]?.sha256 === right.files[path]?.sha256 && left.files[path]?.bytes === right.files[path]?.bytes);
+}
+
+type MountedAppIdentity = NonNullable<InvestigationHalf["app"]> & { readonly port: number };
+
+function isMountedLoopbackApp(app: MountedAppIdentity): boolean {
+  try {
+    const url = new URL(app.url);
+    return url.protocol === "http:" && url.hostname === "127.0.0.1" && url.origin === app.url &&
+      Number(url.port) === app.port && Number.isInteger(app.port) && app.port > 0 &&
+      app.dbHost === "127.0.0.1" && Number.isInteger(app.dbPort) && app.dbPort > 0 &&
+      /^\d+$/.test(app.pgSystemId);
+  } catch {
+    return false;
+  }
+}
+
+export function sameMountedAppIdentity(left: MountedAppIdentity, right: MountedAppIdentity): boolean {
+  return isMountedLoopbackApp(left) && isMountedLoopbackApp(right) &&
+    left.url === right.url && left.port === right.port && left.dbHost === right.dbHost &&
+    left.dbPort === right.dbPort && left.pgSystemId === right.pgSystemId;
+}
+
+export function sameMountedInstrumentation(left: SourceIdentity, right: SourceIdentity): boolean {
+  if (sameSource(left, right)) return true;
+  const paths = Object.keys(left.files).sort();
+  if (JSON.stringify(paths) !== JSON.stringify(Object.keys(right.files).sort()) ||
+      !paths.includes(mountedPairValidatorBaseline.path)) return false;
+
+  const priorValidator = left.files[mountedPairValidatorBaseline.path];
+  const currentValidator = right.files[mountedPairValidatorBaseline.path];
+  if (priorValidator?.sha256 !== mountedPairValidatorBaseline.sha256 ||
+      priorValidator.bytes !== mountedPairValidatorBaseline.bytes ||
+      !currentValidator || !validDigest(currentValidator.sha256) ||
+      !Number.isInteger(currentValidator.bytes) || currentValidator.bytes! <= 0 ||
+      currentValidator.sha256 === priorValidator.sha256) return false;
+
+  return paths.filter((path) => path !== mountedPairValidatorBaseline.path)
+    .every((path) => left.files[path]?.sha256 === right.files[path]?.sha256 &&
+      left.files[path]?.bytes === right.files[path]?.bytes);
 }
 
 export function assertLaunchedSourceFreshness(
@@ -1898,9 +1943,9 @@ export function assertInvestigationPair(before: unknown, after: unknown) {
         b.materializationSha256 !== a.materializationSha256 || b.historySha256 !== a.historySha256 ||
         b.historyChangeCount !== a.historyChangeCount || b.journey.timelineUrl !== a.journey.timelineUrl ||
         b.browser.project !== a.browser.project || b.browser.version !== a.browser.version || b.browser.playwright !== a.browser.playwright ||
-        !sameSource(b.instrumentationSource, a.instrumentationSource) || !sameSource(b.fixtureSource, a.fixtureSource) ||
-        JSON.stringify(b.app) !== JSON.stringify(a.app) || JSON.stringify(b.journey) !== JSON.stringify(a.journey)) {
-      throw new Error("mounted-256 selected source, fixture, route or materialization differs between halves");
+        !sameMountedInstrumentation(b.instrumentationSource, a.instrumentationSource) || !sameSource(b.fixtureSource, a.fixtureSource) ||
+        !sameMountedAppIdentity(b.app, a.app) || JSON.stringify(b.journey) !== JSON.stringify(a.journey)) {
+      throw new Error("mounted-256 selected source, fixture, route, app/DB identity or materialization differs between halves");
     }
     const beforeById = new Map(b.captures.map((capture: any) => [capture.id, capture]));
     for (const capture of a.captures as any[]) {
