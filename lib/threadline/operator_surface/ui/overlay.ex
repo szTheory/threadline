@@ -18,10 +18,14 @@ if Code.ensure_loaded?(Phoenix.Component) do
       <div
       id={@id}
       phx-mounted={@show && show_modal(@id)}
-      phx-remove={JS.exec("data-tl-hide", to: "##{@id}.tl-overlay-visible")}
+      phx-remove={JS.exec("data-tl-hide", to: "##{@id}")}
       data-tl-hide={hide_modal(@id)}
       data-tl-cancel={hide_modal(@on_cancel, @id)}
-      class={["tl-modal-container", if(!@show, do: "hidden")]}
+      class={[
+        "tl-modal-container",
+        if(!@show, do: "hidden"),
+        if(@show, do: "tl-overlay-visible")
+      ]}
       {@rest}
       >
       <div
@@ -40,7 +44,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
       >
         <div
           id={"#{@id}-content"}
-          class={["tl-modal", @class]}
+          class={["tl-modal", @class, if(@show, do: "tl-overlay-visible")]}
           tabindex="-1"
           phx-window-keydown={JS.exec("data-tl-cancel", to: "##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))")}
           phx-key="escape"
@@ -107,10 +111,14 @@ if Code.ensure_loaded?(Phoenix.Component) do
       <div
       id={@id}
       phx-mounted={@show && show_drawer_for_motion(@id, @motion)}
-      phx-remove={JS.exec("data-tl-hide", to: "##{@id}.tl-overlay-visible")}
+      phx-remove={JS.exec("data-tl-hide", to: "##{@id}")}
       data-tl-hide={hide_drawer_for_motion(@id, @motion)}
       data-tl-cancel={cancel_drawer_for_motion(@on_cancel, @id, @motion)}
-      class={["tl-drawer-container", if(!@show, do: "hidden")]}
+      class={[
+        "tl-drawer-container",
+        if(!@show, do: "hidden"),
+        if(@show, do: "tl-overlay-visible")
+      ]}
       {@rest}
       >
       <div
@@ -129,7 +137,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
       >
         <div
           id={"#{@id}-content"}
-          class={["tl-drawer", @class]}
+          class={["tl-drawer", @class, if(@show, do: "tl-overlay-visible")]}
           tabindex="-1"
           phx-window-keydown={JS.exec("data-tl-cancel", to: "##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))")}
           phx-key="escape"

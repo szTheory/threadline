@@ -149,6 +149,23 @@
     border-left: var(--tl-status-stripe-width) solid var(--tl-color-success-border);
   }
 
+  .tl-error:not(.tl-error-summary) {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--tl-space-1);
+    margin: var(--tl-space-1) 0 0;
+    color: var(--tl-color-danger);
+    font-size: var(--tl-font-size-label);
+    line-height: var(--tl-line-label);
+  }
+
+  .tl-error-icon {
+    flex: 0 0 1em;
+    width: 1em;
+    height: 1em;
+    margin-top: 0.1em;
+  }
+
   .tl-empty {
     margin: var(--tl-space-4);
     padding: var(--tl-space-6);

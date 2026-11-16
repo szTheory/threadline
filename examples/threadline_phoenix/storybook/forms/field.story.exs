@@ -64,11 +64,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Forms.FieldStory do
           </div>
 
           <UI.Form.field_group legend="Export options">
-            <UI.Form.input id="include-redacted" name={@fixtures.checkbox.name} type="checkbox" value="false" />
-            <UI.Form.label for="include-redacted"><%= @fixtures.checkbox.label %></UI.Form.label>
+            <label>
+              <UI.Form.input id="include-redacted" name={@fixtures.checkbox.name} type="checkbox" value="false" />
+              <span><%= @fixtures.checkbox.label %></span>
+            </label>
             <UI.Form.radio name={@fixtures.radio.name} value="CSV" options={[{"CSV", "CSV"}, {"NDJSON", "NDJSON"}]} />
-            <UI.Form.switch id="show-stale" name={@fixtures.switch.name} value="true" />
-            <UI.Form.label for="show-stale"><%= @fixtures.switch.label %></UI.Form.label>
+            <label>
+              <UI.Form.switch id="show-stale" name={@fixtures.switch.name} value="true" />
+              <span><%= @fixtures.switch.label %></span>
+            </label>
           </UI.Form.field_group>
 
           <UI.Form.field

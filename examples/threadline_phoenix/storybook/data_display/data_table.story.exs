@@ -101,24 +101,26 @@ defmodule ThreadlinePhoenixWeb.Storybook.DataDisplay.DataTableStory do
             <UI.Actions.button type="button" disabled={@disabled.disabled}>Refresh</UI.Actions.button>
           </UI.Page.toolbar>
 
-          <UI.Data.data_table
-            rows={@rows}
-            row_id={fn row -> "storybook-#{row.key}" end}
-            row_status={fn row -> row.severity end}
-          >
-            <:col :let={row} label="Audit Change">
-              <UI.Display.ref value={row.id} kind="correlation" copy_label={"Copy #{row.action} reference"} />
-            </:col>
-            <:col :let={row} label="Subject"><%= row.subject %></:col>
-            <:col :let={row} label="Action"><%= row.action %></:col>
-            <:col :let={row} label="Actor"><%= row.actor %></:col>
-            <:col :let={row} label="Before"><%= row.previous || "null" %></:col>
-            <:col :let={row} label="After"><%= row.current %></:col>
-            <:col :let={row} label="Captured"><%= row.captured_at %></:col>
-            <:action :let={row}>
-              <UI.Actions.link href={"/audit/transactions/#{row.key}"}>Open</UI.Actions.link>
-            </:action>
-          </UI.Data.data_table>
+          <div class="tl-table-wrap">
+            <UI.Data.data_table
+              rows={@rows}
+              row_id={fn row -> "storybook-#{row.key}" end}
+              row_status={fn row -> row.severity end}
+            >
+              <:col :let={row} label="Audit Change">
+                <UI.Display.ref value={row.id} kind="correlation" copy_label={"Copy #{row.action} reference"} />
+              </:col>
+              <:col :let={row} label="Subject"><%= row.subject %></:col>
+              <:col :let={row} label="Action"><%= row.action %></:col>
+              <:col :let={row} label="Actor"><%= row.actor %></:col>
+              <:col :let={row} label="Before"><%= row.previous || "null" %></:col>
+              <:col :let={row} label="After"><%= row.current %></:col>
+              <:col :let={row} label="Captured"><%= row.captured_at %></:col>
+              <:action :let={row}>
+                <UI.Actions.link href={"/audit/transactions/#{row.key}"}>Open</UI.Actions.link>
+              </:action>
+            </UI.Data.data_table>
+          </div>
 
           <UI.Data.data_panel state={:ok} id="storybook-data-panel" as_of="2026-06-27 01:12:00Z">
             <:data>

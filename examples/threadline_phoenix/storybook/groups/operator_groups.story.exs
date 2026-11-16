@@ -99,17 +99,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory do
           </UI.Data.data_panel>
 
           <UI.Display.cluster>
-            <UI.Overlay.modal id="group-modal-destructive" show>
-              <UI.Display.stack>
-                <h2 id="group-modal-destructive-title" class="tl-detail-header__title">
-                  Prune retention window permanently?
-                </h2>
-                <p id="group-modal-destructive-description" class="tl-page__lede">
-                  <%= @groups["modal_destructive"].body %>
-                </p>
-                <UI.Actions.button type="button" variant="danger">Prune records permanently</UI.Actions.button>
-              </UI.Display.stack>
-            </UI.Overlay.modal>
+            <UI.Display.card>
+              <:title>Destructive modal group</:title>
+              <:meta><%= @groups["modal_destructive"].story_id %></:meta>
+              <p><%= @groups["modal_destructive"].body %></p>
+              <:actions>
+                <UI.Actions.link href="/dev/storybook/overlays/modal">Review the modal interaction</UI.Actions.link>
+              </:actions>
+            </UI.Display.card>
 
             <UI.Data.data_state reason={:unauthorized} />
           </UI.Display.cluster>
