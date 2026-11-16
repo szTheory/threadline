@@ -91,6 +91,18 @@ test.describe("operator Storybook maintainer lane", () => {
   }, testInfo) => {
     const storyPath = "/dev/storybook/patterns/acme_4521_transaction";
     const preview = page.locator('[data-threadline-storybook-preview="true"]');
+    const responsiveContentSelectors = [
+      ".tl-page__title",
+      ".tl-page__lede",
+      ".tl-detail-header__title",
+      ".tl-detail-header__meta .tl-kv__row",
+      ".tl-change__op",
+      ".tl-change__table",
+      ".tl-kv__key",
+      ".tl-diff__axis-label",
+      ".tl-value",
+      ".tl-secondary-ref",
+    ];
 
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(storyPath);
@@ -139,19 +151,23 @@ test.describe("operator Storybook maintainer lane", () => {
     for (const width of [320, 767, 768, 769]) {
       await page.setViewportSize({ width, height: 900 });
 
-      const measurement = await preview.evaluate((root, viewportWidth) => {
-        const targetSelectors = [
-          ".tl-page__title",
-          ".tl-page__lede",
-          ".tl-detail-header__title",
-          ".tl-detail-header__meta .tl-kv__row",
-          ".tl-change__op",
-          ".tl-change__table",
-          ".tl-kv__key",
-          ".tl-diff__axis-label",
-          ".tl-value",
-          ".tl-secondary-ref",
-        ];
+      for (const selector of responsiveContentSelectors) {
+        const elements = preview.locator(selector);
+        const count = await elements.count();
+        expect.soft(
+          count,
+          `VISUAL BASELINE [storybook 4521 responsive content presence] ${selector} must be represented at ${width}px`,
+        ).toBeGreaterThan(0);
+
+        for (let index = 0; index < count; index += 1) {
+          await expect.soft(
+            elements.nth(index),
+            `VISUAL BASELINE [storybook 4521 responsive content visibility] ${selector} #${index + 1} must be visible at ${width}px`,
+          ).toBeVisible();
+        }
+      }
+
+      const measurement = await preview.evaluate((root, { viewportWidth, targetSelectors }) => {
         const rect = (element: Element) => {
           const bounds = element.getBoundingClientRect();
           return {
@@ -297,7 +313,7 @@ test.describe("operator Storybook maintainer lane", () => {
           availableContentWidth: contentWidth,
           expectedContentBounds: { left: contentLeft, right: contentRight },
         };
-      }, width);
+      }, { viewportWidth: width, targetSelectors: responsiveContentSelectors });
 
       measurements.push(measurement);
     }
@@ -351,6 +367,10 @@ test.describe("operator Storybook maintainer lane", () => {
         `VISUAL BASELINE [storybook 4521 document overflow] must stay within 1px at ${measurement.viewportWidth}px: ${context}`,
       ).toBeLessThanOrEqual(1);
       for (const target of measurement.contentTargets) {
+        expect.soft(
+          target.textRects.length,
+          `VISUAL BASELINE [storybook 4521 responsive text layout] ${target.selector} text must have a rendered line box at ${measurement.viewportWidth}px: ${JSON.stringify(target)}`,
+        ).toBeGreaterThan(0);
         expect.soft(
           target.clippingAncestors,
           `VISUAL BASELINE [storybook 4521 text clipping] at ${measurement.viewportWidth}px: ${JSON.stringify(target)}`,

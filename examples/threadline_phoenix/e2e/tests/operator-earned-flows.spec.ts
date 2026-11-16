@@ -243,7 +243,30 @@ async function measureMountedContentAtWidths(
       measurement.owner.withinViewport,
       `VISUAL BASELINE [${label}] owner bounds at ${width}px: ${JSON.stringify(measurement.owner)}`,
     ).toBe(true);
+    for (const selector of selectors) {
+      const elements = owner.locator(selector);
+      const count = await elements.count();
+      expect.soft(
+        count,
+        `VISUAL BASELINE [${label}] responsive content presence ${selector} at ${width}px`,
+      ).toBeGreaterThan(0);
+
+      for (let index = 0; index < count; index += 1) {
+        await expect.soft(
+          elements.nth(index),
+          `VISUAL BASELINE [${label}] responsive content visibility ${selector} #${index + 1} at ${width}px`,
+        ).toBeVisible();
+      }
+    }
     for (const target of measurement.targets) {
+      expect.soft(
+        target.text.trim().length,
+        `VISUAL BASELINE [${label}] responsive text content ${target.selector} at ${width}px: ${JSON.stringify(target)}`,
+      ).toBeGreaterThan(0);
+      expect.soft(
+        target.textRects.length,
+        `VISUAL BASELINE [${label}] responsive text layout ${target.selector} at ${width}px: ${JSON.stringify(target)}`,
+      ).toBeGreaterThan(0);
       expect.soft(
         target.clippingAncestors,
         `VISUAL BASELINE [${label}] text clipping at ${width}px: ${JSON.stringify(target)}`,
