@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 milestone: v1.50
 current_phase: 258
 current_phase_name: Present Coverage Readiness with Honest Evidence
-status: planning
-stopped_at: Phase 257 complete, ready to plan Phase 258
-last_updated: "2026-11-16T20:58:54.696Z"
+status: executing
+stopped_at: Phase 258 planned, ready to execute
+last_updated: "2026-11-16T22:22:11.385Z"
 last_activity: 2026-11-16
-last_activity_desc: Phase 257 complete, transitioned to Phase 258
-state_head: b5b7e119c6122e1901110cadb3aae0c3d220f8e9
+last_activity_desc: Phase 258 planned; ready to execute
+state_head: 6318bba43c85404362bb76698ac66a20310abbb6
 progress:
   total_phases: 2
   completed_phases: 1
-  total_plans: 3
+  total_plans: 5
   completed_plans: 3
   percent: 50
 milestone_name: Storybook Brand Foundation and Coverage Readiness
@@ -25,16 +25,16 @@ milestone_name: Storybook Brand Foundation and Coverage Readiness
 See [PROJECT](PROJECT.md), updated 2026-11-16 after v1.49 closeout and v1.50 selection.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Phase 258 — Present Coverage Readiness with Honest Evidence (unplanned)
+**Current focus:** Phase 258 — Present Coverage Readiness with Honest Evidence (planned)
 
 ## Current Position
 
-Phase: 258 — Present Coverage Readiness with Honest Evidence
+Phase: 258 (Present Coverage Readiness with Honest Evidence) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
-Last activity: 2026-11-16 — Phase 257 complete, transitioned to Phase 258
+Status: Ready to execute
+Last activity: 2026-11-16 — Phase 258 planned; ready to execute
 
-Progress: [█████░░░░░] 50% (1/2 phases; 3/3 plans)
+Progress: [█████░░░░░] 50% (1/2 phases; 3/5 plans)
 
 ## Performance Metrics
 
@@ -50,9 +50,9 @@ Plans 257 P01–P03 are complete. The historical timing below covers earlier pha
 
 ### Decisions
 
-- v1.50 has two coarse phases: the served-preview/shared-brand correction (257), then one faithful Coverage-readiness slice with focused final evidence and regression proof (258). Phase 257 completed 2026-11-16 with PREVIEW-01 and BRAND-01 complete. Its final source-bound six-route run passed; the shared Foundation body role and Modal preview trigger were corrected. The historical port-4000 process identity remains unknown. Phase 258 owns the four remaining requirements and remains unplanned.
+- v1.50 has two coarse phases: the served-preview/shared-brand correction (257), then one faithful Coverage-readiness slice with focused final evidence and regression proof (258). Phase 257 completed 2026-11-16 with PREVIEW-01 and BRAND-01 complete. Its final source-bound six-route run passed; the shared Foundation body role and Modal preview trigger were corrected. The historical port-4000 process identity remains unknown. Phase 258 owns the four remaining requirements and has two verified plans.
 - Use approved `brand/` assets, type roles and shared production style owners; inspect existing font loading/token parity before changes. Keep PhoenixStorybook chrome recognizable, the current runtime token system, and the example/dev/test boundary.
-- The canonical journey inventory owns `job.operator-coverage-readiness` and `/coverage`. Exports and Retention already have stories. Coverage currently has private presentation helpers: prove a small shared-renderer seam during planning, or document a defer/scope gate without duplicate markup, fake behavior or a false requirement pass.
+- The canonical journey inventory owns `job.operator-coverage-readiness` and `/coverage`. Exports and Retention already have stories. Phase 258 plans a small internal verdict renderer shared with the mounted route; if implementation requires duplicate markup, fake behavior or substantial architecture, stop the story slice and keep COVERAGE-01 pending for a scope decision.
 - Static stories do not own routing, authorization, selected-schema/query state, database reads, refresh, downloads or focus. Keep those with mounted owners and reuse affected existing checks; cheap consistency checks precede longer checks.
 - November 15 screenshots predate completed preview/overlay cleanup. Establish actual served checkout/assets/theme/viewport/zoom before classifying current defects. Keep final evidence and limits source-bound; no broad matrix, new dependency, React/Fablebook, new CI lane or package release.
 
@@ -70,7 +70,7 @@ No new todo was created by roadmapping. Existing seeds and historical acknowledg
 
 ### Blockers/Concerns
 
-No demonstrated runtime failure blocks roadmap creation. Coverage renderer fit remains a phase-planning gate, not a proven blocker or authorization for substantial extraction. Keep COVERAGE-01 pending if it cannot be delivered faithfully; seek a concrete scope decision rather than fabricate a story.
+No demonstrated runtime failure blocks the planned phase. The renderer-fit choice is recorded in the Phase 258 plans; implementation still must preserve the mounted route and stop if the bounded shared seam does not fit.
 
 ## Open-Artifact Audit
 
@@ -93,9 +93,9 @@ At v1.49 close: 0 open items, 3 newly acknowledged carry-forwards plus 78 prior 
 ## Session Continuity
 
 Last session: 2026-11-16
-Stopped at: Phase 257 complete, ready to plan Phase 258
+Stopped at: Phase 258 planned, ready to execute
 Resume file: .planning/ROADMAP.md
 
 ## Next Actor
 
-Phase 257 is complete and verified. Phase 258 remains unplanned; its four requirements remain pending. When phase work resumes, scope and plan Phase 258 before execution. At each UI milestone end, collect requested maintainer design feedback, handle bounded quick cleanup, carry larger items forward, then select the next slice. Persistence/connection safety stays later unless a bounded check proves material failure; a restore-key change that breaks additive-only 1.x storage remains a deliberate 2.0 decision. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+Phase 257 is complete and verified. Phase 258 has two verified plans and is ready to execute; its four requirements remain pending until implementation is verified. At each UI milestone end, collect requested maintainer design feedback, handle bounded quick cleanup, carry larger items forward, then select the next slice. Persistence/connection safety stays later unless a bounded check proves material failure; a restore-key change that breaks additive-only 1.x storage remains a deliberate 2.0 decision. Follow [MILESTONE-ARC](MILESTONE-ARC.md).

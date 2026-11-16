@@ -251,17 +251,21 @@ The change has no authentication implementation or database read of its own. Kee
 | A3 | The new story and shared renderer will be placed in the current Operations/catalog and component module organization. | Recommended Project Structure | Planner should inspect local module organization and choose exact paths without creating another catalog. |
 | A4 | Phase 257's served-preview evidence can serve as the baseline for preview shell/asset conditions if route, theme, viewport and zoom match. | Pitfall 3 | If evidence conditions differ, report them as unmatched and capture a new baseline before modifications where applicable. |
 
-## Open Questions
+## Resolved Planning Questions
+
+Both research questions below are resolved by the executable plans within the approved Phase 258 scope. They do not require another scope or architecture decision before execution.
 
 1. **How much of Coverage must appear in the static slice?**
    - What we know: The verdict helper is presentational and small; the header has schema/refresh controls, and the table has remediation and navigation interactions. [VERIFIED: lib/threadline/operator_surface/live/coverage_live.ex:187-287,305-337]
-   - What's unclear: The phrase “one static Coverage readiness state” does not explicitly require the entire page.
-   - Recommendation: Plan the verdict-only story as the smallest production-faithful slice. If scope review requires table rows or full page composition, reassess extraction size before implementation; do not add duplicated markup.
+   - **Status: RESOLVED.** Plan 258-01 Task 258-01-01 selects one ordinary tracked-ready verdict, rendered by the same internal component as the mounted route, with its audience, purpose, deterministic fixture and static limits documented and linked by Task 258-01-02.
+   - Rationale: COVERAGE-01 and the roadmap require one faithful static readiness slice, and permit a small shared presentation extraction. The existing verdict provides status, heading, counts and next-step prose without moving live workflow ownership.
+   - Scope limit: The story omits the schema form, refresh control, table, remediation/copy controls and Timeline navigation. These remain mounted. If implementation cannot preserve the bounded seam without duplicate markup, simulated operations or substantial architecture, the plan retains the renderer-fit stop and keeps COVERAGE-01 pending for an explicit scope decision.
 
 2. **What can serve as the “before” record for a new Coverage story?**
    - What we know: Existing Storybook representative routes include Exports and Retention; Coverage is an existing mounted route with a separate browser owner. [VERIFIED: examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:13-27; inventory lines 349-384]
-   - What's unclear: No prior static Coverage Storybook capture is present in the current evidence set.
-   - Recommendation: During phase execution, capture the current mounted verdict before source edits, then compare its shared verdict region with the final static story under matched conditions. Reuse Phase 257's served-preview record for shell/asset identity only where conditions match; mark all other differences.
+   - **Status: RESOLVED.** Plan 258-01 Task 258-01-01 captures the mounted public-schema verdict before production/story edits. Plan 258-02 Task 258-02-01 captures the final static story and the post-extraction mounted verdict with independent source, process and served-asset identity.
+   - Rationale: The existing mounted renderer supplies an attributable pre-extraction baseline; the new static route has no historical same-route capture. A post-extraction mounted observation can establish a before/after verdict comparison when its actual data and render conditions match.
+   - Comparison limit: Compare only verdict regions whose actual fixture content, theme, viewport, zoom and container conditions match. Record mounted-versus-story route, shell and data differences explicitly; do not claim a matched whole-page comparison. Reuse Phase 257 preview/font evidence only for unchanged source/asset owners under matching conditions, and preserve its historical-port, browser-chrome-zoom and glyph limits. A failed or missing baseline prevents a matched-before claim and cannot be replaced by relabeling the static fixture as live data.
 
 ## Sources
 

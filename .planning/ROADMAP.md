@@ -4,7 +4,7 @@
 
 - [x] **v1.48 Threadline Admin: brand and complete journeys** — Completed and closed; six phases (248–253), 34/34 requirements. [Archive](milestones/v1.48-ROADMAP.md), [audit](milestones/v1.48-MILESTONE-AUDIT.md), [closeout](milestones/v1.48-CLOSEOUT.md).
 - [x] **v1.49 Storybook-led Core Investigation UI** — Completed 2026-11-16; three phases (254–256), 7/7 requirements, no unsatisfied requirements or broken flows. Non-blocking visual/evidence warnings and three approved carry-forwards remain explicit. [Archive](milestones/v1.49-ROADMAP.md), [audit](milestones/v1.49-MILESTONE-AUDIT.md).
-- [ ] **v1.50 Storybook Brand Foundation and Coverage Readiness** — Approved two-phase rolling milestone (257–258), six requirements. Phase 257 completed 2026-11-16 with three verified plans and both requirements complete. Phase 258 is next and remains unplanned. This is a planning milestone, not a package release.
+- [ ] **v1.50 Storybook Brand Foundation and Coverage Readiness** — Approved two-phase rolling milestone (257–258), six requirements. Phase 257 completed 2026-11-16 with three verified plans and both requirements complete. Phase 258 has two verified plans and is ready to execute. This is a planning milestone, not a package release.
 
 Earlier milestones and their archives are recorded in [MILESTONES](MILESTONES.md).
 
@@ -16,7 +16,7 @@ Scope is the [six milestone requirements](REQUIREMENTS.md). Use the [upstream sa
 
 ## Phases
 
-Sequential numbering continues after archived Phase 256. Phase 257 is complete. Phase 258 remains unplanned until its phase scope is prepared.
+Sequential numbering continues after archived Phase 256. Phase 257 is complete. Phase 258 is planned and ready to execute.
 
 - [x] **Phase 257: Trust and Brand the Served Storybook Preview** - Review current served examples with known assets and render conditions, and apply the approved identity through shared production styles. (completed 2026-11-16)
 - [ ] **Phase 258: Present Coverage Readiness with Honest Evidence** - Add one faithful static Coverage job slice, preserve mounted behavior, and bind focused visual and regression proof to the final candidate.
@@ -48,10 +48,17 @@ Sequential numbering continues after archived Phase 256. Phase 257 is complete. 
   3. Operators can still use the mounted Coverage route with its existing host authorization, selected-schema/query state, refresh, navigation and truthful readiness/availability outcomes. Existing mounted and browser owners establish affected behavior after any renderer extraction.
   4. A reviewer can inspect focused before/after evidence for the changed preview and Coverage slice, bound to final source and served assets, fixture/state, theme, viewport and zoom, with relevant content visible and local overflow/clipping checked at representative existing widths; unmatched conditions and unproven states are explicit.
   5. The acceptance record distinguishes existing token/font, Storybook contract, mounted-route and browser proofs, with cheap consistency checks preceding longer checks and only missing, distinct proof added. It does not claim broad catalog, viewport/state, accessibility or human-comprehension coverage.
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+**Wave 1**
+- [ ] 258-01-PLAN.md — Share the production verdict, serve one static Coverage state, and link its fixture/contracts to the canonical inventory.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 258-02-PLAN.md — Bind focused final render and mounted regression evidence to the candidate and prepare independent review.
 **UI hint**: yes
 
-**Renderer-fit gate**: Coverage currently owns its page composition and private render helpers in `CoverageLive`; do not assume an existing public page component. Phase planning must establish whether one supported ordinary state can reuse production presentation with a small extraction that preserves mounted behavior. If that would require duplicate screen markup, fake behavior or substantial architectural work, record the concrete blocker and recommend deferring the story for a scope decision. Do not create a fake or mark COVERAGE-01 satisfied by a defer; keep it pending until the maintainer explicitly revises scope. Other independently authorized work may continue within its boundary.
+**Renderer-fit gate**: Coverage owns its page composition and private render helpers in `CoverageLive`; no public page component is assumed. Phase 258 planning selected a small internal verdict renderer shared by the static story and mounted route. During execution, if this seam requires duplicate screen markup, fake behavior or substantial architecture, stop the story slice with the concrete blocker and keep COVERAGE-01 pending for a scope decision. Do not treat a defer as satisfying the requirement.
 
 **Verification scope**: Reuse existing approved-brand parity/font tests, Storybook stories/route/boundary contracts, Coverage LiveView tests, `operator-storybook.spec.ts`, `operator-coverage-readiness.spec.ts`, and affected existing route/accessibility owners. Select exact affected cases during planning; preserve existing attempt/window/no-retry stops. No app/browser/test/CI invocation is authorized by this roadmap-writing step. Later phase approval covers required checks within its recorded limits; no new permanent CI lane or broad matrix is proposed.
 
@@ -60,7 +67,7 @@ Sequential numbering continues after archived Phase 256. Phase 257 is complete. 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 257. Trust and Brand the Served Storybook Preview | 3/3 | Complete    | 2026-11-16 |
-| 258. Present Coverage Readiness with Honest Evidence | 0/TBD | Not started | - |
+| 258. Present Coverage Readiness with Honest Evidence | 0/2 | Ready to execute | - |
 
 **Requirement coverage**: 6/6 mapped exactly once; Phase 257 owns two completed requirements and Phase 258 owns four pending requirements. No orphaned or duplicate mappings.
 
@@ -68,7 +75,7 @@ Sequential numbering continues after archived Phase 256. Phase 257 is complete. 
 
 No new dependency, React/Fablebook migration, whole-catalog rebuild, parallel inventory, Storybook chrome rebrand, public component/customization/login API, runtime-token migration or package version/publication work. Keep routing, authorization, query/database, refresh, download and focus behavior with mounted owners. Unrelated safety/retention/export changes and broad SEED-008 cleanup remain outside this milestone.
 
-The v1.50 roadmap and Phase 257 scope are approved. Phase 257 is complete; Phase 258 remains unplanned and requires its own scoped plan before execution. Automate behavior verification and use independent agent review for bounded visual/copy judgment. At milestone close, stop for the maintainer's requested design feedback, capture ad-hoc findings, complete bounded quick cleanup where appropriate, and carry larger items into the rolling backlog. This steering review does not replace automated acceptance or declare the overall UI program complete.
+The v1.50 roadmap and Phase 257 scope are approved. Phase 257 is complete; Phase 258 is planned and ready for execution. Automate behavior verification and use independent agent review for bounded visual/copy judgment. At milestone close, stop for the maintainer's requested design feedback, capture ad-hoc findings, complete bounded quick cleanup where appropriate, and carry larger items into the rolling backlog. This steering review does not replace automated acceptance or declare the overall UI program complete.
 
 ## Rolling Horizon
 
