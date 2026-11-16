@@ -3,18 +3,17 @@ gsd_state_version: "1.0"
 milestone: v1.50
 current_phase: 257
 current_phase_name: Trust and Brand the Served Storybook Preview
-status: planning
-stopped_at: Phase 257 plans verified; ready to execute
-last_updated: "2026-11-16"
+status: executing
+stopped_at: Plan 257-02-01 — correct the reproduced shared Foundation body-size role
+last_updated: "2026-11-16T19:04:57Z"
 last_activity: 2026-11-16
-last_activity_desc: Planned Phase 257 in three verified sequential plans; implementation has not started.
-state_head: dfd84e5bfc01b7ac86ea88ecbfc6de75d6813974
+last_activity_desc: Plan 257-01 completed; confirmed shared style owner added to Plan 02; Plan 257-02 execution started
+state_head: 81f492ad
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 3
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
 milestone_name: Storybook Brand Foundation and Coverage Readiness
 ---
 
@@ -25,20 +24,20 @@ milestone_name: Storybook Brand Foundation and Coverage Readiness
 See [PROJECT](PROJECT.md), updated 2026-11-16 after v1.49 closeout and v1.50 selection.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.50 Phase 257 is planned and ready to execute; Phase 258 remains unplanned.
+**Current focus:** Phase 257 — Trust and Brand the Served Storybook Preview
 
 ## Current Position
 
-Phase: 257 of 258 (1 of 2 in v1.50; planned, not started)
-Plan: 0/3 plans complete; none started
-Status: Phase 257 plans verified and ready to execute
-Last activity: 2026-11-16 — Created three sequential plans and passed requirement, decision and independent plan checks.
+Phase: 257 (Trust and Brand the Served Storybook Preview) — EXECUTING
+Plan: 2 of 3
+Status: Executing Phase 257
+Last activity: 2026-11-16 — Plan 01 classified all six served routes; Plan 02 now includes the confirmed `.tl-card__body` style owner.
 
-Progress: [░░░░░░░░░░] 0% (0/2 phases; 0/3 plans)
+Progress: [░░░░░░░░░░] 0% (0/2 phases; 1/3 plans)
 
 ## Performance Metrics
 
-No v1.50 plans executed. Historical timing is retained below, not used as a v1.50 estimate.
+Plan 257 P01 is complete. Historical timing is retained below; current milestone timing will be reconciled at phase close.
 
 | Plan | Duration | Tasks | Files |
 | --- | --- | --- | --- |
@@ -50,7 +49,7 @@ No v1.50 plans executed. Historical timing is retained below, not used as a v1.5
 
 ### Decisions
 
-- v1.50 has two coarse phases: current served preview/shared-brand correction (257), then one faithful Coverage-readiness slice with focused final evidence and regression proof (258). Phase 257 is planned; all six requirements remain pending, and no runtime work has started.
+- v1.50 has two coarse phases: current served preview/shared-brand correction (257), then one faithful Coverage-readiness slice with focused final evidence and regression proof (258). Phase 257 is executing; all six requirements remain pending. Plan 257-01 bound the current candidate and classified all six reports: Foundation body typography and the dedicated Modal trigger are reproduced; the four other reports did not reproduce under the recorded conditions. Plans 02 and 03 own those findings.
 - Use approved `brand/` assets, type roles and shared production style owners; inspect existing font loading/token parity before changes. Keep PhoenixStorybook chrome recognizable, the current runtime token system, and the example/dev/test boundary.
 - The canonical journey inventory owns `job.operator-coverage-readiness` and `/coverage`. Exports and Retention already have stories. Coverage currently has private presentation helpers: prove a small shared-renderer seam during planning, or document a defer/scope gate without duplicate markup, fake behavior or a false requirement pass.
 - Static stories do not own routing, authorization, selected-schema/query state, database reads, refresh, downloads or focus. Keep those with mounted owners and reuse affected existing checks; cheap consistency checks precede longer checks.
@@ -60,7 +59,7 @@ No v1.50 plans executed. Historical timing is retained below, not used as a v1.5
 
 v1.49 is complete and archived: seven requirements, Phases 254–256, no unsatisfied requirements or broken flows. Its two visual/evidence warnings and three approved carry-forwards remain in the [audit](milestones/v1.49-MILESTONE-AUDIT.md). v1.48 remains complete, merged and closed. The [run retrospective](research/2026-11-12-autonomous-run-retrospective.md) and [living retrospective](RETROSPECTIVE.md) retain failures, applied improvements and measured limits; no global speedup is claimed.
 
-All owned apps/isolated PostgreSQL are stopped; raw proof/data/cache and the unrelated maintainer tool-version edit are preserved. No full-root/default-browser/localrealzoom/native-clipboard/foreground window is renewed. Preserve explicit attempt and no-retry stops; fresh approval is required only for their actual authority boundary, not routine checks already covered by a phase grant.
+No unrelated app, database or service was touched. A task-owned PostgreSQL 15.17 cluster is temporarily available for Phase 257's remaining bounded browser checks and will be stopped at phase completion; shared PostgreSQL 14 and other projects remain untouched. Raw proof/data/cache and unrelated maintainer tool-version edits are preserved. No full-root/default-browser/localrealzoom/native-clipboard/foreground window is renewed. Preserve explicit attempt and no-retry stops; fresh approval is required only for their actual authority boundary, not routine checks already covered by a phase grant.
 
 REL-01 is observed; v1.2.0 is published on Hex, with release verification, package smoke test and distribution sync complete. Recorded main `7ebb3149` passed all 22 applicable checks. Three post-refresh runs passed; latest partition ratios met target 3/3 and min 2/3, so keep weights unchanged and observe natural CI. Flake Detection passed nine iterations and closed #90. These are retained results, not new runs. See [release evidence](milestones/v1.47-phases/247.1-close-gap-rel-01-rel-02-releasable-type-guard-and-release-pr/247.1-REL01-EVIDENCE.md).
 
