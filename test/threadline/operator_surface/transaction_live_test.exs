@@ -265,7 +265,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             actor_ref: action_actor,
             status: :ok,
             request_id: "request-context-239",
-            job_id: "job-context-239"
+            job_id: "job-context-239",
+            correlation_id: "investigation-correlation-239"
           }),
           repo_opts()
         )
@@ -293,6 +294,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ "request-context-239"
       assert html =~ "Job ID"
       assert html =~ "job-context-239"
+      assert html =~ "investigation-correlation-239"
+      assert html =~ ~s|class="tl-detail-header tl-transaction__detail-header"|
+      assert html =~ ~s|class="tl-ref tl-transaction__correlation"|
+
+      {correlation_position, _} =
+        :binary.match(html, ~s|<dt class="tl-kv__key">Correlation</dt>|)
+
+      {actor_position, _} = :binary.match(html, ~s|<dt class="tl-kv__key">Actor</dt>|)
+      assert correlation_position < actor_position
+
       refute html =~ "admin/action-user-19"
       refute html =~ "user/transaction-admin-42"
     end
