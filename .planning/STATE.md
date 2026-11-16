@@ -4,16 +4,16 @@ milestone: v1.50
 current_phase: 257
 current_phase_name: Trust and Brand the Served Storybook Preview
 status: executing
-stopped_at: Plan 257-02-01 — correct the reproduced shared Foundation body-size role
-last_updated: "2026-11-16T19:14:52Z"
+stopped_at: Plan 257-03-01 — prove the dedicated Modal safe open and close paths
+last_updated: "2026-11-16T19:25:00Z"
 last_activity: 2026-11-16
-last_activity_desc: Plan 257-02 narrowed a pre-existing shell style test false positive to its source owner before continuing
-state_head: d5614dbd
+last_activity_desc: Plan 257-02 completed the matched Foundation correction; Plan 257-03 is starting with the remaining Modal defect
+state_head: f3c8f51d
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
 milestone_name: Storybook Brand Foundation and Coverage Readiness
 ---
 
@@ -29,15 +29,15 @@ See [PROJECT](PROJECT.md), updated 2026-11-16 after v1.49 closeout and v1.50 sel
 ## Current Position
 
 Phase: 257 (Trust and Brand the Served Storybook Preview) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Executing Phase 257
-Last activity: 2026-11-16 — Plan 02 now includes the confirmed `.tl-card__body` style owner and its exact source contract.
+Last activity: 2026-11-16 — Plan 02 corrected the `.tl-card__body` reading role and verified five of six routes; Plan 03 owns Modal interaction.
 
-Progress: [░░░░░░░░░░] 0% (0/2 phases; 1/3 plans)
+Progress: [░░░░░░░░░░] 0% (0/2 phases; 2/3 plans)
 
 ## Performance Metrics
 
-Plan 257 P01 is complete. Historical timing is retained below; current milestone timing will be reconciled at phase close.
+Plans 257 P01 and P02 are complete. Historical timing is retained below; current milestone timing will be reconciled at phase close.
 
 | Plan | Duration | Tasks | Files |
 | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ Plan 257 P01 is complete. Historical timing is retained below; current milestone
 
 ### Decisions
 
-- v1.50 has two coarse phases: current served preview/shared-brand correction (257), then one faithful Coverage-readiness slice with focused final evidence and regression proof (258). Phase 257 is executing; all six requirements remain pending. Plan 257-01 bound the current candidate and classified all six reports: Foundation body typography and the dedicated Modal trigger are reproduced; the four other reports did not reproduce under the recorded conditions. Plans 02 and 03 own those findings.
+- v1.50 has two coarse phases: current served preview/shared-brand correction (257), then one faithful Coverage-readiness slice with focused final evidence and regression proof (258). Phase 257 is executing; all six requirements remain pending. Plan 257-01 bound the current candidate and classified all six reports; Plan 257-02 corrected the Foundation body role and rechecked the six routes. Foundation, Field, Data Table, Groups, and Exports pass under the after conditions; the dedicated Modal trigger remains the only reproduced current route failure for Plan 03.
 - Use approved `brand/` assets, type roles and shared production style owners; inspect existing font loading/token parity before changes. Keep PhoenixStorybook chrome recognizable, the current runtime token system, and the example/dev/test boundary.
 - The canonical journey inventory owns `job.operator-coverage-readiness` and `/coverage`. Exports and Retention already have stories. Coverage currently has private presentation helpers: prove a small shared-renderer seam during planning, or document a defer/scope gate without duplicate markup, fake behavior or a false requirement pass.
 - Static stories do not own routing, authorization, selected-schema/query state, database reads, refresh, downloads or focus. Keep those with mounted owners and reuse affected existing checks; cheap consistency checks precede longer checks.
