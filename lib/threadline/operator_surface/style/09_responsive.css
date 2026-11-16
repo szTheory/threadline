@@ -583,3 +583,26 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
+
+  /* Storybook's host sandbox has its own class. The nested preview deliberately
+     keeps .threadline-ui for production component styles, so contain app-shell
+     layout rules to the real operator surface and let the preview flow naturally. */
+  .threadline-ui[data-threadline-storybook-preview="true"] {
+    display: block;
+    min-height: 0;
+    grid-template-columns: none;
+    grid-template-rows: none;
+    column-gap: 0;
+    row-gap: 0;
+    gap: 0;
+  }
+
+  .threadline-ui[data-threadline-storybook-preview="true"] > :not(.tl-skip-link):not(.tl-topbar):not(.tl-shell-nav) {
+    grid-column: auto;
+    grid-row: auto;
+    min-width: 0;
+  }
+
+  .threadline-ui[data-threadline-storybook-preview="true"] .tl-toolbar {
+    position: static;
+  }

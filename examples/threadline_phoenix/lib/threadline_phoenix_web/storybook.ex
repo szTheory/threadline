@@ -5,7 +5,7 @@ if Code.ensure_loaded?(PhoenixStorybook) do
     use PhoenixStorybook,
       otp_app: :threadline_phoenix,
       content_path: Path.expand("../../storybook", __DIR__),
-      sandbox_class: "threadline-ui",
+      sandbox_class: "threadline-storybook",
       color_mode: true
   end
 end
