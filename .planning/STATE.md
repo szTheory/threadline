@@ -2,12 +2,13 @@
 gsd_state_version: "1.0"
 milestone: v1.49
 current_phase: 256
+current_phase_name: Review the Mounted Investigation Journey
 status: completed
 stopped_at: Phase 256 verified; v1.49 maintainer review handoff
-last_updated: "2026-11-16T03:03:59Z"
+last_updated: "2026-11-16T04:15:53.986Z"
 last_activity: 2026-11-15
-last_activity_desc: Phase 256 passed goal verification; all v1.49 phases complete, awaiting maintainer review
-state_head: 017d24d1031a88c4e7b6416b45570a130d75f589
+last_activity_desc: Quick task 261115-v4g committed; source and static checks complete, browser verification remains human_needed
+state_head: db6b2896d10735b38e3955107550400edb5ed7eb
 progress:
   total_phases: 3
   completed_phases: 3
@@ -28,7 +29,7 @@ See [PROJECT](PROJECT.md), updated 2026-11-15 after the v1.2.0 Hex publication a
 Phase: 256 (Review the Mounted Investigation Journey) — VERIFIED
 Plan: 2 of 2 complete
 Status: Phase complete; v1.49 maintainer review ready
-Last activity: 2026-11-15 — Phase 256 passed goal verification, 13/13 truths
+Last activity: 2026-11-15 — Quick task 261115-v4g committed Storybook layout and overlay fixes; visual verification is partial
 
 
 ## Retained lessons and boundaries
@@ -52,6 +53,14 @@ The maintainer expects a long UI program across several or many milestones, syst
 | Phase 255 P01 | 74min | 2 tasks | 7 files |
 | Phase 256 P01 | 77min | 2 tasks | 6 files |
 | Phase 256 P02 | 83min | 3 tasks | 14 files |
+
+## Quick Tasks
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Status | Directory |
+|---|-------------|------|--------|--------|-----------|
+| 261115-v4g | Fix Storybook preview layout and isolate overlays | 2026-11-15 | db6b2896 | Needs Review | [261115-v4g-fix-storybook-preview-layout-and-isolate](./quick/261115-v4g-fix-storybook-preview-layout-and-isolate/) |
 
 ## Decisions
 
