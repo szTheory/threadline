@@ -59,3 +59,7 @@ No accepted risks.
 - [x] `status: verified` set in frontmatter
 
 **Approval:** verified 2026-11-16
+
+## Assertion-Only Security Delta
+
+The full audit at commit `54b5f74c` checked the then-current `p03-final-six-modal-responsive-20261116-*` receipts; its source-match statements apply to that audit time. After assertion-only commit `07fb9d6d`, a narrow delta checked the latest six-route receipts under `p03-final-reviewfix2-six-routes-2026-11-16-*`. All six receipts' 29 source digests match the current files, including the updated browser spec digest (`7e2b52975a5dd135bc59025ba305944a589f1f9eb070854eacefd1d2966e598a`). The receipts identify capture revision `dea04730`, BEAM PID `12888`, port 4002, matching CSS, and all four approved font faces. Both hidden-state controls record rejection. The change does not alter the product security surface or any threat disposition; `threats_open` remains 0. No tests were rerun during this delta audit.
