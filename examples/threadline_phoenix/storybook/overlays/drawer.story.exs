@@ -32,7 +32,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DrawerStory do
           Open audit filters
         </button>
       </.preview_section>
-      <.psb-variation/>
+      <%= if @psb_variation_attrs[0][:show] do %>
+        <.psb-variation/>
+      <% end %>
     </.threadline_preview>
     """
   end
@@ -43,7 +45,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DrawerStory do
         id: :default,
         description: "Open the drawer to inspect focus entry and dismissal behavior.",
         attributes: %{
-          id: "storybook-filter-drawer",
           show: false,
           on_cancel: JS.push("psb-assign", value: %{variation_id: :default, show: false})
         },

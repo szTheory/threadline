@@ -34,7 +34,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.ModalStory do
           Review prune confirmation
         </button>
       </.preview_section>
-      <.psb-variation/>
+      <%= if @psb_variation_attrs[0][:show] do %>
+        <.psb-variation/>
+      <% end %>
     </.threadline_preview>
     """
   end
@@ -47,7 +49,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.ModalStory do
         id: :default,
         description: "Open the modal to inspect its keyboard and focus behavior.",
         attributes: %{
-          id: "storybook-prune-modal",
           show: false,
           on_cancel: JS.push("psb-assign", value: %{variation_id: :default, show: false})
         },
