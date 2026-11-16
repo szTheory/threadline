@@ -1,5 +1,6 @@
 import { chromium, expect, Locator, Page, TestInfo, test } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { installControlledClipboard, seedPaths } from "../support/operator-browser-evidence.js";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -20,7 +21,7 @@ const rowTable = "ticket_replies";
 const investigationTitle = "Acme 4521 whole investigation";
 const investigationFrom = "2020-01-01T00:00";
 const investigationTo = "2099-01-01T00:00";
-const investigationResponsiveWidths = [375, 767, 768, 769] as const;
+const investigationResponsiveWidths = [320, 375, 767, 768, 769] as const;
 const demoManifest = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../DEMO-MANIFEST.md"), "utf8");
 const closerId = demoManifest.match(/^\| Acme closer \| `closer@acme\.example\.com` \| `([^`]+)` \|$/m)?.[1];
 if (!closerId) throw new Error("DEMO-MANIFEST.md does not declare the Acme closer identity");
@@ -282,6 +283,147 @@ async function measureMountedContentAtWidths(
   await page.setViewportSize(originalViewport!);
 }
 
+async function measureCorrelationContrastAcrossThemes(page: Page, testInfo: TestInfo) {
+  const root = page.locator(".threadline-ui").first();
+  const correlation = root.locator(
+    ".tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref",
+  );
+  await expect(root).toBeVisible();
+  await expect(correlation).toBeVisible();
+  await expect(correlation).toHaveText(closeCorrelation);
+
+  const originalTheme = await root.getAttribute("data-tl-theme");
+  const originalSystemScheme = await page.evaluate(() =>
+    matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
+  );
+  expect(originalTheme).not.toBeNull();
+
+  const scenarios = [
+    { preference: "dark", system: "dark", expected: "dark" },
+    { preference: "light", system: "dark", expected: "light" },
+    { preference: "system", system: "dark", expected: "dark" },
+    { preference: "system", system: "light", expected: "light" },
+  ] as const;
+  const measurements = [];
+
+  try {
+    for (const scenario of scenarios) {
+      await page.emulateMedia({ colorScheme: scenario.system });
+      await root.evaluate((element, preference) => element.setAttribute("data-tl-theme", preference), scenario.preference);
+      await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => resolveFrame())));
+
+      const measurement = await correlation.evaluate((element) => {
+        type RGB = { r: number; g: number; b: number; a: number };
+        const parseColor = (value: string): RGB => {
+          const channels = value.match(/[\d.]+/g)?.map(Number);
+          if (!channels || channels.length < 3) throw new Error(`Cannot parse computed color: ${value}`);
+          return { r: channels[0]!, g: channels[1]!, b: channels[2]!, a: channels[3] ?? 1 };
+        };
+        const composite = (foreground: RGB, background: RGB): RGB => {
+          const alpha = foreground.a + background.a * (1 - foreground.a);
+          if (alpha === 0) return { r: 0, g: 0, b: 0, a: 0 };
+          return {
+            r: (foreground.r * foreground.a + background.r * background.a * (1 - foreground.a)) / alpha,
+            g: (foreground.g * foreground.a + background.g * background.a * (1 - foreground.a)) / alpha,
+            b: (foreground.b * foreground.a + background.b * background.a * (1 - foreground.a)) / alpha,
+            a: alpha,
+          };
+        };
+        const channels = (color: RGB) => [color.r, color.g, color.b].map((channel) => {
+          const srgb = channel / 255;
+          return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+        });
+        const luminance = (color: RGB) => {
+          const [r, g, b] = channels(color);
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+        };
+
+        const foregroundStyle = getComputedStyle(element);
+        const foreground = parseColor(foregroundStyle.color);
+        const ancestors: Array<{ element: Element; background: string; opacity: string; image: string }> = [];
+        for (let ancestor: Element | null = element; ancestor; ancestor = ancestor.parentElement) {
+          const style = getComputedStyle(ancestor);
+          ancestors.push({
+            element: ancestor,
+            background: style.backgroundColor,
+            opacity: style.opacity,
+            image: style.backgroundImage,
+          });
+          if (ancestor.classList.contains("threadline-ui")) break;
+        }
+        const layers = ancestors.map(({ element: ancestor, background, opacity, image }) => ({
+          background,
+          className: typeof ancestor.className === "string" ? ancestor.className : "",
+          id: ancestor.id || null,
+          image,
+          opacity,
+        }));
+        if (!ancestors.some(({ element: ancestor }) => ancestor.classList.contains("threadline-ui"))) {
+          throw new Error("Correlation contrast measurement did not reach the mounted Threadline surface");
+        }
+        for (const layer of layers) {
+          if (Number(layer.opacity) !== 1) throw new Error(`Unexpected opacity in measured text/background stack: ${JSON.stringify(layer)}`);
+          if (layer.image !== "none") throw new Error(`Unexpected background image in measured text/background stack: ${JSON.stringify(layer)}`);
+        }
+
+        let background: RGB = { r: 0, g: 0, b: 0, a: 0 };
+        for (const layer of [...ancestors].reverse()) background = composite(parseColor(layer.background), background);
+        if (background.a < 0.999) throw new Error(`Measured background did not resolve to opaque: ${JSON.stringify(layers)}`);
+        const foregroundOnBackground = composite(foreground, background);
+        const foregroundLuminance = luminance(foregroundOnBackground);
+        const backgroundLuminance = luminance(background);
+        const ratio = (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+          (Math.min(foregroundLuminance, backgroundLuminance) + 0.05);
+
+        return {
+          background: `rgb(${Math.round(background.r)}, ${Math.round(background.g)}, ${Math.round(background.b)})`,
+          backgroundLayers: layers,
+          colorScheme: getComputedStyle(document.querySelector(".threadline-ui")!).colorScheme,
+          foreground: foregroundStyle.color,
+          fontSize: foregroundStyle.fontSize,
+          fontWeight: foregroundStyle.fontWeight,
+          ratio,
+          ratioDisplay: Math.round(ratio * 100) / 100,
+          text: element.textContent?.trim() ?? "",
+        };
+      });
+
+      expect(measurement.colorScheme, `${scenario.preference}/${scenario.system} computed color scheme`).toBe(scenario.expected);
+      expect(measurement.ratio, `${scenario.preference}/${scenario.system} contrast: ${JSON.stringify(measurement)}`).toBeGreaterThanOrEqual(4.5);
+      measurements.push({ ...scenario, ...measurement });
+    }
+  } finally {
+    await page.emulateMedia({ colorScheme: originalSystemScheme });
+    await root.evaluate((element, preference) => element.setAttribute("data-tl-theme", preference!), originalTheme);
+  }
+
+  const testPath = fileURLToPath(import.meta.url);
+  const repoRoot = resolve(dirname(testPath), "../../../../");
+  const stylePath = resolve(repoRoot, "lib/threadline/operator_surface/style/08_overlays_motion.css");
+  const result = {
+    measuredAt: new Date().toISOString(),
+    source: {
+      style: { path: "lib/threadline/operator_surface/style/08_overlays_motion.css", sha256: createHash("sha256").update(readFileSync(stylePath)).digest("hex") },
+      test: { path: "examples/threadline_phoenix/e2e/tests/operator-earned-flows.spec.ts", sha256: createHash("sha256").update(readFileSync(testPath)).digest("hex") },
+    },
+    viewport: page.viewportSize(),
+    selector: ".tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref",
+    measurements,
+  };
+  const outputDirectory = resolve(dirname(testPath), "../../tmp/phase-256");
+  mkdirSync(outputDirectory, { recursive: true });
+  const outputPath = resolve(outputDirectory, `correlation-contrast-${Date.now()}.json`);
+  writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`, { flag: "wx" });
+  await testInfo.attach("mounted-correlation-contrast.json", {
+    body: Buffer.from(`${JSON.stringify(result, null, 2)}\n`),
+    contentType: "application/json",
+  });
+  await testInfo.attach("mounted-correlation-contrast-path.txt", {
+    body: Buffer.from(`${outputPath}\n`),
+    contentType: "text/plain",
+  });
+}
+
 async function expectPath(page: Page, path: string) {
   await expect.poll(() => new URL(page.url()).pathname).toBe(path);
 }
@@ -483,6 +625,7 @@ test.describe("operator earned-flow browser UAT", () => {
         "Transaction",
         info,
       );
+      if (!pairHalf) await measureCorrelationContrastAcrossThemes(page, info);
     }
 
     const replyRow = transactionRows.filter({ hasText: rowTable });

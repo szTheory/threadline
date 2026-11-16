@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v1.49
 current_phase: 256
-current_phase_name: Review the Mounted Investigation Journey
-status: executing
-stopped_at: Phase 256 plans and validation complete, ready to execute
-last_updated: "2026-11-15T21:30:20.135Z"
+status: completed
+stopped_at: Phase 256 verified; v1.49 maintainer review handoff
+last_updated: "2026-11-16T03:03:59Z"
 last_activity: 2026-11-15
-last_activity_desc: Phase 256 planning complete; two checked plans and validation map ready for execution
-state_head: 86796cdee4b70f64ca8d743c534d0926277b9419
+last_activity_desc: Phase 256 passed goal verification; all v1.49 phases complete, awaiting maintainer review
+state_head: 017d24d1031a88c4e7b6416b45570a130d75f589
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 4
+  percent: 100
 milestone_name: Storybook-led Core Investigation UI
 ---
 
@@ -25,10 +25,10 @@ See [PROJECT](PROJECT.md), updated 2026-11-15 after the v1.2.0 Hex publication a
 
 ## Current position
 
-Phase: 256 (Review the Mounted Investigation Journey) — READY TO EXECUTE
-Plan: 0 of 2 executed
-Status: Ready to execute
-Last activity: 2026-11-15 — Phase 256 planning complete; two checked plans and validation map ready for execution
+Phase: 256 (Review the Mounted Investigation Journey) — VERIFIED
+Plan: 2 of 2 complete
+Status: Phase complete; v1.49 maintainer review ready
+Last activity: 2026-11-15 — Phase 256 passed goal verification, 13/13 truths
 
 
 ## Retained lessons and boundaries
@@ -43,22 +43,27 @@ Current open items: 0. New acknowledgments/overrides: 0. The scanner retains 78 
 
 ## Next actor
 
-The maintainer expects a long UI program across several or many milestones, systematically connecting Storybook to supported screens/states, JTBD, domain language and user flows. v1.49 is the approved Storybook-led core Acme #4521 investigation slice, not a completion attempt: reuse its existing fixture and mounted journey, add only faithful static stories that avoid duplicate screens, and minimize behavior churn. At every UI milestone close, collect maintainer feedback, do bounded `$gsd-quick` cleanup tasks, then continue to another UI milestone. Persistence/connection safety remains later unless a bounded preflight proves a material restore or PgBouncer cleanup failure; any restore-key migration that breaks the additive-only 1.x storage contract must be a deliberate 2.0 change. Accrue feedback and SEED-008 inform the UI method; v1.48 remains complete and closed. See the approved phase scope, multi-milestone UI horizon and setup reconciliation in [MILESTONE-ARC](MILESTONE-ARC.md). Next: execute Phase 256 plans 01 and 02, then stop at the v1.49 milestone review for maintainer feedback.
+The maintainer expects a long UI program across several or many milestones, systematically connecting Storybook to supported screens/states, JTBD, domain language and user flows. v1.49 is the approved Storybook-led core Acme #4521 investigation slice, not a completion attempt: reuse its existing fixture and mounted journey, add only faithful static stories that avoid duplicate screens, and minimize behavior churn. At every UI milestone close, collect maintainer feedback, do bounded `$gsd-quick` cleanup tasks, then continue to another UI milestone. Persistence/connection safety remains later unless a bounded preflight proves a material restore or PgBouncer cleanup failure; any restore-key migration that breaks the additive-only 1.x storage contract must be a deliberate 2.0 change. Accrue feedback and SEED-008 inform the UI method; v1.48 remains complete and closed. See the approved phase scope, multi-milestone UI horizon and setup reconciliation in [MILESTONE-ARC](MILESTONE-ARC.md). Phase 256 passed goal verification (13/13); the next actor is the maintainer for v1.49 UI review and feedback. After feedback, take bounded `$gsd-quick` cleanup tasks, then scope the next UI milestone. Do not close v1.49 or select a successor before that review.
 
 ## Performance Metrics
 
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 255 P01 | 74min | 2 tasks | 7 files |
+| Phase 256 P01 | 77min | 2 tasks | 6 files |
+| Phase 256 P02 | 83min | 3 tasks | 14 files |
 
 ## Decisions
 
 - [Phase 255]: Keep the Acme #4521 excerpt static and source-linked; omit generated IDs, private data and runtime behavior claims.
 - [Phase 255]: Scope the tablet grid correction to the Storybook preview wrapper and preserve the live application shell grid.
 - [Phase 255]: Use numeric test partition 255 for nested precommit because the Incident Replay safety guard permits only the base test name or numeric suffixes.
+- [Phase 256]: Keep the Transaction correction scoped to correlation hierarchy and its exact metadata value; leave shared tokens and unrelated screens unchanged.
+- [Phase 256]: Compare stable app/database identity across the required restart while preserving each capture half's actual process, source and listener custody.
+- [Phase 256]: Keep matched visual evidence and agent review limits explicit; the visual-review carry items are recorded in [deferred-items.md](phases/256-review-the-mounted-investigation-journey/deferred-items.md).
 
 ## Session
 
-**Last session:** 2026-11-15T20:02:40.634Z
-**Stopped at:** Phase 255 complete, ready to plan Phase 256
+**Last session:** 2026-11-16T03:03:59Z
+**Stopped at:** Phase 256 verified — awaiting v1.49 maintainer review
 **Resume file:** None

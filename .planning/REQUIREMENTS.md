@@ -21,8 +21,8 @@ Make one existing Support investigation coherent to review visually across its c
 
 ### Behavior and evidence
 
-- [ ] **VERIFY-01**: The existing mounted Home → Timeline → Transaction → History drawer → Row history journey continues to prove the supported route, query, return and focus behavior after visual changes; static Storybook examples make no claim to prove those behaviors.
-- [ ] **EVIDENCE-01**: Changed owners have focused keyboard/accessibility and responsive checks, and matched visual evidence is attributable to the source revision, route/state, fixture, container, viewport, theme and zoom; the review records findings and explicit proof limits without claiming human comprehension.
+- [x] **VERIFY-01**: The existing mounted Home → Timeline → Transaction → History drawer → Row history journey continues to prove the supported route, query, return and focus behavior after visual changes; static Storybook examples make no claim to prove those behaviors.
+- [x] **EVIDENCE-01**: Changed owners have focused keyboard/accessibility and responsive checks, and matched visual evidence is attributable to the source revision, route/state, fixture, container, viewport, theme and zoom; the review records findings and explicit proof limits without claiming human comprehension.
 
 ## Future Requirements
 
@@ -47,5 +47,5 @@ Make one existing Support investigation coherent to review visually across its c
 | STORY-01 | Phase 255 | Complete |
 | STORY-02 | Phase 254 | Complete |
 | STORY-03 | Phase 255 | Complete |
-| VERIFY-01 | Phase 256 | Pending |
-| EVIDENCE-01 | Phase 256 | Pending |
+| VERIFY-01 | Phase 256 | Complete |
+| EVIDENCE-01 | Phase 256 | Complete |

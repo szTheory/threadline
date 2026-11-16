@@ -21,7 +21,7 @@ Earlier milestones and their archives are recorded in [MILESTONES](MILESTONES.md
 
 - [x] **Phase 254: Scope the Core Investigation Stories** - Trace the existing Acme #4521 Support task against the route/job/state inventory and decide which compositions can be represented faithfully in Storybook. (completed 2026-11-15)
 - [x] **Phase 255: Storybook the Core Investigation** - Add or refine a bounded static story set that uses production renderers to review the task's hierarchy, vocabulary, density and responsive layout. (completed 2026-11-15)
-- [ ] **Phase 256: Review the Mounted Investigation Journey** - Preserve the real mounted flow and produce focused, source-bound behavioral, accessibility, responsive and visual evidence.
+- [x] **Phase 256: Review the Mounted Investigation Journey** - Preserve the real mounted flow and produce focused, source-bound behavioral, accessibility, responsive and visual evidence. (completed 2026-11-15)
 
 ## Phase Details
 
@@ -61,7 +61,7 @@ Plans:
   2. Changed owners satisfy focused keyboard/accessibility and responsive checks at the existing relevant widths.
   3. A reviewer can compare matched visual evidence tied to source revision, route/state, fixture, container, viewport, theme and zoom.
   4. An independent whole-task review records findings and proof limits without claiming that automated or agent review establishes human comprehension.
-**Plans**: 2/2 plans executed
+**Plans**: 2/2 plans complete
 **Wave 1**
 - [x] 256-01-PLAN.md — Complete the ordinary mounted journey and preserve verified baseline captures
 
@@ -79,14 +79,14 @@ Run cheap formatting, story-fixture/contracts and route-inventory consistency ch
 |-------|----------------|--------|-----------|
 | 254. Scope the Core Investigation Stories | 1/1 | Complete    | 2026-11-15 |
 | 255. Storybook the Core Investigation | 1/1 | Complete    | 2026-11-15 |
-| 256. Review the Mounted Investigation Journey | 2/2 | In Progress | - |
+| 256. Review the Mounted Investigation Journey | 2/2 | Complete    | 2026-11-15 |
 
 ## Current position
 
-v1.49 is the active milestone. Both Phase 256 plans are executed; normal phase verification remains before the maintainer review handoff. v1.48 remains complete, merged and closed; its archive preserves verification evidence and limits. No successor milestone is selected.
+v1.49 remains the active milestone at its maintainer-review boundary. All three phases and requirements are complete; Phase 256 passed the bounded goal verification with 13/13 truths. v1.48 remains complete, merged and closed; its archive preserves verification evidence and limits. The maintainer is next to review the UI and provide feedback. Do not close v1.49 or select a successor before that review.
 
 ## Next
 
-**Phase 256: Review the Mounted Investigation Journey** — complete normal phase verification, then stop at the v1.49 maintainer review. Do not start another phase or milestone here.
+**v1.49 maintainer UI review** — review the completed Acme #4521 investigation slice and provide feedback. No phase or milestone selection is pending before that review.
 
-After this milestone's automated behavior and evidence checks pass, stop for the maintainer's requested UI review. Capture feedback, complete bounded `$gsd-quick` cleanup tasks where appropriate, then continue the multi-milestone UI roadmap. This review is a steering loop, not a manual UAT gate for behavior that can be verified automatically.
+After review, capture the feedback, complete bounded `$gsd-quick` cleanup tasks where appropriate, then scope the next UI milestone in the approved multi-milestone roadmap. This review is a steering loop, not a manual UAT gate for behavior that can be verified automatically. Keep v1.48 closed and do not close v1.49 or select its successor before feedback.

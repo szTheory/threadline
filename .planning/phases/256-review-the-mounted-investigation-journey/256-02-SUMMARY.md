@@ -101,6 +101,7 @@ The five commits measured for this plan are the only commits in `23426ded..8e6f3
 - Root Transaction/style byte-lock tests passed (42); example Storybook fixture/inventory tests passed (14); pair/CI/route Node contracts, including the three restart-compatibility controls, passed (60); nested example precommit passed (152).
 - The selected Storybook breakpoint check, ordinary full investigation browser journey, focused drawer dialog/focus browser check and final mounted capture each passed exactly once with retries 0 and workers 1.
 - Final strict pair comparison and `pair --require-review` passed against the immutable before candidate and final-source after half. The pair-custody command verifies identity and finding dispositions, not review judgment quality.
+- Goal-verification gaps were closed with selected C5 passes covering mounted 320px content and computed contrast across explicit dark/light plus system-dark/system-light states. An initial receipt-path error was corrected. Independent review then caught rounding before the threshold assertion; the probe now compares full precision, and its final raw ratios are 11.45241:1 and 4.88418:1 for the 13px correlation text. The final receipt binds the current CSS and test hashes, and the independent review confirmed the fix. Production CSS and immutable captures did not change.
 - `git diff --check` and the plan-structure verifier passed. Exact invocations, setup failures, logs and results are in [256-VALIDATION.md](256-VALIDATION.md).
 
 ## Decisions Made
@@ -135,7 +136,7 @@ No new endpoint, authorization path, file-access pattern or schema boundary was 
 
 ## Handoff
 
-Plan 02 is complete and ready for the orchestrator's normal phase verification. Phase 256 and v1.49 are not declared complete here. Stop at the requested maintainer review boundary; v1.48 remains closed and the multi-milestone UI program continues after feedback.
+Phase 256 passed bounded goal verification at 13/13 truths and all v1.49 phases and requirements are complete. The next actor is the maintainer for review and feedback on this UI slice. Keep v1.49 active at that review boundary: do not archive it or select a successor before feedback. After feedback, complete bounded `$gsd-quick` cleanup tasks where appropriate, then scope the next UI milestone. v1.48 remains closed and the multi-milestone UI program continues.
 
 ## Self-Check: PASSED
 
