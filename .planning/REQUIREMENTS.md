@@ -1,6 +1,6 @@
 # Milestone v1.50 Requirements: Storybook Brand Foundation and Coverage Readiness
 
-**Status:** Proposed scope for maintainer review. Selected from the approved multi-milestone operator UI direction after v1.49 closeout and current inventory/source comparison. This is a planning milestone, not a package release.
+**Status:** Approved scope. Phase 257 is complete; Phase 258 remains unplanned. Selected from the approved multi-milestone operator UI direction after v1.49 closeout and current inventory/source comparison. This is a planning milestone, not a package release.
 
 ## Goal
 
@@ -10,8 +10,8 @@ Make PhoenixStorybook a trustworthy, brand-correct place to review Threadline's 
 
 ### Preview and brand foundation
 
-- [ ] **PREVIEW-01:** Before diagnosing older screenshots or changing shared styling, establish the current checkout, served CSS/JS/font assets, Storybook route, viewport, zoom and theme. Recheck the reported Storybook examples against that source and classify only issues reproduced on the current revision.
-- [ ] **BRAND-01:** Threadline content in the Storybook preview follows the signed-off `brand/` guidance through existing shared production style owners. The approved typefaces actually load and dark/light roles render as intended. PhoenixStorybook's own tooling chrome remains recognizable and outside Threadline rebranding.
+- [x] **PREVIEW-01:** Before diagnosing older screenshots or changing shared styling, establish the current checkout, served CSS/JS/font assets, Storybook route, viewport, zoom and theme. Recheck the reported Storybook examples against that source and classify only issues reproduced on the current revision.
+- [x] **BRAND-01:** Threadline content in the Storybook preview follows the signed-off `brand/` guidance through existing shared production style owners. The approved typefaces actually load and dark/light roles render as intended. PhoenixStorybook's own tooling chrome remains recognizable and outside Threadline rebranding.
 
 ### Coverage readiness story
 
@@ -41,11 +41,11 @@ Make PhoenixStorybook a trustworthy, brand-correct place to review Threadline's 
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| PREVIEW-01 | Phase 257 | Pending |
-| BRAND-01 | Phase 257 | Pending |
+| PREVIEW-01 | Phase 257 | Complete |
+| BRAND-01 | Phase 257 | Complete |
 | COVERAGE-01 | Phase 258 | Pending |
 | BOUNDARY-01 | Phase 258 | Pending |
 | EVIDENCE-01 | Phase 258 | Pending |
 | VERIFY-01 | Phase 258 | Pending |
 
-Coverage: 6/6 requirements mapped exactly once; no orphaned or duplicate mappings. Roadmap prepared for maintainer approval; all requirements remain pending. Coverage renderer fit must be established during phase planning; a documented defer is not satisfaction of COVERAGE-01 and requires an explicit scope revision.
+Coverage: 6/6 requirements mapped exactly once; no orphaned or duplicate mappings. PREVIEW-01 and BRAND-01 are complete; the four Phase 258 requirements remain pending. The roadmap is approved. Coverage renderer fit must be established during phase planning; a documented defer is not satisfaction of COVERAGE-01 and requires an explicit scope revision.

@@ -4,7 +4,7 @@
 
 - [x] **v1.48 Threadline Admin: brand and complete journeys** — Completed and closed; six phases (248–253), 34/34 requirements. [Archive](milestones/v1.48-ROADMAP.md), [audit](milestones/v1.48-MILESTONE-AUDIT.md), [closeout](milestones/v1.48-CLOSEOUT.md).
 - [x] **v1.49 Storybook-led Core Investigation UI** — Completed 2026-11-16; three phases (254–256), 7/7 requirements, no unsatisfied requirements or broken flows. Non-blocking visual/evidence warnings and three approved carry-forwards remain explicit. [Archive](milestones/v1.49-ROADMAP.md), [audit](milestones/v1.49-MILESTONE-AUDIT.md).
-- [ ] **v1.50 Storybook Brand Foundation and Coverage Readiness** — Approved two-phase rolling milestone (257–258), six requirements. Phase 257 has three verified plans across three sequential waves and is ready to execute; Phase 258 remains unplanned. This is a planning milestone, not a package release.
+- [ ] **v1.50 Storybook Brand Foundation and Coverage Readiness** — Approved two-phase rolling milestone (257–258), six requirements. Phase 257 completed 2026-11-16 with three verified plans and both requirements complete. Phase 258 is next and remains unplanned. This is a planning milestone, not a package release.
 
 Earlier milestones and their archives are recorded in [MILESTONES](MILESTONES.md).
 
@@ -16,9 +16,9 @@ Scope is the [six milestone requirements](REQUIREMENTS.md). Use the [upstream sa
 
 ## Phases
 
-Sequential numbering continues after archived Phase 256. Phase 257 is planned below; execute it before planning Phase 258.
+Sequential numbering continues after archived Phase 256. Phase 257 is complete. Phase 258 remains unplanned until its phase scope is prepared.
 
-- [ ] **Phase 257: Trust and Brand the Served Storybook Preview** - Review current served examples with known assets and render conditions, and apply the approved identity through shared production styles.
+- [x] **Phase 257: Trust and Brand the Served Storybook Preview** - Review current served examples with known assets and render conditions, and apply the approved identity through shared production styles. (completed 2026-11-16)
 - [ ] **Phase 258: Present Coverage Readiness with Honest Evidence** - Add one faithful static Coverage job slice, preserve mounted behavior, and bind focused visual and regression proof to the final candidate.
 
 ## Phase Details
@@ -59,16 +59,16 @@ Sequential numbering continues after archived Phase 256. Phase 257 is planned be
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 257. Trust and Brand the Served Storybook Preview | 0/3 | Planned | - |
+| 257. Trust and Brand the Served Storybook Preview | 3/3 | Complete    | 2026-11-16 |
 | 258. Present Coverage Readiness with Honest Evidence | 0/TBD | Not started | - |
 
-**Requirement coverage**: 6/6 mapped exactly once; Phase 257 owns two requirements and Phase 258 owns four. No orphaned or duplicate mappings. All requirements remain pending.
+**Requirement coverage**: 6/6 mapped exactly once; Phase 257 owns two completed requirements and Phase 258 owns four pending requirements. No orphaned or duplicate mappings.
 
 ## Boundaries and Review
 
 No new dependency, React/Fablebook migration, whole-catalog rebuild, parallel inventory, Storybook chrome rebrand, public component/customization/login API, runtime-token migration or package version/publication work. Keep routing, authorization, query/database, refresh, download and focus behavior with mounted owners. Unrelated safety/retention/export changes and broad SEED-008 cleanup remain outside this milestone.
 
-The v1.50 roadmap and Phase 257 scope are approved. Phase 257 is planned; execute its three sequential waves before planning Phase 258. Automate behavior verification and use independent agent review for bounded visual/copy judgment. At milestone close, stop for the maintainer's requested design feedback, capture ad-hoc findings, complete bounded quick cleanup where appropriate, and carry larger items into the rolling backlog. This steering review does not replace automated acceptance or declare the overall UI program complete.
+The v1.50 roadmap and Phase 257 scope are approved. Phase 257 is complete; Phase 258 remains unplanned and requires its own scoped plan before execution. Automate behavior verification and use independent agent review for bounded visual/copy judgment. At milestone close, stop for the maintainer's requested design feedback, capture ad-hoc findings, complete bounded quick cleanup where appropriate, and carry larger items into the rolling backlog. This steering review does not replace automated acceptance or declare the overall UI program complete.
 
 ## Rolling Horizon
 

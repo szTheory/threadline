@@ -1,19 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.50
-current_phase: 257
-current_phase_name: Trust and Brand the Served Storybook Preview
-status: executing
-stopped_at: Plan 257-03-01 — prove the dedicated Modal safe open and close paths
-last_updated: "2026-11-16T19:25:00Z"
+current_phase: 258
+current_phase_name: Present Coverage Readiness with Honest Evidence
+status: planning
+stopped_at: Phase 257 complete, ready to plan Phase 258
+last_updated: "2026-11-16T20:58:54.696Z"
 last_activity: 2026-11-16
-last_activity_desc: Plan 257-02 completed the matched Foundation correction; Plan 257-03 is starting with the remaining Modal defect
-state_head: f3c8f51d
+last_activity_desc: Phase 257 complete, transitioned to Phase 258
+state_head: b5b7e119c6122e1901110cadb3aae0c3d220f8e9
 progress:
   total_phases: 2
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
+  completed_plans: 3
+  percent: 50
 milestone_name: Storybook Brand Foundation and Coverage Readiness
 ---
 
@@ -24,20 +25,20 @@ milestone_name: Storybook Brand Foundation and Coverage Readiness
 See [PROJECT](PROJECT.md), updated 2026-11-16 after v1.49 closeout and v1.50 selection.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Phase 257 — Trust and Brand the Served Storybook Preview
+**Current focus:** Phase 258 — Present Coverage Readiness with Honest Evidence (unplanned)
 
 ## Current Position
 
-Phase: 257 (Trust and Brand the Served Storybook Preview) — EXECUTING
-Plan: 3 of 3
-Status: Executing Phase 257
-Last activity: 2026-11-16 — Plan 02 corrected the `.tl-card__body` reading role and verified five of six routes; Plan 03 owns Modal interaction.
+Phase: 258 — Present Coverage Readiness with Honest Evidence
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-16 — Phase 257 complete, transitioned to Phase 258
 
-Progress: [░░░░░░░░░░] 0% (0/2 phases; 2/3 plans)
+Progress: [█████░░░░░] 50% (1/2 phases; 3/3 plans)
 
 ## Performance Metrics
 
-Plans 257 P01 and P02 are complete. Historical timing is retained below; current milestone timing will be reconciled at phase close.
+Plans 257 P01–P03 are complete. The historical timing below covers earlier phases; current milestone timing will be reconciled at v1.50 close.
 
 | Plan | Duration | Tasks | Files |
 | --- | --- | --- | --- |
@@ -49,7 +50,7 @@ Plans 257 P01 and P02 are complete. Historical timing is retained below; current
 
 ### Decisions
 
-- v1.50 has two coarse phases: current served preview/shared-brand correction (257), then one faithful Coverage-readiness slice with focused final evidence and regression proof (258). Phase 257 is executing; all six requirements remain pending. Plan 257-01 bound the current candidate and classified all six reports; Plan 257-02 corrected the Foundation body role and rechecked the six routes. Foundation, Field, Data Table, Groups, and Exports pass under the after conditions; the dedicated Modal trigger remains the only reproduced current route failure for Plan 03.
+- v1.50 has two coarse phases: the served-preview/shared-brand correction (257), then one faithful Coverage-readiness slice with focused final evidence and regression proof (258). Phase 257 completed 2026-11-16 with PREVIEW-01 and BRAND-01 complete. Its final source-bound six-route run passed; the shared Foundation body role and Modal preview trigger were corrected. The historical port-4000 process identity remains unknown. Phase 258 owns the four remaining requirements and remains unplanned.
 - Use approved `brand/` assets, type roles and shared production style owners; inspect existing font loading/token parity before changes. Keep PhoenixStorybook chrome recognizable, the current runtime token system, and the example/dev/test boundary.
 - The canonical journey inventory owns `job.operator-coverage-readiness` and `/coverage`. Exports and Retention already have stories. Coverage currently has private presentation helpers: prove a small shared-renderer seam during planning, or document a defer/scope gate without duplicate markup, fake behavior or a false requirement pass.
 - Static stories do not own routing, authorization, selected-schema/query state, database reads, refresh, downloads or focus. Keep those with mounted owners and reuse affected existing checks; cheap consistency checks precede longer checks.
@@ -59,7 +60,7 @@ Plans 257 P01 and P02 are complete. Historical timing is retained below; current
 
 v1.49 is complete and archived: seven requirements, Phases 254–256, no unsatisfied requirements or broken flows. Its two visual/evidence warnings and three approved carry-forwards remain in the [audit](milestones/v1.49-MILESTONE-AUDIT.md). v1.48 remains complete, merged and closed. The [run retrospective](research/2026-11-12-autonomous-run-retrospective.md) and [living retrospective](RETROSPECTIVE.md) retain failures, applied improvements and measured limits; no global speedup is claimed.
 
-No unrelated app, database or service was touched. A task-owned PostgreSQL 15.17 cluster is temporarily available for Phase 257's remaining bounded browser checks and will be stopped at phase completion; shared PostgreSQL 14 and other projects remain untouched. Raw proof/data/cache and unrelated maintainer tool-version edits are preserved. No full-root/default-browser/localrealzoom/native-clipboard/foreground window is renewed. Preserve explicit attempt and no-retry stops; fresh approval is required only for their actual authority boundary, not routine checks already covered by a phase grant.
+No unrelated app, database or service was touched. The task-owned PostgreSQL 15.17 cluster used for Phase 257 was stopped at completion; shared PostgreSQL 14 and other projects remain untouched. Raw proof/data/cache and unrelated maintainer tool-version edits are preserved. No full-root/default-browser/localrealzoom/native-clipboard/foreground window is renewed. Preserve explicit attempt and no-retry stops; fresh approval is required only for their actual authority boundary, not routine checks already covered by a phase grant.
 
 REL-01 is observed; v1.2.0 is published on Hex, with release verification, package smoke test and distribution sync complete. Recorded main `7ebb3149` passed all 22 applicable checks. Three post-refresh runs passed; latest partition ratios met target 3/3 and min 2/3, so keep weights unchanged and observe natural CI. Flake Detection passed nine iterations and closed #90. These are retained results, not new runs. See [release evidence](milestones/v1.47-phases/247.1-close-gap-rel-01-rel-02-releasable-type-guard-and-release-pr/247.1-REL01-EVIDENCE.md).
 
@@ -92,9 +93,9 @@ At v1.49 close: 0 open items, 3 newly acknowledged carry-forwards plus 78 prior 
 ## Session Continuity
 
 Last session: 2026-11-16
-Stopped at: Phase 257 plans verified; no implementation, app, browser, test or CI run.
-Resume file: .planning/phases/257-trust-and-brand-the-served-storybook-preview/257-01-PLAN.md
+Stopped at: Phase 257 complete, ready to plan Phase 258
+Resume file: .planning/ROADMAP.md
 
 ## Next Actor
 
-Phase 257 is planned and ready to execute with three sequential plans. Next command: `$gsd-execute-phase 257`. At each UI milestone end, collect requested maintainer design feedback, handle bounded quick cleanup, carry larger items forward, then select the next slice. Persistence/connection safety stays later unless a bounded check proves material failure; a restore-key change that breaks additive-only 1.x storage remains a deliberate 2.0 decision. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+Phase 257 is complete and verified. Phase 258 remains unplanned; its four requirements remain pending. When phase work resumes, scope and plan Phase 258 before execution. At each UI milestone end, collect requested maintainer design feedback, handle bounded quick cleanup, carry larger items forward, then select the next slice. Persistence/connection safety stays later unless a bounded check proves material failure; a restore-key change that breaks additive-only 1.x storage remains a deliberate 2.0 decision. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
