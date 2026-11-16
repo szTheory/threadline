@@ -1,5 +1,25 @@
 # Project milestones: Threadline
 
+## v1.49 Storybook-led Core Investigation UI (Completed: 2026-11-16)
+
+**Phases completed:** 3 phases, 4 plans, 9 tasks
+
+**Requirements and audit:** 7/7 requirements; audit `tech_debt`, with no unsatisfied requirements, broken integrations or incomplete user flows. Five of seven requirement paths are fully wired; the two remaining paths retain explicit Storybook hierarchy and evidence-freshness limits. Nyquist validation is compliant for all three phases.
+
+**Key accomplishments:**
+- Source-backed five-step Acme #4521 investigation map with one bounded production-component excerpt for Phase 255
+- The ordinary Acme #4521 transaction excerpt is reviewable through production Storybook components, and its preview fills the available width at 767–769px without changing the live shell.
+- The ordinary Acme #4521 investigation now produces a checked, immutable 100% mounted baseline from Home through first-class Row history.
+- Matched mounted evidence confirms a clearer correlation-first Transaction view while preserving the ordinary Acme #4521 journey and its source-bound review record.
+
+**Closeout type:** `override_closeout` because the maintainer explicitly approved three audit carry-forwards; 3 newly acknowledged and 78 previously acknowledged entries carried forward (81 total, see [STATE.md](STATE.md)). No item is claimed fixed by acknowledgment. Two additional non-blocking Storybook fidelity/evidence warnings remain disclosed in the audit.
+
+**Archive:** [roadmap](milestones/v1.49-ROADMAP.md), [requirements](milestones/v1.49-REQUIREMENTS.md), [audit](milestones/v1.49-MILESTONE-AUDIT.md), [phase records](milestones/v1.49-phases/). No package version, release or Git tag was created for this planning milestone.
+
+**What is next:** v1.50 Storybook Brand Foundation and Coverage Readiness; apply the approved brand to shared Threadline preview/content, verify the served revision and assets, then add one missing supported Coverage-readiness job slice if the production renderer can be reused faithfully. Continue the multi-milestone UI program; v1.48 remains complete and closed.
+
+---
+
 ## v1.48 Threadline Admin: brand and complete journeys (Completed: 2026-11-15)
 
 **Delivered:** coherent brand/ordinary scenarios, complete investigation and permitted Operations flows, fail-closed mounting, shared example catalog, inclusive proof and aligned docs/package assets. [PR #105](https://github.com/szTheory/threadline/pull/105) merged as `b9dba172`; repair PR #107 and release PR #106 also merged. Release PR #106 produced v1.2.0, which is published on Hex. v1.48 remains complete and closed.

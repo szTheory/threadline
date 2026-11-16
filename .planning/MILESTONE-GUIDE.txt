@@ -149,6 +149,16 @@ findings. v1.46 is a planning milestone, not a Hex release. No successor is
 selected; use §6 to re-derive the baseline before selecting work. Another broad
 operator-UI milestone is not the default.
 
+Post-v1.49 direction (2026-11-16): the maintainer has now explicitly authorized
+a continuing operator-UI program across several or many milestones, with
+end-of-milestone feedback and bounded `$gsd-quick` cleanup between slices.
+This owner decision supersedes the older default-hold wording above for UI
+continuation. v1.49 completed the first Storybook-led investigation slice; v1.50
+continues with a trustworthy, brand-correct Storybook preview and one additional
+supported JTBD from the route/job inventory. This does not imply that the whole
+catalog or brand work is complete. The live ranking and conditions remain in
+`.planning/MILESTONE-ARC.md`.
+
 This replaces the older "hold without adopter signal" posture in one
 respect. A quality milestone is allowed without adopter signal when it
 fixes evidence-backed defects or measurable risk: correctness, security,
@@ -320,6 +330,9 @@ MID (signal-gated, after 1.0.0):
     approved refinement tranche; further broad UI scope requires fresh
     evidence. The paid critic loop is retired; restore from tag
     `archive/ui-critic-loop` (v1.47 Phase 246). UI carry items live in SEED-008.
+    The 2026-11-16 maintainer direction now selects a continuing, bounded UI
+    sequence; see the current milestone arc. Keep each milestone focused and
+    retain the review → quick-cleanup → next-slice loop.
   - SEED-005 reconnect banner: closed, shipped (v1.47 Phase 246).
 
 LONG (only on sustained demand, clear ownership, bounded support cost):

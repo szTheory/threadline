@@ -1,36 +1,34 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.49
-current_phase: 256
-current_phase_name: Review the Mounted Investigation Journey
-status: completed
-stopped_at: Phase 256 verified; v1.49 maintainer review handoff
-last_updated: "2026-11-16T05:14:22Z"
+status: Awaiting next milestone
+stopped_at: Phase 256 complete — milestone closeout in progress
+last_updated: "2026-11-16T15:40:25.798Z"
 last_activity: 2026-11-16
-last_activity_desc: Quick task 261115-v4g complete; reported Storybook preview defects fixed and browser verified
-state_head: 5545da494a83a4ee880271c93821b4732eed8bd4
+last_activity_desc: Milestone v1.49 completed and archived
+state_head: 42897df775e7403bea8f9c90b8c17985c408714e
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 4
   completed_plans: 4
-  percent: 100
 milestone_name: Storybook-led Core Investigation UI
+current_phase: 256
+current_phase_name: Review the Mounted Investigation Journey
 ---
 
 # Project State: Threadline
 
 ## Project reference
 
-See [PROJECT](PROJECT.md), updated 2026-11-15 after the v1.2.0 Hex publication and v1.49 milestone selection. Core value remains durable row-change capture linked to actor/intent/context through host-owned triggers.
+See [PROJECT](PROJECT.md), updated 2026-11-16 after v1.49 closeout and v1.50 selection. Core value remains durable row-change capture linked to actor/intent/context through host-owned triggers.
 
 ## Current position
 
-Phase: 256 (Review the Mounted Investigation Journey) — VERIFIED
-Plan: 2 of 2 complete
-Status: Phase complete; v1.49 maintainer review ready
-Last activity: 2026-11-16 — Quick task 261115-v4g fixed the reported Storybook preview defects and verified the affected routes
-
+Phase: Milestone v1.49 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-11-16 — Milestone v1.49 completed and archived
 
 ## Retained lessons and boundaries
 
@@ -40,11 +38,21 @@ The approved repair and first natural release handoff are complete. REL-01 is ob
 
 ## Open-artifact audit
 
-Current open items: 0. New acknowledgments/overrides: 0. The scanner retains 78 prior historical acknowledgments across earlier work; none is newly accepted or claimed fixed here. REL-01 is observed in its evidence file rather than hidden in this count.
+Current open items: 0. v1.49 acknowledges three Phase 256 carry-forwards with the maintainer's approval; 78 acknowledgments from earlier closes remain carried forward. The audit writer confirms 81 acknowledged entries total. No item is claimed fixed by acknowledgment. The milestone audit is `tech_debt` with no unsatisfied requirements or broken flows. REL-01 is observed in its evidence file rather than hidden in this count.
+
+## Deferred Items
+
+Items acknowledged and deferred at milestone close, most recent first:
+
+| Category | Item | Status | Deferred At | Milestone |
+| --- | --- | --- | --- | --- |
+| deferred_items | Phase 256: Home health badge count unit is unclear; clarify when Home is next in scope. | acknowledged | 2026-11-16 | v1.49 |
+| deferred_items | Phase 256: matched Transaction image omits lower fields of its second change card; add scrolled evidence if a later claim needs it. | acknowledged | 2026-11-16 | v1.49 |
+| deferred_items | Phase 256: app shutdown logged a CleanupTask connection ownership timeout; no data loss was demonstrated. Reproduce only if later evidence warrants it. | acknowledged | 2026-11-16 | v1.49 |
 
 ## Next actor
 
-The maintainer expects a long UI program across several or many milestones, systematically connecting Storybook to supported screens/states, JTBD, domain language and user flows. v1.49 is the approved Storybook-led core Acme #4521 investigation slice, not a completion attempt: reuse its existing fixture and mounted journey, add only faithful static stories that avoid duplicate screens, and minimize behavior churn. At every UI milestone close, collect maintainer feedback, do bounded `$gsd-quick` cleanup tasks, then continue to another UI milestone. Persistence/connection safety remains later unless a bounded preflight proves a material restore or PgBouncer cleanup failure; any restore-key migration that breaks the additive-only 1.x storage contract must be a deliberate 2.0 change. Accrue feedback and SEED-008 inform the UI method; v1.48 remains complete and closed. See the approved phase scope, multi-milestone UI horizon and setup reconciliation in [MILESTONE-ARC](MILESTONE-ARC.md). Phase 256 passed goal verification (13/13); the next actor is the maintainer for v1.49 UI review and feedback. After feedback, take bounded `$gsd-quick` cleanup tasks, then scope the next UI milestone. Do not close v1.49 or select a successor before that review.
+The maintainer expects a long UI program across several or many milestones, systematically connecting Storybook to supported screens/states, JTBD, domain language and user flows. v1.49 is archived: seven requirements and three phases complete, no broken flows, with two visual/evidence warnings and three approved carry-forwards. The maintainer reviewed the Storybook output and supplied screenshots; the bounded overlay/preview quick cleanup is complete. v1.50 is selected to establish trustworthy served preview/brand rendering and add the missing Coverage-readiness job if its production renderer can be reused faithfully. Exports and Retention already have stories. Keep route, authorization, database, refresh and focus behavior under mounted owners. At each UI milestone close, collect maintainer feedback, do bounded `$gsd-quick` cleanup, then continue to another UI milestone. Persistence/connection safety remains later unless a bounded preflight proves a material restore or PgBouncer cleanup failure; any restore-key migration that breaks the additive-only 1.x storage contract must be a deliberate 2.0 change. Accrue feedback and SEED-008 inform the UI method; v1.48 remains complete and closed. See the live multi-milestone horizon and v1.50 recommendation in [MILESTONE-ARC](MILESTONE-ARC.md). The next actor is GSD orchestration to complete v1.50 requirements and phase planning; no user response is currently needed.
 
 ## Performance Metrics
 
@@ -73,6 +81,10 @@ The maintainer expects a long UI program across several or many milestones, syst
 
 ## Session
 
-**Last session:** 2026-11-16T03:03:59Z
-**Stopped at:** Phase 256 verified — awaiting v1.49 maintainer review
+**Last session:** 2026-11-16T15:40:25Z
+**Stopped at:** v1.49 archived; v1.50 selected for requirements and phase planning
 **Resume file:** None
+
+## Operator Next Steps
+
+- Continue v1.50 setup: write scoped requirements and phased roadmap; keep v1.48 closed

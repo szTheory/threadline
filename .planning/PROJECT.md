@@ -10,7 +10,7 @@ Every row mutation that matters is captured durably and linked to who did it and
 
 ## Current State
 
-v1.49 Storybook-led Core Investigation UI is the active planning milestone; v1.48 remains complete, archived, merged and closed. Current main is `7ebb3149`: all 22 applicable checks passed, including [required CI run 43662616629](https://github.com/szTheory/threadline/actions/runs/43662616629). Threadline 1.2.0 is published on Hex; [release run 43558647534](https://github.com/szTheory/threadline/actions/runs/43558647534) passed published-package verification, smoke test and distribution sync. REL-01 is observed. The nine-iteration Flake Detection run passed and closed #90. Keep CI partition weights unchanged while observing natural runs. See [release evidence](milestones/v1.47-phases/247.1-close-gap-rel-01-rel-02-releasable-type-guard-and-release-pr/247.1-REL01-EVIDENCE.md) and [the v1.48 closeout](milestones/v1.48-CLOSEOUT.md).
+v1.49 Storybook-led Core Investigation UI is complete and archived; v1.48 remains complete, archived, merged and closed. v1.50 Storybook Brand Foundation and Coverage Readiness is the selected next planning milestone. Current main remains `7ebb3149`: all 22 applicable checks passed, including [required CI run 43662616629](https://github.com/szTheory/threadline/actions/runs/43662616629). Threadline 1.2.0 is published on Hex; [release run 43558647534](https://github.com/szTheory/threadline/actions/runs/43558647534) passed published-package verification, smoke test and distribution sync. REL-01 is observed. The nine-iteration Flake Detection run passed and closed #90. Keep CI partition weights unchanged while observing natural runs. No fresh browser, local test, or CI run was started during v1.49 closeout. See [release evidence](milestones/v1.47-phases/247.1-close-gap-rel-01-rel-02-releasable-type-guard-and-release-pr/247.1-REL01-EVIDENCE.md), [the v1.48 closeout](milestones/v1.48-CLOSEOUT.md), and [the v1.49 audit](milestones/v1.49-MILESTONE-AUDIT.md).
 
 **Previous release history:**
 
@@ -21,7 +21,13 @@ Threadline **1.2.0** is the latest version published on Hex.pm with ExDoc (publi
 - v1.47: CI-02 browser split median 461 s over five main runs (limit 540 s); CI-03 slowest/fastest partition ratio at or below 1.15 on every lane; release-please ignores unshipped-only commits.
 - v1.46: 6/6 phases, 27/27 plans, 49 tasks, and 26/26 requirements (planning milestone; operator UI refinement).
 
-## Latest completed planning milestone: v1.48 Threadline Admin
+## Latest completed planning milestone: v1.49 Storybook-led Core Investigation UI
+
+The approved UI program began with one task-coherent Acme #4521 investigation slice. PhoenixStorybook now contains a bounded Transaction excerpt composed from production renderers, while the actual Home → Timeline → Transaction → History drawer → Row history behavior remains owned and checked by the mounted route journey. Seven requirements and three phases are complete. The audit found no unsatisfied requirements or broken flows; it records two non-blocking story/evidence freshness warnings and three maintainer-approved carry-forwards. It is a planning milestone, not a Hex release. See [requirements](milestones/v1.49-REQUIREMENTS.md), [audit](milestones/v1.49-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.49-ROADMAP.md).
+
+The maintainer expects the UI work to continue across several or many milestones, with feedback and bounded quick cleanup between slices. The next selected step is v1.50: establish trustworthy served Storybook rendering, apply the approved identity to Threadline content/shared styles, and scope one still-missing supported operator job from the canonical inventory.
+
+## Previous completed planning milestone: v1.48 Threadline Admin
 
 Engineers and support staff can complete the existing investigation and permitted Operations jobs in the approved Phoenix LiveView identity while host authorization/scope and audit semantics remain authoritative. The delivery includes fail-closed mount requirements, ordinary fictional scenarios separate from stress data, connected Timeline/detail/history/pivots, authorized Export/Retention outcomes, dev/test PhoenixStorybook and current docs/package/font assets.
 
@@ -29,14 +35,15 @@ All34 requirements and six independent phase goals are verified. Current require
 
 Scope was approved2026-11-10. The original grant covered the review branch/ordinary PR/existing CI and bounded fixes; merges, tags, version changes, publication and risk acceptance remained separate decisions. PR #107 and then release PR #106 were merged only after their respective maintainer authorizations. REL-01's natural-release trigger is observed; v1.2.0 is published to Hex. Brand sources remain authoritative; no React/Fablebook adapter, public Storybook distribution, new login API or runtime dependency was introduced.
 
-## Current Milestone: v1.49 Storybook-led Core Investigation UI
+## Current Milestone: v1.50 Storybook Brand Foundation and Coverage Readiness
 
-**Goal:** Make one complete, existing Support investigation coherent to review in PhoenixStorybook while preserving the mounted product journey and keeping functional/API churn low.
+**Goal:** Make the example Storybook a trustworthy place to review the approved Threadline identity and one additional supported operator job, while keeping production behavior and the longer UI program's bounded scope intact.
 
 **Target features:**
-- Use the existing Acme #4521 fixture, route/job/state inventory and mounted Home → Timeline → Transaction → History drawer → Row history journey.
-- Add or refine only deterministic, static Storybook examples that faithfully reuse production renderers; improve task hierarchy, Threadline domain language, density and responsive composition.
-- Keep the overall UI program open across future milestones, with maintainer review and bounded `$gsd-quick` cleanup between slices.
+- Establish the current served source and assets before interpreting older screenshots; inspect reported pages against the latest revision.
+- Apply `brand/BRAND.md`, `brand/brand.json` and approved assets through existing shared production styles. Keep PhoenixStorybook's own tooling chrome distinct and recognizable.
+- Add the missing Coverage readiness job only if its states can reuse the production renderer without duplicate markup or simulated behavior; retain mounted owners for authorization, query, refresh and route behavior.
+- Continue the multi-milestone UI program with maintainer review and bounded `$gsd-quick` cleanup between slices.
 
 ## Latest Milestone Shipped: v1.47 Release on autopilot (2026-10-29)
 
@@ -70,6 +77,7 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ### Validated
 
+- [x] **INV-01/02, STORY-01/02/03, VERIFY-01, EVIDENCE-01 (v1.49)** — Mapped and presented the Acme #4521 investigation in a bounded production-rendered Storybook excerpt; preserved the existing mounted route/focus journey and source-bound review limits. Three phases complete; audit `tech_debt` with no unsatisfied requirements or broken flows. See the [v1.49 archive](milestones/v1.49-ROADMAP.md).
 - [x] **ADM-08–34 (v1.48)** — Approved brand and complete existing investigation/inspection/Operations flows, shared example catalog, supported inclusive behavior, current docs/package and source-bound whole acceptance. Independently verified across Phases250–253 and final34-requirement integration; required CI green. Planning completion is not publication.
 
 - [x] **ADM-01–04 (Phase248)** — Locally reconciled current candidate, fail-closed mount and bounded compatible advisory/test remediation with source-bound evidence and independent verification. Hosted/live issue and full canonical/toolchain limits remain explicit.
@@ -187,7 +195,7 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ### Active
 
-- v1.49 Storybook-led Core Investigation UI is active. Its requirements and phased roadmap are in [REQUIREMENTS](REQUIREMENTS.md) and [ROADMAP](ROADMAP.md).
+- v1.50 Storybook Brand Foundation and Coverage Readiness is selected. Its requirements and phased roadmap are being prepared in [REQUIREMENTS](REQUIREMENTS.md) and [ROADMAP](ROADMAP.md); this is one step in the multi-milestone UI program, not a completion claim.
 - **REL-01 is observed** on the first natural release PR: #106 carried its own Unreleased prose, and required CI passed on final head `032aea5` without a separate changelog-dating PR. Release PR #106 merged, v1.2.0 was published to Hex, and the release verification, package smoke test and distribution sync passed.
 
 ### Out of Scope
@@ -232,6 +240,8 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 **Path-to-done posture (2026-09-25, supersedes the 2026-05-29 "default hold"):** the v1.42–v1.45 base-library ladder is complete, marked by the **1.0.0** release. Re-derive the baseline before choosing sustainment, another outcome, or stopping. Maintainer feedback subsequently selected v1.46 Operator UI Refinement on 2026-10-08; its approved scope refines existing capabilities. Evidence-backed quality milestones need no adopter signal; new product scope still does. Guide: `.planning/MILESTONE-GUIDE.txt`; live ranking: `.planning/MILESTONE-ARC.md`.
 
+**Continuing Storybook UI program (2026-11-16):** The maintainer clarified that Storybook coverage, brand application, domain language and complete jobs-to-be-done will take several or many milestones. v1.49 was the first task-coherent pilot; v1.50 continues with the preview foundation and a missing inventory job. At each milestone end, collect maintainer feedback and handle bounded quick cleanup before selecting the next slice. Do not claim the overall UI program is complete when an individual milestone closes. Current priority and candidates are in `.planning/MILESTONE-ARC.md`.
+
 **Capture mechanism (closed):** Path B — custom `Threadline.Capture.TriggerSQL` with transaction-row grouping (`txid_current()`), no `SET LOCAL` in the capture path. Formal decision: `.planning/milestones/v1.0-phases/01-capture-foundation/gate-01-01.md` (archived with v1.0).
 
 **Storage-schema posture (2026-07-01, superseded 2026-09-22):** ~~defaults owned tables to `threadline`~~. Since 0.10.0 the default is `"public"` (Key Decision 202 D-01); custom schemas remain proven end to end (Phase 190).
@@ -261,6 +271,9 @@ Standing research, verification, dependency and CI/CD policy: [Research and deli
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Apply the approved spool/typography through shared production components | Complete ordinary jobs before broad catalog expansion; preserve exact audit values and plain labels | ✓ v1.48, current matched-source and required-CI proof |
+| Keep Storybook static render claims separate from mounted route and authorization behavior | A Storybook state catalog cannot substitute for real query, focus, access or mutation owners | ✓ v1.49 audit and mounted-journal verification; continue for v1.50 |
+| Establish served revision/assets before diagnosing reported Storybook appearance | Older captures can describe a prior checkout or omit the relevant content; source and rendered proof must agree | ✓ Adopted for v1.50 from upstream research; pending fresh preview evidence |
+| Continue the operator UI as a sequence of bounded JTBD milestones | The maintainer expects iterative feedback, catalog expansion and cleanup over several or many cycles | ✓ Approved direction; v1.49 started the program and v1.50 continues |
 | Keep PhoenixStorybook in the example dev/test boundary | Reuse Phoenix LiveView/HEEx without a speculative Fablebook adapter or public component API | ✓ v1.48, package/optional/dependency contracts pass |
 | Verify failure-evidence transport and actual assertion modes | A red report must retain geometry/images; observed success does not prove enforcement enabled | ✓ v1.48, marked transport fault plus actual strict zoom/Linux results |
 | Reassess shared successor impact once at milestone close | Earlier phase fingerprints can become stale after approved shared-file changes; evidence-supported deltas preserve history without whole-phase replays | ✓ v1.48, all six current fingerprints passed before archive |
@@ -385,4 +398,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-15 after v1.2.0 publication and v1.49 milestone selection.*
+*Last updated: 2026-11-16 after v1.49 closeout and v1.50 selection.*
