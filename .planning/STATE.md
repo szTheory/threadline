@@ -5,10 +5,10 @@ current_phase: 258
 current_phase_name: Present Coverage Readiness with Honest Evidence
 status: completed
 stopped_at: Phase 258 complete — awaiting v1.50 design review
-last_updated: "2026-11-17T03:58:18.655Z"
+last_updated: "2026-11-17T04:54:56.417Z"
 last_activity: 2026-11-16
-last_activity_desc: Phase 258 complete
-state_head: 4cd594ca2a4f6f03965501c8c6b391bdc6ff1956
+last_activity_desc: "Completed quick task 261116-wv2: Apply the approved Familjen Grotesk heading role to both Coverage headings and guard it with source checks"
+state_head: 51ec39cb146e4363358accd2d8c05ea39c2c05c2
 progress:
   total_phases: 2
   completed_phases: 2
@@ -32,7 +32,7 @@ See [PROJECT](PROJECT.md), updated 2026-11-16 after v1.49 closeout and v1.50 sel
 Phase: 258 (Present Coverage Readiness with Honest Evidence) — COMPLETE
 Plan: 2 of 2
 Status: All phases complete; awaiting the requested maintainer design review
-Last activity: 2026-11-16 — Phase 258 complete
+Last activity: 2026-11-16 — Completed quick task 261116-wv2: Apply the approved Familjen Grotesk heading role to both Coverage headings and guard it with source checks
 
 Progress: [██████████] 100% (2/2 phases; 5/5 plans)
 
@@ -89,6 +89,7 @@ At v1.49 close: 0 open items, 3 newly acknowledged carry-forwards plus 78 prior 
 | # | Description | Date | Commit | Status | Directory |
 | --- | --- | --- | --- | --- | --- |
 | 261115-v4g | Fix Storybook preview layout and isolate overlays | 2026-11-16 | 5545da49 | Complete | [Quick task](quick/261115-v4g-fix-storybook-preview-layout-and-isolate/) |
+| 261116-wv2 | Apply the approved Familjen Grotesk heading role to both Coverage headings and guard it with source checks | 2026-11-16 | 51ec39cb | Complete | [261116-wv2-apply-the-approved-familjen-grotesk-head](./quick/261116-wv2-apply-the-approved-familjen-grotesk-head/) |
 
 ## Session Continuity
 
