@@ -115,6 +115,7 @@ status: complete
 - Approved brand-token and font owners — 10 passed.
 - Mounted Coverage LiveView owner — 29 passed in Plan 01; selected-schema and table-scoped mounted browser cases — 2 passed with retries disabled.
 - Prior-phase style contract regression owner — 59 passed on the isolated PostgreSQL port because this plan changes operator responsive CSS.
+- Post-merge `mix compile --warnings-as-errors` — passed on the merged candidate; one Elixir file compiled without warnings.
 - Final r10 static browser run — 2 selected cases passed, 41 runner helper tests passed, retries disabled. The desktop availability case passed; its mobile Chromium counterpart was intentionally skipped.
 - Code review — clean; security review — 7/7 mitigations secured; UI review — 20/24 with two bounded design follow-ups.
 - Nyquist audit — all four requirement maps filled by existing passing owners; no additional test or source change was needed. The audit preserves unresolved probe annotations and leaves phase goal verification authoritative.
