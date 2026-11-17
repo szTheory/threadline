@@ -14,7 +14,7 @@
 
 **Archive:** [roadmap](milestones/v1.50-ROADMAP.md), [requirements](milestones/v1.50-REQUIREMENTS.md), [audit](milestones/v1.50-MILESTONE-AUDIT.md), [phase records](milestones/v1.50-phases/). The local GSD milestone tag `v1.50` marks this planning archive; it is not a package version or Hex release and is not pushed.
 
-**What is next:** The maintainer reviews the Coverage slice's 320/375px first-view hierarchy and the story heading's explicit metrics. After feedback, handle bounded quick cleanup and rank evidence-backed candidates before selecting another milestone. No next milestone is selected yet.
+**Review outcome and next:** On 2026-11-17 the maintainer directed a systematic Storybook catalog pass: separate Storybook-owned metadata from Threadline UI; organize individual components and their meaningful variations, named groups, screens/areas, and user flows at appropriate levels; and carry this through the whole catalog over successive UI work. v1.51 PhoenixStorybook Catalog Structure and Granularity is selected. The screenshots identified Coverage's first-view displacement and mixed Primitives, States, and Disclosures galleries; the broader source audit found similar aggregation across Forms, Data Display, Groups, Patterns, and Operations. See [current research](research/2026-11-17-storybook-catalog-architecture.md) and [the rolling recommendation](MILESTONE-ARC.md). The v1.50 verification archive and six human-needed engine annotations remain unchanged.
 
 ---
 

@@ -10,7 +10,7 @@ Every row mutation that matters is captured durably and linked to who did it and
 
 ## Current State
 
-v1.50 Storybook Brand Foundation and Coverage Readiness is complete as a local planning milestone: two phases, five plans and six of six requirements. Its audit is `tech_debt` with `override_closeout`: Phase 258 verifies the product goal 5/5 but retains `human_needed` for six unresolved engine annotations; the report and flags remain unchanged and visible. The milestone is not a package release, and no remote push was made. The requested design review is pending before selecting another UI slice. Current main remains `7ebb3149`: all 22 applicable checks passed, including [required CI run 43662616629](https://github.com/szTheory/threadline/actions/runs/43662616629). Threadline 1.2.0 is published on Hex; [release run 43558647534](https://github.com/szTheory/threadline/actions/runs/43558647534) passed published-package verification, smoke test and distribution sync. REL-01 is observed. The nine-iteration Flake Detection run passed and closed #90. Keep CI partition weights unchanged while observing natural runs. The historical full root suite remains non-green (3,471 tests, 11 failures, 3 excluded); it was not rerun for v1.50. See [release evidence](milestones/v1.47-phases/247.1-close-gap-rel-01-rel-02-releasable-type-guard-and-release-pr/247.1-REL01-EVIDENCE.md), [the v1.48 closeout](milestones/v1.48-CLOSEOUT.md), [the v1.49 audit](milestones/v1.49-MILESTONE-AUDIT.md), and the [v1.50 audit](milestones/v1.50-MILESTONE-AUDIT.md).
+v1.50 Storybook Brand Foundation and Coverage Readiness is complete as a local planning milestone: two phases, five plans and six of six requirements. Its audit is `tech_debt` with `override_closeout`: Phase 258 verifies the product goal 5/5 but retains `human_needed` for six unresolved engine annotations; the report and flags remain unchanged and visible. The milestone is not a package release, and no remote push was made. The maintainer reviewed the Storybook on 2026-11-17 and selected v1.51 to restructure the catalog across component, group, screen, and flow levels. Current main remains `7ebb3149`: all 22 applicable checks passed, including [required CI run 43662616629](https://github.com/szTheory/threadline/actions/runs/43662616629). Threadline 1.2.0 is published on Hex; [release run 43558647534](https://github.com/szTheory/threadline/actions/runs/43558647534) passed published-package verification, smoke test and distribution sync. REL-01 is observed. The nine-iteration Flake Detection run passed and closed #90. Keep CI partition weights unchanged while observing natural runs. The historical full root suite remains non-green (3,471 tests, 11 failures, 3 excluded); it was not rerun for v1.50. See [release evidence](milestones/v1.47-phases/247.1-close-gap-rel-01-rel-02-releasable-type-guard-and-release-pr/247.1-REL01-EVIDENCE.md), [the v1.48 closeout](milestones/v1.48-CLOSEOUT.md), [the v1.49 audit](milestones/v1.49-MILESTONE-AUDIT.md), and the [v1.50 audit](milestones/v1.50-MILESTONE-AUDIT.md).
 
 **Previous release history:**
 
@@ -23,15 +23,27 @@ Threadline **1.2.0** is the latest version published on Hex.pm with ExDoc (publi
 
 ## Latest completed planning milestone: v1.50 Storybook Brand Foundation and Coverage Readiness
 
-The served Storybook preview now uses the approved shared brand roles, and the known Foundation and Modal defects are corrected. PhoenixStorybook adds one deterministic static Coverage readiness story that reuses the mounted route's production verdict renderer; its fixture and claims are linked to the canonical journey inventory. The selected r12 evidence binds final source and served assets across four widths, while existing mounted owners retain live authorization, query, refresh and navigation behavior. All six requirements, both product goals, six integration paths and three end-to-end flows are satisfied. The audit remains `tech_debt`: Phase 258's product score is 5/5, while its `human_needed` status and six unresolved engine flags are preserved under `override_closeout`. Two bounded visual findings remain for the requested maintainer review. This is a local planning milestone, not a Hex release. See the [requirements](milestones/v1.50-REQUIREMENTS.md), [audit](milestones/v1.50-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.50-ROADMAP.md).
+The served Storybook preview now uses the approved shared brand roles, and the known Foundation and Modal defects are corrected. PhoenixStorybook adds one deterministic static Coverage readiness story that reuses the mounted route's production verdict renderer; its fixture and claims are linked to the canonical journey inventory. The selected r12 evidence binds final source and served assets across four widths, while existing mounted owners retain live authorization, query, refresh and navigation behavior. All six requirements, both product goals, six integration paths and three end-to-end flows are satisfied. The audit remains `tech_debt`: Phase 258's product score is 5/5, while its `human_needed` status and six unresolved engine flags are preserved under `override_closeout`. The maintainer review on 2026-11-17 established the next catalog-granularity direction, now in v1.51; it did not alter the archived verification. This is a local planning milestone, not a Hex release. See the [requirements](milestones/v1.50-REQUIREMENTS.md), [audit](milestones/v1.50-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.50-ROADMAP.md).
 
-The maintainer review is the next actor boundary. No successor milestone is selected; after feedback and any bounded quick cleanup, rank evidence-backed candidates before starting `$gsd-new-milestone`.
+The maintainer reviewed the archived Coverage story on 2026-11-17 and directed a systematic catalog pass: separate Threadline UI from Storybook-owned notes, organize component variations, named groups, screens and flows at useful levels, and keep applying this through later UI milestones. The screenshots showed the Coverage story metadata inside the product theme, and broad galleries that mix components/states at `primitives/button`, `states/data_state`, and `overlays/disclosures`. This steering is captured in v1.51; it does not change v1.50's archived verification or claim live behavior from static stories.
+
+## Current Milestone: v1.51 PhoenixStorybook Catalog Structure and Granularity
+
+**Goal:** Make the example catalog easy to browse from individual production components and meaningful variations through named component groups, supported screens and user flows, while preserving PhoenixStorybook's own presentation for its metadata and keeping live behavior with mounted routes.
+
+**Target features:**
+- Use native PhoenixStorybook component stories with separately inspectable, documented variations instead of mixing unrelated components in broad pages.
+- Give named groups, screen/area examples and user flows distinct entries organized through labeled nested folders.
+- Keep story descriptions, fixture/provenance notes and operational limitations in PhoenixStorybook presentation; scope Threadline theme CSS to real Threadline UI.
+- Reconcile all current stories with the existing route/job/fixture/state/proof inventory and continue catalog coverage over multiple milestones.
+
+The next UI work is selected from the maintainer's review and the evidence-backed catalog audit in [Storybook catalog research](research/2026-11-17-storybook-catalog-architecture.md). PhoenixStorybook stays in the example/dev/test boundary; no package/UI API or live behavior is added.
 
 ## Previous completed planning milestone: v1.49 Storybook-led Core Investigation UI
 
 The approved UI program began with one task-coherent Acme #4521 investigation slice. PhoenixStorybook now contains a bounded Transaction excerpt composed from production renderers, while the actual Home → Timeline → Transaction → History drawer → Row history behavior remains owned and checked by the mounted route journey. Seven requirements and three phases are complete. The audit found no unsatisfied requirements or broken flows; it records two non-blocking story/evidence freshness warnings and three maintainer-approved carry-forwards. It is a planning milestone, not a Hex release. See [requirements](milestones/v1.49-REQUIREMENTS.md), [audit](milestones/v1.49-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.49-ROADMAP.md).
 
-The maintainer expects the UI work to continue across several or many milestones, with feedback and bounded quick cleanup between slices. v1.50 completed the served-preview foundation and one missing supported operator job. Review its two visual follow-ups before selecting a later slice.
+The maintainer expects the UI work to continue across several or many milestones, with feedback and bounded quick cleanup between slices. v1.50 completed the served-preview foundation and one missing supported operator job. Its requested review completed on 2026-11-17 and selected a systematic, multi-level Storybook catalog pass in v1.51.
 
 ## Previous completed planning milestone: v1.48 Threadline Admin
 
@@ -43,7 +55,7 @@ Scope was approved2026-11-10. The original grant covered the review branch/ordin
 
 ## Next Milestone Goals
 
-No next milestone is selected. First review the completed v1.50 Coverage slice and its mobile hierarchy and heading-metrics follow-ups; then handle bounded `$gsd-quick` cleanup where useful and rank evidence-backed candidates under `.planning/MILESTONE-GUIDE.txt` and `.planning/MILESTONE-ARC.md`.
+v1.51 starts the owner-directed catalog program. The work is deliberately staged; finishing its first catalog increment does not mean all Threadline screens or UI work are complete. At each close, review the visible result, handle bounded feedback cleanup, then continue from the ranked catalog and route/job inventory.
 
 ## Latest Milestone Shipped: v1.47 Release on autopilot (2026-10-29)
 
@@ -196,7 +208,7 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ### Active
 
-- No next milestone is active. Await the requested v1.50 design review, then derive ranked candidates from current evidence before selecting work.
+- **v1.51 PhoenixStorybook Catalog Structure and Granularity** — selected from the completed v1.50 review. Systematically structure the Storybook catalog at component, variation, named group, screen, and flow levels, with explanatory material outside Threadline's product styling. See [current requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md), and [catalog research](research/2026-11-17-storybook-catalog-architecture.md).
 - **REL-01 is observed** on the first natural release PR: #106 carried its own Unreleased prose, and required CI passed on final head `032aea5` without a separate changelog-dating PR. Release PR #106 merged, v1.2.0 was published to Hex, and the release verification, package smoke test and distribution sync passed.
 
 ### Out of Scope

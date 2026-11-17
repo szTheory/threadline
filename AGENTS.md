@@ -185,6 +185,20 @@ PhoenixStorybook and Phoenix LiveView/HEEx are the approved implementation for
 this milestone, not React. Revisit migration to Fablebook only when it is ready
 and a deliberate adoption decision is made; do not build a speculative adapter.
 
+Catalog granularity is a standing requirement: use PhoenixStorybook's native
+component stories for individual production components, with meaningful
+variations separately described and anchored within that component; use distinct
+named stories for cohesive component groups, screens/areas, and user flows, and
+nested labeled folders to express those levels. Do not combine unrelated
+components or state families into one showcase page. Keep story descriptions,
+route/job/fixture references, provenance and operational caveats in
+PhoenixStorybook's normal presentation, outside `.threadline-ui`; Threadline's
+theme wrapper should contain only actual Threadline-rendered UI. Reconcile the
+whole catalog with the existing route/job/state/fixture/proof inventory and
+continue the remaining work across milestones. Do not create a parallel catalog
+registry or use static stories to simulate mounted routing, authorization,
+database reads, refresh, downloads, focus or mutation behavior.
+
 ## Reference Documents
 
 - `prompts/audit-lib-domain-model-reference.md` — full domain model, entities, bounded contexts, API shapes

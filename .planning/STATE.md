@@ -1,18 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.50
-status: Awaiting maintainer design review
-stopped_at: v1.50 archived; awaiting maintainer design review
-last_updated: "2026-11-17T06:34:37Z"
+milestone: v1.51
+milestone_name: PhoenixStorybook Catalog Structure and Granularity
+status: planning
+last_updated: "2026-11-17T15:21:47.807Z"
 last_activity: 2026-11-17
-last_activity_desc: Milestone v1.50 completed and archived
-state_head: 69a123e0b9fc887c8445c9ecfc5844008854025a
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 5
-  completed_plans: 5
-milestone_name: Storybook Brand Foundation and Coverage Readiness
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Threadline
@@ -26,10 +24,11 @@ See [PROJECT](PROJECT.md), updated 2026-11-17 after v1.50 closeout.
 
 ## Current Position
 
-Phase: No active phase; v1.50 is archived with `override_closeout`
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting maintainer design review
-Last activity: 2026-11-17 — Milestone v1.50 completed and archived
+Status: Defining requirements
+Last activity: 2026-11-17 — Milestone v1.51 started
+
 
 ## Performance Metrics
 
