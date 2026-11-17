@@ -606,19 +606,23 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert component_source =~ "def coverage_verdict(assigns)"
     assert component_source =~ "def empty_snapshot?(%Snapshot{"
     assert fixture_source =~ "def operations_coverage_readiness do"
+    assert fixture_source =~ "fixture.coverage-readiness-ordinary"
+    assert fixture_source =~ "represented_state: \"tracked-ready\""
+    assert story_source =~ "@coverage.fixture_id"
+    assert story_source =~ "@coverage.represented_state"
 
     for marker <- [
           "route.coverage",
           "job.operator-coverage-readiness",
-          "fixture.coverage-readiness-ordinary",
-          "coverage-capable admin",
-          "selected-schema readiness",
-          "tracked-ready",
+          "Static table audit readiness",
+          "Audit readiness for public tables",
           "schema selection",
           "authorization",
           "database reads",
           "refresh",
-          "remediation"
+          "remediation",
+          "schema_migrations",
+          "database migration history"
         ] do
       assert story_source =~ marker,
              "missing Coverage story boundary or identity marker #{marker}"
@@ -636,7 +640,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         %{}
       )
 
-    assert html =~ "Static Coverage readiness"
+    assert html =~ "Static table audit readiness"
+    assert html =~ "Audit readiness for public tables"
+    assert html =~ "The one expected gap here is"
+    assert html =~ "<code>route.coverage</code>"
+    assert html =~ "<code>job.operator-coverage-readiness</code>"
+    assert html =~ "<code>schema_migrations</code>"
     assert html =~ "fixture.coverage-readiness-ordinary"
     assert html =~ "tracked-ready"
     assert html =~ "This supplied static fixture is not evidence that the reviewed host is ready."

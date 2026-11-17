@@ -25,7 +25,7 @@ const representativeStories = [
   {
     category: "operations coverage readiness",
     path: "/dev/storybook/operations/coverage_readiness",
-    marker: "Static Coverage readiness",
+    marker: "Static table audit readiness",
   },
 ];
 const viewportWidths = [320, 375, 768];
@@ -824,12 +824,15 @@ async function collectCoverageStoryEvidence(
   target: EvidenceTarget,
 ) {
   const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ hasText: story.marker });
-  const storyContent = preview.locator('section[aria-label="Static Coverage readiness example"]');
+  const storyContent = preview.locator('section[aria-label="Static table audit readiness example"]');
   const region = storyContent.getByRole("region", { name: "Selected schema readiness", exact: true });
+  const storyTitle = storyContent.getByRole("heading", { name: "Audit readiness for public tables", exact: true });
+  const routeJobReferences = storyContent.locator('p[aria-label="Route and job references"]');
   const fixtureState = preview.getByText(
     "Fixture: fixture.coverage-readiness-ordinary · Represented state: tracked-ready",
     { exact: true },
   );
+  const excludedMigrationTable = storyContent.getByText("schema_migrations", { exact: true });
   const status = region.locator(".tl-coverage-verdict__status");
   const heading = region.locator(".tl-coverage-verdict__title");
   const countRows = region.locator(".tl-coverage-verdict__count");
@@ -849,7 +852,13 @@ async function collectCoverageStoryEvidence(
   await expect(preview).toHaveCount(1);
   await expect(preview).toHaveAttribute("data-tl-theme", "dark");
   await expect(storyContent).toHaveCount(1);
+  await expect(storyTitle).toBeVisible();
+  await expect(routeJobReferences).toHaveText("Route route.coverage · Job job.operator-coverage-readiness");
+  await expect(routeJobReferences.locator("code")).toHaveCount(2);
   await expect(fixtureState).toHaveCount(1);
+  await expect(fixtureState.locator("code")).toHaveCount(2);
+  await expect(excludedMigrationTable).toHaveCount(1);
+  await expect(excludedMigrationTable).toBeVisible();
   await expect(region).toHaveCount(1);
   await expect(region).toBeVisible();
   await expect(status).toHaveText("Ready for tracked tables");
@@ -876,6 +885,52 @@ async function collectCoverageStoryEvidence(
   for (const width of coverageEvidenceWidths) {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
+    const topViewport = await page.evaluate(() => {
+      const storybookScroller = document.querySelector<HTMLElement>("#psb-live-container");
+      if (storybookScroller) storybookScroller.scrollTop = 0;
+      window.scrollTo(0, 0);
+      return {
+        windowScrollX: window.scrollX,
+        windowScrollY: window.scrollY,
+        storybookScrollTop: storybookScroller?.scrollTop ?? null,
+      };
+    });
+    expect(topViewport.windowScrollY, `Coverage top viewport at ${width}px`).toBe(0);
+    expect(topViewport.storybookScrollTop, `Storybook scroller reset at ${width}px`).toBe(0);
+    await expect(storyTitle, `Coverage story title in the top viewport at ${width}px`).toBeInViewport();
+    await expect(routeJobReferences, `Coverage route/job metadata in the top viewport at ${width}px`).toBeInViewport();
+    const topScreenshot = await retainEvidence(
+      testInfo,
+      `coverage-story-${width}-top.png`,
+      await page.screenshot({ animations: "disabled" }),
+      "image/png",
+      target,
+    );
+    await routeJobReferences.evaluate((element) => element.scrollIntoView({ block: "center", inline: "nearest" }));
+    const metadataViewport = await routeJobReferences.evaluate((element) => {
+      const scroller = document.querySelector<HTMLElement>("#psb-live-container");
+      const rect = element.getBoundingClientRect();
+      if (!scroller) return { present: false, fullyVisible: false, rect: null, scroller: null };
+      const scrollerRect = scroller.getBoundingClientRect();
+      const visibleTop = scrollerRect.top + scroller.clientTop;
+      const visibleBottom = visibleTop + scroller.clientHeight;
+      return {
+        present: true,
+        fullyVisible: rect.top >= visibleTop && rect.bottom <= visibleBottom && rect.top >= 0 && rect.bottom <= window.innerHeight,
+        rect: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right },
+        scroller: { top: visibleTop, bottom: visibleBottom, scrollTop: scroller.scrollTop },
+      };
+    });
+    expect(metadataViewport.present, `Storybook scroller exists at ${width}px`).toBe(true);
+    expect(metadataViewport.fullyVisible, `Coverage route/job metadata fits the visible scrollport at ${width}px`).toBe(true);
+    await expect(fixtureState, `Coverage fixture metadata in the route/job viewport at ${width}px`).toBeInViewport({ ratio: 1 });
+    const metadataScreenshot = await retainEvidence(
+      testInfo,
+      `coverage-story-${width}-metadata.png`,
+      await page.screenshot({ animations: "disabled" }),
+      "image/png",
+      target,
+    );
     await assertRequiredStoryText(fixtureState, "fixture.coverage-readiness-ordinary", `Coverage fixture/state at ${width}px`);
     const actualCounts = await countRows.evaluateAll((rows) =>
       rows.map((row) => ({
@@ -1001,6 +1056,10 @@ async function collectCoverageStoryEvidence(
       actualText,
       textVisibility,
       textShowability,
+      topViewport,
+      topScreenshot,
+      metadataViewport,
+      metadataScreenshot,
       verticalScroll: { before: scrollBefore, afterLowerContentScroll: verticalScroll, afterTargetScrolls: await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY })) },
       negativeControl,
       verdictContentRectangles: verdictTargets.map(({ className, text, rect, textRects }) => ({ className, text, rect, textRects })),

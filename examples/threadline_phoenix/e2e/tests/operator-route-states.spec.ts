@@ -40,7 +40,8 @@ test.beforeEach(async ({ page }, info) => {
   ].includes(info.title)) return;
   if (
     info.title === "Phase251 Coverage availability boundaries" &&
-    process.env.THREADLINE_PHASE258_ENABLE_COVERAGE_AVAILABILITY === "1"
+    process.env.THREADLINE_PHASE258_ENABLE_COVERAGE_AVAILABILITY === "1" &&
+    ["desktop-chromium", "desktop-chromium-light"].includes(info.project.name)
   ) return;
   if (info.title.startsWith("offline Exports ")) return;
   test.skip(process.env.THREADLINE_E2E_EVIDENCE !== "1" || !["desktop-chromium", "desktop-chromium-light"].includes(info.project.name), "Bounded evidence lanes only");
