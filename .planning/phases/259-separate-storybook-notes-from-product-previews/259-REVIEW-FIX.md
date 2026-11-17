@@ -25,7 +25,7 @@ status: all_fixed
 ### CR-02: Storybook annotations still render inside several product previews
 
 **Files modified:** `examples/threadline_phoenix/storybook/overlays/disclosures.story.exs`, `examples/threadline_phoenix/storybook/operations/exports.story.exs`, `examples/threadline_phoenix/storybook/operations/retention.story.exs`, `examples/threadline_phoenix/storybook/groups/operator_groups.story.exs`, `examples/threadline_phoenix/storybook/patterns/operator_patterns.story.exs`, `examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs`, `examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts`, `examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs`  
-**Commit:** `94a4e6b1`  
+**Commits:** `94a4e6b1`, `df8f3063`
 **Applied fix:** Moved keyboard guidance and static-preview limitations into native PhoenixStorybook documentation, replaced fixture-ledger text and case metadata in Groups/Patterns previews with product-shaped examples, removed Coverage's Storybook-only accessible wrapper label, and added rendered-preview rejection checks.
 
 ### WR-01: Responsive evidence ignores the selected phase artifact destination
@@ -38,7 +38,15 @@ status: all_fixed
 
 Syntax checks passed in the isolated worktree using `elixir Code.string_to_quoted!` on the modified Elixir stories and contract test, `node --experimental-strip-types --check` on the E2E spec, and `git diff --check`.
 
-The focused `mix format --check-formatted` and `mix test test/threadline_phoenix_web/storybook_stories_test.exs` invocations stopped before running because the isolated worktree has no installed Phoenix dependencies. They used `DB_HOST=127.0.0.1 DB_PORT=5433 MIX_ENV=test MIX_TEST_PARTITION=2026111704`; no database migration or default `:5432` connection occurred. Parent checkout verification is pending.
+Verification ran in the main checkout after fast-forward:
+
+- The first `mix format --check-formatted` found formatting in the new contract assertions. The focused test attempt on partition `2026111705` completed 20 tests with two failures because the new source notes wrap across lines; startup also logged the known test migration-order `CleanupTask` warning. No `:5432` connection occurred.
+- After formatting, the focused test on migrated partition `2026111706` reproduced only the two whitespace-sensitive documentation assertion failures. Those assertions now normalize source documentation whitespace.
+- `mix format --check-formatted` and `git diff --check` pass. `mix test test/threadline_phoenix_web/storybook_stories_test.exs` passes 20 tests on fresh migrated partition `2026111707`.
+- The managed browser runner passed all 41 E2E helper tests and the ordinary Coverage route on partition `2026111708`, port `4231`, with Phase 257–259 capture variables unset. This confirms the normal `test-run` branch and its local evidence target.
+- The final Phase 259 after-state representative capture passed all 14 story owners with capture ID `reviewfix-20261117` on partition `2026111710`, port `4231`. Coverage heading, counts, and first-view checks passed at 320px, 375px, and desktop widths. Receipts are in `.planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/`.
+
+Every database-backed invocation explicitly used `DB_HOST=127.0.0.1 DB_PORT=5433 MIX_ENV=test` with a numeric partition. No command inspected or connected to `:5432`, and the user-owned server on `:4100` was not touched. The example worktree's focused formatter/test attempts were also recorded; they stopped before execution because that isolated worktree had no installed Phoenix dependencies.
 
 _Fixer: gsd-code-fixer with parent continuation_  
 _Iteration: 1_
