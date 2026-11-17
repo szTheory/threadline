@@ -454,6 +454,10 @@ function localEvidenceTarget(testInfo: TestInfo): EvidenceTarget {
   return { phase: "local", state: "test-run", runId: "local", artifactRoot, artifactPrefix };
 }
 
+function isHistoricalCoverageBaseline(target: EvidenceTarget) {
+  return target.state === "before";
+}
+
 function evidenceTargetForStory(testInfo: TestInfo, storyPath: string): EvidenceTarget {
   return (
     phase259EvidenceTarget() ??
@@ -1154,8 +1158,75 @@ async function collectCoverageStoryEvidence(
   story: { category: string; path: string; marker: string },
   target: EvidenceTarget,
 ) {
+  if (isHistoricalCoverageBaseline(target)) {
+    return collectHistoricalCoverageStoryEvidence(page, testInfo, story, target);
+  }
   if (target.phase === "259") return collectPhase259CoverageStoryEvidence(page, testInfo, story, target);
 
+  return collectOrdinaryCoverageStoryEvidence(page, testInfo, story, target);
+}
+
+async function collectOrdinaryCoverageStoryEvidence(
+  page: Page,
+  testInfo: TestInfo,
+  story: { category: string; path: string; marker: string },
+  target: EvidenceTarget,
+) {
+  const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ hasText: story.marker });
+  const storyContent = preview.locator(".tl-coverage-readiness-story");
+  const region = storyContent.getByRole("region", { name: "Selected schema readiness", exact: true });
+  const status = region.locator(".tl-coverage-verdict__status");
+  const heading = region.locator(".tl-coverage-verdict__title");
+  const countRows = region.locator(".tl-coverage-verdict__count");
+  const nextStep = region.locator(".tl-coverage-verdict__next-step");
+  const expectedHeading = "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.";
+  const expectedNextStep = "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.";
+
+  await expectThreadlinePreview(page, story.marker);
+  await expect(preview).toHaveCount(1);
+  await expect(preview).toHaveAttribute("data-tl-theme", "dark");
+  await expect(storyContent).toHaveCount(1);
+  await expect(region).toHaveCount(1);
+  await expect(status).toHaveText("Ready for tracked tables");
+  await expect(heading).toHaveText(expectedHeading);
+  await expect(countRows).toHaveCount(3);
+  await expect(nextStep).toHaveText(expectedNextStep);
+
+  const productText = (await storyContent.innerText()).replace(/\s+/g, " ").trim();
+  for (const annotation of [
+    "Audit readiness for public tables",
+    "See which tables record changes and what needs attention.",
+    "Route and job references",
+    "Example fixture and state",
+    "The one expected gap here is",
+    "This supplied static fixture is not evidence that the reviewed host is ready.",
+  ]) {
+    expect(productText, `Storybook-authored annotation stays outside the themed preview: ${annotation}`).not.toContain(annotation);
+  }
+
+  const documentation = page.getByText(/Review audit readiness for/);
+  await expect(documentation, "Storybook's native documentation summary is visible").toHaveCount(1);
+  await expect(documentation).toBeVisible();
+  expect(await documentation.evaluate((element) => element.closest(".threadline-ui") === null)).toBe(true);
+
+  const artifact = await retainEvidence(
+    testInfo,
+    "coverage-story-observation.json",
+    `${JSON.stringify({ route: story.path, status: await status.innerText(), heading: await heading.innerText(), productText }, null, 2)}\n`,
+    "application/json",
+    target,
+  );
+  expect(artifact.startsWith(`${target.artifactPrefix}/${target.runId}-`), "ordinary Coverage receipt uses its selected local evidence target").toBe(true);
+
+  return { artifact };
+}
+
+async function collectHistoricalCoverageStoryEvidence(
+  page: Page,
+  testInfo: TestInfo,
+  story: { category: string; path: string; marker: string },
+  target: EvidenceTarget,
+) {
   const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ hasText: story.marker });
   const storyContent = preview.locator('section[aria-label="Static table audit readiness example"]');
   const region = storyContent.getByRole("region", { name: "Selected schema readiness", exact: true });
@@ -1431,7 +1502,7 @@ async function collectPhase259CoverageStoryEvidence(
   target: EvidenceTarget,
 ) {
   const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ hasText: story.marker });
-  const storyContent = preview.locator('section[aria-label="Static table audit readiness example"]');
+  const storyContent = preview.locator(".tl-coverage-readiness-story");
   const region = storyContent.getByRole("region", { name: "Selected schema readiness", exact: true });
   const status = region.locator(".tl-coverage-verdict__status");
   const heading = region.locator(".tl-coverage-verdict__title");
@@ -1480,9 +1551,7 @@ async function collectPhase259CoverageStoryEvidence(
     .evaluateAll((elements) => elements.map((element) => element.outerHTML));
   expect(staticControls, "static fixture content must not expose operative controls").toEqual([]);
 
-  const documentation = target.state === "after"
-    ? page.getByText(/Review audit readiness for/)
-    : page.getByText(/Static production verdict for the public table audit-readiness page/);
+  const documentation = page.getByText(/Review audit readiness for/);
   await expect(documentation, "Storybook's native documentation summary is visible").toHaveCount(1);
   await expect(documentation).toBeVisible();
   const documentationBoundary = await documentation.evaluate((element) => element.closest(".threadline-ui") === null);
@@ -1490,31 +1559,29 @@ async function collectPhase259CoverageStoryEvidence(
   const documentationText = (await documentation.innerText()).replace(/\s+/g, " ").trim();
   const documentationEvidence = { summary: documentationText, outsideThreadlineTheme: documentationBoundary };
 
-  if (target.state === "after") {
-    const previewText = (await storyContent.innerText()).replace(/\s+/g, " ").trim();
-    for (const annotation of [
-      "Audit readiness for public tables",
-      "See which tables record changes and what needs attention.",
-      "Route and job references",
-      "Example fixture and state",
-      "The one expected gap here is",
-      "This supplied static fixture is not evidence that the reviewed host is ready.",
-    ]) {
-      expect(previewText, `Storybook-authored annotation stays outside the themed preview: ${annotation}`).not.toContain(annotation);
-    }
+  const previewText = (await storyContent.innerText()).replace(/\s+/g, " ").trim();
+  for (const annotation of [
+    "Audit readiness for public tables",
+    "See which tables record changes and what needs attention.",
+    "Route and job references",
+    "Example fixture and state",
+    "The one expected gap here is",
+    "This supplied static fixture is not evidence that the reviewed host is ready.",
+  ]) {
+    expect(previewText, `Storybook-authored annotation stays outside the themed preview: ${annotation}`).not.toContain(annotation);
+  }
 
-    expect(documentationText).toBe(
-      "Review audit readiness for /coverage (route.coverage) / job.operator-coverage-readiness with fixture.coverage-readiness-ordinary; this is static, not a host DB read.",
-    );
-    for (const marker of [
-      "/coverage",
-      "route.coverage",
-      "job.operator-coverage-readiness",
-      "fixture.coverage-readiness-ordinary",
-      "this is static, not a host DB read",
-    ]) {
-      expect(documentationText, `native Storybook summary must include ${marker}`).toContain(marker);
-    }
+  expect(documentationText).toBe(
+    "Review audit readiness for /coverage (route.coverage) / job.operator-coverage-readiness with fixture.coverage-readiness-ordinary; this is static, not a host DB read.",
+  );
+  for (const marker of [
+    "/coverage",
+    "route.coverage",
+    "job.operator-coverage-readiness",
+    "fixture.coverage-readiness-ordinary",
+    "this is static, not a host DB read",
+  ]) {
+    expect(documentationText, `native Storybook summary must include ${marker}`).toContain(marker);
   }
 
   const observations = [];
@@ -1591,10 +1658,10 @@ async function collectPhase259CoverageStoryEvidence(
       expect(topViewport.viewport).toMatchObject({ width, height: 900, deviceScaleFactor: 1, visualViewportScale: 1, cssZoom: "1" });
       expect(topViewport.statusText).toBe("Ready for tracked tables");
       expect(topViewport.headingText).toBe(expectedHeading);
-      if (target.state === "after") {
-        assertApprovedHeadingMetrics(topViewport.headingStyle, width);
-        expect(topViewport.document.scrollWidth, `no horizontal overflow at ${width}px ${mode}`).toBe(topViewport.document.clientWidth);
-      }
+    if (target.state === "after") {
+      assertApprovedHeadingMetrics(topViewport.headingStyle, width);
+      expect(topViewport.document.scrollWidth, `no horizontal overflow at ${width}px ${mode}`).toBe(topViewport.document.clientWidth);
+    }
       if (target.state === "after") {
         expect(topViewport.statusFits, `status fits the initial Storybook scrollport at ${width}px ${mode}`).toBe(true);
         expect(topViewport.headingFits, `complete heading fits the initial Storybook scrollport at ${width}px ${mode}`).toBe(true);
