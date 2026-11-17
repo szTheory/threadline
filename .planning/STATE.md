@@ -4,16 +4,16 @@ milestone: v1.51
 current_phase: 259
 current_phase_name: Separate Storybook Notes from Product Previews
 status: executing
-stopped_at: Completed 259-02-PLAN.md
-last_updated: "2026-11-17T18:55:51.475Z"
+stopped_at: Completed 259-03-PLAN.md
+last_updated: "2026-11-17T21:12:43.858Z"
 last_activity: 2026-11-17
-last_activity_desc: Phase 259 Plan 02 complete; Plan 03 ready
-state_head: 39e00717304dbf0278df30ccf467aa34f868df8d
+last_activity_desc: Phase 259 Plan 03 complete; Plan 04 ready
+state_head: 4ef19673907757c45876b3c8b75b8adc49541f77
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
 milestone_name: PhoenixStorybook Catalog Structure and Granularity
 ---
 
@@ -24,26 +24,27 @@ milestone_name: PhoenixStorybook Catalog Structure and Granularity
 See [PROJECT](PROJECT.md), updated 2026-11-17 after the v1.50 review and v1.51 selection.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Phase 259 Plan 03 — Migrate six foundational/component stories
+**Current focus:** Phase 259 Plan 04 — Finish five higher-level stories and verify the fourteen-story documentation boundary
 
 ## Current Position
 
 Phase: 259 (Separate Storybook Notes from Product Previews) — EXECUTING
-Plan: 3 of 4 (2 complete)
+Plan: 4 of 4 (3 complete)
 Status: Ready to execute
-Last activity: 2026-11-17 — Phase 259 Plan 02 complete; Plan 03 ready
+Last activity: 2026-11-17 — Phase 259 Plan 03 complete; Plan 04 ready
 
-Progress: [█████░░░░░] 50% (0/3 phases; 2/4 plans complete in the active phase)
+Progress: [███████░░░] 75% (0/3 phases; 3/4 plans complete in the active phase)
 
 ## Performance Metrics
 
-v1.51 has two completed plans with measured execution duration; no phase is complete yet. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
+v1.51 has three completed plans with measured execution duration; no phase is complete yet. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 259 P01 | 65 min | 2 tasks | 7 files |
 | Phase 259 P02 | 38 min | 1 task | 4 files |
+| Phase 259 P03 | 103 min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -59,6 +60,8 @@ v1.51 has two completed plans with measured execution duration; no phase is comp
 - [Phase 259]: Keep Coverage heading tracking locally at -0.01em; leave global tokens unchanged.
 - [Phase 259]: Keep story purpose, provenance, and limitations in native Storybook documentation outside .threadline-ui.
 - [Phase 259]: Treat overlay preview controls as local only; mounted focus, authorization, filtering, and retention remain with host routes.
+- [Phase 259]: Page-story purpose stays in the native documentation header; provenance and limitations stay in its expanded body.
+- [Phase 259]: Production components, state panels, fixtures, and accessible names remain in previews as the documentation boundary moves.
 
 ### Retained Lessons and Boundaries
 
@@ -74,7 +77,7 @@ No new todo was created by roadmapping. Existing seeds and historical acknowledg
 
 ### Blockers/Concerns
 
-No planning blocker. Phase 259 owns the reviewed Coverage 320/375px first-view displacement and explicit heading metrics; the approved Familjen Grotesk family is already applied. This is new work and does not revise Phase 258's archived status. The historical full root suite is not green and has not been rerun; focused v1.50 owners passed. Preserve the shared PostgreSQL 5432 stop and consumed special test/browser windows.
+No planning blocker. Phase 259 owns the reviewed Coverage 320/375px first-view displacement and explicit heading metrics; the approved Familjen Grotesk family is already applied. This is new work and does not revise Phase 258's archived status. The historical full root suite is not green and has not been rerun; focused v1.50 owners passed. Preserve the shared PostgreSQL 5432 stop and consumed special test/browser windows. During Plan 03 setup, a quiet `mix ecto.migrate` ran with default development settings against `threadline_phoenix_dev` on `localhost:5432` and exited 0; whether it applied migrations is unknown. It was intentionally left untouched, and there was no later inspection or rollback. All subsequent Plan 03 database work used the isolated `127.0.0.1:5433` test service.
 
 ## Open-Artifact Audit
 
@@ -98,15 +101,15 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 
 ## Session Continuity
 
-Last session: 2026-11-17T18:55:51.459Z
-Stopped at: Completed 259-02-PLAN.md
+Last session: 2026-11-17T21:12:43.842Z
+Stopped at: Completed 259-03-PLAN.md
 Resume file: None
 
 ## Next Actor
 
-The agent acts next: execute Phase 259 Plan 03 (six foundational/component stories), then Plan 04 using the accepted catalog research. No user acknowledgment or routine UAT is needed. Ask only at a real scope/security/compatibility/spend/publication boundary, and stop for the requested milestone-end design review after automated acceptance. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+The agent acts next: execute Phase 259 Plan 04 (five higher-level stories) using the accepted catalog research. No user acknowledgment or routine UAT is needed. Ask only at a real scope/security/compatibility/spend/publication boundary, and stop for the requested milestone-end design review after automated acceptance. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
 
 ## Operator Next Steps
 
-- Execute `.planning/phases/259-separate-storybook-notes-from-product-previews/259-03-PLAN.md` next; preserve the proven Coverage, Modal, and Drawer documentation/product boundary.
+- Execute `.planning/phases/259-separate-storybook-notes-from-product-previews/259-04-PLAN.md` next; preserve the proven native documentation/product boundary and the shared PostgreSQL 5432 stop.
 - Carry Plan 04 through focused implementation and review; reconcile all 14 stories with the existing journey inventory before v1.51 acceptance.
