@@ -11,12 +11,18 @@ test.beforeEach(async ({ page }) => {
 });
 
 const storybookIndexPath = "/dev/storybook";
+const captureState =
+  process.env.THREADLINE_PHASE259_CAPTURE_STATE ??
+  process.env.THREADLINE_PHASE258_CAPTURE_STATE ??
+  process.env.THREADLINE_PHASE257_CAPTURE_STATE ??
+  "local";
 const representativeStories = [
   { category: "foundation", path: "/dev/storybook/foundations/index", marker: "Foundation rules" },
   { category: "primitive", path: "/dev/storybook/primitives/button", marker: "Primitive variation groups" },
   { category: "form", path: "/dev/storybook/forms/field", marker: "Form variation groups" },
   { category: "state", path: "/dev/storybook/states/data_state", marker: "Data-state variation groups" },
-  { category: "overlay", path: "/dev/storybook/overlays/modal", marker: "Destructive confirmation modal" },
+  { category: "overlay", path: "/dev/storybook/overlays/modal", marker: "Review prune confirmation" },
+  { category: "drawer", path: "/dev/storybook/overlays/drawer", marker: "Open audit filters" },
   { category: "data display", path: "/dev/storybook/data_display/data_table", marker: "Data Display contracts" },
   { category: "group", path: "/dev/storybook/groups/operator_groups", marker: "Recurring operator groups" },
   { category: "pattern", path: "/dev/storybook/patterns/operator_patterns", marker: "Small operator patterns" },
@@ -28,6 +34,22 @@ const representativeStories = [
     marker: "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
   },
 ];
+const overlayNativeDocumentation = {
+  "/dev/storybook/overlays/modal": {
+    purpose: "Destructive retention confirmation",
+    provenance: "This example uses the long_id audit reference from the Threadline sample fixtures.",
+    limitation: "The mounted retention route owns authorization and deletion.",
+    variation: "Open the modal to inspect the production confirmation and local controls.",
+    note: "The destructive button is intentionally unbound. Local open and close controls do not establish mounted focus or retention behavior.",
+  },
+  "/dev/storybook/overlays/drawer": {
+    purpose: "Audit action filter drawer",
+    provenance: "This example uses the representative audit action value ticket.reopened.",
+    limitation: "Mounted route filtering remains with the host activity screen.",
+    variation: "Open the drawer to inspect the production filter field and local close controls.",
+    note: "Apply filters and Cancel only close this preview; they do not filter host data or establish mounted focus behavior.",
+  },
+} as const;
 const viewportWidths = [320, 375, 768];
 const reportedViewportWidths = [320, 375, 768, 1280];
 const coverageMountedEvidenceWidths = [375, 1280];
@@ -76,6 +98,62 @@ async function expectThreadlinePreview(page: Page, marker: string) {
   await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system)$/);
   await expect(preview).toContainText(marker);
   await expectNoHorizontalOverflow(page);
+}
+
+async function inspectOverlayNativeDocumentation(page: Page, storyPath: keyof typeof overlayNativeDocumentation, requireBoundary: boolean) {
+  const copy = overlayNativeDocumentation[storyPath];
+  const purpose = page.getByText(copy.purpose, { exact: true });
+  const docBody = page.locator("#psb-doc-next .psb-doc").first();
+  const variationBlock = page.locator(".psb-variation-block").first();
+  const variation = variationBlock.locator(".psb-variation-anchor-link");
+  const note = variationBlock.locator(".psb-doc");
+  const outsideThreadlineTheme = async (locator: Locator) =>
+    (await locator.count()) === 1 && locator.evaluate((element) => element.closest(".threadline-ui") === null);
+
+  if (requireBoundary) {
+    const readMore = page.locator("#psb-read-more");
+    await expect(readMore, "native component docs keep their expandable body in Storybook chrome").toBeVisible();
+    await readMore.click();
+    await expect(page.locator("#psb-doc-next")).toBeVisible();
+    await expect(purpose).toHaveCount(1);
+    await expect(purpose).toBeVisible();
+    await expect(docBody).toContainText(copy.provenance);
+    await expect(docBody).toContainText(copy.limitation);
+    await expect(variation).toContainText(copy.variation);
+    await expect(note).toContainText(copy.note);
+
+    for (const { label, locator } of [
+      { label: "component purpose", locator: purpose },
+      { label: "component provenance and limitations", locator: docBody },
+      { label: "variation description", locator: variation },
+      { label: "variation note", locator: note },
+    ]) {
+      expect(await outsideThreadlineTheme(locator), `${label} must remain outside .threadline-ui`).toBe(true);
+    }
+  }
+
+  return {
+    purpose: {
+      text: (await purpose.count()) === 1 ? await purpose.innerText() : null,
+      count: await purpose.count(),
+      outsideThreadlineTheme: await outsideThreadlineTheme(purpose),
+    },
+    docBody: {
+      text: (await docBody.count()) === 1 ? await docBody.innerText() : null,
+      count: await docBody.count(),
+      outsideThreadlineTheme: await outsideThreadlineTheme(docBody),
+    },
+    variation: {
+      text: (await variation.count()) === 1 ? await variation.innerText() : null,
+      count: await variation.count(),
+      outsideThreadlineTheme: await outsideThreadlineTheme(variation),
+    },
+    note: {
+      text: (await note.count()) === 1 ? await note.innerText() : null,
+      count: await note.count(),
+      outsideThreadlineTheme: await outsideThreadlineTheme(note),
+    },
+  };
 }
 
 async function inspectVisibleStoryText(locator: Locator, expectedText: string) {
@@ -176,9 +254,12 @@ const phase258SourceReceiptPaths = [
 ];
 const phase259SourceReceiptPaths = [
   "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs",
+  "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
+  "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
   "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex",
   "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
+  "lib/threadline/operator_surface/ui/overlay.ex",
   "lib/threadline/operator_surface/style/08_overlays_motion.css",
   "lib/threadline/operator_surface/style/09_responsive.css",
   "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
@@ -272,6 +353,7 @@ const reportedStorySources = [
   "examples/threadline_phoenix/storybook/groups/operator_groups.story.exs",
   "examples/threadline_phoenix/storybook/operations/exports.story.exs",
   "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
+  "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
 ];
 const reportedStoryPaths = new Set([
   "/dev/storybook/data_display/data_table",
@@ -280,6 +362,7 @@ const reportedStoryPaths = new Set([
   "/dev/storybook/groups/operator_groups",
   "/dev/storybook/operations/exports",
   "/dev/storybook/overlays/modal",
+  "/dev/storybook/overlays/drawer",
   coverageStoryPath,
 ]);
 const approvedFontAssets = [
@@ -548,6 +631,19 @@ function collectPhase259ServingIdentity(
     expect((digest as { present: boolean; sha256: string }).sha256, `${path} must have a source digest`).toMatch(/^[a-f0-9]{64}$/);
   }
 
+  const limitations =
+    route === coverageStoryPath
+      ? [
+          "The static Storybook fixture proves presentation and documentation only.",
+          "Mounted Coverage retains authorization, schema selection, database reads, refresh and remediation ownership.",
+          "Managed headless browser chrome zoom is not observable and is not inferred from device scale.",
+        ]
+      : [
+          "The static Storybook story proves production component composition and local visibility controls only.",
+          "Host routes retain real authorization, data operations and mounted focus lifecycle behavior.",
+          "Managed headless browser chrome zoom is not observable and is not inferred from device scale.",
+        ];
+
   return {
     ...servingIdentity,
     phase259: {
@@ -555,11 +651,7 @@ function collectPhase259ServingIdentity(
       captureId: target.runId,
       sourceDigests,
       sourceOwners: phase259SourceReceiptPaths,
-      limitations: [
-        "The static Storybook fixture proves presentation and documentation only.",
-        "Mounted Coverage retains authorization, schema selection, database reads, refresh and remediation ownership.",
-        "Managed headless browser chrome zoom is not observable and is not inferred from device scale.",
-      ],
+      limitations,
     },
   };
 }
@@ -2026,6 +2118,7 @@ async function collectReportedStoryScenario(
   page: Page,
   story: { category: string; path: string; marker: string },
   testInfo: TestInfo,
+  evidenceTarget: EvidenceTarget,
 ) {
   let scenario: Record<string, unknown>;
 
@@ -2115,9 +2208,23 @@ async function collectReportedStoryScenario(
       break;
     }
     case "/dev/storybook/overlays/modal": {
+      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
       const modalContainer = page.locator(".tl-modal-container");
       const dialog = page.getByRole("dialog");
-      const trigger = page.getByRole("button", { name: "Review prune confirmation", exact: true });
+      const trigger = preview.getByRole("button", { name: "Review prune confirmation", exact: true });
+      await page.setViewportSize({ width: 1280, height: 900 });
+      const shellScreenshot = await retainEvidence(
+        testInfo,
+        `modal-shell-preview-${captureState}.png`,
+        await page.screenshot({ animations: "disabled", fullPage: true }),
+        "image/png",
+        evidenceTarget,
+      );
+      const nativeDocumentation = await inspectOverlayNativeDocumentation(
+        page,
+        story.path as keyof typeof overlayNativeDocumentation,
+        evidenceTarget.phase === "259" && evidenceTarget.state === "after",
+      );
       const hasBodyScrollLock = () =>
         page.locator("body").evaluate((body) => body.classList.contains("overflow-hidden"));
       const initiallyOpen = await dialog.count();
@@ -2143,6 +2250,10 @@ async function collectReportedStoryScenario(
       };
 
       await openFromTrigger();
+      expect(
+        await dialog.evaluate((element) => element.closest(".threadline-ui") !== null),
+        "the actual Modal sample must remain inside the Threadline product preview",
+      ).toBe(true);
       const openState = {
         title: await dialog.locator("h2").innerText(),
         text: (await dialog.innerText()).trim().replace(/\s+/g, " "),
@@ -2152,9 +2263,15 @@ async function collectReportedStoryScenario(
       };
       await expect(dialog.locator("h2")).toHaveText("Prune retention window permanently?");
       await expect(dialog.locator("#storybook-prune-confirm")).toHaveValue("default");
-      await expect(dialog).toContainText(
-        "Type default exactly. This static preview documents focus and keyboard expectations only.",
-      );
+      if (evidenceTarget.phase === "259" && evidenceTarget.state === "before") {
+        await expect(dialog).toContainText(
+          "Type default exactly. This static preview documents focus and keyboard expectations only.",
+        );
+      } else {
+        await expect(dialog).toContainText(
+          "Permanently remove audit records older than the configured retention window.",
+        );
+      }
       const pruneButton = dialog.getByRole("button", { name: "Prune records permanently", exact: true });
       await expect(pruneButton).toHaveAttribute("type", "button");
       const pruneBindings = await pruneButton.evaluate((button) =>
@@ -2168,6 +2285,7 @@ async function collectReportedStoryScenario(
         `modal-open-${captureState}.png`,
         await page.screenshot({ animations: "disabled" }),
         "image/png",
+        evidenceTarget,
       );
       const openViewportLayouts = [];
       for (const width of reportedViewportWidths) {
@@ -2212,6 +2330,7 @@ async function collectReportedStoryScenario(
         `modal-open-responsive-layout-${captureState}.json`,
         `${JSON.stringify(openViewportLayouts, null, 2)}\n`,
         "application/json",
+        evidenceTarget,
       );
       await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
       await assertDismissed("Cancel");
@@ -2226,6 +2345,7 @@ async function collectReportedStoryScenario(
 
       scenario = {
         initialState: { openPanels: initiallyOpen, trigger: await trigger.innerText() },
+        nativeDocumentation,
         openedState: openState,
         closePaths: {
           cancel: { closed: true },
@@ -2233,8 +2353,81 @@ async function collectReportedStoryScenario(
           backdrop: { closed: true },
         },
         destructiveAction: { buttonUnwired: true, clicked: false },
+        shellScreenshot,
         openScreenshot,
         responsiveLayout,
+      };
+      break;
+    }
+    case "/dev/storybook/overlays/drawer": {
+      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+      const drawerContainer = page.locator(".tl-drawer-container");
+      const dialog = page.getByRole("dialog");
+      const trigger = preview.getByRole("button", { name: "Open audit filters", exact: true });
+      await page.setViewportSize({ width: 1280, height: 900 });
+      const shellScreenshot = await retainEvidence(
+        testInfo,
+        `drawer-shell-preview-${captureState}.png`,
+        await page.screenshot({ animations: "disabled", fullPage: true }),
+        "image/png",
+        evidenceTarget,
+      );
+      const nativeDocumentation = await inspectOverlayNativeDocumentation(
+        page,
+        story.path as keyof typeof overlayNativeDocumentation,
+        evidenceTarget.phase === "259" && evidenceTarget.state === "after",
+      );
+      const initialRoute = page.url();
+      const initiallyOpen = await dialog.count();
+      await expect(trigger).toBeVisible();
+      expect(initiallyOpen, "the Drawer story must enter closed").toBe(0);
+      await trigger.click();
+      await expect(drawerContainer).toBeVisible();
+      await expect(dialog).toBeVisible();
+      const visibleLayers = await page.locator(".tl-modal-container, .tl-drawer-container").evaluateAll((layers) =>
+        layers.filter((layer) => getComputedStyle(layer).display !== "none").length,
+      );
+      expect(visibleLayers, "the Drawer story must open only its own overlay layer").toBe(1);
+      expect(
+        await dialog.evaluate((element) => element.closest(".threadline-ui") !== null),
+        "the actual Drawer sample must remain inside the Threadline product preview",
+      ).toBe(true);
+      await expect(dialog.getByRole("heading", { name: "Audit filter drawer", exact: true })).toBeVisible();
+      await expect(dialog.locator("h2")).toHaveAttribute("id", "drawer-story-single-default-title");
+      await expect(dialog).toHaveAttribute("aria-labelledby", "drawer-story-single-default-title");
+      await expect(dialog).toHaveAttribute("aria-describedby", "drawer-story-single-default-description");
+      await expect(dialog.getByLabel("Audit Action")).toHaveValue("ticket.reopened");
+      await expect(dialog.locator("#drawer-action")).toHaveValue("ticket.reopened");
+      if (evidenceTarget.phase === "259" && evidenceTarget.state === "before") {
+        await expect(dialog).toContainText("Use Apply filters or Cancel to close this preview.");
+      } else {
+        await expect(dialog).toContainText("Filter the activity list to matching audit actions.");
+      }
+      const openScreenshot = await retainEvidence(
+        testInfo,
+        `drawer-open-${captureState}.png`,
+        await page.screenshot({ animations: "disabled" }),
+        "image/png",
+        evidenceTarget,
+      );
+      await dialog.getByRole("button", { name: "Apply filters", exact: true }).click();
+      await expect(drawerContainer).toHaveCount(0);
+      await expect(dialog).toHaveCount(0);
+      await expect(trigger).toBeVisible();
+      expect(page.url(), "local Drawer controls must not navigate to a mounted filter route").toBe(initialRoute);
+
+      scenario = {
+        initialState: { openPanels: initiallyOpen, trigger: await trigger.innerText() },
+        nativeDocumentation,
+        openedState: {
+          title: "Audit filter drawer",
+          action: "ticket.reopened",
+          visibleLayers,
+          route: initialRoute,
+        },
+        closePaths: { applyFilters: { closed: true, routeUnchanged: true } },
+        shellScreenshot,
+        openScreenshot,
       };
       break;
     }
@@ -2247,6 +2440,7 @@ async function collectReportedStoryScenario(
     `${story.category}-scenario.json`,
     `${JSON.stringify({ route: story.path, fixtureMarker: story.marker, ...scenario }, null, 2)}\n`,
     "application/json",
+    evidenceTarget,
   );
   return { ...scenario, artifact };
 }
@@ -2325,7 +2519,10 @@ test.describe("operator Storybook maintainer lane", () => {
               : evidenceTarget.phase === "258"
                 ? collectPhase258ServingIdentity(page, story.path, resources, evidenceTarget)
                 : collectServingIdentity(page, story.path, resources)
-            : collectServingIdentity(page, story.path, resources);
+            : evidenceTarget.phase === "259" &&
+                (story.path === "/dev/storybook/overlays/modal" || story.path === "/dev/storybook/overlays/drawer")
+              ? collectPhase259ServingIdentity(page, story.path, resources, evidenceTarget)
+              : collectServingIdentity(page, story.path, resources);
         const identityArtifact = await retainEvidence(
           testInfo,
           `${story.category}-process-and-source.json`,
@@ -2344,6 +2541,14 @@ test.describe("operator Storybook maintainer lane", () => {
           } else {
             console.info(`[phase-${evidenceTarget.phase} identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
           }
+        } else if (
+          evidenceTarget.phase === "259" &&
+          (story.path === "/dev/storybook/overlays/modal" || story.path === "/dev/storybook/overlays/drawer")
+        ) {
+          const phaseIdentity = identity as ReturnType<typeof collectPhase259ServingIdentity>;
+          console.info(`[phase-259 overlay identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
+          expect(phaseIdentity.phase259.captureId).toBe(evidenceTarget.runId);
+          assertServingIdentity(identity);
         } else {
           console.info(`[phase-${evidenceTarget.phase} identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
           assertServingIdentity(identity);
@@ -2384,7 +2589,7 @@ test.describe("operator Storybook maintainer lane", () => {
         );
         await expect(page.locator(".threadline-ui[data-tl-theme]").first()).toContainText(story.marker);
         const layout = await collectReportedStoryLayout(page, story, testInfo);
-        const scenario = await collectReportedStoryScenario(page, story, testInfo);
+        const scenario = await collectReportedStoryScenario(page, story, testInfo, evidenceTarget);
         console.info(
           `[phase-257 rendered] route=${story.path} identity=${identityArtifact} assets=${inlineAssetsArtifact} layout=${layout.receiptArtifact} scenario=${scenario.artifact} foundation=${foundationProofArtifact ?? "not-applicable"}`,
         );

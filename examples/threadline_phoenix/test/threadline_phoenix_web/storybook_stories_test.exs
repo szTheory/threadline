@@ -194,6 +194,95 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
+  test "Modal and Drawer keep Storybook documentation outside product compositions" do
+    overlay_stories = [
+      {
+        ThreadlinePhoenixWeb.Storybook.Overlays.ModalStory,
+        :modal,
+        "Destructive retention confirmation",
+        "long_id audit reference from the Threadline sample fixtures",
+        "The mounted retention route owns authorization and deletion.",
+        "Review prune confirmation",
+        "modal-story-single-default-title",
+        "modal-story-single-default-description",
+        "storybook-prune-confirm",
+        "Prune records permanently"
+      },
+      {
+        ThreadlinePhoenixWeb.Storybook.Overlays.DrawerStory,
+        :drawer,
+        "Audit action filter drawer",
+        "representative audit action value ticket.reopened",
+        "Mounted route filtering remains with the host activity screen.",
+        "Open audit filters",
+        "drawer-story-single-default-title",
+        "drawer-story-single-default-description",
+        "drawer-action",
+        "Apply filters"
+      }
+    ]
+
+    for {
+          module,
+          function_name,
+          purpose,
+          provenance,
+          limitation,
+          trigger,
+          title_id,
+          description_id,
+          control_id,
+          product_action
+        } <- overlay_stories do
+      Code.ensure_loaded!(module)
+
+      component_function = apply(module, :function, [])
+
+      assert :erlang.fun_info(component_function, :module) ==
+               {:module, Threadline.OperatorSurface.UI.Overlay}
+
+      assert :erlang.fun_info(component_function, :name) == {:name, function_name}
+      assert apply(module, :aliases, []) == [Threadline.OperatorSurface.UI]
+
+      assert apply(module, :imports, []) == [
+               {ThreadlinePhoenixWeb.Storybook.Wrapper, [threadline_preview: 1]}
+             ]
+
+      doc = apply(module, :doc, [])
+      assert %PhoenixStorybook.Stories.Doc{} = doc
+      assert doc.header =~ purpose
+      assert doc.body =~ provenance
+      assert doc.body =~ limitation
+
+      template = apply(module, :template, [])
+      assert template =~ "threadline_preview"
+      assert template =~ trigger
+      refute template =~ "preview_section"
+      refute template =~ "focus"
+
+      [variation] = apply(module, :variations, [])
+      assert variation.id == :default
+      assert variation.description =~ "Open"
+      assert variation.note =~ "preview"
+      assert variation.note =~ "mounted"
+      assert variation.attributes.show == false
+      assert Map.has_key?(variation.attributes, :on_cancel)
+
+      slots = Enum.join(variation.slots, "\n")
+      assert slots =~ title_id
+      assert slots =~ description_id
+      assert slots =~ control_id
+      assert slots =~ product_action
+
+      assert length(Regex.scan(~r/\bid="[^"]+"/, slots)) ==
+               length(Regex.scan(~r/\bid="[^"]+"/, slots) |> Enum.uniq())
+
+      refute slots =~ "static preview"
+      refute slots =~ "focus behavior"
+      refute slots =~ "isolated drawer preview"
+    end
+  end
+
   test "overlay stories cover the UI-SPEC minimum with inert focus-contract examples" do
     overlay_catalog_source =
       ["overlays/modal.story.exs", "overlays/drawer.story.exs", "overlays/disclosures.story.exs"]
