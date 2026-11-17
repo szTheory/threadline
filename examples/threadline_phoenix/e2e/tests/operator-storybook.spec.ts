@@ -32,8 +32,8 @@ const representativeStories = [
     path: "/dev/storybook/patterns/acme_4521_transaction",
     marker: "Audit Transaction",
   },
-  { category: "operations export", path: "/dev/storybook/operations/exports", marker: "Static Operations Export" },
-  { category: "operations retention", path: "/dev/storybook/operations/retention", marker: "Static Operations Retention" },
+  { category: "operations export", path: "/dev/storybook/operations/exports", marker: "Download export" },
+  { category: "operations retention", path: "/dev/storybook/operations/retention", marker: "Estimated AuditChange candidates" },
   {
     category: "operations coverage readiness",
     path: "/dev/storybook/operations/coverage_readiness",
@@ -136,7 +136,7 @@ const dataTablePanelChecks = [
 const exportSceneChecks = [
   { name: "ordinary", jobCount: 1, text: ["Completed", "Download export"] },
   { name: "empty", jobCount: 0, text: ["No export jobs"] },
-  { name: "loading", jobCount: 0, text: ["Pending projection — no new read has completed."] },
+  { name: "loading", jobCount: 0, text: ["Loading"] },
   { name: "error", jobCount: 0, text: ["Export history could not be loaded"] },
   { name: "denied", jobCount: 0, text: ["You do not have access to this audit data"] },
   { name: "partial", jobCount: 1, text: ["Completed", "File unavailable"] },
@@ -1844,39 +1844,37 @@ async function collectReportedStoryLayout(
     }
 
     if (story.path === "/dev/storybook/operations/exports") {
-      const scenesLocator = page.locator('section[aria-label^="Export "]');
-      const actualSceneLabels = await scenesLocator.evaluateAll((sections) =>
-        sections.map((section) => section.getAttribute("aria-label") ?? "").sort(),
-      );
-      const expectedSceneLabels = exportSceneChecks.map(({ name }) => `Export ${name} static example`).sort();
-      expect.soft(actualSceneLabels, `Exports must retain all nine named static scenes at ${width}px`).toEqual(expectedSceneLabels);
+      const scenesLocator = page
+        .locator(".threadline-ui .tl-storybook-preview > .tl-stack")
+        .first()
+        .locator(":scope > div");
+      const actualSceneCount = await scenesLocator.count();
+      expect.soft(actualSceneCount, `Exports must retain all nine static scenes at ${width}px`).toBe(exportSceneChecks.length);
 
       const sceneObservations = [];
-      for (const scene of exportSceneChecks) {
-        const label = `Export ${scene.name} static example`;
-        const section = page.locator(`section[aria-label="${label}"]`);
-        const heading = `${scene.name} — static example`;
+      for (const [index, scene] of exportSceneChecks.entries()) {
+        const section = scenesLocator.nth(index);
         const jobCount = await section.locator('[data-testid="export-job"]').count();
         expect.soft(jobCount, `Exports ${scene.name} scene must retain its expected fixture rows at ${width}px`).toBe(scene.jobCount);
 
         const textObservations = [];
-        textObservations.push(await assertRequiredStoryText(section, heading, `Exports ${scene.name} scene heading at ${width}px`));
         for (const expectedText of scene.text) {
           textObservations.push(
             await assertRequiredStoryText(section, expectedText, `Exports ${scene.name} content at ${width}px`),
           );
         }
-        sceneObservations.push({ name: scene.name, label, jobCount, textObservations });
+        sceneObservations.push({ name: scene.name, jobCount, textObservations });
       }
 
       let negativeControl = null;
       if (width === 1280) {
-        const errorSection = page.locator('section[aria-label="Export error static example"]');
+        const errorIndex = exportSceneChecks.findIndex(({ name }) => name === "error");
+        const errorSection = scenesLocator.nth(errorIndex);
         negativeControl = await runHiddenStoryTextNegativeControl(errorSection, "Export history could not be loaded");
         expect.soft(negativeControl.passed, "the visibility predicate must reject a hidden Exports error scene").toBe(true);
       }
 
-      requiredContent = { expectedSceneLabels, actualSceneLabels, sceneObservations, negativeControl };
+      requiredContent = { expectedSceneCount: exportSceneChecks.length, actualSceneCount, sceneObservations, negativeControl };
     }
 
     measurements.push({ ...layout, requiredContent });
@@ -1884,7 +1882,11 @@ async function collectReportedStoryLayout(
     const unexpectedClips = layout.targets.flatMap((target) =>
       target.clippingAncestors.filter((ancestor) =>
         !(
-          story.path === "/dev/storybook/data_display/data_table" &&
+          [
+            "/dev/storybook/data_display/data_table",
+            "/dev/storybook/operations/exports",
+            "/dev/storybook/operations/retention",
+          ].includes(story.path) &&
           ancestor.className.split(/\s+/).includes("tl-table-wrap") &&
           ["auto", "scroll"].includes(ancestor.overflowX)
         ),
@@ -2427,17 +2429,45 @@ async function collectReportedStoryScenario(
       break;
     }
     case "/dev/storybook/operations/exports": {
-      const scenes = await page.locator('section[aria-label^="Export "]').evaluateAll((sections) =>
-        sections.map((section) => ({
-          label: section.getAttribute("aria-label"),
-          text: (section.innerText || section.textContent || "").trim().replace(/\s+/g, " "),
-          statuses: Array.from(section.querySelectorAll<HTMLElement>("[role=status], [role=alert]")).map((element) => ({
-            role: element.getAttribute("role"),
+      const scenes = await page
+        .locator(".threadline-ui .tl-storybook-preview > .tl-stack")
+        .first()
+        .locator(":scope > div")
+        .evaluateAll((elements, sceneNames) =>
+          elements.map((element, index) => ({
+            scene: sceneNames[index] ?? null,
             text: (element.innerText || element.textContent || "").trim().replace(/\s+/g, " "),
+            statuses: Array.from(element.querySelectorAll<HTMLElement>("[role=status], [role=alert]")).map((element) => ({
+              role: element.getAttribute("role"),
+              text: (element.innerText || element.textContent || "").trim().replace(/\s+/g, " "),
+            })),
           })),
-        })),
-      );
-      scenario = { staticExportScenes: scenes };
+          exportSceneChecks.map(({ name }) => name),
+        );
+      scenario = {
+        staticExportScenes: scenes,
+        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
+      };
+      break;
+    }
+    case "/dev/storybook/operations/retention": {
+      const scenes = await page
+        .locator(".threadline-ui .tl-storybook-preview > .tl-stack")
+        .first()
+        .locator(":scope > div")
+        .evaluateAll((elements) =>
+          elements.map((element) => ({
+            text: (element.innerText || element.textContent || "").trim().replace(/\s+/g, " "),
+            statuses: Array.from(element.querySelectorAll<HTMLElement>("[role=status], [role=alert]")).map((item) => ({
+              role: item.getAttribute("role"),
+              text: (item.innerText || item.textContent || "").trim().replace(/\s+/g, " "),
+            })),
+          })),
+        );
+      scenario = {
+        staticRetentionScenes: scenes,
+        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
+      };
       break;
     }
     case "/dev/storybook/overlays/modal": {

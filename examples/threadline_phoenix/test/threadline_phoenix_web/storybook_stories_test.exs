@@ -118,7 +118,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert source =~ "content_path"
     assert source =~ @storybook_root
     assert source =~ "threadline_preview"
-    assert source =~ "preview_section"
+    refute source =~ "preview_section"
     assert source =~ "Threadline.OperatorSurface.Style.css"
     assert source =~ ~s|class="threadline-ui"|
     assert source =~ "data-tl-theme"
@@ -138,7 +138,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for path <- story_paths do
       source = File.read!(path)
       assert source =~ "def doc do", "#{path} must keep native Storybook documentation"
-      refute source =~ "preview_section", "#{path} must not render story annotations in product UI"
+
+      refute source =~ "preview_section",
+             "#{path} must not render story annotations in product UI"
     end
   end
 
@@ -610,6 +612,20 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     module = ThreadlinePhoenixWeb.Storybook.Operations.ExportsStory
     Code.ensure_loaded!(module)
+    doc = apply(module, :doc, [])
+
+    for marker <- [
+          "Export status scenes",
+          "route.exports",
+          "job.operator-export-status",
+          "source-exports-6",
+          "proof-exports-1",
+          "scenario.acme-4521-investigation",
+          "scenario.state-export-failed",
+          "Static examples do not establish permissions"
+        ] do
+      assert doc =~ marker, "Export documentation must retain #{marker}"
+    end
 
     html =
       Phoenix.LiveViewTest.render_component(
@@ -622,13 +638,15 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert length(ids) == length(Enum.uniq(ids)),
            "static compositions must retain unique document IDs"
 
-    assert html =~ "Static Operations Export"
+    refute html =~ "Static Operations Export"
+    refute html =~ "static example"
+    refute html =~ "Static examples do not establish permissions"
     assert html =~ "data-testid=\"export-jobs\""
     assert html =~ "walk-acme-4521-close"
+    assert html =~ "Loading"
     assert html =~ "Queued"
-    assert html =~ "Pending"
+    assert html =~ "role=\"status\""
     assert html =~ "Failed"
-    assert html =~ "Static examples do not establish permissions"
     # Embedded CSS mentions phx attributes; only actual tag attributes are controls.
     refute Regex.match?(~r/<[^>]*\sphx-(?:submit|click)=/, html)
     refute source =~ "Demo.Seed"
@@ -653,6 +671,20 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert live_source =~ "Components.retention_preview"
     module = ThreadlinePhoenixWeb.Storybook.Operations.RetentionStory
     Code.ensure_loaded!(module)
+    doc = apply(module, :doc, [])
+
+    for marker <- [
+          "Retention history and estimate scenes",
+          "route.retention",
+          "job.operator-retention-operations",
+          "source-retention-preview",
+          "proof-retention-1",
+          "completed-small14-row record",
+          "scenario.offboarded-co-retention-boundary",
+          "Static composition cannot establish permissions"
+        ] do
+      assert doc =~ marker, "Retention documentation must retain #{marker}"
+    end
 
     html =
       Phoenix.LiveViewTest.render_component(
@@ -660,11 +692,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         %{}
       )
 
-    assert html =~ "Static Operations Retention"
+    refute html =~ "Static Operations Retention"
+    refute html =~ "static example"
+    refute html =~ "Pending projection"
     assert html =~ "Estimated AuditChange candidates"
     assert html =~ "sequential estimates, not a snapshot"
     assert html =~ "Empty-transaction cleanup is disabled"
-    assert html =~ "Pending"
+    assert html =~ "Loading"
+    assert html =~ "role=\"status\""
     refute Regex.match?(~r/<[^>]*\sphx-(?:submit|click)=/, html)
     ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
     assert length(ids) == length(Enum.uniq(ids))

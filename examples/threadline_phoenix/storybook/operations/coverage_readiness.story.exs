@@ -17,9 +17,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Operations.CoverageReadinessStory do
 
     ~H"""
     <.threadline_preview theme="dark">
-      <.preview_section class="tl-coverage-readiness-story" aria-label="Static table audit readiness example">
-        <Components.coverage_verdict snapshot={@coverage.snapshot} schema={@coverage.schema} />
-      </.preview_section>
+      <section
+        class="tl-storybook-section tl-stack tl-coverage-readiness-story"
+        data-threadline-preview-section="true"
+        aria-label="Static table audit readiness example"
+      >
+        <div class="tl-storybook-section__body">
+          <Components.coverage_verdict snapshot={@coverage.snapshot} schema={@coverage.schema} />
+        </div>
+      </section>
     </.threadline_preview>
     """
   end
