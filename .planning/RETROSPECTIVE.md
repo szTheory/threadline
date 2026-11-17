@@ -1386,6 +1386,47 @@ Actual final browser report durations are317.890s desktop/263.130s mobile, with 
 - Verification receipts were reviewed from phase artifacts; no fresh browser, runtime, tests, CI or screenshot capture was started during closeout.
 - No package release, remote push or Git tag was produced.
 
+## Milestone: v1.50 — Storybook Brand Foundation and Coverage Readiness
+
+**Completed:** 2026-11-17 (planning milestone; no package release; `override_closeout`)
+**Phases:** 2 | **Plans:** 5 | **Tasks:** 4 | **Requirements:** 6/6
+
+### What Was Built
+
+- Corrected the served Storybook preview through shared production styles, including the Foundation body role and Modal trigger; a bounded quick task then applied the approved Familjen Grotesk heading token to both Coverage headings.
+- Added one deterministic static Coverage readiness story that shares the production verdict presenter and links its fixture, route, job and proof limits to the canonical inventory.
+- Retained focused source-bound r12 captures at four widths and distinguished the static example from mounted authorization, database reads, selection, refresh and navigation.
+
+### What Worked
+
+- Cheap source contracts and identity checks caught boundary mistakes before the bounded browser run. The selected r12 run used the existing locked browser cache and completed with retries disabled.
+- Keeping the static fixture and live route on the same presentation component avoided duplicate UI while leaving behavior with the mounted LiveView.
+- Independent code, security, UI and integration reviews made the handoff concrete; the UI findings remain explicit and bounded for maintainer review.
+
+### What Was Inefficient
+
+- Phase 257's verification digest includes selected Phase 258 artifacts. Later Phase 258 report edits made the earlier report stale, requiring a final Phase 257 refresh after downstream artifacts were frozen.
+- The GSD generic lifecycle still routes Phase 258's autonomous 5/5 product result to `human_needed` because six engine annotations are unresolved. The supported milestone override was needed; manually changing verifier status would have hidden those flags.
+- The first final browser setup attempt (r11) exited before any selected case ran while Chromium installation stalled. The retry (r12) used the installed locked cache and completed successfully.
+
+### Patterns Established
+
+- Freeze cross-phase documents before refreshing verification, then query `init.manager` and verification status immediately before archive.
+- Run cheap source, formatting and repository-hygiene checks before longer runtime/browser work; avoid repeating the historical non-green full root suite when focused owners cover the change.
+- Preserve engine flags exactly and record the supported closeout override separately from product verification.
+
+### Key Lessons
+
+1. Verify upstream fingerprints after all downstream artifacts are final; a passed report can become stale when its covered-file list crosses phase boundaries.
+2. Check the GSD readiness projection early enough to identify schema/status mismatches, then use the documented closeout route without inventing UAT or rewriting a verifier's verdict.
+3. Treat r11 as a failed setup attempt with zero cases, not as a test iteration; resolve the tool/cache bottleneck before retrying.
+4. End the milestone at the requested design review and do not select the next UI slice before feedback is captured.
+
+### Cost Observations
+
+- No full root suite, fresh broad CI, package release or remote push was run. Focused owners and r12 browser proof are recorded in the phase archive.
+- No total-session speedup or cost percentage is inferred.
+
 ## Cross-Milestone Trends
 
 - v1.49 confirms that Storybook visual evidence must bind to the served source/assets and show the content under review; a stale or cropped screenshot cannot establish the current rendered state.
@@ -1403,3 +1444,4 @@ Actual final browser report durations are317.890s desktop/263.130s mobile, with 
 - **Commit keystone source in the wave it's verified.** v1.36's Finding F1 (entangled uncommitted `style.ex`) echoes the recurring "verified-live but source-pending" hazard — it hides doc-contract drift and makes quality gates green only against a dirty tree. Treat a clean-checkout green as the bar.
 - Brand and UI milestones now need the same evidence discipline as backend milestones: source artifacts, direct-render checks, explicit deferred rollout boundaries, and archive-ready verification.
 - Public-surface rollout should start from fresh requirements even when source guidance is approved; approval is not implementation scope.
+- Cross-phase verification fingerprints need a final dependency-ordered refresh; detect staleness before a milestone archive rather than rediscovering it after phase completion.

@@ -193,8 +193,17 @@ Signal-gated long horizon:
 | v1.41 | Green, Clean, and Honest: real gates, 0.10.0–0.10.2 |
 | v1.42 | Capture Correctness for Real Table Shapes: PK-agnostic, collision-free capture (0.11.0) |
 | v1.43 | Supply Chain, CI Economy and Repo Hygiene: audit gate, toolchain pin, PII guard, measured CI cuts (0.11.1, 0.11.2) |
+| v1.44–v1.50 | Product-quality ladder completed; bounded operator UI program started and continued through source-bound Storybook slices |
 
 Full per-milestone record: `.planning/MILESTONES.md`. The superseded "hold" arc (2026-06-07) is in git history.
+
+## Current position after v1.50 closeout (2026-11-17)
+
+v1.50 is archived as a local planning milestone with 2 phases, 5 plans and 6/6 requirements. The audit is `tech_debt`; requirements, product goals, integrations and end-to-end flows are complete. Phase 258's verifier remains `human_needed` (product score 5/5) because four edge annotations and two descriptorless prohibitions remain unresolved. The documented `override_closeout` acknowledges one verification item and preserves all six flags; it does not mark them passed or accept a new product risk. No package release or remote push occurred.
+
+The requested maintainer design review remains the next actor boundary. Review the Coverage story's mobile first-view hierarchy and explicit heading metrics, capture any ad-hoc feedback, and do bounded quick cleanup where appropriate. Do not select the next UI milestone until this review and an evidence-backed candidate ranking are complete. Keep persistence/connection safety behind its existing material-failure trigger; this milestone produced no contrary evidence.
+
+Lessons for closeout: freeze downstream phase artifacts before refreshing upstream verification digests; use `init.manager` and verification fingerprints to detect stale reports before archive; keep cheap source/hygiene checks ahead of the focused browser proof; and preserve autonomous engine flags through the documented override path instead of rewriting a verifier status or running routine UAT.
 
 
 ## Current position after v1.49 closeout and v1.50 selection (2026-11-16)

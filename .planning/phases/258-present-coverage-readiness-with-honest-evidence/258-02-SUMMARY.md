@@ -124,15 +124,23 @@ The earlier full root suite attempt was not green (3,471 tests, 11 failures, 3 e
 
 ## Deviations and Issues
 
-- Review feedback led to additional source-bound captures and assertions between r7 and r10. Each superseded capture and result remains in the evidence ledger; r10 is the only selected final packet.
+- Review feedback led to additional source-bound captures and assertions between r7 and r10. Each superseded capture and result remains in the evidence ledger; r10 was the selected final packet at the original phase close. Post-phase r12 now supersedes it after the heading-family correction.
 - Three iterations corrected source-contract expectations for dynamically rendered fixture values and copy matching. The final focused source owner passes all 15 tests.
 - The first repository hygiene run after only archiving superseded receipts still found 130 historical local-path hits. The historical receipts were archived with checksums and the affected documents now use portable repository-relative references. The final hygiene gate passed after adding this summary.
 - The GSD merge manifest initially lacked its hard-required deletion declarations for 24 archived historical receipts. The plan and existing manifest now list those exact paths, and all bytes remain recoverable in the committed checksummed archives.
-- The UI review keeps two nonblocking design observations: the mobile first viewport ends before the verdict card, and headings use Geist rather than the approved Familjen Grotesk heading face. The complete verdict remains reachable and visible in dedicated captures, and the source/security reviews found no blocking issues.
+- The original UI review identified the mobile first-view hierarchy and heading-family mismatch. The post-phase source fix resolved the heading-family mismatch. The refreshed audit records a 21/24 score, keeps mobile first-view hierarchy advisory because the verdict remains reachable without clipping, and notes that the static story heading still lacks explicit size, weight, line-height and tracking; see the current [UI review](258-UI-REVIEW.md).
 
 ## Limits and Next Gate
 
 This plan establishes one ordinary static fixture and focused mounted behavior; it does not claim all Storybook states, browser/theme combinations, comprehensive accessibility, glyph coverage outside the approved subset, or observed human comprehension. Phase 258 requirements remain subject to the authoritative phase goal verifier. The task-owned PostgreSQL service is stopped; no user action is needed to clean it up.
+
+## Post-phase source and evidence refresh — 2026-11-17
+
+- Quick task `261116-wv2` (`51ec39cb`) applied the approved Familjen Grotesk heading token to both Coverage headings and added a no-DB source contract. Its format, source-contract, warning-free compile and diff-whitespace checks passed.
+- The first recapture setup, r11, exited 143 before browser startup while the sandboxed Chromium installer stalled. It executed zero selected cases. A fresh r12 attempt used the already-installed locked Chromium cache and a new database partition; both selected browser cases passed with retries disabled, along with all 41 runner helper checks.
+- R12 is now the selected static evidence packet. Its clean pre-start checkout identity and current CSS/font bytes are recorded; all 10 verdict targets are visible/showable at 320/375/768/1280 px with no clipping ancestors or horizontal overflow.
+- The r11 and r12 databases were dropped and the dedicated PostgreSQL service was stopped. The refreshed visual audit resolves the font-family finding while retaining the bounded mobile first-view and explicit heading-size/weight advisories.
+- The full root suite remains non-green in its prior recorded run and was not repeated. The shared PostgreSQL 5432 stop remains in force.
 
 ---
 *Phase: 258-present-coverage-readiness-with-honest-evidence*
