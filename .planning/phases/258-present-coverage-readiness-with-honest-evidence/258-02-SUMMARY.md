@@ -90,7 +90,7 @@ status: complete
 - **Started:** 2026-11-17T02:01:20Z (first retained task commit)
 - **Completed:** 2026-11-17T03:34Z (focused owners finished; isolated PostgreSQL service stopped before final handoff)
 - **Tasks:** 2
-- **Files modified:** 5 implementation/test files plus the phase evidence and review packet; retained screenshots and receipts are listed in the evidence record.
+- **Files modified:** 5 implementation/test files, the plan's exact archived-receipt cleanup scope, and the phase evidence/review packet; retained screenshots and receipts are listed in the evidence record.
 
 ## Accomplishments
 
@@ -126,6 +126,7 @@ The earlier full root suite attempt was not green (3,471 tests, 11 failures, 3 e
 - Review feedback led to additional source-bound captures and assertions between r7 and r10. Each superseded capture and result remains in the evidence ledger; r10 is the only selected final packet.
 - Three iterations corrected source-contract expectations for dynamically rendered fixture values and copy matching. The final focused source owner passes all 15 tests.
 - The first repository hygiene run after only archiving superseded receipts still found 130 historical local-path hits. The historical receipts were archived with checksums and the affected documents now use portable repository-relative references. The final hygiene gate passed after adding this summary.
+- The GSD merge manifest initially lacked its hard-required deletion declarations for 24 archived historical receipts. The plan and existing manifest now list those exact paths, and all bytes remain recoverable in the committed checksummed archives.
 - The UI review keeps two nonblocking design observations: the mobile first viewport ends before the verdict card, and headings use Geist rather than the approved Familjen Grotesk heading face. The complete verdict remains reachable and visible in dedicated captures, and the source/security reviews found no blocking issues.
 
 ## Limits and Next Gate
