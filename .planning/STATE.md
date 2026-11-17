@@ -1,14 +1,12 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.50
-current_phase: 258
-current_phase_name: Present Coverage Readiness with Honest Evidence
-status: executing
-stopped_at: Phase 257 complete — all phases complete
-last_updated: "2026-11-17T05:53:19.287Z"
+status: Awaiting maintainer design review
+stopped_at: v1.50 archived; awaiting maintainer design review
+last_updated: "2026-11-17T06:34:37Z"
 last_activity: 2026-11-17
-last_activity_desc: Phase 258 execution started
-state_head: 5e588ff43f8c22298e9bae79127c37bcd3276a70
+last_activity_desc: Milestone v1.50 completed and archived
+state_head: 69a123e0b9fc887c8445c9ecfc5844008854025a
 progress:
   total_phases: 2
   completed_phases: 2
@@ -21,23 +19,21 @@ milestone_name: Storybook Brand Foundation and Coverage Readiness
 
 ## Project Reference
 
-See [PROJECT](PROJECT.md), updated 2026-11-16 after v1.49 closeout and v1.50 selection.
+See [PROJECT](PROJECT.md), updated 2026-11-17 after v1.50 closeout.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Phase 258 — Present Coverage Readiness with Honest Evidence
+**Current focus:** Maintainer design review of the archived v1.50 Coverage slice; no next milestone is selected.
 
 ## Current Position
 
-Phase: 258 (Present Coverage Readiness with Honest Evidence) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 258
-Last activity: 2026-11-17 — Phase 258 execution started
-
-Progress: [██████████] 100% (2/2 phases; 5/5 plans)
+Phase: No active phase; v1.50 is archived with `override_closeout`
+Plan: —
+Status: Awaiting maintainer design review
+Last activity: 2026-11-17 — Milestone v1.50 completed and archived
 
 ## Performance Metrics
 
-Plans 257 P01–P03 are complete. The historical timing below covers earlier phases; current milestone timing will be reconciled at v1.50 close.
+Plans 257 P01–P03 and 258 P01–P02 are complete. Phase 258 summaries record 43 minutes for P01 and 82 minutes for P02; Phase 257 has no comparable plan-duration metadata, so no milestone total is inferred. Earlier timing remains below.
 
 | Plan | Duration | Tasks | Files |
 | --- | --- | --- | --- |
@@ -49,7 +45,7 @@ Plans 257 P01–P03 are complete. The historical timing below covers earlier pha
 
 ### Decisions
 
-- v1.50 has two coarse phases: the served-preview/shared-brand correction (257), then one faithful Coverage-readiness slice with focused final evidence and regression proof (258). Phase 257 completed 2026-11-16 with PREVIEW-01 and BRAND-01 complete. Its final source-bound six-route run passed; the shared Foundation body role and Modal preview trigger were corrected. The historical port-4000 process identity remains unknown. Phase 258 passed goal verification (5/5 roadmap truths); its two plans and four requirements are complete.
+- v1.50 is archived with two phases, five plans and six requirements satisfied. Phase 257 verification is current at 11/11. Phase 258 product verification is 5/5, but its canonical status remains `human_needed` for six unresolved engine annotations; `override_closeout` acknowledges one audit item without changing the verifier status or clearing flags. The historical port-4000 process identity remains unknown.
 - Use approved `brand/` assets, type roles and shared production style owners; inspect existing font loading/token parity before changes. Keep PhoenixStorybook chrome recognizable, the current runtime token system, and the example/dev/test boundary.
 - The canonical journey inventory owns `job.operator-coverage-readiness` and `/coverage`. Exports and Retention already have stories. Phase 258 uses a small internal verdict renderer shared with the mounted route; its static story stays inert and the mounted route retains operational behavior.
 - Static stories do not own routing, authorization, selected-schema/query state, database reads, refresh, downloads or focus. Keep those with mounted owners and reuse affected existing checks; cheap consistency checks precede longer checks.
@@ -73,12 +69,13 @@ Phase 258 has no must-have gap. The UI review recorded two nonblocking follow-up
 
 ## Open-Artifact Audit
 
-At v1.49 close: 0 open items, 3 newly acknowledged carry-forwards plus 78 prior acknowledgments (81 total). Acknowledgment does not mean fixed. No fresh artifact audit was run during roadmapping.
+At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 prior acknowledgments (82 total). The Phase 258 acknowledgement preserves its `human_needed` status and six unresolved flags; acknowledgment does not mean fixed.
 
 ## Deferred Items
 
 | Category | Item | Status | Deferred At | Milestone |
 | --- | --- | --- | --- | --- |
+| verification_gaps | Phase 258 remains `human_needed` with product_status passed 5/5; four unresolved edge annotations and two descriptorless prohibitions remain unverified. Acknowledged for v1.50 override_closeout without changing the report or clearing flags. | acknowledged | 2026-11-17 | v1.50 |
 | deferred_items | Phase 256: Home health badge count unit is unclear; clarify when Home is next in scope. | acknowledged | 2026-11-16 | v1.49 |
 | deferred_items | Phase 256: matched Transaction image omits lower fields of its second change card; add scrolled evidence if a later claim needs it. | acknowledged | 2026-11-16 | v1.49 |
 | deferred_items | Phase 256: shutdown logged a CleanupTask connection ownership timeout; no data loss demonstrated. Reproduce only if later evidence warrants it. | acknowledged | 2026-11-16 | v1.49 |
@@ -92,10 +89,15 @@ At v1.49 close: 0 open items, 3 newly acknowledged carry-forwards plus 78 prior 
 
 ## Session Continuity
 
-Last session: 2026-11-16
-Stopped at: Phase 257 complete — all phases complete
+Last session: 2026-11-17
+Stopped at: v1.50 archive complete; maintainer design review is next
 Resume file: .planning/ROADMAP.md
 
 ## Next Actor
 
-The maintainer is the next actor: review the completed Phase 258 Coverage slice and provide any design feedback at the v1.50 milestone boundary. After that review, handle bounded quick cleanup, carry larger findings forward, and select the next slice. This is design steering; automated behavior verification has passed and no manual behavior UAT is required. Persistence/connection safety stays later unless a bounded check proves material failure; a restore-key change that breaks additive-only 1.x storage remains a deliberate 2.0 decision. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+The maintainer is the next actor: review the archived Phase 258 Coverage slice, especially the first-view hierarchy at 320/375px and explicit heading metrics, then provide any design feedback. After that review, handle bounded quick cleanup, carry larger findings forward, and rank evidence-backed candidates before selecting the next slice. This is design steering; routine behavior UAT is not requested. The verifier's `human_needed` status and six flags remain explicit in the archive. Persistence/connection safety stays later unless a bounded check proves material failure; a restore-key change that breaks additive-only 1.x storage remains a deliberate 2.0 decision. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+
+## Operator Next Steps
+
+- Review the v1.50 design findings; no next milestone is selected.
+- After feedback, use $gsd-next to route into ranked candidate selection; start $gsd-new-milestone only after that review boundary.

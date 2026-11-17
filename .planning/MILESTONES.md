@@ -1,5 +1,23 @@
 # Project milestones: Threadline
 
+## v1.50 Storybook Brand Foundation and Coverage Readiness (Completed: 2026-11-17)
+
+**Phases completed:** 2 phases, 5 plans, 4 tasks
+
+**Key accomplishments:**
+- Shared Coverage readiness renderer, deterministic static Storybook slice, linked inventory contracts, and source-attributed browser receipts.
+- The final static Coverage slice now has source-bound viewport evidence, and the record keeps it distinct from mounted Coverage behavior.
+
+**Requirements and audit:** 6/6 requirements, both product goals, 6/6 integration paths and 3/3 end-to-end flows are complete. The audit is `tech_debt`; Phase 258's product score is 5/5 while its canonical verification status remains `human_needed` for four unresolved edge annotations and two descriptorless prohibitions.
+
+**Closeout type:** `override_closeout`. One verification item was newly acknowledged and 81 previously acknowledged items were carried forward (82 total; see [STATE.md](STATE.md)). The acknowledgement preserves Phase 258's `human_needed` status and all six unverified flags; it is not a product pass or risk acceptance. The open-artifact audit is clear.
+
+**Archive:** [roadmap](milestones/v1.50-ROADMAP.md), [requirements](milestones/v1.50-REQUIREMENTS.md), [audit](milestones/v1.50-MILESTONE-AUDIT.md), [phase records](milestones/v1.50-phases/). The local GSD milestone tag `v1.50` marks this planning archive; it is not a package version or Hex release and is not pushed.
+
+**What is next:** The maintainer reviews the Coverage slice's 320/375px first-view hierarchy and the story heading's explicit metrics. After feedback, handle bounded quick cleanup and rank evidence-backed candidates before selecting another milestone. No next milestone is selected yet.
+
+---
+
 ## v1.49 Storybook-led Core Investigation UI (Completed: 2026-11-16)
 
 **Phases completed:** 3 phases, 4 plans, 9 tasks
@@ -16,7 +34,7 @@
 
 **Archive:** [roadmap](milestones/v1.49-ROADMAP.md), [requirements](milestones/v1.49-REQUIREMENTS.md), [audit](milestones/v1.49-MILESTONE-AUDIT.md), [phase records](milestones/v1.49-phases/). The local GSD milestone tag `v1.49` marks the planning archive; it is not a package version or Hex release and is not pushed.
 
-**What is next:** v1.50 Storybook Brand Foundation and Coverage Readiness; apply the approved brand to shared Threadline preview/content, verify the served revision and assets, then add one missing supported Coverage-readiness job slice if the production renderer can be reused faithfully. Continue the multi-milestone UI program; v1.48 remains complete and closed.
+**What was next:** v1.50 Storybook Brand Foundation and Coverage Readiness; apply the approved brand to shared Threadline preview/content, verify the served revision and assets, then add one missing supported Coverage-readiness job slice if the production renderer can be reused faithfully. Continue the multi-milestone UI program; v1.48 remains complete and closed.
 
 ---
 
