@@ -1,6 +1,6 @@
 # Milestone v1.50 Requirements: Storybook Brand Foundation and Coverage Readiness
 
-**Status:** Approved scope. Phase 257 is complete; Phase 258 remains unplanned. Selected from the approved multi-milestone operator UI direction after v1.49 closeout and current inventory/source comparison. This is a planning milestone, not a package release.
+**Status:** Approved scope. Phases 257 and 258 are complete; all six requirements are satisfied. The v1.50 milestone remains open for the requested maintainer design review and closeout. Selected from the approved multi-milestone operator UI direction after v1.49 closeout and current inventory/source comparison. This is a planning milestone, not a package release.
 
 ## Goal
 
