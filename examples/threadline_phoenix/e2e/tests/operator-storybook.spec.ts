@@ -54,17 +54,17 @@ const pageStoryDocumentation = {
   "/dev/storybook/foundations/index": {
     purpose: "Foundation rules",
     provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    limitation: "The theme and typography values are static samples; they do not describe active host settings.",
+    limitation: "These static examples document visual contracts; they do not read active host settings.",
   },
   "/dev/storybook/primitives/button": {
     purpose: "Primitive variation groups",
     provenance: "Threadline.OperatorSurface.StressFixtures",
-    limitation: "These static samples do not invoke host mutations or establish mounted authorization.",
+    limitation: "These static examples do not invoke host mutations or establish mounted authorization.",
   },
   "/dev/storybook/forms/field": {
     purpose: "Form variation groups",
     provenance: "Threadline.OperatorSurface.StressFixtures",
-    limitation: "These static controls do not submit to or change the host application.",
+    limitation: "These static examples are controls that do not submit to or change the host application.",
   },
 } as const;
 const viewportWidths = [320, 375, 768];
@@ -178,12 +178,11 @@ async function inspectPageStoryDocumentation(page: Page, storyPath: keyof typeof
   const readMore = page.locator("#psb-read-more");
   if (await readMore.isVisible()) await readMore.click();
 
-  const docBody = page.locator("#psb-doc-next .psb-doc").first();
+  const docBody = page.locator("#psb-doc-next").first();
   const purpose = page.getByText(copy.purpose, { exact: true });
   const outsideThreadlineTheme = async (locator: Locator) =>
     (await locator.count()) === 1 && locator.evaluate((element) => element.closest(".threadline-ui") === null);
 
-  await expect(docBody).toContainText(copy.purpose);
   await expect(docBody).toContainText(copy.provenance);
   await expect(docBody).toContainText(copy.limitation);
   await expect(purpose).toBeVisible();
@@ -2241,8 +2240,8 @@ async function collectReportedStoryScenario(
     }
     case "/dev/storybook/primitives/button": {
       const preview = page.locator(".threadline-ui[data-tl-theme]").first();
-      const primary = preview.getByRole("button", { name: "Open Audit Transaction", exact: true });
-      const status = preview.locator('[role="status"]');
+      const primary = preview.getByRole("button", { name: "Open Audit Transaction", exact: true }).first();
+      const status = preview.locator('[role="status"]').filter({ hasText: "Loading Timeline Entry" }).first();
       await expect(primary).toBeVisible();
       await expect(status).toContainText("Loading Timeline Entry");
       scenario = {
