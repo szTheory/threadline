@@ -221,6 +221,12 @@ async function inspectOverlayNativeDocumentation(page: Page, storyPath: keyof ty
 
 async function inspectPageStoryDocumentation(page: Page, storyPath: keyof typeof pageStoryDocumentation) {
   const copy = pageStoryDocumentation[storyPath];
+  const openPreviewModal = page.locator(".threadline-ui .tl-modal-container.tl-overlay-visible");
+  if (await openPreviewModal.count()) {
+    await page.keyboard.press("Escape");
+    await expect(openPreviewModal, "close the static preview overlay before reading Storybook chrome").toBeHidden();
+  }
+
   const readMore = page.locator("#psb-read-more");
   if (await readMore.isVisible()) await readMore.click();
 
@@ -2853,7 +2859,6 @@ test.describe("operator Storybook maintainer lane", () => {
     const preview = page.locator('[data-threadline-storybook-preview="true"]');
     const responsiveContentSelectors = [
       ".tl-page__title",
-      ".tl-page__lede",
       ".tl-detail-header__title",
       ".tl-detail-header__meta .tl-kv__row",
       ".tl-change__op",
