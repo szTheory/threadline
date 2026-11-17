@@ -1,0 +1,18 @@
+{
+  "route": "/dev/storybook/foundations/index",
+  "fixtureMarker": "Follow what happened",
+  "foundationText": "Follow what happened\nRecent audit activity\nAudit history is available for this workspace.\nAudit history is available for this workspace.\nAudit history is available for this workspace.\nAudit change details\n\nA support operator reopened ticket:4521 after reviewing the history.\n\nRecorded\nActor\nSupport operator\nAction\nticket.reopened\nCorrelation\nActor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
+  "typographySample": "Audit change details\n\nA support operator reopened ticket:4521 after reviewing the history.\n\nRecorded\nActor\nSupport operator\nAction\nticket.reopened\nCorrelation\nActor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
+  "nativeDocumentation": {
+    "purpose": {
+      "text": "Foundation rules",
+      "outsideThreadlineTheme": true
+    },
+    "docBody": {
+      "text": "Tokens, theme lanes, typography, density, radius, focus, and motion rules for component review.\n\nfixture provenance: representative values come from ThreadlinePhoenixWeb.Storybook.Fixtures, which samples Threadline.OperatorSurface.StressFixtures through an explicit allowlist. accessibility, theme support, and ugly-data coverage are noted per D-182-13, D-182-14, D-182-16, D-182-17, D-182-18, D-182-23, D-182-24, and D-182-25.\n\nUgly cases covered: long_id, long_string, non_ascii, null_fields, mixed_severity, permission_denied, stale, reconnecting, pagination_boundary, timezone_boundary, disabled, error, empty, zero_count. Preview contract: threadline_preview renders .threadline-ui with data-tl-theme. These static examples document visual contracts; they do not read active host settings.",
+      "provenance": "ThreadlinePhoenixWeb.Storybook.Fixtures",
+      "limitation": "These static examples document visual contracts; they do not read active host settings.",
+      "outsideThreadlineTheme": true
+    }
+  }
+}
