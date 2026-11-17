@@ -1828,7 +1828,7 @@ async function collectReportedStoryLayout(
       );
 
       if (story.category === "foundation") {
-        const bodyCard = page.locator(".tl-card").filter({ hasText: "Body text stays readable at 16px" }).first();
+        const bodyCard = page.locator(".tl-card").filter({ has: page.getByTestId("foundation-body-sample") }).first();
         expect.soft(await bodyCard.count(), "Foundation must retain the real body-text sample").toBe(1);
         bodySampleScreenshot = await retainEvidence(
           testInfo,
@@ -1981,11 +1981,8 @@ async function collectFoundationProof(page: Page, route: string, resources: Reco
             .find((element) => !element.children.length && element.textContent?.trim() === text) ?? null
         : null;
     const heading = dark?.querySelector<HTMLElement>(".tl-page__title") ?? null;
-    const body =
-      Array.from(dark?.querySelectorAll<HTMLElement>(".tl-card p") ?? []).find((element) =>
-        element.textContent?.includes("Body text stays readable at 16px"),
-      ) ?? null;
-    const label = leafText(dark, "theme support");
+    const body = dark?.querySelector<HTMLElement>("[data-testid='foundation-body-sample']") ?? null;
+    const label = leafText(dark, "Recorded");
     const identifier = dark?.querySelector<HTMLElement>("code") ?? null;
     const requested = [
       { family: "Threadline Familjen Grotesk", weight: 600, size: 28, element: heading },
@@ -2217,7 +2214,7 @@ async function collectReportedStoryScenario(
     case "/dev/storybook/forms/field": {
       const manualError = page.locator("#manual-subject-error");
       await expect(manualError).toBeVisible();
-      await expect(manualError).toHaveText("Error text stays adjacent to the field.");
+      await expect(manualError).toHaveText("Choose an Audit Action before continuing.");
       const formSamples = await page.locator(".threadline-ui[data-tl-theme]").first().evaluate((root) => ({
         errorSummary: root.querySelector("#storybook-error-summary")?.textContent?.trim() ?? null,
         errors: Array.from(root.querySelectorAll<HTMLElement>(".tl-error")).map((element) => {
@@ -2247,7 +2244,7 @@ async function collectReportedStoryScenario(
       const primary = preview.getByRole("button", { name: "Open Audit Transaction", exact: true });
       const status = preview.locator('[role="status"]');
       await expect(primary).toBeVisible();
-      await expect(status).toContainText("Loading Timeline Entry preview");
+      await expect(status).toContainText("Loading Timeline Entry");
       scenario = {
         primaryAction: { label: await primary.innerText(), type: await primary.getAttribute("type") },
         statusSample: (await status.innerText()).trim(),
@@ -2261,7 +2258,7 @@ async function collectReportedStoryScenario(
         foundationText: await darkPreview.innerText(),
         typographySample: await darkPreview
           .locator(".tl-card")
-          .filter({ hasText: "Body text stays readable at 16px" })
+          .filter({ has: page.getByTestId("foundation-body-sample") })
           .first()
           .innerText(),
         nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),

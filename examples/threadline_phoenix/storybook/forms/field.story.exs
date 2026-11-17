@@ -7,12 +7,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.Forms.FieldStory do
 
   def doc do
     """
-    Form curated documentation maps the UI-SPEC form vocabulary to the current private
-    Threadline.OperatorSurface.UI source. Fixture provenance: static ugly samples plus an
-    allowlisted Threadline.OperatorSurface.StressFixtures error sample. Accessibility notes:
+    Form variation groups
+
+    The UI-SPEC form vocabulary maps to the current private Threadline.OperatorSurface.UI source.
+    fixture provenance: static ugly samples plus an
+    allowlisted Threadline.OperatorSurface.StressFixtures error sample. accessibility notes:
     label/help text/error text are connected by ids, error summary receives focus, radio and
     switch stay native, and combobox degrades to a text input. Theme support: threadline_preview
     renders .threadline-ui with data-tl-theme.
+
+    These static examples are controls that do not submit to or change the host application.
 
     Covered forms: UI.field and input default branch, UI.label, UI.help, UI.error,
     UI.error_summary, UI.field_group, checkbox, UI.radio, UI.switch, select, textarea,
@@ -27,17 +31,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.Forms.FieldStory do
 
     ~H"""
     <.threadline_preview theme="light">
-      <.preview_section title="Form variation groups" description="Field, input, help, error, choice, select, textarea, and combobox controls.">
-        <UI.Display.stack gap="section">
-          <UI.Form.error_summary
-            id="storybook-error-summary"
-            errors={[
-              {"audit-action", "Choose an Audit Action before filtering."},
-              {"retention-reason", @fixtures.error}
-            ]}
-          >
-            <:title>There is a problem with this filter</:title>
-          </UI.Form.error_summary>
+      <UI.Display.stack gap="section">
+        <UI.Form.error_summary
+          id="storybook-error-summary"
+          errors={[
+            {"audit-action", "Choose an Audit Action before continuing."},
+            {"retention-reason", @fixtures.error}
+          ]}
+        >
+          <:title>There is a problem with this filter</:title>
+        </UI.Form.error_summary>
 
           <UI.Form.field
             id="audit-action"
@@ -59,8 +62,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Forms.FieldStory do
           <div class="tl-field">
             <UI.Form.label for="manual-subject">Subject</UI.Form.label>
             <UI.Form.input id="manual-subject" name="subject" value="ticket:4521" />
-            <UI.Form.help id="manual-subject-help">Help text names how this filter affects Timeline entries.</UI.Form.help>
-            <UI.Form.error id="manual-subject-error">Error text stays adjacent to the field.</UI.Form.error>
+            <UI.Form.help id="manual-subject-help">Choose one Audit Action to narrow the Timeline.</UI.Form.help>
+            <UI.Form.error id="manual-subject-error">Choose an Audit Action before continuing.</UI.Form.error>
           </div>
 
           <UI.Form.field_group legend="Export options">
@@ -93,8 +96,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Forms.FieldStory do
               {"System actor", "system:retention"}
             ]}
           />
-        </UI.Display.stack>
-      </.preview_section>
+      </UI.Display.stack>
     </.threadline_preview>
     """
   end
