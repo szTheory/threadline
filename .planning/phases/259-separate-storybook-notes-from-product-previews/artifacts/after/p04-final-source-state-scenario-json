@@ -1,0 +1,17 @@
+{
+  "route": "/dev/storybook/states/data_state",
+  "fixtureMarker": "Audit Changes appear after captured database transactions.",
+  "stateSamples": " Could not refresh - showing last known Timeline entries from 2026-06-27 01:12:00Z. Retry.\nNo audit changes yet\nAudit Changes appear after captured database transactions.\nNo changes match these filters\nClear a filter or widen the time range.\n\nLoading audit changes…\n\nYou do not have access to this audit data\nThe audit data exists; your account needs audit:read.\nAudit data is temporarily unavailable\nThis is not a permissions issue. Retry, then check operator logs.\nCould not load audit data\nRetry, then check operator logs.\nValue redacted by policy\nThis value exists but is withheld. This is not a permissions issue. Check the redaction policy before relying on this view.\nAudit data pruned under retention on 2026-06-01\nThis audit data was permanently deleted under retention. This is not a permissions issue. Check the retention window before relying on this view.\nAudit Change values\nPrevious value\nnil\nCurrent value\npolicy.retention_window_days\nUTC\n2026-06-27T01:12:00Z\nLocal\n2026-06-26 21:12 America/New_York\nResults\nNewer\nShowing 50 of 10,000+ matching changes\nOlder\n\n0 current rows and 0 matching changes.",
+  "nativeDocumentation": {
+    "purpose": {
+      "text": "State examples",
+      "outsideThreadlineTheme": true
+    },
+    "docBody": {
+      "text": "Fixture provenance: representative static samples plus allowlisted Threadline.OperatorSurface.StressFixtures samples. This gallery keeps representative data states visible without becoming a page-flow test. Accessibility notes: permission and source-down states use alert semantics; loading uses status and aria-busy; stale data stays above last-good content. Theme support: threadline_preview renders .threadline-ui with data-tl-theme. Preview limitation: These static examples do not establish mounted authorization or live source freshness.\n\nCovered states: empty, no-data, permission, loading, stale, generic error, unavailable/source-down, redacted, pruned, null fields, pagination boundary, timezone boundary, reconnecting, disabled, error, and zero_count. Review the Null fields and timezone boundary and Pagination boundary and zero count samples when checking those cases. Ugly cases covered: long_id, long_string, non_ascii, null_fields, mixed_severity, permission_denied, stale, reconnecting, pagination_boundary, timezone_boundary, disabled, error, empty, zero_count. Scope decisions: D-182-08, D-182-10, D-182-13, D-182-15, D-182-16, D-182-17, D-182-23, D-182-24, and D-182-25.",
+      "provenance": "Threadline.OperatorSurface.StressFixtures",
+      "limitation": "These static examples do not establish mounted authorization or live source freshness.",
+      "outsideThreadlineTheme": true
+    }
+  }
+}
