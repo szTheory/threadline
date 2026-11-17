@@ -397,7 +397,7 @@
     {
       "id": "control.overlay.239.4fb0fe26cebd",
       "kind": "control",
-      "label": "overlay phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}.tl-overlay-visible\")}"
+      "label": "overlay phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}\")}"
     },
     {
       "id": "control.overlay.239.bdaa036eaf17",
@@ -427,7 +427,7 @@
     {
       "id": "control.overlay.239.fb1edc61fc0e",
       "kind": "control",
-      "label": "overlay phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}.tl-overlay-visible\")}"
+      "label": "overlay phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}\")}"
     },
     {
       "id": "control.overlay.href.a007f9c03c",
@@ -1773,6 +1773,16 @@
       "id": "state.probe.bcc3db85f182",
       "kind": "state",
       "label": "light/system Playwright lane includes only the bounded Storybook smoke"
+    },
+    {
+      "id": "state.probe.acme-4521-full-width",
+      "kind": "state",
+      "label": "Acme #4521 transaction preview uses full Storybook content width at the shell breakpoint"
+    },
+    {
+      "id": "state.phase258.coverage-mounted",
+      "kind": "state",
+      "label": "Phase258 Coverage mounted verdict evidence"
     },
     {
       "id": "state.probe.be96fcfd4771",

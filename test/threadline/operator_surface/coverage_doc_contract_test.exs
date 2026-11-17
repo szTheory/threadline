@@ -17,6 +17,7 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
   @health_path "lib/threadline/health.ex"
   @policy_path "lib/threadline/health/policy.ex"
   @coverage_lv_path "lib/threadline/operator_surface/live/coverage_live.ex"
+  @coverage_components_path "lib/threadline/operator_surface/live/coverage_live/components.ex"
   @coverage_schemas_path "lib/threadline/health/coverage_schemas.ex"
   @on_mount_path "lib/threadline/operator_surface/coverage/on_mount.ex"
   @surface_header_path "lib/threadline/operator_surface/components/surface_header.ex"
@@ -127,19 +128,20 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
     end
 
     test "coverage_live.ex locks Phase 185 verifier next-step copy and accent action classes" do
-      src = File.read!(@coverage_lv_path)
+      component_src = File.read!(@coverage_components_path)
+      live_src = File.read!(@coverage_lv_path)
 
       assert String.contains?(
-               src,
+               component_src,
                ~S|Fix rows marked Not audited, apply the migration, run #{verifier}, then refresh.|
              )
 
-      assert String.contains?(src, ~S|Run #{verifier}, then refresh.|)
+      assert String.contains?(component_src, ~S|Run #{verifier}, then refresh.|)
 
-      assert String.contains?(src, ~s|class="tl-button tl-button--quiet-primary"|)
+      assert String.contains?(live_src, ~s|class="tl-button tl-button--quiet-primary"|)
 
       assert String.contains?(
-               src,
+               live_src,
                ~s|class="tl-button tl-button--compact tl-button--quiet-primary"|
              )
     end
@@ -147,15 +149,16 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
 
   describe "Phase 185 selected-schema readiness contracts (COV-01/COV-02/COV-03)" do
     test "coverage_live.ex owns one selected-schema verdict and native schema select" do
-      src = File.read!(@coverage_lv_path)
+      live_src = File.read!(@coverage_lv_path)
+      component_src = File.read!(@coverage_components_path)
 
-      assert String.contains?(src, "Selected schema readiness")
-      assert String.contains?(src, "tl-coverage-verdict")
-      assert String.contains?(src, ~s|<select|)
-      assert String.contains?(src, ~s|id="coverage-schema"|)
-      assert String.contains?(src, ~s|name="schema"|)
-      refute String.contains?(src, ~s|<datalist|)
-      refute String.contains?(src, ~s|list="coverage-schema-options"|)
+      assert String.contains?(component_src, "Selected schema readiness")
+      assert String.contains?(component_src, "tl-coverage-verdict")
+      assert String.contains?(live_src, ~s|<select|)
+      assert String.contains?(live_src, ~s|id="coverage-schema"|)
+      assert String.contains?(live_src, ~s|name="schema"|)
+      refute String.contains?(live_src, ~s|<datalist|)
+      refute String.contains?(live_src, ~s|list="coverage-schema-options"|)
     end
   end
 

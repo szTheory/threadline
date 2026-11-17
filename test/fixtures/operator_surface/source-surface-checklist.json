@@ -768,7 +768,7 @@
         {
           "path": "lib/threadline/operator_surface/ui/overlay.ex",
           "kind": "control",
-          "anchor": "phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}.tl-overlay-visible\")}",
+          "anchor": "phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}\")}",
           "occurrence": 1
         }
       ],
@@ -839,7 +839,7 @@
         {
           "path": "lib/threadline/operator_surface/ui/overlay.ex",
           "kind": "control",
-          "anchor": "phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}.tl-overlay-visible\")}",
+          "anchor": "phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}\")}",
           "occurrence": 2
         }
       ],
@@ -4540,6 +4540,32 @@
           "path": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
           "kind": "state",
           "anchor": "test(\"light/system Playwright lane includes only the bounded Storybook smoke\"",
+          "occurrence": 1
+        }
+      ],
+      "exclusion": ""
+    },
+    {
+      "id": "state.probe.acme-4521-full-width",
+      "kind": "state",
+      "anchors": [
+        {
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
+          "kind": "state",
+          "anchor": "test(\"Acme #4521 transaction preview uses full Storybook content width at the shell breakpoint\"",
+          "occurrence": 1
+        }
+      ],
+      "exclusion": ""
+    },
+    {
+      "id": "state.phase258.coverage-mounted",
+      "kind": "state",
+      "anchors": [
+        {
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
+          "kind": "state",
+          "anchor": "test(\"Phase258 Coverage mounted verdict evidence\"",
           "occurrence": 1
         }
       ],
