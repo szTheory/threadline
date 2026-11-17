@@ -42,11 +42,13 @@ Make the example PhoenixStorybook a useful catalog at several levels: individual
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| CAT-01 | TBD | Pending roadmap |
-| CAT-02 | TBD | Pending roadmap |
-| CAT-03 | TBD | Pending roadmap |
-| META-01 | TBD | Pending roadmap |
-| COVERAGE-01 | TBD | Pending roadmap |
-| TRACE-01 | TBD | Pending roadmap |
-| LIVE-01 | TBD | Pending roadmap |
-| VERIFY-01 | TBD | Pending roadmap |
+| CAT-01 | Phase 261 | Pending |
+| CAT-02 | Phase 260 | Pending |
+| CAT-03 | Phase 261 | Pending |
+| META-01 | Phase 259 | Pending |
+| COVERAGE-01 | Phase 259 | Pending |
+| TRACE-01 | Phase 261 | Pending |
+| LIVE-01 | Phase 261 | Pending |
+| VERIFY-01 | Phase 261 | Pending |
+
+Coverage: 8/8 requirements map exactly once across Phases 259–261; no orphaned or duplicate ownership. The roadmap explicitly covers migration of all 14 current authored stories. Per-phase checks protect each delivered increment; Phase 261 owns final whole-catalog traceability and acceptance.

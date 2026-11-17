@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v1.51
 milestone_name: PhoenixStorybook Catalog Structure and Granularity
 status: planning
-last_updated: "2026-11-17T15:21:47.807Z"
+last_updated: "2026-11-17T15:28:40Z"
 last_activity: 2026-11-17
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,33 +17,29 @@ progress:
 
 ## Project Reference
 
-See [PROJECT](PROJECT.md), updated 2026-11-17 after v1.50 closeout.
+See [PROJECT](PROJECT.md), updated 2026-11-17 after the v1.50 review and v1.51 selection.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Maintainer design review of the archived v1.50 Coverage slice; no next milestone is selected.
+**Current focus:** v1.51 catalog migration; Phase 259 separates Storybook notes from product previews and corrects Coverage's narrow first view.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-11-17 — Milestone v1.51 started
+Phase: 259 of 261 (Separate Storybook Notes from Product Previews; 1 of 3 in v1.51)
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-17 — v1.51 requirements and three-phase roadmap prepared
 
+Progress: [░░░░░░░░░░] 0% (0/3 phases; plan counts pending planning)
 
 ## Performance Metrics
 
-Plans 257 P01–P03 and 258 P01–P02 are complete. Phase 258 summaries record 43 minutes for P01 and 82 minutes for P02; Phase 257 has no comparable plan-duration metadata, so no milestone total is inferred. Earlier timing remains below.
-
-| Plan | Duration | Tasks | Files |
-| --- | --- | --- | --- |
-| Phase 255 P01 | 74min | 2 | 7 |
-| Phase 256 P01 | 77min | 2 | 6 |
-| Phase 256 P02 | 83min | 3 | 14 |
+v1.51 has no completed plans or measured execution duration. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
 
 ## Accumulated Context
 
 ### Decisions
 
+- The 2026-11-17 maintainer review selected v1.51 and authorized autonomous ordinary GSD work. Migrate all 14 current stories through native component/variation, named group, screen/area and flow levels. Storybook owns its notes/provenance; `.threadline-ui` wraps actual product UI only. Phase 259 owns presentation/Coverage, Phase 260 individual components, Phase 261 higher-level navigation and final acceptance. See [research](research/2026-11-17-storybook-catalog-architecture.md).
 - v1.50 is archived with two phases, five plans and six requirements satisfied. Phase 257 verification is current at 11/11. Phase 258 product verification is 5/5, but its canonical status remains `human_needed` for six unresolved engine annotations; `override_closeout` acknowledges one audit item without changing the verifier status or clearing flags. The historical port-4000 process identity remains unknown.
 - Use approved `brand/` assets, type roles and shared production style owners; inspect existing font loading/token parity before changes. Keep PhoenixStorybook chrome recognizable, the current runtime token system, and the example/dev/test boundary.
 - The canonical journey inventory owns `job.operator-coverage-readiness` and `/coverage`. Exports and Retention already have stories. Phase 258 uses a small internal verdict renderer shared with the mounted route; its static story stays inert and the mounted route retains operational behavior.
@@ -60,11 +56,11 @@ REL-01 is observed; v1.2.0 is published on Hex, with release verification, packa
 
 ### Pending Todos
 
-No new todo was created by roadmapping. Existing seeds and historical acknowledgments retain their recorded triggers; they do not widen v1.50.
+No new todo was created by roadmapping. Existing seeds and historical acknowledgments retain their recorded triggers; they do not widen v1.51.
 
 ### Blockers/Concerns
 
-Phase 258 has no must-have gap. The UI review recorded two nonblocking follow-ups for the requested milestone-end design review: at 320/375px the first viewport ends before the verdict, and the static story heading still lacks explicit approved size, weight, line-height, and tracking. The approved Familjen Grotesk heading family is now applied and verified. The full root test suite is recorded as not green (3,471 tests, 11 failures, 3 excluded); focused phase owners passed. The shared PostgreSQL 5432 stop remains in force.
+No planning blocker. Phase 259 owns the reviewed Coverage 320/375px first-view displacement and explicit heading metrics; the approved Familjen Grotesk family is already applied. This is new work and does not revise Phase 258's archived status. The historical full root suite is not green and has not been rerun; focused v1.50 owners passed. Preserve the shared PostgreSQL 5432 stop and consumed special test/browser windows.
 
 ## Open-Artifact Audit
 
@@ -89,14 +85,14 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 ## Session Continuity
 
 Last session: 2026-11-17
-Stopped at: v1.50 archive complete; maintainer design review is next
+Stopped at: v1.51 roadmap prepared; Phase 259 ready for planning and authorized continuation
 Resume file: .planning/ROADMAP.md
 
 ## Next Actor
 
-The maintainer is the next actor: review the archived Phase 258 Coverage slice, especially the first-view hierarchy at 320/375px and explicit heading metrics, then provide any design feedback. After that review, handle bounded quick cleanup, carry larger findings forward, and rank evidence-backed candidates before selecting the next slice. This is design steering; routine behavior UAT is not requested. The verifier's `human_needed` status and six flags remain explicit in the archive. Persistence/connection safety stays later unless a bounded check proves material failure; a restore-key change that breaks additive-only 1.x storage remains a deliberate 2.0 decision. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+The agent acts next: plan and execute Phase 259 using the accepted catalog research, then continue ordinary authorized work through Phases 260 and 261. No user acknowledgment or routine UAT is needed. Ask only at a real scope/security/compatibility/spend/publication boundary, and stop for the requested milestone-end design review after automated acceptance. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
 
 ## Operator Next Steps
 
-- Review the v1.50 design findings; no next milestone is selected.
-- After feedback, use $gsd-next to route into ranked candidate selection; start $gsd-new-milestone only after that review boundary.
+- Plan Phase 259 with `$gsd-plan-phase 259`; reuse the completed decision-cluster research and the owner's concrete feedback.
+- Carry each phase through implementation and focused checks/review; reconcile all 14 current stories and existing journey inventory before v1.51 acceptance.
