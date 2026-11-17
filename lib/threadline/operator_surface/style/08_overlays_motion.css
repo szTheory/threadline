@@ -584,6 +584,7 @@
   .tl-coverage-verdict__title {
     margin: 0;
     overflow-wrap: anywhere;
+    font-family: var(--tl-font-heading);
     font-size: var(--tl-font-size-title);
     line-height: var(--tl-line-heading);
     font-weight: var(--tl-weight-strong);
