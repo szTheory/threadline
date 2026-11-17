@@ -30,7 +30,8 @@ const representativeStories = [
 ];
 const viewportWidths = [320, 375, 768];
 const reportedViewportWidths = [320, 375, 768, 1280];
-const coverageEvidenceWidths = [375, 1280];
+const coverageMountedEvidenceWidths = [375, 1280];
+const coverageEvidenceWidths = [320, 375, 768, 1280];
 const coverageStoryPath = "/dev/storybook/operations/coverage_readiness";
 const coverageMountedPath = "/audit/coverage?schema=public";
 const dataTablePanelChecks = [
@@ -176,6 +177,8 @@ const phase258SourceReceiptPaths = [
   "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
   "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json",
   "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
+  "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts",
+  "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts",
   "examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts",
   "mix.lock",
   "examples/threadline_phoenix/mix.lock",
@@ -704,7 +707,7 @@ async function collectCoverageMountedEvidence(page: Page, testInfo: TestInfo, ta
   await expect(region).toBeVisible();
 
   const observations = [];
-  for (const width of coverageEvidenceWidths) {
+  for (const width of coverageMountedEvidenceWidths) {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
 
@@ -788,23 +791,101 @@ async function collectCoverageStoryEvidence(
   story: { category: string; path: string; marker: string },
   target: EvidenceTarget,
 ) {
-  const region = page.getByRole("region", { name: "Selected schema readiness" });
-  await expectThreadlinePreview(page, story.marker);
-  await expect(region).toBeVisible();
-  await expect(page.locator(".threadline-ui[data-tl-theme]").first()).toContainText("fixture.coverage-readiness-ordinary");
-  await expect(page.locator(".threadline-ui[data-tl-theme]").first()).toContainText("tracked-ready");
-  await expect(region.locator(".tl-coverage-verdict__title")).toHaveText(
-    "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+  const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ hasText: story.marker });
+  const storyContent = preview.locator('section[aria-label="Static Coverage readiness example"]');
+  const region = storyContent.getByRole("region", { name: "Selected schema readiness", exact: true });
+  const fixtureState = preview.getByText(
+    "Fixture: fixture.coverage-readiness-ordinary · Represented state: tracked-ready",
+    { exact: true },
   );
+  const status = region.locator(".tl-coverage-verdict__status");
+  const heading = region.locator(".tl-coverage-verdict__title");
+  const countRows = region.locator(".tl-coverage-verdict__count");
+  const nextStep = region.locator(".tl-coverage-verdict__next-step");
+  const disclaimerText =
+    "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.";
+  const disclaimer = storyContent.getByText(disclaimerText, { exact: true });
+  const expectedHeading = "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.";
+  const expectedCounts = [
+    { label: "Covered", value: "3" },
+    { label: "Needs capture", value: "0" },
+    { label: "Expected gaps", value: "1" },
+  ];
+  const expectedNextStep = "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.";
+
+  await expectThreadlinePreview(page, story.marker);
+  await expect(preview).toHaveCount(1);
+  await expect(preview).toHaveAttribute("data-tl-theme", "dark");
+  await expect(storyContent).toHaveCount(1);
+  await expect(fixtureState).toHaveCount(1);
+  await expect(region).toHaveCount(1);
+  await expect(region).toBeVisible();
+  await expect(status).toHaveText("Ready for tracked tables");
+  await expect(heading).toHaveText(expectedHeading);
+  await expect(countRows).toHaveCount(3);
+  await expect(nextStep).toHaveText(expectedNextStep);
+  await expect(disclaimer).toHaveCount(1);
+  await expect(disclaimer).toBeVisible();
+
+  // Restrict the static-control check to rendered story content. Storybook's
+  // own navigation and embedded CSS are outside this boundary.
+  const operativeControls = await storyContent
+    .locator("button, input, select, textarea, a[href], [phx-click], [phx-submit], [phx-change], [phx-hook], [data-phx-link]")
+    .evaluateAll((elements) =>
+      elements.map((element) => ({
+        tagName: element.tagName.toLowerCase(),
+        text: (element.textContent ?? "").replace(/\s+/g, " ").trim(),
+        attributes: Array.from(element.attributes).map(({ name, value }) => [name, value]),
+      })),
+    );
+  expect(operativeControls, "the static Coverage story must not expose operative controls").toEqual([]);
 
   const observations = [];
   for (const width of coverageEvidenceWidths) {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
-    const verdictText = await assertRequiredStoryText(region, "Ready for tracked tables in public", `Coverage verdict at ${width}px`);
+    await assertRequiredStoryText(fixtureState, "fixture.coverage-readiness-ordinary", `Coverage fixture/state at ${width}px`);
+    const actualCounts = await countRows.evaluateAll((rows) =>
+      rows.map((row) => ({
+        label: (row.querySelector("dt")?.innerText ?? row.querySelector("dt")?.textContent ?? "").replace(/\s+/g, " ").trim(),
+        value: (row.querySelector("dd")?.innerText ?? row.querySelector("dd")?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      })),
+    );
+    expect(actualCounts, `Coverage count label/value pairs at ${width}px`).toEqual(expectedCounts);
+
+    const textTargets: Array<{ name: string; locator: Locator; expected: string }> = [
+      { name: "status", locator: status, expected: "Ready for tracked tables" },
+      { name: "heading", locator: heading, expected: expectedHeading },
+      ...expectedCounts.flatMap((count, index) => [
+        { name: `count-${index + 1}-label`, locator: countRows.nth(index).locator("dt"), expected: count.label },
+        { name: `count-${index + 1}-value`, locator: countRows.nth(index).locator("dd"), expected: count.value },
+      ]),
+      { name: "next-step", locator: nextStep, expected: expectedNextStep },
+      { name: "disclaimer", locator: disclaimer, expected: disclaimerText },
+    ];
+    const textVisibility = [];
+    for (const textTarget of textTargets) {
+      const visibility = await assertRequiredStoryText(
+        textTarget.locator,
+        textTarget.expected,
+        `Coverage ${textTarget.name} at ${width}px`,
+      );
+      textVisibility.push({ name: textTarget.name, ...visibility });
+    }
+
+    let negativeControl = null;
+    if (width === 1280) {
+      negativeControl = await runHiddenStoryTextNegativeControl(status, "Ready for tracked tables");
+      expect(negativeControl.passed, "the visibility predicate must reject a hidden Coverage verdict").toBe(true);
+      await expect(status, "the negative control must restore the authored status style").toHaveText("Ready for tracked tables");
+      await expect(status).toBeVisible();
+    }
+
     const layout = await measureVisibleStoryContent(page);
+    expect(layout.threadlineThemes, `Coverage authored theme at ${width}px`).toEqual(["dark"]);
     const verdictTargets = layout.targets.filter((target) =>
-      target.className.split(/\s+/).some((className) => className.startsWith("tl-coverage-verdict")),
+      target.className.split(/\s+/).some((className) => className.startsWith("tl-coverage-verdict")) ||
+      ["Covered", "Needs capture", "Expected gaps", "3", "0", "1", disclaimerText].includes(target.text),
     );
     const clipping = verdictTargets.flatMap((target) => target.clippingAncestors.map((ancestor) => ({
       target: target.text,
@@ -813,27 +894,83 @@ async function collectCoverageStoryEvidence(
     })));
     const actualText = (await region.innerText()).replace(/\s+/g, " ").trim();
 
-    expect(actualText).toContain("Ready for tracked tables");
+    expect(actualText).toContain(expectedHeading);
     expect(actualText).toContain("Covered 3");
     expect(actualText).toContain("Needs capture 0");
     expect(actualText).toContain("Expected gaps 1");
-    expect(actualText).toContain("Expected gaps are excluded from readiness.");
+    expect(actualText).toContain(expectedNextStep);
     expect(layout.document.horizontalOverflow).toBeLessThanOrEqual(1);
     expect(clipping).toEqual([]);
+
+    const scrollBefore = await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY }));
+    const verticalScroll = await scrollReportedStoryToLowerContent(page);
+    const textShowability = [];
+    for (const textTarget of textTargets) {
+      await textTarget.locator.scrollIntoViewIfNeeded();
+      const visibility = await inspectVisibleStoryText(textTarget.locator, textTarget.expected);
+      const viewport = await textTarget.locator.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          width: window.innerWidth,
+          height: window.innerHeight,
+          scrollX: window.scrollX,
+          scrollY: window.scrollY,
+          rect: { top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left, width: rect.width, height: rect.height },
+          intersectsViewport: rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.bottom > 0 && rect.left < window.innerWidth && rect.top < window.innerHeight,
+        };
+      });
+      expect(
+        visibility.visible && visibility.textMatches && visibility.textRectCount > 0 && viewport.intersectsViewport,
+        `Coverage ${textTarget.name} can be brought into view at ${width}px`,
+      ).toBe(true);
+      textShowability.push({ name: textTarget.name, visibility, viewport });
+    }
 
     const screenshot = await retainEvidence(
       testInfo,
       `coverage-story-${width}.png`,
-      await page.screenshot({ animations: "disabled" }),
+      await storyContent.screenshot({ animations: "disabled" }),
       "image/png",
       target,
     );
+    const containerGeometry = await storyContent.evaluate((content) => {
+      const rect = (element: Element) => {
+        const bounds = element.getBoundingClientRect();
+        return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height, top: bounds.top, right: bounds.right, bottom: bounds.bottom, left: bounds.left };
+      };
+      const describe = (element: HTMLElement | null) => element ? {
+        rect: rect(element),
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        clientHeight: element.clientHeight,
+        scrollHeight: element.scrollHeight,
+        overflowX: getComputedStyle(element).overflowX,
+        overflowY: getComputedStyle(element).overflowY,
+      } : null;
+      const root = content.closest<HTMLElement>(".threadline-ui[data-tl-theme]");
+      const previewContainer = root?.querySelector<HTMLElement>("[data-threadline-preview-container='true']") ?? null;
+      return {
+        intendedPreviewContainer: "[data-threadline-preview-container='true']",
+        threadlineTheme: root?.getAttribute("data-tl-theme") ?? null,
+        threadlineRoot: describe(root ?? null),
+        previewContainer: describe(previewContainer),
+        storyContent: describe(content),
+      };
+    });
+    const clock = await page.evaluate(() => ({ observedAt: new Date().toISOString(), epochMilliseconds: Date.now() }));
     observations.push({
       viewport: layout.viewport,
       document: layout.document,
-      theme: layout.threadlineThemes,
-      verdictText,
+      threadlineTheme: layout.threadlineThemes,
+      storybookMode: layout.storybook,
+      clock,
+      containerGeometry,
+      actualCounts,
       actualText,
+      textVisibility,
+      textShowability,
+      verticalScroll: { before: scrollBefore, afterLowerContentScroll: verticalScroll, afterTargetScrolls: await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY })) },
+      negativeControl,
       verdictContentRectangles: verdictTargets.map(({ className, text, rect, textRects }) => ({ className, text, rect, textRects })),
       clipping,
       screenshot,
@@ -843,7 +980,7 @@ async function collectCoverageStoryEvidence(
   const artifact = await retainEvidence(
     testInfo,
     "coverage-story-observation.json",
-    `${JSON.stringify({ route: story.path, fixtureId: "fixture.coverage-readiness-ordinary", representedState: "tracked-ready", observations, comparisonLimits: ["This static Storybook route uses a supplied fixture, not the mounted route's database query.", "The route shell and available behavior differ from the mounted baseline; no pixel-matched whole-page comparison is claimed."] }, null, 2)}\n`,
+    `${JSON.stringify({ route: story.path, fixtureMarker: story.marker, fixtureId: "fixture.coverage-readiness-ordinary", representedState: "tracked-ready", captureId: target.runId, observations, comparisonLimits: ["This static Storybook route uses a supplied fixture, not the mounted route's database query.", "The route shell and available behavior differ from the mounted baseline; no pixel-matched whole-page comparison is claimed.", "Storybook's mode is recorded independently from the authored dark Threadline theme.", "The managed browser clock is sampled at capture; no historical story image exists for a same-route comparison."] }, null, 2)}\n`,
     "application/json",
     target,
   );
