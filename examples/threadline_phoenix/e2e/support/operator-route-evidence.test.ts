@@ -334,8 +334,17 @@ function coverageHeadingRoleErrors(verdictCss: string, verdictSource = coverageL
   }
 
   const verdictRule = exactCssRule(verdictCss, ".tl-coverage-verdict__title");
-  if (!verdictRule?.includes("font-family: var(--tl-font-heading);")) {
-    errors.push("Coverage verdict title must select --tl-font-heading");
+  const requiredDeclarations = [
+    ["font-family", "font-family: var(--tl-font-heading);"],
+    ["font-size", "font-size: var(--tl-font-size-title);"],
+    ["font-weight", "font-weight: var(--tl-weight-strong);"],
+    ["line-height", "line-height: var(--tl-line-heading);"],
+    ["letter-spacing", "letter-spacing: -0.01em;"],
+  ] as const;
+  for (const [property, declaration] of requiredDeclarations) {
+    if (!verdictRule?.includes(declaration)) {
+      errors.push(`Coverage verdict title must set approved ${property}`);
+    }
   }
   return errors;
 }
@@ -971,10 +980,15 @@ function coverageStoryContractErrors(inventory: SemanticInventory, sources: Reco
   return errors;
 }
 
-test("Coverage verdict retains the approved shared heading token", () => {
+test("Coverage verdict retains the approved shared heading metrics", () => {
   const verdictSelector = ".tl-coverage-verdict__title";
-  const headingDeclaration = "font-family: var(--tl-font-heading);";
-  const readingDeclaration = "font-family: var(--tl-font-family);";
+  const requiredDeclarations = [
+    ["font-family", "font-family: var(--tl-font-heading);", "font-family: var(--tl-font-family);"],
+    ["font-size", "font-size: var(--tl-font-size-title);", "font-size: var(--tl-font-size-body);"],
+    ["font-weight", "font-weight: var(--tl-weight-strong);", "font-weight: var(--tl-weight-regular);"],
+    ["line-height", "line-height: var(--tl-line-heading);", "line-height: var(--tl-line-body);"],
+    ["letter-spacing", "letter-spacing: -0.01em;", "letter-spacing: 0;"],
+  ] as const;
 
   assert.deepEqual(coverageHeadingRoleErrors(coverageVerdictCss), []);
 
@@ -985,12 +999,14 @@ test("Coverage verdict retains the approved shared heading token", () => {
   assert.ok(coverageHeadingRoleErrors(coverageVerdictCss, verdictWithoutTitle)
     .includes("Coverage verdict source must contain the shared title h2 class"));
 
-  const verdictWithoutHeadingRole = replaceCssRule(coverageVerdictCss, verdictSelector, headingDeclaration, "");
-  assert.ok(coverageHeadingRoleErrors(verdictWithoutHeadingRole)
-    .includes("Coverage verdict title must select --tl-font-heading"));
-  const verdictWithReadingRole = replaceCssRule(coverageVerdictCss, verdictSelector, headingDeclaration, readingDeclaration);
-  assert.ok(coverageHeadingRoleErrors(verdictWithReadingRole)
-    .includes("Coverage verdict title must select --tl-font-heading"));
+  for (const [property, declaration, substitute] of requiredDeclarations) {
+    const expectedError = `Coverage verdict title must set approved ${property}`;
+    const verdictWithRemovedMetric = replaceCssRule(coverageVerdictCss, verdictSelector, declaration, "");
+    assert.ok(coverageHeadingRoleErrors(verdictWithRemovedMetric).includes(expectedError), `removing ${property} is rejected`);
+
+    const verdictWithSubstitutedMetric = replaceCssRule(coverageVerdictCss, verdictSelector, declaration, substitute);
+    assert.ok(coverageHeadingRoleErrors(verdictWithSubstitutedMetric).includes(expectedError), `substituting ${property} is rejected`);
+  }
 });
 
 test("Coverage story summary stays in native docs and the preview contains only the shared verdict", () => {

@@ -588,6 +588,7 @@
     font-size: var(--tl-font-size-title);
     line-height: var(--tl-line-heading);
     font-weight: var(--tl-weight-strong);
+    letter-spacing: -0.01em;
     color: var(--tl-color-text);
   }
 

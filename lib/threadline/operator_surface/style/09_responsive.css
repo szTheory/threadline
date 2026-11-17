@@ -607,10 +607,6 @@
     position: static;
   }
 
-  .tl-coverage-readiness-story > h2 {
-    font-family: var(--tl-font-heading);
-  }
-
   @media (max-width: 480px) {
     .tl-coverage-readiness-story .tl-coverage-verdict__title {
       font-size: clamp(1.25rem, 5.8vw, 1.5rem);

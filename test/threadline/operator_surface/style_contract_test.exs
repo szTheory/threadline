@@ -786,9 +786,26 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     ])
 
     assert_selector_contains(base, ".tl-coverage-verdict__title", [
+      "font-family: var(--tl-font-heading);",
       "font-size: var(--tl-font-size-title);",
-      "line-height: var(--tl-line-heading);"
+      "line-height: var(--tl-line-heading);",
+      "font-weight: var(--tl-weight-strong);",
+      "letter-spacing: -0.01em;"
     ])
+
+    responsive = File.read!("lib/threadline/operator_surface/style/09_responsive.css")
+
+    assert_exact_selector_contains(
+      responsive,
+      ".tl-coverage-readiness-story .tl-coverage-verdict__title",
+      [
+        "font-size: clamp(1.25rem, 5.8vw, 1.5rem);",
+        "line-height: 1.2;"
+      ]
+    )
+
+    refute String.contains?(responsive, ".tl-coverage-readiness-story > h2"),
+           "the removed story-only heading rule must not return"
 
     assert_selector_contains(base, ".tl-coverage-verdict__counts", [
       "display: flex;",

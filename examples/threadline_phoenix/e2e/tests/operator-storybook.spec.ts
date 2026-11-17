@@ -1201,6 +1201,21 @@ async function collectPhase259CoverageStoryEvidence(
     { label: "Expected gaps", value: "1" },
   ];
 
+  const assertApprovedHeadingMetrics = (
+    metrics: { fontFamily: string; fontSize: string; fontWeight: string; lineHeight: string; letterSpacing: string } | null,
+    width: number,
+  ) => {
+    expect(metrics, `computed Coverage heading metrics at ${width}px`).not.toBeNull();
+    if (!metrics) throw new Error(`Missing computed Coverage heading metrics at ${width}px`);
+    expect(metrics.fontFamily).toContain("Threadline Familjen Grotesk");
+    expect(metrics.fontWeight).toBe("600");
+    const expectedFontSize = width === 320 ? 20 : width === 375 ? 21.75 : 28;
+    const fontSize = Number.parseFloat(metrics.fontSize);
+    expect(fontSize, `approved heading size at ${width}px`).toBeCloseTo(expectedFontSize, 2);
+    expect(Number.parseFloat(metrics.lineHeight) / fontSize, `approved heading line-height at ${width}px`).toBeCloseTo(1.2, 2);
+    expect(Number.parseFloat(metrics.letterSpacing) / fontSize, `approved heading tracking at ${width}px`).toBeCloseTo(-0.01, 3);
+  };
+
   await expect(preview).toHaveCount(1);
   await expect(preview).toHaveAttribute("data-tl-theme", "dark");
   await expect(storyContent).toHaveCount(1);
@@ -1209,6 +1224,7 @@ async function collectPhase259CoverageStoryEvidence(
   await expect(heading).toHaveText(expectedHeading);
   await expect(countRows).toHaveCount(3);
   await expect(nextStep).toHaveText(expectedNextStep);
+  await page.evaluate(async () => { await document.fonts.ready; });
   const productHeadings = preview.locator("h1, h2, h3");
   if (target.state === "after") {
     await expect(productHeadings).toHaveCount(1);
@@ -1282,6 +1298,7 @@ async function collectPhase259CoverageStoryEvidence(
         } : null;
         const status = document.querySelector(".tl-coverage-verdict__status");
         const heading = document.querySelector(".tl-coverage-verdict__title");
+        const headingStyle = heading ? getComputedStyle(heading) : null;
         const fits = (rect: ReturnType<typeof bounds>) => Boolean(rect && visible &&
           rect.top >= visible.top && rect.bottom <= visible.bottom &&
           rect.left >= visible.left && rect.right <= visible.right && rect.height > 0 && rect.width > 0);
@@ -1295,6 +1312,13 @@ async function collectPhase259CoverageStoryEvidence(
           headingRect,
           statusFits: fits(statusRect),
           headingFits: fits(headingRect),
+          headingStyle: headingStyle ? {
+            fontFamily: headingStyle.fontFamily,
+            fontSize: headingStyle.fontSize,
+            fontWeight: headingStyle.fontWeight,
+            lineHeight: headingStyle.lineHeight,
+            letterSpacing: headingStyle.letterSpacing,
+          } : null,
           viewport: {
             width: window.innerWidth,
             height: window.innerHeight,
@@ -1324,6 +1348,7 @@ async function collectPhase259CoverageStoryEvidence(
       expect(topViewport.statusText).toBe("Ready for tracked tables");
       expect(topViewport.headingText).toBe(expectedHeading);
       if (target.state === "after") {
+        assertApprovedHeadingMetrics(topViewport.headingStyle, width);
         expect(topViewport.document.scrollWidth, `no horizontal overflow at ${width}px ${mode}`).toBe(topViewport.document.clientWidth);
       }
       if (target.state === "after") {
@@ -1376,9 +1401,20 @@ async function collectPhase259CoverageStoryEvidence(
       value: (row.querySelector("dd")?.innerText ?? row.querySelector("dd")?.textContent ?? "").replace(/\s+/g, " ").trim(),
     })));
     expect(actualCounts, `exact Coverage counts at ${width}px`).toEqual(expectedCounts);
+    const headingStyle = await heading.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        lineHeight: style.lineHeight,
+        letterSpacing: style.letterSpacing,
+      };
+    });
+    if (target.state === "after") assertApprovedHeadingMetrics(headingStyle, width);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `no horizontal overflow at ${width}px`).toBe(0);
-    wideChecks.push({ width, actualCounts, nextStep: await nextStep.innerText(), overflow });
+    wideChecks.push({ width, actualCounts, headingStyle, nextStep: await nextStep.innerText(), overflow });
   }
 
   await page.setViewportSize({ width: 1280, height: 900 });
