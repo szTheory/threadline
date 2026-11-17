@@ -590,6 +590,157 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         do: assert(story_source =~ proof)
   end
 
+  test "Phase258 Coverage readiness is one pure static production verdict" do
+    story_path = "operations/coverage_readiness.story.exs"
+    story_source = story_file!(story_path)
+    fixture_source = File.read!("lib/threadline_phoenix_web/storybook/fixtures.ex")
+
+    component_source =
+      File.read!("../../lib/threadline/operator_surface/live/coverage_live/components.ex")
+
+    live_source = File.read!("../../lib/threadline/operator_surface/live/coverage_live.ex")
+
+    assert story_source =~ "Components.coverage_verdict"
+    assert live_source =~ "Components.coverage_verdict"
+    assert live_source =~ "Components.empty_snapshot?"
+    assert component_source =~ "def coverage_verdict(assigns)"
+    assert component_source =~ "def empty_snapshot?(%Snapshot{"
+    assert fixture_source =~ "def operations_coverage_readiness do"
+
+    for marker <- [
+          "route.coverage",
+          "job.operator-coverage-readiness",
+          "fixture.coverage-readiness-ordinary",
+          "coverage-capable admin",
+          "selected-schema readiness",
+          "tracked-ready",
+          "schema selection",
+          "authorization",
+          "database reads",
+          "refresh",
+          "remediation"
+        ] do
+      assert story_source =~ marker,
+             "missing Coverage story boundary or identity marker #{marker}"
+    end
+
+    refute story_source =~ "Repo."
+    refute story_source =~ "Threadline.Health.trigger_coverage"
+
+    module = ThreadlinePhoenixWeb.Storybook.Operations.CoverageReadinessStory
+    Code.ensure_loaded!(module)
+
+    html =
+      Phoenix.LiveViewTest.render_component(
+        fn assigns -> apply(module, :render, [assigns]) end,
+        %{}
+      )
+
+    assert html =~ "Static Coverage readiness"
+    assert html =~ "fixture.coverage-readiness-ordinary"
+    assert html =~ "tracked-ready"
+    assert html =~ "This supplied static fixture is not evidence that the reviewed host is ready."
+    assert html =~ "mix threadline.verify_coverage"
+
+    story_markup = Regex.replace(~r/<style\b[^>]*>.*?<\/style>/s, html, "")
+
+    refute Regex.match?(
+             ~r/<(?:form|button|a|input|select|textarea)\b|\sphx-(?:submit|click|change|blur|focus|hook)=/i,
+             story_markup
+           )
+
+    verdict_regex =
+      ~r/<section\b(?=[^>]*class="[^"]*tl-coverage-verdict)(?=[^>]*aria-label="Selected schema readiness")[^>]*>.*?<\/section>/s
+
+    assert length(Regex.scan(verdict_regex, html)) == 1
+    [verdict] = Regex.run(verdict_regex, html)
+    assert verdict =~ "tl-coverage-verdict--tracked-ready"
+    assert verdict =~ "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded."
+
+    for {label, count} <- [{"Covered", 3}, {"Needs capture", 0}, {"Expected gaps", 1}] do
+      assert verdict =~ "<dt>#{label}</dt>"
+      assert verdict =~ "<dd>#{count}</dd>"
+    end
+
+    refute Regex.match?(
+             ~r/<(?:form|button|a|input|select|textarea)\b|\sphx-(?:submit|click|change|blur|focus|hook)=/i,
+             verdict
+           )
+
+    static_verdict_is_valid? = fn content ->
+      String.contains?(
+        content,
+        "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded."
+      ) and
+        String.contains?(content, "<dt>Covered</dt>") and
+        String.contains?(content, "<dd>3</dd>") and
+        String.contains?(content, "<dt>Needs capture</dt>") and
+        String.contains?(content, "<dd>0</dd>") and
+        String.contains?(content, "<dt>Expected gaps</dt>") and
+        String.contains?(content, "<dd>1</dd>") and
+        not Regex.match?(
+          ~r/<(?:form|button|a|input|select|textarea)\b|\sphx-(?:submit|click|change|blur|focus|hook)=/i,
+          content
+        )
+    end
+
+    assert static_verdict_is_valid?.(verdict)
+
+    wired_control =
+      String.replace(verdict, "<section", ~s(<section phx-click="refresh"), global: false)
+
+    refute static_verdict_is_valid?.(wired_control)
+    wrong_count = String.replace(verdict, "<dd>3</dd>", "<dd>2</dd>", global: false)
+    refute static_verdict_is_valid?.(wrong_count)
+
+    fixture = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_coverage_readiness()
+    assert fixture == ThreadlinePhoenixWeb.Storybook.Fixtures.operations_coverage_readiness()
+    assert fixture.fixture_id == "fixture.coverage-readiness-ordinary"
+    assert fixture.represented_state == "tracked-ready"
+    assert fixture.schema == "public"
+    assert fixture.snapshot.error == nil
+    assert fixture.snapshot.last_checked_at == ~U[2026-05-26 14:30:00Z]
+
+    assert fixture.snapshot.covered_count ==
+             length(Keyword.fetch!(fixture.snapshot.tables, :covered))
+
+    assert fixture.snapshot.uncovered_count ==
+             length(Keyword.fetch!(fixture.snapshot.tables, :uncovered))
+
+    assert fixture.snapshot.expected_uncovered_count ==
+             length(Keyword.fetch!(fixture.snapshot.tables, :expected_uncovered))
+
+    assert {fixture.snapshot.covered_count, fixture.snapshot.uncovered_count,
+            fixture.snapshot.expected_uncovered_count} == {3, 0, 1}
+
+    inventory = Jason.decode!(File.read!("e2e/support/operator-journey-inventory.json"))
+    catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
+    route = Enum.find(inventory["surfaces"], &(&1["routeId"] == "route.coverage"))
+
+    catalog_reference =
+      Enum.find(catalog["sourceRefs"], &(&1["id"] == "operations-coverage-readiness"))
+
+    assert catalog_reference["path"] == "examples/threadline_phoenix/storybook/#{story_path}"
+    assert catalog_reference["locator"] == "Components.coverage_verdict"
+    assert route["jobId"] == "job.operator-coverage-readiness"
+
+    for id <- [
+          "source-coverage-story-ordinary",
+          "source-coverage-fixture-ordinary",
+          "source-coverage-verdict"
+        ] do
+      assert Enum.any?(route["sourceRefs"], &(&1["id"] == id))
+    end
+
+    assert Enum.any?(route["proofRefs"], &(&1["id"] == "proof-coverage-story-static"))
+
+    assert route["uiCoverage"]["populated"]["sourceRefIds"]
+           |> Enum.member?("source-coverage-story-ordinary")
+
+    assert route["uiCoverage"]["populated"]["proofRefIds"]
+           |> Enum.member?("proof-coverage-story-static")
+  end
+
   defp render_acme_4521_story(theme) do
     module = ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory
     Code.ensure_loaded!(module)

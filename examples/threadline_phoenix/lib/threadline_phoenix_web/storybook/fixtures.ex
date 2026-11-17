@@ -2,6 +2,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   @moduledoc false
 
   alias Threadline.OperatorSurface.StressFixtures
+  alias Threadline.OperatorSurface.Coverage.Snapshot
 
   @theme_modes ~w(dark light system)
 
@@ -204,6 +205,27 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   @doc false
   def operation_cases,
     do: [:ordinary, :empty, :loading, :error, :denied, :partial, :zero, :many, :long_text]
+
+  @doc false
+  def operations_coverage_readiness do
+    %{
+      schema: "public",
+      fixture_id: "fixture.coverage-readiness-ordinary",
+      represented_state: "tracked-ready",
+      audience: "coverage-capable admin",
+      purpose: "selected-schema readiness",
+      snapshot:
+        Snapshot.from_coverage(
+          [
+            {:covered, "tickets"},
+            {:covered, "ticket_replies"},
+            {:covered, "organizations"},
+            {:expected_uncovered, "schema_migrations"}
+          ],
+          last_checked_at: ~U[2026-05-26 14:30:00Z]
+        )
+    }
+  end
 
   @doc false
   def operations_exports(scene)

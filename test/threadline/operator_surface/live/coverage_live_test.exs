@@ -33,7 +33,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Ecto.Adapters.SQL
     alias Threadline.Capture.TriggerSQL
+    alias Threadline.OperatorSurface.Coverage.Snapshot
     alias Threadline.OperatorSurface.Live.CoverageLive
+    alias Threadline.OperatorSurface.Live.CoverageLive.Components
 
     setup_all do
       # Pitfall 13 test seam — lower the poll interval to the floor so on_mount
@@ -55,6 +57,58 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     setup do
       {:ok, conn: build_conn()}
+    end
+
+    describe "shared coverage verdict component" do
+      test "preserves inspected empty, not-ready, tracked-ready, and ready presentation branches",
+           %{conn: conn} do
+        checked_at = ~U[2026-05-26 14:30:00Z]
+
+        cases = [
+          {Snapshot.from_coverage([], last_checked_at: checked_at), "public", "empty",
+           "tl-chip--warning", "No audited tables found", "Generate trigger migrations", nil},
+          {Snapshot.from_coverage([{:uncovered, "orders"}], last_checked_at: checked_at),
+           "tenant_a", "not-ready", "tl-chip--danger",
+           "Not ready for tenant_a: 1 table needs capture.", "Fix rows marked Not audited",
+           "mix threadline.verify_coverage --schema=tenant_a"},
+          {Snapshot.from_coverage(
+             [{:covered, "orders"}, {:expected_uncovered, "schema_migrations"}],
+             last_checked_at: checked_at
+           ), "public", "tracked-ready", "tl-chip--success",
+           "Ready for tracked tables in public: 1 covered, 1 expected gaps excluded.",
+           "Expected gaps are excluded from readiness", "mix threadline.verify_coverage"},
+          {Snapshot.from_coverage([{:covered, "orders"}], last_checked_at: checked_at), "public",
+           "ready", "tl-chip--success", "Ready for public: all tracked tables covered.",
+           "Run mix threadline.verify_coverage, then refresh.", "mix threadline.verify_coverage"}
+        ]
+
+        for {snapshot, schema, status, chip, heading, next_step, command} <- cases do
+          html =
+            render_component(&Components.coverage_verdict/1, %{snapshot: snapshot, schema: schema})
+
+          assert html =~ "tl-coverage-verdict--#{status}"
+          assert html =~ chip
+          assert html =~ heading
+          assert html =~ next_step
+          if command, do: assert(html =~ command)
+        end
+
+        inspected_empty = Snapshot.from_coverage([], last_checked_at: checked_at)
+        assert Components.empty_snapshot?(inspected_empty)
+        refute Components.empty_snapshot?(Snapshot.empty(nil))
+        refute Components.empty_snapshot?(Snapshot.from_coverage([], last_checked_at: nil))
+
+        {:ok, view, mounted_html} = live(conn, "/audit/coverage?schema=public")
+        assigns = :sys.get_state(view.pid).socket.assigns
+
+        shared_html =
+          render_component(&Components.coverage_verdict/1, %{
+            snapshot: assigns.coverage_for_schema,
+            schema: assigns.schema_param
+          })
+
+        assert coverage_verdict_region(mounted_html) == coverage_verdict_region(shared_html)
+      end
     end
 
     describe "mount /audit/coverage" do
@@ -666,6 +720,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           Application.put_env(:threadline, :health, original_health)
         end
       end)
+    end
+
+    defp coverage_verdict_region(html) do
+      html
+      |> then(fn html ->
+        Regex.run(
+          ~r/<section\b(?=[^>]*class="[^"]*tl-coverage-verdict)(?=[^>]*aria-label="Selected schema readiness")[^>]*>.*?<\/section>/s,
+          html
+        )
+      end)
+      |> List.first()
+      |> then(&Regex.replace(~r/>\s+</, &1, "><"))
+      |> then(&Regex.replace(~r/\s+/, &1, " "))
+      |> String.trim()
     end
   end
 end

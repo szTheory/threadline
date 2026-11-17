@@ -1,9 +1,9 @@
-import { installControlledClipboard } from "../support/operator-browser-evidence.js";
+import { installControlledClipboard, login } from "../support/operator-browser-evidence.js";
 import { expect, Page, test } from "@playwright/test";
 import type { Locator, Response, TestInfo } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 test.beforeEach(async ({ page }) => {
@@ -22,9 +22,17 @@ const representativeStories = [
   { category: "pattern", path: "/dev/storybook/patterns/operator_patterns", marker: "Small operator patterns" },
   { category: "operations export", path: "/dev/storybook/operations/exports", marker: "Static Operations Export" },
   { category: "operations retention", path: "/dev/storybook/operations/retention", marker: "Static Operations Retention" },
+  {
+    category: "operations coverage readiness",
+    path: "/dev/storybook/operations/coverage_readiness",
+    marker: "Static Coverage readiness",
+  },
 ];
 const viewportWidths = [320, 375, 768];
 const reportedViewportWidths = [320, 375, 768, 1280];
+const coverageEvidenceWidths = [375, 1280];
+const coverageStoryPath = "/dev/storybook/operations/coverage_readiness";
+const coverageMountedPath = "/audit/coverage?schema=public";
 const dataTablePanelChecks = [
   { id: "storybook-data-panel-region-ok", selector: "#storybook-data-panel-region-ok", text: "Mixed severity" },
   {
@@ -145,6 +153,54 @@ const phaseArtifactRoot = resolve(
 const captureRunId = (process.env.THREADLINE_PHASE257_CAPTURE_ID ?? new Date().toISOString())
   .replace(/[^a-zA-Z0-9-]/g, "-")
   .toLowerCase();
+type EvidenceTarget = {
+  state: string;
+  runId: string;
+  artifactRoot: string;
+  artifactPrefix: string;
+};
+const phase257EvidenceTarget: EvidenceTarget = {
+  state: captureState,
+  runId: captureRunId,
+  artifactRoot: phaseArtifactRoot,
+  artifactPrefix: `.planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts/${captureState}`,
+};
+const phase258Directory = ".planning/phases/258-present-coverage-readiness-with-honest-evidence";
+const phase258NewSourcePaths = [
+  "lib/threadline/operator_surface/live/coverage_live/components.ex",
+  "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs",
+];
+const phase258SourceReceiptPaths = [
+  "lib/threadline/operator_surface/live/coverage_live.ex",
+  ...phase258NewSourcePaths,
+  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
+  "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json",
+  "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
+  "examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts",
+  "mix.lock",
+  "examples/threadline_phoenix/mix.lock",
+  "examples/threadline_phoenix/e2e/package-lock.json",
+  "examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex",
+  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex",
+];
+
+function phase258EvidenceTarget(): EvidenceTarget {
+  const state = process.env.THREADLINE_PHASE258_CAPTURE_STATE;
+  const suppliedRunId = process.env.THREADLINE_PHASE258_CAPTURE_ID ?? "";
+  const runId = suppliedRunId.replace(/[^a-zA-Z0-9-]/g, "-").toLowerCase();
+
+  if (!(state === "before" || state === "after")) {
+    throw new Error("Phase 258 evidence requires THREADLINE_PHASE258_CAPTURE_STATE=before|after.");
+  }
+  if (!runId) throw new Error("Phase 258 evidence requires a sanitized, nonempty THREADLINE_PHASE258_CAPTURE_ID.");
+
+  return {
+    state,
+    runId,
+    artifactRoot: resolve(repositoryRoot, phase258Directory, "artifacts", state),
+    artifactPrefix: `${phase258Directory}/artifacts/${state}`,
+  };
+}
 const orderedStyleSegments = [
   "01_tokens.css",
   "02_base_shell.css",
@@ -171,6 +227,7 @@ const reportedStoryPaths = new Set([
   "/dev/storybook/groups/operator_groups",
   "/dev/storybook/operations/exports",
   "/dev/storybook/overlays/modal",
+  coverageStoryPath,
 ]);
 const approvedFontAssets = [
   {
@@ -333,6 +390,72 @@ function assertServingIdentity(identity: ReturnType<typeof collectServingIdentit
   expect(identity.listener.cwd, "the listener cwd must be this example checkout").toBe(exampleRoot);
 }
 
+function collectPhase258SourceDigests(target: EvidenceTarget) {
+  const digests = Object.fromEntries(
+    phase258SourceReceiptPaths.map((path) => {
+      const sourcePath = resolve(repositoryRoot, path);
+      const present = existsSync(sourcePath);
+      const expectedAbsentBefore = target.state === "before" && phase258NewSourcePaths.includes(path);
+
+      if (expectedAbsentBefore) expect(present, `${path} must be absent from the mounted baseline`).toBe(false);
+      if (target.state === "after" || !expectedAbsentBefore) {
+        expect(present, `${path} must exist for the Phase 258 receipt`).toBe(true);
+      }
+
+      return [
+        path,
+        {
+          status: present ? "present" : "absent",
+          sha256: present ? sha256(readFileSync(sourcePath)) : null,
+        },
+      ];
+    }),
+  );
+
+  return digests;
+}
+
+function collectPhase258ServingIdentity(
+  page: Page,
+  route: string,
+  resources: Record<string, unknown>[],
+  target: EvidenceTarget,
+) {
+  const servingIdentity = collectServingIdentity(page, route, resources);
+  const preStartup = {
+    capturedAt: process.env.THREADLINE_PHASE258_PRESTART_CAPTURED_AT ?? null,
+    repositoryRoot: process.env.THREADLINE_PHASE258_PRESTART_GIT_ROOT ?? null,
+    revision: process.env.THREADLINE_PHASE258_PRESTART_GIT_REVISION ?? null,
+    branch: process.env.THREADLINE_PHASE258_PRESTART_GIT_BRANCH ?? null,
+  };
+
+  expect(preStartup.capturedAt, "checkout identity must be captured before the browser runner starts the app").not.toBeNull();
+  expect(preStartup.repositoryRoot).toBe(servingIdentity.candidate.actualRepositoryRoot);
+  expect(preStartup.revision).toBe(servingIdentity.candidate.revision);
+  expect(preStartup.branch).toBe(servingIdentity.candidate.branch);
+
+  return {
+    ...servingIdentity,
+    phase258: {
+      evidenceState: target.state,
+      captureId: target.runId,
+      preStartupCheckout: preStartup,
+      sourceDigests: collectPhase258SourceDigests(target),
+      comparisonLimits: [
+        "The mounted baseline and static story use different routes, shells and data sources.",
+        "Only the verdict content and recorded viewport/theme/zoom conditions are compared; the live database snapshot and static fixture are not matched.",
+        "Managed headless browser chrome zoom is not observable and is not inferred from device scale.",
+      ],
+    },
+  };
+}
+
+function assertPhase258ServingIdentity(identity: ReturnType<typeof collectPhase258ServingIdentity>) {
+  assertServingIdentity(identity);
+  expect(identity.phase258.captureId).not.toBe("");
+  expect(identity.phase258.sourceDigests).toBeDefined();
+}
+
 async function collectServedInlineAssets(page: Page) {
   const localCss = orderedStyleSegments
     .map((file) => readFileSync(resolve(repositoryRoot, `lib/threadline/operator_surface/style/${file}`), "utf8"))
@@ -422,15 +545,16 @@ async function retainEvidence(
   name: string,
   body: Buffer | string,
   contentType: string,
+  target: EvidenceTarget = phase257EvidenceTarget,
 ) {
   const safeName = name.replace(/[^a-zA-Z0-9-]/g, "-").toLowerCase();
-  const filename = `${captureRunId}-${safeName}`;
-  const path = resolve(phaseArtifactRoot, filename);
-  mkdirSync(phaseArtifactRoot, { recursive: true });
+  const filename = `${target.runId}-${safeName}`;
+  const path = resolve(target.artifactRoot, filename);
+  mkdirSync(target.artifactRoot, { recursive: true });
   writeFileSync(path, body, { flag: "wx" });
   await testInfo.attach(filename, { path, contentType });
 
-  return `.planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts/${captureState}/${filename}`;
+  return `${target.artifactPrefix}/${filename}`;
 }
 
 async function measureVisibleStoryContent(page: Page) {
@@ -450,6 +574,8 @@ async function measureVisibleStoryContent(page: Page) {
       ".tl-error",
       ".tl-alert",
       ".tl-modal",
+      ".tl-coverage-verdict",
+      ".tl-coverage-verdict__status",
       "h1",
       "h2",
       "h3",
@@ -571,6 +697,157 @@ async function measureVisibleStoryContent(page: Page) {
       targets,
     };
   });
+}
+
+async function collectCoverageMountedEvidence(page: Page, testInfo: TestInfo, target: EvidenceTarget) {
+  const region = page.getByRole("region", { name: "Selected schema readiness" });
+  await expect(region).toBeVisible();
+
+  const observations = [];
+  for (const width of coverageEvidenceWidths) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
+
+    const verdict = await region.evaluate((element) => {
+      const box = (node: Element) => {
+        const bounds = node.getBoundingClientRect();
+        return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height, top: bounds.top, right: bounds.right, bottom: bounds.bottom, left: bounds.left };
+      };
+      const normalize = (value: string | null) => (value ?? "").replace(/\s+/g, " ").trim();
+      const get = (selector: string) => element.querySelector<HTMLElement>(selector);
+      const status = get(".tl-coverage-verdict__status");
+      const heading = get(".tl-coverage-verdict__title");
+      const counts = Array.from(element.querySelectorAll<HTMLElement>(".tl-coverage-verdict__count")).map((count) => ({
+        label: normalize(count.querySelector("dt")?.textContent ?? null),
+        value: normalize(count.querySelector("dd")?.textContent ?? null),
+        rect: box(count),
+      }));
+      const nextStep = get(".tl-coverage-verdict__next-step");
+
+      return {
+        label: element.getAttribute("aria-label"),
+        className: element.className,
+        text: normalize((element as HTMLElement).innerText || element.textContent),
+        rect: box(element),
+        status: status ? { text: normalize(status.innerText || status.textContent), className: status.className, rect: box(status) } : null,
+        heading: heading ? { text: normalize(heading.innerText || heading.textContent), rect: box(heading) } : null,
+        counts,
+        nextStep: nextStep ? { text: normalize(nextStep.innerText || nextStep.textContent), rect: box(nextStep) } : null,
+      };
+    });
+    const layout = await measureVisibleStoryContent(page);
+    const verdictTargets = layout.targets.filter((target) =>
+      target.className.split(/\s+/).some((className) => className.startsWith("tl-coverage-verdict")),
+    );
+    const clipping = verdictTargets.flatMap((target) => target.clippingAncestors.map((ancestor) => ({
+      target: target.text,
+      targetClass: target.className,
+      ancestor,
+    })));
+
+    expect(verdict.label).toBe("Selected schema readiness");
+    expect(verdict.status?.text).toBeTruthy();
+    expect(verdict.heading?.text).toBeTruthy();
+    expect(verdict.counts.map(({ label }) => label)).toEqual(["Covered", "Needs capture", "Expected gaps"]);
+    expect(verdict.counts.every(({ value }) => /^\d+$/.test(value))).toBe(true);
+    expect(verdict.nextStep?.text).toBeTruthy();
+    expect(layout.document.horizontalOverflow).toBeLessThanOrEqual(1);
+    expect(clipping).toEqual([]);
+
+    const screenshot = await retainEvidence(
+      testInfo,
+      `coverage-mounted-${width}.png`,
+      await page.screenshot({ animations: "disabled" }),
+      "image/png",
+      target,
+    );
+    observations.push({
+      viewport: layout.viewport,
+      document: layout.document,
+      theme: layout.threadlineThemes,
+      verdict,
+      verdictContentRectangles: verdictTargets.map(({ className, text, rect, textRects }) => ({ className, text, rect, textRects })),
+      clipping,
+      screenshot,
+    });
+  }
+
+  const artifact = await retainEvidence(
+    testInfo,
+    "coverage-mounted-observation.json",
+    `${JSON.stringify({ route: coverageMountedPath, observations, limitations: ["The mounted route uses the seeded live database and real route/query/auth owners.", "No planned static fixture counts are assumed by this baseline."] }, null, 2)}\n`,
+    "application/json",
+    target,
+  );
+  return { observations, artifact };
+}
+
+async function collectCoverageStoryEvidence(
+  page: Page,
+  testInfo: TestInfo,
+  story: { category: string; path: string; marker: string },
+  target: EvidenceTarget,
+) {
+  const region = page.getByRole("region", { name: "Selected schema readiness" });
+  await expectThreadlinePreview(page, story.marker);
+  await expect(region).toBeVisible();
+  await expect(page.locator(".threadline-ui[data-tl-theme]").first()).toContainText("fixture.coverage-readiness-ordinary");
+  await expect(page.locator(".threadline-ui[data-tl-theme]").first()).toContainText("tracked-ready");
+  await expect(region.locator(".tl-coverage-verdict__title")).toHaveText(
+    "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+  );
+
+  const observations = [];
+  for (const width of coverageEvidenceWidths) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
+    const verdictText = await assertRequiredStoryText(region, "Ready for tracked tables in public", `Coverage verdict at ${width}px`);
+    const layout = await measureVisibleStoryContent(page);
+    const verdictTargets = layout.targets.filter((target) =>
+      target.className.split(/\s+/).some((className) => className.startsWith("tl-coverage-verdict")),
+    );
+    const clipping = verdictTargets.flatMap((target) => target.clippingAncestors.map((ancestor) => ({
+      target: target.text,
+      targetClass: target.className,
+      ancestor,
+    })));
+    const actualText = (await region.innerText()).replace(/\s+/g, " ").trim();
+
+    expect(actualText).toContain("Ready for tracked tables");
+    expect(actualText).toContain("Covered 3");
+    expect(actualText).toContain("Needs capture 0");
+    expect(actualText).toContain("Expected gaps 1");
+    expect(actualText).toContain("Expected gaps are excluded from readiness.");
+    expect(layout.document.horizontalOverflow).toBeLessThanOrEqual(1);
+    expect(clipping).toEqual([]);
+
+    const screenshot = await retainEvidence(
+      testInfo,
+      `coverage-story-${width}.png`,
+      await page.screenshot({ animations: "disabled" }),
+      "image/png",
+      target,
+    );
+    observations.push({
+      viewport: layout.viewport,
+      document: layout.document,
+      theme: layout.threadlineThemes,
+      verdictText,
+      actualText,
+      verdictContentRectangles: verdictTargets.map(({ className, text, rect, textRects }) => ({ className, text, rect, textRects })),
+      clipping,
+      screenshot,
+    });
+  }
+
+  const artifact = await retainEvidence(
+    testInfo,
+    "coverage-story-observation.json",
+    `${JSON.stringify({ route: story.path, fixtureId: "fixture.coverage-readiness-ordinary", representedState: "tracked-ready", observations, comparisonLimits: ["This static Storybook route uses a supplied fixture, not the mounted route's database query.", "The route shell and available behavior differ from the mounted baseline; no pixel-matched whole-page comparison is claimed."] }, null, 2)}\n`,
+    "application/json",
+    target,
+  );
+  return { observations, artifact };
 }
 
 async function inspectDataTableScroll(page: Page) {
@@ -1376,23 +1653,69 @@ test.describe("operator Storybook maintainer lane", () => {
     ).toBeAttached();
   });
 
+  test("Phase258 Coverage mounted verdict evidence", async ({ page }, testInfo) => {
+    const target = phase258EvidenceTarget();
+    const finishResourceCapture = beginResourceCapture(page);
+    await login(page);
+    await page.goto(coverageMountedPath);
+    await expect(page).toHaveURL(/\/audit\/coverage\?schema=public$/);
+    await expect(page.getByRole("heading", { name: "Audit coverage" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Selected schema readiness" })).toBeVisible();
+
+    const resources = await finishResourceCapture();
+    const identity = collectPhase258ServingIdentity(page, coverageMountedPath, resources, target);
+    const identityArtifact = await retainEvidence(
+      testInfo,
+      "coverage-mounted-process-and-source.json",
+      `${JSON.stringify(identity, null, 2)}\n`,
+      "application/json",
+      target,
+    );
+    assertPhase258ServingIdentity(identity);
+
+    const inlineAssets = await collectServedInlineAssets(page);
+    const assetsArtifact = await retainEvidence(
+      testInfo,
+      "coverage-mounted-served-assets.json",
+      `${JSON.stringify(inlineAssets, null, 2)}\n`,
+      "application/json",
+      target,
+    );
+    assertServedInlineAssets(inlineAssets);
+
+    const observation = await collectCoverageMountedEvidence(page, testInfo, target);
+    console.info(
+      `[phase-258 mounted baseline] identity=${identityArtifact} assets=${assetsArtifact} observation=${observation.artifact}`,
+    );
+  });
+
   for (const story of representativeStories) {
     test(`renders the representative ${story.category} story`, async ({ page }, testInfo) => {
       if (reportedStoryPaths.has(story.path)) {
+        const evidenceTarget = story.path === coverageStoryPath ? phase258EvidenceTarget() : phase257EvidenceTarget;
         await page.setViewportSize({ width: 1280, height: 900 });
         const finishResourceCapture = beginResourceCapture(page);
         await page.goto(story.path);
         const resources = await finishResourceCapture();
-        const identity = collectServingIdentity(page, story.path, resources);
+        const identity =
+          story.path === coverageStoryPath
+            ? collectPhase258ServingIdentity(page, story.path, resources, evidenceTarget)
+            : collectServingIdentity(page, story.path, resources);
         const identityArtifact = await retainEvidence(
           testInfo,
           `${story.category}-process-and-source.json`,
           `${JSON.stringify(identity, null, 2)}\n`,
           "application/json",
+          evidenceTarget,
         );
 
-        console.info(`[phase-257 identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
-        assertServingIdentity(identity);
+        if (story.path === coverageStoryPath) {
+          console.info(`[phase-258 identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
+          assertPhase258ServingIdentity(identity as ReturnType<typeof collectPhase258ServingIdentity>);
+        } else {
+          console.info(`[phase-257 identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
+          assertServingIdentity(identity);
+        }
 
         await page.locator(".threadline-ui[data-tl-theme]").first().waitFor({ state: "visible" });
         const inlineAssets = await collectServedInlineAssets(page);
@@ -1401,8 +1724,15 @@ test.describe("operator Storybook maintainer lane", () => {
           `${story.category}-inline-assets.json`,
           `${JSON.stringify(inlineAssets, null, 2)}\n`,
           "application/json",
+          evidenceTarget,
         );
         assertServedInlineAssets(inlineAssets);
+
+        if (story.path === coverageStoryPath) {
+          const observation = await collectCoverageStoryEvidence(page, testInfo, story, evidenceTarget);
+          console.info(`[phase-258 rendered] route=${story.path} identity=${identityArtifact} assets=${inlineAssetsArtifact} observation=${observation.artifact}`);
+          return;
+        }
 
         let foundationProofArtifact: string | null = null;
         if (story.path === "/dev/storybook/foundations/index") {
@@ -1441,7 +1771,7 @@ test.describe("operator Storybook maintainer lane", () => {
     }) => {
       await page.setViewportSize({ width, height: 900 });
 
-      for (const story of representativeStories) {
+      for (const story of representativeStories.filter(({ path }) => path !== coverageStoryPath)) {
         await page.goto(story.path);
         await expectThreadlinePreview(page, story.marker);
       }
