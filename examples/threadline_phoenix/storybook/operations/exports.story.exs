@@ -20,7 +20,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Operations.ExportsStory do
     downloads, persistence or reconnect safety. Example navigation uses the host's
     `/audit` routes and requires its real authorization and files. Rendering creates
     no file or job. The ordinary completed projection has no expiry value; this is
-    illustrative metadata, not the persisted seed-run TTL.
+    illustrative metadata, not the persisted seed-run TTL. The error panel is a
+    static projection and does not indicate a live retry.
     """
   end
 
@@ -38,7 +39,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Operations.ExportsStory do
           <div :for={scene <- @scenes}>
             <UI.Data.data_state :if={scene.scene == :loading} reason={:loading} />
             <UI.Data.empty_state :if={scene.scene in [:empty, :zero]}><:title>No export jobs</:title>Start an export from Timeline to see its status here.</UI.Data.empty_state>
-            <UI.Data.error_state :if={scene.scene == :error}><:title>Export history could not be loaded</:title>Your saved jobs are unchanged; try refreshing this page. Static error projection.</UI.Data.error_state>
+            <UI.Data.error_state :if={scene.scene == :error}><:title>Export history could not be loaded</:title>Your saved jobs are unchanged; try refreshing this page.</UI.Data.error_state>
             <UI.Data.data_state :if={scene.scene == :denied} reason={:unauthorized} />
             <ExportStatusLive.Components.job_history id={"operation-exports-#{scene.scene}"} :if={scene.job_groups != []} jobs_count={scene.jobs_count} default_limit={scene.default_limit} job_groups={scene.job_groups} base_path={scene.base_path} />
           </div>

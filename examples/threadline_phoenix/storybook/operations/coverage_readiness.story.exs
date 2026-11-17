@@ -20,7 +20,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Operations.CoverageReadinessStory do
       <section
         class="tl-storybook-section tl-stack tl-coverage-readiness-story"
         data-threadline-preview-section="true"
-        aria-label="Static table audit readiness example"
       >
         <div class="tl-storybook-section__body">
           <Components.coverage_verdict snapshot={@coverage.snapshot} schema={@coverage.schema} />

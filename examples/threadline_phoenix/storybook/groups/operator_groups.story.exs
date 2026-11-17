@@ -36,18 +36,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory do
   end
 
   def render(assigns) do
-    groups = %{
-      "toolbar" => Fixtures.group_sample("toolbar"),
-      "data_panel" => Fixtures.group_sample("data_panel"),
-      "detail_header" => Fixtures.group_sample("detail_header"),
-      "modal_destructive" => Fixtures.group_sample("modal_destructive"),
-      "offline" => Fixtures.group_sample("offline"),
-      "permission_denied" => Fixtures.group_sample("permission_denied")
-    }
-
     assigns =
       assigns
-      |> assign(:groups, groups)
       |> assign(:long_id, Fixtures.sample("long_id"))
       |> assign(:stale, Fixtures.sample("stale"))
       |> assign(:pager, Fixtures.sample("pagination_boundary"))
@@ -61,7 +51,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory do
               name="group_toolbar_filter"
               label="Filter Audit Actions"
               value="ticket.reopened"
-              help_text={@groups["toolbar"].body}
+              help_text="Use an exact Audit Action name, such as ticket.reopened."
             />
             <UI.Actions.button type="button" variant="primary">Apply filters</UI.Actions.button>
             <UI.Actions.button type="button" variant="secondary">Reset</UI.Actions.button>
@@ -71,7 +61,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory do
             <:metadata key="Audit Transaction">
               <UI.Display.ref value={@long_id} kind="correlation" copy_label="Copy grouped detail reference" />
             </:metadata>
-            <:metadata key="Cases"><%= Enum.join(@groups["detail_header"].cases, ", ") %></:metadata>
+            <:metadata key="Actor">support.operator@example.invalid</:metadata>
             <:actions>
               <UI.Actions.button type="button" variant="secondary">Compare changes</UI.Actions.button>
             </:actions>
@@ -97,7 +87,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory do
 
           <UI.Display.cluster>
             <UI.Display.card>
-              <p><%= @groups["modal_destructive"].body %></p>
+              <p>Pruning permanently removes audit records outside the retention window.</p>
             </UI.Display.card>
 
             <UI.Data.data_state reason={:unauthorized} />
@@ -105,7 +95,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory do
 
           <UI.Display.alert variant="warning" data-tl-mutating>
             <UI.Overlay.reconnect_banner />
-            <span><%= @groups["offline"].body %></span>
+            <span>Timeline data is stale while the source reconnects.</span>
             <UI.Actions.button type="button" disabled>Retry while reconnecting</UI.Actions.button>
           </UI.Display.alert>
       </UI.Display.stack>

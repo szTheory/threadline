@@ -299,6 +299,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     states = story_file!("states/data_state.story.exs")
     [state_doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, states, capture: :all_but_first)
     [state_template] = Regex.run(~r/~H"""(.*?)"""/s, states, capture: :all_but_first)
+    [disclosure_doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, disclosures, capture: :all_but_first)
     [disclosure_template] = Regex.run(~r/~H"""(.*?)"""/s, disclosures, capture: :all_but_first)
 
     for annotation <- ["Null fields and timezone boundary", "Pagination boundary and zero count"] do
@@ -310,6 +311,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     assert disclosure_template =~ "Recent audit activity is available for review."
+    assert disclosure_doc =~ "Keyboard contract"
+    assert disclosure_doc =~ "aria-expanded"
+    refute disclosure_template =~ "Keyboard contract"
+    refute disclosure_template =~ "aria-expanded"
 
     refute disclosures =~
              "Destructive modal and filter drawer previews are isolated in their own stories"
@@ -546,7 +551,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "group.toolbar.current",
           "Destructive modal group"
         ],
-        ["ticket.reopened", "Transaction detail group"]
+        [
+          "ticket.reopened",
+          "Transaction detail group",
+          "Use an exact Audit Action name",
+          "support.operator@example.invalid",
+          "Timeline data is stale while the source reconnects."
+        ],
+        ["/audit/__stress.", "null_fields", "Cases"]
       },
       {
         ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory,
@@ -559,7 +571,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "inert destructive modal",
           "Pattern source"
         ],
-        ["Ticket reply changed", "Prune records permanently"]
+        [
+          "Ticket reply changed",
+          "Prune records permanently",
+          "Timeline data is stale while the source reconnects."
+        ],
+        ["/audit/__stress.", "null_fields", "Cases"]
       },
       {
         ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory,
@@ -567,11 +584,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "Acme #4521 transaction excerpt",
         ["route.transaction", "job.acme-4521-investigation", "fixture-manifest-ticket"],
         ["Transaction · populated ordinary fixture", "route.transaction", "proof-4521-db"],
-        ["Acme #4521 Support investigation", "Audit Transaction", "walk-acme-4521-close"]
+        ["Acme #4521 Support investigation", "Audit Transaction", "walk-acme-4521-close"],
+        []
       }
     ]
 
-    for {module, path, purpose, documentation_markers, preview_annotations, product_markers} <-
+    for {module, path, purpose, documentation_markers, preview_annotations, product_markers, forbidden_preview_copy} <-
           stories do
       Code.ensure_loaded!(module)
       doc = apply(module, :doc, [])
@@ -588,6 +606,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       for annotation <- preview_annotations do
         refute html =~ annotation,
                "#{path} must not render Storybook-authored annotation #{annotation} as product UI"
+      end
+
+      for annotation <- forbidden_preview_copy do
+        refute html =~ annotation,
+               "#{path} must not render fixture-ledger copy #{annotation} as product UI"
       end
 
       for marker <- product_markers do
@@ -622,7 +645,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "proof-exports-1",
           "scenario.acme-4521-investigation",
           "scenario.state-export-failed",
-          "Static examples do not establish permissions"
+          "Static examples do not establish permissions",
+          "The error panel is a static projection"
         ] do
       assert doc =~ marker, "Export documentation must retain #{marker}"
     end
@@ -641,6 +665,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute html =~ "Static Operations Export"
     refute html =~ "static example"
     refute html =~ "Static examples do not establish permissions"
+    refute html =~ "Static error projection"
     assert html =~ "data-testid=\"export-jobs\""
     assert html =~ "walk-acme-4521-close"
     assert html =~ "Loading"
@@ -681,7 +706,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "proof-retention-1",
           "completed-small14-row record",
           "scenario.offboarded-co-retention-boundary",
-          "Static composition cannot establish permissions"
+          "Static composition cannot establish permissions",
+          "empty state is a static example",
+          "error state is also a static projection"
         ] do
       assert doc =~ marker, "Retention documentation must retain #{marker}"
     end
@@ -694,6 +721,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     refute html =~ "Static Operations Retention"
     refute html =~ "static example"
+    refute html =~ "Static error projection"
+    refute html =~ "A transient preview is not a recorded run"
     refute html =~ "Pending projection"
     assert html =~ "Estimated AuditChange candidates"
     assert html =~ "sequential estimates, not a snapshot"
@@ -947,7 +976,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for marker <- [
           "route.coverage",
           "job.operator-coverage-readiness",
-          "Static table audit readiness example",
+          "tl-coverage-readiness-story",
           "schema selection",
           "authorization",
           "database reads",
@@ -990,6 +1019,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
 
     refute html =~ summary
+    refute html =~ "Static table audit readiness example"
     refute html =~ "Audit readiness for public tables"
     refute html =~ "See which tables record changes and what needs attention."
     refute html =~ "Route and job references"

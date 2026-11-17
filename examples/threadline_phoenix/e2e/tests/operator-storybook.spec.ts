@@ -1186,6 +1186,7 @@ async function collectOrdinaryCoverageStoryEvidence(
   await expect(preview).toHaveCount(1);
   await expect(preview).toHaveAttribute("data-tl-theme", "dark");
   await expect(storyContent).toHaveCount(1);
+  await expect(storyContent).not.toHaveAttribute("aria-label");
   await expect(region).toHaveCount(1);
   await expect(status).toHaveText("Ready for tracked tables");
   await expect(heading).toHaveText(expectedHeading);
@@ -1534,6 +1535,7 @@ async function collectPhase259CoverageStoryEvidence(
   await expect(preview).toHaveCount(1);
   await expect(preview).toHaveAttribute("data-tl-theme", "dark");
   await expect(storyContent).toHaveCount(1);
+  await expect(storyContent).not.toHaveAttribute("aria-label");
   await expect(region).toHaveCount(1);
   await expect(status).toHaveText("Ready for tracked tables");
   await expect(heading).toHaveText(expectedHeading);
@@ -2390,7 +2392,8 @@ async function collectReportedStoryScenario(
     case "/dev/storybook/overlays/disclosures": {
       const preview = page.locator(".threadline-ui[data-tl-theme]").first();
       await expect(preview).toContainText("Timeline stale");
-      await expect(preview).toContainText("Keyboard contract");
+      await expect(preview).toContainText("Show Audit Action details");
+      await expect(preview).not.toContainText("Keyboard contract");
       await expect(preview).toContainText("Audit Action");
       scenario = {
         disclosureSamples: await preview.innerText(),

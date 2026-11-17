@@ -12,6 +12,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DisclosuresStory do
     Fixture provenance: examples use the curated Storybook fixtures. Accessibility notes:
     disclosure state stays connected to its trigger, and keyboard focus remains visible. Full-screen
     modal and drawer examples live in separate stories so a fixed layer cannot cover this page.
+    Keyboard contract: the disclosure exposes its state through `aria-expanded` and keeps its
+    panel associated with the trigger. This preview does not verify mounted keyboard focus.
     Preview limitation: These previews do not establish host authorization or keyboard-focus behavior.
     """
   end
@@ -62,8 +64,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DisclosuresStory do
             </UI.Overlay.dropdown>
           </UI.Display.cluster>
 
-          <UI.Overlay.accordion id="storybook-accordion" title="Keyboard contract">
-            Disclosure state is announced through aria-expanded and the panel remains tied to the trigger.
+          <UI.Overlay.accordion id="storybook-accordion" title="Show Audit Action details">
+            Actor, intent, and correlation details are grouped with the Audit Action.
           </UI.Overlay.accordion>
 
           <UI.Display.stack>

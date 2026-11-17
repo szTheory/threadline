@@ -31,11 +31,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory do
   def render(assigns) do
     assigns =
       assigns
-      |> assign(:toolbar, Fixtures.group_sample("toolbar"))
-      |> assign(:detail_header, Fixtures.group_sample("detail_header"))
-      |> assign(:data_panel, Fixtures.group_sample("data_panel"))
-      |> assign(:modal_destructive, Fixtures.group_sample("modal_destructive"))
-      |> assign(:offline, Fixtures.group_sample("offline"))
       |> assign(:long_id, Fixtures.sample("long_id"))
       |> assign(:disabled, Fixtures.sample("disabled"))
       |> assign(:pager, Fixtures.sample("pagination_boundary"))
@@ -94,7 +89,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory do
                   Prune retention window permanently?
                 </h2>
                 <p id="pattern-destructive-modal-description" class="tl-page__lede">
-                  <%= @modal_destructive.body %>
+                  Pruning permanently removes audit records outside the retention window.
                 </p>
                 <UI.Actions.button type="button" variant="danger">Prune records permanently</UI.Actions.button>
               </UI.Display.stack>
@@ -104,7 +99,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory do
           <UI.Display.card>
             <UI.Display.alert variant="warning">
               <UI.Overlay.reconnect_banner />
-              <span><%= @offline.body %></span>
+              <span>Timeline data is stale while the source reconnects.</span>
               <UI.Actions.button type="button" disabled>Retry after reconnect</UI.Actions.button>
             </UI.Display.alert>
           </UI.Display.card>
