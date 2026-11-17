@@ -35,8 +35,13 @@ Numbering continues after archived Phase 258.
   2. Coverage's actual readiness verdict is visible in the initial review view at 320px and 375px under recorded viewport, zoom, theme, and Storybook-shell conditions; concise contextual notes remain accessible without a wall of text ahead of it.
   3. A reviewer can inspect Coverage's shared production heading with approved explicit size, weight, line height, and tracking, and can still distinguish its supplied static fixture from live database inspection.
   4. The annotation convention uses PhoenixStorybook 1.2.0's existing documentation/variation facilities and preserves its recognizable chrome in both Storybook color modes.
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: yes
+
+Plans:
+- [ ] 259-01-PLAN.md — Prove Coverage's native notes, narrow first view and explicit production heading metrics.
+- [ ] 259-02-PLAN.md — Migrate native component notes and eight foundational/component stories with existing contracts.
+- [ ] 259-03-PLAN.md — Finish five higher-level stories and verify the fourteen-story boundary without hierarchy changes.
 
 **Planning constraints**: Introduce one example-owned convention rather than global CSS resets. Inspect brand parity/font owners before any shared type correction. Capture current reported surfaces before edits when a matched comparison is claimed. Establish the reusable native component template needed by Phase 260. Update affected existing contracts alongside markup; each phase runs its own focused acceptance, so Phase 261 is not a substitute for verifying earlier changes.
 
