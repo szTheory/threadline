@@ -590,7 +590,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         do: assert(story_source =~ proof)
   end
 
-  test "Phase258 Coverage readiness is one pure static production verdict" do
+  test "Phase259 Coverage readiness keeps notes native and the preview product-only" do
     story_path = "operations/coverage_readiness.story.exs"
     story_source = story_file!(story_path)
     fixture_source = File.read!("lib/threadline_phoenix_web/storybook/fixtures.ex")
@@ -608,14 +608,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert fixture_source =~ "def operations_coverage_readiness do"
     assert fixture_source =~ "fixture.coverage-readiness-ordinary"
     assert fixture_source =~ "represented_state: \"tracked-ready\""
-    assert story_source =~ "@coverage.fixture_id"
-    assert story_source =~ "@coverage.represented_state"
-
     for marker <- [
           "route.coverage",
           "job.operator-coverage-readiness",
-          "Static table audit readiness",
-          "Audit readiness for public tables",
+          "Coverage audit readiness example",
           "schema selection",
           "authorization",
           "database reads",
@@ -634,24 +630,39 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     module = ThreadlinePhoenixWeb.Storybook.Operations.CoverageReadinessStory
     Code.ensure_loaded!(module)
 
+    doc = apply(module, :doc, []) |> String.trim()
+    summary =
+      "Review audit readiness for `/coverage` (`route.coverage`) / `job.operator-coverage-readiness` with `fixture.coverage-readiness-ordinary`; this is static, not a host DB read."
+
+    assert String.starts_with?(doc, summary)
+
+    for marker <- [
+          "tracked-ready",
+          "three covered tables",
+          "schema_migrations",
+          "database migration history",
+          "Mounted `/coverage` owns schema selection, authorization, database reads, refresh and remediation."
+        ] do
+      assert doc =~ marker, "missing native Coverage documentation marker #{marker}"
+    end
+
     html =
       Phoenix.LiveViewTest.render_component(
         fn assigns -> apply(module, :render, [assigns]) end,
         %{}
       )
 
-    assert html =~ "Static table audit readiness"
-    assert html =~ "Audit readiness for public tables"
-    assert html =~ "The one expected gap here is"
-    assert html =~ "<code>route.coverage</code>"
-    assert html =~ "<code>job.operator-coverage-readiness</code>"
-    assert html =~ "<code>schema_migrations</code>"
-    assert html =~ "fixture.coverage-readiness-ordinary"
-    assert html =~ "tracked-ready"
-    assert html =~ "This supplied static fixture is not evidence that the reviewed host is ready."
+    refute html =~ summary
+    refute html =~ "Audit readiness for public tables"
+    refute html =~ "See which tables record changes and what needs attention."
+    refute html =~ "Route and job references"
+    refute html =~ "Example fixture and state"
+    refute html =~ "The one expected gap here is"
+    refute html =~ "This supplied static fixture is not evidence that the reviewed host is ready."
     assert html =~ "mix threadline.verify_coverage"
 
     story_markup = Regex.replace(~r/<style\b[^>]*>.*?<\/style>/s, html, "")
+    assert length(Regex.scan(~r/<h2\b/, story_markup)) == 1
 
     refute Regex.match?(
              ~r/<(?:form|button|a|input|select|textarea)\b|\sphx-(?:submit|click|change|blur|focus|hook)=/i,
@@ -690,6 +701,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         not Regex.match?(
           ~r/<(?:form|button|a|input|select|textarea)\b|\sphx-(?:submit|click|change|blur|focus|hook)=/i,
           content
+        ) and
+        not Regex.match?(
+          ~r/<[^>]*\bhidden(?:\s|=|>)/i|style="[^"]*(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0)/i,
+          content
         )
     end
 
@@ -699,6 +714,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       String.replace(verdict, "<section", ~s(<section phx-click="refresh"), global: false)
 
     refute static_verdict_is_valid?.(wired_control)
+    hidden_verdict =
+      String.replace(verdict, "<section", ~s(<section style="display:none"), global: false)
+
+    refute static_verdict_is_valid?.(hidden_verdict)
     wrong_count = String.replace(verdict, "<dd>3</dd>", "<dd>2</dd>", global: false)
     refute static_verdict_is_valid?.(wrong_count)
 

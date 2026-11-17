@@ -6,11 +6,9 @@ import { execFileSync } from "node:child_process";
 
 const root = resolve(import.meta.dirname, "../../../..");
 const fixturePath = resolve(root, "test/fixtures/operator_surface/route-inventory.json");
-const coverageStoryCssPath = resolve(root, "lib/threadline/operator_surface/style/09_responsive.css");
 const coverageVerdictCssPath = resolve(root, "lib/threadline/operator_surface/style/08_overlays_motion.css");
 const coverageStorySourcePath = resolve(root, "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs");
 const coverageLiveComponentsPath = resolve(root, "lib/threadline/operator_surface/live/coverage_live/components.ex");
-const coverageStoryCss = readFileSync(coverageStoryCssPath, "utf8");
 const coverageVerdictCss = readFileSync(coverageVerdictCssPath, "utf8");
 const coverageStorySource = readFileSync(coverageStorySourcePath, "utf8");
 const coverageLiveComponents = readFileSync(coverageLiveComponentsPath, "utf8");
@@ -329,18 +327,10 @@ function exactCssRule(source: string, selector: string): string | undefined {
   return source.match(new RegExp(`(?:^|\\n)\\s*${escapedSelector}\\s*\\{[^}]*\\}`))?.[0];
 }
 
-function coverageHeadingRoleErrors(storyCss: string, verdictCss: string): string[] {
+function coverageHeadingRoleErrors(verdictCss: string, verdictSource = coverageLiveComponents): string[] {
   const errors: string[] = [];
-  if (!/<section class="tl-coverage-readiness-story"[^>]*>\s*<h2>/.test(coverageStorySource)) {
-    errors.push("Coverage story source must contain a direct child h2 inside its scoped section");
-  }
-  if (!/<h2 class="tl-coverage-verdict__title">/.test(coverageLiveComponents)) {
+  if (!/<h2 class="tl-coverage-verdict__title">/.test(verdictSource)) {
     errors.push("Coverage verdict source must contain the shared title h2 class");
-  }
-
-  const storyRule = exactCssRule(storyCss, ".tl-coverage-readiness-story > h2");
-  if (!storyRule?.includes("font-family: var(--tl-font-heading);")) {
-    errors.push("Coverage story h2 must select --tl-font-heading");
   }
 
   const verdictRule = exactCssRule(verdictCss, ".tl-coverage-verdict__title");
@@ -981,27 +971,36 @@ function coverageStoryContractErrors(inventory: SemanticInventory, sources: Reco
   return errors;
 }
 
-test("Coverage story and production verdict select the approved heading token", () => {
-  const storySelector = ".tl-coverage-readiness-story > h2";
+test("Coverage verdict retains the approved shared heading token", () => {
   const verdictSelector = ".tl-coverage-verdict__title";
   const headingDeclaration = "font-family: var(--tl-font-heading);";
   const readingDeclaration = "font-family: var(--tl-font-family);";
 
-  assert.deepEqual(coverageHeadingRoleErrors(coverageStoryCss, coverageVerdictCss), []);
+  assert.deepEqual(coverageHeadingRoleErrors(coverageVerdictCss), []);
 
-  const storyWithoutHeadingRole = replaceCssRule(coverageStoryCss, storySelector, headingDeclaration, "");
-  assert.ok(coverageHeadingRoleErrors(storyWithoutHeadingRole, coverageVerdictCss)
-    .includes("Coverage story h2 must select --tl-font-heading"));
-  const storyWithReadingRole = replaceCssRule(coverageStoryCss, storySelector, headingDeclaration, readingDeclaration);
-  assert.ok(coverageHeadingRoleErrors(storyWithReadingRole, coverageVerdictCss)
-    .includes("Coverage story h2 must select --tl-font-heading"));
+  const verdictWithoutTitle = coverageLiveComponents.replace(
+    '<h2 class="tl-coverage-verdict__title">',
+    '<h3 class="tl-coverage-verdict__title">',
+  );
+  assert.ok(coverageHeadingRoleErrors(coverageVerdictCss, verdictWithoutTitle)
+    .includes("Coverage verdict source must contain the shared title h2 class"));
 
   const verdictWithoutHeadingRole = replaceCssRule(coverageVerdictCss, verdictSelector, headingDeclaration, "");
-  assert.ok(coverageHeadingRoleErrors(coverageStoryCss, verdictWithoutHeadingRole)
+  assert.ok(coverageHeadingRoleErrors(verdictWithoutHeadingRole)
     .includes("Coverage verdict title must select --tl-font-heading"));
   const verdictWithReadingRole = replaceCssRule(coverageVerdictCss, verdictSelector, headingDeclaration, readingDeclaration);
-  assert.ok(coverageHeadingRoleErrors(coverageStoryCss, verdictWithReadingRole)
+  assert.ok(coverageHeadingRoleErrors(verdictWithReadingRole)
     .includes("Coverage verdict title must select --tl-font-heading"));
+});
+
+test("Coverage story summary stays in native docs and the preview contains only the shared verdict", () => {
+  const summary = "Review audit readiness for `/coverage` (`route.coverage`) / `job.operator-coverage-readiness` with `fixture.coverage-readiness-ordinary`; this is static, not a host DB read.";
+  const docSource = coverageStorySource.match(/def doc do([\s\S]*?)\n  end/)?.[1] ?? "";
+  const renderSource = coverageStorySource.match(/def render\(assigns\) do([\s\S]*?)\n  end/)?.[1] ?? "";
+
+  assert.ok(docSource.includes(summary), "Coverage must use the approved native documentation summary verbatim");
+  assert.match(renderSource, /<Components\.coverage_verdict\b/);
+  assert.doesNotMatch(renderSource, /<h[1-6]\b|<p\b|tl-meta|\btitle=|\bdescription=/i);
 });
 
 test("route inventory exactly matches the independently read eleven router paths", () => {

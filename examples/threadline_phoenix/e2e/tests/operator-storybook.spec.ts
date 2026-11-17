@@ -25,7 +25,7 @@ const representativeStories = [
   {
     category: "operations coverage readiness",
     path: "/dev/storybook/operations/coverage_readiness",
-    marker: "Static table audit readiness",
+    marker: "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
   },
 ];
 const viewportWidths = [320, 375, 768];
@@ -145,27 +145,15 @@ async function runHiddenStoryTextNegativeControl(locator: Locator, expectedText:
 
 const repositoryRoot = resolve(process.cwd(), "../../..");
 const exampleRoot = resolve(repositoryRoot, "examples/threadline_phoenix");
-const captureState = process.env.THREADLINE_PHASE257_CAPTURE_STATE === "after" ? "after" : "before";
-const phaseArtifactRoot = resolve(
-  repositoryRoot,
-  ".planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts",
-  captureState,
-);
-const captureRunId = (process.env.THREADLINE_PHASE257_CAPTURE_ID ?? new Date().toISOString())
-  .replace(/[^a-zA-Z0-9-]/g, "-")
-  .toLowerCase();
 type EvidenceTarget = {
+  phase: "local" | "257" | "258" | "259";
   state: string;
   runId: string;
   artifactRoot: string;
   artifactPrefix: string;
 };
-const phase257EvidenceTarget: EvidenceTarget = {
-  state: captureState,
-  runId: captureRunId,
-  artifactRoot: phaseArtifactRoot,
-  artifactPrefix: `.planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts/${captureState}`,
-};
+const phase257Directory = ".planning/phases/257-trust-and-brand-the-served-storybook-preview";
+const phase259Directory = ".planning/phases/259-separate-storybook-notes-from-product-previews";
 const phase258Directory = ".planning/phases/258-present-coverage-readiness-with-honest-evidence";
 const phase258NewSourcePaths = [
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
@@ -186,23 +174,85 @@ const phase258SourceReceiptPaths = [
   "examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex",
   "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex",
 ];
+const phase259SourceReceiptPaths = [
+  "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs",
+  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex",
+  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
+  "lib/threadline/operator_surface/live/coverage_live/components.ex",
+  "lib/threadline/operator_surface/style/08_overlays_motion.css",
+  "lib/threadline/operator_surface/style/09_responsive.css",
+  "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+  "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
+  "examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts",
+  "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json",
+];
 
-function phase258EvidenceTarget(): EvidenceTarget {
+function sanitizedCaptureId(value: string, phase: string) {
+  const sanitized = value.replace(/[^a-zA-Z0-9-]/g, "-").toLowerCase();
+  if (!sanitized) throw new Error(`Phase ${phase} evidence requires a nonempty sanitized capture ID.`);
+  return sanitized;
+}
+
+function phase259EvidenceTarget(): EvidenceTarget | null {
+  const state = process.env.THREADLINE_PHASE259_CAPTURE_STATE;
+  if (state === undefined) return null;
+  if (!(state === "before" || state === "after")) {
+    throw new Error("Phase 259 evidence requires THREADLINE_PHASE259_CAPTURE_STATE=before|after.");
+  }
+  const runId = sanitizedCaptureId(process.env.THREADLINE_PHASE259_CAPTURE_ID ?? "", "259");
+  return {
+    phase: "259",
+    state,
+    runId,
+    artifactRoot: resolve(repositoryRoot, phase259Directory, "artifacts", state),
+    artifactPrefix: `${phase259Directory}/artifacts/${state}`,
+  };
+}
+
+function phase257EvidenceTarget(): EvidenceTarget | null {
+  const state = process.env.THREADLINE_PHASE257_CAPTURE_STATE;
+  if (!(state === "before" || state === "after")) return null;
+  const runId = sanitizedCaptureId(process.env.THREADLINE_PHASE257_CAPTURE_ID ?? new Date().toISOString(), "257");
+  return {
+    phase: "257",
+    state,
+    runId,
+    artifactRoot: resolve(repositoryRoot, phase257Directory, "artifacts", state),
+    artifactPrefix: `${phase257Directory}/artifacts/${state}`,
+  };
+}
+
+function phase258EvidenceTarget(): EvidenceTarget | null {
   const state = process.env.THREADLINE_PHASE258_CAPTURE_STATE;
+  if (state === undefined) return null;
   const suppliedRunId = process.env.THREADLINE_PHASE258_CAPTURE_ID ?? "";
-  const runId = suppliedRunId.replace(/[^a-zA-Z0-9-]/g, "-").toLowerCase();
-
   if (!(state === "before" || state === "after")) {
     throw new Error("Phase 258 evidence requires THREADLINE_PHASE258_CAPTURE_STATE=before|after.");
   }
-  if (!runId) throw new Error("Phase 258 evidence requires a sanitized, nonempty THREADLINE_PHASE258_CAPTURE_ID.");
+  const runId = sanitizedCaptureId(suppliedRunId, "258");
 
   return {
+    phase: "258",
     state,
     runId,
     artifactRoot: resolve(repositoryRoot, phase258Directory, "artifacts", state),
     artifactPrefix: `${phase258Directory}/artifacts/${state}`,
   };
+}
+
+function localEvidenceTarget(testInfo: TestInfo): EvidenceTarget {
+  const artifactRoot = testInfo.outputDir;
+  const artifactPrefix = relative(repositoryRoot, artifactRoot).split(sep).join("/");
+  return { phase: "local", state: "test-run", runId: "local", artifactRoot, artifactPrefix };
+}
+
+function evidenceTargetForStory(testInfo: TestInfo, storyPath: string): EvidenceTarget {
+  return (
+    phase259EvidenceTarget() ??
+    (storyPath === coverageStoryPath ? phase258EvidenceTarget() : null) ??
+    phase257EvidenceTarget() ??
+    localEvidenceTarget(testInfo)
+  );
 }
 const orderedStyleSegments = [
   "01_tokens.css",
@@ -478,6 +528,42 @@ function collectPhase258ServingIdentity(
   };
 }
 
+function collectPhase259ServingIdentity(
+  page: Page,
+  route: string,
+  resources: Record<string, unknown>[],
+  target: EvidenceTarget,
+) {
+  const servingIdentity = collectServingIdentity(page, route, resources);
+  assertServingIdentity(servingIdentity);
+  const sourceDigests = Object.fromEntries(
+    phase259SourceReceiptPaths.map((path) => {
+      const sourcePath = resolve(repositoryRoot, path);
+      return [path, { present: existsSync(sourcePath), sha256: sha256(readFileSync(sourcePath)) }];
+    }),
+  );
+
+  for (const [path, digest] of Object.entries(sourceDigests)) {
+    expect((digest as { present: boolean; sha256: string }).present, `${path} must be covered by the Phase 259 receipt`).toBe(true);
+    expect((digest as { present: boolean; sha256: string }).sha256, `${path} must have a source digest`).toMatch(/^[a-f0-9]{64}$/);
+  }
+
+  return {
+    ...servingIdentity,
+    phase259: {
+      captureState: target.state,
+      captureId: target.runId,
+      sourceDigests,
+      sourceOwners: phase259SourceReceiptPaths,
+      limitations: [
+        "The static Storybook fixture proves presentation and documentation only.",
+        "Mounted Coverage retains authorization, schema selection, database reads, refresh and remediation ownership.",
+        "Managed headless browser chrome zoom is not observable and is not inferred from device scale.",
+      ],
+    },
+  };
+}
+
 function assertPhase258ServingIdentity(identity: ReturnType<typeof collectPhase258ServingIdentity>) {
   expect(identity.candidate.gitRootExitCode, "git must identify the candidate checkout").toBe(0);
   expect(identity.candidate.actualRepositoryRoot).toBe(".");
@@ -580,16 +666,17 @@ async function retainEvidence(
   name: string,
   body: Buffer | string,
   contentType: string,
-  target: EvidenceTarget = phase257EvidenceTarget,
+  target?: EvidenceTarget,
 ) {
+  const destination = target ?? localEvidenceTarget(testInfo);
   const safeName = name.replace(/[^a-zA-Z0-9-]/g, "-").toLowerCase();
-  const filename = `${target.runId}-${safeName}`;
-  const path = resolve(target.artifactRoot, filename);
-  mkdirSync(target.artifactRoot, { recursive: true });
+  const filename = `${destination.runId}-${safeName}`;
+  const path = resolve(destination.artifactRoot, filename);
+  mkdirSync(destination.artifactRoot, { recursive: true });
   writeFileSync(path, body, { flag: "wx" });
   await testInfo.attach(filename, { path, contentType });
 
-  return `${target.artifactPrefix}/${filename}`;
+  return `${destination.artifactPrefix}/${filename}`;
 }
 
 async function measureVisibleStoryContent(page: Page) {
@@ -823,6 +910,8 @@ async function collectCoverageStoryEvidence(
   story: { category: string; path: string; marker: string },
   target: EvidenceTarget,
 ) {
+  if (target.phase === "259") return collectPhase259CoverageStoryEvidence(page, testInfo, story, target);
+
   const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ hasText: story.marker });
   const storyContent = preview.locator('section[aria-label="Static table audit readiness example"]');
   const region = storyContent.getByRole("region", { name: "Selected schema readiness", exact: true });
@@ -1076,6 +1165,274 @@ async function collectCoverageStoryEvidence(
     target,
   );
   return { observations, artifact };
+}
+
+async function setStorybookColorMode(page: Page, mode: "light" | "dark") {
+  const dropdown = page.locator("#psb-colormode-dropdown");
+  const currentMode = await dropdown.getAttribute("data-psb-selected-mode");
+  if (currentMode !== mode) {
+    await dropdown.locator("xpath=ancestor::button[1]").click();
+    await dropdown.getByText(mode === "light" ? "Light" : "Dark", { exact: true }).click();
+  }
+  await expect(dropdown).toHaveAttribute("data-psb-selected-mode", mode);
+  await expect
+    .poll(() => page.locator("html").evaluate((root) => root.classList.contains("psb:dark") ? "dark" : "light"))
+    .toBe(mode);
+}
+
+async function collectPhase259CoverageStoryEvidence(
+  page: Page,
+  testInfo: TestInfo,
+  story: { category: string; path: string; marker: string },
+  target: EvidenceTarget,
+) {
+  const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ hasText: story.marker });
+  const storyContent = preview.locator('section[aria-label="Static table audit readiness example"]');
+  const region = storyContent.getByRole("region", { name: "Selected schema readiness", exact: true });
+  const status = region.locator(".tl-coverage-verdict__status");
+  const heading = region.locator(".tl-coverage-verdict__title");
+  const countRows = region.locator(".tl-coverage-verdict__count");
+  const nextStep = region.locator(".tl-coverage-verdict__next-step");
+  const expectedHeading = "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.";
+  const expectedNextStep = "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.";
+  const expectedCounts = [
+    { label: "Covered", value: "3" },
+    { label: "Needs capture", value: "0" },
+    { label: "Expected gaps", value: "1" },
+  ];
+
+  await expect(preview).toHaveCount(1);
+  await expect(preview).toHaveAttribute("data-tl-theme", "dark");
+  await expect(storyContent).toHaveCount(1);
+  await expect(region).toHaveCount(1);
+  await expect(status).toHaveText("Ready for tracked tables");
+  await expect(heading).toHaveText(expectedHeading);
+  await expect(countRows).toHaveCount(3);
+  await expect(nextStep).toHaveText(expectedNextStep);
+  const productHeadings = preview.locator("h1, h2, h3");
+  if (target.state === "after") {
+    await expect(productHeadings).toHaveCount(1);
+    await expect(preview.locator("h2.tl-coverage-verdict__title")).toHaveCount(1);
+  }
+
+  const staticControls = await storyContent
+    .locator("button, input, select, textarea, a[href], [phx-click], [phx-submit], [phx-change], [phx-hook], [data-phx-link]")
+    .evaluateAll((elements) => elements.map((element) => element.outerHTML));
+  expect(staticControls, "static fixture content must not expose operative controls").toEqual([]);
+
+  const documentation = target.state === "after"
+    ? page.getByText(/Review audit readiness for/)
+    : page.getByText(/Static production verdict for the public table audit-readiness page/);
+  await expect(documentation, "Storybook's native documentation summary is visible").toHaveCount(1);
+  await expect(documentation).toBeVisible();
+  const documentationBoundary = await documentation.evaluate((element) => element.closest(".threadline-ui") === null);
+  expect(documentationBoundary, "Storybook documentation must remain outside the product theme wrapper").toBe(true);
+  const documentationText = (await documentation.innerText()).replace(/\s+/g, " ").trim();
+  const documentationEvidence = { summary: documentationText, outsideThreadlineTheme: documentationBoundary };
+
+  if (target.state === "after") {
+    const previewText = (await storyContent.innerText()).replace(/\s+/g, " ").trim();
+    for (const annotation of [
+      "Audit readiness for public tables",
+      "See which tables record changes and what needs attention.",
+      "Route and job references",
+      "Example fixture and state",
+      "The one expected gap here is",
+      "This supplied static fixture is not evidence that the reviewed host is ready.",
+    ]) {
+      expect(previewText, `Storybook-authored annotation stays outside the themed preview: ${annotation}`).not.toContain(annotation);
+    }
+
+    expect(documentationText).toBe(
+      "Review audit readiness for /coverage (route.coverage) / job.operator-coverage-readiness with fixture.coverage-readiness-ordinary; this is static, not a host DB read.",
+    );
+    for (const marker of [
+      "/coverage",
+      "route.coverage",
+      "job.operator-coverage-readiness",
+      "fixture.coverage-readiness-ordinary",
+      "this is static, not a host DB read",
+    ]) {
+      expect(documentationText, `native Storybook summary must include ${marker}`).toContain(marker);
+    }
+  }
+
+  const observations = [];
+  const topViewWidths = [320, 375];
+  for (const width of topViewWidths) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const mode of ["light", "dark"] as const) {
+      await setStorybookColorMode(page, mode);
+      const topViewport = await page.evaluate(() => {
+        const scroller = document.querySelector<HTMLElement>("#psb-live-container");
+        if (scroller) scroller.scrollTop = 0;
+        window.scrollTo(0, 0);
+        const bounds = (element: Element | null) => {
+          if (!element) return null;
+          const rect = element.getBoundingClientRect();
+          return { x: rect.x, y: rect.y, top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left, width: rect.width, height: rect.height };
+        };
+        const scrollerRect = scroller?.getBoundingClientRect();
+        const visible = scroller && scrollerRect ? {
+          left: Math.max(0, scrollerRect.left + scroller.clientLeft),
+          top: Math.max(0, scrollerRect.top + scroller.clientTop),
+          right: Math.min(window.innerWidth, scrollerRect.left + scroller.clientLeft + scroller.clientWidth),
+          bottom: Math.min(window.innerHeight, scrollerRect.top + scroller.clientTop + scroller.clientHeight),
+          scrollTop: scroller.scrollTop,
+        } : null;
+        const status = document.querySelector(".tl-coverage-verdict__status");
+        const heading = document.querySelector(".tl-coverage-verdict__title");
+        const fits = (rect: ReturnType<typeof bounds>) => Boolean(rect && visible &&
+          rect.top >= visible.top && rect.bottom <= visible.bottom &&
+          rect.left >= visible.left && rect.right <= visible.right && rect.height > 0 && rect.width > 0);
+        const statusRect = bounds(status);
+        const headingRect = bounds(heading);
+        const root = document.documentElement;
+        return {
+          scroll: { windowX: window.scrollX, windowY: window.scrollY, storybookTop: scroller?.scrollTop ?? null },
+          scrollport: visible,
+          statusRect,
+          headingRect,
+          statusFits: fits(statusRect),
+          headingFits: fits(headingRect),
+          viewport: {
+            width: window.innerWidth,
+            height: window.innerHeight,
+            deviceScaleFactor: window.devicePixelRatio,
+            visualViewportScale: window.visualViewport?.scale ?? null,
+            cssZoom: getComputedStyle(root).zoom,
+            browserChromeZoom: "not observable in the managed headless browser; not inferred from device scale",
+          },
+          document: { clientWidth: root.clientWidth, scrollWidth: root.scrollWidth, horizontalOverflow: root.scrollWidth - root.clientWidth },
+          shell: {
+            selectedMode: document.querySelector("#psb-colormode-dropdown")?.getAttribute("data-psb-selected-mode") ?? null,
+            actualMode: root.classList.contains("psb:dark") ? "dark" : "light",
+            systemScheme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+          },
+          productTheme: document.querySelector(".threadline-ui[data-tl-theme]")?.getAttribute("data-tl-theme") ?? null,
+          statusText: status?.textContent?.replace(/\s+/g, " ").trim() ?? null,
+          headingText: heading?.textContent?.replace(/\s+/g, " ").trim() ?? null,
+        };
+      });
+      expect(topViewport.scroll.windowY, `window begins at the top for ${width}px ${mode}`).toBe(0);
+      expect(topViewport.scroll.storybookTop, `Storybook scrollport begins at the top for ${width}px ${mode}`).toBe(0);
+      expect(topViewport.scrollport, `Storybook scrollport exists for ${width}px ${mode}`).not.toBeNull();
+      expect(topViewport.shell.selectedMode).toBe(mode);
+      expect(topViewport.shell.actualMode).toBe(mode);
+      expect(topViewport.productTheme).toBe("dark");
+      expect(topViewport.viewport).toMatchObject({ width, height: 900, deviceScaleFactor: 1, visualViewportScale: 1, cssZoom: "1" });
+      expect(topViewport.statusText).toBe("Ready for tracked tables");
+      expect(topViewport.headingText).toBe(expectedHeading);
+      if (target.state === "after") {
+        expect(topViewport.document.scrollWidth, `no horizontal overflow at ${width}px ${mode}`).toBe(topViewport.document.clientWidth);
+      }
+      if (target.state === "after") {
+        expect(topViewport.statusFits, `status fits the initial Storybook scrollport at ${width}px ${mode}`).toBe(true);
+        expect(topViewport.headingFits, `complete heading fits the initial Storybook scrollport at ${width}px ${mode}`).toBe(true);
+      }
+
+      const clipping = await region.evaluate((root) => {
+        const items = Array.from(root.querySelectorAll<HTMLElement>(".tl-coverage-verdict__status, .tl-coverage-verdict__title, .tl-coverage-verdict__count, .tl-coverage-verdict__next-step"));
+        return items.flatMap((item) => {
+          const rect = item.getBoundingClientRect();
+          const clippedBy = [];
+          for (let ancestor = item.parentElement; ancestor && root.contains(ancestor); ancestor = ancestor.parentElement) {
+            const style = getComputedStyle(ancestor);
+            const ancestorRect = ancestor.getBoundingClientRect();
+            if (["hidden", "clip"].includes(style.overflowX) && (rect.left < ancestorRect.left || rect.right > ancestorRect.right)) {
+              clippedBy.push({ element: ancestor.tagName.toLowerCase(), axis: "x" });
+            }
+            if (["hidden", "clip"].includes(style.overflowY) && (rect.top < ancestorRect.top || rect.bottom > ancestorRect.bottom)) {
+              clippedBy.push({ element: ancestor.tagName.toLowerCase(), axis: "y" });
+            }
+          }
+          return clippedBy.map((ancestor) => ({ item: item.className, ancestor }));
+        });
+      });
+      if (target.state === "after") expect(clipping, `verdict content is not clipped at ${width}px ${mode}`).toEqual([]);
+
+      const screenshot = await retainEvidence(
+        testInfo,
+        `coverage-story-${width}-top-${mode}.png`,
+        await page.screenshot({ animations: "disabled" }),
+        "image/png",
+        target,
+      );
+      observations.push({ width, mode, systemScheme: topViewport.shell.systemScheme, topViewport, clipping, screenshot });
+    }
+  }
+
+  await setStorybookColorMode(page, "dark");
+  const wideChecks = [];
+  for (const width of [768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
+    await expect(status).toHaveText("Ready for tracked tables");
+    await expect(heading).toHaveText(expectedHeading);
+    await expect(countRows).toHaveCount(3);
+    await expect(nextStep).toHaveText(expectedNextStep);
+    const actualCounts = await countRows.evaluateAll((rows) => rows.map((row) => ({
+      label: (row.querySelector("dt")?.innerText ?? row.querySelector("dt")?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      value: (row.querySelector("dd")?.innerText ?? row.querySelector("dd")?.textContent ?? "").replace(/\s+/g, " ").trim(),
+    })));
+    expect(actualCounts, `exact Coverage counts at ${width}px`).toEqual(expectedCounts);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `no horizontal overflow at ${width}px`).toBe(0);
+    wideChecks.push({ width, actualCounts, nextStep: await nextStep.innerText(), overflow });
+  }
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const hiddenTextNegativeControl = await runHiddenStoryTextNegativeControl(status, "Ready for tracked tables");
+  expect(hiddenTextNegativeControl.passed, "hidden-text control rejects an invisible readiness status").toBe(true);
+  await expect(status).toBeVisible();
+
+  let expandedDocumentation = null;
+  if (target.state === "after") {
+    const readMore = page.locator("#psb-read-more");
+    if (await readMore.isVisible()) await readMore.click();
+    const body = page.locator("#psb-doc-next");
+    await expect(body).toBeVisible();
+    expandedDocumentation = (await body.innerText()).replace(/\s+/g, " ").trim();
+    for (const marker of [
+      "tracked-ready",
+      "three covered tables",
+      "schema_migrations",
+      "database migration history",
+      "schema selection",
+      "authorization",
+      "database reads",
+      "refresh",
+      "remediation",
+    ]) {
+      expect(expandedDocumentation, `expanded native documentation must include ${marker}`).toContain(marker);
+    }
+    const bodyOutsideTheme = await body.evaluate((element) => element.closest(".threadline-ui") === null);
+    expect(bodyOutsideTheme).toBe(true);
+  }
+
+  const artifact = await retainEvidence(
+    testInfo,
+    "coverage-story-observation.json",
+    `${JSON.stringify({
+      route: story.path,
+      fixtureId: "fixture.coverage-readiness-ordinary",
+      representedState: "tracked-ready",
+      captureState: target.state,
+      captureId: target.runId,
+      documentation: { ...documentationEvidence, expandedBody: expandedDocumentation },
+      observations,
+      wideChecks,
+      hiddenTextNegativeControl,
+      limitations: [
+        "This static Storybook route uses the supplied fixture, not the mounted route's database query.",
+        "Mounted Coverage retains authorization, schema selection, database reads, refresh and remediation.",
+        "Browser chrome zoom is not observable in the managed headless browser.",
+      ],
+    }, null, 2)}\n`,
+    "application/json",
+    target,
+  );
+  return { observations, wideChecks, hiddenTextNegativeControl, artifact };
 }
 
 async function inspectDataTableScroll(page: Page) {
@@ -1920,14 +2277,18 @@ test.describe("operator Storybook maintainer lane", () => {
   for (const story of representativeStories) {
     test(`renders the representative ${story.category} story`, async ({ page }, testInfo) => {
       if (reportedStoryPaths.has(story.path)) {
-        const evidenceTarget = story.path === coverageStoryPath ? phase258EvidenceTarget() : phase257EvidenceTarget;
+        const evidenceTarget = evidenceTargetForStory(testInfo, story.path);
         await page.setViewportSize({ width: 1280, height: 900 });
         const finishResourceCapture = beginResourceCapture(page);
         await page.goto(story.path);
         const resources = await finishResourceCapture();
         const identity =
           story.path === coverageStoryPath
-            ? collectPhase258ServingIdentity(page, story.path, resources, evidenceTarget)
+            ? evidenceTarget.phase === "259"
+              ? collectPhase259ServingIdentity(page, story.path, resources, evidenceTarget)
+              : evidenceTarget.phase === "258"
+                ? collectPhase258ServingIdentity(page, story.path, resources, evidenceTarget)
+                : collectServingIdentity(page, story.path, resources)
             : collectServingIdentity(page, story.path, resources);
         const identityArtifact = await retainEvidence(
           testInfo,
@@ -1938,10 +2299,17 @@ test.describe("operator Storybook maintainer lane", () => {
         );
 
         if (story.path === coverageStoryPath) {
-          console.info(`[phase-258 identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
-          assertPhase258ServingIdentity(identity as ReturnType<typeof collectPhase258ServingIdentity>);
+          if (evidenceTarget.phase === "259") {
+            console.info(`[phase-259 identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
+            expect((identity as ReturnType<typeof collectPhase259ServingIdentity>).phase259.captureId).toBe(evidenceTarget.runId);
+          } else if (evidenceTarget.phase === "258") {
+            console.info(`[phase-258 identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
+            assertPhase258ServingIdentity(identity as ReturnType<typeof collectPhase258ServingIdentity>);
+          } else {
+            console.info(`[phase-${evidenceTarget.phase} identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
+          }
         } else {
-          console.info(`[phase-257 identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
+          console.info(`[phase-${evidenceTarget.phase} identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
           assertServingIdentity(identity);
         }
 
@@ -1958,7 +2326,7 @@ test.describe("operator Storybook maintainer lane", () => {
 
         if (story.path === coverageStoryPath) {
           const observation = await collectCoverageStoryEvidence(page, testInfo, story, evidenceTarget);
-          console.info(`[phase-258 rendered] route=${story.path} identity=${identityArtifact} assets=${inlineAssetsArtifact} observation=${observation.artifact}`);
+          console.info(`[phase-${evidenceTarget.phase} rendered] route=${story.path} identity=${identityArtifact} assets=${inlineAssetsArtifact} observation=${observation.artifact}`);
           return;
         }
 
