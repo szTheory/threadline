@@ -608,10 +608,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert fixture_source =~ "def operations_coverage_readiness do"
     assert fixture_source =~ "fixture.coverage-readiness-ordinary"
     assert fixture_source =~ "represented_state: \"tracked-ready\""
+
     for marker <- [
           "route.coverage",
           "job.operator-coverage-readiness",
-          "Coverage audit readiness example",
+          "Static table audit readiness example",
           "schema selection",
           "authorization",
           "database reads",
@@ -631,6 +632,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     Code.ensure_loaded!(module)
 
     doc = apply(module, :doc, []) |> String.trim()
+
     summary =
       "Review audit readiness for `/coverage` (`route.coverage`) / `job.operator-coverage-readiness` with `fixture.coverage-readiness-ordinary`; this is static, not a host DB read."
 
@@ -641,7 +643,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "three covered tables",
           "schema_migrations",
           "database migration history",
-          "Mounted `/coverage` owns schema selection, authorization, database reads, refresh and remediation."
+          "The mounted `/coverage` route owns schema selection, authorization, database reads, refresh and remediation."
         ] do
       assert doc =~ marker, "missing native Coverage documentation marker #{marker}"
     end
@@ -703,7 +705,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           content
         ) and
         not Regex.match?(
-          ~r/<[^>]*\bhidden(?:\s|=|>)/i|style="[^"]*(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0)/i,
+          ~r/<[^>]*\bhidden(?:\s|=|>)/i,
+          content
+        ) and
+        not Regex.match?(
+          ~r/style="[^"]*(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0)/i,
           content
         )
     end
@@ -714,6 +720,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       String.replace(verdict, "<section", ~s(<section phx-click="refresh"), global: false)
 
     refute static_verdict_is_valid?.(wired_control)
+
     hidden_verdict =
       String.replace(verdict, "<section", ~s(<section style="display:none"), global: false)
 
