@@ -4,16 +4,16 @@ milestone: v1.51
 current_phase: 259
 current_phase_name: Separate Storybook Notes from Product Previews
 status: executing
-stopped_at: Phase 259 plans independently verified; ready to execute
-last_updated: "2026-11-17T16:19:54.674Z"
+stopped_at: Completed 259-01-PLAN.md
+last_updated: "2026-11-17T17:53:09.304Z"
 last_activity: 2026-11-17
-last_activity_desc: Phase 259 planning complete; four plans cover both requirements
-state_head: 3e302f5691738e3f110920f8209565aeea8fbfd6
+last_activity_desc: Phase 259 Plan 01 complete; Plan 02 ready
+state_head: 56cf8fe0d4758d14f73b74469d6edd4aafbaab3e
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
+  completed_plans: 1
 milestone_name: PhoenixStorybook Catalog Structure and Granularity
 ---
 
@@ -24,20 +24,25 @@ milestone_name: PhoenixStorybook Catalog Structure and Granularity
 See [PROJECT](PROJECT.md), updated 2026-11-17 after the v1.50 review and v1.51 selection.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.51 catalog migration; Phase 259 separates Storybook notes from product previews and corrects Coverage's narrow first view.
+**Current focus:** Phase 259 Plan 02 — Native Modal and Drawer previews
 
 ## Current Position
 
-Phase: 259 (Separate Storybook Notes from Product Previews) — READY TO EXECUTE
-Plan: 0 of 4 complete
-Status: Ready to execute
-Last activity: 2026-11-17 — Phase 259 plans independently verified; four plans cover both requirements
+Phase: 259 (Separate Storybook Notes from Product Previews) — EXECUTING
+Plan: 2 of 4 (1 complete)
+Status: Executing Phase 259 Plan 02
+Last activity: 2026-11-17 — Phase 259 Plan 01 complete; Plan 02 ready
 
-Progress: [░░░░░░░░░░] 0% (0/3 phases; 0/4 plans complete in the active phase)
+Progress: [██▌░░░░░░░] 25% (0/3 phases; 1/4 plans complete in the active phase)
 
 ## Performance Metrics
 
-v1.51 has no completed plans or measured execution duration. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
+v1.51 has one completed plan with measured execution duration; no phase is complete yet. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 259 P01 | 65 min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -50,6 +55,7 @@ v1.51 has no completed plans or measured execution duration. Historical timing r
 - The canonical journey inventory owns `job.operator-coverage-readiness` and `/coverage`. Exports and Retention already have stories. Phase 258 uses a small internal verdict renderer shared with the mounted route; its static story stays inert and the mounted route retains operational behavior.
 - Static stories do not own routing, authorization, selected-schema/query state, database reads, refresh, downloads or focus. Keep those with mounted owners and reuse affected existing checks; cheap consistency checks precede longer checks.
 - November 15 screenshots predate completed preview/overlay cleanup. Establish actual served checkout/assets/theme/viewport/zoom before classifying current defects. Keep final evidence and limits source-bound; no broad matrix, new dependency, React/Fablebook, new CI lane or package release.
+- [Phase 259]: Keep Coverage heading tracking locally at -0.01em; leave global tokens unchanged.
 
 ### Retained Lessons and Boundaries
 
@@ -89,15 +95,15 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 
 ## Session Continuity
 
-Last session: 2026-11-17T15:53:28.467Z
-Stopped at: Phase 259 UI-SPEC approved
-Resume file: .planning/phases/259-separate-storybook-notes-from-product-previews/259-UI-SPEC.md
+Last session: 2026-11-17T17:53:09.288Z
+Stopped at: Completed 259-01-PLAN.md
+Resume file: .planning/phases/259-separate-storybook-notes-from-product-previews/259-02-PLAN.md
 
 ## Next Actor
 
-The agent acts next: plan and execute Phase 259 using the accepted catalog research, then continue ordinary authorized work through Phases 260 and 261. No user acknowledgment or routine UAT is needed. Ask only at a real scope/security/compatibility/spend/publication boundary, and stop for the requested milestone-end design review after automated acceptance. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+The agent acts next: execute Phase 259 Plan 02 (native Modal/Drawer previews), then continue Plans 03 and 04 using the accepted catalog research. No user acknowledgment or routine UAT is needed. Ask only at a real scope/security/compatibility/spend/publication boundary, and stop for the requested milestone-end design review after automated acceptance. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
 
 ## Operator Next Steps
 
-- Plan Phase 259 with `$gsd-plan-phase 259`; reuse the completed decision-cluster research and the owner's concrete feedback.
-- Carry each phase through implementation and focused checks/review; reconcile all 14 current stories and existing journey inventory before v1.51 acceptance.
+- Execute `.planning/phases/259-separate-storybook-notes-from-product-previews/259-02-PLAN.md` next; preserve the proven Coverage documentation/product boundary.
+- Carry the remaining plans through focused implementation and review; reconcile all 14 stories with the existing journey inventory before v1.51 acceptance.

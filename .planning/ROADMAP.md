@@ -35,14 +35,24 @@ Numbering continues after archived Phase 258.
   2. Coverage's actual readiness verdict is visible in the initial review view at 320px and 375px under recorded viewport, zoom, theme, and Storybook-shell conditions; concise contextual notes remain accessible without a wall of text ahead of it.
   3. A reviewer can inspect Coverage's shared production heading with approved explicit size, weight, line height, and tracking, and can still distinguish its supplied static fixture from live database inspection.
   4. The annotation convention uses PhoenixStorybook 1.2.0's existing documentation/variation facilities and preserves its recognizable chrome in both Storybook color modes.
-**Plans**: 4 plans
+**Plans**: 1/4 plans executed
 **UI hint**: yes
 
 Plans:
-- [ ] 259-01-PLAN.md — Prove Coverage's native notes, narrow first view and explicit production heading metrics.
+**Wave 1**
+- [x] 259-01-PLAN.md — Prove Coverage's native notes, narrow first view and explicit production heading metrics.
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 259-02-PLAN.md — Prove native Modal/Drawer component notes and isolated previews with existing contracts.
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 259-03-PLAN.md — Migrate the six foundational/component stories and their existing contracts.
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 259-04-PLAN.md — Finish five higher-level stories and verify the fourteen-story boundary without hierarchy changes.
+
+**Cross-cutting constraints:** <!-- gsd:generated -->
+- PhoenixStorybook chrome, navigation and color-mode controls remain native and recognizable.
 
 **Planning constraints**: Introduce one example-owned convention rather than global CSS resets. Inspect brand parity/font owners before any shared type correction. Capture current reported surfaces before edits when a matched comparison is claimed. Establish the reusable native component template needed by Phase 260. Update affected existing contracts alongside markup; each phase runs its own focused acceptance, so Phase 261 is not a substitute for verifying earlier changes.
 
@@ -104,7 +114,7 @@ Phase 259 moves Storybook-owned annotations out of the product theme across ever
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 259. Separate Storybook Notes from Product Previews | 0/4 | Not started | — |
+| 259. Separate Storybook Notes from Product Previews | 1/4 | In Progress | — |
 | 260. Browse Individual Components and Meaningful Variations | 0/TBD | Not started | — |
 | 261. Navigate Named Groups, Screens, and User Flows | 0/TBD | Not started | — |
 
