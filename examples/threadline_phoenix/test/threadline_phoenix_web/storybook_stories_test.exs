@@ -714,6 +714,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert Enum.map(fixture.changes, & &1.operation) == [:insert, :update]
     assert Enum.flat_map(fixture.changes, & &1.fields) |> length() == 3
 
+    default_theme_html = render_acme_4521_story(nil)
+    assert default_theme_html =~ ~s|data-tl-theme="dark"|
+
     for theme <- ~w(dark light) do
       html = render_acme_4521_story(theme)
       assert html =~ ~s|data-tl-theme="#{theme}"|

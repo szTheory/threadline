@@ -34,7 +34,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory do
   def render(assigns) do
     assigns =
       assigns
-      |> assign_new(:theme, fn -> "dark" end)
+      |> assign(:theme, Map.get(assigns, :theme) || "dark")
       |> assign(:transaction, Fixtures.acme_4521_transaction())
       |> assign(:changes, render_changes(Fixtures.acme_4521_transaction().changes))
 

@@ -155,7 +155,7 @@ async function expectNoHorizontalOverflow(page: Page) {
 }
 
 async function expectThreadlinePreview(page: Page, marker: string) {
-  const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+  const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
 
   await expect(preview).toBeVisible();
   await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system)$/);
@@ -2415,7 +2415,7 @@ async function collectReportedStoryScenario(
       break;
     }
     case "/dev/storybook/patterns/acme_4521_transaction": {
-      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+      const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
       await expect(preview.locator(".tl-page__title")).toHaveText("Acme #4521 Support investigation");
       await expect(preview.locator(".tl-page__lede")).toHaveCount(0);
       await expect(preview.getByRole("heading", { name: "Audit Transaction", exact: true })).toBeVisible();
@@ -2791,7 +2791,9 @@ test.describe("operator Storybook maintainer lane", () => {
           assertServingIdentity(identity);
         }
 
-        await page.locator(".threadline-ui[data-tl-theme]").first().waitFor({ state: "visible" });
+        const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
+        await preview.waitFor({ state: "visible" });
+        await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system)$/);
         const inlineAssets = await collectServedInlineAssets(page);
         const inlineAssetsArtifact = await retainEvidence(
           testInfo,
@@ -2820,11 +2822,11 @@ test.describe("operator Storybook maintainer lane", () => {
           assertFoundationProof(foundationProof);
         }
 
-        await expect(page.locator(".threadline-ui[data-tl-theme]").first()).toHaveAttribute(
+        await expect(preview).toHaveAttribute(
           "data-tl-theme",
           /^(dark|light|system)$/,
         );
-        await expect(page.locator(".threadline-ui[data-tl-theme]").first()).toContainText(story.marker);
+        await expect(preview).toContainText(story.marker);
         const layout = await collectReportedStoryLayout(page, story, testInfo, evidenceTarget);
         const scenario = await collectReportedStoryScenario(page, story, testInfo, evidenceTarget);
         console.info(
