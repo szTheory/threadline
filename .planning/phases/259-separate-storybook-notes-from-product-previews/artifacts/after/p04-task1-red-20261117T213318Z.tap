@@ -1,0 +1,10 @@
+1..1
+not ok 1 - test Groups, Patterns, and Acme keep native documentation outside product compositions
+  # 1) test Groups, Patterns, and Acme keep native documentation outside product compositions (ThreadlinePhoenixWeb.StorybookStoriesTest)
+  #      test/threadline_phoenix_web/storybook_stories_test.exs:520
+  #      groups/operator_groups.story.exs must identify its purpose in native Storybook documentation
+  #      code: for {module, path, purpose, documentation_markers, preview_annotations, product_markers} <- stories do
+  #      stacktrace:
+  #        test/threadline_phoenix_web/storybook_stories_test.exs:553: anonymous fn/2 in ThreadlinePhoenixWeb.StorybookStoriesTest."test Groups, Patterns, and Acme keep native documentation outside product compositions"/1
+  #        (elixir 1.17.3) lib/enum.ex:2531: Enum."-reduce/3-lists^foldl/2-0-"/3
+  #        test/threadline_phoenix_web/storybook_stories_test.exs:548: (test)

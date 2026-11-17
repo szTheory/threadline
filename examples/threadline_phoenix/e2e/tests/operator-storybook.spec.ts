@@ -25,8 +25,13 @@ const representativeStories = [
   { category: "drawer", path: "/dev/storybook/overlays/drawer", marker: "Open audit filters" },
   { category: "data display", path: "/dev/storybook/data_display/data_table", marker: "ticket.reopened" },
   { category: "disclosures", path: "/dev/storybook/overlays/disclosures", marker: "Timeline stale" },
-  { category: "group", path: "/dev/storybook/groups/operator_groups", marker: "Recurring operator groups" },
-  { category: "pattern", path: "/dev/storybook/patterns/operator_patterns", marker: "Small operator patterns" },
+  { category: "group", path: "/dev/storybook/groups/operator_groups", marker: "ticket.reopened" },
+  { category: "pattern", path: "/dev/storybook/patterns/operator_patterns", marker: "Ticket reply changed" },
+  {
+    category: "transaction excerpt",
+    path: "/dev/storybook/patterns/acme_4521_transaction",
+    marker: "Audit Transaction",
+  },
   { category: "operations export", path: "/dev/storybook/operations/exports", marker: "Static Operations Export" },
   { category: "operations retention", path: "/dev/storybook/operations/retention", marker: "Static Operations Retention" },
   {
@@ -81,6 +86,31 @@ const pageStoryDocumentation = {
     purpose: "Disclosure and overlay examples",
     provenance: "curated Storybook fixtures",
     limitation: "These previews do not establish host authorization or keyboard-focus behavior.",
+  },
+  "/dev/storybook/groups/operator_groups": {
+    purpose: "Recurring operator groups",
+    provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    limitation: "The full stress registry is not generated into Storybook navigation.",
+  },
+  "/dev/storybook/patterns/operator_patterns": {
+    purpose: "Small operator patterns",
+    provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    limitation: "These examples document component composition only and do not establish mounted flows.",
+  },
+  "/dev/storybook/patterns/acme_4521_transaction": {
+    purpose: "Acme #4521 transaction excerpt",
+    provenance: "fixture-manifest-ticket",
+    limitation: "Static composition establishes no route, authorization, query, database, clipboard, focus or mutation behavior.",
+  },
+  "/dev/storybook/operations/exports": {
+    purpose: "Export status scenes",
+    provenance: "scenario.acme-4521-investigation",
+    limitation: "Static examples do not establish permissions, query results, file availability, downloads, persistence or reconnect safety.",
+  },
+  "/dev/storybook/operations/retention": {
+    purpose: "Retention history and estimate scenes",
+    provenance: "completed-small14-row record",
+    limitation: "Static composition cannot establish permissions, SQL counts, persistence or reconnect safety.",
   },
 } as const;
 const viewportWidths = [320, 375, 768];
@@ -217,6 +247,28 @@ async function inspectPageStoryDocumentation(page: Page, storyPath: keyof typeof
   };
 }
 
+async function isNativeStoryDocumentation(locator: Locator) {
+  return (await locator.count()) === 1 && locator.evaluate((element) => element.closest(".threadline-ui") === null);
+}
+
+async function runMisplacedDocumentationNegativeControl(page: Page) {
+  const markerText = "Phase 259 misplaced Storybook documentation control";
+  const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+
+  await preview.evaluate((root, text) => {
+    const marker = document.createElement("p");
+    marker.dataset.phase259BoundaryNegativeControl = "true";
+    marker.textContent = text;
+    root.append(marker);
+  }, markerText);
+
+  const injectedDocumentation = page.getByText(markerText, { exact: true });
+  const acceptedAsNative = await isNativeStoryDocumentation(injectedDocumentation);
+  expect(acceptedAsNative, "documentation injected into .threadline-ui must be rejected as native").toBe(false);
+
+  return { markerText, acceptedAsNative, rejectedInsideProductPreview: true };
+}
+
 async function inspectVisibleStoryText(locator: Locator, expectedText: string) {
   const count = await locator.count();
   if (count !== 1) {
@@ -297,6 +349,11 @@ const phase258Directory = ".planning/phases/258-present-coverage-readiness-with-
 const phase258NewSourcePaths = [
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
   "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs",
+  "examples/threadline_phoenix/storybook/groups/operator_groups.story.exs",
+  "examples/threadline_phoenix/storybook/patterns/operator_patterns.story.exs",
+  "examples/threadline_phoenix/storybook/patterns/acme_4521_transaction.story.exs",
+  "examples/threadline_phoenix/storybook/operations/exports.story.exs",
+  "examples/threadline_phoenix/storybook/operations/retention.story.exs",
 ];
 const phase258SourceReceiptPaths = [
   "lib/threadline/operator_surface/live/coverage_live.ex",
@@ -421,6 +478,9 @@ const reportedStorySources = [
   "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
   "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
   "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
+  "examples/threadline_phoenix/storybook/patterns/operator_patterns.story.exs",
+  "examples/threadline_phoenix/storybook/patterns/acme_4521_transaction.story.exs",
+  "examples/threadline_phoenix/storybook/operations/retention.story.exs",
 ];
 const reportedStoryPaths = new Set([
   "/dev/storybook/primitives/button",
@@ -430,6 +490,9 @@ const reportedStoryPaths = new Set([
   "/dev/storybook/foundations/index",
   "/dev/storybook/groups/operator_groups",
   "/dev/storybook/operations/exports",
+  "/dev/storybook/operations/retention",
+  "/dev/storybook/patterns/operator_patterns",
+  "/dev/storybook/patterns/acme_4521_transaction",
   "/dev/storybook/overlays/modal",
   "/dev/storybook/overlays/drawer",
   "/dev/storybook/overlays/disclosures",
@@ -442,6 +505,11 @@ const phase259PageStoryPaths = new Set([
   "/dev/storybook/states/data_state",
   "/dev/storybook/data_display/data_table",
   "/dev/storybook/overlays/disclosures",
+  "/dev/storybook/groups/operator_groups",
+  "/dev/storybook/patterns/operator_patterns",
+  "/dev/storybook/patterns/acme_4521_transaction",
+  "/dev/storybook/operations/exports",
+  "/dev/storybook/operations/retention",
 ]);
 const approvedFontAssets = [
   {
@@ -2310,16 +2378,45 @@ async function collectReportedStoryScenario(
       break;
     }
     case "/dev/storybook/groups/operator_groups": {
-      const modalLink = page.getByRole("link", { name: "Review the modal interaction", exact: true });
-      await expect(modalLink).toHaveAttribute("href", "/dev/storybook/overlays/modal");
+      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+      await expect(preview).toContainText("ticket.reopened");
+      await expect(preview).toContainText("Transaction detail group");
+      await expect(preview.locator('a[href^="/dev/storybook/"]')).toHaveCount(0);
       const modalCount = await page.locator(".tl-modal-container").count();
       const dialogCount = await page.getByRole("dialog").count();
       expect(modalCount, "the Groups route must not open the separate Modal story").toBe(0);
       expect(dialogCount, "the Groups route must not block on an unrelated dialog").toBe(0);
+      const nativeDocumentation = await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
+      const negativeControl = await runMisplacedDocumentationNegativeControl(page);
       scenario = {
-        modalLink: { text: await modalLink.innerText(), href: await modalLink.getAttribute("href") },
+        productContent: await preview.innerText(),
+        nativeDocumentation,
+        negativeControl,
         unrelatedModalPanels: modalCount,
         unrelatedDialogs: dialogCount,
+      };
+      break;
+    }
+    case "/dev/storybook/patterns/operator_patterns": {
+      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+      await expect(preview.getByRole("heading", { name: "Ticket reply changed", exact: true })).toBeVisible();
+      await expect(preview.getByRole("button", { name: "Prune records permanently", exact: true })).toBeVisible();
+      await expect(preview.locator('a[href^="/dev/storybook/"]')).toHaveCount(0);
+      scenario = {
+        productContent: await preview.innerText(),
+        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
+      };
+      break;
+    }
+    case "/dev/storybook/patterns/acme_4521_transaction": {
+      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+      await expect(preview.locator(".tl-page__title")).toHaveText("Acme #4521 Support investigation");
+      await expect(preview.locator(".tl-page__lede")).toHaveCount(0);
+      await expect(preview.getByRole("heading", { name: "Audit Transaction", exact: true })).toBeVisible();
+      await expect(preview.locator(".tl-change")).toHaveCount(2);
+      scenario = {
+        productContent: await preview.innerText(),
+        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
       };
       break;
     }

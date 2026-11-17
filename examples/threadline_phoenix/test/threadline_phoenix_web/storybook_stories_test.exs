@@ -517,6 +517,58 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute source =~ "operator-stress"
   end
 
+  test "Groups, Patterns, and Acme keep native documentation outside product compositions" do
+    stories = [
+      {
+        ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory,
+        "groups/operator_groups.story.exs",
+        "Recurring operator groups",
+        ["group.toolbar.current", "group.data-panel.current", "group.permission-denied.current"],
+        ["Recurring operator groups", "fixture provenance", "group.toolbar.current", "Destructive modal group"],
+        ["ticket.reopened", "Transaction detail group"]
+      },
+      {
+        ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory,
+        "patterns/operator_patterns.story.exs",
+        "Small operator patterns",
+        ["toolbar plus filters", "detail header plus metadata", "permission denied"],
+        ["Small operator patterns", "toolbar plus filters", "inert destructive modal", "Pattern source"],
+        ["Ticket reply changed", "Prune records permanently"]
+      },
+      {
+        ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory,
+        "patterns/acme_4521_transaction.story.exs",
+        "Acme #4521 transaction excerpt",
+        ["route.transaction", "job.acme-4521-investigation", "fixture-manifest-ticket"],
+        ["Transaction · populated ordinary fixture", "route.transaction", "proof-4521-db"],
+        ["Acme #4521 Support investigation", "Audit Transaction", "walk-acme-4521-close"]
+      }
+    ]
+
+    for {module, path, purpose, documentation_markers, preview_annotations, product_markers} <- stories do
+      Code.ensure_loaded!(module)
+      doc = apply(module, :doc, [])
+      html = render_story(module)
+
+      assert doc =~ purpose, "#{path} must identify its purpose in native Storybook documentation"
+
+      for marker <- documentation_markers do
+        assert doc =~ marker, "#{path} must retain #{marker} in native Storybook documentation"
+      end
+
+      assert html =~ ~s|class="threadline-ui"|
+
+      for annotation <- preview_annotations do
+        refute html =~ annotation,
+               "#{path} must not render Storybook-authored annotation #{annotation} as product UI"
+      end
+
+      for marker <- product_markers do
+        assert html =~ marker, "#{path} must retain production content #{marker}"
+      end
+    end
+  end
+
   test "Phase252 Operations Export is a pure static composition of the production renderer" do
     source = story_file!("operations/exports.story.exs")
     assert source =~ "ExportStatusLive.Components.job_history"
@@ -999,6 +1051,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     Phoenix.LiveViewTest.render_component(
       fn assigns -> apply(module, :render, [assigns]) end,
       %{theme: theme}
+    )
+  end
+
+  defp render_story(module) do
+    Phoenix.LiveViewTest.render_component(
+      fn assigns -> apply(module, :render, [assigns]) end,
+      %{}
     )
   end
 
