@@ -1,5 +1,6 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Overlays.ModalStory do
   use PhoenixStorybook.Story, :component
+  defoverridable doc: 0
 
   @moduledoc """
   An inert destructive-confirmation example. It starts closed so reviewers can inspect the
@@ -10,30 +11,40 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.ModalStory do
   alias Threadline.OperatorSurface.UI
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
+  alias PhoenixStorybook.Rendering.MarkdownRenderer
+
+  def doc do
+    %Doc{
+      header: MarkdownRenderer.markdown_to_html("Destructive retention confirmation"),
+      body:
+        MarkdownRenderer.markdown_to_html("""
+        This example uses the long_id audit reference from the Threadline sample fixtures.
+
+        The mounted retention route owns authorization and deletion. The destructive button is
+        intentionally unbound. Local open and close controls do not establish mounted focus or
+        retention behavior.
+        """)
+    }
+  end
 
   def function, do: &UI.Overlay.modal/1
 
   def aliases, do: [Threadline.OperatorSurface.UI]
 
   def imports do
-    [{Wrapper, [threadline_preview: 1, preview_section: 1]}]
+    [{Wrapper, [threadline_preview: 1]}]
   end
 
   def template do
     """
     <.threadline_preview theme="dark">
-      <.preview_section
-        title="Destructive confirmation modal"
-        description="An isolated, inert example of the permanent retention-prune confirmation."
+      <button
+        type="button"
+        class="tl-button tl-button--primary"
+        phx-click={JS.push("psb-assign", value: %{variation_id: :default, show: true})}
       >
-        <button
-          type="button"
-          class="tl-button tl-button--primary"
-          phx-click={JS.push("psb-assign", value: %{variation_id: :default, show: true})}
-        >
-          Review prune confirmation
-        </button>
-      </.preview_section>
+        Review prune confirmation
+      </button>
       <%= if @psb_variation_attrs[0][:show] do %>
         <.psb-variation/>
       <% end %>
@@ -47,7 +58,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.ModalStory do
     [
       %Variation{
         id: :default,
-        description: "Open the modal to inspect its keyboard and focus behavior.",
+        description: "Open the modal to inspect the production confirmation and local controls.",
+        note:
+          "The destructive button is intentionally unbound. Escape, Cancel, and backdrop click are local preview controls; they do not establish mounted keyboard focus or retention behavior.",
         attributes: %{
           show: false,
           on_cancel: JS.push("psb-assign", value: %{variation_id: :default, show: false})
@@ -59,13 +72,13 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.ModalStory do
               Prune retention window permanently?
             </h2>
             <p id="modal-story-single-default-description" class="tl-page__lede">
-              Type default exactly. This static preview documents focus and keyboard expectations only.
+              Permanently remove audit records older than the configured retention window.
             </p>
             <UI.Display.kv>
               <:item key="Audit Transaction">
-                <UI.Display.ref value="#{long_id}" kind="correlation" copy_label="Copy inert modal reference" />
+                <UI.Display.ref value="#{long_id}" kind="correlation" copy_label="Copy audit transaction reference" />
               </:item>
-              <:item key="Consequence">Permanently deletes audit records older than the retention window.</:item>
+              <:item key="Consequence">Permanently removes audit records older than the configured retention window.</:item>
             </UI.Display.kv>
             <label class="tl-label" for="storybook-prune-confirm">Confirmation text</label>
             <input

@@ -40,7 +40,7 @@ const overlayNativeDocumentation = {
     provenance: "This example uses the long_id audit reference from the Threadline sample fixtures.",
     limitation: "The mounted retention route owns authorization and deletion.",
     variation: "Open the modal to inspect the production confirmation and local controls.",
-    note: "The destructive button is intentionally unbound. Local open and close controls do not establish mounted focus or retention behavior.",
+    note: "The destructive button is intentionally unbound. Escape, Cancel, and backdrop click are local preview controls; they do not establish mounted keyboard focus or retention behavior.",
   },
   "/dev/storybook/overlays/drawer": {
     purpose: "Audit action filter drawer",

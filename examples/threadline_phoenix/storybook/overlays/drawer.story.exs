@@ -1,37 +1,47 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DrawerStory do
   use PhoenixStorybook.Story, :component
+  defoverridable doc: 0
 
   @moduledoc """
-  A static audit-filter drawer. It starts closed and opens from its own trigger, so its overlay
-  and focus behavior can be reviewed without competing with another fixed layer.
+  A local audit-filter preview. It starts closed and opens from its own trigger, so its production
+  composition and local close controls can be reviewed without competing with another fixed layer.
   """
 
   alias Threadline.OperatorSurface.UI
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
+  alias PhoenixStorybook.Rendering.MarkdownRenderer
+
+  def doc do
+    %Doc{
+      header: MarkdownRenderer.markdown_to_html("Audit action filter drawer"),
+      body:
+        MarkdownRenderer.markdown_to_html("""
+        This example uses the representative audit action value ticket.reopened.
+
+        Mounted route filtering remains with the host activity screen. Apply filters and Cancel
+        only close this preview; they do not filter host data or establish mounted focus behavior.
+        """)
+    }
+  end
 
   def function, do: &UI.Overlay.drawer/1
 
   def aliases, do: [Threadline.OperatorSurface.UI]
 
   def imports do
-    [{Wrapper, [threadline_preview: 1, preview_section: 1]}]
+    [{Wrapper, [threadline_preview: 1]}]
   end
 
   def template do
     """
     <.threadline_preview theme="dark">
-      <.preview_section
-        title="Audit filter drawer"
-        description="An isolated filter panel with its own trigger and dismissal controls."
+      <button
+        type="button"
+        class="tl-button tl-button--primary"
+        phx-click={JS.push("psb-assign", value: %{show: true})}
       >
-        <button
-          type="button"
-          class="tl-button tl-button--primary"
-          phx-click={JS.push("psb-assign", value: %{show: true})}
-        >
-          Open audit filters
-        </button>
-      </.preview_section>
+        Open audit filters
+      </button>
       <%= if @psb_variation_attrs[0][:show] do %>
         <.psb-variation/>
       <% end %>
@@ -43,7 +53,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DrawerStory do
     [
       %Variation{
         id: :default,
-        description: "Open the drawer to inspect focus entry and dismissal behavior.",
+        description:
+          "Open the drawer to inspect the production filter field and local close controls.",
+        note:
+          "Apply filters and Cancel only close this preview; they do not filter host data or establish mounted focus behavior.",
         attributes: %{
           show: false,
           on_cancel: JS.push("psb-assign", value: %{variation_id: :default, show: false})
@@ -55,14 +68,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DrawerStory do
               Audit filter drawer
             </h2>
             <p id="drawer-story-single-default-description" class="tl-page__lede">
-              Review focus and dismissal behavior in this isolated drawer preview.
+              Filter the activity list to matching audit actions.
             </p>
             <UI.Form.field
               id="drawer-action"
               name="drawer_action"
               label="Audit Action"
               value="ticket.reopened"
-              help_text="Use Apply filters or Cancel to close this preview."
+              help_text="Filter the activity list to matching audit actions."
             />
             <UI.Display.cluster justify="end">
               <button
