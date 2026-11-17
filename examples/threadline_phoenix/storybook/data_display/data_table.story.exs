@@ -7,13 +7,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.DataDisplay.DataTableStory do
 
   def doc do
     """
-    Data Display curated documentation covers forensic refs, key/value metadata,
-    responsive tables, data panels, code blocks, detail headers, and toolbar
-    coordination. Fixture provenance: static ugly samples plus allowlisted
+    Data Display examples
+
+    Fixture provenance: static ugly samples plus allowlisted
     Threadline.OperatorSurface.StressFixtures values. Accessibility notes: responsive
     data_table cells keep data-label parity, toolbar disabled state must be paired
-    with disabled controls, and data_panel keeps loading/empty/error states distinct.
-    Theme support: threadline_preview renders .threadline-ui with data-tl-theme.
+    with disabled controls, and data_panel keeps loading/empty/error states distinct. This
+    gallery covers forensic refs, key/value metadata, responsive tables, data panels, code
+    blocks, detail headers, and toolbar coordination.
+    Theme support: threadline_preview renders .threadline-ui with data-tl-theme. Preview
+    limitation: These static examples do not query host data or establish mounted permissions.
 
     Covered data display: UI.ref, UI.kv, UI.data_table, UI.data_panel, UI.code_block,
     UI.detail_header, and UI.toolbar. Ugly cases covered: long_id, null_fields,
@@ -74,8 +77,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.DataDisplay.DataTableStory do
 
     ~H"""
     <.threadline_preview theme="system">
-      <.preview_section title="Data Display contracts" description="Refs, metadata, tables, panels, code, headers, and toolbar coordination under representative ugly data.">
-        <UI.Display.stack gap="section">
+      <UI.Display.stack gap="section">
           <UI.Page.detail_header title="Audit Transaction #4521">
             <:metadata key="Audit Transaction">
               <UI.Display.ref value={@long_id} kind="correlation" copy_label="Copy Audit Transaction reference" />
@@ -162,8 +164,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.DataDisplay.DataTableStory do
       "captured_at_utc": "<%= @timezone.utc %>"
     <%= "}" %>
           </UI.Display.code_block>
-        </UI.Display.stack>
-      </.preview_section>
+      </UI.Display.stack>
     </.threadline_preview>
     """
   end

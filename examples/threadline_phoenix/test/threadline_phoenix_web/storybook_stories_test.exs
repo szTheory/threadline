@@ -280,6 +280,20 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     disclosures = story_file!("overlays/disclosures.story.exs")
+    states = story_file!("states/data_state.story.exs")
+    [state_doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, states, capture: :all_but_first)
+    [state_template] = Regex.run(~r/~H"""(.*?)"""/s, states, capture: :all_but_first)
+    [disclosure_template] = Regex.run(~r/~H"""(.*?)"""/s, disclosures, capture: :all_but_first)
+
+    for annotation <- ["Null fields and timezone boundary", "Pagination boundary and zero count"] do
+      assert state_doc =~ annotation,
+             "state variation guidance #{annotation} must live in native Storybook documentation"
+
+      refute state_template =~ annotation,
+             "state variation guidance #{annotation} must not render as product UI"
+    end
+
+    assert disclosure_template =~ "Recent audit activity is available for review."
 
     refute disclosures =~
              "Destructive modal and filter drawer previews are isolated in their own stories"

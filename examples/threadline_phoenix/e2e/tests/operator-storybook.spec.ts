@@ -20,10 +20,11 @@ const representativeStories = [
   { category: "foundation", path: "/dev/storybook/foundations/index", marker: "Follow what happened" },
   { category: "primitive", path: "/dev/storybook/primitives/button", marker: "Open Audit Transaction" },
   { category: "form", path: "/dev/storybook/forms/field", marker: "Audit Action" },
-  { category: "state", path: "/dev/storybook/states/data_state", marker: "Data-state variation groups" },
+  { category: "state", path: "/dev/storybook/states/data_state", marker: "Audit Changes appear after captured database transactions." },
   { category: "overlay", path: "/dev/storybook/overlays/modal", marker: "Review prune confirmation" },
   { category: "drawer", path: "/dev/storybook/overlays/drawer", marker: "Open audit filters" },
-  { category: "data display", path: "/dev/storybook/data_display/data_table", marker: "Data Display contracts" },
+  { category: "data display", path: "/dev/storybook/data_display/data_table", marker: "ticket.reopened" },
+  { category: "disclosures", path: "/dev/storybook/overlays/disclosures", marker: "Timeline stale" },
   { category: "group", path: "/dev/storybook/groups/operator_groups", marker: "Recurring operator groups" },
   { category: "pattern", path: "/dev/storybook/patterns/operator_patterns", marker: "Small operator patterns" },
   { category: "operations export", path: "/dev/storybook/operations/exports", marker: "Static Operations Export" },
@@ -65,6 +66,21 @@ const pageStoryDocumentation = {
     purpose: "Form variation groups",
     provenance: "Threadline.OperatorSurface.StressFixtures",
     limitation: "These static examples are controls that do not submit to or change the host application.",
+  },
+  "/dev/storybook/states/data_state": {
+    purpose: "State examples",
+    provenance: "Threadline.OperatorSurface.StressFixtures",
+    limitation: "These static examples do not establish mounted authorization or live source freshness.",
+  },
+  "/dev/storybook/data_display/data_table": {
+    purpose: "Data Display examples",
+    provenance: "Threadline.OperatorSurface.StressFixtures",
+    limitation: "These static examples do not query host data or establish mounted permissions.",
+  },
+  "/dev/storybook/overlays/disclosures": {
+    purpose: "Disclosure and overlay examples",
+    provenance: "curated Storybook fixtures",
+    limitation: "These previews do not establish host authorization or keyboard-focus behavior.",
   },
 } as const;
 const viewportWidths = [320, 375, 768];
@@ -398,14 +414,17 @@ const reportedStorySources = [
   "examples/threadline_phoenix/storybook/data_display/data_table.story.exs",
   "examples/threadline_phoenix/storybook/forms/field.story.exs",
   "examples/threadline_phoenix/storybook/foundations/index.story.exs",
+  "examples/threadline_phoenix/storybook/states/data_state.story.exs",
   "examples/threadline_phoenix/storybook/primitives/button.story.exs",
   "examples/threadline_phoenix/storybook/groups/operator_groups.story.exs",
   "examples/threadline_phoenix/storybook/operations/exports.story.exs",
   "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
   "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
+  "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
 ];
 const reportedStoryPaths = new Set([
   "/dev/storybook/primitives/button",
+  "/dev/storybook/states/data_state",
   "/dev/storybook/data_display/data_table",
   "/dev/storybook/forms/field",
   "/dev/storybook/foundations/index",
@@ -413,12 +432,16 @@ const reportedStoryPaths = new Set([
   "/dev/storybook/operations/exports",
   "/dev/storybook/overlays/modal",
   "/dev/storybook/overlays/drawer",
+  "/dev/storybook/overlays/disclosures",
   coverageStoryPath,
 ]);
 const phase259PageStoryPaths = new Set([
   "/dev/storybook/foundations/index",
   "/dev/storybook/primitives/button",
   "/dev/storybook/forms/field",
+  "/dev/storybook/states/data_state",
+  "/dev/storybook/data_display/data_table",
+  "/dev/storybook/overlays/disclosures",
 ]);
 const approvedFontAssets = [
   {
@@ -2190,6 +2213,16 @@ async function collectReportedStoryScenario(
   let scenario: Record<string, unknown>;
 
   switch (story.path) {
+    case "/dev/storybook/states/data_state": {
+      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+      await expect(preview).toContainText("Audit Changes appear after captured database transactions.");
+      await expect(preview).toContainText("Retry, then check");
+      scenario = {
+        stateSamples: await preview.innerText(),
+        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
+      };
+      break;
+    }
     case "/dev/storybook/data_display/data_table": {
       const table = page.locator(".tl-table-wrap table").first();
       const tableText = (await table.innerText()).trim();
@@ -2207,6 +2240,18 @@ async function collectReportedStoryScenario(
         populatedTableText: tableText,
         panelProjections: panels,
         statesInStoryText: await page.locator(".threadline-ui[data-tl-theme]").first().innerText(),
+        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
+      };
+      break;
+    }
+    case "/dev/storybook/overlays/disclosures": {
+      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+      await expect(preview).toContainText("Timeline stale");
+      await expect(preview).toContainText("Keyboard contract");
+      await expect(preview).toContainText("Audit Action");
+      scenario = {
+        disclosureSamples: await preview.innerText(),
+        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
       };
       break;
     }

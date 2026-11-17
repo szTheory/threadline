@@ -7,10 +7,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DisclosuresStory do
 
   def doc do
     """
-    Static examples for non-modal overlays and disclosure controls. Full-screen modal and drawer
-    examples live in separate stories so a fixed layer cannot cover the rest of this page.
+    Disclosure and overlay examples
+
     Fixture provenance: examples use the curated Storybook fixtures. Accessibility notes:
-    disclosure state stays connected to its trigger, and keyboard focus remains visible.
+    disclosure state stays connected to its trigger, and keyboard focus remains visible. Full-screen
+    modal and drawer examples live in separate stories so a fixed layer cannot cover this page.
+    Preview limitation: These previews do not establish host authorization or keyboard-focus behavior.
     """
   end
 
@@ -22,11 +24,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DisclosuresStory do
 
     ~H"""
     <.threadline_preview theme="dark">
-      <.preview_section title="Overlay and disclosure contracts" description="Static examples for non-modal overlays and expandable controls.">
-        <UI.Display.stack gap="section">
+      <UI.Display.stack gap="section">
           <UI.Display.alert variant="info">
-            Destructive modal and filter drawer previews are isolated in their own stories. This page keeps toast,
-            tooltip, popover, dropdown, accordion, tabs, and segmented-control examples in normal document flow.
+            Recent audit activity is available for review.
           </UI.Display.alert>
 
           <UI.Display.cluster>
@@ -82,8 +82,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DisclosuresStory do
             <:segment>Light</:segment>
             <:segment>System</:segment>
           </UI.Page.segmented_control>
-        </UI.Display.stack>
-      </.preview_section>
+      </UI.Display.stack>
     </.threadline_preview>
     """
   end

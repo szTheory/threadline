@@ -7,16 +7,20 @@ defmodule ThreadlinePhoenixWeb.Storybook.States.DataStateStory do
 
   def doc do
     """
-    State curated documentation keeps data-state distinctions visible without becoming a
-    page-flow test. Fixture provenance: representative static samples plus allowlisted
-    Threadline.OperatorSurface.StressFixtures samples. Accessibility notes: permission and
+    State examples
+
+    Fixture provenance: representative static samples plus allowlisted
+    Threadline.OperatorSurface.StressFixtures samples. This gallery keeps representative
+    data states visible without becoming a page-flow test. Accessibility notes: permission and
     source-down states use alert semantics; loading uses status and aria-busy; stale data
     stays above last-good content. Theme support: threadline_preview renders .threadline-ui
-    with data-tl-theme.
+    with data-tl-theme. Preview limitation: These static examples do not establish mounted authorization or live source freshness.
 
     Covered states: empty, no-data, permission, loading, stale, generic error,
     unavailable/source-down, redacted, pruned, null fields, pagination boundary,
-    timezone boundary, reconnecting, disabled, error, and zero_count. Ugly cases covered:
+    timezone boundary, reconnecting, disabled, error, and zero_count. Review the
+    Null fields and timezone boundary and Pagination boundary and zero count samples
+    when checking those cases. Ugly cases covered:
     #{Enum.join(Fixtures.ugly_cases(), ", ")}. Scope decisions: D-182-08, D-182-10,
     D-182-13, D-182-15, D-182-16, D-182-17, D-182-23, D-182-24, and D-182-25.
     """
@@ -27,8 +31,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.States.DataStateStory do
 
     ~H"""
     <.threadline_preview theme="system">
-      <.preview_section title="Data-state variation groups" description="Representative empty, no-data, permission, loading, stale, error, unavailable, redacted, pruned, null, pagination, and timezone boundaries.">
-        <UI.Display.stack gap="section">
+      <UI.Display.stack gap="section">
           <UI.Data.stale_banner
             as_of={@fixtures.stale.as_of}
             object_label={@fixtures.stale.object_label}
@@ -62,7 +65,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.States.DataStateStory do
           </UI.Display.cluster>
 
           <UI.Display.card>
-            <:title>Null fields and timezone boundary</:title>
+            <:title>Audit Change values</:title>
             <UI.Display.kv>
               <:item key="Previous value"><%= inspect(@fixtures.null_fields.previous) %></:item>
               <:item key="Current value"><%= @fixtures.null_fields.current %></:item>
@@ -72,7 +75,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.States.DataStateStory do
           </UI.Display.card>
 
           <UI.Display.card>
-            <:title>Pagination boundary and zero count</:title>
+            <:title>Results</:title>
             <UI.Page.pager
               shown={@fixtures.pagination_boundary.shown}
               match_count={@fixtures.pagination_boundary.match_count}
@@ -81,8 +84,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.States.DataStateStory do
             />
             <p><%= @fixtures.empty.count %> current rows and <%= @fixtures.zero_count.label %>.</p>
           </UI.Display.card>
-        </UI.Display.stack>
-      </.preview_section>
+      </UI.Display.stack>
     </.threadline_preview>
     """
   end
