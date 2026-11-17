@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v1.51
 current_phase: 259
 current_phase_name: Separate Storybook Notes from Product Previews
-status: executing
-stopped_at: Completed 259-03-PLAN.md
-last_updated: "2026-11-17T21:12:43.858Z"
+status: verifying
+stopped_at: Completed 259-04-PLAN.md
+last_updated: "2026-11-17T22:58:01.867Z"
 last_activity: 2026-11-17
-last_activity_desc: Phase 259 Plan 03 complete; Plan 04 ready
-state_head: 4ef19673907757c45876b3c8b75b8adc49541f77
+last_activity_desc: Phase 259 Plan 04 complete; final evidence is ready for parent-owned verification
+state_head: db63a01ea03b6413c26dd6ea17d9626c04cf1cab
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
 milestone_name: PhoenixStorybook Catalog Structure and Granularity
 ---
 
@@ -24,20 +24,20 @@ milestone_name: PhoenixStorybook Catalog Structure and Granularity
 See [PROJECT](PROJECT.md), updated 2026-11-17 after the v1.50 review and v1.51 selection.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Phase 259 Plan 04 — Finish five higher-level stories and verify the fourteen-story documentation boundary
+**Current focus:** Phase 259 implementation is complete; parent-owned phase verification is next, with no user action needed
 
 ## Current Position
 
-Phase: 259 (Separate Storybook Notes from Product Previews) — EXECUTING
-Plan: 4 of 4 (3 complete)
-Status: Ready to execute
-Last activity: 2026-11-17 — Phase 259 Plan 03 complete; Plan 04 ready
+Phase: 259 (Separate Storybook Notes from Product Previews) — VERIFYING
+Plan: 4 of 4 (4 complete)
+Status: Plan execution complete; parent-owned phase verification is pending
+Last activity: 2026-11-17 — Plan 04 completed; fourteen-story source-bound evidence is ready for review
 
-Progress: [███████░░░] 75% (0/3 phases; 3/4 plans complete in the active phase)
+Progress: [██████████] 100% of Phase 259 plan execution (0/3 phases accepted; parent verification pending)
 
 ## Performance Metrics
 
-v1.51 has three completed plans with measured execution duration; no phase is complete yet. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
+v1.51 has four completed plans with measured execution duration; Phase 259 is awaiting parent-owned verification, so no phase is marked complete yet. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -45,6 +45,7 @@ v1.51 has three completed plans with measured execution duration; no phase is co
 | Phase 259 P01 | 65 min | 2 tasks | 7 files |
 | Phase 259 P02 | 38 min | 1 task | 4 files |
 | Phase 259 P03 | 103 min | 2 tasks | 8 files |
+| Phase 259 P04 | 96 min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -62,6 +63,9 @@ v1.51 has three completed plans with measured execution duration; no phase is co
 - [Phase 259]: Treat overlay preview controls as local only; mounted focus, authorization, filtering, and retention remain with host routes.
 - [Phase 259]: Page-story purpose stays in the native documentation header; provenance and limitations stay in its expanded body.
 - [Phase 259]: Production components, state panels, fixtures, and accessible names remain in previews as the documentation boundary moves.
+- [Phase 259]: Keep story purpose, provenance, canonical references, and static limitations in native Storybook documentation outside the themed product preview.
+- [Phase 259]: Keep Export and Retention scenes deterministic and rendered by shared production components; static stories do not claim live operations.
+- [Phase 259]: Retire the shared annotation helper after every current caller migrates, preserving the registered Coverage proof selector and the existing story hierarchy.
 
 ### Retained Lessons and Boundaries
 
@@ -91,6 +95,7 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 | deferred_items | Phase 256: Home health badge count unit is unclear; clarify when Home is next in scope. | acknowledged | 2026-11-16 | v1.49 |
 | deferred_items | Phase 256: matched Transaction image omits lower fields of its second change card; add scrolled evidence if a later claim needs it. | acknowledged | 2026-11-16 | v1.49 |
 | deferred_items | Phase 256: shutdown logged a CleanupTask connection ownership timeout; no data loss demonstrated. Reproduce only if later evidence warrants it. | acknowledged | 2026-11-16 | v1.49 |
+| deferred_items | Phase 259: Example startup logged CleanupTask PostgreSQL 42P01 for `threadline.threadline_export_jobs` before migrations; focused tests passed. Investigate startup ordering separately. | deferred | 2026-11-17 | v1.51 |
 
 ## Quick Tasks Completed
 
@@ -101,15 +106,15 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 
 ## Session Continuity
 
-Last session: 2026-11-17T21:12:43.842Z
-Stopped at: Completed 259-03-PLAN.md
+Last session: 2026-11-17T22:58:01.843Z
+Stopped at: Completed 259-04-PLAN.md
 Resume file: None
 
 ## Next Actor
 
-The agent acts next: execute Phase 259 Plan 04 (five higher-level stories) using the accepted catalog research. No user acknowledgment or routine UAT is needed. Ask only at a real scope/security/compatibility/spend/publication boundary, and stop for the requested milestone-end design review after automated acceptance. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+The parent acts next: perform the independent code/security/UI review of Phase 259 against the frozen source and final capture receipts, then record phase verification and acceptance. No user acknowledgment or routine UAT is needed. After acceptance, continue to Phase 260. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
 
 ## Operator Next Steps
 
-- Execute `.planning/phases/259-separate-storybook-notes-from-product-previews/259-04-PLAN.md` next; preserve the proven native documentation/product boundary and the shared PostgreSQL 5432 stop.
-- Carry Plan 04 through focused implementation and review; reconcile all 14 stories with the existing journey inventory before v1.51 acceptance.
+- Review the final Phase 259 implementation and source-bound browser evidence, then complete phase acceptance; preserve the shared PostgreSQL 5432 stop.
+- After acceptance, begin Phase 260 component and variation granularity without changing the approved catalog architecture.

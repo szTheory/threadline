@@ -35,7 +35,7 @@ Numbering continues after archived Phase 258.
   2. Coverage's actual readiness verdict is visible in the initial review view at 320px and 375px under recorded viewport, zoom, theme, and Storybook-shell conditions; concise contextual notes remain accessible without a wall of text ahead of it.
   3. A reviewer can inspect Coverage's shared production heading with approved explicit size, weight, line height, and tracking, and can still distinguish its supplied static fixture from live database inspection.
   4. The annotation convention uses PhoenixStorybook 1.2.0's existing documentation/variation facilities and preserves its recognizable chrome in both Storybook color modes.
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans executed
 **UI hint**: yes
 
 Plans:
@@ -49,7 +49,7 @@ Plans:
 - [x] 259-03-PLAN.md — Migrate the six foundational/component stories and their existing contracts.
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 259-04-PLAN.md — Finish five higher-level stories and verify the fourteen-story boundary without hierarchy changes.
+- [x] 259-04-PLAN.md — Finish five higher-level stories and verify the fourteen-story boundary without hierarchy changes.
 
 **Cross-cutting constraints:** <!-- gsd:generated -->
 - PhoenixStorybook chrome, navigation and color-mode controls remain native and recognizable.
@@ -114,11 +114,11 @@ Phase 259 moves Storybook-owned annotations out of the product theme across ever
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 259. Separate Storybook Notes from Product Previews | 3/4 | In Progress | — |
+| 259. Separate Storybook Notes from Product Previews | 4/4 | In Progress | — |
 | 260. Browse Individual Components and Meaningful Variations | 0/TBD | Not started | — |
 | 261. Navigate Named Groups, Screens, and User Flows | 0/TBD | Not started | — |
 
-**Requirement coverage**: 8/8 mapped exactly once. Phase 259 owns META-01 and COVERAGE-01; Phase 260 owns CAT-02; Phase 261 owns CAT-01, CAT-03, TRACE-01, LIVE-01 and VERIFY-01. All are pending.
+**Requirement coverage**: 8/8 mapped exactly once. Phase 259 owns META-01 and COVERAGE-01 (implementation and plan verification complete; parent phase acceptance pending); Phase 260 owns CAT-02; Phase 261 owns CAT-01, CAT-03, TRACE-01, LIVE-01 and VERIFY-01. Phase 260/261 requirements remain pending.
 
 ## Verification, Boundaries, and Continuation
 

@@ -16,8 +16,8 @@ Make the example PhoenixStorybook a useful catalog at several levels: individual
 
 ### Storybook and product presentation boundary
 
-- [ ] **META-01:** Storybook purpose, limitations, route/job/fixture identifiers, provenance, and static-fixture caveats render in PhoenixStorybook's normal presentation. Threadline's `.threadline-ui` theme wrapper contains only Threadline-rendered components/compositions; no Storybook annotation is styled as product UI.
-- [ ] **COVERAGE-01:** The Coverage story presents its production verdict promptly in the first view at the existing 320px and 375px review widths. Its route/job/fixture details and static/live limitations remain available in normal PhoenixStorybook presentation without displacing the verdict. The production heading keeps its approved explicit type metrics.
+- [x] **META-01:** Storybook purpose, limitations, route/job/fixture identifiers, provenance, and static-fixture caveats render in PhoenixStorybook's normal presentation. Threadline's `.threadline-ui` theme wrapper contains only Threadline-rendered components/compositions; no Storybook annotation is styled as product UI.
+- [x] **COVERAGE-01:** The Coverage story presents its production verdict promptly in the first view at the existing 320px and 375px review widths. Its route/job/fixture details and static/live limitations remain available in normal PhoenixStorybook presentation without displacing the verdict. The production heading keeps its approved explicit type metrics.
 
 ### Traceability and behavioral boundary
 
@@ -45,8 +45,8 @@ Make the example PhoenixStorybook a useful catalog at several levels: individual
 | CAT-01 | Phase 261 | Pending |
 | CAT-02 | Phase 260 | Pending |
 | CAT-03 | Phase 261 | Pending |
-| META-01 | Phase 259 | Pending |
-| COVERAGE-01 | Phase 259 | Pending |
+| META-01 | Phase 259 | Complete |
+| COVERAGE-01 | Phase 259 | Complete |
 | TRACE-01 | Phase 261 | Pending |
 | LIVE-01 | Phase 261 | Pending |
 | VERIFY-01 | Phase 261 | Pending |
