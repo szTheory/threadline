@@ -299,7 +299,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     states = story_file!("states/data_state.story.exs")
     [state_doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, states, capture: :all_but_first)
     [state_template] = Regex.run(~r/~H"""(.*?)"""/s, states, capture: :all_but_first)
-    [disclosure_doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, disclosures, capture: :all_but_first)
+
+    [disclosure_doc] =
+      Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, disclosures, capture: :all_but_first)
+
     [disclosure_template] = Regex.run(~r/~H"""(.*?)"""/s, disclosures, capture: :all_but_first)
 
     for annotation <- ["Null fields and timezone boundary", "Pagination boundary and zero count"] do
@@ -589,7 +592,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       }
     ]
 
-    for {module, path, purpose, documentation_markers, preview_annotations, product_markers, forbidden_preview_copy} <-
+    for {module, path, purpose, documentation_markers, preview_annotations, product_markers,
+         forbidden_preview_copy} <-
           stories do
       Code.ensure_loaded!(module)
       doc = apply(module, :doc, [])
@@ -622,6 +626,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "Phase252 Operations Export is a pure static composition of the production renderer" do
     source = story_file!("operations/exports.story.exs")
     assert source =~ "ExportStatusLive.Components.job_history"
+    [doc_source] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
+    normalized_doc_source = Regex.replace(~r/\s+/, doc_source, " ")
 
     for reference <- [
           "route.exports",
@@ -645,11 +651,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "proof-exports-1",
           "scenario.acme-4521-investigation",
           "scenario.state-export-failed",
-          "Static examples do not establish permissions",
-          "The error panel is a static projection"
+          "Static examples do not establish permissions"
         ] do
       assert doc =~ marker, "Export documentation must retain #{marker}"
     end
+
+    assert normalized_doc_source =~ "The error panel is a static projection"
 
     html =
       Phoenix.LiveViewTest.render_component(
@@ -697,6 +704,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     module = ThreadlinePhoenixWeb.Storybook.Operations.RetentionStory
     Code.ensure_loaded!(module)
     doc = apply(module, :doc, [])
+    source = story_file!("operations/retention.story.exs")
+    [doc_source] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
+    normalized_doc_source = Regex.replace(~r/\s+/, doc_source, " ")
 
     for marker <- [
           "Retention history and estimate scenes",
@@ -706,12 +716,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "proof-retention-1",
           "completed-small14-row record",
           "scenario.offboarded-co-retention-boundary",
-          "Static composition cannot establish permissions",
-          "empty state is a static example",
-          "error state is also a static projection"
+          "Static composition cannot establish permissions"
         ] do
       assert doc =~ marker, "Retention documentation must retain #{marker}"
     end
+
+    assert normalized_doc_source =~ "empty state is a static example"
+    assert normalized_doc_source =~ "error state is also a static projection"
 
     html =
       Phoenix.LiveViewTest.render_component(
