@@ -128,6 +128,20 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
+  test "the complete authored catalog has fourteen product-only story previews" do
+    story_paths = Path.wildcard(Path.join(@storybook_root, "**/*.story.exs")) |> Enum.sort()
+    assert length(story_paths) == 14
+
+    wrapper = File.read!("lib/threadline_phoenix_web/storybook/wrapper.ex")
+    refute wrapper =~ "def preview_section(assigns)", "the annotation renderer must be retired"
+
+    for path <- story_paths do
+      source = File.read!(path)
+      assert source =~ "def doc do", "#{path} must keep native Storybook documentation"
+      refute source =~ "preview_section", "#{path} must not render story annotations in product UI"
+    end
+  end
+
   test "stress session adapter source-anchors and fails closed while decoding the ledger" do
     assert File.exists?(@stress_session_path),
            "expected example-owned stress session adapter at #{@stress_session_path}"
