@@ -9,7 +9,7 @@ created: "2026-11-16"
 
 # Phase 258 — Validation Strategy
 
-> Drafted from current source owners and Phase 258 research, reconciled to the two plans and four tasks. This is a planning artifact; no app, browser, test, or CI command was run while preparing it. Results remain pending execution and the assigned validation audit.
+> Reconciled to the two plans and four tasks. Phase 258 execution results are recorded in [`258-COVERAGE-EVIDENCE.md`](258-COVERAGE-EVIDENCE.md). This file remains draft and Nyquist-noncompliant until the assigned phase validation audit reviews the complete evidence packet.
 
 ## Test Infrastructure
 
@@ -46,10 +46,10 @@ The exact commands and adjacent observable failure conditions are in the two exe
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command / Owner | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|---------------------------|-------------|--------|
-| 258-01-01 | 01 | 1 | COVERAGE-01, BOUNDARY-01 | T-258-01, T-258-03 | Real mounted before observation precedes extraction; shared presentation and one named inert fixture; correct phase custody. | browser tracer + format | `mix verify.format`; before-mode `operator-storybook.spec.ts --grep "Phase258 Coverage mounted verdict evidence" --retries=0`; after-mode exact new representative Coverage story case through `mix verify.example_browser`. | Existing spec; new cases added by task | Pending |
-| 258-01-02 | 01 | 1 | COVERAGE-01, BOUNDARY-01, VERIFY-01 | T-258-01, T-258-02 | Exact canonical refs, deterministic static boundary, negative controls and preserved mounted lattice. | semantic/source/render + mounted ExUnit | `(cd examples/threadline_phoenix/e2e && ./node_modules/.bin/tsx --test support/operator-route-evidence.test.ts)`; existing example Storybook stories/route tests; `mix verify.test test/threadline/operator_surface/live/coverage_live_test.exs`. | Yes; extend existing owners | Pending |
-| 258-02-01 | 02 | 2 | COVERAGE-01, EVIDENCE-01, VERIFY-01 | T-258-04, T-258-06 | Current served identity and visible/local-content proof at four existing widths; genuine live selected-schema/navigation/availability proof. | source + static browser + mounted browser | `mix verify.format`; existing parity/font files; after-mode selected new Storybook pair; exact existing mounted cases below. | Yes; new story pair created in 01 | Pending |
-| 258-02-02 | 02 | 2 | BOUNDARY-01, EVIDENCE-01, VERIFY-01 | T-258-05 | Honest final receipt selection, preserved invocation/engine annotations, immutable independent review packet. | format + repo hygiene + independent judgment | `mix verify.format`; `mix verify.repo_hygiene`; assigned phase review/validation/goal-verification hooks consume the source-frozen packet. | Existing gates; phase record created by task | Pending |
+| 258-01-01 | 01 | 1 | COVERAGE-01, BOUNDARY-01 | T-258-01, T-258-03 | Real mounted before observation precedes extraction; shared presentation and one named inert fixture; correct phase custody. | browser tracer + format | `mix verify.format`; before-mode `operator-storybook.spec.ts --grep "Phase258 Coverage mounted verdict evidence" --retries=0`; after-mode exact new representative Coverage story case through `mix verify.example_browser`. | Existing spec; new cases added by task | Passed; see [Plan 01 summary](258-01-SUMMARY.md). |
+| 258-01-02 | 01 | 1 | COVERAGE-01, BOUNDARY-01, VERIFY-01 | T-258-01, T-258-02 | Exact canonical refs, deterministic static boundary, negative controls and preserved mounted lattice. | semantic/source/render + mounted ExUnit | `(cd examples/threadline_phoenix/e2e && ./node_modules/.bin/tsx --test support/operator-route-evidence.test.ts)`; existing example Storybook stories/route tests; `mix verify.test test/threadline/operator_surface/live/coverage_live_test.exs`. | Yes; extend existing owners | Passed; see [Plan 01 summary](258-01-SUMMARY.md). |
+| 258-02-01 | 02 | 2 | COVERAGE-01, EVIDENCE-01, VERIFY-01 | T-258-04, T-258-06 | Current served identity and visible/local-content proof at four existing widths; genuine live selected-schema/navigation/availability proof. | source + static browser + mounted browser | `mix verify.format`; existing parity/font files; after-mode selected new Storybook pair; exact existing mounted cases below. | Yes; new story pair created in 01 | Passed with final r7 static receipts and isolated mounted browser results; see [Coverage evidence](258-COVERAGE-EVIDENCE.md). |
+| 258-02-02 | 02 | 2 | BOUNDARY-01, EVIDENCE-01, VERIFY-01 | T-258-05 | Honest final receipt selection, preserved invocation/engine annotations, immutable independent review packet. | format + repo hygiene + independent judgment | `mix verify.format`; `mix verify.repo_hygiene`; assigned phase review/validation/goal-verification hooks consume the source-frozen packet. | Existing gates; phase record created by task | Format and repository hygiene passed. The 5,299-file hygiene scan is clean after legacy process receipts were preserved in byte-verified archives and their historical links were updated. Independent review/audit remain pending. |
 
 ## Exact Mounted and Cheap Consistency Owners
 
@@ -83,4 +83,4 @@ None identified. Independent visual/copy review may judge the bounded presentati
 - [ ] No broad state/viewport matrix, new recurring CI lane, or watch-mode command is added.
 - [ ] `nyquist_compliant: true` is set only after the validation strategy is audited at the phase validation stage.
 
-**Current status:** Draft; task IDs and exact owner selections are reconciled. Execution results, independent review and the assigned phase validation audit remain pending.
+**Current status:** Draft; task IDs, owners, execution outcomes and the repository hygiene gate are reconciled. Independent review and the assigned phase validation audit remain pending. Keep `nyquist_compliant: false` until that audit updates it.

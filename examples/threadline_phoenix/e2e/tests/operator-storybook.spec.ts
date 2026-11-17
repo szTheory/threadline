@@ -4,7 +4,7 @@ import type { Locator, Response, TestInfo } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 
 test.beforeEach(async ({ page }) => {
   if (process.env.THREADLINE_PHASE253_CONTROLLED_CLIPBOARD === "1") await installControlledClipboard(page);
@@ -425,6 +425,10 @@ function collectPhase258ServingIdentity(
   target: EvidenceTarget,
 ) {
   const servingIdentity = collectServingIdentity(page, route, resources);
+  // Validate the live absolute checkout identity before storing portable paths.
+  // Planning receipts are committed, so machine-specific home/worktree roots
+  // should not be serialized into the tracked packet.
+  assertServingIdentity(servingIdentity);
   const preStartup = {
     capturedAt: process.env.THREADLINE_PHASE258_PRESTART_CAPTURED_AT ?? null,
     repositoryRoot: process.env.THREADLINE_PHASE258_PRESTART_GIT_ROOT ?? null,
@@ -437,12 +441,33 @@ function collectPhase258ServingIdentity(
   expect(preStartup.revision).toBe(servingIdentity.candidate.revision);
   expect(preStartup.branch).toBe(servingIdentity.candidate.branch);
 
-  return {
+  const portablePath = (path: string | undefined) => {
+    if (!path) return path;
+    if (!isAbsolute(path)) return path;
+    const repoRelative = relative(repositoryRoot, path);
+    return repoRelative ? repoRelative.split(sep).join("/") : ".";
+  };
+
+  const portableServingIdentity = {
     ...servingIdentity,
+    listener: {
+      ...servingIdentity.listener,
+      cwd: portablePath(servingIdentity.listener.cwd),
+    },
+    candidate: {
+      ...servingIdentity.candidate,
+      expectedRepositoryRoot: ".",
+      actualRepositoryRoot: ".",
+      exampleRoot: "examples/threadline_phoenix",
+    },
+  };
+
+  return {
+    ...portableServingIdentity,
     phase258: {
       evidenceState: target.state,
       captureId: target.runId,
-      preStartupCheckout: preStartup,
+      preStartupCheckout: { ...preStartup, repositoryRoot: "." },
       sourceDigests: collectPhase258SourceDigests(target),
       comparisonLimits: [
         "The mounted baseline and static story use different routes, shells and data sources.",
@@ -454,7 +479,14 @@ function collectPhase258ServingIdentity(
 }
 
 function assertPhase258ServingIdentity(identity: ReturnType<typeof collectPhase258ServingIdentity>) {
-  assertServingIdentity(identity);
+  expect(identity.candidate.gitRootExitCode, "git must identify the candidate checkout").toBe(0);
+  expect(identity.candidate.actualRepositoryRoot).toBe(".");
+  expect(identity.candidate.expectedRepositoryRoot).toBe(".");
+  expect(identity.actualOrigin, "the browser must use the runner's effective origin").toBe(identity.expectedOrigin);
+  expect(identity.actualUrl).toContain(identity.route);
+  expect(identity.listener.pids, "the effective URL must have exactly one listener").toHaveLength(1);
+  expect(identity.listener.command, "the listener must be the example BEAM VM").toContain("beam.smp");
+  expect(identity.listener.cwd, "the listener cwd must identify this example checkout").toBe("examples/threadline_phoenix");
   expect(identity.phase258.captureId).not.toBe("");
   expect(identity.phase258.sourceDigests).toBeDefined();
 }
