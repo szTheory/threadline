@@ -15,13 +15,13 @@ Make PhoenixStorybook a trustworthy, brand-correct place to review Threadline's 
 
 ### Coverage readiness story
 
-- [ ] **COVERAGE-01:** PhoenixStorybook contains one deterministic, clearly static slice for the supported `job.operator-coverage-readiness` job (`/coverage`), connected to its audience, domain purpose, ordinary fixture and represented state in the canonical operator journey inventory. It reuses the production renderer or a small shared presentational extraction; it does not duplicate the screen or invent unsupported states.
-- [ ] **BOUNDARY-01:** Static Coverage examples do not claim to perform schema selection, refresh, authorization, route/query changes, database reads or remediation. Those remain owned by the mounted LiveView and its existing tests. Any visible controls that are inert in Storybook are disabled or plainly identified as illustrative.
+- [x] **COVERAGE-01:** PhoenixStorybook contains one deterministic, clearly static slice for the supported `job.operator-coverage-readiness` job (`/coverage`), connected to its audience, domain purpose, ordinary fixture and represented state in the canonical operator journey inventory. It reuses the production renderer or a small shared presentational extraction; it does not duplicate the screen or invent unsupported states.
+- [x] **BOUNDARY-01:** Static Coverage examples do not claim to perform schema selection, refresh, authorization, route/query changes, database reads or remediation. Those remain owned by the mounted LiveView and its existing tests. Any visible controls that are inert in Storybook are disabled or plainly identified as illustrative.
 
 ### Evidence and regression scope
 
-- [ ] **EVIDENCE-01:** Focused before/after evidence for the changed preview and Coverage slice is tied to the final source and served asset identities, fixture/state, theme, viewport and zoom. It shows the relevant content and checks local overflow/clipping at representative existing widths. Record proof limits; do not infer current defects from pre-fix captures.
-- [ ] **VERIFY-01:** Existing token, Storybook contract, mounted route and browser owners are reused where they cover the changed behavior. Run cheap consistency checks before longer checks; add no dependency, broad state/viewport matrix or recurring CI lane without measured evidence. Any renderer extraction preserves the mounted route's supported behavior.
+- [x] **EVIDENCE-01:** Focused before/after evidence for the changed preview and Coverage slice is tied to the final source and served asset identities, fixture/state, theme, viewport and zoom. It shows the relevant content and checks local overflow/clipping at representative existing widths. Record proof limits; do not infer current defects from pre-fix captures.
+- [x] **VERIFY-01:** Existing token, Storybook contract, mounted route and browser owners are reused where they cover the changed behavior. Run cheap consistency checks before longer checks; add no dependency, broad state/viewport matrix or recurring CI lane without measured evidence. Any renderer extraction preserves the mounted route's supported behavior.
 
 ## Future Requirements
 
@@ -43,9 +43,9 @@ Make PhoenixStorybook a trustworthy, brand-correct place to review Threadline's 
 | --- | --- | --- |
 | PREVIEW-01 | Phase 257 | Complete |
 | BRAND-01 | Phase 257 | Complete |
-| COVERAGE-01 | Phase 258 | Pending |
-| BOUNDARY-01 | Phase 258 | Pending |
-| EVIDENCE-01 | Phase 258 | Pending |
-| VERIFY-01 | Phase 258 | Pending |
+| COVERAGE-01 | Phase 258 | Complete |
+| BOUNDARY-01 | Phase 258 | Complete |
+| EVIDENCE-01 | Phase 258 | Complete |
+| VERIFY-01 | Phase 258 | Complete |
 
-Coverage: 6/6 requirements mapped exactly once; no orphaned or duplicate mappings. PREVIEW-01 and BRAND-01 are complete; the four Phase 258 requirements remain pending. The roadmap is approved. Coverage renderer fit must be established during phase planning; a documented defer is not satisfaction of COVERAGE-01 and requires an explicit scope revision.
+Coverage: 6/6 requirements mapped exactly once and complete; no orphaned or duplicate mappings. PREVIEW-01 and BRAND-01 are complete, as are the four Phase 258 requirements. The roadmap is approved. Coverage renderer fit was established during planning and verified in the implementation; a documented defer would not satisfy COVERAGE-01 and would require an explicit scope revision.

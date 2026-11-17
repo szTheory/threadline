@@ -1,15 +1,15 @@
 ---
 phase: "258"
 slug: "present-coverage-readiness-with-honest-evidence"
-status: draft
+status: validated
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: "2026-11-16"
 ---
 
 # Phase 258 — Validation Strategy
 
-> Reconciled to the two plans and four tasks. The assigned Nyquist audit completed on 2026-11-17 and found the planned requirement owners covered by the recorded focused checks. Phase 258 goal verification remains pending and is authoritative for requirement completion. Execution results and limits are recorded in [`258-COVERAGE-EVIDENCE.md`](258-COVERAGE-EVIDENCE.md).
+> Reconciled to the two plans and four tasks. The assigned Nyquist audit completed on 2026-11-17 and found the planned requirement owners covered by the recorded focused checks. Phase 258 goal verification passed 5/5 roadmap truths; its requirements are complete. Execution results and limits are recorded in [`258-COVERAGE-EVIDENCE.md`](258-COVERAGE-EVIDENCE.md).
 
 ## Test Infrastructure
 
@@ -49,7 +49,7 @@ The exact commands and adjacent observable failure conditions are in the two exe
 | 258-01-01 | 01 | 1 | COVERAGE-01, BOUNDARY-01 | T-258-01, T-258-03 | Real mounted before observation precedes extraction; shared presentation and one named inert fixture; correct phase custody. | browser tracer + format | `mix verify.format`; before-mode `operator-storybook.spec.ts --grep "Phase258 Coverage mounted verdict evidence" --retries=0`; after-mode exact new representative Coverage story case through `mix verify.example_browser`. | Existing spec; new cases added by task | Passed; see [Plan 01 summary](258-01-SUMMARY.md). |
 | 258-01-02 | 01 | 1 | COVERAGE-01, BOUNDARY-01, VERIFY-01 | T-258-01, T-258-02 | Exact canonical refs, deterministic static boundary, negative controls and preserved mounted lattice. | semantic/source/render + mounted ExUnit | `(cd examples/threadline_phoenix/e2e && ./node_modules/.bin/tsx --test support/operator-route-evidence.test.ts)`; existing example Storybook stories/route tests; `mix verify.test test/threadline/operator_surface/live/coverage_live_test.exs`. | Yes; extend existing owners | Passed; see [Plan 01 summary](258-01-SUMMARY.md). |
 | 258-02-01 | 02 | 2 | COVERAGE-01, EVIDENCE-01, VERIFY-01 | T-258-04, T-258-06 | Current served identity and visible/local-content proof at four existing widths; genuine live selected-schema/navigation/availability proof. | source + static browser + mounted browser | `mix verify.format`; approved-brand parity/font owners; story source and semantic inventory owners; r10 Storybook pair with top, metadata, and verdict viewport images; selected-schema/navigation and desktop availability owners. | Yes; new story pair created in 01 | Passed with final r10 static receipts, 15 Storybook source tests, 15 semantic tests, 10 brand/font tests, and isolated mounted browser results; see [Coverage evidence](258-COVERAGE-EVIDENCE.md). |
-| 258-02-02 | 02 | 2 | BOUNDARY-01, EVIDENCE-01, VERIFY-01 | T-258-05 | Honest final receipt selection, preserved invocation/engine annotations, immutable independent review packet. | format + repo hygiene + independent judgment | `mix verify.format`; `mix verify.repo_hygiene`; assigned phase review/validation/goal-verification hooks consume the source-frozen packet. | Existing gates; phase record created by task | Format passed; final repository hygiene passed with 5,372 tracked text files clean and 8 allowlist entries used (0 inert). Code review is clean, security is secured (7/7), and UI review is complete (20/24; mobile first-view hierarchy and heading-family follow-ups remain). Nyquist audit passed; authoritative phase goal verification remains pending. |
+| 258-02-02 | 02 | 2 | BOUNDARY-01, EVIDENCE-01, VERIFY-01 | T-258-05 | Honest final receipt selection, preserved invocation/engine annotations, immutable independent review packet. | format + repo hygiene + independent judgment | `mix verify.format`; `mix verify.repo_hygiene`; assigned phase review/validation/goal-verification hooks consume the source-frozen packet. | Existing gates; phase record created by task | Format passed; final repository hygiene passed with 5,372 tracked text files clean and 8 allowlist entries used (0 inert). Code review is clean, security is secured (7/7), and UI review is complete (20/24; mobile first-view hierarchy and heading-family follow-ups remain). Nyquist audit and phase goal verification passed (5/5 roadmap truths). |
 
 ## Nyquist Audit — 2026-11-17
 
@@ -64,7 +64,7 @@ The focused owners already present in the plan and evidence packet satisfy the f
 
 All four task rows have a concrete automated owner and result. The generic regression runner does not resolve this Mix project to a test command, so the affected prior-phase Mix owner was run explicitly; no full-suite pass is inferred. The earlier full root suite failure and default-port uncertainty remain in the invocation ledger. The final selected proof invocations used the task-owned PostgreSQL 15 service on port 55432.
 
-The implementation satisfies the phase's focused test/evidence coverage map; this does not clear the separate machine-generated probe annotations. Four edge rows remain `unclassified` / `unresolved` with null verification, and two descriptor-less transparency prohibitions remain flagged-unverified. They have no wired check descriptors; the concrete product constraints were assessed through the owners above without inventing probe results. `nyquist_compliant: true` means the task-level verification plan has executable owners and recorded outcomes; it does not mark phase requirements complete or replace the pending goal verifier.
+The implementation satisfies the phase's focused test/evidence coverage map; this does not clear the separate machine-generated probe annotations. Four edge rows remain `unclassified` / `unresolved` with null verification, and two descriptor-less transparency prohibitions remain flagged-unverified. They have no wired check descriptors; the concrete product constraints were assessed through the owners above without inventing probe results. `nyquist_compliant: true` means the task-level verification plan has executable owners and recorded outcomes; phase requirements are separately marked complete by the passed goal verification.
 
 ## Exact Mounted and Cheap Consistency Owners
 
@@ -98,4 +98,4 @@ None identified. Independent visual/copy review may judge the bounded presentati
 - [x] No broad state/viewport matrix, new recurring CI lane, or watch-mode command is added.
 - [x] `nyquist_compliant: true` is set only after the validation strategy is audited at the phase validation stage.
 
-**Current status:** Nyquist-compliant; task IDs, owners, focused verification, repository hygiene, code review, security review and UI review are reconciled. Phase goal verification remains pending. Requirement completion and any verifier disposition must come from that phase-level audit.
+**Current status:** Validated and Nyquist-compliant; task IDs, owners, focused verification, repository hygiene, code review, security review, UI review and phase goal verification are reconciled. All four phase requirements are complete. Four edge probes and two descriptor-less transparency flags remain explicitly unresolved; they have no wired executable descriptors and no pass is claimed.
