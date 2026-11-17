@@ -29,6 +29,7 @@ const semanticSourcePaths = [
   "lib/threadline/operator_surface/live/row_history_component.ex",
   "lib/threadline/operator_surface/live/actor_live.ex",
   "lib/threadline/operator_surface/live/coverage_live.ex",
+  "lib/threadline/operator_surface/live/coverage_live/components.ex",
   "lib/threadline/operator_surface/live/evidence_live.ex",
   "lib/threadline/operator_surface/live/export_status_live.ex",
   "lib/threadline/operator_surface/live/policy_redaction_live.ex",
@@ -37,6 +38,7 @@ const semanticSourcePaths = [
   "lib/threadline/operator_surface/live/export_status_live/components.ex",
   "examples/threadline_phoenix/storybook/operations/exports.story.exs",
   "examples/threadline_phoenix/storybook/operations/retention.story.exs",
+  "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs",
   "examples/threadline_phoenix/storybook/index.exs",
   "lib/threadline/operator_surface/controllers/theme_controller.ex",
   "lib/threadline/operator_surface/controllers/export_controller.ex",
@@ -44,6 +46,7 @@ const semanticSourcePaths = [
   "lib/threadline/operator_surface/components/logo.ex",
   "lib/threadline/operator_surface/components/surface_header.ex",
   "examples/threadline_phoenix/e2e/tests/operator-timeline-investigation-flow.spec.ts",
+  "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
   "examples/threadline_phoenix/e2e/tests/operator-earned-flows.spec.ts",
   "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts",
   "examples/threadline_phoenix/e2e/tests/operator-transaction-evidence.spec.ts",
@@ -528,6 +531,8 @@ function semanticInventoryErrors(
     }
   }
 
+  errors.push(...coverageStoryContractErrors(inventory, sources));
+
   if (journeySurfaces.length !== investigationRouteIds.length ||
       journeySurfaces.map((surface) => surface.routeId).some((routeId, index) => routeId !== investigationRouteIds[index])) {
     errors.push("Acme #4521 journey route order");
@@ -879,6 +884,62 @@ function semanticInventoryErrors(
   return errors;
 }
 
+function coverageStoryContractErrors(inventory: SemanticInventory, sources: Record<string, string>) {
+  const errors: string[] = [];
+  const storyPath = "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs";
+  const fixturePath = "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex";
+  const componentPath = "lib/threadline/operator_surface/live/coverage_live/components.ex";
+  const browserPath = "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts";
+  const catalog = inventory.resourceDispositions?.find((resource) => resource.id === "resource.storybook");
+  const route = inventory.surfaces?.find((surface) => surface.routeId === "route.coverage");
+
+  const catalogLink = catalog?.sourceRefs?.find((reference) => reference.id === "operations-coverage-readiness");
+  if (catalogLink?.path !== storyPath || catalogLink.locator !== "Components.coverage_verdict") {
+    errors.push("missing or stale Coverage Storybook catalog link");
+  }
+
+  const expectedSources = [
+    { id: "source-coverage-story-ordinary", path: storyPath, locator: "Components.coverage_verdict" },
+    { id: "source-coverage-fixture-ordinary", path: fixturePath, locator: "def operations_coverage_readiness do" },
+    { id: "source-coverage-verdict", path: componentPath, locator: "def coverage_verdict(assigns)" },
+  ];
+  for (const expected of expectedSources) {
+    const actual = route?.sourceRefs?.find((reference) => reference.id === expected.id);
+    if (actual?.path !== expected.path || actual.locator !== expected.locator || !sources[expected.path]?.includes(expected.locator)) {
+      errors.push(`missing or stale Coverage source locator ${expected.id}`);
+    }
+  }
+
+  const proof = route?.proofRefs?.find((reference) => reference.id === "proof-coverage-story-static");
+  if (proof?.path !== browserPath ||
+      proof.locator !== "const observation = await collectCoverageStoryEvidence(page, testInfo, story, evidenceTarget);" ||
+      !proof.kind?.toLowerCase().includes("owner") ||
+      proof.owner !== "operator-storybook.spec.ts" ||
+      !sources[browserPath]?.includes(proof.locator ?? "")) {
+    errors.push("missing or stale Coverage static story proof owner");
+  }
+  const limitation = proof?.limitation ?? "";
+  const liveBehaviorClaim = /\b(?:proves?|establishes?|demonstrates?)\b.{0,80}\b(?:live|mounted)\b/i.test(limitation);
+  const disclaimsLiveBehavior = /\b(?:does not|doesn't|cannot|never|not)\b.{0,50}\b(?:prove|establish|demonstrate)\b/i.test(limitation);
+  if (!/static/i.test(limitation) || (liveBehaviorClaim && !disclaimsLiveBehavior)) {
+    errors.push("Coverage static story proof overclaims live behavior");
+  }
+
+  const populated = route?.uiCoverage?.populated;
+  if (!populated?.description?.includes("fixture.coverage-readiness-ordinary") ||
+      !populated.description.includes("coverage-capable admin") ||
+      !populated.description.includes("selected-schema readiness") ||
+      !populated.description.includes("tracked-ready") ||
+      !expectedSources.every(({ id }) => populated.sourceRefIds?.includes(id)) ||
+      !populated.sourceRefIds?.includes("source-coverage-6") ||
+      !populated.proofRefIds?.includes("proof-coverage-2") ||
+      !populated.proofRefIds?.includes("proof-coverage-story-static")) {
+    errors.push("Coverage populated state is not linked to its bounded static story");
+  }
+
+  return errors;
+}
+
 test("route inventory exactly matches the independently read eleven router paths", () => {
   const fixture = existsSync(fixturePath) ? JSON.parse(readFileSync(fixturePath, "utf8")) : { routes: [] };
   assert.equal(routerPaths.length, 11);
@@ -918,6 +979,37 @@ test("Acme #4521 investigation links Home, Timeline, transaction, drawer, and di
   const absentProof = structuredClone(inventory);
   absentProof.surfaces[0].proofRefs[0].locator = "test(\"missing proof owner\")";
   assert.ok(semanticInventoryErrors(absentProof, fixture, semanticSources).some((error) => error.startsWith("invalid proof locator")));
+});
+
+test("Coverage static story links reject missing, stale, and live-overclaiming evidence", () => {
+  const inventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
+  const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
+  assert.deepEqual(semanticInventoryErrors(inventory, fixture, semanticSources), []);
+
+  const missingCatalogLink = structuredClone(inventory);
+  const catalog = missingCatalogLink.resourceDispositions.find((entry: SemanticResource) => entry.id === "resource.storybook");
+  catalog.sourceRefs = catalog.sourceRefs.filter((reference: SemanticReference) => reference.id !== "operations-coverage-readiness");
+  assert.ok(semanticInventoryErrors(missingCatalogLink, fixture, semanticSources)
+    .includes("missing or stale Coverage Storybook catalog link"));
+
+  const staleRenderer = structuredClone(inventory);
+  const coverage = staleRenderer.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.coverage");
+  coverage.sourceRefs.find((reference: SemanticReference) => reference.id === "source-coverage-verdict").locator = "def stale_verdict(assigns)";
+  assert.ok(semanticInventoryErrors(staleRenderer, fixture, semanticSources)
+    .includes("missing or stale Coverage source locator source-coverage-verdict"));
+
+  const staleFixture = structuredClone(inventory);
+  const coverageFixture = staleFixture.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.coverage");
+  coverageFixture.sourceRefs.find((reference: SemanticReference) => reference.id === "source-coverage-fixture-ordinary").locator = "def stale_coverage_fixture do";
+  assert.ok(semanticInventoryErrors(staleFixture, fixture, semanticSources)
+    .includes("missing or stale Coverage source locator source-coverage-fixture-ordinary"));
+
+  const overclaimedProof = structuredClone(inventory);
+  const coverageProof = overclaimedProof.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.coverage");
+  coverageProof.proofRefs.find((reference: SemanticReference) => reference.id === "proof-coverage-story-static").limitation =
+    "This proves live mounted Coverage behavior and actual host readiness.";
+  assert.ok(semanticInventoryErrors(overclaimedProof, fixture, semanticSources)
+    .includes("Coverage static story proof overclaims live behavior"));
 });
 
 test("ordinary #4521 selection resolves the corrected seed through one maintainer recipe", () => {
