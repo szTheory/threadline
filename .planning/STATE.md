@@ -1,16 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.51
-milestone_name: PhoenixStorybook Catalog Structure and Granularity
-status: planning
-last_updated: "2026-11-17T15:28:40Z"
+current_phase: 259
+current_phase_name: Separate Storybook Notes from Product Previews
+status: executing
+stopped_at: Phase 259 plans independently verified; ready to execute
+last_updated: "2026-11-17T16:19:54.674Z"
 last_activity: 2026-11-17
+last_activity_desc: Phase 259 planning complete; four plans cover both requirements
+state_head: 3e302f5691738e3f110920f8209565aeea8fbfd6
 progress:
   total_phases: 3
   completed_phases: 0
-  total_plans: 0
+  total_plans: 4
   completed_plans: 0
-  percent: 0
+milestone_name: PhoenixStorybook Catalog Structure and Granularity
 ---
 
 # Project State: Threadline
@@ -24,12 +28,12 @@ See [PROJECT](PROJECT.md), updated 2026-11-17 after the v1.50 review and v1.51 s
 
 ## Current Position
 
-Phase: 259 of 261 (Separate Storybook Notes from Product Previews; 1 of 3 in v1.51)
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-11-17 — v1.51 requirements and three-phase roadmap prepared
+Phase: 259 (Separate Storybook Notes from Product Previews) — READY TO EXECUTE
+Plan: 0 of 4 complete
+Status: Ready to execute
+Last activity: 2026-11-17 — Phase 259 plans independently verified; four plans cover both requirements
 
-Progress: [░░░░░░░░░░] 0% (0/3 phases; plan counts pending planning)
+Progress: [░░░░░░░░░░] 0% (0/3 phases; 0/4 plans complete in the active phase)
 
 ## Performance Metrics
 
@@ -40,6 +44,7 @@ v1.51 has no completed plans or measured execution duration. Historical timing r
 ### Decisions
 
 - The 2026-11-17 maintainer review selected v1.51 and authorized autonomous ordinary GSD work. Migrate all 14 current stories through native component/variation, named group, screen/area and flow levels. Storybook owns its notes/provenance; `.threadline-ui` wraps actual product UI only. Phase 259 owns presentation/Coverage, Phase 260 individual components, Phase 261 higher-level navigation and final acceptance. See [research](research/2026-11-17-storybook-catalog-architecture.md).
+- Phase 259 reuses the accepted catalog architecture research rather than claiming a new phase-specific research artifact; the longer phase-research run was stopped before it wrote one. Its implementation plan and independent checker found no need to revisit catalog decisions.
 - v1.50 is archived with two phases, five plans and six requirements satisfied. Phase 257 verification is current at 11/11. Phase 258 product verification is 5/5, but its canonical status remains `human_needed` for six unresolved engine annotations; `override_closeout` acknowledges one audit item without changing the verifier status or clearing flags. The historical port-4000 process identity remains unknown.
 - Use approved `brand/` assets, type roles and shared production style owners; inspect existing font loading/token parity before changes. Keep PhoenixStorybook chrome recognizable, the current runtime token system, and the example/dev/test boundary.
 - The canonical journey inventory owns `job.operator-coverage-readiness` and `/coverage`. Exports and Retention already have stories. Phase 258 uses a small internal verdict renderer shared with the mounted route; its static story stays inert and the mounted route retains operational behavior.
@@ -84,9 +89,9 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 
 ## Session Continuity
 
-Last session: 2026-11-17
-Stopped at: v1.51 roadmap prepared; Phase 259 ready for planning and authorized continuation
-Resume file: .planning/ROADMAP.md
+Last session: 2026-11-17T15:53:28.467Z
+Stopped at: Phase 259 UI-SPEC approved
+Resume file: .planning/phases/259-separate-storybook-notes-from-product-previews/259-UI-SPEC.md
 
 ## Next Actor
 
