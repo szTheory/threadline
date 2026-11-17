@@ -2033,6 +2033,7 @@ async function collectReportedStoryLayout(
       `${story.category}-lower-content-${captureState}.png`,
       await page.screenshot({ animations: "disabled" }),
       "image/png",
+      evidenceTarget,
     );
   }
 
@@ -2060,7 +2061,18 @@ async function collectReportedStoryLayout(
     `${story.category}-responsive-layout.json`,
     `${JSON.stringify(receipt, null, 2)}\n`,
     "application/json",
+    evidenceTarget,
   );
+  expect(
+    receiptArtifact.startsWith(`${evidenceTarget.artifactPrefix}/${evidenceTarget.runId}-`),
+    "responsive layout receipt uses the selected capture destination and ID",
+  ).toBe(true);
+  if (lowerScreenshot) {
+    expect(
+      lowerScreenshot.startsWith(`${evidenceTarget.artifactPrefix}/${evidenceTarget.runId}-`),
+      "lower-content screenshot uses the selected capture destination and ID",
+    ).toBe(true);
+  }
 
   return { ...receipt, receiptArtifact };
 }
@@ -2918,7 +2930,12 @@ test.describe("operator Storybook maintainer lane", () => {
             "foundation-render-and-brand.json",
             `${JSON.stringify(foundationProof, null, 2)}\n`,
             "application/json",
+            evidenceTarget,
           );
+          expect(
+            foundationProofArtifact.startsWith(`${evidenceTarget.artifactPrefix}/${evidenceTarget.runId}-`),
+            "Foundation proof uses the selected capture destination and ID",
+          ).toBe(true);
           assertFoundationProof(foundationProof);
         }
 
