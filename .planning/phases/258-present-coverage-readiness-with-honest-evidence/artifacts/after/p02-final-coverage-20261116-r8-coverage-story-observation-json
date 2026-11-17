@@ -1,0 +1,4134 @@
+{
+  "route": "/dev/storybook/operations/coverage_readiness",
+  "fixtureMarker": "Static table audit readiness",
+  "fixtureId": "fixture.coverage-readiness-ordinary",
+  "representedState": "tracked-ready",
+  "captureId": "p02-final-coverage-20261116-r8",
+  "observations": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineTheme": [
+        "dark"
+      ],
+      "storybookMode": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "clock": {
+        "observedAt": "2026-11-17T02:57:09.233Z",
+        "epochMilliseconds": 1794884229233
+      },
+      "containerGeometry": {
+        "intendedPreviewContainer": "[data-threadline-preview-container='true']",
+        "threadlineTheme": "dark",
+        "threadlineRoot": {
+          "rect": {
+            "x": 16,
+            "y": -385,
+            "width": 288,
+            "height": 1188.84375,
+            "top": -385,
+            "right": 304,
+            "bottom": 803.84375,
+            "left": 16
+          },
+          "clientWidth": 288,
+          "scrollWidth": 288,
+          "clientHeight": 1189,
+          "scrollHeight": 1189,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        },
+        "previewContainer": {
+          "rect": {
+            "x": 16,
+            "y": -385,
+            "width": 288,
+            "height": 1188.84375,
+            "top": -385,
+            "right": 304,
+            "bottom": 803.84375,
+            "left": 16
+          },
+          "clientWidth": 288,
+          "scrollWidth": 288,
+          "clientHeight": 1189,
+          "scrollHeight": 1189,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        },
+        "storyContent": {
+          "rect": {
+            "x": 16,
+            "y": -250.734375,
+            "width": 288,
+            "height": 1038.578125,
+            "top": -250.734375,
+            "right": 304,
+            "bottom": 787.84375,
+            "left": 16
+          },
+          "clientWidth": 288,
+          "scrollWidth": 288,
+          "clientHeight": 1039,
+          "scrollHeight": 1039,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        }
+      },
+      "actualCounts": [
+        {
+          "label": "Covered",
+          "value": "3"
+        },
+        {
+          "label": "Needs capture",
+          "value": "0"
+        },
+        {
+          "label": "Expected gaps",
+          "value": "1"
+        }
+      ],
+      "actualText": "Ready for tracked tables Ready for tracked tables in public: 3 covered, 1 expected gaps excluded. Covered 3 Needs capture 0 Expected gaps 1 Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+      "textVisibility": [
+        {
+          "name": "status",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Ready for tracked tables",
+          "box": {
+            "x": 35,
+            "y": 997.921875,
+            "width": 170.265625,
+            "height": 24.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "heading",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+          "box": {
+            "x": 35,
+            "y": 1034.3125,
+            "width": 252,
+            "height": 72
+          },
+          "textRectCount": 3
+        },
+        {
+          "name": "count-1-label",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Covered",
+          "box": {
+            "x": 50,
+            "y": 1127.3125,
+            "width": 94,
+            "height": 14.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-1-value",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "3",
+          "box": {
+            "x": 50,
+            "y": 1145.703125,
+            "width": 94,
+            "height": 33.59375
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-2-label",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Needs capture",
+          "box": {
+            "x": 178,
+            "y": 1127.3125,
+            "width": 94,
+            "height": 14.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-2-value",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "0",
+          "box": {
+            "x": 178,
+            "y": 1145.703125,
+            "width": 94,
+            "height": 33.59375
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-3-label",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Expected gaps",
+          "box": {
+            "x": 114,
+            "y": 1205.296875,
+            "width": 94,
+            "height": 14.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-3-value",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "1",
+          "box": {
+            "x": 114,
+            "y": 1223.6875,
+            "width": 94,
+            "height": 33.59375
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "next-step",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+          "box": {
+            "x": 35,
+            "y": 1278.28125,
+            "width": 252,
+            "height": 99.1875
+          },
+          "textRectCount": 4
+        },
+        {
+          "name": "disclaimer",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.",
+          "box": {
+            "x": 16,
+            "y": 1500.859375,
+            "width": 288,
+            "height": 123.984375
+          },
+          "textRectCount": 5
+        }
+      ],
+      "textShowability": [
+        {
+          "name": "status",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Ready for tracked tables",
+            "box": {
+              "x": 35,
+              "y": 96.921875,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 320,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 96.921875,
+              "right": 205.265625,
+              "bottom": 121.3125,
+              "left": 35,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "heading",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+            "box": {
+              "x": 35,
+              "y": 133.3125,
+              "width": 252,
+              "height": 72
+            },
+            "textRectCount": 3
+          },
+          "viewport": {
+            "width": 320,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 133.3125,
+              "right": 287,
+              "bottom": 205.3125,
+              "left": 35,
+              "width": 252,
+              "height": 72
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-1-label",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Covered",
+            "box": {
+              "x": 50,
+              "y": 226.3125,
+              "width": 94,
+              "height": 14.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 320,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 226.3125,
+              "right": 144,
+              "bottom": 240.703125,
+              "left": 50,
+              "width": 94,
+              "height": 14.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-1-value",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "3",
+            "box": {
+              "x": 50,
+              "y": 244.703125,
+              "width": 94,
+              "height": 33.59375
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 320,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 244.703125,
+              "right": 144,
+              "bottom": 278.296875,
+              "left": 50,
+              "width": 94,
+              "height": 33.59375
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-2-label",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Needs capture",
+            "box": {
+              "x": 178,
+              "y": 226.3125,
+              "width": 94,
+              "height": 14.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 320,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 226.3125,
+              "right": 272,
+              "bottom": 240.703125,
+              "left": 178,
+              "width": 94,
+              "height": 14.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-2-value",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "0",
+            "box": {
+              "x": 178,
+              "y": 244.703125,
+              "width": 94,
+              "height": 33.59375
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 320,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 244.703125,
+              "right": 272,
+              "bottom": 278.296875,
+              "left": 178,
+              "width": 94,
+              "height": 33.59375
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-3-label",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Expected gaps",
+            "box": {
+              "x": 114,
+              "y": 304.296875,
+              "width": 94,
+              "height": 14.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 320,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 304.296875,
+              "right": 208,
+              "bottom": 318.6875,
+              "left": 114,
+              "width": 94,
+              "height": 14.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-3-value",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "1",
+            "box": {
+              "x": 114,
+              "y": 322.6875,
+              "width": 94,
+              "height": 33.59375
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 320,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 322.6875,
+              "right": 208,
+              "bottom": 356.28125,
+              "left": 114,
+              "width": 94,
+              "height": 33.59375
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "next-step",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+            "box": {
+              "x": 35,
+              "y": 377.28125,
+              "width": 252,
+              "height": 99.1875
+            },
+            "textRectCount": 4
+          },
+          "viewport": {
+            "width": 320,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 377.28125,
+              "right": 287,
+              "bottom": 476.46875,
+              "left": 35,
+              "width": 252,
+              "height": 99.1875
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "disclaimer",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.",
+            "box": {
+              "x": 16,
+              "y": 599.859375,
+              "width": 288,
+              "height": 123.984375
+            },
+            "textRectCount": 5
+          },
+          "viewport": {
+            "width": 320,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 599.859375,
+              "right": 304,
+              "bottom": 723.84375,
+              "left": 16,
+              "width": 288,
+              "height": 123.984375
+            },
+            "intersectsViewport": true
+          }
+        }
+      ],
+      "verticalScroll": {
+        "before": {
+          "x": 0,
+          "y": 0
+        },
+        "afterLowerContentScroll": {
+          "before": [
+            {
+              "tagName": "div",
+              "id": "psb-live-container",
+              "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 320,
+                "height": 788
+              },
+              "clientHeight": 788,
+              "scrollHeight": 1689,
+              "scrollTop": 0
+            }
+          ],
+          "after": [
+            {
+              "tagName": "div",
+              "id": "psb-live-container",
+              "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 320,
+                "height": 788
+              },
+              "clientHeight": 788,
+              "scrollHeight": 1689,
+              "scrollTop": 901
+            }
+          ]
+        },
+        "afterTargetScrolls": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "negativeControl": null,
+      "verdictContentRectangles": [
+        {
+          "className": "tl-coverage-verdict tl-coverage-verdict--tracked-ready",
+          "text": "Ready for tracked tables\nReady for tracked tables in public: 3 covered, 1 expected gaps excluded.\nCovered\n3\nNeeds capture\n0\nExpected gaps\n1\n\nExpected gaps are excluded from readine",
+          "rect": {
+            "x": 16,
+            "y": 980.921875,
+            "width": 288,
+            "height": 413.546875,
+            "top": 980.921875,
+            "right": 304,
+            "bottom": 1394.46875,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 997.921875,
+              "right": 205.265625,
+              "bottom": 1022.3125,
+              "left": 35,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            {
+              "top": 1001.921875,
+              "right": 196.265625,
+              "bottom": 1017.921875,
+              "left": 54,
+              "width": 142.265625,
+              "height": 16
+            },
+            {
+              "top": 1034.3125,
+              "right": 287,
+              "bottom": 1106.3125,
+              "left": 35,
+              "width": 252,
+              "height": 72
+            },
+            {
+              "top": 1033.3125,
+              "right": 272.09375,
+              "bottom": 1059.3125,
+              "left": 35,
+              "width": 237.09375,
+              "height": 26
+            },
+            {
+              "top": 1057.3125,
+              "right": 239.1875,
+              "bottom": 1083.3125,
+              "left": 35,
+              "width": 204.1875,
+              "height": 26
+            },
+            {
+              "top": 1081.3125,
+              "right": 273.015625,
+              "bottom": 1107.3125,
+              "left": 35,
+              "width": 238.015625,
+              "height": 26
+            },
+            {
+              "top": 1118.3125,
+              "right": 287,
+              "bottom": 1266.28125,
+              "left": 35,
+              "width": 252,
+              "height": 147.96875
+            },
+            {
+              "top": 1126.3125,
+              "right": 97.984375,
+              "bottom": 1142.3125,
+              "left": 50,
+              "width": 47.984375,
+              "height": 16
+            },
+            {
+              "top": 1143.703125,
+              "right": 67.859375,
+              "bottom": 1179.703125,
+              "left": 50,
+              "width": 17.859375,
+              "height": 36
+            },
+            {
+              "top": 1126.3125,
+              "right": 262.375,
+              "bottom": 1142.3125,
+              "left": 178,
+              "width": 84.375,
+              "height": 16
+            },
+            {
+              "top": 1143.703125,
+              "right": 197.125,
+              "bottom": 1179.703125,
+              "left": 178,
+              "width": 19.125,
+              "height": 36
+            },
+            {
+              "top": 1204.296875,
+              "right": 199.546875,
+              "bottom": 1220.296875,
+              "left": 114,
+              "width": 85.546875,
+              "height": 16
+            },
+            {
+              "top": 1221.6875,
+              "right": 125.96875,
+              "bottom": 1257.6875,
+              "left": 114,
+              "width": 11.96875,
+              "height": 36
+            },
+            {
+              "top": 1278.28125,
+              "right": 287,
+              "bottom": 1377.46875,
+              "left": 35,
+              "width": 252,
+              "height": 99.1875
+            },
+            {
+              "top": 1279.28125,
+              "right": 279.28125,
+              "bottom": 1300.28125,
+              "left": 35,
+              "width": 244.28125,
+              "height": 21
+            },
+            {
+              "top": 1304.078125,
+              "right": 172.5,
+              "bottom": 1325.078125,
+              "left": 35,
+              "width": 137.5,
+              "height": 21
+            },
+            {
+              "top": 1328.875,
+              "right": 267.46875,
+              "bottom": 1349.875,
+              "left": 35,
+              "width": 232.46875,
+              "height": 21
+            },
+            {
+              "top": 1353.671875,
+              "right": 89.6875,
+              "bottom": 1374.671875,
+              "left": 35,
+              "width": 54.6875,
+              "height": 21
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__status tl-chip tl-chip--success",
+          "text": "Ready for tracked tables",
+          "rect": {
+            "x": 35,
+            "y": 997.921875,
+            "width": 170.265625,
+            "height": 24.390625,
+            "top": 997.921875,
+            "right": 205.265625,
+            "bottom": 1022.3125,
+            "left": 35
+          },
+          "textRects": [
+            {
+              "top": 1001.921875,
+              "right": 196.265625,
+              "bottom": 1017.921875,
+              "left": 54,
+              "width": 142.265625,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__title",
+          "text": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+          "rect": {
+            "x": 35,
+            "y": 1034.3125,
+            "width": 252,
+            "height": 72,
+            "top": 1034.3125,
+            "right": 287,
+            "bottom": 1106.3125,
+            "left": 35
+          },
+          "textRects": [
+            {
+              "top": 1033.3125,
+              "right": 272.09375,
+              "bottom": 1059.3125,
+              "left": 35,
+              "width": 237.09375,
+              "height": 26
+            },
+            {
+              "top": 1057.3125,
+              "right": 239.1875,
+              "bottom": 1083.3125,
+              "left": 35,
+              "width": 204.1875,
+              "height": 26
+            },
+            {
+              "top": 1081.3125,
+              "right": 273.015625,
+              "bottom": 1107.3125,
+              "left": 35,
+              "width": 238.015625,
+              "height": 26
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "Covered",
+          "rect": {
+            "x": 50,
+            "y": 1127.3125,
+            "width": 94,
+            "height": 14.390625,
+            "top": 1127.3125,
+            "right": 144,
+            "bottom": 1141.703125,
+            "left": 50
+          },
+          "textRects": [
+            {
+              "top": 1126.3125,
+              "right": 97.984375,
+              "bottom": 1142.3125,
+              "left": 50,
+              "width": 47.984375,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "3",
+          "rect": {
+            "x": 50,
+            "y": 1145.703125,
+            "width": 94,
+            "height": 33.59375,
+            "top": 1145.703125,
+            "right": 144,
+            "bottom": 1179.296875,
+            "left": 50
+          },
+          "textRects": [
+            {
+              "top": 1143.703125,
+              "right": 67.859375,
+              "bottom": 1179.703125,
+              "left": 50,
+              "width": 17.859375,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "Needs capture",
+          "rect": {
+            "x": 178,
+            "y": 1127.3125,
+            "width": 94,
+            "height": 14.390625,
+            "top": 1127.3125,
+            "right": 272,
+            "bottom": 1141.703125,
+            "left": 178
+          },
+          "textRects": [
+            {
+              "top": 1126.3125,
+              "right": 262.375,
+              "bottom": 1142.3125,
+              "left": 178,
+              "width": 84.375,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "0",
+          "rect": {
+            "x": 178,
+            "y": 1145.703125,
+            "width": 94,
+            "height": 33.59375,
+            "top": 1145.703125,
+            "right": 272,
+            "bottom": 1179.296875,
+            "left": 178
+          },
+          "textRects": [
+            {
+              "top": 1143.703125,
+              "right": 197.125,
+              "bottom": 1179.703125,
+              "left": 178,
+              "width": 19.125,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "Expected gaps",
+          "rect": {
+            "x": 114,
+            "y": 1205.296875,
+            "width": 94,
+            "height": 14.390625,
+            "top": 1205.296875,
+            "right": 208,
+            "bottom": 1219.6875,
+            "left": 114
+          },
+          "textRects": [
+            {
+              "top": 1204.296875,
+              "right": 199.546875,
+              "bottom": 1220.296875,
+              "left": 114,
+              "width": 85.546875,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "1",
+          "rect": {
+            "x": 114,
+            "y": 1223.6875,
+            "width": 94,
+            "height": 33.59375,
+            "top": 1223.6875,
+            "right": 208,
+            "bottom": 1257.28125,
+            "left": 114
+          },
+          "textRects": [
+            {
+              "top": 1221.6875,
+              "right": 125.96875,
+              "bottom": 1257.6875,
+              "left": 114,
+              "width": 11.96875,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__next-step",
+          "text": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+          "rect": {
+            "x": 35,
+            "y": 1278.28125,
+            "width": 252,
+            "height": 99.1875,
+            "top": 1278.28125,
+            "right": 287,
+            "bottom": 1377.46875,
+            "left": 35
+          },
+          "textRects": [
+            {
+              "top": 1279.28125,
+              "right": 279.28125,
+              "bottom": 1300.28125,
+              "left": 35,
+              "width": 244.28125,
+              "height": 21
+            },
+            {
+              "top": 1304.078125,
+              "right": 172.5,
+              "bottom": 1325.078125,
+              "left": 35,
+              "width": 137.5,
+              "height": 21
+            },
+            {
+              "top": 1328.875,
+              "right": 267.46875,
+              "bottom": 1349.875,
+              "left": 35,
+              "width": 232.46875,
+              "height": 21
+            },
+            {
+              "top": 1353.671875,
+              "right": 89.6875,
+              "bottom": 1374.671875,
+              "left": 35,
+              "width": 54.6875,
+              "height": 21
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.",
+          "rect": {
+            "x": 16,
+            "y": 1500.859375,
+            "width": 288,
+            "height": 123.984375,
+            "top": 1500.859375,
+            "right": 304,
+            "bottom": 1624.84375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1501.859375,
+              "right": 283.890625,
+              "bottom": 1522.859375,
+              "left": 16,
+              "width": 267.890625,
+              "height": 21
+            },
+            {
+              "top": 1526.65625,
+              "right": 289.84375,
+              "bottom": 1547.65625,
+              "left": 16,
+              "width": 273.84375,
+              "height": 21
+            },
+            {
+              "top": 1551.453125,
+              "right": 293.828125,
+              "bottom": 1572.453125,
+              "left": 16,
+              "width": 277.828125,
+              "height": 21
+            },
+            {
+              "top": 1576.25,
+              "right": 269.578125,
+              "bottom": 1597.25,
+              "left": 16,
+              "width": 253.578125,
+              "height": 21
+            },
+            {
+              "top": 1601.046875,
+              "right": 130.734375,
+              "bottom": 1622.046875,
+              "left": 16,
+              "width": 114.734375,
+              "height": 21
+            }
+          ]
+        }
+      ],
+      "clipping": [],
+      "screenshot": ".planning/phases/258-present-coverage-readiness-with-honest-evidence/artifacts/after/p02-final-coverage-20261116-r8-coverage-story-320-png"
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 375,
+        "scrollWidth": 375,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineTheme": [
+        "dark"
+      ],
+      "storybookMode": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "clock": {
+        "observedAt": "2026-11-17T02:57:09.532Z",
+        "epochMilliseconds": 1794884229532
+      },
+      "containerGeometry": {
+        "intendedPreviewContainer": "[data-threadline-preview-container='true']",
+        "threadlineTheme": "dark",
+        "threadlineRoot": {
+          "rect": {
+            "x": 16,
+            "y": -246,
+            "width": 343,
+            "height": 1050.359375,
+            "top": -246,
+            "right": 359,
+            "bottom": 804.359375,
+            "left": 16
+          },
+          "clientWidth": 343,
+          "scrollWidth": 343,
+          "clientHeight": 1050,
+          "scrollHeight": 1050,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        },
+        "previewContainer": {
+          "rect": {
+            "x": 16,
+            "y": -246,
+            "width": 343,
+            "height": 1050.359375,
+            "top": -246,
+            "right": 359,
+            "bottom": 804.359375,
+            "left": 16
+          },
+          "clientWidth": 343,
+          "scrollWidth": 343,
+          "clientHeight": 1050,
+          "scrollHeight": 1050,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        },
+        "storyContent": {
+          "rect": {
+            "x": 16,
+            "y": -159.71875,
+            "width": 343,
+            "height": 948.078125,
+            "top": -159.71875,
+            "right": 359,
+            "bottom": 788.359375,
+            "left": 16
+          },
+          "clientWidth": 343,
+          "scrollWidth": 343,
+          "clientHeight": 948,
+          "scrollHeight": 948,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        }
+      },
+      "actualCounts": [
+        {
+          "label": "Covered",
+          "value": "3"
+        },
+        {
+          "label": "Needs capture",
+          "value": "0"
+        },
+        {
+          "label": "Expected gaps",
+          "value": "1"
+        }
+      ],
+      "actualText": "Ready for tracked tables Ready for tracked tables in public: 3 covered, 1 expected gaps excluded. Covered 3 Needs capture 0 Expected gaps 1 Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+      "textVisibility": [
+        {
+          "name": "status",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Ready for tracked tables",
+          "box": {
+            "x": 35,
+            "y": 140.75,
+            "width": 170.265625,
+            "height": 24.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "heading",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+          "box": {
+            "x": 35,
+            "y": 177.140625,
+            "width": 307,
+            "height": 78.28125
+          },
+          "textRectCount": 3
+        },
+        {
+          "name": "count-1-label",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Covered",
+          "box": {
+            "x": 77.5,
+            "y": 276.421875,
+            "width": 94,
+            "height": 14.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-1-value",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "3",
+          "box": {
+            "x": 77.5,
+            "y": 294.8125,
+            "width": 94,
+            "height": 33.59375
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-2-label",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Needs capture",
+          "box": {
+            "x": 205.5,
+            "y": 276.421875,
+            "width": 94,
+            "height": 14.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-2-value",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "0",
+          "box": {
+            "x": 205.5,
+            "y": 294.8125,
+            "width": 94,
+            "height": 33.59375
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-3-label",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Expected gaps",
+          "box": {
+            "x": 141.5,
+            "y": 354.40625,
+            "width": 94,
+            "height": 14.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-3-value",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "1",
+          "box": {
+            "x": 141.5,
+            "y": 372.796875,
+            "width": 94,
+            "height": 33.59375
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "next-step",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+          "box": {
+            "x": 35,
+            "y": 427.390625,
+            "width": 307,
+            "height": 74.390625
+          },
+          "textRectCount": 3
+        },
+        {
+          "name": "disclaimer",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.",
+          "box": {
+            "x": 16,
+            "y": 625.171875,
+            "width": 343,
+            "height": 99.1875
+          },
+          "textRectCount": 4
+        }
+      ],
+      "textShowability": [
+        {
+          "name": "status",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Ready for tracked tables",
+            "box": {
+              "x": 35,
+              "y": 140.75,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 375,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 140.75,
+              "right": 205.265625,
+              "bottom": 165.140625,
+              "left": 35,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "heading",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+            "box": {
+              "x": 35,
+              "y": 177.140625,
+              "width": 307,
+              "height": 78.28125
+            },
+            "textRectCount": 3
+          },
+          "viewport": {
+            "width": 375,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 177.140625,
+              "right": 342,
+              "bottom": 255.421875,
+              "left": 35,
+              "width": 307,
+              "height": 78.28125
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-1-label",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Covered",
+            "box": {
+              "x": 77.5,
+              "y": 276.421875,
+              "width": 94,
+              "height": 14.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 375,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 276.421875,
+              "right": 171.5,
+              "bottom": 290.8125,
+              "left": 77.5,
+              "width": 94,
+              "height": 14.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-1-value",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "3",
+            "box": {
+              "x": 77.5,
+              "y": 294.8125,
+              "width": 94,
+              "height": 33.59375
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 375,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 294.8125,
+              "right": 171.5,
+              "bottom": 328.40625,
+              "left": 77.5,
+              "width": 94,
+              "height": 33.59375
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-2-label",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Needs capture",
+            "box": {
+              "x": 205.5,
+              "y": 276.421875,
+              "width": 94,
+              "height": 14.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 375,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 276.421875,
+              "right": 299.5,
+              "bottom": 290.8125,
+              "left": 205.5,
+              "width": 94,
+              "height": 14.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-2-value",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "0",
+            "box": {
+              "x": 205.5,
+              "y": 294.8125,
+              "width": 94,
+              "height": 33.59375
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 375,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 294.8125,
+              "right": 299.5,
+              "bottom": 328.40625,
+              "left": 205.5,
+              "width": 94,
+              "height": 33.59375
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-3-label",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Expected gaps",
+            "box": {
+              "x": 141.5,
+              "y": 354.40625,
+              "width": 94,
+              "height": 14.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 375,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 354.40625,
+              "right": 235.5,
+              "bottom": 368.796875,
+              "left": 141.5,
+              "width": 94,
+              "height": 14.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-3-value",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "1",
+            "box": {
+              "x": 141.5,
+              "y": 372.796875,
+              "width": 94,
+              "height": 33.59375
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 375,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 372.796875,
+              "right": 235.5,
+              "bottom": 406.390625,
+              "left": 141.5,
+              "width": 94,
+              "height": 33.59375
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "next-step",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+            "box": {
+              "x": 35,
+              "y": 427.390625,
+              "width": 307,
+              "height": 74.390625
+            },
+            "textRectCount": 3
+          },
+          "viewport": {
+            "width": 375,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 427.390625,
+              "right": 342,
+              "bottom": 501.78125,
+              "left": 35,
+              "width": 307,
+              "height": 74.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "disclaimer",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.",
+            "box": {
+              "x": 16,
+              "y": 625.171875,
+              "width": 343,
+              "height": 99.1875
+            },
+            "textRectCount": 4
+          },
+          "viewport": {
+            "width": 375,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 625.171875,
+              "right": 359,
+              "bottom": 724.359375,
+              "left": 16,
+              "width": 343,
+              "height": 99.1875
+            },
+            "intersectsViewport": true
+          }
+        }
+      ],
+      "verticalScroll": {
+        "before": {
+          "x": 0,
+          "y": 0
+        },
+        "afterLowerContentScroll": {
+          "before": [
+            {
+              "tagName": "div",
+              "id": "psb-live-container",
+              "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 375,
+                "height": 788
+              },
+              "clientHeight": 788,
+              "scrollHeight": 1522,
+              "scrollTop": 734
+            }
+          ],
+          "after": [
+            {
+              "tagName": "div",
+              "id": "psb-live-container",
+              "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 375,
+                "height": 788
+              },
+              "clientHeight": 788,
+              "scrollHeight": 1522,
+              "scrollTop": 734
+            }
+          ]
+        },
+        "afterTargetScrolls": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "negativeControl": null,
+      "verdictContentRectangles": [
+        {
+          "className": "tl-coverage-verdict tl-coverage-verdict--tracked-ready",
+          "text": "Ready for tracked tables\nReady for tracked tables in public: 3 covered, 1 expected gaps excluded.\nCovered\n3\nNeeds capture\n0\nExpected gaps\n1\n\nExpected gaps are excluded from readine",
+          "rect": {
+            "x": 16,
+            "y": 123.75,
+            "width": 343,
+            "height": 395.03125,
+            "top": 123.75,
+            "right": 359,
+            "bottom": 518.78125,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 140.75,
+              "right": 205.265625,
+              "bottom": 165.140625,
+              "left": 35,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            {
+              "top": 144.75,
+              "right": 196.265625,
+              "bottom": 160.75,
+              "left": 54,
+              "width": 142.265625,
+              "height": 16
+            },
+            {
+              "top": 177.140625,
+              "right": 342,
+              "bottom": 255.421875,
+              "left": 35,
+              "width": 307,
+              "height": 78.28125
+            },
+            {
+              "top": 176.140625,
+              "right": 317.015625,
+              "bottom": 204.140625,
+              "left": 35,
+              "width": 282.015625,
+              "height": 28
+            },
+            {
+              "top": 202.234375,
+              "right": 335.375,
+              "bottom": 230.234375,
+              "left": 35,
+              "width": 300.375,
+              "height": 28
+            },
+            {
+              "top": 228.328125,
+              "right": 191.34375,
+              "bottom": 256.328125,
+              "left": 35,
+              "width": 156.34375,
+              "height": 28
+            },
+            {
+              "top": 267.421875,
+              "right": 342,
+              "bottom": 415.390625,
+              "left": 35,
+              "width": 307,
+              "height": 147.96875
+            },
+            {
+              "top": 275.421875,
+              "right": 125.484375,
+              "bottom": 291.421875,
+              "left": 77.5,
+              "width": 47.984375,
+              "height": 16
+            },
+            {
+              "top": 292.8125,
+              "right": 95.359375,
+              "bottom": 328.8125,
+              "left": 77.5,
+              "width": 17.859375,
+              "height": 36
+            },
+            {
+              "top": 275.421875,
+              "right": 289.875,
+              "bottom": 291.421875,
+              "left": 205.5,
+              "width": 84.375,
+              "height": 16
+            },
+            {
+              "top": 292.8125,
+              "right": 224.625,
+              "bottom": 328.8125,
+              "left": 205.5,
+              "width": 19.125,
+              "height": 36
+            },
+            {
+              "top": 353.40625,
+              "right": 227.046875,
+              "bottom": 369.40625,
+              "left": 141.5,
+              "width": 85.546875,
+              "height": 16
+            },
+            {
+              "top": 370.796875,
+              "right": 153.46875,
+              "bottom": 406.796875,
+              "left": 141.5,
+              "width": 11.96875,
+              "height": 36
+            },
+            {
+              "top": 427.390625,
+              "right": 342,
+              "bottom": 501.78125,
+              "left": 35,
+              "width": 307,
+              "height": 74.390625
+            },
+            {
+              "top": 428.390625,
+              "right": 279.28125,
+              "bottom": 449.390625,
+              "left": 35,
+              "width": 244.28125,
+              "height": 21
+            },
+            {
+              "top": 453.1875,
+              "right": 172.5,
+              "bottom": 474.1875,
+              "left": 35,
+              "width": 137.5,
+              "height": 21
+            },
+            {
+              "top": 477.984375,
+              "right": 326.140625,
+              "bottom": 498.984375,
+              "left": 35,
+              "width": 291.140625,
+              "height": 21
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__status tl-chip tl-chip--success",
+          "text": "Ready for tracked tables",
+          "rect": {
+            "x": 35,
+            "y": 140.75,
+            "width": 170.265625,
+            "height": 24.390625,
+            "top": 140.75,
+            "right": 205.265625,
+            "bottom": 165.140625,
+            "left": 35
+          },
+          "textRects": [
+            {
+              "top": 144.75,
+              "right": 196.265625,
+              "bottom": 160.75,
+              "left": 54,
+              "width": 142.265625,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__title",
+          "text": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+          "rect": {
+            "x": 35,
+            "y": 177.140625,
+            "width": 307,
+            "height": 78.28125,
+            "top": 177.140625,
+            "right": 342,
+            "bottom": 255.421875,
+            "left": 35
+          },
+          "textRects": [
+            {
+              "top": 176.140625,
+              "right": 317.015625,
+              "bottom": 204.140625,
+              "left": 35,
+              "width": 282.015625,
+              "height": 28
+            },
+            {
+              "top": 202.234375,
+              "right": 335.375,
+              "bottom": 230.234375,
+              "left": 35,
+              "width": 300.375,
+              "height": 28
+            },
+            {
+              "top": 228.328125,
+              "right": 191.34375,
+              "bottom": 256.328125,
+              "left": 35,
+              "width": 156.34375,
+              "height": 28
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "Covered",
+          "rect": {
+            "x": 77.5,
+            "y": 276.421875,
+            "width": 94,
+            "height": 14.390625,
+            "top": 276.421875,
+            "right": 171.5,
+            "bottom": 290.8125,
+            "left": 77.5
+          },
+          "textRects": [
+            {
+              "top": 275.421875,
+              "right": 125.484375,
+              "bottom": 291.421875,
+              "left": 77.5,
+              "width": 47.984375,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "3",
+          "rect": {
+            "x": 77.5,
+            "y": 294.8125,
+            "width": 94,
+            "height": 33.59375,
+            "top": 294.8125,
+            "right": 171.5,
+            "bottom": 328.40625,
+            "left": 77.5
+          },
+          "textRects": [
+            {
+              "top": 292.8125,
+              "right": 95.359375,
+              "bottom": 328.8125,
+              "left": 77.5,
+              "width": 17.859375,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "Needs capture",
+          "rect": {
+            "x": 205.5,
+            "y": 276.421875,
+            "width": 94,
+            "height": 14.390625,
+            "top": 276.421875,
+            "right": 299.5,
+            "bottom": 290.8125,
+            "left": 205.5
+          },
+          "textRects": [
+            {
+              "top": 275.421875,
+              "right": 289.875,
+              "bottom": 291.421875,
+              "left": 205.5,
+              "width": 84.375,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "0",
+          "rect": {
+            "x": 205.5,
+            "y": 294.8125,
+            "width": 94,
+            "height": 33.59375,
+            "top": 294.8125,
+            "right": 299.5,
+            "bottom": 328.40625,
+            "left": 205.5
+          },
+          "textRects": [
+            {
+              "top": 292.8125,
+              "right": 224.625,
+              "bottom": 328.8125,
+              "left": 205.5,
+              "width": 19.125,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "Expected gaps",
+          "rect": {
+            "x": 141.5,
+            "y": 354.40625,
+            "width": 94,
+            "height": 14.390625,
+            "top": 354.40625,
+            "right": 235.5,
+            "bottom": 368.796875,
+            "left": 141.5
+          },
+          "textRects": [
+            {
+              "top": 353.40625,
+              "right": 227.046875,
+              "bottom": 369.40625,
+              "left": 141.5,
+              "width": 85.546875,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "1",
+          "rect": {
+            "x": 141.5,
+            "y": 372.796875,
+            "width": 94,
+            "height": 33.59375,
+            "top": 372.796875,
+            "right": 235.5,
+            "bottom": 406.390625,
+            "left": 141.5
+          },
+          "textRects": [
+            {
+              "top": 370.796875,
+              "right": 153.46875,
+              "bottom": 406.796875,
+              "left": 141.5,
+              "width": 11.96875,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__next-step",
+          "text": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+          "rect": {
+            "x": 35,
+            "y": 427.390625,
+            "width": 307,
+            "height": 74.390625,
+            "top": 427.390625,
+            "right": 342,
+            "bottom": 501.78125,
+            "left": 35
+          },
+          "textRects": [
+            {
+              "top": 428.390625,
+              "right": 279.28125,
+              "bottom": 449.390625,
+              "left": 35,
+              "width": 244.28125,
+              "height": 21
+            },
+            {
+              "top": 453.1875,
+              "right": 172.5,
+              "bottom": 474.1875,
+              "left": 35,
+              "width": 137.5,
+              "height": 21
+            },
+            {
+              "top": 477.984375,
+              "right": 326.140625,
+              "bottom": 498.984375,
+              "left": 35,
+              "width": 291.140625,
+              "height": 21
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.",
+          "rect": {
+            "x": 16,
+            "y": 625.171875,
+            "width": 343,
+            "height": 99.1875,
+            "top": 625.171875,
+            "right": 359,
+            "bottom": 724.359375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 626.171875,
+              "right": 315.265625,
+              "bottom": 647.171875,
+              "left": 16,
+              "width": 299.265625,
+              "height": 21
+            },
+            {
+              "top": 650.96875,
+              "right": 331.796875,
+              "bottom": 671.96875,
+              "left": 16,
+              "width": 315.796875,
+              "height": 21
+            },
+            {
+              "top": 675.765625,
+              "right": 345.40625,
+              "bottom": 696.765625,
+              "left": 16,
+              "width": 329.40625,
+              "height": 21
+            },
+            {
+              "top": 700.5625,
+              "right": 263.40625,
+              "bottom": 721.5625,
+              "left": 16,
+              "width": 247.40625,
+              "height": 21
+            }
+          ]
+        }
+      ],
+      "clipping": [],
+      "screenshot": ".planning/phases/258-present-coverage-readiness-with-honest-evidence/artifacts/after/p02-final-coverage-20261116-r8-coverage-story-375-png"
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineTheme": [
+        "dark"
+      ],
+      "storybookMode": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "clock": {
+        "observedAt": "2026-11-17T02:57:09.842Z",
+        "epochMilliseconds": 1794884229842
+      },
+      "containerGeometry": {
+        "intendedPreviewContainer": "[data-threadline-preview-container='true']",
+        "threadlineTheme": "dark",
+        "threadlineRoot": {
+          "rect": {
+            "x": 16,
+            "y": 196,
+            "width": 736,
+            "height": 656.328125,
+            "top": 196,
+            "right": 752,
+            "bottom": 852.328125,
+            "left": 16
+          },
+          "clientWidth": 736,
+          "scrollWidth": 736,
+          "clientHeight": 656,
+          "scrollHeight": 656,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        },
+        "previewContainer": {
+          "rect": {
+            "x": 16,
+            "y": 196,
+            "width": 736,
+            "height": 656.328125,
+            "top": 196,
+            "right": 752,
+            "bottom": 852.328125,
+            "left": 16
+          },
+          "clientWidth": 736,
+          "scrollWidth": 736,
+          "clientHeight": 656,
+          "scrollHeight": 656,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        },
+        "storyContent": {
+          "rect": {
+            "x": 16,
+            "y": 267.890625,
+            "width": 736,
+            "height": 568.4375,
+            "top": 267.890625,
+            "right": 752,
+            "bottom": 836.328125,
+            "left": 16
+          },
+          "clientWidth": 736,
+          "scrollWidth": 736,
+          "clientHeight": 568,
+          "scrollHeight": 568,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        }
+      },
+      "actualCounts": [
+        {
+          "label": "Covered",
+          "value": "3"
+        },
+        {
+          "label": "Needs capture",
+          "value": "0"
+        },
+        {
+          "label": "Expected gaps",
+          "value": "1"
+        }
+      ],
+      "actualText": "Ready for tracked tables Ready for tracked tables in public: 3 covered, 1 expected gaps excluded. Covered 3 Needs capture 0 Expected gaps 1 Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+      "textVisibility": [
+        {
+          "name": "status",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Ready for tracked tables",
+          "box": {
+            "x": 35,
+            "y": 490.578125,
+            "width": 170.265625,
+            "height": 24.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "heading",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+          "box": {
+            "x": 35,
+            "y": 526.96875,
+            "width": 700,
+            "height": 67.1875
+          },
+          "textRectCount": 2
+        },
+        {
+          "name": "count-1-label",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Covered",
+          "box": {
+            "x": 48,
+            "y": 615.15625,
+            "width": 94,
+            "height": 14.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-1-value",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "3",
+          "box": {
+            "x": 48,
+            "y": 633.546875,
+            "width": 94,
+            "height": 33.59375
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-2-label",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Needs capture",
+          "box": {
+            "x": 176,
+            "y": 615.15625,
+            "width": 94,
+            "height": 14.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-2-value",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "0",
+          "box": {
+            "x": 176,
+            "y": 633.546875,
+            "width": 94,
+            "height": 33.59375
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-3-label",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Expected gaps",
+          "box": {
+            "x": 304,
+            "y": 615.15625,
+            "width": 94,
+            "height": 14.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-3-value",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "1",
+          "box": {
+            "x": 304,
+            "y": 633.546875,
+            "width": 94,
+            "height": 33.59375
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "next-step",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+          "box": {
+            "x": 35,
+            "y": 688.140625,
+            "width": 700,
+            "height": 24.796875
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "disclaimer",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.",
+          "box": {
+            "x": 16,
+            "y": 786.734375,
+            "width": 736,
+            "height": 49.59375
+          },
+          "textRectCount": 2
+        }
+      ],
+      "textShowability": [
+        {
+          "name": "status",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Ready for tracked tables",
+            "box": {
+              "x": 35,
+              "y": 490.578125,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 768,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 490.578125,
+              "right": 205.265625,
+              "bottom": 514.96875,
+              "left": 35,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "heading",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+            "box": {
+              "x": 35,
+              "y": 526.96875,
+              "width": 700,
+              "height": 67.1875
+            },
+            "textRectCount": 2
+          },
+          "viewport": {
+            "width": 768,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 526.96875,
+              "right": 735,
+              "bottom": 594.15625,
+              "left": 35,
+              "width": 700,
+              "height": 67.1875
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-1-label",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Covered",
+            "box": {
+              "x": 48,
+              "y": 615.15625,
+              "width": 94,
+              "height": 14.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 768,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 615.15625,
+              "right": 142,
+              "bottom": 629.546875,
+              "left": 48,
+              "width": 94,
+              "height": 14.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-1-value",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "3",
+            "box": {
+              "x": 48,
+              "y": 633.546875,
+              "width": 94,
+              "height": 33.59375
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 768,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 633.546875,
+              "right": 142,
+              "bottom": 667.140625,
+              "left": 48,
+              "width": 94,
+              "height": 33.59375
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-2-label",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Needs capture",
+            "box": {
+              "x": 176,
+              "y": 615.15625,
+              "width": 94,
+              "height": 14.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 768,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 615.15625,
+              "right": 270,
+              "bottom": 629.546875,
+              "left": 176,
+              "width": 94,
+              "height": 14.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-2-value",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "0",
+            "box": {
+              "x": 176,
+              "y": 633.546875,
+              "width": 94,
+              "height": 33.59375
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 768,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 633.546875,
+              "right": 270,
+              "bottom": 667.140625,
+              "left": 176,
+              "width": 94,
+              "height": 33.59375
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-3-label",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Expected gaps",
+            "box": {
+              "x": 304,
+              "y": 615.15625,
+              "width": 94,
+              "height": 14.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 768,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 615.15625,
+              "right": 398,
+              "bottom": 629.546875,
+              "left": 304,
+              "width": 94,
+              "height": 14.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-3-value",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "1",
+            "box": {
+              "x": 304,
+              "y": 633.546875,
+              "width": 94,
+              "height": 33.59375
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 768,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 633.546875,
+              "right": 398,
+              "bottom": 667.140625,
+              "left": 304,
+              "width": 94,
+              "height": 33.59375
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "next-step",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+            "box": {
+              "x": 35,
+              "y": 688.140625,
+              "width": 700,
+              "height": 24.796875
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 768,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 688.140625,
+              "right": 735,
+              "bottom": 712.9375,
+              "left": 35,
+              "width": 700,
+              "height": 24.796875
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "disclaimer",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.",
+            "box": {
+              "x": 16,
+              "y": 786.734375,
+              "width": 736,
+              "height": 49.59375
+            },
+            "textRectCount": 2
+          },
+          "viewport": {
+            "width": 768,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 786.734375,
+              "right": 752,
+              "bottom": 836.328125,
+              "left": 16,
+              "width": 736,
+              "height": 49.59375
+            },
+            "intersectsViewport": true
+          }
+        }
+      ],
+      "verticalScroll": {
+        "before": {
+          "x": 0,
+          "y": 0
+        },
+        "afterLowerContentScroll": {
+          "before": [
+            {
+              "tagName": "div",
+              "id": "psb-live-container",
+              "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 768,
+                "height": 900
+              },
+              "clientHeight": 900,
+              "scrollHeight": 1050,
+              "scrollTop": 150
+            }
+          ],
+          "after": [
+            {
+              "tagName": "div",
+              "id": "psb-live-container",
+              "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 768,
+                "height": 900
+              },
+              "clientHeight": 900,
+              "scrollHeight": 1050,
+              "scrollTop": 150
+            }
+          ]
+        },
+        "afterTargetScrolls": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "negativeControl": null,
+      "verdictContentRectangles": [
+        {
+          "className": "tl-coverage-verdict tl-coverage-verdict--tracked-ready",
+          "text": "Ready for tracked tables\nReady for tracked tables in public: 3 covered, 1 expected gaps excluded.\nCovered\n3\nNeeds capture\n0\nExpected gaps\n1\n\nExpected gaps are excluded from readine",
+          "rect": {
+            "x": 16,
+            "y": 473.578125,
+            "width": 736,
+            "height": 256.359375,
+            "top": 473.578125,
+            "right": 752,
+            "bottom": 729.9375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 490.578125,
+              "right": 205.265625,
+              "bottom": 514.96875,
+              "left": 35,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            {
+              "top": 494.578125,
+              "right": 196.265625,
+              "bottom": 510.578125,
+              "left": 54,
+              "width": 142.265625,
+              "height": 16
+            },
+            {
+              "top": 526.96875,
+              "right": 735,
+              "bottom": 594.15625,
+              "left": 35,
+              "width": 700,
+              "height": 67.1875
+            },
+            {
+              "top": 524.96875,
+              "right": 659.390625,
+              "bottom": 560.96875,
+              "left": 35,
+              "width": 624.390625,
+              "height": 36
+            },
+            {
+              "top": 558.5625,
+              "right": 368.21875,
+              "bottom": 594.5625,
+              "left": 35,
+              "width": 333.21875,
+              "height": 36
+            },
+            {
+              "top": 606.15625,
+              "right": 735,
+              "bottom": 676.140625,
+              "left": 35,
+              "width": 700,
+              "height": 69.984375
+            },
+            {
+              "top": 614.15625,
+              "right": 95.984375,
+              "bottom": 630.15625,
+              "left": 48,
+              "width": 47.984375,
+              "height": 16
+            },
+            {
+              "top": 631.546875,
+              "right": 65.859375,
+              "bottom": 667.546875,
+              "left": 48,
+              "width": 17.859375,
+              "height": 36
+            },
+            {
+              "top": 614.15625,
+              "right": 260.375,
+              "bottom": 630.15625,
+              "left": 176,
+              "width": 84.375,
+              "height": 16
+            },
+            {
+              "top": 631.546875,
+              "right": 195.125,
+              "bottom": 667.546875,
+              "left": 176,
+              "width": 19.125,
+              "height": 36
+            },
+            {
+              "top": 614.15625,
+              "right": 389.546875,
+              "bottom": 630.15625,
+              "left": 304,
+              "width": 85.546875,
+              "height": 16
+            },
+            {
+              "top": 631.546875,
+              "right": 315.96875,
+              "bottom": 667.546875,
+              "left": 304,
+              "width": 11.96875,
+              "height": 36
+            },
+            {
+              "top": 688.140625,
+              "right": 735,
+              "bottom": 712.9375,
+              "left": 35,
+              "width": 700,
+              "height": 24.796875
+            },
+            {
+              "top": 689.140625,
+              "right": 715.90625,
+              "bottom": 710.140625,
+              "left": 35,
+              "width": 680.90625,
+              "height": 21
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__status tl-chip tl-chip--success",
+          "text": "Ready for tracked tables",
+          "rect": {
+            "x": 35,
+            "y": 490.578125,
+            "width": 170.265625,
+            "height": 24.390625,
+            "top": 490.578125,
+            "right": 205.265625,
+            "bottom": 514.96875,
+            "left": 35
+          },
+          "textRects": [
+            {
+              "top": 494.578125,
+              "right": 196.265625,
+              "bottom": 510.578125,
+              "left": 54,
+              "width": 142.265625,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__title",
+          "text": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+          "rect": {
+            "x": 35,
+            "y": 526.96875,
+            "width": 700,
+            "height": 67.1875,
+            "top": 526.96875,
+            "right": 735,
+            "bottom": 594.15625,
+            "left": 35
+          },
+          "textRects": [
+            {
+              "top": 524.96875,
+              "right": 659.390625,
+              "bottom": 560.96875,
+              "left": 35,
+              "width": 624.390625,
+              "height": 36
+            },
+            {
+              "top": 558.5625,
+              "right": 368.21875,
+              "bottom": 594.5625,
+              "left": 35,
+              "width": 333.21875,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "Covered",
+          "rect": {
+            "x": 48,
+            "y": 615.15625,
+            "width": 94,
+            "height": 14.390625,
+            "top": 615.15625,
+            "right": 142,
+            "bottom": 629.546875,
+            "left": 48
+          },
+          "textRects": [
+            {
+              "top": 614.15625,
+              "right": 95.984375,
+              "bottom": 630.15625,
+              "left": 48,
+              "width": 47.984375,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "3",
+          "rect": {
+            "x": 48,
+            "y": 633.546875,
+            "width": 94,
+            "height": 33.59375,
+            "top": 633.546875,
+            "right": 142,
+            "bottom": 667.140625,
+            "left": 48
+          },
+          "textRects": [
+            {
+              "top": 631.546875,
+              "right": 65.859375,
+              "bottom": 667.546875,
+              "left": 48,
+              "width": 17.859375,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "Needs capture",
+          "rect": {
+            "x": 176,
+            "y": 615.15625,
+            "width": 94,
+            "height": 14.390625,
+            "top": 615.15625,
+            "right": 270,
+            "bottom": 629.546875,
+            "left": 176
+          },
+          "textRects": [
+            {
+              "top": 614.15625,
+              "right": 260.375,
+              "bottom": 630.15625,
+              "left": 176,
+              "width": 84.375,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "0",
+          "rect": {
+            "x": 176,
+            "y": 633.546875,
+            "width": 94,
+            "height": 33.59375,
+            "top": 633.546875,
+            "right": 270,
+            "bottom": 667.140625,
+            "left": 176
+          },
+          "textRects": [
+            {
+              "top": 631.546875,
+              "right": 195.125,
+              "bottom": 667.546875,
+              "left": 176,
+              "width": 19.125,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "Expected gaps",
+          "rect": {
+            "x": 304,
+            "y": 615.15625,
+            "width": 94,
+            "height": 14.390625,
+            "top": 615.15625,
+            "right": 398,
+            "bottom": 629.546875,
+            "left": 304
+          },
+          "textRects": [
+            {
+              "top": 614.15625,
+              "right": 389.546875,
+              "bottom": 630.15625,
+              "left": 304,
+              "width": 85.546875,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "1",
+          "rect": {
+            "x": 304,
+            "y": 633.546875,
+            "width": 94,
+            "height": 33.59375,
+            "top": 633.546875,
+            "right": 398,
+            "bottom": 667.140625,
+            "left": 304
+          },
+          "textRects": [
+            {
+              "top": 631.546875,
+              "right": 315.96875,
+              "bottom": 667.546875,
+              "left": 304,
+              "width": 11.96875,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__next-step",
+          "text": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+          "rect": {
+            "x": 35,
+            "y": 688.140625,
+            "width": 700,
+            "height": 24.796875,
+            "top": 688.140625,
+            "right": 735,
+            "bottom": 712.9375,
+            "left": 35
+          },
+          "textRects": [
+            {
+              "top": 689.140625,
+              "right": 715.90625,
+              "bottom": 710.140625,
+              "left": 35,
+              "width": 680.90625,
+              "height": 21
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.",
+          "rect": {
+            "x": 16,
+            "y": 786.734375,
+            "width": 736,
+            "height": 49.59375,
+            "top": 786.734375,
+            "right": 752,
+            "bottom": 836.328125,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 787.734375,
+              "right": 708.640625,
+              "bottom": 808.734375,
+              "left": 16,
+              "width": 692.640625,
+              "height": 21
+            },
+            {
+              "top": 812.53125,
+              "right": 523.203125,
+              "bottom": 833.53125,
+              "left": 16,
+              "width": 507.203125,
+              "height": 21
+            }
+          ]
+        }
+      ],
+      "clipping": [],
+      "screenshot": ".planning/phases/258-present-coverage-readiness-with-honest-evidence/artifacts/after/p02-final-coverage-20261116-r8-coverage-story-768-png"
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 1280,
+        "scrollWidth": 1280,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineTheme": [
+        "dark"
+      ],
+      "storybookMode": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "clock": {
+        "observedAt": "2026-11-17T02:57:10.167Z",
+        "epochMilliseconds": 1794884230167
+      },
+      "containerGeometry": {
+        "intendedPreviewContainer": "[data-threadline-preview-container='true']",
+        "threadlineTheme": "dark",
+        "threadlineRoot": {
+          "rect": {
+            "x": 288,
+            "y": 196,
+            "width": 944,
+            "height": 656.328125,
+            "top": 196,
+            "right": 1232,
+            "bottom": 852.328125,
+            "left": 288
+          },
+          "clientWidth": 944,
+          "scrollWidth": 944,
+          "clientHeight": 656,
+          "scrollHeight": 656,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        },
+        "previewContainer": {
+          "rect": {
+            "x": 288,
+            "y": 196,
+            "width": 944,
+            "height": 656.328125,
+            "top": 196,
+            "right": 1232,
+            "bottom": 852.328125,
+            "left": 288
+          },
+          "clientWidth": 944,
+          "scrollWidth": 944,
+          "clientHeight": 656,
+          "scrollHeight": 656,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        },
+        "storyContent": {
+          "rect": {
+            "x": 288,
+            "y": 267.890625,
+            "width": 944,
+            "height": 568.4375,
+            "top": 267.890625,
+            "right": 1232,
+            "bottom": 836.328125,
+            "left": 288
+          },
+          "clientWidth": 944,
+          "scrollWidth": 944,
+          "clientHeight": 568,
+          "scrollHeight": 568,
+          "overflowX": "visible",
+          "overflowY": "visible"
+        }
+      },
+      "actualCounts": [
+        {
+          "label": "Covered",
+          "value": "3"
+        },
+        {
+          "label": "Needs capture",
+          "value": "0"
+        },
+        {
+          "label": "Expected gaps",
+          "value": "1"
+        }
+      ],
+      "actualText": "Ready for tracked tables Ready for tracked tables in public: 3 covered, 1 expected gaps excluded. Covered 3 Needs capture 0 Expected gaps 1 Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+      "textVisibility": [
+        {
+          "name": "status",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Ready for tracked tables",
+          "box": {
+            "x": 307,
+            "y": 490.578125,
+            "width": 170.265625,
+            "height": 24.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "heading",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+          "box": {
+            "x": 307,
+            "y": 526.96875,
+            "width": 908,
+            "height": 67.1875
+          },
+          "textRectCount": 2
+        },
+        {
+          "name": "count-1-label",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Covered",
+          "box": {
+            "x": 320,
+            "y": 615.15625,
+            "width": 94,
+            "height": 14.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-1-value",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "3",
+          "box": {
+            "x": 320,
+            "y": 633.546875,
+            "width": 94,
+            "height": 33.59375
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-2-label",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Needs capture",
+          "box": {
+            "x": 448,
+            "y": 615.15625,
+            "width": 94,
+            "height": 14.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-2-value",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "0",
+          "box": {
+            "x": 448,
+            "y": 633.546875,
+            "width": 94,
+            "height": 33.59375
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-3-label",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Expected gaps",
+          "box": {
+            "x": 576,
+            "y": 615.15625,
+            "width": 94,
+            "height": 14.390625
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "count-3-value",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "1",
+          "box": {
+            "x": 576,
+            "y": 633.546875,
+            "width": 94,
+            "height": 33.59375
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "next-step",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+          "box": {
+            "x": 307,
+            "y": 688.140625,
+            "width": 908,
+            "height": 24.796875
+          },
+          "textRectCount": 1
+        },
+        {
+          "name": "disclaimer",
+          "count": 1,
+          "textMatches": true,
+          "visible": true,
+          "renderedText": "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.",
+          "box": {
+            "x": 288,
+            "y": 786.734375,
+            "width": 944,
+            "height": 49.59375
+          },
+          "textRectCount": 2
+        }
+      ],
+      "textShowability": [
+        {
+          "name": "status",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Ready for tracked tables",
+            "box": {
+              "x": 307,
+              "y": 490.578125,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 490.578125,
+              "right": 477.265625,
+              "bottom": 514.96875,
+              "left": 307,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "heading",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+            "box": {
+              "x": 307,
+              "y": 526.96875,
+              "width": 908,
+              "height": 67.1875
+            },
+            "textRectCount": 2
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 526.96875,
+              "right": 1215,
+              "bottom": 594.15625,
+              "left": 307,
+              "width": 908,
+              "height": 67.1875
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-1-label",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Covered",
+            "box": {
+              "x": 320,
+              "y": 615.15625,
+              "width": 94,
+              "height": 14.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 615.15625,
+              "right": 414,
+              "bottom": 629.546875,
+              "left": 320,
+              "width": 94,
+              "height": 14.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-1-value",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "3",
+            "box": {
+              "x": 320,
+              "y": 633.546875,
+              "width": 94,
+              "height": 33.59375
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 633.546875,
+              "right": 414,
+              "bottom": 667.140625,
+              "left": 320,
+              "width": 94,
+              "height": 33.59375
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-2-label",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Needs capture",
+            "box": {
+              "x": 448,
+              "y": 615.15625,
+              "width": 94,
+              "height": 14.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 615.15625,
+              "right": 542,
+              "bottom": 629.546875,
+              "left": 448,
+              "width": 94,
+              "height": 14.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-2-value",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "0",
+            "box": {
+              "x": 448,
+              "y": 633.546875,
+              "width": 94,
+              "height": 33.59375
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 633.546875,
+              "right": 542,
+              "bottom": 667.140625,
+              "left": 448,
+              "width": 94,
+              "height": 33.59375
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-3-label",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Expected gaps",
+            "box": {
+              "x": 576,
+              "y": 615.15625,
+              "width": 94,
+              "height": 14.390625
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 615.15625,
+              "right": 670,
+              "bottom": 629.546875,
+              "left": 576,
+              "width": 94,
+              "height": 14.390625
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "count-3-value",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "1",
+            "box": {
+              "x": 576,
+              "y": 633.546875,
+              "width": 94,
+              "height": 33.59375
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 633.546875,
+              "right": 670,
+              "bottom": 667.140625,
+              "left": 576,
+              "width": 94,
+              "height": 33.59375
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "next-step",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+            "box": {
+              "x": 307,
+              "y": 688.140625,
+              "width": 908,
+              "height": 24.796875
+            },
+            "textRectCount": 1
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 688.140625,
+              "right": 1215,
+              "bottom": 712.9375,
+              "left": 307,
+              "width": 908,
+              "height": 24.796875
+            },
+            "intersectsViewport": true
+          }
+        },
+        {
+          "name": "disclaimer",
+          "visibility": {
+            "count": 1,
+            "textMatches": true,
+            "visible": true,
+            "renderedText": "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.",
+            "box": {
+              "x": 288,
+              "y": 786.734375,
+              "width": 944,
+              "height": 49.59375
+            },
+            "textRectCount": 2
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 900,
+            "scrollX": 0,
+            "scrollY": 0,
+            "rect": {
+              "top": 786.734375,
+              "right": 1232,
+              "bottom": 836.328125,
+              "left": 288,
+              "width": 944,
+              "height": 49.59375
+            },
+            "intersectsViewport": true
+          }
+        }
+      ],
+      "verticalScroll": {
+        "before": {
+          "x": 0,
+          "y": 0
+        },
+        "afterLowerContentScroll": {
+          "before": [
+            {
+              "tagName": "div",
+              "id": "psb-live-container",
+              "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+              "rect": {
+                "x": 240,
+                "y": 0,
+                "width": 1040,
+                "height": 900
+              },
+              "clientHeight": 900,
+              "scrollHeight": 978,
+              "scrollTop": 78
+            }
+          ],
+          "after": [
+            {
+              "tagName": "div",
+              "id": "psb-live-container",
+              "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+              "rect": {
+                "x": 240,
+                "y": 0,
+                "width": 1040,
+                "height": 900
+              },
+              "clientHeight": 900,
+              "scrollHeight": 978,
+              "scrollTop": 78
+            }
+          ]
+        },
+        "afterTargetScrolls": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "negativeControl": {
+        "passed": true,
+        "hiddenObservation": {
+          "count": 1,
+          "textMatches": true,
+          "visible": false,
+          "renderedText": "Ready for tracked tables",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textRectCount": 0
+        }
+      },
+      "verdictContentRectangles": [
+        {
+          "className": "tl-coverage-verdict tl-coverage-verdict--tracked-ready",
+          "text": "Ready for tracked tables\nReady for tracked tables in public: 3 covered, 1 expected gaps excluded.\nCovered\n3\nNeeds capture\n0\nExpected gaps\n1\n\nExpected gaps are excluded from readine",
+          "rect": {
+            "x": 288,
+            "y": 473.578125,
+            "width": 944,
+            "height": 256.359375,
+            "top": 473.578125,
+            "right": 1232,
+            "bottom": 729.9375,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 490.578125,
+              "right": 477.265625,
+              "bottom": 514.96875,
+              "left": 307,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            {
+              "top": 494.578125,
+              "right": 468.265625,
+              "bottom": 510.578125,
+              "left": 326,
+              "width": 142.265625,
+              "height": 16
+            },
+            {
+              "top": 526.96875,
+              "right": 1215,
+              "bottom": 594.15625,
+              "left": 307,
+              "width": 908,
+              "height": 67.1875
+            },
+            {
+              "top": 524.96875,
+              "right": 1136.09375,
+              "bottom": 560.96875,
+              "left": 307,
+              "width": 829.09375,
+              "height": 36
+            },
+            {
+              "top": 558.5625,
+              "right": 435.515625,
+              "bottom": 594.5625,
+              "left": 307,
+              "width": 128.515625,
+              "height": 36
+            },
+            {
+              "top": 606.15625,
+              "right": 1215,
+              "bottom": 676.140625,
+              "left": 307,
+              "width": 908,
+              "height": 69.984375
+            },
+            {
+              "top": 614.15625,
+              "right": 367.984375,
+              "bottom": 630.15625,
+              "left": 320,
+              "width": 47.984375,
+              "height": 16
+            },
+            {
+              "top": 631.546875,
+              "right": 337.859375,
+              "bottom": 667.546875,
+              "left": 320,
+              "width": 17.859375,
+              "height": 36
+            },
+            {
+              "top": 614.15625,
+              "right": 532.375,
+              "bottom": 630.15625,
+              "left": 448,
+              "width": 84.375,
+              "height": 16
+            },
+            {
+              "top": 631.546875,
+              "right": 467.125,
+              "bottom": 667.546875,
+              "left": 448,
+              "width": 19.125,
+              "height": 36
+            },
+            {
+              "top": 614.15625,
+              "right": 661.546875,
+              "bottom": 630.15625,
+              "left": 576,
+              "width": 85.546875,
+              "height": 16
+            },
+            {
+              "top": 631.546875,
+              "right": 587.96875,
+              "bottom": 667.546875,
+              "left": 576,
+              "width": 11.96875,
+              "height": 36
+            },
+            {
+              "top": 688.140625,
+              "right": 1215,
+              "bottom": 712.9375,
+              "left": 307,
+              "width": 908,
+              "height": 24.796875
+            },
+            {
+              "top": 689.140625,
+              "right": 987.90625,
+              "bottom": 710.140625,
+              "left": 307,
+              "width": 680.90625,
+              "height": 21
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__status tl-chip tl-chip--success",
+          "text": "Ready for tracked tables",
+          "rect": {
+            "x": 307,
+            "y": 490.578125,
+            "width": 170.265625,
+            "height": 24.390625,
+            "top": 490.578125,
+            "right": 477.265625,
+            "bottom": 514.96875,
+            "left": 307
+          },
+          "textRects": [
+            {
+              "top": 494.578125,
+              "right": 468.265625,
+              "bottom": 510.578125,
+              "left": 326,
+              "width": 142.265625,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__title",
+          "text": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+          "rect": {
+            "x": 307,
+            "y": 526.96875,
+            "width": 908,
+            "height": 67.1875,
+            "top": 526.96875,
+            "right": 1215,
+            "bottom": 594.15625,
+            "left": 307
+          },
+          "textRects": [
+            {
+              "top": 524.96875,
+              "right": 1136.09375,
+              "bottom": 560.96875,
+              "left": 307,
+              "width": 829.09375,
+              "height": 36
+            },
+            {
+              "top": 558.5625,
+              "right": 435.515625,
+              "bottom": 594.5625,
+              "left": 307,
+              "width": 128.515625,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "Covered",
+          "rect": {
+            "x": 320,
+            "y": 615.15625,
+            "width": 94,
+            "height": 14.390625,
+            "top": 615.15625,
+            "right": 414,
+            "bottom": 629.546875,
+            "left": 320
+          },
+          "textRects": [
+            {
+              "top": 614.15625,
+              "right": 367.984375,
+              "bottom": 630.15625,
+              "left": 320,
+              "width": 47.984375,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "3",
+          "rect": {
+            "x": 320,
+            "y": 633.546875,
+            "width": 94,
+            "height": 33.59375,
+            "top": 633.546875,
+            "right": 414,
+            "bottom": 667.140625,
+            "left": 320
+          },
+          "textRects": [
+            {
+              "top": 631.546875,
+              "right": 337.859375,
+              "bottom": 667.546875,
+              "left": 320,
+              "width": 17.859375,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "Needs capture",
+          "rect": {
+            "x": 448,
+            "y": 615.15625,
+            "width": 94,
+            "height": 14.390625,
+            "top": 615.15625,
+            "right": 542,
+            "bottom": 629.546875,
+            "left": 448
+          },
+          "textRects": [
+            {
+              "top": 614.15625,
+              "right": 532.375,
+              "bottom": 630.15625,
+              "left": 448,
+              "width": 84.375,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "0",
+          "rect": {
+            "x": 448,
+            "y": 633.546875,
+            "width": 94,
+            "height": 33.59375,
+            "top": 633.546875,
+            "right": 542,
+            "bottom": 667.140625,
+            "left": 448
+          },
+          "textRects": [
+            {
+              "top": 631.546875,
+              "right": 467.125,
+              "bottom": 667.546875,
+              "left": 448,
+              "width": 19.125,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "Expected gaps",
+          "rect": {
+            "x": 576,
+            "y": 615.15625,
+            "width": 94,
+            "height": 14.390625,
+            "top": 615.15625,
+            "right": 670,
+            "bottom": 629.546875,
+            "left": 576
+          },
+          "textRects": [
+            {
+              "top": 614.15625,
+              "right": 661.546875,
+              "bottom": 630.15625,
+              "left": 576,
+              "width": 85.546875,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "1",
+          "rect": {
+            "x": 576,
+            "y": 633.546875,
+            "width": 94,
+            "height": 33.59375,
+            "top": 633.546875,
+            "right": 670,
+            "bottom": 667.140625,
+            "left": 576
+          },
+          "textRects": [
+            {
+              "top": 631.546875,
+              "right": 587.96875,
+              "bottom": 667.546875,
+              "left": 576,
+              "width": 11.96875,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__next-step",
+          "text": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+          "rect": {
+            "x": 307,
+            "y": 688.140625,
+            "width": 908,
+            "height": 24.796875,
+            "top": 688.140625,
+            "right": 1215,
+            "bottom": 712.9375,
+            "left": 307
+          },
+          "textRects": [
+            {
+              "top": 689.140625,
+              "right": 987.90625,
+              "bottom": 710.140625,
+              "left": 307,
+              "width": 680.90625,
+              "height": 21
+            }
+          ]
+        },
+        {
+          "className": "",
+          "text": "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.",
+          "rect": {
+            "x": 288,
+            "y": 786.734375,
+            "width": 944,
+            "height": 49.59375,
+            "top": 786.734375,
+            "right": 1232,
+            "bottom": 836.328125,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 787.734375,
+              "right": 1205.484375,
+              "bottom": 808.734375,
+              "left": 288,
+              "width": 917.484375,
+              "height": 21
+            },
+            {
+              "top": 812.53125,
+              "right": 570.375,
+              "bottom": 833.53125,
+              "left": 288,
+              "width": 282.375,
+              "height": 21
+            }
+          ]
+        }
+      ],
+      "clipping": [],
+      "screenshot": ".planning/phases/258-present-coverage-readiness-with-honest-evidence/artifacts/after/p02-final-coverage-20261116-r8-coverage-story-1280-png"
+    }
+  ],
+  "comparisonLimits": [
+    "This static Storybook route uses a supplied fixture, not the mounted route's database query.",
+    "The route shell and available behavior differ from the mounted baseline; no pixel-matched whole-page comparison is claimed.",
+    "Storybook's mode is recorded independently from the authored dark Threadline theme.",
+    "The managed browser clock is sampled at capture; no historical story image exists for a same-route comparison."
+  ]
+}

@@ -74,7 +74,7 @@ coverage:
     description: Before-and-after browser receipts preserve the mounted database observation separately from the static Storybook fixture and record source, process, and served-asset identity.
     verification:
       - kind: automated_ui
-        ref: .planning/phases/258-present-coverage-readiness-with-honest-evidence/artifacts/before/p01-mounted-before-r1-* and artifacts/after/p01-coverage-tracer-*
+        ref: artifacts/before/p01-mounted-before-r1-coverage-mounted-process-and-source-json.zip; artifacts/after/p01-coverage-tracer-operations-coverage-readiness-process-and-source-json.zip; adjacent screenshots and observations
         status: pass
     human_judgment: false
 duration: 43 min

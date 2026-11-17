@@ -2,14 +2,14 @@
 phase: "258"
 slug: "present-coverage-readiness-with-honest-evidence"
 status: draft
-nyquist_compliant: false
+nyquist_compliant: true
 wave_0_complete: false
 created: "2026-11-16"
 ---
 
 # Phase 258 — Validation Strategy
 
-> Drafted from current source owners and Phase 258 research, reconciled to the two plans and four tasks. This is a planning artifact; no app, browser, test, or CI command was run while preparing it. Results remain pending execution and the assigned validation audit.
+> Reconciled to the two plans and four tasks. The assigned Nyquist audit completed on 2026-11-17 and found the planned requirement owners covered by the recorded focused checks. Phase 258 goal verification remains pending and is authoritative for requirement completion. Execution results and limits are recorded in [`258-COVERAGE-EVIDENCE.md`](258-COVERAGE-EVIDENCE.md).
 
 ## Test Infrastructure
 
@@ -46,10 +46,25 @@ The exact commands and adjacent observable failure conditions are in the two exe
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command / Owner | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|---------------------------|-------------|--------|
-| 258-01-01 | 01 | 1 | COVERAGE-01, BOUNDARY-01 | T-258-01, T-258-03 | Real mounted before observation precedes extraction; shared presentation and one named inert fixture; correct phase custody. | browser tracer + format | `mix verify.format`; before-mode `operator-storybook.spec.ts --grep "Phase258 Coverage mounted verdict evidence" --retries=0`; after-mode exact new representative Coverage story case through `mix verify.example_browser`. | Existing spec; new cases added by task | Pending |
-| 258-01-02 | 01 | 1 | COVERAGE-01, BOUNDARY-01, VERIFY-01 | T-258-01, T-258-02 | Exact canonical refs, deterministic static boundary, negative controls and preserved mounted lattice. | semantic/source/render + mounted ExUnit | `(cd examples/threadline_phoenix/e2e && ./node_modules/.bin/tsx --test support/operator-route-evidence.test.ts)`; existing example Storybook stories/route tests; `mix verify.test test/threadline/operator_surface/live/coverage_live_test.exs`. | Yes; extend existing owners | Pending |
-| 258-02-01 | 02 | 2 | COVERAGE-01, EVIDENCE-01, VERIFY-01 | T-258-04, T-258-06 | Current served identity and visible/local-content proof at four existing widths; genuine live selected-schema/navigation/availability proof. | source + static browser + mounted browser | `mix verify.format`; existing parity/font files; after-mode selected new Storybook pair; exact existing mounted cases below. | Yes; new story pair created in 01 | Pending |
-| 258-02-02 | 02 | 2 | BOUNDARY-01, EVIDENCE-01, VERIFY-01 | T-258-05 | Honest final receipt selection, preserved invocation/engine annotations, immutable independent review packet. | format + repo hygiene + independent judgment | `mix verify.format`; `mix verify.repo_hygiene`; assigned phase review/validation/goal-verification hooks consume the source-frozen packet. | Existing gates; phase record created by task | Pending |
+| 258-01-01 | 01 | 1 | COVERAGE-01, BOUNDARY-01 | T-258-01, T-258-03 | Real mounted before observation precedes extraction; shared presentation and one named inert fixture; correct phase custody. | browser tracer + format | `mix verify.format`; before-mode `operator-storybook.spec.ts --grep "Phase258 Coverage mounted verdict evidence" --retries=0`; after-mode exact new representative Coverage story case through `mix verify.example_browser`. | Existing spec; new cases added by task | Passed; see [Plan 01 summary](258-01-SUMMARY.md). |
+| 258-01-02 | 01 | 1 | COVERAGE-01, BOUNDARY-01, VERIFY-01 | T-258-01, T-258-02 | Exact canonical refs, deterministic static boundary, negative controls and preserved mounted lattice. | semantic/source/render + mounted ExUnit | `(cd examples/threadline_phoenix/e2e && ./node_modules/.bin/tsx --test support/operator-route-evidence.test.ts)`; existing example Storybook stories/route tests; `mix verify.test test/threadline/operator_surface/live/coverage_live_test.exs`. | Yes; extend existing owners | Passed; see [Plan 01 summary](258-01-SUMMARY.md). |
+| 258-02-01 | 02 | 2 | COVERAGE-01, EVIDENCE-01, VERIFY-01 | T-258-04, T-258-06 | Current served identity and visible/local-content proof at four existing widths; genuine live selected-schema/navigation/availability proof. | source + static browser + mounted browser | `mix verify.format`; approved-brand parity/font owners; story source and semantic inventory owners; r10 Storybook pair with top, metadata, and verdict viewport images; selected-schema/navigation and desktop availability owners. | Yes; new story pair created in 01 | Passed with final r10 static receipts, 15 Storybook source tests, 15 semantic tests, 10 brand/font tests, and isolated mounted browser results; see [Coverage evidence](258-COVERAGE-EVIDENCE.md). |
+| 258-02-02 | 02 | 2 | BOUNDARY-01, EVIDENCE-01, VERIFY-01 | T-258-05 | Honest final receipt selection, preserved invocation/engine annotations, immutable independent review packet. | format + repo hygiene + independent judgment | `mix verify.format`; `mix verify.repo_hygiene`; assigned phase review/validation/goal-verification hooks consume the source-frozen packet. | Existing gates; phase record created by task | Format passed; final repository hygiene passed with 5,372 tracked text files clean and 8 allowlist entries used (0 inert). Code review is clean, security is secured (7/7), and UI review is complete (20/24; mobile first-view hierarchy and heading-family follow-ups remain). Nyquist audit passed; authoritative phase goal verification remains pending. |
+
+## Nyquist Audit — 2026-11-17
+
+The focused owners already present in the plan and evidence packet satisfy the four requirement verification maps. No new test was needed: each requirement has an executable source, mounted, or browser owner with a recorded passing run. The audit did not change implementation source or the selected r10 receipts.
+
+| Requirement | Behavioral/evidence owner | Recorded result | Audit disposition |
+|---|---|---|---|
+| COVERAGE-01 | `storybook_stories_test.exs` static fixture/shared-renderer contract; `operator-route-evidence.test.ts`; `operator-storybook.spec.ts` representative static story case | 15 Storybook contract tests and 15 semantic inventory tests passed. The r10 browser pair passed with 41 runner helper tests; fixture/state and rendered verdict were checked at all four widths. | FILLED |
+| BOUNDARY-01 | Storybook contract negative controls; mounted `coverage_live_test.exs`; mounted availability/browser owners | 15 Storybook contract tests and 29 Coverage LiveView tests passed. The selected mounted workflow and desktop availability cases passed; mobile availability was intentionally skipped by its project guard. | FILLED |
+| EVIDENCE-01 | `operator-storybook.spec.ts` source-bound r10 capture and retained process/source, served-asset, observation, and screenshot receipts | Two selected browser cases passed with retries disabled. R10 records top, metadata, and verdict views at 320/375/768/1280 px; source/CSS/font identities, theme, scale and observable zoom limits are recorded. | FILLED; no same-route historical static-story before image exists, and no matched whole-page claim is made |
+| VERIFY-01 | `coverage_live_test.exs`; selected `operator-coverage-readiness.spec.ts` cases; `operator-route-states.spec.ts` availability case; token/font owners | 29 mounted ExUnit tests, 2 selected mounted browser cases, the desktop availability case, and 10 brand/font tests passed. The prior-phase style contract regression owner also passed 59 tests on isolated PostgreSQL port 55432. | FILLED |
+
+All four task rows have a concrete automated owner and result. The generic regression runner does not resolve this Mix project to a test command, so the affected prior-phase Mix owner was run explicitly; no full-suite pass is inferred. The earlier full root suite failure and default-port uncertainty remain in the invocation ledger. The final selected proof invocations used the task-owned PostgreSQL 15 service on port 55432.
+
+The implementation satisfies the phase's focused test/evidence coverage map; this does not clear the separate machine-generated probe annotations. Four edge rows remain `unclassified` / `unresolved` with null verification, and two descriptor-less transparency prohibitions remain flagged-unverified. They have no wired check descriptors; the concrete product constraints were assessed through the owners above without inventing probe results. `nyquist_compliant: true` means the task-level verification plan has executable owners and recorded outcomes; it does not mark phase requirements complete or replace the pending goal verifier.
 
 ## Exact Mounted and Cheap Consistency Owners
 
@@ -77,10 +92,10 @@ None identified. Independent visual/copy review may judge the bounded presentati
 
 ## Validation Sign-Off
 
-- [ ] Every planned task has a concrete automated verification owner or an explicit reason it cannot be automated.
-- [ ] Cheap consistency and source checks precede longer browser checks.
-- [ ] Existing attempt, time-window, and no-retry stops are preserved.
-- [ ] No broad state/viewport matrix, new recurring CI lane, or watch-mode command is added.
-- [ ] `nyquist_compliant: true` is set only after the validation strategy is audited at the phase validation stage.
+- [x] Every planned task has a concrete automated verification owner or an explicit reason it cannot be automated.
+- [x] Cheap consistency and source checks precede longer browser checks.
+- [x] Existing attempt, time-window, and no-retry stops are preserved.
+- [x] No broad state/viewport matrix, new recurring CI lane, or watch-mode command is added.
+- [x] `nyquist_compliant: true` is set only after the validation strategy is audited at the phase validation stage.
 
-**Current status:** Draft; task IDs and exact owner selections are reconciled. Execution results, independent review and the assigned phase validation audit remain pending.
+**Current status:** Nyquist-compliant; task IDs, owners, focused verification, repository hygiene, code review, security review and UI review are reconciled. Phase goal verification remains pending. Requirement completion and any verifier disposition must come from that phase-level audit.

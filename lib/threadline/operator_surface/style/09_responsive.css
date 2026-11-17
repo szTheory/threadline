@@ -606,3 +606,14 @@
   .threadline-ui[data-threadline-storybook-preview="true"] .tl-toolbar {
     position: static;
   }
+
+  @media (max-width: 480px) {
+    .tl-coverage-readiness-story .tl-coverage-verdict__title {
+      font-size: clamp(1.25rem, 5.8vw, 1.5rem);
+      line-height: 1.2;
+    }
+
+    .tl-coverage-readiness-story .tl-coverage-verdict__counts {
+      justify-content: center;
+    }
+  }
