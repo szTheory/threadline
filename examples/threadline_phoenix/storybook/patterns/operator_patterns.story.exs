@@ -7,16 +7,24 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory do
 
   def doc do
     """
-    Patterns curated documentation stays intentionally small: toolbar plus filters,
-    detail header plus metadata, data panel plus state and pager, inert destructive
-    modal, offline and reconnect, and permission denied. Fixture provenance is explicit
-    through ThreadlinePhoenixWeb.Storybook.Fixtures; these examples document component
-    composition only and do not move auth behavior, navigation flows, or stress footguns
-    into Storybook. Accessibility notes: custom assemblies keep labels, status regions,
-    disabled coordination, and focus expectations visible. Theme support:
-    threadline_preview renders .threadline-ui with data-tl-theme.
+    Small operator patterns
 
-    Scope decisions: D-182-06, D-182-07, D-182-11, D-182-12, D-182-13, and D-182-20.
+    Six curated compositions remain intentionally narrow: toolbar plus filters, detail header plus metadata,
+    data panel plus state and pager, an inert destructive modal,
+    offline and reconnect, and permission denied. Fixture provenance is owned by
+    ThreadlinePhoenixWeb.Storybook.Fixtures and the explicit group allowlist; the full
+    stress ledger is not a Storybook navigation source. Story identities: #{Enum.join(Fixtures.group_story_ids(), ", ")}.
+    Pattern source: the curated operator pattern story module and its shared production
+    components. The permission denied sample remains an inert static component state.
+    No mounted route or operator job owns these component-composition samples; their
+    Storybook route is `/dev/storybook/patterns/operator_patterns`.
+
+    This is a static preview of production components. It does not establish host
+    authentication, authorization, navigation flows, focus lifecycle, or mutations.
+    Accessibility notes: custom assemblies keep labels, status regions, disabled
+    coordination, and focus expectations visible. Theme support: threadline_preview
+    renders .threadline-ui with data-tl-theme. Scope decisions: D-182-06, D-182-07,
+    D-182-11, D-182-12, D-182-13, and D-182-20.
     """
   end
 
@@ -28,24 +36,20 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory do
       |> assign(:data_panel, Fixtures.group_sample("data_panel"))
       |> assign(:modal_destructive, Fixtures.group_sample("modal_destructive"))
       |> assign(:offline, Fixtures.group_sample("offline"))
-      |> assign(:permission_denied, Fixtures.group_sample("permission_denied"))
       |> assign(:long_id, Fixtures.sample("long_id"))
       |> assign(:disabled, Fixtures.sample("disabled"))
       |> assign(:pager, Fixtures.sample("pagination_boundary"))
 
     ~H"""
     <.threadline_preview theme="dark">
-      <.preview_section title="Small operator patterns" description="Six recurring assemblies for maintainers to review without expanding Storybook into flow testing.">
-        <UI.Display.stack gap="section">
+      <UI.Display.stack gap="section">
           <UI.Display.card>
-            <:title>toolbar plus filters</:title>
             <UI.Page.toolbar disabled={@disabled.disabled}>
               <UI.Form.field
                 id="pattern-action-filter"
                 name="pattern_action_filter"
                 label="Audit Action"
                 value="ticket.reopened"
-                help_text={@toolbar.story_id}
                 disabled={@disabled.disabled}
               />
               <UI.Actions.button type="button" disabled={@disabled.disabled}>Apply</UI.Actions.button>
@@ -53,9 +57,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory do
           </UI.Display.card>
 
           <UI.Display.card>
-            <:title>detail header plus metadata</:title>
             <UI.Page.detail_header title="Ticket reply changed">
-              <:metadata key="Pattern source"><%= @detail_header.story_id %></:metadata>
               <:metadata key="Audit Transaction">
                 <UI.Display.ref value={@long_id} kind="correlation" copy_label="Copy pattern Audit Transaction reference" />
               </:metadata>
@@ -66,7 +68,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory do
           </UI.Display.card>
 
           <UI.Display.card>
-            <:title>data panel plus state and pager</:title>
             <UI.Data.data_panel state={:ok} id="pattern-data-panel">
               <:data>
                 <UI.Data.data_table rows={[%{subject: "ticket:4521", action: "ticket.reopened"}]}>
@@ -83,13 +84,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory do
                 />
               </:pager>
             </UI.Data.data_panel>
-            <UI.Data.data_panel state={:empty} id="pattern-empty-panel">
-              <:data><span>not rendered for empty pattern</span></:data>
-            </UI.Data.data_panel>
+            <UI.Data.data_panel state={:empty} id="pattern-empty-panel" />
           </UI.Display.card>
 
           <UI.Display.card variant="danger">
-            <:title>inert destructive modal</:title>
             <UI.Overlay.modal id="pattern-destructive-modal" show>
               <UI.Display.stack>
                 <h2 id="pattern-destructive-modal-title" class="tl-detail-header__title">
@@ -104,7 +102,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory do
           </UI.Display.card>
 
           <UI.Display.card>
-            <:title>offline and reconnect</:title>
             <UI.Display.alert variant="warning">
               <UI.Overlay.reconnect_banner />
               <span><%= @offline.body %></span>
@@ -113,12 +110,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory do
           </UI.Display.card>
 
           <UI.Display.card>
-            <:title>permission denied</:title>
             <UI.Data.data_state reason={:unauthorized} />
-            <p class="tl-page__lede"><%= @permission_denied.story_id %></p>
           </UI.Display.card>
-        </UI.Display.stack>
-      </.preview_section>
+      </UI.Display.stack>
     </.threadline_preview>
     """
   end

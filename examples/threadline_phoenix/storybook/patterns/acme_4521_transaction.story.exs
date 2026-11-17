@@ -7,22 +7,27 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory do
 
   def doc do
     """
-    job.acme-4521-investigation; scenario.acme-4521-investigation; route.transaction,
-    journey order 2. Fixture owners: fixture-manifest-ticket, fixture-manifest-correlation,
-    fixture-seed-action. Existing seeded owners: proof-4521-db and proof-4521-action.
-    Renderer references: source-transaction-4, source-txn-state-populated,
-    proof-txn-state-populated, source-txn-state-identity and proof-txn-state-identity.
+    Acme #4521 transaction excerpt
 
-    Audience: the documented authenticated, read-only, organization-scoped support
-    investigator. The displayed event Actor is closer@acme.example.com. State: one
-    populated ordinary excerpt with a ticket-reply Insert and ticket Update. This is a
-    static composition over shared production renderers; seeded database/action proofs
-    and mounted route proofs remain separate owners.
+    This supported static excerpt belongs to `job.acme-4521-investigation`,
+    `scenario.acme-4521-investigation`, and `route.transaction` at journey order 2.
+    Fixture owners: `fixture-manifest-ticket`, `fixture-manifest-correlation`, and
+    `fixture-seed-action`. Existing seeded owners: `proof-4521-db` and
+    `proof-4521-action`. Renderer references: `source-transaction-4`,
+    `source-txn-state-populated`, `proof-txn-state-populated`,
+    `source-txn-state-identity`, and `proof-txn-state-identity`.
+
+    Fixture state: one populated ordinary excerpt with a ticket-reply Insert and ticket
+    Update. Audience: the documented authenticated, read-only, organization-scoped support investigator. The displayed event Actor is closer@acme.example.com. It is
+    composed from shared production renderers; seeded database/action proofs and mounted
+    route proofs remain separate owners.
 
     Transaction and reply IDs are resolved at runtime and are omitted here; the canonical correlation is the stable reference shown.
 
     Static composition establishes no route, authorization, query, database, clipboard,
     focus or mutation behavior, and no human comprehension.
+
+    Source: `examples/threadline_phoenix/storybook/patterns/acme_4521_transaction.story.exs`.
     """
   end
 
@@ -35,9 +40,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory do
 
     ~H"""
     <.threadline_preview theme={@theme}>
-      <.preview_section title="Acme #4521 Support investigation" description="Transaction · populated ordinary fixture">
-        <UI.Display.card>
-          <UI.Display.stack gap="section">
+      <UI.Page.page_header title="Acme #4521 Support investigation" />
+      <UI.Display.card>
+        <UI.Display.stack gap="section">
             <UI.Page.detail_header title="Audit Transaction">
               <:metadata key="Ticket"><%= @transaction.ticket %></:metadata>
               <:metadata key="Audit Action"><%= @transaction.audit_action %></:metadata>
@@ -88,9 +93,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory do
                 </section>
               </UI.Display.stack>
             </section>
-          </UI.Display.stack>
-        </UI.Display.card>
-      </.preview_section>
+        </UI.Display.stack>
+      </UI.Display.card>
     </.threadline_preview>
     """
   end

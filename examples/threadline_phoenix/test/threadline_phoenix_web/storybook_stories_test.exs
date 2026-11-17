@@ -524,7 +524,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "groups/operator_groups.story.exs",
         "Recurring operator groups",
         ["group.toolbar.current", "group.data-panel.current", "group.permission-denied.current"],
-        ["Recurring operator groups", "fixture provenance", "group.toolbar.current", "Destructive modal group"],
+        [
+          "Recurring operator groups",
+          "fixture provenance",
+          "group.toolbar.current",
+          "Destructive modal group"
+        ],
         ["ticket.reopened", "Transaction detail group"]
       },
       {
@@ -532,7 +537,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "patterns/operator_patterns.story.exs",
         "Small operator patterns",
         ["toolbar plus filters", "detail header plus metadata", "permission denied"],
-        ["Small operator patterns", "toolbar plus filters", "inert destructive modal", "Pattern source"],
+        [
+          "Small operator patterns",
+          "toolbar plus filters",
+          "inert destructive modal",
+          "Pattern source"
+        ],
         ["Ticket reply changed", "Prune records permanently"]
       },
       {
@@ -545,7 +555,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       }
     ]
 
-    for {module, path, purpose, documentation_markers, preview_annotations, product_markers} <- stories do
+    for {module, path, purpose, documentation_markers, preview_annotations, product_markers} <-
+          stories do
       Code.ensure_loaded!(module)
       doc = apply(module, :doc, [])
       html = render_story(module)
@@ -707,7 +718,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       html = render_acme_4521_story(theme)
       assert html =~ ~s|data-tl-theme="#{theme}"|
       assert html =~ "Acme #4521 Support investigation"
-      assert html =~ "Transaction · populated ordinary fixture"
+
+      assert ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory.doc() =~
+               "Fixture state: one populated ordinary excerpt"
+
+      refute html =~ "populated ordinary fixture"
       assert html =~ "Audit Transaction"
       assert html =~ "Ticket"
       assert html =~ "Acme #4521"

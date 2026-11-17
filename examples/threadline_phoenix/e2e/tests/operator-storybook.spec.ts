@@ -90,17 +90,17 @@ const pageStoryDocumentation = {
   "/dev/storybook/groups/operator_groups": {
     purpose: "Recurring operator groups",
     provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    limitation: "The full stress registry is not generated into Storybook navigation.",
+    limitation: "The full design-system ledger remains a ratchet/projection source and is not generated into Storybook navigation.",
   },
   "/dev/storybook/patterns/operator_patterns": {
     purpose: "Small operator patterns",
     provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    limitation: "These examples document component composition only and do not establish mounted flows.",
+    limitation: "This is a static preview of production components. It does not establish host authentication, authorization, navigation flows, focus lifecycle, or mutations.",
   },
   "/dev/storybook/patterns/acme_4521_transaction": {
     purpose: "Acme #4521 transaction excerpt",
     provenance: "fixture-manifest-ticket",
-    limitation: "Static composition establishes no route, authorization, query, database, clipboard, focus or mutation behavior.",
+    limitation: "Static composition establishes no route, authorization, query, database, clipboard, focus or mutation behavior, and no human comprehension.",
   },
   "/dev/storybook/operations/exports": {
     purpose: "Export status scenes",
@@ -2868,7 +2868,7 @@ test.describe("operator Storybook maintainer lane", () => {
     await page.goto(storyPath);
     await expect(preview).toBeVisible();
     await expect(preview.locator(".tl-page__title")).toHaveText("Acme #4521 Support investigation");
-    await expect(preview.locator(".tl-page__lede")).toHaveText("Transaction · populated ordinary fixture");
+    await expect(preview.locator(".tl-page__lede")).toHaveCount(0);
     await expect(preview.getByRole("heading", { name: "Audit Transaction", exact: true })).toHaveText("Audit Transaction");
     const metadata = preview.locator(".tl-detail-header__meta .tl-kv__row");
     await expect(metadata).toHaveCount(4);

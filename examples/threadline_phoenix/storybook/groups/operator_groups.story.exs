@@ -7,20 +7,31 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory do
 
   def doc do
     """
-    Groups curated documentation samples recurring operator assemblies by explicit
-    helper allowlist. fixture provenance: ThreadlinePhoenixWeb.Storybook.Fixtures
-    selects named group stories from Threadline.OperatorSurface.StressFixtures; the
-    ledger remains a ratchet/projection source and is not generated into Storybook
-    navigation. Accessibility notes: disabled controls need real disabled attributes,
-    permission denied uses alert semantics, and reconnect state disables mutating
-    affordances without replacing authorization checks. Theme support: threadline_preview
-    renders .threadline-ui with data-tl-theme.
+    Recurring operator groups
 
-    Covered group IDs: #{Enum.join(Fixtures.group_story_ids(), ", ")}.
-    Representative IDs include group.toolbar.current, group.data-panel.current,
+    This page composes six operator groups from the explicit allowlist owned by
+    ThreadlinePhoenixWeb.Storybook.Fixtures and Threadline.OperatorSurface.StressFixtures.
+    The full design-system ledger remains a ratchet/projection source and is not
+    generated into Storybook navigation. No mounted route or operator job owns these
+    component-group samples; the Storybook route is `/dev/storybook/groups/operator_groups`.
+    This curated documentation covers group.toolbar.current, group.data-panel.current,
     group.detail-header.current, group.modal-destructive.current, group.offline.current,
-    and group.permission-denied.current. Scope decisions: D-182-06, D-182-07,
-    D-182-11, D-182-12, D-182-13, and D-182-20.
+    and group.permission-denied.current.
+
+    Story identities: group.toolbar.current, group.data-panel.current,
+    group.detail-header.current, group.modal-destructive.current, group.offline.current,
+    and group.permission-denied.current.
+    This is fixture provenance, not a mounted route inventory.
+    Fixture identities: #{Enum.map_join(["toolbar", "data_panel", "detail_header", "modal_destructive", "offline", "permission_denied"], ", ", fn key -> Fixtures.group_sample(key).fixture_key end)}.
+    The modal interaction is documented separately at `/dev/storybook/overlays/modal`.
+    This is a static component composition; it does not establish host routes,
+    authorization, live queries, mounted focus, or mutation behavior.
+
+    Accessibility notes: disabled controls need real disabled attributes, permission
+    denied uses alert semantics, and reconnect state disables mutating affordances
+    without replacing authorization checks. Theme support: threadline_preview renders
+    .threadline-ui with data-tl-theme. Scope decisions: D-182-06, D-182-07, D-182-11,
+    D-182-12, D-182-13, and D-182-20.
     """
   end
 
@@ -43,20 +54,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory do
 
     ~H"""
     <.threadline_preview theme="light">
-      <.preview_section title="Recurring operator groups" description="Selected groups are sampled from the explicit Storybook helper allowlist, not generated from the full stress registry.">
-        <UI.Display.stack gap="section">
-          <UI.Display.card>
-            <:title>fixture provenance</:title>
-            <UI.Display.kv>
-              <:item key="Toolbar"><%= @groups["toolbar"].story_id %> / <%= @groups["toolbar"].fixture_key %></:item>
-              <:item key="Data panel"><%= @groups["data_panel"].story_id %> / <%= @groups["data_panel"].fixture_key %></:item>
-              <:item key="Detail header"><%= @groups["detail_header"].story_id %> / <%= @groups["detail_header"].fixture_key %></:item>
-              <:item key="Destructive modal"><%= @groups["modal_destructive"].story_id %> / <%= @groups["modal_destructive"].fixture_key %></:item>
-              <:item key="Offline"><%= @groups["offline"].story_id %> / <%= @groups["offline"].fixture_key %></:item>
-              <:item key="Permission denied"><%= @groups["permission_denied"].story_id %> / <%= @groups["permission_denied"].fixture_key %></:item>
-            </UI.Display.kv>
-          </UI.Display.card>
-
+      <UI.Display.stack gap="section">
           <UI.Page.toolbar>
             <UI.Form.field
               id="group-toolbar-filter"
@@ -70,7 +68,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory do
           </UI.Page.toolbar>
 
           <UI.Page.detail_header title="Transaction detail group">
-            <:metadata key="Story"><%= @groups["detail_header"].story_id %></:metadata>
             <:metadata key="Audit Transaction">
               <UI.Display.ref value={@long_id} kind="correlation" copy_label="Copy grouped detail reference" />
             </:metadata>
@@ -100,12 +97,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory do
 
           <UI.Display.cluster>
             <UI.Display.card>
-              <:title>Destructive modal group</:title>
-              <:meta><%= @groups["modal_destructive"].story_id %></:meta>
               <p><%= @groups["modal_destructive"].body %></p>
-              <:actions>
-                <UI.Actions.link href="/dev/storybook/overlays/modal">Review the modal interaction</UI.Actions.link>
-              </:actions>
             </UI.Display.card>
 
             <UI.Data.data_state reason={:unauthorized} />
@@ -116,8 +108,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory do
             <span><%= @groups["offline"].body %></span>
             <UI.Actions.button type="button" disabled>Retry while reconnecting</UI.Actions.button>
           </UI.Display.alert>
-        </UI.Display.stack>
-      </.preview_section>
+      </UI.Display.stack>
     </.threadline_preview>
     """
   end
