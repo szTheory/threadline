@@ -35,7 +35,7 @@ Numbering continues after archived Phase 258.
   2. Coverage's actual readiness verdict is visible in the initial review view at 320px and 375px under recorded viewport, zoom, theme, and Storybook-shell conditions; concise contextual notes remain accessible without a wall of text ahead of it.
   3. A reviewer can inspect Coverage's shared production heading with approved explicit size, weight, line height, and tracking, and can still distinguish its supplied static fixture from live database inspection.
   4. The annotation convention uses PhoenixStorybook 1.2.0's existing documentation/variation facilities and preserves its recognizable chrome in both Storybook color modes.
-**Plans**: 1/4 plans executed
+**Plans**: 2/4 plans executed
 **UI hint**: yes
 
 Plans:
@@ -43,7 +43,7 @@ Plans:
 - [x] 259-01-PLAN.md — Prove Coverage's native notes, narrow first view and explicit production heading metrics.
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 259-02-PLAN.md — Prove native Modal/Drawer component notes and isolated previews with existing contracts.
+- [x] 259-02-PLAN.md — Prove native Modal/Drawer component notes and isolated previews with existing contracts.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 259-03-PLAN.md — Migrate the six foundational/component stories and their existing contracts.
@@ -114,7 +114,7 @@ Phase 259 moves Storybook-owned annotations out of the product theme across ever
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 259. Separate Storybook Notes from Product Previews | 1/4 | In Progress | — |
+| 259. Separate Storybook Notes from Product Previews | 2/4 | In Progress | — |
 | 260. Browse Individual Components and Meaningful Variations | 0/TBD | Not started | — |
 | 261. Navigate Named Groups, Screens, and User Flows | 0/TBD | Not started | — |
 

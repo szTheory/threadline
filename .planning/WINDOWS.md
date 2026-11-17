@@ -2,9 +2,9 @@
 schema_version: 1
 open_count: 0
 waived_count: 40
-fixed_count: 27
-total_count: 67
-last_updated: 2026-10-26T00:37:07.965Z
+fixed_count: 28
+total_count: 68
+last_updated: 2026-11-17T18:52:55.276Z
 ---
 
 # Broken Windows Ledger
@@ -82,6 +82,7 @@ last_updated: 2026-10-26T00:37:07.965Z
 | 65 | 243 | skipped-test | examples/threadline_phoenix/e2e/tests/operator-page-capture.spec.ts | 434 | Legacy reference capture is skipped in receipt-bound evidence mode to keep accepted Phase 238 snapshots read-only. | waived | Intentional read-only evidence mode skips the legacy snapshot recapture; fresh route-capture produced the required full-shell evidence. | 2026-10-11T03:34:46.995Z | 2026-10-11T03:35:02.460Z |
 | 66 | 243 | deviation | examples/threadline_phoenix/e2e/support/operator-candidate-review.ts |  | Historical generated asset drift is disclosed while candidate local assets remain strictly verified. | fixed |  | 2026-10-11T03:34:47.109Z | 2026-10-11T03:35:02.236Z |
 | 67 | 243 | deviation | test/partition_weights.txt |  | Candidate identity now includes the required sorted CI partition-weight inventory. | fixed |  | 2026-10-11T03:34:47.219Z | 2026-10-11T03:35:02.350Z |
+| 68 | 259 | deviation | examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts |  | Fixed the undefined captureState browser-helper reference exposed by the overlay baseline before browser interaction. | fixed |  | 2026-11-17T18:52:39.215Z | 2026-11-17T18:52:55.276Z |
 
 ````json
 [
@@ -930,6 +931,19 @@ last_updated: 2026-10-26T00:37:07.965Z
     "recorded_at": "2026-10-11T03:34:47.219Z",
     "resolved_at": "2026-10-11T03:35:02.350Z",
     "milestone": "v1.46"
+  },
+  {
+    "id": 68,
+    "kind": "deviation",
+    "phase": "259",
+    "file": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
+    "line": null,
+    "description": "Fixed the undefined captureState browser-helper reference exposed by the overlay baseline before browser interaction.",
+    "status": "fixed",
+    "reason": "",
+    "recorded_at": "2026-11-17T18:52:39.215Z",
+    "resolved_at": "2026-11-17T18:52:55.276Z",
+    "milestone": "v1.51"
   }
 ]
 ````
