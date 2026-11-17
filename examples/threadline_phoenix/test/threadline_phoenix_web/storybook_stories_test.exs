@@ -207,6 +207,88 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
+  test "state, data display, and disclosure stories keep notes native and product samples intact" do
+    stories = [
+      {
+        "states/data_state.story.exs",
+        "State examples",
+        "Threadline.OperatorSurface.StressFixtures",
+        "These static examples do not establish mounted authorization or live source freshness.",
+        [
+          "<UI.Data.stale_banner",
+          "<UI.Data.empty_state",
+          "reason={:loading}",
+          "reason={:unauthorized}",
+          "<UI.Data.error_state",
+          "@fixtures.null_fields",
+          "@fixtures.pagination_boundary"
+        ]
+      },
+      {
+        "data_display/data_table.story.exs",
+        "Data Display examples",
+        "Threadline.OperatorSurface.StressFixtures",
+        "These static examples do not query host data or establish mounted permissions.",
+        [
+          "<UI.Page.detail_header",
+          "<UI.Page.toolbar",
+          "<UI.Data.data_table",
+          "id=\"storybook-data-panel\"",
+          "id=\"storybook-loading-panel\"",
+          "id=\"storybook-empty-panel\"",
+          "id=\"storybook-error-panel\"",
+          "<UI.Display.code_block"
+        ]
+      },
+      {
+        "overlays/disclosures.story.exs",
+        "Disclosure and overlay examples",
+        "curated Storybook fixtures",
+        "These previews do not establish host authorization or keyboard-focus behavior.",
+        [
+          "<UI.Display.alert",
+          "<UI.Overlay.toast",
+          "<UI.Overlay.tooltip",
+          "<UI.Overlay.popover",
+          "<UI.Overlay.dropdown",
+          "<UI.Overlay.accordion",
+          "<UI.Page.tabs",
+          "<UI.Page.segmented_control"
+        ]
+      }
+    ]
+
+    for {path, purpose, provenance, limitation, samples} <- stories do
+      source = story_file!(path)
+      [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
+      [template] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
+
+      assert doc =~ purpose, "#{path} must identify its purpose in native Storybook documentation"
+      assert doc =~ provenance, "#{path} must retain fixture provenance in native documentation"
+
+      assert doc =~ limitation,
+             "#{path} must state its static-preview limits in native documentation"
+
+      assert template =~ "threadline_preview"
+
+      refute template =~ "preview_section",
+             "#{path} must not render Storybook-authored notes as product UI"
+
+      for sample <- samples do
+        assert template =~ sample, "#{path} must retain production sample #{sample}"
+      end
+    end
+
+    disclosures = story_file!("overlays/disclosures.story.exs")
+
+    refute disclosures =~
+             "Destructive modal and filter drawer previews are isolated in their own stories"
+
+    refute disclosures =~ "Overlay and disclosure contracts"
+    refute story_file!("states/data_state.story.exs") =~ "Data-state variation groups"
+    refute story_file!("data_display/data_table.story.exs") =~ "Data Display contracts"
+  end
+
   test "primitive stories cover the UI-SPEC minimum or provide source-backed rationale" do
     source = story_file!("primitives/button.story.exs")
 
