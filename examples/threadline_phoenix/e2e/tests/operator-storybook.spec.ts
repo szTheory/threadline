@@ -17,9 +17,9 @@ const captureState =
   process.env.THREADLINE_PHASE257_CAPTURE_STATE ??
   "local";
 const representativeStories = [
-  { category: "foundation", path: "/dev/storybook/foundations/index", marker: "Foundation rules" },
-  { category: "primitive", path: "/dev/storybook/primitives/button", marker: "Primitive variation groups" },
-  { category: "form", path: "/dev/storybook/forms/field", marker: "Form variation groups" },
+  { category: "foundation", path: "/dev/storybook/foundations/index", marker: "Follow what happened" },
+  { category: "primitive", path: "/dev/storybook/primitives/button", marker: "Open Audit Transaction" },
+  { category: "form", path: "/dev/storybook/forms/field", marker: "Audit Action" },
   { category: "state", path: "/dev/storybook/states/data_state", marker: "Data-state variation groups" },
   { category: "overlay", path: "/dev/storybook/overlays/modal", marker: "Review prune confirmation" },
   { category: "drawer", path: "/dev/storybook/overlays/drawer", marker: "Open audit filters" },
@@ -48,6 +48,23 @@ const overlayNativeDocumentation = {
     limitation: "Mounted route filtering remains with the host activity screen.",
     variation: "Open the drawer to inspect the production filter field and local close controls.",
     note: "Apply filters and Cancel only close this preview; they do not filter host data or establish mounted focus behavior.",
+  },
+} as const;
+const pageStoryDocumentation = {
+  "/dev/storybook/foundations/index": {
+    purpose: "Foundation rules",
+    provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    limitation: "The theme and typography values are static samples; they do not describe active host settings.",
+  },
+  "/dev/storybook/primitives/button": {
+    purpose: "Primitive variation groups",
+    provenance: "Threadline.OperatorSurface.StressFixtures",
+    limitation: "These static samples do not invoke host mutations or establish mounted authorization.",
+  },
+  "/dev/storybook/forms/field": {
+    purpose: "Form variation groups",
+    provenance: "Threadline.OperatorSurface.StressFixtures",
+    limitation: "These static controls do not submit to or change the host application.",
   },
 } as const;
 const viewportWidths = [320, 375, 768];
@@ -156,6 +173,35 @@ async function inspectOverlayNativeDocumentation(page: Page, storyPath: keyof ty
   };
 }
 
+async function inspectPageStoryDocumentation(page: Page, storyPath: keyof typeof pageStoryDocumentation) {
+  const copy = pageStoryDocumentation[storyPath];
+  const readMore = page.locator("#psb-read-more");
+  if (await readMore.isVisible()) await readMore.click();
+
+  const docBody = page.locator("#psb-doc-next .psb-doc").first();
+  const purpose = page.getByText(copy.purpose, { exact: true });
+  const outsideThreadlineTheme = async (locator: Locator) =>
+    (await locator.count()) === 1 && locator.evaluate((element) => element.closest(".threadline-ui") === null);
+
+  await expect(docBody).toContainText(copy.purpose);
+  await expect(docBody).toContainText(copy.provenance);
+  await expect(docBody).toContainText(copy.limitation);
+  await expect(purpose).toBeVisible();
+  expect(await outsideThreadlineTheme(purpose), "story purpose must remain in Storybook documentation").toBe(true);
+  expect(await outsideThreadlineTheme(docBody), "Storybook documentation must remain outside .threadline-ui").toBe(true);
+  await expect(page.locator(".threadline-ui").getByText(copy.purpose, { exact: true })).toHaveCount(0);
+
+  return {
+    purpose: { text: await purpose.innerText(), outsideThreadlineTheme: await outsideThreadlineTheme(purpose) },
+    docBody: {
+      text: await docBody.innerText(),
+      provenance: copy.provenance,
+      limitation: copy.limitation,
+      outsideThreadlineTheme: await outsideThreadlineTheme(docBody),
+    },
+  };
+}
+
 async function inspectVisibleStoryText(locator: Locator, expectedText: string) {
   const count = await locator.count();
   if (count !== 1) {
@@ -253,6 +299,9 @@ const phase258SourceReceiptPaths = [
   "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex",
 ];
 const phase259SourceReceiptPaths = [
+  "examples/threadline_phoenix/storybook/foundations/index.story.exs",
+  "examples/threadline_phoenix/storybook/primitives/button.story.exs",
+  "examples/threadline_phoenix/storybook/forms/field.story.exs",
   "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs",
   "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
   "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
@@ -350,12 +399,14 @@ const reportedStorySources = [
   "examples/threadline_phoenix/storybook/data_display/data_table.story.exs",
   "examples/threadline_phoenix/storybook/forms/field.story.exs",
   "examples/threadline_phoenix/storybook/foundations/index.story.exs",
+  "examples/threadline_phoenix/storybook/primitives/button.story.exs",
   "examples/threadline_phoenix/storybook/groups/operator_groups.story.exs",
   "examples/threadline_phoenix/storybook/operations/exports.story.exs",
   "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
   "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
 ];
 const reportedStoryPaths = new Set([
+  "/dev/storybook/primitives/button",
   "/dev/storybook/data_display/data_table",
   "/dev/storybook/forms/field",
   "/dev/storybook/foundations/index",
@@ -364,6 +415,11 @@ const reportedStoryPaths = new Set([
   "/dev/storybook/overlays/modal",
   "/dev/storybook/overlays/drawer",
   coverageStoryPath,
+]);
+const phase259PageStoryPaths = new Set([
+  "/dev/storybook/foundations/index",
+  "/dev/storybook/primitives/button",
+  "/dev/storybook/forms/field",
 ]);
 const approvedFontAssets = [
   {
@@ -1649,9 +1705,11 @@ async function collectReportedStoryLayout(
   page: Page,
   story: { category: string; path: string; marker: string },
   testInfo: TestInfo,
+  evidenceTarget: EvidenceTarget,
 ) {
   const measurements = [];
   let viewportScreenshot: string | null = null;
+  let narrowScreenshot: string | null = null;
   let bodySampleScreenshot: string | null = null;
 
   for (const width of reportedViewportWidths) {
@@ -1750,12 +1808,23 @@ async function collectReportedStoryLayout(
       `${story.path} has no unintentional local text clipping at ${width}px`,
     ).toEqual([]);
 
+    if (width === 320) {
+      narrowScreenshot = await retainEvidence(
+        testInfo,
+        `${story.category}-320-${captureState}.png`,
+        await page.screenshot({ animations: "disabled" }),
+        "image/png",
+        evidenceTarget,
+      );
+    }
+
     if (width === 1280) {
       viewportScreenshot = await retainEvidence(
         testInfo,
         `${story.category}-1280-${captureState}.png`,
         await page.screenshot({ animations: "disabled" }),
         "image/png",
+        evidenceTarget,
       );
 
       if (story.category === "foundation") {
@@ -1766,6 +1835,7 @@ async function collectReportedStoryLayout(
           `foundation-body-role-${captureState}.png`,
           await bodyCard.screenshot({ animations: "disabled" }),
           "image/png",
+          evidenceTarget,
         );
       }
     }
@@ -1809,6 +1879,7 @@ async function collectReportedStoryLayout(
     lowerContent,
     screenshots: {
       viewport: viewportScreenshot,
+      narrow: narrowScreenshot,
       foundationBodySample: bodySampleScreenshot,
       lowerContent: lowerScreenshot,
     },
@@ -2147,7 +2218,7 @@ async function collectReportedStoryScenario(
       const manualError = page.locator("#manual-subject-error");
       await expect(manualError).toBeVisible();
       await expect(manualError).toHaveText("Error text stays adjacent to the field.");
-      scenario = await page.locator(".threadline-ui[data-tl-theme]").first().evaluate((root) => ({
+      const formSamples = await page.locator(".threadline-ui[data-tl-theme]").first().evaluate((root) => ({
         errorSummary: root.querySelector("#storybook-error-summary")?.textContent?.trim() ?? null,
         errors: Array.from(root.querySelectorAll<HTMLElement>(".tl-error")).map((element) => {
           const bounds = element.getBoundingClientRect();
@@ -2165,6 +2236,23 @@ async function collectReportedStoryScenario(
           };
         }),
       }));
+      scenario = {
+        ...formSamples,
+        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
+      };
+      break;
+    }
+    case "/dev/storybook/primitives/button": {
+      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+      const primary = preview.getByRole("button", { name: "Open Audit Transaction", exact: true });
+      const status = preview.locator('[role="status"]');
+      await expect(primary).toBeVisible();
+      await expect(status).toContainText("Loading Timeline Entry preview");
+      scenario = {
+        primaryAction: { label: await primary.innerText(), type: await primary.getAttribute("type") },
+        statusSample: (await status.innerText()).trim(),
+        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
+      };
       break;
     }
     case "/dev/storybook/foundations/index": {
@@ -2176,6 +2264,7 @@ async function collectReportedStoryScenario(
           .filter({ hasText: "Body text stays readable at 16px" })
           .first()
           .innerText(),
+        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
       };
       break;
     }
@@ -2520,7 +2609,9 @@ test.describe("operator Storybook maintainer lane", () => {
                 ? collectPhase258ServingIdentity(page, story.path, resources, evidenceTarget)
                 : collectServingIdentity(page, story.path, resources)
             : evidenceTarget.phase === "259" &&
-                (story.path === "/dev/storybook/overlays/modal" || story.path === "/dev/storybook/overlays/drawer")
+                (phase259PageStoryPaths.has(story.path) ||
+                  story.path === "/dev/storybook/overlays/modal" ||
+                  story.path === "/dev/storybook/overlays/drawer")
               ? collectPhase259ServingIdentity(page, story.path, resources, evidenceTarget)
               : collectServingIdentity(page, story.path, resources);
         const identityArtifact = await retainEvidence(
@@ -2543,10 +2634,12 @@ test.describe("operator Storybook maintainer lane", () => {
           }
         } else if (
           evidenceTarget.phase === "259" &&
-          (story.path === "/dev/storybook/overlays/modal" || story.path === "/dev/storybook/overlays/drawer")
+          (phase259PageStoryPaths.has(story.path) ||
+            story.path === "/dev/storybook/overlays/modal" ||
+            story.path === "/dev/storybook/overlays/drawer")
         ) {
           const phaseIdentity = identity as ReturnType<typeof collectPhase259ServingIdentity>;
-          console.info(`[phase-259 overlay identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
+          console.info(`[phase-259 page identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
           expect(phaseIdentity.phase259.captureId).toBe(evidenceTarget.runId);
           assertServingIdentity(identity);
         } else {
@@ -2588,7 +2681,7 @@ test.describe("operator Storybook maintainer lane", () => {
           /^(dark|light|system)$/,
         );
         await expect(page.locator(".threadline-ui[data-tl-theme]").first()).toContainText(story.marker);
-        const layout = await collectReportedStoryLayout(page, story, testInfo);
+        const layout = await collectReportedStoryLayout(page, story, testInfo, evidenceTarget);
         const scenario = await collectReportedStoryScenario(page, story, testInfo, evidenceTarget);
         console.info(
           `[phase-257 rendered] route=${story.path} identity=${identityArtifact} assets=${inlineAssetsArtifact} layout=${layout.receiptArtifact} scenario=${scenario.artifact} foundation=${foundationProofArtifact ?? "not-applicable"}`,

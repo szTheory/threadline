@@ -176,6 +176,37 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
+  test "foundation, primitive, and form stories keep notes in native docs and real samples in previews" do
+    stories = [
+      {"foundations/index.story.exs", "Foundation rules",
+       ["<UI.Page.page_header", "<UI.Display.alert"]},
+      {"primitives/button.story.exs", "Primitive variation groups",
+       ["<UI.Actions.button", "<UI.Display.stat_tile", "<UI.Page.pager"]},
+      {"forms/field.story.exs", "Form variation groups",
+       ["<UI.Form.field", "<UI.Form.error_summary", "<UI.Form.combobox"]}
+    ]
+
+    for {path, purpose, samples} <- stories do
+      source = story_file!(path)
+      [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
+      [template] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
+
+      assert doc =~ purpose,
+             "#{path} must place its section purpose in native Storybook documentation"
+
+      assert doc =~ "fixture provenance"
+      assert doc =~ "static examples"
+      assert source =~ "threadline_preview"
+
+      refute template =~ "preview_section",
+             "#{path} must not render Storybook notes as product UI"
+
+      for sample <- samples do
+        assert template =~ sample, "#{path} must retain the actual production sample #{sample}"
+      end
+    end
+  end
+
   test "primitive stories cover the UI-SPEC minimum or provide source-backed rationale" do
     source = story_file!("primitives/button.story.exs")
 
