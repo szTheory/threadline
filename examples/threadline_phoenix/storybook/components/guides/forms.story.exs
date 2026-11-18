@@ -1,7 +1,6 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.FormsStory do
   use PhoenixStorybook.Story, :page
 
-
   def doc do
     """
     Form component guide
