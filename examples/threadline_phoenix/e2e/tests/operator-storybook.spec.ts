@@ -2070,6 +2070,13 @@ async function inspectPhase260VariationDocumentation(page: Page, story: (typeof 
   await expect(purpose).toBeVisible();
   await expect(docBody).toContainText(story.fixture);
   await expect(docBody).toContainText(story.limitation);
+  const documentationCode = docBody.locator("code");
+  if (await documentationCode.count()) {
+    await expect(documentationCode.first(), "long identifiers stay readable in Storybook documentation").toHaveCSS(
+      "overflow-wrap",
+      "anywhere",
+    );
+  }
   await expect(anchors).toHaveCount(story.variations.length);
   expect(await outsideThreadlineTheme(purpose), "component purpose stays in PhoenixStorybook documentation").toBe(true);
   expect(await outsideThreadlineTheme(docBody), "component provenance and limits stay outside .threadline-ui").toBe(true);

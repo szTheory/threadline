@@ -1,0 +1,4 @@
+/* Keep long code identifiers readable in PhoenixStorybook documentation. */
+#psb-doc-next .psb-doc code {
+  overflow-wrap: anywhere;
+}
