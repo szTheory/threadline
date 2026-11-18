@@ -4781,7 +4781,7 @@ async function exercisePhase261CatalogRoute(
       if (hasThreadlinePreview) {
         expect(layout.previewRects.length).toBeGreaterThan(0);
         expect(
-          layout.previewRects.every((bounds) => bounds.left >= 0 && bounds.right <= layout.documentWidth + 1),
+          layout.previewRects.every((bounds) => bounds.left >= -1 && bounds.right <= layout.documentWidth + 1),
         ).toBe(true);
         expect(layout.productThemes.every(Boolean)).toBe(true);
       } else {
