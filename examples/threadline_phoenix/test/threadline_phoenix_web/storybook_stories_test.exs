@@ -1310,6 +1310,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       catalog_source_file!(
         "catalog-path-examples-threadline-phoenix-storybook-components-data-index-exs"
       )
+
     assert data_index =~ ~s|entry("stale_banner"), do: [name: "Stale Banner"|
     assert data_index =~ ~s|entry("coverage_verdict"), do: [name: "Coverage Verdict"|
   end
@@ -1377,6 +1378,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       catalog_source_file!(
         "catalog-path-examples-threadline-phoenix-storybook-components-data-index-exs"
       )
+
     assert data_index =~ ~s|entry("empty_state"), do: [name: "Empty State"|
     assert data_index =~ ~s|entry("error_state"), do: [name: "Error State"|
     assert data_index =~ ~s|entry("loading_state"), do: [name: "Loading State"|
