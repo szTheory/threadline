@@ -334,7 +334,7 @@ const pageStoryDocumentation = {
   "/dev/storybook/foundations/index": {
     purpose: "Foundation rules",
     provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    limitation: "These static examples document visual contracts; they do not read active host settings.",
+    limitation: "These static examples document visual contracts. The page does not read active host settings.",
   },
   "/dev/storybook/primitives/button": {
     purpose: "Primitive variation groups",

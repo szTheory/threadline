@@ -46,7 +46,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.CodeBlockStory do
         id: :ordinary,
         description: "Ordinary audit summary encoded as a short JSON object.",
         note: "Uses the existing ticket.reopened example and UTC fixture value.",
-        slots: [~s|{"audit_action":"ticket.reopened","captured_at":"#{timezone.utc}"}|]
+        slots: [
+          "&#123;\"audit_action\":\"ticket.reopened\",\"captured_at\":\"#{timezone.utc}\"&#125;"
+        ]
       },
       %Variation{
         id: :long_content,
@@ -65,7 +67,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.CodeBlockStory do
         description: "JSON null remains distinct from a quoted string value.",
         note:
           "The previous field is nil in null_fields; the code sample renders that state as JSON null.",
-        slots: [~s|{"previous":null,"current":"#{null_fields.current}"}|]
+        slots: ["&#123;\"previous\":null,\"current\":\"#{null_fields.current}\"&#125;"]
       }
     ]
   end

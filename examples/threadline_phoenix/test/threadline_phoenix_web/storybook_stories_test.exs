@@ -321,6 +321,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert code_block_source =~ "Fixtures.sample(\"long_string\")"
     assert code_block_source =~ "Fixtures.sample(\"non_ascii\")"
     assert code_block_source =~ "null_fields.current"
+    assert code_block_source =~ "&#123;\\\"audit_action\\\""
+    assert code_block_source =~ "&#123;\\\"previous\\\":null"
   end
 
   test "stress session adapter source-anchors and fails closed while decoding the ledger" do
