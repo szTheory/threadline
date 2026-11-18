@@ -36,7 +36,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
     @doc false
     attr(:class, :any, default: nil)
-    attr(:rest, :global, include: ~w(disabled form name value phx-disable-with))
+    attr(:rest, :global, include: ~w(id disabled form name value phx-disable-with))
     slot(:inner_block, required: true)
 
     def icon_button(assigns) do

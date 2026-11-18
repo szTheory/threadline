@@ -64,6 +64,38 @@ const phase260FocusedStories = [
       { id: "long_label", componentId: "button-story-single-long-label", role: "button", name: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", text: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", state: "long primary label", fixture: "Fixtures.sample(\"long_string\")" },
     ],
   },
+  {
+    name: "Icon Button",
+    path: "/dev/storybook/components/actions/icon_button",
+    routeKey: "components/actions/icon_button",
+    sourcePath: "examples/threadline_phoenix/storybook/components/actions/icon_button.story.exs",
+    productionFunction: "Threadline.OperatorSurface.UI.Actions.icon_button/1",
+    purpose: "Icon Button component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "component_assigns(\"primitives\").icon_button and Fixtures.sample(\"long_string\")",
+    limitation: "Static icon buttons are unbound; mounted screens own authorization and host actions.",
+    variations: [
+      { id: "default", componentId: "icon-button-story-single-default", role: "button", name: "Copy Audit Change reference", text: "", state: "enabled icon-only action", fixture: "component_assigns(\"primitives\").icon_button.label" },
+      { id: "disabled", componentId: "icon-button-story-single-disabled", role: "button", name: "Refresh unavailable", text: "", state: "native disabled state", fixture: "disabled fixture state", disabled: true },
+      { id: "long_label", componentId: "icon-button-story-single-long-label", role: "button", name: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", text: "", state: "long accessible name", fixture: "Fixtures.sample(\"long_string\")" },
+    ],
+  },
+  {
+    name: "Link",
+    path: "/dev/storybook/components/actions/link",
+    routeKey: "components/actions/link",
+    sourcePath: "examples/threadline_phoenix/storybook/components/actions/link.story.exs",
+    productionFunction: "Threadline.OperatorSurface.UI.Actions.link/1",
+    purpose: "Link component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "component_assigns(\"primitives\").link and Fixtures.sample(\"long_id\")",
+    limitation: "The fragments keep this static preview local. Mounted navigation and authorization remain owned by the host application.",
+    variations: [
+      { id: "deep", componentId: "link-story-single-deep", role: "link", name: "Open audit transaction", text: "Open audit transaction", href: "#transaction-detail", state: "local deep-link example", fixture: "stable operator label" },
+      { id: "back", componentId: "link-story-single-back", role: "link", name: "Return to Timeline", text: "Return to Timeline", href: "#timeline", state: "local back-link example", fixture: "component_assigns(\"primitives\").link.label" },
+      { id: "long_reference", componentId: "link-story-single-long-reference", role: "link", name: "Open Audit Change chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline", text: "Open Audit Change chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline", href: "#audit-change", state: "long local reference", fixture: "Fixtures.sample(\"long_id\")" },
+    ],
+  },
 ] as const;
 const overlayNativeDocumentation = {
   "/dev/storybook/overlays/modal": {
@@ -594,8 +626,11 @@ const approvedFontAssets = [
 ];
 const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/index.exs",
+  "examples/threadline_phoenix/storybook/components/index.exs",
   "examples/threadline_phoenix/storybook/components/actions/index.exs",
   "examples/threadline_phoenix/storybook/components/actions/button.story.exs",
+  "examples/threadline_phoenix/storybook/components/actions/icon_button.story.exs",
+  "examples/threadline_phoenix/storybook/components/actions/link.story.exs",
   "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
   "lib/threadline/operator_surface/ui/actions.ex",
 ];
@@ -1030,6 +1065,10 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     await expect(semantic).toBeVisible();
     await expect(semantic).toHaveAttribute("id", variation.componentId);
     await expect(semantic).toHaveText(variation.text);
+    if ("href" in variation) {
+      expect(variation.href, `${variation.id} stays a local fragment`).toMatch(/^#/);
+      await expect(semantic).toHaveAttribute("href", variation.href);
+    }
     if (variation.disabled) await expect(semantic).toBeDisabled();
     else await expect(semantic).toBeEnabled();
     if (variation.role === "button") await expect(semantic).toHaveAttribute("type", "button");

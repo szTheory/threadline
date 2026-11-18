@@ -152,10 +152,40 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       ~w(primary secondary quiet_primary danger ghost icon compact disabled long_label)a
     )
 
+    assert_component_story_contract!(
+      ThreadlinePhoenixWeb.Storybook.Components.Actions.IconButtonStory,
+      "components/actions/icon_button.story.exs",
+      Threadline.OperatorSurface.UI.Actions,
+      :icon_button,
+      ~w(default disabled long_label)a
+    )
+
+    assert_component_story_contract!(
+      ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory,
+      "components/actions/link.story.exs",
+      Threadline.OperatorSurface.UI.Actions,
+      :link,
+      ~w(deep back long_reference)a
+    )
+
     root_index = story_file!("index.exs")
     actions_index = story_file!("components/actions/index.exs")
+    components_index = story_file!("components/index.exs")
     assert root_index =~ ~s|entry("components"), do: [name: "Components"|
     assert actions_index =~ ~s|entry("button"), do: [name: "Button"|
+    assert actions_index =~ ~s|entry("icon_button"), do: [name: "Icon Button"|
+    assert actions_index =~ ~s|entry("link"), do: [name: "Link"|
+
+    for {slug, label, index} <- [
+          {"actions", "Actions", 0},
+          {"display", "Display", 1},
+          {"forms", "Forms", 2},
+          {"data", "Data", 3},
+          {"page", "Page", 4},
+          {"overlays", "Overlays", 5}
+        ] do
+      assert components_index =~ "entry(\"#{slug}\"), do: [name: \"#{label}\", index: #{index}]"
+    end
   end
 
   test "stress session adapter source-anchors and fails closed while decoding the ledger" do

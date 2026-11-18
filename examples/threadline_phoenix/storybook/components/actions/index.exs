@@ -7,4 +7,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.ActionsIndex do
   def folder_open?, do: true
 
   def entry("button"), do: [name: "Button", index: 0]
+  def entry("icon_button"), do: [name: "Icon Button", index: 1]
+  def entry("link"), do: [name: "Link", index: 2]
 end
