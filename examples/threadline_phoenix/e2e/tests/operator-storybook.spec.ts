@@ -443,7 +443,7 @@ const pageStoryDocumentation = {
   },
   "/dev/storybook/primitives/button": {
     purpose: "Focused component guide",
-    provenance: "Each link opens a focused production component story.",
+    provenance: "Each link opens its own focused production component story.",
     limitation: "These are static component previews; they do not establish mounted host routing or behavior.",
   },
   "/dev/storybook/forms/field": {

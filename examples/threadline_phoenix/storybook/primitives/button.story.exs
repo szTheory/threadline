@@ -7,6 +7,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Primitives.ButtonStory do
 
     The former primitive gallery combined unrelated controls and examples. Browse each production
     component on its own page; meaningful states and labels have separate variation anchors there.
+    Each link opens its own focused production component story.
 
     Actions: [Button](/dev/storybook/components/actions/button) · [Icon Button](/dev/storybook/components/actions/icon_button) · [Link](/dev/storybook/components/actions/link)
 
