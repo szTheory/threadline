@@ -474,6 +474,57 @@ const phase260FocusedStories = [
     ],
   },
   {
+    name: "Error Summary",
+    path: "/dev/storybook/components/forms/error_summary",
+    routeKey: "components/forms/error_summary",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/error_summary.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.error_summary/1",
+    purpose: "Error Summary component variations",
+    fixture: "Fixtures.component_assigns(\"forms\").error",
+    fixtureDetails: "ordinary and multiple field errors plus long_string retention guidance",
+    limitation: "does not verify the mounted focus lifecycle",
+    variations: [
+      { id: "one_error", componentId: "error-summary-story-single-one-error", role: "alert", name: "", state: "one error linked to Audit Action", fixture: "fixed Audit Action validation message", modifierClass: "tl-error-summary", elementTag: "DIV", errorSummary: { title: "There is a problem", errors: [{ target: "audit-action", message: "Choose an Audit Action before continuing." }] } },
+      { id: "multiple_errors", componentId: "error-summary-story-single-multiple-errors", role: "alert", name: "", state: "two field errors with a custom summary title", fixture: "Fixtures.component_assigns(\"forms\").error", modifierClass: "tl-error-summary", elementTag: "DIV", errorSummary: { title: "There is a problem with this filter", errors: [{ target: "audit-action", message: "Choose an Audit Action before continuing." }, { target: "retention-policy", message: "Choose a valid retention policy before confirming." }] } },
+      { id: "long_error", componentId: "error-summary-story-single-long-error", role: "alert", name: "", state: "long retention error linked to its field", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-error-summary", elementTag: "DIV", errorSummary: { title: "Review the retention policy value", errors: [{ target: "retention-policy", message: "Retention policy review: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer." }] } },
+    ],
+  },
+  {
+    name: "Field Group",
+    path: "/dev/storybook/components/forms/field_group",
+    routeKey: "components/forms/field_group",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/field_group.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.field_group/1",
+    purpose: "Field Group component variations",
+    fixture: "Fixtures.component_assigns(\"forms\").checkbox",
+    fixtureDetails: "the Include redacted values control with an ordinary or long legend",
+    limitation: "The examples are static and do not submit form data.",
+    variations: [
+      { id: "ordinary", componentId: "field-group-story-single-ordinary", role: "generic", name: "", state: "checkbox inside the Export options fieldset", fixture: "Export options and Include redacted values", modifierClass: "tl-filter-group", elementTag: "FIELDSET", groupSemantics: { legend: "Export options", checkbox: "Include redacted values" } },
+      { id: "long_legend", componentId: "field-group-story-single-long-legend", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."], state: "long legend with a related checkbox", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-filter-group", elementTag: "FIELDSET", groupSemantics: { legend: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", checkbox: "Include redacted values" } },
+    ],
+  },
+  {
+    name: "Radio",
+    path: "/dev/storybook/components/forms/radio",
+    routeKey: "components/forms/radio",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/radio.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.radio/1",
+    purpose: "Radio component variations",
+    fixture: "Fixtures.component_assigns(\"forms\").radio",
+    fixtureDetails: "ordinary export choices plus long and non-ASCII labels",
+    limitation: "The static examples do not submit an export request.",
+    variations: [
+      { id: "selected", componentId: "radio-story-single-selected", role: "group", name: "Export format", state: "CSV selected", fixture: "CSV and NDJSON export options", modifierClass: "tl-radio-group", elementTag: "DIV", radioOptions: [{ label: "CSV", value: "CSV", id: "export_format-CSV", checked: true }, { label: "NDJSON", value: "NDJSON", id: "export_format-NDJSON", checked: false }] },
+      { id: "unselected", componentId: "radio-story-single-unselected", role: "group", name: "Export format", state: "no export format selected", fixture: "CSV and NDJSON export options", modifierClass: "tl-radio-group", elementTag: "DIV", radioOptions: [{ label: "CSV", value: "CSV", id: "export_format-CSV", checked: false }, { label: "NDJSON", value: "NDJSON", id: "export_format-NDJSON", checked: false }] },
+      { id: "disabled", componentId: "radio-story-single-disabled", role: "group", name: "Export format", state: "selected export format with disabled options", fixture: "CSV and NDJSON export options", modifierClass: "tl-radio-group", elementTag: "DIV", radioOptions: [{ label: "CSV", value: "CSV", id: "export_format-CSV", checked: true, disabled: true }, { label: "NDJSON", value: "NDJSON", id: "export_format-NDJSON", checked: false, disabled: true }] },
+      { id: "long_labels", componentId: "radio-story-single-long-labels", role: "group", name: "Audit context", textIncludes: ["Audit: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", "Subject: Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "long and non-ASCII radio labels", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-radio-group", elementTag: "DIV", radioOptions: [{ label: "Audit: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", value: "long-audit-context", id: "audit_context-long-audit-context", checked: false }, { label: "Subject: Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", value: "unicode-subject", id: "audit_context-unicode-subject", checked: true }] },
+    ],
+  },
+  {
     name: "Tabs",
     path: "/dev/storybook/components/page/tabs",
     routeKey: "components/page/tabs",
@@ -848,6 +899,9 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/forms/error",
   "/dev/storybook/components/forms/input",
   "/dev/storybook/components/forms/field",
+  "/dev/storybook/components/forms/error_summary",
+  "/dev/storybook/components/forms/field_group",
+  "/dev/storybook/components/forms/radio",
   "/dev/storybook/foundations/index",
   "/dev/storybook/primitives/button",
 ]);
@@ -1091,6 +1145,9 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/forms/error.story.exs",
   "examples/threadline_phoenix/storybook/components/forms/input.story.exs",
   "examples/threadline_phoenix/storybook/components/forms/field.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/error_summary.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/field_group.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/radio.story.exs",
   "examples/threadline_phoenix/storybook/primitives/button.story.exs",
   "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
   "examples/threadline_phoenix/storybook/foundations/index.story.exs",
@@ -1638,6 +1695,46 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         await expect(variationBlock.locator(`#${variation.componentId}-error`)).toHaveText(
           variation.formControl.errorText,
         );
+      }
+    }
+    if ("errorSummary" in variation) {
+      await expect(component).toHaveAttribute("aria-labelledby", `${variation.componentId}-title`);
+      await expect(component).toHaveAttribute("tabindex", "-1");
+      await expect(variationBlock.locator(`#${variation.componentId}-title`)).toHaveText(
+        variation.errorSummary.title,
+      );
+      const links = component.getByRole("link");
+      await expect(links).toHaveCount(variation.errorSummary.errors.length);
+      for (const expected of variation.errorSummary.errors) {
+        const link = component.getByRole("link", { name: expected.message, exact: true });
+        await expect(link).toHaveAttribute("href", `#${expected.target}`);
+        await expect(variationBlock.locator(`#${expected.target}`)).toHaveCount(1);
+      }
+    }
+    if ("groupSemantics" in variation) {
+      const group = variationBlock.getByRole("group", {
+        name: variation.groupSemantics.legend,
+        exact: true,
+      });
+      await expect(group).toHaveAttribute("id", variation.componentId);
+      await expect(group.locator("legend")).toHaveText(variation.groupSemantics.legend);
+      await expect(
+        group.getByRole("checkbox", { name: variation.groupSemantics.checkbox, exact: true }),
+      ).toBeVisible();
+    }
+    if ("radioOptions" in variation) {
+      await expect(component).toHaveAttribute("aria-label", variation.name);
+      const radios = component.getByRole("radio");
+      await expect(radios).toHaveCount(variation.radioOptions.length);
+      for (const option of variation.radioOptions) {
+        const radio = component.getByRole("radio", { name: option.label, exact: true });
+        await expect(radio).toHaveAttribute("id", option.id);
+        await expect(radio).toHaveAttribute("name", variation.name === "Audit context" ? "audit_context" : "export_format");
+        await expect(radio).toHaveValue(option.value);
+        if (option.checked) await expect(radio).toBeChecked();
+        else await expect(radio).not.toBeChecked();
+        if ("disabled" in option && option.disabled) await expect(radio).toBeDisabled();
+        else await expect(radio).toBeEnabled();
       }
     }
     if ("modifierClass" in variation) {

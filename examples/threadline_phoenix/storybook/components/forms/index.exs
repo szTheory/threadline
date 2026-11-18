@@ -11,4 +11,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.FormsIndex do
   def entry("error"), do: [name: "Error", index: 2]
   def entry("input"), do: [name: "Input", index: 3]
   def entry("field"), do: [name: "Field", index: 4]
+  def entry("error_summary"), do: [name: "Error Summary", index: 5]
+  def entry("field_group"), do: [name: "Field Group", index: 6]
+  def entry("radio"), do: [name: "Radio", index: 7]
 end
