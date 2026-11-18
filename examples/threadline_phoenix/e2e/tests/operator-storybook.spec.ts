@@ -4710,6 +4710,11 @@ async function exercisePhase261CatalogRoute(
   await page.goto(currentBeforeGuideCapture ? story.path : storybookIndexPath);
   if (!currentBeforeGuideCapture) {
     const routeLink = page.locator(`a[href="${story.path}"]`).first();
+    if (story.path.startsWith("/dev/storybook/components/guides/") && !(await routeLink.isVisible())) {
+      const guideFolder = page.locator("#psb-sidebar nav").getByText("Guides", { exact: true });
+      await expect(guideFolder, "Components/Guides must be discoverable in the native Storybook sidebar").toBeVisible();
+      await guideFolder.click();
+    }
     await expect(routeLink, `${story.path} must be a native Storybook link`).toBeVisible();
     await routeLink.focus();
     await expect(routeLink, "native Storybook links must be keyboard reachable").toBeFocused();
