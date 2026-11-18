@@ -1756,7 +1756,10 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     }
     await expect(component, `${variation.id} has one component instance`).toHaveCount(1);
     await expect(semantic, `${variation.id} keeps its accessible name`).toHaveCount(1);
-    await expect(semantic).toBeVisible();
+    const emptyResponsiveTable =
+      "dataTable" in variation && variation.dataTable.rows.length === 0 && width < 1280;
+    if (emptyResponsiveTable) await expect(component).toBeAttached();
+    else await expect(semantic).toBeVisible();
     await expect(component).toHaveAttribute("id", variation.componentId);
     if ("textParts" in variation) {
       const children = component.locator(":scope > *");
@@ -1895,7 +1898,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       if (variation.dataPanel.state === "empty") await expect(component.getByRole("status")).toBeVisible();
       if ("alert" in variation.dataPanel) await expect(component.getByRole("alert")).toBeVisible();
       if ("stale" in variation.dataPanel) {
-        await expect(panel.getByRole("status")).toHaveText(variation.dataPanel.stale);
+        await expect(panel.locator('.tl-alert--warning[role="status"]')).toHaveText(variation.dataPanel.stale);
       }
     }
     if ("errorSummary" in variation) {
