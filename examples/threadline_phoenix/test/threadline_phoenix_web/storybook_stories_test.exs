@@ -60,9 +60,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     {"tooltip", ["<UI.Overlay.tooltip"]},
     {"popover", ["<UI.Overlay.popover"]},
     {"dropdown", ["<UI.Overlay.dropdown"]},
-    {"accordion", ["<UI.Overlay.accordion"]},
-    {"tabs", ["<UI.Page.tabs"]},
-    {"segmented control", ["<UI.Page.segmented_control"]}
+    {"accordion", ["<UI.Overlay.accordion"]}
   ]
 
   @data_display_contracts [
@@ -333,7 +331,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            "components/page/toolbar.story.exs", :toolbar, ~w(ordinary disabled long_content)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory,
            "components/page/detail_header.story.exs", :detail_header,
-           ~w(ordinary metadata with_actions long_reference)a}
+           ~w(ordinary metadata with_actions long_reference)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory,
+           "components/page/tabs.story.exs", :tabs, ~w(default alternate_selected long_labels)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.SegmentedControlStory,
+           "components/page/segmented_control.story.exs", :segmented_control,
+           ~w(default alternate_selected long_labels)a}
         ] do
       assert_component_story_contract!(
         story,
@@ -364,7 +367,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "/dev/storybook/components/page/page_header",
           "/dev/storybook/components/page/pager",
           "/dev/storybook/components/page/toolbar",
-          "/dev/storybook/components/page/detail_header"
+          "/dev/storybook/components/page/detail_header",
+          "/dev/storybook/components/page/tabs",
+          "/dev/storybook/components/page/segmented_control"
         ] do
       assert focused_paths =~ route
     end
@@ -384,7 +389,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           {"page_header", "Page Header", 0},
           {"pager", "Pager", 1},
           {"toolbar", "Toolbar", 2},
-          {"detail_header", "Detail Header", 3}
+          {"detail_header", "Detail Header", 3},
+          {"tabs", "Tabs", 4},
+          {"segmented_control", "Segmented Control", 5}
         ] do
       assert page_index =~ "entry(\"#{slug}\"), do: [name: \"#{label}\", index: #{index}]"
     end
@@ -414,6 +421,63 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert detail_header_source =~ "metadata"
     normalized_detail_header_source = Regex.replace(~r/\s+/, detail_header_source, " ")
     assert normalized_detail_header_source =~ "clipboard content from a mounted record"
+
+    tabs_source = story_file!("components/page/tabs.story.exs")
+    assert tabs_source =~ "def function, do: &UI.Page.tabs/1"
+
+    normalized_tabs_source = String.replace(tabs_source, "\\\"", "\"")
+
+    assert normalized_tabs_source =~
+             ~s|id=\"storybook-tab-action\" controls=\"storybook-panel-action\" active|
+
+    assert normalized_tabs_source =~
+             ~s|id=\"storybook-panel-action\" role=\"tabpanel\" aria-labelledby=\"storybook-tab-action\"|
+
+    assert tabs_source =~ "alternate_selected"
+    assert tabs_source =~ "long_labels"
+    refute tabs_source =~ "phx-click=\""
+
+    segmented_source = story_file!("components/page/segmented_control.story.exs")
+    assert segmented_source =~ "def function, do: &UI.Page.segmented_control/1"
+    assert segmented_source =~ "Dark"
+    assert segmented_source =~ "Light"
+    assert segmented_source =~ "System"
+    assert segmented_source =~ "Follow the system setting"
+    refute segmented_source =~ "phx-click=\""
+
+    for {source, expected_ids} <- [
+          {tabs_source,
+           ~w(storybook-tab-action storybook-tab-change storybook-tab-actor storybook-tab-action-alternate storybook-tab-change-alternate storybook-tab-actor-alternate storybook-tab-action-long storybook-tab-change-long storybook-tab-actor-long)},
+          {segmented_source,
+           ~w(Theme support Use a dark theme Use a light theme Follow the system setting)}
+        ] do
+      assert Enum.all?(expected_ids, &String.contains?(source, &1))
+    end
+  end
+
+  test "legacy primitive page is native guidance to every focused Action, Display, and Page owner" do
+    source = story_file!("primitives/button.story.exs")
+    [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""/s, source, capture: :all_but_first)
+
+    links =
+      Regex.scan(~r/\]\((\/dev\/storybook\/components\/(?:actions|display|page)\/[^)]+)\)/, doc)
+      |> Enum.map(&List.last/1)
+      |> Enum.sort()
+
+    expected_links =
+      for category <- ~w(actions display page),
+          story <- Path.wildcard(Path.join("storybook/components/#{category}", "*.story.exs")) do
+        story
+        |> String.replace_prefix("storybook", "/dev/storybook")
+        |> String.replace_suffix(".story.exs", "")
+      end
+      |> Enum.sort()
+
+    assert links == expected_links
+    assert length(links) == 21
+    refute source =~ "threadline_preview"
+    refute source =~ "<UI."
+    refute source =~ "class=\"threadline-ui"
   end
 
   test "stress session adapter source-anchors and fails closed while decoding the ledger" do
@@ -564,9 +628,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "<UI.Overlay.tooltip",
           "<UI.Overlay.popover",
           "<UI.Overlay.dropdown",
-          "<UI.Overlay.accordion",
-          "<UI.Page.tabs",
-          "<UI.Page.segmented_control"
+          "<UI.Overlay.accordion"
         ]
       }
     ]

@@ -384,6 +384,40 @@ const phase260FocusedStories = [
       { id: "long_reference", componentId: "detail-header-story-single-long-reference", role: "generic", name: "", textIncludes: ["Audit Transaction #4521", "Copy"], state: "complete long Audit Transaction reference in metadata", fixture: "Fixtures.sample(\"long_id\")", modifierClass: "tl-detail-header", elementTag: "HEADER", referenceValue: "chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", copyLabel: "Copy Audit Transaction reference" },
     ],
   },
+  {
+    name: "Tabs",
+    path: "/dev/storybook/components/page/tabs",
+    routeKey: "components/page/tabs",
+    sourcePath: "examples/threadline_phoenix/storybook/components/page/tabs.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Page.tabs/1",
+    purpose: "Tabs component variations",
+    fixture: "shared long_string sample",
+    fixtureDetails: "existing Audit Action, Audit Change, and Actor tabs with a matching panel for each control",
+    limitation: "Selection is a rendered state; these static examples do not establish mounted navigation or keyboard focus.",
+    variations: [
+      { id: "default", componentId: "tabs-story-single-default", role: "tablist", name: "Audit navigation", textIncludes: ["Audit Action", "Audit Change", "Actor"], state: "Audit Action selected", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-tabs", elementTag: "DIV", tabSemantics: [{ label: "Audit Action", id: "storybook-tab-action", controls: "storybook-panel-action", selected: true, panelText: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer." }, { label: "Audit Change", id: "storybook-tab-change", controls: "storybook-panel-change", selected: false, panelText: "The recorded row changes belong to this Audit Transaction." }, { label: "Actor", id: "storybook-tab-actor", controls: "storybook-panel-actor", selected: false, panelText: "The support operator initiated this action." }] },
+      { id: "alternate_selected", componentId: "tabs-story-single-alternate-selected", role: "tablist", name: "Audit navigation", textIncludes: ["Audit Action", "Audit Change", "Actor"], state: "Audit Change selected", fixture: "fixed audit change panel context", modifierClass: "tl-tabs", elementTag: "DIV", tabSemantics: [{ label: "Audit Action", id: "storybook-tab-action-alternate", controls: "storybook-panel-action-alternate", selected: false, panelText: "Audit Action details." }, { label: "Audit Change", id: "storybook-tab-change-alternate", controls: "storybook-panel-change-alternate", selected: true, panelText: "The selected panel shows recorded row changes." }, { label: "Actor", id: "storybook-tab-actor-alternate", controls: "storybook-panel-actor-alternate", selected: false, panelText: "The support operator initiated this action." }] },
+      { id: "long_labels", componentId: "tabs-story-single-long-labels", role: "tablist", name: "Audit navigation", textIncludes: ["Audit Action context", "Audit Change history", "Actor and request context"], state: "long actor and request tab selected", fixture: "fixed long labels with matching panel context", modifierClass: "tl-tabs", elementTag: "DIV", tabSemantics: [{ label: "Audit Action context", id: "storybook-tab-action-long", controls: "storybook-panel-action-long", selected: false, panelText: "Audit Action context." }, { label: "Audit Change history", id: "storybook-tab-change-long", controls: "storybook-panel-change-long", selected: false, panelText: "Audit Change history." }, { label: "Actor and request context", id: "storybook-tab-actor-long", controls: "storybook-panel-actor-long", selected: true, panelText: "The selected panel shows the actor and request context." }] },
+    ],
+  },
+  {
+    name: "Segmented Control",
+    path: "/dev/storybook/components/page/segmented_control",
+    routeKey: "components/page/segmented_control",
+    sourcePath: "examples/threadline_phoenix/storybook/components/page/segmented_control.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Page.segmented_control/1",
+    purpose: "Segmented Control component variations",
+    fixture: "The default labels are Dark, Light, and System.",
+    fixtureDetails: "current theme choices plus authored alternate selection and long-label states",
+    limitation: "aria-pressed exposes the rendered selection; the controls have no click handler and do not change application settings.",
+    variations: [
+      { id: "default", componentId: "segmented-control-story-single-default", role: "group", name: "Theme support", textIncludes: ["Dark", "Light", "System"], state: "Dark selected", fixture: "current Dark/Light/System labels", modifierClass: "tl-segmented-control", elementTag: "DIV", segmentStates: [{ label: "Dark", pressed: true }, { label: "Light", pressed: false }, { label: "System", pressed: false }] },
+      { id: "alternate_selected", componentId: "segmented-control-story-single-alternate-selected", role: "group", name: "Theme support", textIncludes: ["Dark", "Light", "System"], state: "Light selected", fixture: "current Dark/Light/System labels", modifierClass: "tl-segmented-control", elementTag: "DIV", segmentStates: [{ label: "Dark", pressed: false }, { label: "Light", pressed: true }, { label: "System", pressed: false }] },
+      { id: "long_labels", componentId: "segmented-control-story-single-long-labels", role: "group", name: "Theme support", textIncludes: ["Use a dark theme", "Use a light theme", "Follow the system setting"], state: "system setting selected with long labels", fixture: "authored long theme labels", modifierClass: "tl-segmented-control", elementTag: "DIV", segmentStates: [{ label: "Use a dark theme", pressed: false }, { label: "Use a light theme", pressed: false }, { label: "Follow the system setting", pressed: true }] },
+    ],
+  },
 ] as const;
 const overlayNativeDocumentation = {
   "/dev/storybook/overlays/modal": {
@@ -408,9 +442,9 @@ const pageStoryDocumentation = {
     limitation: "These static examples document visual contracts. The page does not read active host settings.",
   },
   "/dev/storybook/primitives/button": {
-    purpose: "Primitive variation groups",
-    provenance: "Threadline.OperatorSurface.StressFixtures",
-    limitation: "These static examples do not invoke host mutations or establish mounted authorization.",
+    purpose: "Focused component guide",
+    provenance: "Each link opens a focused production component story.",
+    limitation: "These are static component previews; they do not establish mounted host routing or behavior.",
   },
   "/dev/storybook/forms/field": {
     purpose: "Form variation groups",
@@ -718,6 +752,8 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/page/pager",
   "/dev/storybook/components/page/toolbar",
   "/dev/storybook/components/page/detail_header",
+  "/dev/storybook/components/page/tabs",
+  "/dev/storybook/components/page/segmented_control",
   "/dev/storybook/foundations/index",
   "/dev/storybook/primitives/button",
 ]);
@@ -879,7 +915,6 @@ const reportedStorySources = [
   "examples/threadline_phoenix/storybook/operations/retention.story.exs",
 ];
 const reportedStoryPaths = new Set([
-  "/dev/storybook/primitives/button",
   "/dev/storybook/states/data_state",
   "/dev/storybook/data_display/data_table",
   "/dev/storybook/forms/field",
@@ -954,6 +989,10 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/page/pager.story.exs",
   "examples/threadline_phoenix/storybook/components/page/toolbar.story.exs",
   "examples/threadline_phoenix/storybook/components/page/detail_header.story.exs",
+  "examples/threadline_phoenix/storybook/components/page/tabs.story.exs",
+  "examples/threadline_phoenix/storybook/components/page/segmented_control.story.exs",
+  "examples/threadline_phoenix/storybook/primitives/button.story.exs",
+  "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
   "examples/threadline_phoenix/storybook/foundations/index.story.exs",
   "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/components/link_adapter.ex",
   "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
@@ -1456,8 +1495,28 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     if ("modifierClass" in variation) {
       expect(await component.getAttribute("class")).toContain(variation.modifierClass);
     }
-    if (variation.role === "alert" || variation.role === "search") {
+    if (["alert", "search", "tablist", "group"].includes(variation.role)) {
       await expect(component).toHaveAttribute("role", variation.role);
+    }
+    if ("tabSemantics" in variation) {
+      const tabs = component.getByRole("tab");
+      await expect(tabs).toHaveCount(variation.tabSemantics.length);
+      for (const expected of variation.tabSemantics) {
+        const tab = component.getByRole("tab", { name: expected.label, exact: true });
+        await expect(tab).toHaveAttribute("id", expected.id);
+        await expect(tab).toHaveAttribute("aria-controls", expected.controls);
+        await expect(tab).toHaveAttribute("aria-selected", String(expected.selected));
+        await expect(tab).toHaveAttribute("tabindex", expected.selected ? "0" : "-1");
+        await expect(tab).not.toHaveAttribute("phx-click");
+
+        const panel = page.locator(`#${expected.controls}`);
+        await expect(panel, `${expected.label} has one matching panel`).toHaveCount(1);
+        await expect(panel).toHaveAttribute("role", "tabpanel");
+        await expect(panel).toHaveAttribute("aria-labelledby", expected.id);
+        await expect(panel).toContainText(expected.panelText);
+        if (expected.selected) await expect(panel).toBeVisible();
+        else await expect(panel).toBeHidden();
+      }
     }
     if ("ariaDisabled" in variation) {
       await expect(component).toHaveAttribute("aria-disabled", String(variation.ariaDisabled));
@@ -1470,6 +1529,16 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     if ("disabledChildren" in variation) {
       for (const child of variation.disabledChildren) {
         await expect(component.getByRole(child.role, { name: child.name, exact: true })).toBeDisabled();
+      }
+    }
+    if ("segmentStates" in variation) {
+      const buttons = component.getByRole("button");
+      await expect(buttons).toHaveCount(variation.segmentStates.length);
+      for (const expected of variation.segmentStates) {
+        const button = component.getByRole("button", { name: expected.label, exact: true });
+        await expect(button).toHaveAttribute("type", "button");
+        await expect(button).toHaveAttribute("aria-pressed", String(expected.pressed));
+        await expect(button).not.toHaveAttribute("phx-click");
       }
     }
     if (variation.role === "img") await expect(component).toHaveAttribute("alt", variation.name);
@@ -3170,14 +3239,16 @@ async function collectReportedStoryScenario(
       break;
     }
     case "/dev/storybook/primitives/button": {
-      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
-      const primary = preview.getByRole("button", { name: "Open Audit Transaction", exact: true }).first();
-      const status = preview.locator('[role="status"]').filter({ hasText: "Loading Timeline Entry" }).first();
-      await expect(primary).toBeVisible();
-      await expect(status).toContainText("Loading Timeline Entry");
+      const preview = page.locator(".threadline-ui[data-tl-theme]");
+      await expect(preview, "component guide prose stays in Storybook chrome").toHaveCount(0);
+      const docBody = page.locator("#psb-doc-next").first();
+      const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/"]');
+      await expect(ownerLinks, "guide links directly to the focused component stories").toHaveCount(21);
+      const hrefs = await ownerLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
+      expect(new Set(hrefs).size, "component guide links must resolve to unique story owners").toBe(hrefs.length);
+      for (const href of hrefs) expect(href).toMatch(/^\/dev\/storybook\/components\/(actions|display|page)\//);
       scenario = {
-        primaryAction: { label: await primary.innerText(), type: await primary.getAttribute("type") },
-        statusSample: (await status.innerText()).trim(),
+        focusedComponentLinks: hrefs,
         nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
       };
       break;
@@ -3788,21 +3859,72 @@ test("Phase260 focused foundation page (foundations/index)", async ({ page }, te
   console.info(`[phase-260 focused foundations] identity=${identityArtifact} proof=${foundationProofArtifact} receipt=${receiptArtifact}`);
 });
 
-test("Phase260 focused component retained primitive gallery (primitives/button)", async ({ page }) => {
+test("Phase260 focused component guide (primitives/button)", async ({ page }, testInfo) => {
   const storyPath = "/dev/storybook/primitives/button";
+  const evidenceTarget = evidenceTargetForStory(testInfo, storyPath);
+  expect(evidenceTarget.phase).toBe("260");
+  expect(evidenceTarget.state).toBe("after");
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const finishResourceCapture = beginResourceCapture(page);
   await page.goto(storyPath);
-  const preview = page.locator(".threadline-ui[data-tl-theme]").first();
-  await expect(preview).toContainText("Refresh Timeline");
-  await expect(preview).toContainText("Audit Changes");
-  const openTransactionButtons = preview.getByRole("button", { name: "Open Audit Transaction", exact: true });
-  await expect(openTransactionButtons, "the retained gallery keeps both transaction examples").toHaveCount(2);
-  await expect(openTransactionButtons.first()).toBeVisible();
-  await expect(openTransactionButtons.nth(1)).toBeVisible();
-  await expect(preview.getByRole("link", { name: "Return to Timeline", exact: true })).toHaveAttribute("href", "/audit");
-  const loadingTimeline = preview.getByRole("status").filter({ hasText: "Loading Timeline Entry" });
-  await expect(loadingTimeline, "the retained gallery keeps its loading example").toHaveCount(1);
-  await expect(loadingTimeline).toContainText("Loading Timeline Entry");
-  await expectNoHorizontalOverflow(page);
+  const resources = await finishResourceCapture();
+  const servingIdentity = collectServingIdentity(page, storyPath, resources);
+  assertServingIdentity(servingIdentity);
+  expect(servingIdentity.candidate.dirtyPaths, "guide evidence uses a committed clean source revision").toEqual([]);
+  expect(servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/primitives/button.story.exs"]).toMatch(/^[a-f0-9]{64}$/);
+
+  const identityArtifact = await retainEvidence(
+    testInfo,
+    "primitive-component-guide-serving-identity.json",
+    `${JSON.stringify(servingIdentity, null, 2)}\n`,
+    "application/json",
+    evidenceTarget,
+  );
+  const documentation = await inspectPageStoryDocumentation(page, storyPath);
+  const docBody = page.locator("#psb-doc-next").first();
+  const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/"]');
+  await expect(ownerLinks).toHaveCount(21);
+  const hrefs = await ownerLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
+  expect(new Set(hrefs).size, "component guide links must be unique").toBe(21);
+  for (const href of hrefs) {
+    expect(href).toMatch(/^\/dev\/storybook\/components\/(actions|display|page)\//);
+    const response = await page.request.get(new URL(href ?? "", page.url()).toString());
+    expect(response.status(), `${href} resolves to a Storybook route`).toBe(200);
+  }
+  await expect(page.locator(".threadline-ui"), "native guide content has no Threadline product preview").toHaveCount(0);
+
+  const viewports = [];
+  for (const width of [320, 375, 1280]) {
+    for (const shellMode of ["light", "dark"] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await setStorybookColorMode(page, shellMode);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const layout = await page.evaluate(() => ({
+        documentWidth: document.documentElement.clientWidth,
+        documentScrollWidth: document.documentElement.scrollWidth,
+        horizontalOverflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      }));
+      expect(layout.horizontalOverflow, `the native guide stays contained at ${width}px`).toBe(0);
+      const screenshotPath = await retainEvidence(
+        testInfo,
+        `primitive-component-guide-${width}-${shellMode}.png`,
+        await page.screenshot({ animations: "disabled", fullPage: true }),
+        "image/png",
+        evidenceTarget,
+      );
+      viewports.push({ width, shellMode, ...layout, screenshotPath });
+    }
+  }
+
+  const receiptArtifact = await retainEvidence(
+    testInfo,
+    "primitive-component-guide-responsive-links.json",
+    `${JSON.stringify({ route: storyPath, documentation, links: hrefs, viewports }, null, 2)}\n`,
+    "application/json",
+    evidenceTarget,
+  );
+  console.info(`[phase-260 component guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
 });
 
 for (const story of representativeStories) {

@@ -15,6 +15,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DisclosuresStory do
     Keyboard contract: the disclosure exposes its state through `aria-expanded` and keeps its
     panel associated with the trigger. This preview does not verify mounted keyboard focus.
     The CSV and NDJSON menu entries are disabled visual samples; the mounted Timeline owns real exports.
+    Tabs and segmented controls have separate [Tabs](/dev/storybook/components/page/tabs) and
+    [Segmented Control](/dev/storybook/components/page/segmented_control) stories.
     Preview limitation: These previews do not establish host authorization or keyboard-focus behavior.
     """
   end
@@ -69,22 +71,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DisclosuresStory do
             Actor, intent, and correlation details are grouped with the Audit Action.
           </UI.Overlay.accordion>
 
-          <UI.Display.stack>
-            <UI.Page.tabs>
-              <:tab id="storybook-tab-action" controls="storybook-panel-action" active>Audit Action</:tab>
-              <:tab id="storybook-tab-change" controls="storybook-panel-change">Audit Change</:tab>
-              <:tab id="storybook-tab-actor" controls="storybook-panel-actor">Actor</:tab>
-            </UI.Page.tabs>
-            <div id="storybook-panel-action" role="tabpanel" aria-labelledby="storybook-tab-action">
-              <%= Fixtures.sample("long_string") %>
-            </div>
-          </UI.Display.stack>
-
-          <UI.Page.segmented_control aria-label="Theme support">
-            <:segment active>Dark</:segment>
-            <:segment>Light</:segment>
-            <:segment>System</:segment>
-          </UI.Page.segmented_control>
       </UI.Display.stack>
     </.threadline_preview>
     """

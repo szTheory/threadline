@@ -10,4 +10,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.PageIndex do
   def entry("pager"), do: [name: "Pager", index: 1]
   def entry("toolbar"), do: [name: "Toolbar", index: 2]
   def entry("detail_header"), do: [name: "Detail Header", index: 3]
+  def entry("tabs"), do: [name: "Tabs", index: 4]
+  def entry("segmented_control"), do: [name: "Segmented Control", index: 5]
 end
