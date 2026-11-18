@@ -3,8 +3,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory do
   defoverridable doc: 0
 
   alias PhoenixStorybook.Rendering.MarkdownRenderer
-  alias Threadline.OperatorSurface.UI
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
+  alias ThreadlinePhoenixWeb.Storybook.Components.LinkAdapter
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
@@ -26,9 +26,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory do
     }
   end
 
-  def function, do: &__MODULE__.link_for_story/1
-
-  def link_for_story(assigns), do: UI.Actions.link(assigns)
+  def function, do: &LinkAdapter.threadline_link/1
 
   def imports do
     [{Wrapper, [threadline_preview: 1]}]

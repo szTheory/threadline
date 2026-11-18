@@ -164,8 +164,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     Code.ensure_loaded!(link_story)
     link_renderer = apply(link_story, :function, [])
 
-    assert {:module, ^link_story} = :erlang.fun_info(link_renderer, :module)
-    assert {:name, :link_for_story} = :erlang.fun_info(link_renderer, :name)
+    assert {:module, ThreadlinePhoenixWeb.Storybook.Components.LinkAdapter} =
+             :erlang.fun_info(link_renderer, :module)
+
+    assert {:name, :threadline_link} = :erlang.fun_info(link_renderer, :name)
     assert {:arity, 1} = :erlang.fun_info(link_renderer, :arity)
 
     link_variations = apply(link_story, :variations, [])
@@ -179,10 +181,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert Enum.all?(link_variations, &(is_binary(&1.note) and String.trim(&1.note) != ""))
 
     link_source = story_file!("components/actions/link.story.exs")
-    assert link_source =~ "def function, do: &__MODULE__.link_for_story/1"
-    assert link_source =~ "def link_for_story(assigns), do: UI.Actions.link(assigns)"
+    assert link_source =~ "def function, do: &LinkAdapter.threadline_link/1"
     assert link_source =~ "use PhoenixStorybook.Story, :component"
     refute link_source =~ "preview_section"
+
+    link_adapter = File.read!("lib/threadline_phoenix_web/storybook/components/link_adapter.ex")
+    assert link_adapter =~ "def threadline_link(assigns), do: UI.Actions.link(assigns)"
 
     root_index = story_file!("index.exs")
     actions_index = story_file!("components/actions/index.exs")
