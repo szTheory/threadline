@@ -918,7 +918,7 @@ const phase260FocusedStories = [
     purpose: "Tooltip component variations",
     fixture: "a reconnecting-source explanation and the shared long_string and non_ascii samples",
     fixtureDetails: "trigger association plus short, long and Unicode tooltip copy",
-    limitation: "The production renderer always emits the tooltip node and has no open/close control; these examples verify content and association only.",
+    limitation: "renderer always emits its tooltip node",
     variations: [
       { id: "closed", componentId: "tooltip-story-single-closed", componentSelector: "#tooltip-story-single-closed", role: "tooltip", name: "", textIncludes: ["Refresh is disabled while the source is reconnecting."], state: "short help content rendered with its trigger association", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Why disabled?", describedBy: "tooltip-story-single-closed" } },
       { id: "open_preview", componentId: "tooltip-story-single-open-preview", componentSelector: "#tooltip-story-single-open-preview", role: "tooltip", name: "", textIncludes: ["The source is reconnecting", "refresh is unavailable"], state: "static content inspection; renderer exposes no open state", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Inspect refresh status", describedBy: "tooltip-story-single-open-preview" } },
@@ -935,7 +935,7 @@ const phase260FocusedStories = [
     purpose: "Popover component variations",
     fixture: "retention policy metadata plus shared long_string and non_ascii samples",
     fixtureDetails: "separately anchored closed, openable policy and long-content previews",
-    limitation: "The local dialog preview does not read mounted host policy or establish host authorization or focus lifecycle.",
+    limitation: "These local examples do not establish mounted authorization",
     variations: [
       { id: "closed", componentId: "popover-story-single-closed", componentSelector: "#popover-story-single-closed", role: "dialog", name: "Inspect policy", state: "policy dialog starts closed", fixture: "retention.default", elementTag: "DIV", overlayInteraction: { kind: "popover", triggerName: "Inspect policy", expanded: false, open: false } },
       { id: "open_preview", componentId: "popover-story-single-open-preview", componentSelector: "#popover-story-single-open-preview", role: "dialog", name: "Open policy preview", state: "policy details opened by the production trigger", fixture: "retention.default", elementTag: "DIV", textIncludes: ["Review the retention window"], overlayInteraction: { kind: "popover", triggerName: "Open policy preview", expanded: true, open: true } },
@@ -952,7 +952,7 @@ const phase260FocusedStories = [
     purpose: "Dropdown component variations",
     fixture: "shared long_string sample",
     fixtureDetails: "each menu has disabled items without href destinations",
-    limitation: "Static menu items do not start downloads; the mounted Timeline owns real exports.",
+    limitation: "CSV and NDJSON entries are disabled samples without destinations.",
     variations: [
       { id: "closed", componentId: "dropdown-story-single-closed-menu", componentSelector: "#dropdown-story-single-closed-menu", role: "menu", name: "Export actions", state: "export menu starts closed", fixture: "disabled CSV and NDJSON export samples", elementTag: "DIV", overlayInteraction: { kind: "dropdown", triggerName: "Export actions", expanded: false, open: false }, menuItems: ["Download CSV", "Download NDJSON"] },
       { id: "open_preview", componentId: "dropdown-story-single-open-preview-menu", componentSelector: "#dropdown-story-single-open-preview-menu", role: "menu", name: "Open export menu", state: "open menu with both export samples disabled", fixture: "disabled CSV and NDJSON export samples", elementTag: "DIV", overlayInteraction: { kind: "dropdown", triggerName: "Open export menu", expanded: true, open: true }, menuItems: ["Download CSV", "Download NDJSON"] },
