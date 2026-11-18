@@ -12,13 +12,14 @@ test.beforeEach(async ({ page }) => {
 
 const storybookIndexPath = "/dev/storybook";
 const captureState =
+  process.env.THREADLINE_PHASE260_CAPTURE_STATE ??
   process.env.THREADLINE_PHASE259_CAPTURE_STATE ??
   process.env.THREADLINE_PHASE258_CAPTURE_STATE ??
   process.env.THREADLINE_PHASE257_CAPTURE_STATE ??
   "local";
 const representativeStories = [
   { category: "foundation", path: "/dev/storybook/foundations/index", marker: "Follow what happened" },
-  { category: "primitive", path: "/dev/storybook/primitives/button", marker: "Open Audit Transaction" },
+  { category: "button", path: "/dev/storybook/components/actions/button", marker: "Open Audit Transaction" },
   { category: "form", path: "/dev/storybook/forms/field", marker: "Audit Action" },
   { category: "state", path: "/dev/storybook/states/data_state", marker: "Audit Changes appear after captured database transactions." },
   { category: "overlay", path: "/dev/storybook/overlays/modal", marker: "Review prune confirmation" },
@@ -40,6 +41,62 @@ const representativeStories = [
     marker: "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
   },
 ];
+const phase260FocusedStories = [
+  {
+    name: "Button",
+    path: "/dev/storybook/components/actions/button",
+    routeKey: "components/actions/button",
+    sourcePath: "examples/threadline_phoenix/storybook/components/actions/button.story.exs",
+    productionFunction: "Threadline.OperatorSurface.UI.Actions.button/1",
+    purpose: "Button component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "component_assigns(\"primitives\").button and Fixtures.sample(\"long_string\")",
+    limitation: "Static buttons are unbound previews. Host authorization, submissions, route transitions, and mutations remain owned by mounted application screens.",
+    variations: [
+      { id: "primary", componentId: "button-story-single-primary", role: "button", name: "Open Audit Transaction", text: "Open Audit Transaction", state: "enabled primary action", fixture: "button.primary_label" },
+      { id: "secondary", componentId: "button-story-single-secondary", role: "button", name: "Refresh Timeline", text: "Refresh Timeline", state: "enabled secondary action", fixture: "stable operator label" },
+      { id: "quiet_primary", componentId: "button-story-single-quiet-primary", role: "button", name: "Review Audit Action", text: "Review Audit Action", state: "quiet primary action", fixture: "stable operator label" },
+      { id: "danger", componentId: "button-story-single-danger", role: "button", name: "Prune old Audit Changes", text: "Prune old Audit Changes", state: "inert danger action", fixture: "stable operator label" },
+      { id: "ghost", componentId: "button-story-single-ghost", role: "button", name: "Cancel", text: "Cancel", state: "inert ghost action", fixture: "stable operator label" },
+      { id: "icon", componentId: "button-story-single-icon", role: "button", name: "More actions", text: "", state: "decorative icon with accessible name", fixture: "local decorative SVG" },
+      { id: "compact", componentId: "button-story-single-compact", role: "button", name: "Quick filters", text: "Quick filters", state: "compact spacing modifier", fixture: "stable operator label" },
+      { id: "disabled", componentId: "button-story-single-disabled", role: "button", name: "Refresh disabled", text: "Refresh disabled", state: "disabled source-unavailable control", fixture: "button.disabled_label", disabled: true },
+      { id: "long_label", componentId: "button-story-single-long-label", role: "button", name: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", text: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", state: "long primary label", fixture: "Fixtures.sample(\"long_string\")" },
+    ],
+  },
+  {
+    name: "Icon Button",
+    path: "/dev/storybook/components/actions/icon_button",
+    routeKey: "components/actions/icon_button",
+    sourcePath: "examples/threadline_phoenix/storybook/components/actions/icon_button.story.exs",
+    productionFunction: "Threadline.OperatorSurface.UI.Actions.icon_button/1",
+    purpose: "Icon Button component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "component_assigns(\"primitives\").icon_button and Fixtures.sample(\"long_string\")",
+    limitation: "Static icon buttons are unbound; mounted screens own authorization and host actions.",
+    variations: [
+      { id: "default", componentId: "icon-button-story-single-default", role: "button", name: "Copy Audit Change reference", text: "", state: "enabled icon-only action", fixture: "component_assigns(\"primitives\").icon_button.label" },
+      { id: "disabled", componentId: "icon-button-story-single-disabled", role: "button", name: "Refresh unavailable", text: "", state: "native disabled state", fixture: "disabled fixture state", disabled: true },
+      { id: "long_label", componentId: "icon-button-story-single-long-label", role: "button", name: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", text: "", state: "long accessible name", fixture: "Fixtures.sample(\"long_string\")" },
+    ],
+  },
+  {
+    name: "Link",
+    path: "/dev/storybook/components/actions/link",
+    routeKey: "components/actions/link",
+    sourcePath: "examples/threadline_phoenix/storybook/components/actions/link.story.exs",
+    productionFunction: "Threadline.OperatorSurface.UI.Actions.link/1",
+    purpose: "Link component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "component_assigns(\"primitives\").link and Fixtures.sample(\"long_id\")",
+    limitation: "The fragments keep this static preview local. Mounted navigation and authorization remain owned by the host application.",
+    variations: [
+      { id: "deep", componentId: "link-story-single-deep", role: "link", name: "Open audit transaction", text: "Open audit transaction", href: "#transaction-detail", state: "local deep-link example", fixture: "stable operator label" },
+      { id: "back", componentId: "link-story-single-back", role: "link", name: "Return to Timeline", text: "Return to Timeline", href: "#timeline", state: "local back-link example", fixture: "component_assigns(\"primitives\").link.label" },
+      { id: "long_reference", componentId: "link-story-single-long-reference", role: "link", name: "Open Audit Change chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", text: "Open Audit Change chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", href: "#audit-change", state: "long local reference", fixture: "Fixtures.sample(\"long_id\")" },
+    ],
+  },
+] as const;
 const overlayNativeDocumentation = {
   "/dev/storybook/overlays/modal": {
     purpose: "Destructive retention confirmation",
@@ -343,7 +400,7 @@ async function runHiddenStoryTextNegativeControl(locator: Locator, expectedText:
 const repositoryRoot = resolve(process.cwd(), "../../..");
 const exampleRoot = resolve(repositoryRoot, "examples/threadline_phoenix");
 type EvidenceTarget = {
-  phase: "local" | "257" | "258" | "259";
+  phase: "local" | "257" | "258" | "259" | "260";
   state: string;
   runId: string;
   artifactRoot: string;
@@ -352,6 +409,13 @@ type EvidenceTarget = {
 const phase257Directory = ".planning/phases/257-trust-and-brand-the-served-storybook-preview";
 const phase259Directory = ".planning/phases/259-separate-storybook-notes-from-product-previews";
 const phase258Directory = ".planning/phases/258-present-coverage-readiness-with-honest-evidence";
+const phase260Directory = ".planning/phases/260-browse-individual-components-and-meaningful-variations";
+const phase260FocusedStoryPaths = new Set([
+  "/dev/storybook/components/actions/button",
+  "/dev/storybook/components/actions/icon_button",
+  "/dev/storybook/components/actions/link",
+  "/dev/storybook/primitives/button",
+]);
 const phase258NewSourcePaths = [
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
   "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs",
@@ -417,6 +481,22 @@ function phase259EvidenceTarget(): EvidenceTarget | null {
   };
 }
 
+function phase260EvidenceTarget(): EvidenceTarget | null {
+  const state = process.env.THREADLINE_PHASE260_CAPTURE_STATE;
+  if (state === undefined) return null;
+  if (!(state === "before" || state === "after")) {
+    throw new Error("Phase 260 evidence requires THREADLINE_PHASE260_CAPTURE_STATE=before|after.");
+  }
+
+  return {
+    phase: "260",
+    state,
+    runId: sanitizedCaptureId(process.env.THREADLINE_PHASE260_CAPTURE_ID ?? "", "260"),
+    artifactRoot: resolve(repositoryRoot, phase260Directory, "artifacts", state),
+    artifactPrefix: `${phase260Directory}/artifacts/${state}`,
+  };
+}
+
 function phase257EvidenceTarget(): EvidenceTarget | null {
   const state = process.env.THREADLINE_PHASE257_CAPTURE_STATE;
   if (!(state === "before" || state === "after")) return null;
@@ -460,6 +540,7 @@ function isHistoricalCoverageBaseline(target: EvidenceTarget) {
 
 function evidenceTargetForStory(testInfo: TestInfo, storyPath: string): EvidenceTarget {
   return (
+    (phase260FocusedStoryPaths.has(storyPath) ? phase260EvidenceTarget() : null) ??
     phase259EvidenceTarget() ??
     (storyPath === coverageStoryPath ? phase258EvidenceTarget() : null) ??
     phase257EvidenceTarget() ??
@@ -543,6 +624,17 @@ const approvedFontAssets = [
     file: "IBMPlexMono-normal-500.woff2",
   },
 ];
+const phase260SourcePaths = [
+  "examples/threadline_phoenix/storybook/index.exs",
+  "examples/threadline_phoenix/storybook/components/index.exs",
+  "examples/threadline_phoenix/storybook/components/actions/index.exs",
+  "examples/threadline_phoenix/storybook/components/actions/button.story.exs",
+  "examples/threadline_phoenix/storybook/components/actions/icon_button.story.exs",
+  "examples/threadline_phoenix/storybook/components/actions/link.story.exs",
+  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/components/link_adapter.ex",
+  "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+  "lib/threadline/operator_surface/ui/actions.ex",
+];
 const sourceReceiptPaths = [
   "brand/brand.json",
   "mix.exs",
@@ -556,6 +648,7 @@ const sourceReceiptPaths = [
   "lib/threadline/operator_surface/fonts.ex",
   ...orderedStyleSegments.map((file) => `lib/threadline/operator_surface/style/${file}`),
   ...reportedStorySources,
+  ...phase260SourcePaths,
   ...approvedFontAssets.map((font) => `brand/assets/fonts/web/${font.file}`),
 ];
 
@@ -907,6 +1000,111 @@ function assertServedInlineAssets(assets: Awaited<ReturnType<typeof collectServe
     expect.soft(face.display).toBe("swap");
     expect.soft(face.formatWoff2).toBe(true);
   }
+}
+
+async function inspectPhase260VariationDocumentation(page: Page, story: (typeof phase260FocusedStories)[number]) {
+  const readMore = page.locator("#psb-read-more");
+  if (await readMore.isVisible()) await readMore.click();
+
+  const purpose = page.getByText(story.purpose, { exact: true });
+  const docBody = page.locator("#psb-doc-next .psb-doc").first();
+  const anchors = page.locator(".psb-variation-anchor-link");
+  const outsideThreadlineTheme = (locator: Locator) =>
+    locator.evaluate((element) => element.closest(".threadline-ui") === null);
+
+  await expect(purpose).toBeVisible();
+  await expect(docBody).toContainText(story.fixture);
+  await expect(docBody).toContainText(story.limitation);
+  await expect(anchors).toHaveCount(story.variations.length);
+  expect(await outsideThreadlineTheme(purpose), "component purpose stays in PhoenixStorybook documentation").toBe(true);
+  expect(await outsideThreadlineTheme(docBody), "component provenance and limits stay outside .threadline-ui").toBe(true);
+
+  const variationAnchors = [];
+  for (const [index, variation] of story.variations.entries()) {
+    const anchor = anchors.nth(index);
+    const description = (await anchor.innerText()).trim();
+    const href = await anchor.getAttribute("href");
+    expect(description, `variation ${variation.id} has a native description`).not.toBe("");
+    expect(href, `variation ${variation.id} has a native deep link`).toMatch(/^#/);
+    const targetId = decodeURIComponent(new URL(href ?? "", page.url()).hash.slice(1));
+    const matchingTargets = await page.locator("[id]").evaluateAll(
+      (elements, id) => elements.filter((element) => element.id === id).length,
+      targetId,
+    );
+    expect(matchingTargets, `variation ${variation.id} anchor resolves to a rendered target`).toBe(1);
+
+    const block = anchor.locator(
+      "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' psb-variation-block ')][1]",
+    );
+    await expect(block, `variation ${variation.id} is a separate native block`).toHaveCount(1);
+    const note = block.locator(".psb-doc");
+    await expect(note, `variation ${variation.id} has a native note`).toBeVisible();
+    expect((await note.innerText()).trim()).not.toBe("");
+    expect(await outsideThreadlineTheme(anchor), `variation ${variation.id} description stays in Storybook chrome`).toBe(true);
+    expect(await outsideThreadlineTheme(note), `variation ${variation.id} note stays outside .threadline-ui`).toBe(true);
+    variationAnchors.push({ id: variation.id, description, href, targetId, note: (await note.innerText()).trim() });
+  }
+
+  return {
+    purpose: await purpose.innerText(),
+    fixtureProvenance: story.fixture,
+    operationalLimit: story.limitation,
+    nativeDocumentationOutsideProductPreview: true,
+    variations: variationAnchors,
+  };
+}
+
+async function inspectPhase260Viewport(page: Page, story: (typeof phase260FocusedStories)[number], width: number) {
+  await page.setViewportSize({ width, height: 900 });
+
+  const componentProofs = [];
+  for (const variation of story.variations) {
+    const component = page.locator(`#${variation.componentId}`);
+    const semantic = page.getByRole(variation.role, { name: variation.name, exact: true });
+    await expect(component, `${variation.id} has one component instance`).toHaveCount(1);
+    await expect(semantic, `${variation.id} keeps its accessible name`).toHaveCount(1);
+    await expect(semantic).toBeVisible();
+    await expect(semantic).toHaveAttribute("id", variation.componentId);
+    await expect(semantic).toHaveText(variation.text);
+    if ("href" in variation) {
+      expect(variation.href, `${variation.id} stays a local fragment`).toMatch(/^#/);
+      await expect(semantic).toHaveAttribute("href", variation.href);
+    }
+    if (variation.disabled) await expect(semantic).toBeDisabled();
+    else await expect(semantic).toBeEnabled();
+    if (variation.role === "button") await expect(semantic).toHaveAttribute("type", "button");
+
+    componentProofs.push({
+      variationId: variation.id,
+      componentId: variation.componentId,
+      role: variation.role,
+      accessibleName: variation.name,
+      renderedText: variation.text,
+      state: variation.state,
+      fixture: variation.fixture,
+      disabled: Boolean(variation.disabled),
+      href: variation.role === "link" ? await semantic.getAttribute("href") : null,
+    });
+  }
+
+  await expectNoHorizontalOverflow(page);
+  const viewport = await page.evaluate(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+    deviceScaleFactor: window.devicePixelRatio,
+    visualViewportScale: window.visualViewport?.scale ?? null,
+    cssZoom: getComputedStyle(document.documentElement).zoom,
+    browserChromeZoom: "not observable in the managed browser",
+    documentWidth: document.documentElement.clientWidth,
+    documentScrollWidth: document.documentElement.scrollWidth,
+    horizontalOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    productThemes: Array.from(document.querySelectorAll<HTMLElement>(".threadline-ui[data-tl-theme]"))
+      .map((element) => element.dataset.tlTheme),
+  }));
+  expect(viewport.productThemes.length, "each native variation renders one product preview").toBe(story.variations.length);
+  expect(viewport.productThemes.every((theme) => theme === "dark"), "the authored product theme stays independent from Storybook shell mode").toBe(true);
+
+  return { viewport, components: componentProofs };
 }
 
 async function retainEvidence(
@@ -2902,7 +3100,111 @@ test.describe("operator Storybook maintainer lane", () => {
     );
   });
 
-  for (const story of representativeStories) {
+for (const story of phase260FocusedStories) {
+  test(`Phase260 focused component ${story.name} (${story.routeKey})`, async ({ page }, testInfo) => {
+    const evidenceTarget = evidenceTargetForStory(testInfo, story.path);
+    const route = `${story.path}`;
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const finishResourceCapture = beginResourceCapture(page);
+    await page.goto(route);
+    const resources = await finishResourceCapture();
+    const servingIdentity = collectServingIdentity(page, story.path, resources);
+    assertServingIdentity(servingIdentity);
+
+    if (evidenceTarget.phase === "260") {
+      expect(evidenceTarget.state).toBe("after");
+      expect(servingIdentity.candidate.dirtyPaths, "Phase260 captures must identify a committed clean source revision").toEqual([]);
+      expect(servingIdentity.candidate.revision).toMatch(/^[a-f0-9]{40}$/);
+      expect(servingIdentity.candidate.sourceDigests[story.sourcePath]).toMatch(/^[a-f0-9]{64}$/);
+      expect(servingIdentity.candidate.sourceDigests["lib/threadline/operator_surface/ui/actions.ex"]).toMatch(/^[a-f0-9]{64}$/);
+    }
+
+    const servingIdentityArtifact = await retainEvidence(
+      testInfo,
+      `${story.routeKey}-serving-identity.json`,
+      `${JSON.stringify(servingIdentity, null, 2)}\n`,
+      "application/json",
+      evidenceTarget,
+    );
+    const documentation = await inspectPhase260VariationDocumentation(page, story);
+    const firstAnchor = documentation.variations[0];
+    await page.goto(`${story.path}${firstAnchor.href}`);
+    await expect(page.locator(`[id="${firstAnchor.targetId}"]`), "the first native variation link opens directly").toBeInViewport();
+    expect(page.url().endsWith(firstAnchor.href), "the direct variation link remains in the Storybook route").toBe(true);
+
+    const observations = [];
+    const screenshots = [];
+    for (const width of [320, 375, 1280]) {
+      for (const shellMode of ["light", "dark"] as const) {
+        await setStorybookColorMode(page, shellMode);
+        await page.evaluate(() => {
+          const scroller = document.querySelector<HTMLElement>("#psb-live-container");
+          if (scroller) scroller.scrollTop = 0;
+          window.scrollTo(0, 0);
+        });
+        const observation = await inspectPhase260Viewport(page, story, width);
+        const screenshot = await retainEvidence(
+          testInfo,
+          `${story.routeKey}-${width}-${shellMode}.png`,
+          await page.screenshot({ animations: "disabled", fullPage: true }),
+          "image/png",
+          evidenceTarget,
+        );
+        screenshots.push({ viewport: width, shellMode, path: screenshot });
+        observations.push({ shellMode, ...observation });
+      }
+    }
+
+    const receipt = {
+      phase: 260,
+      captureState: evidenceTarget.state,
+      captureId: evidenceTarget.runId,
+      route: story.path,
+      productionFunction: story.productionFunction,
+      fixtureProvenance: story.fixture,
+      fixtureDetails: story.fixtureDetails,
+      authoredProductTheme: "dark",
+      nativeDocumentation: documentation,
+      servingAppIdentity: servingIdentity,
+      observations,
+      screenshots,
+      comparisonLimits: [
+        "This is an after capture for the focused static Storybook route; no matched before image is claimed.",
+        "The Storybook shell mode is recorded separately from the authored Threadline product theme.",
+        "Managed browser chrome zoom is not observable; device scale, visualViewport scale and CSS zoom are recorded.",
+        "Static button previews do not prove mounted authorization, submissions, route transitions or mutations.",
+      ],
+    };
+    const receiptArtifact = await retainEvidence(
+      testInfo,
+      `${story.routeKey}-responsive-variations.json`,
+      `${JSON.stringify(receipt, null, 2)}\n`,
+      "application/json",
+      evidenceTarget,
+    );
+    expect(receiptArtifact.startsWith(`${evidenceTarget.artifactPrefix}/${evidenceTarget.runId}-`)).toBe(true);
+    console.info(`[phase-260 focused component] route=${story.path} identity=${servingIdentityArtifact} receipt=${receiptArtifact}`);
+  });
+}
+
+test("Phase260 focused component retained primitive gallery (primitives/button)", async ({ page }) => {
+  const storyPath = "/dev/storybook/primitives/button";
+  await page.goto(storyPath);
+  const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+  await expect(preview).toContainText("Refresh Timeline");
+  await expect(preview).toContainText("Audit Changes");
+  const openTransactionButtons = preview.getByRole("button", { name: "Open Audit Transaction", exact: true });
+  await expect(openTransactionButtons, "the retained gallery keeps both transaction examples").toHaveCount(2);
+  await expect(openTransactionButtons.first()).toBeVisible();
+  await expect(openTransactionButtons.nth(1)).toBeVisible();
+  await expect(preview.getByRole("link", { name: "Return to Timeline", exact: true })).toHaveAttribute("href", "/audit");
+  const loadingTimeline = preview.getByRole("status").filter({ hasText: "Loading Timeline Entry" });
+  await expect(loadingTimeline, "the retained gallery keeps its loading example").toHaveCount(1);
+  await expect(loadingTimeline).toContainText("Loading Timeline Entry");
+  await expectNoHorizontalOverflow(page);
+});
+
+for (const story of representativeStories) {
     test(`renders the representative ${story.category} story`, async ({ page }, testInfo) => {
       if (reportedStoryPaths.has(story.path)) {
         const evidenceTarget = evidenceTargetForStory(testInfo, story.path);
