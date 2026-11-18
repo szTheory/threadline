@@ -19,9 +19,5 @@ defmodule ThreadlinePhoenixWeb.Storybook.Primitives.ButtonStory do
     """
   end
 
-  def render(assigns) do
-    ~H"""
-    <p>Choose a component story to inspect its production example and separately named variations.</p>
-    """
-  end
+  def render(assigns), do: ~H"<div></div>"
 end
