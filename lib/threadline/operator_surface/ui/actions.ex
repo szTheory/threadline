@@ -14,7 +14,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
     )
 
     attr(:compact, :boolean, default: false)
-    attr(:rest, :global, include: ~w(disabled form name value phx-disable-with))
+    attr(:rest, :global, include: ~w(id disabled form name value phx-disable-with))
     slot(:inner_block, required: true)
 
     def button(assigns) do
