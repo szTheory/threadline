@@ -3075,8 +3075,8 @@ for (const story of phase260FocusedStories) {
       expect(evidenceTarget.state).toBe("after");
       expect(servingIdentity.candidate.dirtyPaths, "Phase260 captures must identify a committed clean source revision").toEqual([]);
       expect(servingIdentity.candidate.revision).toMatch(/^[a-f0-9]{40}$/);
-      expect(servingIdentity.candidate.sourceDigests).toHaveProperty(story.sourcePath);
-      expect(servingIdentity.candidate.sourceDigests).toHaveProperty("lib/threadline/operator_surface/ui/actions.ex");
+      expect(servingIdentity.candidate.sourceDigests[story.sourcePath]).toMatch(/^[a-f0-9]{64}$/);
+      expect(servingIdentity.candidate.sourceDigests["lib/threadline/operator_surface/ui/actions.ex"]).toMatch(/^[a-f0-9]{64}$/);
     }
 
     const servingIdentityArtifact = await retainEvidence(
