@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v1.51
 current_phase: 261
 current_phase_name: Navigate Named Groups, Screens, and User Flows
-status: in_progress
-stopped_at: Completed 261-01-PLAN.md
-last_updated: "2026-11-18T22:00:35Z"
+status: executing
+stopped_at: Completed 261-02-PLAN.md
+last_updated: "2026-11-18T22:51:56.386Z"
 last_activity: 2026-11-18
-last_activity_desc: Phase 261 Plan 01 completed; 8 plans and 23 bounded tasks remain
-state_head: d6eb4c0e3036bb2bb351322979f92fa09f96e789
+last_activity_desc: Plan 02 completed with native folders and responsive catalog receipts
+state_head: c367726a99887c380064c82a2f4a96b1decdec49
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 22
-  completed_plans: 14
+  completed_plans: 15
 milestone_name: PhoenixStorybook Catalog Structure and Granularity
 ---
 
@@ -29,9 +29,9 @@ See [PROJECT](PROJECT.md), updated 2026-11-17 after the v1.50 review and v1.51 s
 ## Current Position
 
 Phase: 261 (Navigate Named Groups, Screens, and User Flows) - EXECUTING
-Plan: 1/9 Phase 261 plans complete; 4/27 bounded tasks complete; Plan 02 is next
-Status: In progress
-Last activity: 2026-11-18 - Plan 01 completed with native Storybook discovery and responsive Data Table evidence
+Plan: 3 of 9
+Status: Ready to execute
+Last activity: 2026-11-18 - Plan 02 completed with native folders and responsive catalog receipts
 
 Progress: [██████░░░░] 67% of v1.51 phases accepted (2/3 phases complete)
 
@@ -47,6 +47,7 @@ Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine compl
 | Phase 259 P03 | 103 min | 2 tasks | 8 files |
 | Phase 259 P04 | 96 min | 2 tasks | 9 files |
 | Phase 261 P01 | 59m measured commit span | 4 tasks | 14 files |
+| Phase 261 P02 | 31m36s | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,8 @@ Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine compl
 - [Phase 261]: Existing canonical inventory sourceRefs remain the only story source mapping.
 - [Phase 261]: Data Table overflow belongs on the PhoenixStorybook rendered container using the existing tl-table-wrap class.
 - [Phase 261]: The E2E runner skips Chromium installation only when the locked Playwright package resolves an executable cached browser.
+- [Phase 261]: Keep the existing story routes and variation IDs stable; change only their native navigation owners.
+- [Phase 261]: Assert on visible product previews only when a story declares one; allow one CSS pixel of symmetric rounding for fractional browser geometry.
 
 ### Retained Lessons and Boundaries
 
@@ -112,8 +115,8 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 
 ## Session Continuity
 
-Last session: 2026-11-18T22:00:35Z
-Stopped at: Completed 261-01-PLAN.md
+Last session: 2026-11-18T22:49:37.411Z
+Stopped at: Completed 261-02-PLAN.md
 Resume file: None
 
 ## Next Actor

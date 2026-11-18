@@ -115,14 +115,14 @@ Plans:
   3. The existing Acme #4521 investigation is discoverable as a flow overview with its supported steps, actors, fixtures, and links to appropriate screen entries or documented mounted owners; the catalog explicitly identifies excerpts and unrepresented screens rather than inventing a full static implementation.
   4. The existing journey inventory links reorganized story routes/anchors to their job, route, scenario, actor, represented state, fixture, renderer and proof owners where applicable. A maintainer can follow those links without encountering a second competing registry or unsupported coverage claims.
   5. Updated existing story/route/browser contracts and affected mounted checks establish the catalog hierarchy and static/live boundary. Final source-bound visual evidence covers the changed levels at narrow and desktop conditions, while existing auth, query/database, refresh, download, focus, and mutation claims remain with mounted owners and no fake behavior is credited.
-**Plans**: 1/9 plans executed
+**Plans**: 2/9 plans executed
 
 Plans:
 **Wave 1**
 - [x] 261-01-PLAN.md — Prove pinned scanner/runtime discovery and expose root/Components/Actions/Data ordering.
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 261-02-PLAN.md — Expose remaining component-family, Foundations and States native metadata.
+- [x] 261-02-PLAN.md — Expose remaining component-family, Foundations and States native metadata.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 261-03-PLAN.md — Nest retained component guides under Components.
@@ -178,7 +178,7 @@ Phase 259 moves Storybook-owned annotations out of the product theme across ever
 | --- | --- | --- | --- |
 | 259. Separate Storybook Notes from Product Previews | 4/4 | Complete    | 2026-11-17 |
 | 260. Browse Individual Components and Meaningful Variations | 9/9 | Complete | 2026-11-18 |
-| 261. Navigate Named Groups, Screens, and User Flows | 1/9 | In Progress | — |
+| 261. Navigate Named Groups, Screens, and User Flows | 2/9 | In Progress | — |
 
 **Requirement coverage**: 8/8 mapped exactly once. Phase 259 owns META-01 and COVERAGE-01 (complete, verified 4/4); Phase 260 owns CAT-02 (complete, verified 4/4); Phase 261 owns CAT-03 (pending); Plan 01 completed CAT-01, TRACE-01, LIVE-01 and VERIFY-01.
 
