@@ -1306,7 +1306,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert coverage_verdict =~ "PhoenixStorybook provides the"
     refute coverage_verdict =~ "route.coverage"
 
-    data_index = story_file!("components/data/index.exs")
+    data_index =
+      catalog_source_file!(
+        "catalog-path-examples-threadline-phoenix-storybook-components-data-index-exs"
+      )
     assert data_index =~ ~s|entry("stale_banner"), do: [name: "Stale Banner"|
     assert data_index =~ ~s|entry("coverage_verdict"), do: [name: "Coverage Verdict"|
   end
@@ -1370,7 +1373,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert long_loading.slots |> Enum.join(" ") =~
              ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_string")
 
-    data_index = story_file!("components/data/index.exs")
+    data_index =
+      catalog_source_file!(
+        "catalog-path-examples-threadline-phoenix-storybook-components-data-index-exs"
+      )
     assert data_index =~ ~s|entry("empty_state"), do: [name: "Empty State"|
     assert data_index =~ ~s|entry("error_state"), do: [name: "Error State"|
     assert data_index =~ ~s|entry("loading_state"), do: [name: "Loading State"|
