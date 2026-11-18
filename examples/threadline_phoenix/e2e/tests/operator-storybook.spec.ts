@@ -43,6 +43,78 @@ const representativeStories = [
 ];
 const phase260FocusedStories = [
   {
+    name: "Stat Tile",
+    path: "/dev/storybook/components/display/stat_tile",
+    routeKey: "components/display/stat_tile",
+    sourcePath: "examples/threadline_phoenix/storybook/components/display/stat_tile.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.stat_tile/1",
+    purpose: "Stat Tile component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "zero_count and operations_exports(:ordinary/:many) fixture counts",
+    limitation: "Counts describe the static fixture records; they do not read the host database.",
+    variations: [
+      { id: "zero", componentId: "stat-tile-story-single-zero", role: "generic", name: "", text: "Audit Changes 0", state: "zero fixture count", fixture: "Fixtures.sample(\"zero_count\").count", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "one", componentId: "stat-tile-story-single-one", role: "generic", name: "", text: "Export jobs 1", state: "one ordinary Export job", fixture: "Fixtures.operations_exports(:ordinary).jobs_count", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "many", componentId: "stat-tile-story-single-many", role: "generic", name: "", text: "Export jobs 5", state: "five Export jobs", fixture: "Fixtures.operations_exports(:many).jobs_count", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "long_label", componentId: "stat-tile-story-single-long-label", role: "generic", name: "", text: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. 10,000+", state: "long audit summary label", fixture: "Fixtures.sample(\"long_string\") and component_assigns(\"primitives\").stat_tile.value", modifierClass: "tl-card--metric", elementTag: "DIV" },
+    ],
+  },
+  {
+    name: "Reference",
+    path: "/dev/storybook/components/display/ref",
+    routeKey: "components/display/ref",
+    sourcePath: "examples/threadline_phoenix/storybook/components/display/ref.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.ref/1",
+    purpose: "Reference component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "ordinary Data Display reference and long_id, non_ascii, and null_fields samples",
+    limitation: "The static preview shows copy controls and disclosure markup; it does not verify clipboard delivery.",
+    variations: [
+      { id: "ordinary", componentId: "ref-story-single-ordinary", role: "generic", name: "", textIncludes: ["Copy"], referenceValue: "chg_00000000-0000-4000-8000-182-data-display-2", copyLabel: "Copy ordinary Audit Change reference", state: "ordinary complete reference", fixture: "existing Data Display fixture identifier", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "long_id", componentId: "ref-story-single-long-id", role: "generic", name: "", textIncludes: ["Copy"], referenceValue: "chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", copyLabel: "Copy long Audit Change reference", fullValue: "chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", state: "truncated long reference with full-value fallback", fixture: "Fixtures.sample(\"long_id\")", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "non_ascii", componentId: "ref-story-single-non-ascii", role: "generic", name: "", textIncludes: ["Copy"], referenceValue: "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", copyLabel: "Copy non-ASCII Audit Change reference", state: "non-ASCII reference text", fixture: "Fixtures.sample(\"non_ascii\")", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "null_value", componentId: "ref-story-single-null-value", role: "generic", name: "", textIncludes: ["Copy"], referenceValue: "", copyLabel: "Copy previous Audit Change value", state: "null input renders as an empty reference value", fixture: "Fixtures.sample(\"null_fields\").previous is nil", modifierClass: "tl-ref", elementTag: "SPAN" },
+    ],
+  },
+  {
+    name: "Key Value",
+    path: "/dev/storybook/components/display/kv",
+    routeKey: "components/display/kv",
+    sourcePath: "examples/threadline_phoenix/storybook/components/display/kv.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.kv/1",
+    purpose: "Key Value component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "null_fields, timezone_boundary, long_string and non_ascii samples",
+    limitation: "The static values illustrate formatting only and do not read host records.",
+    variations: [
+      { id: "populated", componentId: "kv-story-single-populated", role: "generic", name: "", textIncludes: ["ticket.reopened", "support.operator@example.invalid", "ticket:4521"], state: "ordinary populated metadata", fixture: "fixed ticket.reopened audit example", modifierClass: "tl-kv", elementTag: "DL" },
+      { id: "null_fields", componentId: "kv-story-single-null-fields", role: "generic", name: "", textIncludes: ["null", "policy.retention_window_days", "Empty string"], state: "null and empty string remain distinct", fixture: "Fixtures.sample(\"null_fields\")", modifierClass: "tl-kv", elementTag: "DL" },
+      { id: "timezone_boundary", componentId: "kv-story-single-timezone-boundary", role: "generic", name: "", textIncludes: ["2026-06-27T01:12:00Z", "2026-06-26 21:12 America/New_York"], state: "UTC and local timezone values", fixture: "Fixtures.sample(\"timezone_boundary\")", modifierClass: "tl-kv", elementTag: "DL" },
+      { id: "long_values", componentId: "kv-story-single-long-values", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes", "東京-42", "Revision reçue à 09:45"], state: "long and non-ASCII metadata", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-kv", elementTag: "DL" },
+    ],
+  },
+  {
+    name: "Code Block",
+    path: "/dev/storybook/components/display/code_block",
+    routeKey: "components/display/code_block",
+    sourcePath: "examples/threadline_phoenix/storybook/components/display/code_block.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.code_block/1",
+    purpose: "Code Block component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "ticket.reopened, timezone_boundary, long_string, non_ascii and null_fields values",
+    limitation: "Displayed code remains inert text; the story does not execute represented queries or commands.",
+    variations: [
+      { id: "ordinary", componentId: "code-block-story-single-ordinary", role: "generic", name: "", codeText: "{\"audit_action\":\"ticket.reopened\",\"captured_at\":\"2026-06-27T01:12:00Z\"}", state: "ordinary JSON sample", fixture: "ticket.reopened and timezone_boundary", modifierClass: "tl-code", elementTag: "PRE" },
+      { id: "long_content", componentId: "code-block-story-single-long-content", role: "generic", name: "", codeText: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", state: "complete long audit summary", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-code", elementTag: "PRE" },
+      { id: "non_ascii", componentId: "code-block-story-single-non-ascii", role: "generic", name: "", codeText: "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", state: "non-ASCII code text", fixture: "Fixtures.sample(\"non_ascii\")", modifierClass: "tl-code", elementTag: "PRE" },
+      { id: "null_value", componentId: "code-block-story-single-null-value", role: "generic", name: "", codeText: "{\"previous\":null,\"current\":\"policy.retention_window_days\"}", state: "JSON null field", fixture: "Fixtures.sample(\"null_fields\")", modifierClass: "tl-code", elementTag: "PRE" },
+    ],
+  },
+  {
     name: "Button",
     path: "/dev/storybook/components/actions/button",
     routeKey: "components/actions/button",
@@ -567,6 +639,11 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/display/card",
   "/dev/storybook/components/display/stack",
   "/dev/storybook/components/display/cluster",
+  "/dev/storybook/components/display/stat_tile",
+  "/dev/storybook/components/display/ref",
+  "/dev/storybook/components/display/kv",
+  "/dev/storybook/components/display/code_block",
+  "/dev/storybook/foundations/index",
   "/dev/storybook/primitives/button",
 ]);
 const phase258NewSourcePaths = [
@@ -793,6 +870,11 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/display/card.story.exs",
   "examples/threadline_phoenix/storybook/components/display/stack.story.exs",
   "examples/threadline_phoenix/storybook/components/display/cluster.story.exs",
+  "examples/threadline_phoenix/storybook/components/display/stat_tile.story.exs",
+  "examples/threadline_phoenix/storybook/components/display/ref.story.exs",
+  "examples/threadline_phoenix/storybook/components/display/kv.story.exs",
+  "examples/threadline_phoenix/storybook/components/display/code_block.story.exs",
+  "examples/threadline_phoenix/storybook/foundations/index.story.exs",
   "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/components/link_adapter.ex",
   "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
   "lib/threadline/operator_surface/ui/actions.ex",
@@ -1241,8 +1323,27 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       for (const [index, text] of variation.textParts.entries()) {
         await expect(children.nth(index)).toHaveText(text);
       }
-    } else {
+    } else if ("text" in variation) {
       await expect(component).toHaveText(variation.text);
+    }
+    if ("textIncludes" in variation) {
+      for (const text of variation.textIncludes) await expect(component).toContainText(text);
+    }
+    if ("codeText" in variation) await expect(component.locator("code")).toHaveText(variation.codeText);
+    if ("referenceValue" in variation) {
+      const reference = component.locator(".tl-secondary-ref");
+      await expect(reference).toHaveAttribute("title", variation.referenceValue);
+      await expect(reference).toHaveAttribute("data-tl-copy", variation.referenceValue);
+    }
+    if ("copyLabel" in variation) {
+      await expect(component.getByRole("button", { name: variation.copyLabel, exact: true })).toBeVisible();
+    }
+    if ("fullValue" in variation) {
+      const variationBlock = page.locator(".psb-variation-block").filter({ has: component }).first();
+      await expect(variationBlock.locator(".tl-full-value summary")).toHaveText(
+        "Show full long audit change reference",
+      );
+      await expect(variationBlock.locator(".tl-full-value code")).toHaveText(variation.fullValue);
     }
     if ("elementTag" in variation) {
       expect(await component.evaluate((element) => element.tagName.toLowerCase())).toBe(variation.elementTag.toLowerCase());
@@ -1288,7 +1389,14 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       componentId: variation.componentId,
       role: variation.role,
       accessibleName: variation.name || null,
-      renderedText: "textParts" in variation ? variation.textParts.join(" ") : variation.text,
+      renderedText:
+        "textParts" in variation
+          ? variation.textParts.join(" ")
+          : "text" in variation
+            ? variation.text
+            : "codeText" in variation
+              ? variation.codeText
+              : (await component.innerText()).trim(),
       state: variation.state,
       fixture: variation.fixture,
       disabled: "disabled" in variation ? Boolean(variation.disabled) : false,
@@ -3397,6 +3505,130 @@ for (const story of phase260FocusedStories) {
     console.info(`[phase-260 focused component] route=${story.path} identity=${servingIdentityArtifact} receipt=${receiptArtifact}`);
   });
 }
+
+test("Phase260 focused foundation page (foundations/index)", async ({ page }, testInfo) => {
+  const storyPath = "/dev/storybook/foundations/index";
+  const evidenceTarget = evidenceTargetForStory(testInfo, storyPath);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const finishResourceCapture = beginResourceCapture(page);
+  await page.goto(storyPath);
+  const resources = await finishResourceCapture();
+  const servingIdentity = collectServingIdentity(page, storyPath, resources);
+  assertServingIdentity(servingIdentity);
+
+  if (evidenceTarget.phase === "260") {
+    expect(evidenceTarget.state).toBe("after");
+    expect(servingIdentity.candidate.dirtyPaths, "Phase260 captures must identify a committed clean source revision").toEqual([]);
+    expect(servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/foundations/index.story.exs"]).toMatch(/^[a-f0-9]{64}$/);
+    expect(servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/components/display/code_block.story.exs"]).toMatch(/^[a-f0-9]{64}$/);
+  }
+
+  const identityArtifact = await retainEvidence(
+    testInfo,
+    "foundation-page-serving-identity.json",
+    `${JSON.stringify(servingIdentity, null, 2)}\n`,
+    "application/json",
+    evidenceTarget,
+  );
+  const documentation = await inspectPageStoryDocumentation(page, storyPath);
+  const docBody = page.locator("#psb-doc-next").first();
+  for (const href of [
+    "/dev/storybook/components/display/badge",
+    "/dev/storybook/components/display/alert",
+    "/dev/storybook/components/display/ref",
+    "/dev/storybook/components/display/kv",
+    "/dev/storybook/components/display/code_block",
+  ]) {
+    const link = docBody.locator(`a[href="${href}"]`);
+    await expect(link, `foundation guidance links directly to ${href}`).toHaveCount(1);
+    expect(await link.evaluate((element) => element.closest(".threadline-ui") === null)).toBe(true);
+  }
+
+  const foundationProof = await collectFoundationProof(page, storyPath, resources);
+  assertFoundationProof(foundationProof);
+  const foundationProofArtifact = await retainEvidence(
+    testInfo,
+    "foundation-page-render-and-brand.json",
+    `${JSON.stringify(foundationProof, null, 2)}\n`,
+    "application/json",
+    evidenceTarget,
+  );
+  const screenshots = [];
+  const observations = [];
+
+  for (const width of [320, 375, 1280]) {
+    for (const shellMode of ["light", "dark"] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await setStorybookColorMode(page, shellMode);
+      const darkPreview = page.locator('.threadline-ui[data-tl-theme="dark"]');
+      const lightPreview = page.locator('.threadline-ui[data-tl-theme="light"]');
+      await expect(darkPreview).toHaveCount(1);
+      await expect(lightPreview).toHaveCount(1);
+      await expect(darkPreview.locator(".tl-page__title")).toHaveText("Follow what happened");
+      await expect(darkPreview.getByTestId("foundation-body-sample")).toHaveText(
+        "A support operator reopened ticket:4521 after reviewing the history.",
+      );
+      await expect(darkPreview.getByText("Recorded", { exact: true })).toBeVisible();
+      await expect(darkPreview.locator(".tl-code code")).toHaveText(
+        "Threadline.OperatorSurface.UI.Display.badge/1",
+      );
+      await expect(lightPreview.getByRole("alert")).toContainText(
+        "Audit history is available for this workspace.",
+      );
+      await expectNoHorizontalOverflow(page);
+      const screenshot = await retainEvidence(
+        testInfo,
+        `foundation-page-${width}-${shellMode}.png`,
+        await page.screenshot({ animations: "disabled", fullPage: true }),
+        "image/png",
+        evidenceTarget,
+      );
+      screenshots.push({ viewport: width, shellMode, path: screenshot });
+      observations.push({
+        viewport: width,
+        shellMode,
+        productThemes: ["dark", "light"],
+        noHorizontalOverflow: true,
+      });
+    }
+  }
+
+  const receipt = {
+    phase: 260,
+    captureState: evidenceTarget.state,
+    captureId: evidenceTarget.runId,
+    route: storyPath,
+    productionSamples: [
+      "Threadline.OperatorSurface.UI.Page.page_header/1",
+      "Threadline.OperatorSurface.UI.Display.badge/1",
+      "Threadline.OperatorSurface.UI.Display.alert/1",
+      "Threadline.OperatorSurface.UI.Display.kv/1",
+      "Threadline.OperatorSurface.UI.Display.code_block/1",
+    ],
+    fixtureProvenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    nativeDocumentation: documentation,
+    foundationProof: foundationProofArtifact,
+    servingAppIdentity: servingIdentity,
+    observations,
+    screenshots,
+    comparisonLimits: [
+      "This is an after capture for the focused Foundations page; no matched before image is claimed.",
+      "PhoenixStorybook shell mode is recorded separately from the two authored Threadline theme previews.",
+      "Managed browser chrome zoom is not observable; device scale, visualViewport scale, and CSS zoom are recorded.",
+      "The page documents product styling and fixture examples; it does not read active host settings.",
+    ],
+  };
+  const receiptArtifact = await retainEvidence(
+    testInfo,
+    "foundation-page-responsive-samples.json",
+    `${JSON.stringify(receipt, null, 2)}\n`,
+    "application/json",
+    evidenceTarget,
+  );
+  expect(receiptArtifact.startsWith(`${evidenceTarget.artifactPrefix}/${evidenceTarget.runId}-`)).toBe(true);
+  expect(docBody).toContainText("UI.Display.full_value/1");
+  console.info(`[phase-260 focused foundations] identity=${identityArtifact} proof=${foundationProofArtifact} receipt=${receiptArtifact}`);
+});
 
 test("Phase260 focused component retained primitive gallery (primitives/button)", async ({ page }) => {
   const storyPath = "/dev/storybook/primitives/button";

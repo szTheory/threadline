@@ -14,4 +14,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.DisplayIndex do
   def entry("card"), do: [name: "Card", index: 5]
   def entry("stack"), do: [name: "Stack", index: 6]
   def entry("cluster"), do: [name: "Cluster", index: 7]
+  def entry("stat_tile"), do: [name: "Stat Tile", index: 8]
+  def entry("ref"), do: [name: "Reference", index: 9]
+  def entry("kv"), do: [name: "Key Value", index: 10]
+  def entry("code_block"), do: [name: "Code Block", index: 11]
 end
