@@ -52,7 +52,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.RadioStory do
         note: "The shared radio fixture supplies both CSV and NDJSON choices.",
         attributes: %{
           "aria-label": "Export format",
-          name: "export_format",
+          name: "export_format_selected",
           options: options,
           value: "CSV"
         }
@@ -63,7 +63,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.RadioStory do
         note: "The supported nil value leaves both native radio options unchecked.",
         attributes: %{
           "aria-label": "Export format",
-          name: "export_format",
+          name: "export_format_unselected",
           options: options,
           value: nil
         }
@@ -74,7 +74,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.RadioStory do
         note: "The disabled state is applied to each native radio input.",
         attributes: %{
           "aria-label": "Export format",
-          name: "export_format",
+          name: "export_format_disabled",
           options: options,
           value: "CSV",
           disabled: true
@@ -86,7 +86,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.RadioStory do
         note: "Uses the shared long_string and non_ascii samples as radio labels.",
         attributes: %{
           "aria-label": "Audit context",
-          name: "audit_context",
+          name: "audit_context_long_labels",
           options: long_options,
           value: "unicode-subject"
         }
