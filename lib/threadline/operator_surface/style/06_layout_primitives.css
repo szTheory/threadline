@@ -72,6 +72,24 @@
     gap: var(--tl-space-2);
   }
 
+  .tl-spinner {
+    display: inline-block;
+    width: var(--tl-space-4);
+    height: var(--tl-space-4);
+    flex: 0 0 auto;
+    vertical-align: middle;
+  }
+
+  .tl-avatar {
+    display: inline-block;
+    width: var(--tl-space-10);
+    height: var(--tl-space-10);
+    flex: 0 0 auto;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+  }
+
   /*
    * Layout primitives — stack/cluster own the group
    * spacing rhythm via flexbox `gap` over the semantic --tl-gap-* tokens.

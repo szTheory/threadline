@@ -1,0 +1,17 @@
+defmodule ThreadlinePhoenixWeb.Storybook.Components.DisplayIndex do
+  use PhoenixStorybook.Index
+
+  def folder_name, do: "Display"
+  def folder_icon, do: {:fa, "rectangle-list", :thin}
+  def folder_index, do: 1
+  def folder_open?, do: true
+
+  def entry("badge"), do: [name: "Badge", index: 0]
+  def entry("alert"), do: [name: "Alert", index: 1]
+  def entry("divider"), do: [name: "Divider", index: 2]
+  def entry("spinner"), do: [name: "Spinner", index: 3]
+  def entry("avatar"), do: [name: "Avatar", index: 4]
+  def entry("card"), do: [name: "Card", index: 5]
+  def entry("stack"), do: [name: "Stack", index: 6]
+  def entry("cluster"), do: [name: "Cluster", index: 7]
+end

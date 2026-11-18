@@ -47,6 +47,7 @@ const phase260FocusedStories = [
     path: "/dev/storybook/components/actions/button",
     routeKey: "components/actions/button",
     sourcePath: "examples/threadline_phoenix/storybook/components/actions/button.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/actions.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Actions.button/1",
     purpose: "Button component variations",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
@@ -69,6 +70,7 @@ const phase260FocusedStories = [
     path: "/dev/storybook/components/actions/icon_button",
     routeKey: "components/actions/icon_button",
     sourcePath: "examples/threadline_phoenix/storybook/components/actions/icon_button.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/actions.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Actions.icon_button/1",
     purpose: "Icon Button component variations",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
@@ -85,6 +87,7 @@ const phase260FocusedStories = [
     path: "/dev/storybook/components/actions/link",
     routeKey: "components/actions/link",
     sourcePath: "examples/threadline_phoenix/storybook/components/actions/link.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/actions.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Actions.link/1",
     purpose: "Link component variations",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
@@ -94,6 +97,148 @@ const phase260FocusedStories = [
       { id: "deep", componentId: "link-story-single-deep", role: "link", name: "Open audit transaction", text: "Open audit transaction", href: "#transaction-detail", state: "local deep-link example", fixture: "stable operator label" },
       { id: "back", componentId: "link-story-single-back", role: "link", name: "Return to Timeline", text: "Return to Timeline", href: "#timeline", state: "local back-link example", fixture: "component_assigns(\"primitives\").link.label" },
       { id: "long_reference", componentId: "link-story-single-long-reference", role: "link", name: "Open Audit Change chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", text: "Open Audit Change chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", href: "#audit-change", state: "long local reference", fixture: "Fixtures.sample(\"long_id\")" },
+    ],
+  },
+  {
+    name: "Badge",
+    path: "/dev/storybook/components/display/badge",
+    routeKey: "components/display/badge",
+    sourcePath: "examples/threadline_phoenix/storybook/components/display/badge.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.badge/1",
+    purpose: "Badge component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "component_assigns(\"primitives\").badge.variants and the long_string/non_ascii samples",
+    limitation: "Static badges show fixed labels. Host state and authorization remain owned by mounted screens.",
+    variations: [
+      { id: "info", componentId: "badge-story-single-info", role: "generic", name: "", text: "info", state: "info status label", fixture: "component_assigns(\"primitives\").badge.variants", modifierClass: "tl-chip--info", elementTag: "SPAN" },
+      { id: "warning", componentId: "badge-story-single-warning", role: "generic", name: "", text: "warning", state: "warning status label", fixture: "component_assigns(\"primitives\").badge.variants", modifierClass: "tl-chip--warning", elementTag: "SPAN" },
+      { id: "danger", componentId: "badge-story-single-danger", role: "generic", name: "", text: "danger", state: "danger status label", fixture: "component_assigns(\"primitives\").badge.variants", modifierClass: "tl-chip--danger", elementTag: "SPAN" },
+      { id: "success", componentId: "badge-story-single-success", role: "generic", name: "", text: "success", state: "success status label", fixture: "component_assigns(\"primitives\").badge.variants", modifierClass: "tl-chip--success", elementTag: "SPAN" },
+      { id: "accent", componentId: "badge-story-single-accent", role: "generic", name: "", text: "accent", state: "accent label", fixture: "production-supported accent variant", modifierClass: "tl-chip--accent", elementTag: "SPAN" },
+      { id: "muted", componentId: "badge-story-single-muted", role: "generic", name: "", text: "muted", state: "muted label", fixture: "production-supported muted variant", modifierClass: "tl-chip--muted", elementTag: "SPAN" },
+      { id: "neutral", componentId: "badge-story-single-neutral", role: "generic", name: "", text: "neutral", state: "neutral label", fixture: "component_assigns(\"primitives\").badge.variants", modifierClass: "tl-chip--neutral", elementTag: "SPAN" },
+      { id: "long_text", componentId: "badge-story-single-long-text", role: "generic", name: "", text: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. · Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", state: "long Unicode status label", fixture: "Fixtures.sample(\"long_string\") + Fixtures.sample(\"non_ascii\")", modifierClass: "tl-chip--warning", elementTag: "SPAN" },
+    ],
+  },
+  {
+    name: "Alert",
+    path: "/dev/storybook/components/display/alert",
+    routeKey: "components/display/alert",
+    sourcePath: "examples/threadline_phoenix/storybook/components/display/alert.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.alert/1",
+    purpose: "Alert component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "component_assigns(\"primitives\").alert and Fixtures.sample(\"non_ascii\")",
+    limitation: "Static alerts do not report a live host request or database result.",
+    variations: [
+      { id: "info", componentId: "alert-story-single-info", role: "alert", name: "", text: "Info: The audit transaction is ready to review.", state: "info alert with role=alert", fixture: "stable operator label", modifierClass: "tl-alert--info", elementTag: "DIV" },
+      { id: "warning", componentId: "alert-story-single-warning", role: "alert", name: "", text: "Warning: The source is reconnecting; the last known timeline remains visible.", state: "warning alert with role=alert", fixture: "stable operator label", modifierClass: "tl-alert--warning", elementTag: "DIV" },
+      { id: "success", componentId: "alert-story-single-success", role: "alert", name: "", text: "Success: The Evidence export is ready for review.", state: "success alert with role=alert", fixture: "stable operator label", modifierClass: "tl-alert--success", elementTag: "DIV" },
+      { id: "error", componentId: "alert-story-single-error", role: "alert", name: "", text: "Error: The audit record could not be loaded. Retry from the mounted screen.", state: "error alert with role=alert", fixture: "stable operator label", modifierClass: "tl-alert--error", elementTag: "DIV" },
+      { id: "long_text", componentId: "alert-story-single-long-text", role: "alert", name: "", text: "Warning: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. — Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", state: "long Unicode warning message", fixture: "Fixtures.sample(\"long_string\") + Fixtures.sample(\"non_ascii\")", modifierClass: "tl-alert--warning", elementTag: "DIV" },
+    ],
+  },
+  {
+    name: "Divider",
+    path: "/dev/storybook/components/display/divider",
+    routeKey: "components/display/divider",
+    sourcePath: "examples/threadline_phoenix/storybook/components/display/divider.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.divider/1",
+    purpose: "Divider component variations",
+    fixture: "product-shaped labels",
+    fixtureDetails: "Fixed nearby policy labels around the separator example",
+    limitation: "The divider is decorative; adjacent content supplies the meaning.",
+    variations: [
+      { id: "default", componentId: "divider-story-single-default", role: "separator", name: "", text: "", state: "default horizontal separator", fixture: "no data required", modifierClass: "tl-divider", elementTag: "HR" },
+      { id: "labeled_context", componentId: "divider-story-single-labeled-context", role: "separator", name: "", text: "", state: "separator with adjacent labels", fixture: "Current retention policy and Next scheduled review", modifierClass: "tl-divider", elementTag: "HR", contextText: "Current retention policy Next scheduled review" },
+    ],
+  },
+  {
+    name: "Spinner",
+    path: "/dev/storybook/components/display/spinner",
+    routeKey: "components/display/spinner",
+    sourcePath: "examples/threadline_phoenix/storybook/components/display/spinner.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.spinner/1",
+    purpose: "Spinner component variations",
+    fixture: "fixed previews",
+    fixtureDetails: "Static spinner glyph and fixed loading text in a role=status parent",
+    limitation: "Both examples are fixed previews and do not simulate an asynchronous request.",
+    variations: [
+      { id: "default", componentId: "spinner-story-single-default", role: "generic", name: "", text: "", state: "decorative spinner", fixture: "no data required", modifierClass: "tl-spinner", elementTag: "SVG", maxDimension: 24 },
+      { id: "status_context", componentId: "spinner-story-single-status-context", role: "generic", name: "", text: "", state: "decorative spinner inside role=status", fixture: "fixed Loading audit changes text", modifierClass: "tl-spinner", elementTag: "SVG", maxDimension: 24, contextRole: "status", contextText: "Loading audit changes" },
+    ],
+  },
+  {
+    name: "Avatar",
+    path: "/dev/storybook/components/display/avatar",
+    routeKey: "components/display/avatar",
+    sourcePath: "examples/threadline_phoenix/storybook/components/display/avatar.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.avatar/1",
+    purpose: "Avatar component variations",
+    fixture: "single-color embedded SVG placeholder",
+    fixtureDetails: "Circular SVG placeholder encoded in the story; no remote image request",
+    limitation: "The examples render a local fixture image and do not load host profile data.",
+    variations: [
+      { id: "default", componentId: "avatar-story-single-default", role: "generic", name: "", text: "", state: "decorative image with empty alt", fixture: "embedded circular SVG placeholder", modifierClass: "tl-avatar", elementTag: "IMG", imageAlt: "" },
+      { id: "descriptive_alt", componentId: "avatar-story-single-descriptive-alt", role: "img", name: "Support operator avatar placeholder", text: "", state: "named placeholder image", fixture: "embedded circular SVG placeholder", modifierClass: "tl-avatar", elementTag: "IMG", imageAlt: "Support operator avatar placeholder" },
+    ],
+  },
+  {
+    name: "Card",
+    path: "/dev/storybook/components/display/card",
+    routeKey: "components/display/card",
+    sourcePath: "examples/threadline_phoenix/storybook/components/display/card.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.card/1",
+    purpose: "Card component variations",
+    fixture: "fixed labels",
+    fixtureDetails: "Minimal audit transaction, retention review and coverage examples",
+    limitation: "The nested button is a static production component preview and does not trigger host behavior.",
+    variations: [
+      { id: "title_body", componentId: "card-story-single-title-body", role: "generic", name: "", text: "Audit Transaction #4521 ticket.reopened changed the reply status.", state: "title and body slots", fixture: "ticket.reopened example", modifierClass: "tl-card", elementTag: "DIV" },
+      { id: "with_actions", componentId: "card-story-single-with-actions", role: "generic", name: "", text: "Retention review Updated 2 hours ago Two Audit Transactions are ready for review. Review retention", state: "title meta body and actions slots", fixture: "fixed retention review example", modifierClass: "tl-card", elementTag: "DIV", nestedButton: "Review retention" },
+      { id: "warning", componentId: "card-story-single-warning", role: "generic", name: "", text: "Coverage needs review One expected table is excluded from readiness.", state: "warning card variant", fixture: "fixed Coverage example", modifierClass: "tl-card--warning", elementTag: "DIV" },
+    ],
+  },
+  {
+    name: "Stack",
+    path: "/dev/storybook/components/display/stack",
+    routeKey: "components/display/stack",
+    sourcePath: "examples/threadline_phoenix/storybook/components/display/stack.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.stack/1",
+    purpose: "Stack component variations",
+    fixture: "product labels",
+    fixtureDetails: "The same Audit Transaction and ticket.reopened labels in each variation",
+    limitation: "The component story compares static spacing; it does not model page routing or host data.",
+    variations: [
+      { id: "stack", componentId: "stack-story-single-stack", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "stack spacing", fixture: "stable product labels", modifierClass: "tl-stack--stack", elementTag: "DIV" },
+      { id: "section", componentId: "stack-story-single-section", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "section spacing", fixture: "stable product labels", modifierClass: "tl-stack--section", elementTag: "DIV" },
+      { id: "inline", componentId: "stack-story-single-inline", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "inline spacing", fixture: "stable product labels", modifierClass: "tl-stack--inline", elementTag: "DIV" },
+      { id: "tight", componentId: "stack-story-single-tight", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "tight spacing", fixture: "stable product labels", modifierClass: "tl-stack--tight", elementTag: "DIV" },
+    ],
+  },
+  {
+    name: "Cluster",
+    path: "/dev/storybook/components/display/cluster",
+    routeKey: "components/display/cluster",
+    sourcePath: "examples/threadline_phoenix/storybook/components/display/cluster.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.cluster/1",
+    purpose: "Cluster component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "component_assigns(\"primitives\") labels and long_string/non_ascii samples",
+    limitation: "The previews show static layout behavior; they do not read host records.",
+    variations: [
+      { id: "start", componentId: "cluster-story-single-start", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "start alignment", fixture: "stable product labels", modifierClass: "tl-cluster--start", elementTag: "DIV" },
+      { id: "between", componentId: "cluster-story-single-between", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "between alignment", fixture: "stable product labels", modifierClass: "tl-cluster--between", elementTag: "DIV" },
+      { id: "end", componentId: "cluster-story-single-end", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "end alignment", fixture: "stable product labels", modifierClass: "tl-cluster--end", elementTag: "DIV" },
+      { id: "wrapping_long_content", componentId: "cluster-story-single-wrapping-long-content", role: "generic", name: "", text: "Ticket #4521 Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. · Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", textParts: ["Ticket #4521", "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. · Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "long wrapping content", fixture: "Fixtures.sample(\"long_string\") + Fixtures.sample(\"non_ascii\")", modifierClass: "tl-cluster--between", elementTag: "DIV" },
     ],
   },
 ] as const;
@@ -414,6 +559,14 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/actions/button",
   "/dev/storybook/components/actions/icon_button",
   "/dev/storybook/components/actions/link",
+  "/dev/storybook/components/display/badge",
+  "/dev/storybook/components/display/alert",
+  "/dev/storybook/components/display/divider",
+  "/dev/storybook/components/display/spinner",
+  "/dev/storybook/components/display/avatar",
+  "/dev/storybook/components/display/card",
+  "/dev/storybook/components/display/stack",
+  "/dev/storybook/components/display/cluster",
   "/dev/storybook/primitives/button",
 ]);
 const phase258NewSourcePaths = [
@@ -631,9 +784,19 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/actions/button.story.exs",
   "examples/threadline_phoenix/storybook/components/actions/icon_button.story.exs",
   "examples/threadline_phoenix/storybook/components/actions/link.story.exs",
+  "examples/threadline_phoenix/storybook/components/display/index.exs",
+  "examples/threadline_phoenix/storybook/components/display/badge.story.exs",
+  "examples/threadline_phoenix/storybook/components/display/alert.story.exs",
+  "examples/threadline_phoenix/storybook/components/display/divider.story.exs",
+  "examples/threadline_phoenix/storybook/components/display/spinner.story.exs",
+  "examples/threadline_phoenix/storybook/components/display/avatar.story.exs",
+  "examples/threadline_phoenix/storybook/components/display/card.story.exs",
+  "examples/threadline_phoenix/storybook/components/display/stack.story.exs",
+  "examples/threadline_phoenix/storybook/components/display/cluster.story.exs",
   "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/components/link_adapter.ex",
   "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
   "lib/threadline/operator_surface/ui/actions.ex",
+  "lib/threadline/operator_surface/ui/display.ex",
 ];
 const sourceReceiptPaths = [
   "brand/brand.json",
@@ -1060,30 +1223,78 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
   const componentProofs = [];
   for (const variation of story.variations) {
     const component = page.locator(`#${variation.componentId}`);
-    const semantic = page.getByRole(variation.role, { name: variation.name, exact: true });
+    let semantic = component;
+    if (
+      variation.role === "button" ||
+      variation.role === "link" ||
+      (variation.role === "img" && variation.name !== "")
+    ) {
+      semantic = page.getByRole(variation.role, { name: variation.name, exact: true });
+    }
     await expect(component, `${variation.id} has one component instance`).toHaveCount(1);
     await expect(semantic, `${variation.id} keeps its accessible name`).toHaveCount(1);
     await expect(semantic).toBeVisible();
-    await expect(semantic).toHaveAttribute("id", variation.componentId);
-    await expect(semantic).toHaveText(variation.text);
+    await expect(component).toHaveAttribute("id", variation.componentId);
+    if ("textParts" in variation) {
+      const children = component.locator(":scope > *");
+      await expect(children).toHaveCount(variation.textParts.length);
+      for (const [index, text] of variation.textParts.entries()) {
+        await expect(children.nth(index)).toHaveText(text);
+      }
+    } else {
+      await expect(component).toHaveText(variation.text);
+    }
+    if ("elementTag" in variation) {
+      expect(await component.evaluate((element) => element.tagName.toLowerCase())).toBe(variation.elementTag.toLowerCase());
+    }
+    if ("modifierClass" in variation) {
+      expect(await component.getAttribute("class")).toContain(variation.modifierClass);
+    }
+    if (variation.role === "alert") await expect(component).toHaveAttribute("role", "alert");
+    if (variation.role === "img") await expect(component).toHaveAttribute("alt", variation.name);
+    if ("imageAlt" in variation) await expect(component).toHaveAttribute("alt", variation.imageAlt);
+    if (variation.elementTag === "IMG") {
+      await expect.poll(() => component.evaluate((element) => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
+    }
+    if ("maxDimension" in variation) {
+      const box = await component.boundingBox();
+      expect(box, `${variation.id} has rendered dimensions`).not.toBeNull();
+      expect(box!.width).toBeGreaterThan(0);
+      expect(box!.height).toBeGreaterThan(0);
+      expect(box!.width).toBeLessThanOrEqual(variation.maxDimension);
+      expect(box!.height).toBeLessThanOrEqual(variation.maxDimension);
+    }
     if ("href" in variation) {
       expect(variation.href, `${variation.id} stays a local fragment`).toMatch(/^#/);
-      await expect(semantic).toHaveAttribute("href", variation.href);
+      await expect(component).toHaveAttribute("href", variation.href);
     }
-    if (variation.disabled) await expect(semantic).toBeDisabled();
-    else await expect(semantic).toBeEnabled();
+    if ("disabled" in variation && variation.disabled) await expect(semantic).toBeDisabled();
+    else if (variation.role === "button" || variation.role === "link") await expect(semantic).toBeEnabled();
     if (variation.role === "button") await expect(semantic).toHaveAttribute("type", "button");
+    if ("contextRole" in variation) {
+      const context = component.locator(`xpath=ancestor::*[@role="${variation.contextRole}"][1]`);
+      await expect(context, `${variation.id} retains its surrounding status role`).toHaveCount(1);
+      if ("contextText" in variation) await expect(context).toContainText(variation.contextText);
+    } else if ("contextText" in variation) {
+      const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ has: component }).first();
+      await expect(preview).toContainText(variation.contextText);
+    }
+    if ("nestedButton" in variation) {
+      await expect(component.getByRole("button", { name: variation.nestedButton, exact: true })).toBeVisible();
+    }
 
     componentProofs.push({
       variationId: variation.id,
       componentId: variation.componentId,
       role: variation.role,
-      accessibleName: variation.name,
-      renderedText: variation.text,
+      accessibleName: variation.name || null,
+      renderedText: "textParts" in variation ? variation.textParts.join(" ") : variation.text,
       state: variation.state,
       fixture: variation.fixture,
-      disabled: Boolean(variation.disabled),
+      disabled: "disabled" in variation ? Boolean(variation.disabled) : false,
       href: variation.role === "link" ? await semantic.getAttribute("href") : null,
+      elementTag: "elementTag" in variation ? variation.elementTag : null,
+      modifierClass: "modifierClass" in variation ? variation.modifierClass : null,
     });
   }
 
@@ -3116,7 +3327,7 @@ for (const story of phase260FocusedStories) {
       expect(servingIdentity.candidate.dirtyPaths, "Phase260 captures must identify a committed clean source revision").toEqual([]);
       expect(servingIdentity.candidate.revision).toMatch(/^[a-f0-9]{40}$/);
       expect(servingIdentity.candidate.sourceDigests[story.sourcePath]).toMatch(/^[a-f0-9]{64}$/);
-      expect(servingIdentity.candidate.sourceDigests["lib/threadline/operator_surface/ui/actions.ex"]).toMatch(/^[a-f0-9]{64}$/);
+      expect(servingIdentity.candidate.sourceDigests[story.productionSourcePath]).toMatch(/^[a-f0-9]{64}$/);
     }
 
     const servingIdentityArtifact = await retainEvidence(

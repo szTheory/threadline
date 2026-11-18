@@ -39,14 +39,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   )
 
   @primitive_contracts [
-    {"badge", ["<UI.Display.badge"]},
-    {"alert", ["<UI.Display.alert"]},
-    {"divider", ["<UI.Display.divider"]},
-    {"spinner", ["<UI.Display.spinner"]},
-    {"avatar", ["<UI.Display.avatar"]},
-    {"card", ["<UI.Display.card"]},
-    {"stack", ["<UI.Display.stack"]},
-    {"cluster", ["<UI.Display.cluster"]},
     {"page header", ["<UI.Page.page_header"]},
     {"pager", ["<UI.Page.pager"]},
     {"stat tile", ["<UI.Display.stat_tile"]}
@@ -206,6 +198,93 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         ] do
       assert components_index =~ "entry(\"#{slug}\"), do: [name: \"#{label}\", index: #{index}]"
     end
+  end
+
+  test "Phase260 Display stories own their production renderers and linkable variations" do
+    for {story, path, function, variation_ids} <- [
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.BadgeStory,
+           "components/display/badge.story.exs", :badge,
+           ~w(info warning danger success accent muted neutral long_text)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.AlertStory,
+           "components/display/alert.story.exs", :alert,
+           ~w(info warning success error long_text)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.DividerStory,
+           "components/display/divider.story.exs", :divider, ~w(default labeled_context)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.SpinnerStory,
+           "components/display/spinner.story.exs", :spinner, ~w(default status_context)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.AvatarStory,
+           "components/display/avatar.story.exs", :avatar, ~w(default descriptive_alt)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.CardStory,
+           "components/display/card.story.exs", :card, ~w(title_body with_actions warning)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.StackStory,
+           "components/display/stack.story.exs", :stack, ~w(stack section inline tight)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.ClusterStory,
+           "components/display/cluster.story.exs", :cluster,
+           ~w(start between end wrapping_long_content)a}
+        ] do
+      assert_component_story_contract!(
+        story,
+        path,
+        Threadline.OperatorSurface.UI.Display,
+        function,
+        variation_ids,
+        "Display"
+      )
+    end
+
+    display_index = story_file!("components/display/index.exs")
+
+    for {slug, label, index} <- [
+          {"badge", "Badge", 0},
+          {"alert", "Alert", 1},
+          {"divider", "Divider", 2},
+          {"spinner", "Spinner", 3},
+          {"avatar", "Avatar", 4},
+          {"card", "Card", 5},
+          {"stack", "Stack", 6},
+          {"cluster", "Cluster", 7}
+        ] do
+      assert display_index =~ "entry(\"#{slug}\"), do: [name: \"#{label}\", index: #{index}]"
+    end
+
+    badge_source = story_file!("components/display/badge.story.exs")
+    assert badge_source =~ "Fixtures.sample(\"long_string\")"
+    assert badge_source =~ "Fixtures.sample(\"non_ascii\")"
+
+    alert_source = story_file!("components/display/alert.story.exs")
+    assert alert_source =~ "role=alert"
+    assert alert_source =~ "Fixtures.sample(\"long_string\")"
+    assert alert_source =~ "Fixtures.sample(\"non_ascii\")"
+
+    display_component_source =
+      File.read!("../../lib/threadline/operator_surface/ui/display.ex")
+
+    assert display_component_source =~ ~s|role="alert"|
+
+    spinner_source = story_file!("components/display/spinner.story.exs")
+    assert spinner_source =~ ~s|role="status" aria-live="polite"|
+    assert spinner_source =~ "Loading audit changes"
+    assert spinner_source =~ ~s|"aria-hidden": "true"|
+
+    avatar_source = story_file!("components/display/avatar.story.exs")
+    assert avatar_source =~ "data:image/svg+xml,%3Csvg"
+    assert avatar_source =~ "Support operator avatar placeholder"
+
+    display_styles =
+      File.read!("../../lib/threadline/operator_surface/style/06_layout_primitives.css")
+
+    assert display_styles =~ ".tl-spinner"
+    assert display_styles =~ "width: var(--tl-space-4)"
+    assert display_styles =~ ".tl-avatar"
+    assert display_styles =~ "width: var(--tl-space-10)"
+
+    card_source = story_file!("components/display/card.story.exs")
+
+    for slot <- ~w(title meta actions) do
+      assert card_source =~ "<:#{slot}>"
+    end
+
+    assert card_source =~ "Threadline.OperatorSurface.UI.Actions.button"
   end
 
   test "stress session adapter source-anchors and fails closed while decoding the ledger" do
@@ -1255,7 +1334,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
          path,
          expected_module,
          expected_function,
-         expected_ids
+         expected_ids,
+         component_namespace \\ "Actions"
        ) do
     Code.ensure_loaded!(module)
     renderer = apply(module, :function, [])
@@ -1280,7 +1360,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     source = story_file!(path)
     assert source =~ "use PhoenixStorybook.Story, :component"
-    assert source =~ "def function, do: &UI.Actions.#{expected_function}/1"
+
+    assert source =~
+             "def function, do: &UI.#{component_namespace}.#{expected_function}/1"
+
     assert source =~ "def imports do"
     assert source =~ "threadline_preview theme=\"dark\""
     refute source =~ "preview_section"
