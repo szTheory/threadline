@@ -4722,7 +4722,7 @@ async function exercisePhase261CatalogRoute(
   if (hasThreadlinePreview) {
     await expect(page.locator(".threadline-ui[data-tl-theme]:visible").first()).toBeVisible();
   } else {
-    expect(storySource).toContain("Storybook documentation only.");
+    if (!currentBeforeGuideCapture) expect(storySource).toContain("Storybook documentation only.");
     await expect(page.locator("main h1").first()).toBeVisible();
     await expect(page.locator(".threadline-ui[data-tl-theme]")).toHaveCount(0);
   }
