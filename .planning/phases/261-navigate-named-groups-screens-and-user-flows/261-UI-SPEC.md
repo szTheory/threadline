@@ -1,10 +1,11 @@
 ---
 phase: "261"
 slug: "navigate-named-groups-screens-and-user-flows"
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: "2026-11-18"
+reviewed_at: "2026-11-18"
 ---
 
 # Phase 261 — UI Design Contract
@@ -94,16 +95,20 @@ Display headings are not introduced by this phase. Existing Storybook title and 
 
 ## Color
 
-These values apply only to Threadline product previews. PhoenixStorybook's native shell keeps its own color modes.
+These values apply only to Threadline product previews. PhoenixStorybook's native shell keeps its own color modes. The percentages are the approved brand's approximate reference mix, not a new screen-area target; this phase does not change token distribution.
 
 | Role | Value | Usage |
 |------|-------|-------|
 | Dominant (dark) | Threadline Black `#0B1020` (62%) | Existing product-preview background |
 | Secondary (dark) | Graphite `#141B2D` (24%) | Existing product cards and panels |
+| Foreground (dark) | Fog `#D7DEEA` (8%) | Existing primary text |
 | Accent (dark) | Thread Blue `#4F8CFF` | Existing product links, focus, selection, and primary buttons |
+| Divider (dark) | Slate Line `#23304A` (3%) | Existing dark-theme dividers |
 | Dominant (light) | Paper `#F7F9FC` (64%) | Existing product-preview background |
 | Secondary (light) | Card White `#FFFFFF` (22%) | Existing product cards and panels |
+| Foreground (light) | Ink `#0F1728` (8%) | Existing primary text |
 | Accent (light) | Thread Blue Deep `#1557C0` | Existing product links, focus, selection, and primary buttons |
+| Divider (light) | Hairline `#C9D3E2` (3%) | Existing light-theme dividers |
 | Destructive | Existing Delete semantic token only | Existing destructive preview content; this phase adds no destructive behavior |
 
 Accent reserved for: the existing product links, focus rings, selection, and primary buttons. Stitch Blue stays logo artwork only. Do not style Storybook notes, provenance, or navigation as Threadline product UI.
@@ -128,17 +133,31 @@ Use the approved calm, exact Threadline voice within product UI. Use the Phoenix
 
 ## UI Considerations
 
-Applicable state considerations resolved: 6 covered, 1 backstop, 0 unresolved.
+Applicable state considerations resolved: 21 explicit, 0 backstop, 0 unresolved; 0 unclassified. Computed with the GSD UI-consideration probe from the six authored catalog surfaces below. The catalog's native shell and product preview are separate elements; no custom shell loading/error UI is introduced.
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
-| Navigation hierarchy | Storybook root and nested folders | ✅ covered | Six labeled levels expose Foundations, Components, States, Groups, Screens, and User Flows; each story has one purpose. |
-| Empty, loading, denied, error, populated | Exports and Retention fixture scenes | ✅ covered | Every existing supported scene is an independent native page entry using current production renderers and fixture values. |
-| Coverage verdict | Coverage screen and verdict component | ✅ covered | Preserve the existing 320px/375px first-view verdict behavior and separately identify its static fixture. |
-| Long labels and IDs | Story docs, fixture IDs, route links | 🧪 backstop | Existing browser checks at 320px/375px/1280px assert no horizontal overflow and keep identifiers inside the native document area. |
-| Flow completeness | Acme #4521 overview | ✅ covered | The overview links only inventory-supported steps and marks the transaction composition as an excerpt. |
-| Documentation boundary | All page and group stories | ✅ covered | Route/job/provenance/limitations stay in PhoenixStorybook docs outside `.threadline-ui`. |
-| Live behavior | All static examples | ✅ covered | Static catalog entries claim no routing, authorization, queries, focus, downloads, refresh, or mutations; mounted owners retain those proofs. |
+| Catalog navigation — loading | Native Storybook sidebar links | ✅ explicit | Catalog links use PhoenixStorybook's native behavior; route/browser contracts open each registered story and assert its expected page title. No custom shell loading state is added. |
+| Catalog navigation — error | Native Storybook sidebar links | ✅ explicit | The source contract rejects missing/incorrect story owners, and the browser contract confirms every linked story route renders. No custom shell error state is added. |
+| Catalog navigation — overflow | Storybook sidebar and story pages | ✅ explicit | Responsive browser review at 320px, 375px, and 1280px at 100% zoom confirms catalog labels and content remain reachable without horizontal page overflow. |
+| Catalog navigation — long text | Storybook labels and identifiers | ✅ explicit | Long labels, route/job/fixture IDs, and story links wrap or remain reachable in the native shell and docs area at the three review widths. |
+| Coverage verdict — overflow | Coverage story | ✅ explicit | The Coverage story remains within the viewport at 320px, 375px, and 1280px while its static fixture notes remain in PhoenixStorybook documentation. |
+| Coverage verdict — long text | Verdict and expected gap | ✅ explicit | The tracked-ready verdict, count labels, and expected `schema_migrations` gap remain readable in the first view at 320px and 375px; details remain available in native documentation. |
+| Screen states — empty | Exports and Retention | ✅ explicit | Each supported empty fixture is a separate named story using the production empty-state renderer. |
+| Screen states — loading | Exports and Retention | ✅ explicit | Each supported loading fixture is a separate named story using the production loading renderer; no live query is claimed. |
+| Screen states — error | Exports and Retention | ✅ explicit | Each supported error fixture is a separate named story using the production error renderer; no live retry is claimed. |
+| Screen states — populated | Exports and Retention | ✅ explicit | The ordinary fixture has a separate story using the current shared production history renderer. |
+| Screen states — partial | Exports and Retention | ✅ explicit | The existing partial fixture has its own story and preserves its missing metadata fields; it is not presented as a live partial result. |
+| Screen states — overflow | Exports and Retention | ✅ explicit | The existing long-text fixture is inspected at 320px, 375px, and 1280px; content remains within the native page and product preview. |
+| Screen states — zero/one/many | Exports and Retention | ✅ explicit | The zero, ordinary one-item, and many-item fixtures remain distinct stories with visible rows and counts matching fixture sources. |
+| Story documentation — overflow | Screen route/job/fixture notes | ✅ explicit | Native PhoenixStorybook documentation remains within the viewport at the three review widths. |
+| Story documentation — long text | Story headings, IDs, and limitations | ✅ explicit | Long identifiers and prose wrap in PhoenixStorybook documentation; no annotation is moved into the product preview. |
+| Named groups — overflow | Six recurring component compositions | ✅ explicit | Each named group is reviewed independently at the three widths using its existing production composition. |
+| Named groups — long text | Group fixture labels and references | ✅ explicit | Long fixture labels and IDs remain readable or reachable within the responsive product preview. |
+| Acme flow — loading | Static flow overview and native links | ✅ explicit | The flow overview is deterministic documentation; its native links resolve to registered story or mounted owners. It adds no dynamic loading behavior. |
+| Acme flow — error | Static flow overview and native links | ✅ explicit | Story contracts verify its linked story owners, and mounted owner references are checked against the canonical inventory. It adds no simulated error or retry behavior. |
+| Acme flow — overflow | Flow steps and route links | ✅ explicit | The ordered steps and links remain within the native documentation area at the three review widths. |
+| Acme flow — long text | Actor, fixture, and proof references | ✅ explicit | Long source and proof identifiers remain readable or reachable at the three review widths. |
 
 ---
 
@@ -152,12 +171,12 @@ Applicable state considerations resolved: 6 covered, 1 backstop, 0 unresolved.
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-11-18. Independent GSD UI checker returned PASS on all seven dimensions.
