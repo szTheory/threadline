@@ -152,6 +152,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for {relative_index, folder_path, expected_name, expected_index} <- [
           {"components/_.index.exs", "/components", "Components", 1},
           {"components/actions/_.index.exs", "/components/actions", "Actions", 0},
+          {"components/display/_.index.exs", "/components/display", "Display", 1},
+          {"components/forms/_.index.exs", "/components/forms", "Forms", 2},
           {"components/data/_.index.exs", "/components/data", "Data", 3}
         ] do
       folder = Enum.find(PhoenixStorybook.Entries.flat_list(tree), &(&1.path == folder_path))
@@ -291,7 +293,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
     end
 
-    display_index = story_file!("components/display/index.exs")
+    display_index = story_file!("components/display/_.index.exs")
 
     for {slug, label, index} <- [
           {"badge", "Badge", 0},
@@ -519,7 +521,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
     end
 
-    forms_index = story_file!("components/forms/index.exs")
+    forms_index = story_file!("components/forms/_.index.exs")
     assert forms_index =~ "def folder_name, do: \"Forms\""
     assert forms_index =~ "entry(\"label\"), do: [name: \"Label\", index: 0]"
     assert forms_index =~ "entry(\"help\"), do: [name: \"Help\", index: 1]"
@@ -576,7 +578,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
     end
 
-    forms_index = story_file!("components/forms/index.exs")
+    forms_index = story_file!("components/forms/_.index.exs")
     assert forms_index =~ "entry(\"error\"), do: [name: \"Error\", index: 2]"
     assert forms_index =~ "entry(\"input\"), do: [name: \"Input\", index: 3]"
     assert forms_index =~ "entry(\"field\"), do: [name: \"Field\", index: 4]"
@@ -638,7 +640,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
     end
 
-    forms_index = story_file!("components/forms/index.exs")
+    forms_index = story_file!("components/forms/_.index.exs")
     assert forms_index =~ "entry(\"error_summary\"), do: [name: \"Error Summary\", index: 5]"
     assert forms_index =~ "entry(\"field_group\"), do: [name: \"Field Group\", index: 6]"
     assert forms_index =~ "entry(\"radio\"), do: [name: \"Radio\", index: 7]"
