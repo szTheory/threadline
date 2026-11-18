@@ -341,6 +341,35 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     page_index = story_file!("components/page/index.exs")
+    browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
+
+    [focused_paths] =
+      Regex.run(
+        ~r/const phase260FocusedStoryPaths = new Set\(\[(.*?)\]\);/s,
+        browser_owner,
+        capture: :all_but_first
+      )
+
+    [receipt_sources] =
+      Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
+        capture: :all_but_first
+      )
+
+    for route <- [
+          "/dev/storybook/components/page/page_header",
+          "/dev/storybook/components/page/pager"
+        ] do
+      assert focused_paths =~ route
+    end
+
+    for source <- [
+          "examples/threadline_phoenix/storybook/components/page/index.exs",
+          "examples/threadline_phoenix/storybook/components/page/page_header.story.exs",
+          "examples/threadline_phoenix/storybook/components/page/pager.story.exs",
+          "lib/threadline/operator_surface/ui/page.ex"
+        ] do
+      assert receipt_sources =~ source
+    end
 
     for {slug, label, index} <- [
           {"page_header", "Page Header", 0},

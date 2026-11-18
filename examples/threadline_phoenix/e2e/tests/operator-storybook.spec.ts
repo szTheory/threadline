@@ -679,6 +679,8 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/display/ref",
   "/dev/storybook/components/display/kv",
   "/dev/storybook/components/display/code_block",
+  "/dev/storybook/components/page/page_header",
+  "/dev/storybook/components/page/pager",
   "/dev/storybook/foundations/index",
   "/dev/storybook/primitives/button",
 ]);
@@ -910,11 +912,15 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/display/ref.story.exs",
   "examples/threadline_phoenix/storybook/components/display/kv.story.exs",
   "examples/threadline_phoenix/storybook/components/display/code_block.story.exs",
+  "examples/threadline_phoenix/storybook/components/page/index.exs",
+  "examples/threadline_phoenix/storybook/components/page/page_header.story.exs",
+  "examples/threadline_phoenix/storybook/components/page/pager.story.exs",
   "examples/threadline_phoenix/storybook/foundations/index.story.exs",
   "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/components/link_adapter.ex",
   "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
   "lib/threadline/operator_surface/ui/actions.ex",
   "lib/threadline/operator_surface/ui/display.ex",
+  "lib/threadline/operator_surface/ui/page.ex",
 ];
 const sourceReceiptPaths = [
   "brand/brand.json",
