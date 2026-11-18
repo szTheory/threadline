@@ -1,0 +1,371 @@
+{
+  "route": "/dev/storybook/overlays/modal",
+  "fixtureMarker": "Review prune confirmation",
+  "widths": [
+    320,
+    375,
+    768,
+    1280
+  ],
+  "measurements": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [
+        "dark"
+      ],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [
+        {
+          "theme": "dark",
+          "className": "tl-button tl-button--primary",
+          "text": "Review prune confirmation",
+          "rect": {
+            "x": 49.609375,
+            "y": 581,
+            "width": 220.765625,
+            "height": 42.796875,
+            "top": 581,
+            "right": 270.375,
+            "bottom": 623.796875,
+            "left": 49.609375
+          },
+          "textRects": [
+            {
+              "top": 591,
+              "right": 257.375,
+              "bottom": 612,
+              "left": 62.609375,
+              "width": 194.765625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        }
+      ],
+      "requiredContent": null
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 375,
+        "scrollWidth": 375,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [
+        "dark"
+      ],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [
+        {
+          "theme": "dark",
+          "className": "tl-button tl-button--primary",
+          "text": "Review prune confirmation",
+          "rect": {
+            "x": 77.109375,
+            "y": 525,
+            "width": 220.765625,
+            "height": 42.796875,
+            "top": 525,
+            "right": 297.875,
+            "bottom": 567.796875,
+            "left": 77.109375
+          },
+          "textRects": [
+            {
+              "top": 535,
+              "right": 284.875,
+              "bottom": 556,
+              "left": 90.109375,
+              "width": 194.765625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        }
+      ],
+      "requiredContent": null
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [
+        "dark"
+      ],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [
+        {
+          "theme": "dark",
+          "className": "tl-button tl-button--primary",
+          "text": "Review prune confirmation",
+          "rect": {
+            "x": 273.609375,
+            "y": 443,
+            "width": 220.765625,
+            "height": 42.796875,
+            "top": 443,
+            "right": 494.375,
+            "bottom": 485.796875,
+            "left": 273.609375
+          },
+          "textRects": [
+            {
+              "top": 453,
+              "right": 481.375,
+              "bottom": 474,
+              "left": 286.609375,
+              "width": 194.765625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        }
+      ],
+      "requiredContent": null
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 1280,
+        "scrollWidth": 1280,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [
+        "dark"
+      ],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [
+        {
+          "theme": "dark",
+          "className": "tl-button tl-button--primary",
+          "text": "Review prune confirmation",
+          "rect": {
+            "x": 361.609375,
+            "y": 987.59375,
+            "width": 220.765625,
+            "height": 42.796875,
+            "top": 987.59375,
+            "right": 582.375,
+            "bottom": 1030.390625,
+            "left": 361.609375
+          },
+          "textRects": [
+            {
+              "top": 997.59375,
+              "right": 569.375,
+              "bottom": 1018.59375,
+              "left": 374.609375,
+              "width": 194.765625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        }
+      ],
+      "requiredContent": null
+    }
+  ],
+  "tableScroll": null,
+  "verticalScroll": {
+    "before": [
+      {
+        "tagName": "div",
+        "id": "psb-live-container",
+        "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+        "rect": {
+          "x": 240,
+          "y": 0,
+          "width": 1040,
+          "height": 900
+        },
+        "clientHeight": 900,
+        "scrollHeight": 1677,
+        "scrollTop": 0
+      }
+    ],
+    "after": [
+      {
+        "tagName": "div",
+        "id": "psb-live-container",
+        "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+        "rect": {
+          "x": 240,
+          "y": 0,
+          "width": 1040,
+          "height": 900
+        },
+        "clientHeight": 900,
+        "scrollHeight": 1677,
+        "scrollTop": 777
+      }
+    ]
+  },
+  "lowerContent": {
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "visualViewportScale": 1,
+      "cssZoom": "1",
+      "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+    },
+    "document": {
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "scrollHeight": 900,
+      "horizontalOverflow": 0
+    },
+    "threadlineThemes": [
+      "dark"
+    ],
+    "storybook": {
+      "colorModeEnabled": "",
+      "selectedColorMode": "system",
+      "systemScheme": "light"
+    },
+    "targets": [
+      {
+        "theme": "dark",
+        "className": "tl-button tl-button--primary",
+        "text": "Review prune confirmation",
+        "rect": {
+          "x": 361.609375,
+          "y": 210.59375,
+          "width": 220.765625,
+          "height": 42.796875,
+          "top": 210.59375,
+          "right": 582.375,
+          "bottom": 253.390625,
+          "left": 361.609375
+        },
+        "textRects": [
+          {
+            "top": 220.59375,
+            "right": 569.375,
+            "bottom": 241.59375,
+            "left": 374.609375,
+            "width": 194.765625,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      }
+    ]
+  },
+  "screenshots": {
+    "viewport": ".planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/reviewfix-20261117-overlay-1280-after-png",
+    "narrow": ".planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/reviewfix-20261117-overlay-320-after-png",
+    "foundationBodySample": null,
+    "lowerContent": null
+  },
+  "limitations": [
+    "Managed headless browser chrome zoom is not observable; CSS zoom and visualViewport scale are recorded at each width.",
+    "A table-wrap horizontal scroll is recorded as an intentional scroll container, not classified as document clipping."
+  ]
+}
