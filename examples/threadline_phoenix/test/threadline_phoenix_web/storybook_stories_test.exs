@@ -40,8 +40,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
   @form_contracts [
     {"field/input", ["<UI.Form.field", "<UI.Form.input"]},
-    {"label", ["<UI.Form.label"]},
-    {"help text", ["<UI.Form.help"]},
     {"error text", ["<UI.Form.error"]},
     {"error summary", ["<UI.Form.error_summary"]},
     {"field group", ["<UI.Form.field_group"]},
@@ -453,6 +451,67 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         ] do
       assert Enum.all?(expected_ids, &String.contains?(source, &1))
     end
+  end
+
+  test "Phase260 Form Label and Help stories own their renderers and native relationships" do
+    for {story, path, function, variation_ids} <- [
+          {ThreadlinePhoenixWeb.Storybook.Components.Forms.LabelStory,
+           "components/forms/label.story.exs", :label, ~w(ordinary long_text non_ascii)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Forms.HelpStory,
+           "components/forms/help.story.exs", :help, ~w(ordinary long_text non_ascii)a}
+        ] do
+      assert_component_story_contract!(
+        story,
+        path,
+        Threadline.OperatorSurface.UI.Form,
+        function,
+        variation_ids,
+        "Form"
+      )
+    end
+
+    forms_index = story_file!("components/forms/index.exs")
+    assert forms_index =~ "def folder_name, do: \"Forms\""
+    assert forms_index =~ "entry(\"label\"), do: [name: \"Label\", index: 0]"
+    assert forms_index =~ "entry(\"help\"), do: [name: \"Help\", index: 1]"
+
+    label_source = story_file!("components/forms/label.story.exs")
+    assert label_source =~ "for: \"storybook-label-target-ordinary\""
+    assert label_source =~ "Fixtures.sample(\"long_string\")"
+    assert label_source =~ "Fixtures.sample(\"non_ascii\")"
+
+    help_source = story_file!("components/forms/help.story.exs")
+    assert help_source =~ "aria-describedby="
+    assert help_source =~ "help-story-single-ordinary"
+    assert help_source =~ "Fixtures.sample(\"long_string\")"
+    assert help_source =~ "Fixtures.sample(\"non_ascii\")"
+
+    browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
+
+    [focused_paths] =
+      Regex.run(
+        ~r/const phase260FocusedStoryPaths = new Set\(\[(.*?)\]\);/s,
+        browser_owner,
+        capture: :all_but_first
+      )
+
+    [receipt_sources] =
+      Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
+        capture: :all_but_first
+      )
+
+    for {route, source} <- [
+          {"/dev/storybook/components/forms/label",
+           "examples/threadline_phoenix/storybook/components/forms/label.story.exs"},
+          {"/dev/storybook/components/forms/help",
+           "examples/threadline_phoenix/storybook/components/forms/help.story.exs"}
+        ] do
+      assert focused_paths =~ route
+      assert receipt_sources =~ source
+    end
+
+    assert receipt_sources =~ "examples/threadline_phoenix/storybook/components/forms/index.exs"
+    assert receipt_sources =~ "lib/threadline/operator_surface/ui/form.ex"
   end
 
   test "legacy primitive page is native guidance to every focused Action, Display, and Page owner" do

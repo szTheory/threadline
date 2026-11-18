@@ -385,6 +385,40 @@ const phase260FocusedStories = [
     ],
   },
   {
+    name: "Label",
+    path: "/dev/storybook/components/forms/label",
+    routeKey: "components/forms/label",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/label.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.label/1",
+    purpose: "Label component variations",
+    fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")",
+    fixtureDetails: "the existing Audit Action field label plus long_string and non_ascii samples",
+    limitation: "The controls do not submit to the host app.",
+    variations: [
+      { id: "ordinary", componentId: "label-story-single-ordinary", role: "generic", name: "", text: "Audit Action", state: "ordinary form label", fixture: "component_assigns(\"forms\").field.label", modifierClass: "tl-label", elementTag: "LABEL", labelTarget: "storybook-label-target-ordinary" },
+      { id: "long_text", componentId: "label-story-single-long-text", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."], state: "long form label wraps without losing context", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-label", elementTag: "LABEL", labelTarget: "storybook-label-target-long" },
+      { id: "non_ascii", componentId: "label-story-single-non-ascii", role: "generic", name: "", textIncludes: ["Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "non-ASCII form label", fixture: "Fixtures.sample(\"non_ascii\")", modifierClass: "tl-label", elementTag: "LABEL", labelTarget: "storybook-label-target-non-ascii" },
+    ],
+  },
+  {
+    name: "Help",
+    path: "/dev/storybook/components/forms/help",
+    routeKey: "components/forms/help",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/help.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.help/1",
+    purpose: "Help component variations",
+    fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")",
+    fixtureDetails: "the existing Audit Action help plus long_string and non_ascii samples",
+    limitation: "This static example does not validate or submit host form data.",
+    variations: [
+      { id: "ordinary", componentId: "help-story-single-ordinary", role: "generic", name: "", text: "Use the exact Audit Action name when filtering.", state: "ordinary field guidance", fixture: "component_assigns(\"forms\").help", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-ordinary" },
+      { id: "long_text", componentId: "help-story-single-long-text", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."], state: "long field guidance wraps without losing context", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-long" },
+      { id: "non_ascii", componentId: "help-story-single-non-ascii", role: "generic", name: "", textIncludes: ["Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "non-ASCII field guidance", fixture: "Fixtures.sample(\"non_ascii\")", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-non-ascii" },
+    ],
+  },
+  {
     name: "Tabs",
     path: "/dev/storybook/components/page/tabs",
     routeKey: "components/page/tabs",
@@ -754,6 +788,8 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/page/detail_header",
   "/dev/storybook/components/page/tabs",
   "/dev/storybook/components/page/segmented_control",
+  "/dev/storybook/components/forms/label",
+  "/dev/storybook/components/forms/help",
   "/dev/storybook/foundations/index",
   "/dev/storybook/primitives/button",
 ]);
@@ -991,6 +1027,9 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/page/detail_header.story.exs",
   "examples/threadline_phoenix/storybook/components/page/tabs.story.exs",
   "examples/threadline_phoenix/storybook/components/page/segmented_control.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/index.exs",
+  "examples/threadline_phoenix/storybook/components/forms/label.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/help.story.exs",
   "examples/threadline_phoenix/storybook/primitives/button.story.exs",
   "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
   "examples/threadline_phoenix/storybook/foundations/index.story.exs",
@@ -999,6 +1038,7 @@ const phase260SourcePaths = [
   "lib/threadline/operator_surface/ui/actions.ex",
   "lib/threadline/operator_surface/ui/display.ex",
   "lib/threadline/operator_surface/ui/page.ex",
+  "lib/threadline/operator_surface/ui/form.ex",
 ];
 const sourceReceiptPaths = [
   "brand/brand.json",
@@ -1491,6 +1531,18 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     }
     if ("elementTag" in variation) {
       expect(await component.evaluate((element) => element.tagName.toLowerCase())).toBe(variation.elementTag.toLowerCase());
+    }
+    if ("labelTarget" in variation) {
+      await expect(component).toHaveAttribute("for", variation.labelTarget);
+      const target = variationBlock.locator(`#${variation.labelTarget}`);
+      await expect(target).toHaveCount(1);
+      await expect(target).toHaveAttribute("type", "text");
+    }
+    if ("describedControl" in variation) {
+      await expect(component).toHaveAttribute("id", variation.componentId);
+      const control = variationBlock.locator(`#${variation.describedControl}`);
+      await expect(control).toHaveCount(1);
+      await expect(control).toHaveAttribute("aria-describedby", variation.componentId);
     }
     if ("modifierClass" in variation) {
       expect(await component.getAttribute("class")).toContain(variation.modifierClass);
