@@ -149,7 +149,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/actions/button.story.exs",
       Threadline.OperatorSurface.UI.Actions,
       :button,
-      "button-",
       ~w(primary secondary quiet_primary danger ghost icon compact disabled long_label)a
     )
 
@@ -1206,7 +1205,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
          path,
          expected_module,
          expected_function,
-         id_prefix,
          expected_ids
        ) do
     Code.ensure_loaded!(module)
@@ -1218,6 +1216,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     variations = apply(module, :variations, [])
     assert Enum.map(variations, & &1.id) == expected_ids
+    assert length(expected_ids) == length(Enum.uniq(expected_ids))
 
     assert Enum.all?(
              variations,
@@ -1226,9 +1225,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert Enum.all?(variations, &(is_binary(&1.note) and String.trim(&1.note) != ""))
 
-    component_ids = Enum.map(variations, & &1.attributes.id)
-    assert length(component_ids) == length(Enum.uniq(component_ids))
-    assert Enum.all?(component_ids, &(is_binary(&1) and String.starts_with?(&1, id_prefix)))
+    refute Enum.any?(variations, &Map.has_key?(&1.attributes, :id)),
+           "PhoenixStorybook generates stable per-variation component IDs"
 
     source = story_file!(path)
     assert source =~ "use PhoenixStorybook.Story, :component"
