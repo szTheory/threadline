@@ -313,6 +313,42 @@ const phase260FocusedStories = [
       { id: "wrapping_long_content", componentId: "cluster-story-single-wrapping-long-content", role: "generic", name: "", text: "Ticket #4521 Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. · Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", textParts: ["Ticket #4521", "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. · Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "long wrapping content", fixture: "Fixtures.sample(\"long_string\") + Fixtures.sample(\"non_ascii\")", modifierClass: "tl-cluster--between", elementTag: "DIV" },
     ],
   },
+  {
+    name: "Page Header",
+    path: "/dev/storybook/components/page/page_header",
+    routeKey: "components/page/page_header",
+    sourcePath: "examples/threadline_phoenix/storybook/components/page/page_header.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Page.page_header/1",
+    purpose: "Page Header component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "stable Audit Transaction title and sample(\"long_string\")",
+    limitation: "The static heading and unbound action do not establish mounted navigation or authorization.",
+    variations: [
+      { id: "title_only", componentId: "page-header-story-single-title-only", role: "generic", name: "", text: "Audit Transaction #4521", state: "page title only", fixture: "stable Audit Transaction title", elementTag: "H1" },
+      { id: "with_actions", componentId: "page-header-story-single-with-actions", role: "generic", name: "", text: "Audit Transaction #4521", state: "page title with an unbound primary action", fixture: "stable Audit Transaction title", elementTag: "H1", nestedButton: "Open Audit Transaction" },
+      { id: "long_title", componentId: "page-header-story-single-long-title", role: "generic", name: "", text: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", state: "long page title", fixture: "Fixtures.sample(\"long_string\")", elementTag: "H1" },
+    ],
+  },
+  {
+    name: "Pager",
+    path: "/dev/storybook/components/page/pager",
+    routeKey: "components/page/pager",
+    sourcePath: "examples/threadline_phoenix/storybook/components/page/pager.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Page.pager/1",
+    purpose: "Pager component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "zero_count, pagination_boundary, and the two changes in the Acme #4521 fixture",
+    limitation: "Static pager examples do not update a mounted query, request host data, or prove authorization.",
+    variations: [
+      { id: "zero", role: "generic", name: "", absent: true, state: "zero matching changes suppress pager markup", fixture: "Fixtures.sample(\"zero_count\")" },
+      { id: "one", componentId: "pager-story-single-one", role: "generic", name: "", textIncludes: ["Showing 1 of 2 matching changes"], state: "one displayed change from two matches", fixture: "Fixtures.acme_4521_transaction().changes", elementTag: "NAV", pagerButtons: [{ name: "Older", disabled: false }] },
+      { id: "many", componentId: "pager-story-single-many", role: "generic", name: "", textIncludes: ["Showing 50 of 10,000+ matching changes"], state: "deep total capped at 10,000+", fixture: "Fixtures.sample(\"pagination_boundary\")", elementTag: "NAV", pagerButtons: [] },
+      { id: "older_boundary", componentId: "pager-story-single-older-boundary", role: "generic", name: "", textIncludes: ["Showing 50 of 10,000+ matching changes"], state: "oldest boundary disables Older", fixture: "pagination_boundary counts with opposite edge direction", elementTag: "NAV", pagerButtons: [{ name: "Newer", disabled: false }, { name: "Older", disabled: true }] },
+      { id: "newer_boundary", componentId: "pager-story-single-newer-boundary", role: "generic", name: "", textIncludes: ["Showing 50 of 10,000+ matching changes"], state: "newest boundary disables Newer", fixture: "Fixtures.sample(\"pagination_boundary\")", elementTag: "NAV", pagerButtons: [{ name: "Newer", disabled: true }, { name: "Older", disabled: false }] },
+    ],
+  },
 ] as const;
 const overlayNativeDocumentation = {
   "/dev/storybook/overlays/modal": {
@@ -1303,8 +1339,32 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
   await page.setViewportSize({ width, height: 900 });
 
   const componentProofs = [];
-  for (const variation of story.variations) {
-    const component = page.locator(`#${variation.componentId}`);
+  for (const [variationIndex, variation] of story.variations.entries()) {
+    const anchor = page.locator(".psb-variation-anchor-link").nth(variationIndex);
+    const variationBlock = anchor.locator(
+      "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' psb-variation-block ')][1]",
+    );
+
+    if ("absent" in variation && variation.absent) {
+      await expect(variationBlock.locator(".threadline-ui")).toHaveCount(1);
+      await expect(variationBlock.locator(".tl-pager"), `${variation.id} keeps the production zero-count omission`).toHaveCount(0);
+      componentProofs.push({
+        variationId: variation.id,
+        componentId: null,
+        role: null,
+        accessibleName: null,
+        renderedText: "",
+        state: variation.state,
+        fixture: variation.fixture,
+        disabled: false,
+        href: null,
+        elementTag: null,
+        modifierClass: null,
+      });
+      continue;
+    }
+
+    const component = variationBlock.locator(`#${variation.componentId}`);
     let semantic = component;
     if (
       variation.role === "button" ||
@@ -1381,7 +1441,45 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       await expect(preview).toContainText(variation.contextText);
     }
     if ("nestedButton" in variation) {
-      await expect(component.getByRole("button", { name: variation.nestedButton, exact: true })).toBeVisible();
+      const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ has: component }).first();
+      await expect(preview.getByRole("button", { name: variation.nestedButton, exact: true })).toBeVisible();
+    }
+    if ("pagerButtons" in variation) {
+      const buttons = component.getByRole("button");
+      await expect(buttons, `${variation.id} renders only its declared pager directions`).toHaveCount(variation.pagerButtons.length);
+      for (const button of variation.pagerButtons) {
+        const control = component.getByRole("button", { name: button.name, exact: true });
+        await expect(control).toBeVisible();
+        if (button.disabled) await expect(control).toBeDisabled();
+        else await expect(control).toBeEnabled();
+      }
+    }
+    if ("tabs" in variation) {
+      await expect(component).toHaveAttribute("role", "tablist");
+      const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ has: component }).first();
+      for (const tab of variation.tabs) {
+        const control = component.getByRole("tab", { name: tab.name, exact: true });
+        await expect(control).toHaveAttribute("id", tab.id);
+        await expect(control).toHaveAttribute("aria-controls", tab.panelId);
+        await expect(control).toHaveAttribute("aria-selected", String(tab.selected));
+        await expect(control).toHaveAttribute("tabindex", tab.selected ? "0" : "-1");
+        const panel = preview.locator(`#${tab.panelId}`);
+        await expect(panel).toHaveAttribute("role", "tabpanel");
+        await expect(panel).toHaveAttribute("aria-labelledby", tab.id);
+        if (tab.selected) {
+          await expect(panel).toBeVisible();
+          await expect(panel).toContainText(tab.panelText);
+        } else {
+          await expect(panel).toBeHidden();
+        }
+      }
+    }
+    if ("segments" in variation) {
+      for (const segment of variation.segments) {
+        const control = component.getByRole("button", { name: segment.name, exact: true });
+        await expect(control).toHaveAttribute("aria-pressed", String(segment.selected));
+        await expect(control).not.toHaveAttribute("phx-click");
+      }
     }
 
     componentProofs.push({

@@ -1,0 +1,11 @@
+defmodule ThreadlinePhoenixWeb.Storybook.Components.PageIndex do
+  use PhoenixStorybook.Index
+
+  def folder_name, do: "Page"
+  def folder_icon, do: {:fa, "window-maximize", :thin}
+  def folder_index, do: 4
+  def folder_open?, do: true
+
+  def entry("page_header"), do: [name: "Page Header", index: 0]
+  def entry("pager"), do: [name: "Pager", index: 1]
+end

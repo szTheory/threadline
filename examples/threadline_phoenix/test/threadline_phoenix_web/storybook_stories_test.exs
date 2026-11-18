@@ -38,11 +38,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     zero_count
   )
 
-  @primitive_contracts [
-    {"page header", ["<UI.Page.page_header"]},
-    {"pager", ["<UI.Page.pager"]}
-  ]
-
   @form_contracts [
     {"field/input", ["<UI.Form.field", "<UI.Form.input"]},
     {"label", ["<UI.Form.label"]},
@@ -326,6 +321,48 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert code_block_source =~ "It does not execute or fetch the represented data"
   end
 
+  test "Phase260 Page Header and Pager stories own their production renderers and variations" do
+    for {story, path, function, variation_ids} <- [
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory,
+           "components/page/page_header.story.exs", :page_header,
+           ~w(title_only with_actions long_title)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory,
+           "components/page/pager.story.exs", :pager,
+           ~w(zero one many older_boundary newer_boundary)a}
+        ] do
+      assert_component_story_contract!(
+        story,
+        path,
+        Threadline.OperatorSurface.UI.Page,
+        function,
+        variation_ids,
+        "Page"
+      )
+    end
+
+    page_index = story_file!("components/page/index.exs")
+
+    for {slug, label, index} <- [
+          {"page_header", "Page Header", 0},
+          {"pager", "Pager", 1}
+        ] do
+      assert page_index =~ "entry(\"#{slug}\"), do: [name: \"#{label}\", index: #{index}]"
+    end
+
+    page_header_source = story_file!("components/page/page_header.story.exs")
+    assert page_header_source =~ "Fixtures.sample(\"long_string\")"
+    assert page_header_source =~ "Threadline.OperatorSurface.UI.Actions.button"
+
+    pager_source = story_file!("components/page/pager.story.exs")
+    assert pager_source =~ "Fixtures.sample(\"zero_count\")"
+    assert pager_source =~ "Fixtures.sample(\"pagination_boundary\")"
+    assert pager_source =~ "Fixtures.acme_4521_transaction().changes"
+    assert pager_source =~ "older_boundary"
+    assert pager_source =~ "newer_boundary"
+    normalized_pager_source = Regex.replace(~r/\s+/, pager_source, " ")
+    assert normalized_pager_source =~ "do not update a mounted query"
+  end
+
   test "stress session adapter source-anchors and fails closed while decoding the ledger" do
     assert File.exists?(@stress_session_path),
            "expected example-owned stress session adapter at #{@stress_session_path}"
@@ -374,12 +411,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
-  test "foundation, primitive, and form stories keep notes in native docs and real samples in previews" do
+  test "Foundation and form stories keep notes in native docs and real samples in previews" do
     stories = [
       {"foundations/index.story.exs", "Foundation rules",
        ["<UI.Page.page_header", "<UI.Display.alert"]},
-      {"primitives/button.story.exs", "Primitive variation groups",
-       ["<UI.Actions.button", "<UI.Display.stat_tile", "<UI.Page.pager"]},
       {"forms/field.story.exs", "Form variation groups",
        ["<UI.Form.field", "<UI.Form.error_summary", "<UI.Form.combobox"]}
     ]
@@ -544,15 +579,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute disclosures =~ "Overlay and disclosure contracts"
     refute story_file!("states/data_state.story.exs") =~ "Data-state variation groups"
     refute story_file!("data_display/data_table.story.exs") =~ "Data Display contracts"
-  end
-
-  test "primitive stories cover the UI-SPEC minimum or provide source-backed rationale" do
-    source = story_file!("primitives/button.story.exs")
-
-    for {component, markers} <- @primitive_contracts do
-      assert rendered_or_source_backed?(source, component, markers),
-             "missing primitive Storybook coverage or source-backed rationale for #{component}"
-    end
   end
 
   test "form stories cover the UI-SPEC minimum or provide source-backed rationale" do
