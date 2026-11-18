@@ -1232,6 +1232,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert data_index =~ ~s|entry("data_panel"), do: [name: "Data Panel"|
 
     table = story_file!("components/data/data_table.story.exs")
+
+    assert table =~ ~s|def container, do: {:div, class: "tl-table-wrap"}|
+    assert table =~ ~r/<.threadline_preview theme="dark">\s*<.psb-variation/
+
     assert table =~ "Fixtures.sample(\"long_id\")"
     assert table =~ "Fixtures.sample(\"non_ascii\")"
     assert table =~ "row_id: fn row ->"

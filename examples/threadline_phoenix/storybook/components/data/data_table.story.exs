@@ -28,6 +28,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
   end
 
   def function, do: &UI.Data.data_table/1
+  def container, do: {:div, class: "tl-table-wrap"}
 
   def imports do
     [{Wrapper, [threadline_preview: 1]}]

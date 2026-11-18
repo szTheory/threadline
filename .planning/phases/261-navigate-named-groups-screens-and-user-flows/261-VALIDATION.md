@@ -47,7 +47,7 @@ Every task runs the focused ExUnit owner list above. The first tracer also runs 
 
 | Wave / plan | Task IDs | Delivered capability / owner |
 | --- | --- | --- |
-| 1 / 261-01 | 261-01-01, 261-01-02, 261-01-03 | First verify the real pinned scanner/current runtime; align root, Components, Actions and Data indexes. Existing ExUnit/Node/browser owners resolve canonical source references. |
+| 1 / 261-01 | 261-01-01, 261-01-02, 261-01-03, 261-01-04 | Verify the pinned scanner and align all four index families; keep the Data Table story inside its production scroll wrapper, with canonical source and responsive browser owners. |
 | 2 / 261-02 | 261-02-01, 261-02-02, 261-02-03 | Native Display/Forms/Page/Overlays/Foundations/States metadata and canonical index references. |
 | 3 / 261-03 | 261-03-01, 261-03-02, 261-03-03 | Actions/Display/Page, Forms and Data Display documentation guides nested under Components. |
 | 4 / 261-04 | 261-04-01, 261-04-02, 261-04-03 | Overlay guide, focused Modal and focused Drawer nested under Components with preserved variations. |
@@ -57,7 +57,7 @@ Every task runs the focused ExUnit owner list above. The first tracer also runs 
 | 8 / 261-08 | 261-08-01, 261-08-02, 261-08-03 | Coverage tracked-ready screen, Acme transaction excerpt, canonical documentation-only flow, Screens/User Flows native metadata. |
 | 9 / 261-09 | 261-09-01, 261-09-02, 261-09-03 | Retire unused roots/galleries, enforce exact six-root tree and complete current-source contracts/evidence. |
 
-Dependencies are `261-01 → 261-02 → 261-03 → 261-04 → 261-05 → 261-06 → 261-07 → 261-08 → 261-09`. Shared inventory/source/browser owners require sequential waves. All 27 tasks have executable verification and at most five authored files. Nine plans preserve the whole scope within that file limit; the parent confirmed that the coarse plan-count target is not a cap.
+Dependencies are `261-01 → 261-02 → 261-03 → 261-04 → 261-05 → 261-06 → 261-07 → 261-08 → 261-09`. Shared inventory/source/browser owners require sequential waves. All 28 tasks have executable verification and at most five authored files. Nine plans preserve the whole scope within that file limit; the parent confirmed that the coarse plan-count target is not a cap.
 
 | Requirement | Planned task coverage |
 | --- | --- |
@@ -101,7 +101,7 @@ All phase behaviors have automated source and browser owners. Final visual evide
 - [x] Sampling continuity: every planned task runs the existing focused source owners.
 - [x] Planned tracer/expansion tasks cover the existing test-owner gaps; execution remains pending.
 - [x] No watch-mode flags.
-- [ ] Feedback latency remains bounded by focused ExUnit checks per task and one browser check per wave.
+- [ ] Feedback latency remains bounded by focused ExUnit per task, a tracer route check, the scoped Data Table responsive owner, and one final wave browser gate.
 - [x] `nyquist_compliant: true` records complete planned feedback coverage; it is not an implementation or runtime pass. `wave_0_complete` remains false until execution proves the owner changes.
 
 **Approval:** executable mapping complete; independent plan review and all runtime acceptance remain pending. No implementation was executed during planning.
