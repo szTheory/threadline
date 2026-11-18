@@ -1292,6 +1292,7 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/components/link_adapter.ex",
   "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
   "lib/threadline/operator_surface/ui/actions.ex",
+  "lib/threadline/operator_surface/ui/data.ex",
   "lib/threadline/operator_surface/ui/display.ex",
   "lib/threadline/operator_surface/ui/page.ex",
   "lib/threadline/operator_surface/ui/form.ex",
