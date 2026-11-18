@@ -38,14 +38,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     zero_count
   )
 
-  @form_contracts [
-    {"checkbox", [~s|type="checkbox"|]},
-    {"switch", ["<UI.Form.switch"]},
-    {"select", [~s|type="select"|]},
-    {"textarea", [~s|type="textarea"|]},
-    {"combobox", ["<UI.Form.combobox"]}
-  ]
-
   @overlay_contracts [
     {"modal", ["def function, do: &UI.Overlay.modal/1"]},
     {"drawer", ["def function, do: &UI.Overlay.drawer/1"]},
@@ -726,9 +718,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "Foundation and form stories keep notes in native docs and real samples in previews" do
     stories = [
       {"foundations/index.story.exs", "Foundation rules",
-       ["<UI.Page.page_header", "<UI.Display.alert"]},
-      {"forms/field.story.exs", "Form variation groups",
-       ["<UI.Form.field", "<UI.Form.error_summary", "<UI.Form.combobox"]}
+       ["<UI.Page.page_header", "<UI.Display.alert"]}
     ]
 
     for {path, purpose, samples} <- stories do
@@ -750,6 +740,26 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         assert template =~ sample, "#{path} must retain the actual production sample #{sample}"
       end
     end
+
+    form_guide = story_file!("forms/field.story.exs")
+
+    [form_doc] =
+      Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, form_guide, capture: :all_but_first)
+
+    [form_template] = Regex.run(~r/~H"""(.*?)"""/s, form_guide, capture: :all_but_first)
+
+    assert form_doc =~ "Form component guide"
+    assert form_doc =~ "fixture provenance"
+    assert form_doc =~ "static component examples do not submit or validate host form data"
+
+    for component <-
+          ~w(label help error input field error_summary field_group radio switch combobox) do
+      assert form_doc =~ "/dev/storybook/components/forms/#{component}"
+    end
+
+    assert form_template =~ "threadline_preview theme=\"dark\""
+    refute form_template =~ "<UI.Form."
+    refute form_template =~ "preview_section"
   end
 
   test "Foundations links focused owners and explains internal helpers in native documentation" do
@@ -891,13 +901,39 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute story_file!("data_display/data_table.story.exs") =~ "Data Display contracts"
   end
 
-  test "form stories cover the UI-SPEC minimum or provide source-backed rationale" do
-    source = story_file!("forms/field.story.exs")
-
-    for {component, markers} <- @form_contracts do
-      assert rendered_or_source_backed?(source, component, markers),
-             "missing form Storybook coverage or source-backed rationale for #{component}"
+  test "Switch and Combobox component stories own their production controls" do
+    for {story, path, function, variation_ids} <- [
+          {ThreadlinePhoenixWeb.Storybook.Components.Forms.SwitchStory,
+           "components/forms/switch.story.exs", :switch, ~w(checked unchecked disabled)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Forms.ComboboxStory,
+           "components/forms/combobox.story.exs", :combobox,
+           ~w(populated empty_value long_options)a}
+        ] do
+      assert_component_story_contract!(
+        story,
+        path,
+        Threadline.OperatorSurface.UI.Form,
+        function,
+        variation_ids,
+        "Form",
+        true
+      )
     end
+
+    switch = story_file!("components/forms/switch.story.exs")
+
+    for state <- ~w(checked unchecked disabled),
+        do: assert(switch =~ "switch-story-single-#{state}")
+
+    assert switch =~ "disabled: disabled.disabled"
+
+    combobox = story_file!("components/forms/combobox.story.exs")
+
+    for state <- ~w(populated empty-value long-options),
+        do: assert(combobox =~ "combobox-story-single-#{state}")
+
+    assert combobox =~ "disabled-input state"
+    assert combobox =~ "global attributes are placed on the outer wrapper"
   end
 
   test "Modal and Drawer keep Storybook documentation outside product compositions" do
@@ -1737,7 +1773,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
          expected_module,
          expected_function,
          expected_ids,
-         component_namespace \\ "Actions"
+         component_namespace \\ "Actions",
+         allow_explicit_id \\ false
        ) do
     Code.ensure_loaded!(module)
     renderer = apply(module, :function, [])
@@ -1757,8 +1794,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert Enum.all?(variations, &(is_binary(&1.note) and String.trim(&1.note) != ""))
 
-    refute Enum.any?(variations, &Map.has_key?(&1.attributes, :id)),
-           "PhoenixStorybook generates stable per-variation component IDs"
+    unless allow_explicit_id do
+      refute Enum.any?(variations, &Map.has_key?(&1.attributes, :id)),
+             "PhoenixStorybook generates stable per-variation component IDs"
+    end
 
     source = story_file!(path)
     assert source =~ "use PhoenixStorybook.Story, :component"

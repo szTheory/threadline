@@ -20,7 +20,7 @@ const captureState =
 const representativeStories = [
   { category: "foundation", path: "/dev/storybook/foundations/index", marker: "Follow what happened" },
   { category: "button", path: "/dev/storybook/components/actions/button", marker: "Open Audit Transaction" },
-  { category: "form", path: "/dev/storybook/forms/field", marker: "Audit Action" },
+  { category: "form", path: "/dev/storybook/forms/field", marker: "" },
   { category: "state", path: "/dev/storybook/states/data_state", marker: "Audit Changes appear after captured database transactions." },
   { category: "overlay", path: "/dev/storybook/overlays/modal", marker: "Review prune confirmation" },
   { category: "drawer", path: "/dev/storybook/overlays/drawer", marker: "Open audit filters" },
@@ -525,6 +525,40 @@ const phase260FocusedStories = [
     ],
   },
   {
+    name: "Switch",
+    path: "/dev/storybook/components/forms/switch",
+    routeKey: "components/forms/switch",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/switch.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.switch/1",
+    purpose: "Switch component variations",
+    fixture: "Fixtures.component_assigns(\"forms\").switch and Fixtures.sample(\"disabled\")",
+    fixtureDetails: "the Show stale Timeline entries switch in checked, unchecked, and reconnecting-disabled states",
+    limitation: "The static examples do not update Timeline settings.",
+    variations: [
+      { id: "checked", componentId: "switch-story-single-checked", role: "switch", name: "Show stale Timeline entries", state: "checked native switch", fixture: "component_assigns(\"forms\").switch", modifierClass: "tl-checkbox tl-switch", elementTag: "INPUT", ariaChecked: true, formControl: { role: "switch", label: "Show stale Timeline entries", type: "checkbox", value: "true", checked: true, disabled: false } },
+      { id: "unchecked", componentId: "switch-story-single-unchecked", role: "switch", name: "Show stale Timeline entries", state: "unchecked native switch", fixture: "component_assigns(\"forms\").switch", modifierClass: "tl-checkbox tl-switch", elementTag: "INPUT", ariaChecked: false, formControl: { role: "switch", label: "Show stale Timeline entries", type: "checkbox", value: "true", checked: false, disabled: false } },
+      { id: "disabled", componentId: "switch-story-single-disabled", role: "switch", name: "Show stale Timeline entries", state: "checked switch disabled while reconnecting", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-checkbox tl-switch", elementTag: "INPUT", ariaChecked: true, formControl: { role: "switch", label: "Show stale Timeline entries", type: "checkbox", value: "true", checked: true, disabled: true } },
+    ],
+  },
+  {
+    name: "Combobox",
+    path: "/dev/storybook/components/forms/combobox",
+    routeKey: "components/forms/combobox",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/combobox.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.combobox/1",
+    purpose: "Combobox component variations",
+    fixture: "Fixtures.component_assigns(\"forms\").combobox",
+    fixtureDetails: "the current support operator value, an empty text value, and long/non-ASCII option labels",
+    limitation: "The static listbox stays closed and does not select an option or query host data.",
+    variations: [
+      { id: "populated", componentId: "combobox-story-single-populated", role: "combobox", name: "Actor", state: "support operator value with two closed-list options", fixture: "component_assigns(\"forms\").combobox and existing actor options", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "support.operator@example.invalid" }, comboboxOptions: { listboxId: "combobox-story-single-populated-listbox", name: "actor", options: [{ label: "Support operator", value: "support.operator@example.invalid" }, { label: "System actor", value: "system:retention" }] } },
+      { id: "empty_value", componentId: "combobox-story-single-empty-value", role: "combobox", name: "Actor", state: "empty text value with the same closed list", fixture: "supported empty string plus existing actor options", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "" }, comboboxOptions: { listboxId: "combobox-story-single-empty-value-listbox", name: "actor", options: [{ label: "Support operator", value: "support.operator@example.invalid" }, { label: "System actor", value: "system:retention" }] } },
+      { id: "long_options", componentId: "combobox-story-single-long-options", role: "combobox", name: "Actor", textIncludes: ["Audit: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", "Subject: Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "closed list with long and non-ASCII option labels", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "" }, comboboxOptions: { listboxId: "combobox-story-single-long-options-listbox", name: "actor", options: [{ label: "Audit: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", value: "audit-long-context" }, { label: "Subject: Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", value: "unicode-subject" }] } },
+    ],
+  },
+  {
     name: "Tabs",
     path: "/dev/storybook/components/page/tabs",
     routeKey: "components/page/tabs",
@@ -587,9 +621,9 @@ const pageStoryDocumentation = {
     limitation: "These are static component previews; they do not establish mounted host routing or behavior.",
   },
   "/dev/storybook/forms/field": {
-    purpose: "Form variation groups",
-    provenance: "Threadline.OperatorSurface.StressFixtures",
-    limitation: "These static examples are controls that do not submit to or change the host application.",
+    purpose: "Form component guide",
+    provenance: "Each linked entry identifies its exact production form renderer and fixture.",
+    limitation: "The guide is documentation only; static component examples do not submit or validate host form data.",
   },
   "/dev/storybook/states/data_state": {
     purpose: "State examples",
@@ -902,6 +936,9 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/forms/error_summary",
   "/dev/storybook/components/forms/field_group",
   "/dev/storybook/components/forms/radio",
+  "/dev/storybook/components/forms/switch",
+  "/dev/storybook/components/forms/combobox",
+  "/dev/storybook/forms/field",
   "/dev/storybook/foundations/index",
   "/dev/storybook/primitives/button",
 ]);
@@ -1148,6 +1185,9 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/forms/error_summary.story.exs",
   "examples/threadline_phoenix/storybook/components/forms/field_group.story.exs",
   "examples/threadline_phoenix/storybook/components/forms/radio.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/switch.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/combobox.story.exs",
+  "examples/threadline_phoenix/storybook/forms/field.story.exs",
   "examples/threadline_phoenix/storybook/primitives/button.story.exs",
   "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
   "examples/threadline_phoenix/storybook/foundations/index.story.exs",
@@ -1695,6 +1735,25 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         await expect(variationBlock.locator(`#${variation.componentId}-error`)).toHaveText(
           variation.formControl.errorText,
         );
+      }
+    }
+    if ("ariaChecked" in variation) {
+      await expect(component).toHaveAttribute("aria-checked", String(variation.ariaChecked));
+    }
+    if ("comboboxOptions" in variation) {
+      await expect(component).toHaveAttribute("aria-expanded", "false");
+      await expect(component).toHaveAttribute("aria-haspopup", "listbox");
+      await expect(component).toHaveAttribute("aria-controls", variation.comboboxOptions.listboxId);
+      await expect(component).toHaveAttribute("aria-autocomplete", "list");
+      const listbox = variationBlock.locator(`#${variation.comboboxOptions.listboxId}`);
+      await expect(listbox).toHaveAttribute("role", "listbox");
+      await expect(listbox).toHaveAttribute("aria-label", variation.comboboxOptions.name);
+      await expect(listbox).toBeHidden();
+      const options = listbox.getByRole("option");
+      await expect(options).toHaveCount(variation.comboboxOptions.options.length);
+      for (const [index, option] of variation.comboboxOptions.options.entries()) {
+        await expect(options.nth(index)).toHaveText(option.label);
+        await expect(options.nth(index)).toHaveAttribute("data-value", option.value);
       }
     }
     if ("errorSummary" in variation) {
@@ -3456,29 +3515,16 @@ async function collectReportedStoryScenario(
       break;
     }
     case "/dev/storybook/forms/field": {
-      const manualError = page.locator("#manual-subject-error");
-      await expect(manualError).toBeVisible();
-      await expect(manualError).toHaveText("Choose an Audit Action before continuing.");
-      const formSamples = await page.locator(".threadline-ui[data-tl-theme]").first().evaluate((root) => ({
-        errorSummary: root.querySelector("#storybook-error-summary")?.textContent?.trim() ?? null,
-        errors: Array.from(root.querySelectorAll<HTMLElement>(".tl-error")).map((element) => {
-          const bounds = element.getBoundingClientRect();
-          const parent = element.parentElement;
-          const parentBounds = parent?.getBoundingClientRect();
-          return {
-            id: element.id || null,
-            text: (element.innerText || element.textContent || "").trim(),
-            className: element.className,
-            fieldContainer: parent?.className ?? null,
-            rect: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height },
-            fieldRect: parentBounds
-              ? { x: parentBounds.x, y: parentBounds.y, width: parentBounds.width, height: parentBounds.height }
-              : null,
-          };
-        }),
-      }));
+      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+      const docBody = page.locator("#psb-doc-next").first();
+      const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/forms/"]');
+      await expect(preview.locator(".tl-label, .tl-control, .tl-error, .tl-radio-group, .tl-switch, .tl-combobox")).toHaveCount(0);
+      await expect(ownerLinks, "form guide links directly to each focused form component").toHaveCount(10);
+      const hrefs = await ownerLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
+      expect(new Set(hrefs).size, "form guide links must resolve to unique owners").toBe(hrefs.length);
+      for (const href of hrefs) expect(href).toMatch(/^\/dev\/storybook\/components\/forms\//);
       scenario = {
-        ...formSamples,
+        focusedFormLinks: hrefs,
         nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
       };
       break;
