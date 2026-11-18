@@ -14,6 +14,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DisclosuresStory do
     modal and drawer examples live in separate stories so a fixed layer cannot cover this page.
     Keyboard contract: the disclosure exposes its state through `aria-expanded` and keeps its
     panel associated with the trigger. This preview does not verify mounted keyboard focus.
+    The CSV and NDJSON menu entries are disabled visual samples; the mounted Timeline owns real exports.
     Preview limitation: These previews do not establish host authorization or keyboard-focus behavior.
     """
   end
@@ -59,8 +60,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DisclosuresStory do
               <:trigger>
                 <span class="tl-button tl-button--secondary">Export actions</span>
               </:trigger>
-              <a href="/audit/exports" role="menuitem" class="tl-link">Download CSV</a>
-              <a href="/audit/exports" role="menuitem" class="tl-link">Download NDJSON</a>
+              <span role="menuitem" aria-disabled="true" tabindex="-1" class="tl-link">Download CSV</span>
+              <span role="menuitem" aria-disabled="true" tabindex="-1" class="tl-link">Download NDJSON</span>
             </UI.Overlay.dropdown>
           </UI.Display.cluster>
 

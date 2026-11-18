@@ -1180,6 +1180,11 @@ async function collectOrdinaryCoverageStoryEvidence(
   const countRows = region.locator(".tl-coverage-verdict__count");
   const nextStep = region.locator(".tl-coverage-verdict__next-step");
   const expectedHeading = "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.";
+  const expectedCounts = [
+    { label: "Covered", value: "3" },
+    { label: "Needs capture", value: "0" },
+    { label: "Expected gaps", value: "1" },
+  ];
   const expectedNextStep = "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.";
 
   await expectThreadlinePreview(page, story.marker);
@@ -1190,8 +1195,49 @@ async function collectOrdinaryCoverageStoryEvidence(
   await expect(region).toHaveCount(1);
   await expect(status).toHaveText("Ready for tracked tables");
   await expect(heading).toHaveText(expectedHeading);
-  await expect(countRows).toHaveCount(3);
   await expect(nextStep).toHaveText(expectedNextStep);
+
+  const responsiveMetrics = [];
+  let hiddenCountNegativeControl = null;
+  for (const width of coverageEvidenceWidths) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
+    expect(page.viewportSize()?.width, `Coverage metric viewport width`).toBe(width);
+    await expect(region, `Coverage verdict is rendered at ${width}px`).toBeVisible();
+    await expect(countRows, `Coverage metric cards at ${width}px`).toHaveCount(expectedCounts.length);
+
+    const actualCounts = [];
+    for (const [index, count] of expectedCounts.entries()) {
+      const row = countRows.nth(index);
+      const label = row.locator("dt");
+      const value = row.locator("dd");
+      await expect(row, `Coverage ${count.label} card at ${width}px`).toBeVisible();
+      await assertRequiredStoryText(label, count.label, `Coverage ${count.label} label at ${width}px`);
+      await assertRequiredStoryText(value, count.value, `Coverage ${count.label} value at ${width}px`);
+      actualCounts.push({ label: await label.innerText(), value: await value.innerText() });
+    }
+    expect(actualCounts, `Coverage count label/value pairs at ${width}px`).toEqual(expectedCounts);
+
+    const layout = await measureVisibleStoryContent(page);
+    const countTargets = layout.targets.filter((target) =>
+      target.className.split(/\s+/).includes("tl-coverage-verdict__count") ||
+      expectedCounts.some((count) => [count.label, count.value].includes(target.text)),
+    );
+    const clipping = countTargets.flatMap((target) => target.clippingAncestors.map((ancestor) => ({
+      target: target.text,
+      targetClass: target.className,
+      ancestor,
+    })));
+    expect(layout.document.horizontalOverflow, `Coverage has no page overflow at ${width}px`).toBeLessThanOrEqual(1);
+    expect(clipping, `Coverage metric text is not clipped at ${width}px`).toEqual([]);
+
+    if (width === 1280) {
+      hiddenCountNegativeControl = await runHiddenStoryTextNegativeControl(countRows.nth(0), "Covered");
+      expect(hiddenCountNegativeControl.passed, "the visibility predicate must reject a CSS-hidden Coverage metric card").toBe(true);
+      await expect(countRows.nth(0), "the negative control restores the first Coverage metric card").toBeVisible();
+    }
+    responsiveMetrics.push({ width, actualCounts, document: layout.document, clipping });
+  }
 
   const productText = (await storyContent.innerText()).replace(/\s+/g, " ").trim();
   for (const annotation of [
@@ -1213,7 +1259,7 @@ async function collectOrdinaryCoverageStoryEvidence(
   const artifact = await retainEvidence(
     testInfo,
     "coverage-story-observation.json",
-    `${JSON.stringify({ route: story.path, status: await status.innerText(), heading: await heading.innerText(), productText }, null, 2)}\n`,
+    `${JSON.stringify({ route: story.path, status: await status.innerText(), heading: await heading.innerText(), productText, responsiveMetrics, hiddenCountNegativeControl }, null, 2)}\n`,
     "application/json",
     target,
   );
@@ -2407,6 +2453,13 @@ async function collectReportedStoryScenario(
       await expect(preview).toContainText("Show Audit Action details");
       await expect(preview).not.toContainText("Keyboard contract");
       await expect(preview).toContainText("Audit Action");
+      const exportMenuItems = preview.locator("#storybook-dropdown-menu [role=menuitem]");
+      await expect(exportMenuItems).toHaveCount(2);
+      await expect(exportMenuItems.nth(0)).toHaveText("Download CSV");
+      await expect(exportMenuItems.nth(0)).toHaveAttribute("aria-disabled", "true");
+      await expect(exportMenuItems.nth(1)).toHaveText("Download NDJSON");
+      await expect(exportMenuItems.nth(1)).toHaveAttribute("aria-disabled", "true");
+      await expect(preview.locator('a[href^="/audit/exports"]')).toHaveCount(0);
       scenario = {
         disclosureSamples: await preview.innerText(),
         nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),

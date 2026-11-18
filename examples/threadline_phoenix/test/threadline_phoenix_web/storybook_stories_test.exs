@@ -316,6 +316,16 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert disclosure_template =~ "Recent audit activity is available for review."
     assert disclosure_doc =~ "Keyboard contract"
     assert disclosure_doc =~ "aria-expanded"
+    assert disclosure_doc =~ "disabled visual samples"
+    assert disclosure_doc =~ "mounted Timeline owns real exports"
+
+    assert disclosure_template =~
+             ~s|<span role="menuitem" aria-disabled="true" tabindex="-1" class="tl-link">Download CSV</span>|
+
+    assert disclosure_template =~
+             ~s|<span role="menuitem" aria-disabled="true" tabindex="-1" class="tl-link">Download NDJSON</span>|
+
+    refute disclosure_template =~ "href=\"/audit/exports"
     refute disclosure_template =~ "Keyboard contract"
     refute disclosure_template =~ "aria-expanded"
 
