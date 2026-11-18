@@ -133,7 +133,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
         <% aria_describedby = [
           @help_text && @help_id,
           @errors != [] && @error_id
-        ] |> Enum.reject(&is_nil/1) |> Enum.join(" ") %>
+        ] |> Enum.filter(&is_binary/1) |> Enum.join(" ") %>
 
         <.input
           id={@id}

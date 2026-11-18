@@ -466,11 +466,11 @@ const phase260FocusedStories = [
     fixtureDetails: "the existing Audit Action field, its help and error messages, and the disabled reconnecting state",
     limitation: "These static fields do not submit or validate host form data.",
     variations: [
-      { id: "ordinary", componentId: "field-story-single-ordinary", role: "textbox", name: "Audit Action", state: "enabled text field without a message", fixture: "Fixtures.component_assigns(\"forms\").field", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened" } },
+      { id: "ordinary", componentId: "field-story-single-ordinary", role: "textbox", name: "Audit Action", state: "enabled text field without a message", fixture: "Fixtures.component_assigns(\"forms\").field", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", describedBy: null } },
       { id: "with_help", componentId: "field-story-single-with-help", role: "textbox", name: "Audit Action", state: "help text associated with the control", fixture: "Fixtures.component_assigns(\"forms\").help", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", describedBy: "field-story-single-with-help-help", helpText: "Use the exact Audit Action name when filtering." } },
       { id: "invalid", componentId: "field-story-single-invalid", role: "textbox", name: "Retention policy", state: "invalid retention policy with its associated message", fixture: "Fixtures.component_assigns(\"forms\").error", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Retention policy", type: "text", value: "policy.unknown", describedBy: "field-story-single-invalid-error", errorText: "Choose a valid retention policy before confirming." } },
-      { id: "disabled", componentId: "field-story-single-disabled", role: "textbox", name: "Audit Action", state: "disabled field while the source is reconnecting", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", disabled: true } },
-      { id: "empty_value", componentId: "field-story-single-empty-value", role: "textbox", name: "Audit Action", state: "enabled empty value without an error", fixture: "supported empty text value", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "" } },
+      { id: "disabled", componentId: "field-story-single-disabled", role: "textbox", name: "Audit Action", state: "disabled field while the source is reconnecting", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", disabled: true, describedBy: null } },
+      { id: "empty_value", componentId: "field-story-single-empty-value", role: "textbox", name: "Audit Action", state: "enabled empty value without an error", fixture: "supported empty text value", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "", describedBy: null } },
     ],
   },
   {
@@ -1623,7 +1623,11 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         else await expect(control).toBeEnabled();
       }
       if ("describedBy" in variation.formControl) {
-        await expect(control).toHaveAttribute("aria-describedby", variation.formControl.describedBy);
+        if (variation.formControl.describedBy === null) {
+          await expect(control).not.toHaveAttribute("aria-describedby");
+        } else {
+          await expect(control).toHaveAttribute("aria-describedby", variation.formControl.describedBy);
+        }
       }
       if ("helpText" in variation.formControl) {
         await expect(variationBlock.locator(`#${variation.componentId}-help`)).toHaveText(
