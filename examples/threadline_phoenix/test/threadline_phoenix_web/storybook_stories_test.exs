@@ -990,7 +990,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     toast = story_file!("components/overlays/toast.story.exs")
     assert toast =~ "Fixtures.sample(\"stale\")"
     assert toast =~ "Fixtures.sample(\"long_string\")"
-    assert toast =~ "transform: translateZ(0); min-height: 16rem; width: 100%;"
+
+    assert toast =~
+             "transform: translateZ(0); min-height: 16rem; width: min(360px, calc(100vw - var(--tl-space-8)));"
+
     assert toast =~ "max-width: min(360px, calc(100% - var(--tl-space-8)));"
     assert toast =~ "story-only cap leaves the production viewport rule intact"
     assert toast =~ "local preview"
@@ -2231,7 +2234,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              "def function, do: &UI.#{component_namespace}.#{expected_function}/1"
 
     assert source =~ "def imports do"
-    assert source =~ "threadline_preview theme=\"dark\""
+    assert source =~ "threadline_preview"
+    assert source =~ "theme=\"dark\""
     refute source =~ "preview_section"
   end
 

@@ -32,7 +32,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ToastStory do
 
   def template do
     """
-    <.threadline_preview theme="dark" style="transform: translateZ(0); min-height: 16rem; width: 100%;">
+    <.threadline_preview
+      theme="dark"
+      style="transform: translateZ(0); min-height: 16rem; width: min(360px, calc(100vw - var(--tl-space-8)));"
+    >
       <.psb-variation />
     </.threadline_preview>
     """
