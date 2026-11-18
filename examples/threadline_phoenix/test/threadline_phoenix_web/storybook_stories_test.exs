@@ -991,6 +991,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert toast =~ "Fixtures.sample(\"stale\")"
     assert toast =~ "Fixtures.sample(\"long_string\")"
     assert toast =~ "transform: translateZ(0); min-height: 16rem;"
+    assert toast =~ "max-width: min(360px, calc(100% - var(--tl-space-8)));"
+    assert toast =~ "story-only cap leaves the production viewport rule intact"
     assert toast =~ "local preview"
 
     reconnect = story_file!("components/overlays/reconnect_banner.story.exs")

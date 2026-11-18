@@ -2247,18 +2247,43 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         const previewRect = preview?.getBoundingClientRect();
         return {
           transform: preview ? getComputedStyle(preview).transform : "none",
-          toast: { left: toastRect.left, right: toastRect.right, top: toastRect.top, bottom: toastRect.bottom },
+          toast: {
+            left: toastRect.left,
+            right: toastRect.right,
+            top: toastRect.top,
+            bottom: toastRect.bottom,
+            width: toastRect.width,
+          },
           preview: previewRect
-            ? { left: previewRect.left, right: previewRect.right, top: previewRect.top, bottom: previewRect.bottom }
+            ? {
+                left: previewRect.left,
+                right: previewRect.right,
+                top: previewRect.top,
+                bottom: previewRect.bottom,
+                width: previewRect.width,
+              }
             : null,
         };
       });
       expect(containment.transform, "the fixed toast is contained by its own preview wrapper").not.toBe("none");
       expect(containment.preview).not.toBeNull();
-      expect(containment.toast.left).toBeGreaterThanOrEqual(containment.preview!.left - 1);
-      expect(containment.toast.right).toBeLessThanOrEqual(containment.preview!.right + 1);
-      expect(containment.toast.top).toBeGreaterThanOrEqual(containment.preview!.top - 1);
-      expect(containment.toast.bottom).toBeLessThanOrEqual(containment.preview!.bottom + 1);
+      const bounds = JSON.stringify(containment);
+      expect(
+        containment.toast.left,
+        `toast stays inside its narrow preview: ${bounds}`,
+      ).toBeGreaterThanOrEqual(containment.preview!.left - 1);
+      expect(
+        containment.toast.right,
+        `toast stays inside its narrow preview: ${bounds}`,
+      ).toBeLessThanOrEqual(containment.preview!.right + 1);
+      expect(
+        containment.toast.top,
+        `toast stays inside its preview height: ${bounds}`,
+      ).toBeGreaterThanOrEqual(containment.preview!.top - 1);
+      expect(
+        containment.toast.bottom,
+        `toast stays inside its preview height: ${bounds}`,
+      ).toBeLessThanOrEqual(containment.preview!.bottom + 1);
     }
     if ("lifecycleClass" in variation) {
       const lifecycleRoot = component.locator("xpath=ancestor::*[@data-phx-main][1]");
