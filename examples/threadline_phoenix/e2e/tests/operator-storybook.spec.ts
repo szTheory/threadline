@@ -4695,6 +4695,8 @@ async function exercisePhase261CatalogRoute(
 ) {
   const target = evidenceTargetForStory(testInfo, story.path);
   const caseKey = testInfo.title.replace(/[^a-zA-Z0-9-]/g, "-").toLowerCase();
+  const storySource = readFileSync(resolve(repositoryRoot, story.sourcePath), "utf8");
+  const hasThreadlinePreview = storySource.includes("threadline_preview");
   const finishResourceCapture = beginResourceCapture(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(storybookIndexPath);
@@ -4706,9 +4708,15 @@ async function exercisePhase261CatalogRoute(
   await routeLink.press("Enter");
   await page.waitForURL((url) => url.pathname === story.path);
   await expect(page.locator("#psb-live-container")).toBeVisible();
-  await expect(page.locator(".threadline-ui[data-tl-theme]").first()).toBeVisible();
+  if (hasThreadlinePreview) {
+    await expect(page.locator(".threadline-ui[data-tl-theme]:visible").first()).toBeVisible();
+  } else {
+    expect(storySource).toContain("Storybook documentation only.");
+    await expect(page.locator("main h1").first()).toBeVisible();
+    await expect(page.locator(".threadline-ui[data-tl-theme]")).toHaveCount(0);
+  }
   if (expectedContent) {
-    await expect(page.locator(".threadline-ui").first()).toContainText(expectedContent);
+    await expect(page.locator(".threadline-ui[data-tl-theme]:visible").first()).toContainText(expectedContent);
   }
 
   const sourceOwners = story.sourceRefs.map((reference) => {
@@ -4741,9 +4749,19 @@ async function exercisePhase261CatalogRoute(
       await setStorybookColorMode(page, shellMode);
       const layout = await page.evaluate(() => {
         const documentWidth = document.documentElement.clientWidth;
-        const previewRects = Array.from(
+        const visiblePreviews = Array.from(
           document.querySelectorAll<HTMLElement>(".threadline-ui[data-tl-theme]"),
-        ).map((element) => {
+        ).filter((element) => {
+          const styles = getComputedStyle(element);
+          const bounds = element.getBoundingClientRect();
+          return (
+            styles.display !== "none" &&
+            styles.visibility !== "hidden" &&
+            bounds.width > 0 &&
+            bounds.height > 0
+          );
+        });
+        const previewRects = visiblePreviews.map((element) => {
           const bounds = element.getBoundingClientRect();
           return { left: bounds.left, right: bounds.right, width: bounds.width };
         });
@@ -4752,9 +4770,7 @@ async function exercisePhase261CatalogRoute(
           documentWidth,
           documentScrollWidth: document.documentElement.scrollWidth,
           previewRects,
-          productThemes: Array.from(
-            document.querySelectorAll<HTMLElement>(".threadline-ui[data-tl-theme]"),
-          ).map((element) => element.dataset.tlTheme ?? ""),
+          productThemes: visiblePreviews.map((element) => element.dataset.tlTheme ?? ""),
           cssZoom: getComputedStyle(document.documentElement).zoom,
           visualViewportScale: window.visualViewport?.scale ?? null,
           devicePixelRatio: window.devicePixelRatio,
@@ -4762,11 +4778,16 @@ async function exercisePhase261CatalogRoute(
       });
       expect(layout.viewportWidth).toBe(width);
       expect(layout.documentScrollWidth).toBeLessThanOrEqual(layout.documentWidth);
-      expect(layout.previewRects.length).toBeGreaterThan(0);
-      expect(
-        layout.previewRects.every((bounds) => bounds.left >= 0 && bounds.right <= layout.documentWidth + 1),
-      ).toBe(true);
-      expect(layout.productThemes.every(Boolean)).toBe(true);
+      if (hasThreadlinePreview) {
+        expect(layout.previewRects.length).toBeGreaterThan(0);
+        expect(
+          layout.previewRects.every((bounds) => bounds.left >= 0 && bounds.right <= layout.documentWidth + 1),
+        ).toBe(true);
+        expect(layout.productThemes.every(Boolean)).toBe(true);
+      } else {
+        expect(layout.previewRects).toEqual([]);
+        expect(layout.productThemes).toEqual([]);
+      }
 
       const screenshot = await retainEvidence(
         testInfo,
@@ -4785,6 +4806,7 @@ async function exercisePhase261CatalogRoute(
     captureState: target.state,
     captureId: target.runId,
     route: story.path,
+    previewBoundary: hasThreadlinePreview ? "threadline-ui" : "native-documentation",
     sourceOwners,
     servingAppIdentity: servingIdentity,
     observations,
