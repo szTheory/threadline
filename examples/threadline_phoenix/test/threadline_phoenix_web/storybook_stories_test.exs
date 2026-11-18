@@ -321,14 +321,19 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert code_block_source =~ "It does not execute or fetch the represented data"
   end
 
-  test "Phase260 Page Header and Pager stories own their production renderers and variations" do
+  test "Phase260 Page component stories own their production renderers and variations" do
     for {story, path, function, variation_ids} <- [
           {ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory,
            "components/page/page_header.story.exs", :page_header,
            ~w(title_only with_actions long_title)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory,
            "components/page/pager.story.exs", :pager,
-           ~w(zero one many older_boundary newer_boundary)a}
+           ~w(zero one many older_boundary newer_boundary)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.ToolbarStory,
+           "components/page/toolbar.story.exs", :toolbar, ~w(ordinary disabled long_content)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory,
+           "components/page/detail_header.story.exs", :detail_header,
+           ~w(ordinary metadata with_actions long_reference)a}
         ] do
       assert_component_story_contract!(
         story,
@@ -357,7 +362,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     for route <- [
           "/dev/storybook/components/page/page_header",
-          "/dev/storybook/components/page/pager"
+          "/dev/storybook/components/page/pager",
+          "/dev/storybook/components/page/toolbar",
+          "/dev/storybook/components/page/detail_header"
         ] do
       assert focused_paths =~ route
     end
@@ -366,6 +373,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "examples/threadline_phoenix/storybook/components/page/index.exs",
           "examples/threadline_phoenix/storybook/components/page/page_header.story.exs",
           "examples/threadline_phoenix/storybook/components/page/pager.story.exs",
+          "examples/threadline_phoenix/storybook/components/page/toolbar.story.exs",
+          "examples/threadline_phoenix/storybook/components/page/detail_header.story.exs",
           "lib/threadline/operator_surface/ui/page.ex"
         ] do
       assert receipt_sources =~ source
@@ -373,7 +382,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     for {slug, label, index} <- [
           {"page_header", "Page Header", 0},
-          {"pager", "Pager", 1}
+          {"pager", "Pager", 1},
+          {"toolbar", "Toolbar", 2},
+          {"detail_header", "Detail Header", 3}
         ] do
       assert page_index =~ "entry(\"#{slug}\"), do: [name: \"#{label}\", index: #{index}]"
     end
@@ -390,6 +401,18 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert pager_source =~ "newer_boundary"
     normalized_pager_source = Regex.replace(~r/\s+/, pager_source, " ")
     assert normalized_pager_source =~ "do not update a mounted query"
+
+    toolbar_source = story_file!("components/page/toolbar.story.exs")
+    assert toolbar_source =~ "Fixtures.sample(\"disabled\")"
+    assert toolbar_source =~ "Fixtures.sample(\"long_string\")"
+    assert toolbar_source =~ "disabled>Apply filters"
+    assert toolbar_source =~ "static toolbar does not submit filters or query host records"
+
+    detail_header_source = story_file!("components/page/detail_header.story.exs")
+    assert detail_header_source =~ "Fixtures.sample(\"long_id\")"
+    assert detail_header_source =~ "Copy Audit Transaction reference"
+    assert detail_header_source =~ "metadata"
+    assert detail_header_source =~ "clipboard content from a mounted record"
   end
 
   test "stress session adapter source-anchors and fails closed while decoding the ledger" do

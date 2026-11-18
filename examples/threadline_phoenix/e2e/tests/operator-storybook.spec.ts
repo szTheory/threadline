@@ -349,6 +349,41 @@ const phase260FocusedStories = [
       { id: "newer_boundary", componentId: "pager-story-single-newer-boundary", role: "generic", name: "", textIncludes: ["Showing 50 of 10,000+ matching changes"], state: "newest boundary disables Newer", fixture: "Fixtures.sample(\"pagination_boundary\")", elementTag: "NAV", pagerButtons: [{ name: "Newer", disabled: true }, { name: "Older", disabled: false }] },
     ],
   },
+  {
+    name: "Toolbar",
+    path: "/dev/storybook/components/page/toolbar",
+    routeKey: "components/page/toolbar",
+    sourcePath: "examples/threadline_phoenix/storybook/components/page/toolbar.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Page.toolbar/1",
+    purpose: "Toolbar component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "disabled and long_string samples plus the fixed ticket.reopened filter label",
+    limitation: "The static toolbar does not submit filters or query host records.",
+    variations: [
+      { id: "ordinary", componentId: "toolbar-story-single-ordinary", role: "search", name: "", textIncludes: ["Audit Action", "Apply filters"], state: "ordinary filter and apply controls", fixture: "fixed ticket.reopened label", modifierClass: "tl-toolbar", elementTag: "DIV", fieldLabel: "Audit Action", fieldValue: "ticket.reopened", nestedButton: "Apply filters" },
+      { id: "disabled", componentId: "toolbar-story-single-disabled", role: "search", name: "", textIncludes: ["Audit Action", "Apply filters"], state: "toolbar with disabled child controls", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-toolbar", elementTag: "DIV", ariaDisabled: true, fieldLabel: "Audit Action", fieldValue: "ticket.reopened", disabledChildren: [{ role: "textbox", name: "Audit Action" }, { role: "button", name: "Apply filters" }] },
+      { id: "long_content", componentId: "toolbar-story-single-long-content", role: "search", name: "", textIncludes: ["Audit Action", "Apply filters"], state: "long field guidance wraps without losing its fixture text", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-toolbar", elementTag: "DIV", fieldLabel: "Audit Action", fieldValue: "ticket.reopened", contextText: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer." },
+    ],
+  },
+  {
+    name: "Detail Header",
+    path: "/dev/storybook/components/page/detail_header",
+    routeKey: "components/page/detail_header",
+    sourcePath: "examples/threadline_phoenix/storybook/components/page/detail_header.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Page.detail_header/1",
+    purpose: "Detail Header component variations",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "the fixed Audit Transaction title, actor/action metadata, and long_id sample",
+    limitation: "they do not navigate or deliver clipboard content from a mounted record.",
+    variations: [
+      { id: "ordinary", componentId: "detail-header-story-single-ordinary", role: "generic", name: "", text: "Audit Transaction #4521", state: "required detail title only", fixture: "fixed Audit Transaction title", modifierClass: "tl-detail-header", elementTag: "HEADER" },
+      { id: "metadata", componentId: "detail-header-story-single-metadata", role: "generic", name: "", textIncludes: ["Actor", "support.operator@example.invalid", "Audit Action", "ticket.reopened"], state: "actor and Audit Action metadata", fixture: "fixed product-shaped metadata", modifierClass: "tl-detail-header", elementTag: "HEADER" },
+      { id: "with_actions", componentId: "detail-header-story-single-with-actions", role: "generic", name: "", text: "Audit Transaction #4521 Compare changes", state: "detail title with an unbound action", fixture: "fixed Audit Transaction title", modifierClass: "tl-detail-header", elementTag: "HEADER", nestedButton: "Compare changes" },
+      { id: "long_reference", componentId: "detail-header-story-single-long-reference", role: "generic", name: "", textIncludes: ["Audit Transaction #4521", "Copy"], state: "complete long Audit Transaction reference in metadata", fixture: "Fixtures.sample(\"long_id\")", modifierClass: "tl-detail-header", elementTag: "HEADER", referenceValue: "chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", copyLabel: "Copy Audit Transaction reference" },
+    ],
+  },
 ] as const;
 const overlayNativeDocumentation = {
   "/dev/storybook/overlays/modal": {
@@ -681,6 +716,8 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/display/code_block",
   "/dev/storybook/components/page/page_header",
   "/dev/storybook/components/page/pager",
+  "/dev/storybook/components/page/toolbar",
+  "/dev/storybook/components/page/detail_header",
   "/dev/storybook/foundations/index",
   "/dev/storybook/primitives/button",
 ]);
@@ -915,6 +952,8 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/page/index.exs",
   "examples/threadline_phoenix/storybook/components/page/page_header.story.exs",
   "examples/threadline_phoenix/storybook/components/page/pager.story.exs",
+  "examples/threadline_phoenix/storybook/components/page/toolbar.story.exs",
+  "examples/threadline_phoenix/storybook/components/page/detail_header.story.exs",
   "examples/threadline_phoenix/storybook/foundations/index.story.exs",
   "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/components/link_adapter.ex",
   "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
@@ -1417,7 +1456,22 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     if ("modifierClass" in variation) {
       expect(await component.getAttribute("class")).toContain(variation.modifierClass);
     }
-    if (variation.role === "alert") await expect(component).toHaveAttribute("role", "alert");
+    if (variation.role === "alert" || variation.role === "search") {
+      await expect(component).toHaveAttribute("role", variation.role);
+    }
+    if ("ariaDisabled" in variation) {
+      await expect(component).toHaveAttribute("aria-disabled", String(variation.ariaDisabled));
+    }
+    if ("fieldValue" in variation && "fieldLabel" in variation) {
+      await expect(component.getByRole("textbox", { name: variation.fieldLabel, exact: true })).toHaveValue(
+        variation.fieldValue,
+      );
+    }
+    if ("disabledChildren" in variation) {
+      for (const child of variation.disabledChildren) {
+        await expect(component.getByRole(child.role, { name: child.name, exact: true })).toBeDisabled();
+      }
+    }
     if (variation.role === "img") await expect(component).toHaveAttribute("alt", variation.name);
     if ("imageAlt" in variation) await expect(component).toHaveAttribute("alt", variation.imageAlt);
     if (variation.elementTag === "IMG") {
