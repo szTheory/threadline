@@ -160,13 +160,29 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       ~w(default disabled long_label)a
     )
 
-    assert_component_story_contract!(
-      ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory,
-      "components/actions/link.story.exs",
-      Threadline.OperatorSurface.UI.Actions,
-      :link,
-      ~w(deep back long_reference)a
-    )
+    link_story = ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory
+    Code.ensure_loaded!(link_story)
+    link_renderer = apply(link_story, :function, [])
+
+    assert {:module, ^link_story} = :erlang.fun_info(link_renderer, :module)
+    assert {:name, :link_for_story} = :erlang.fun_info(link_renderer, :name)
+    assert {:arity, 1} = :erlang.fun_info(link_renderer, :arity)
+
+    link_variations = apply(link_story, :variations, [])
+    assert Enum.map(link_variations, & &1.id) == ~w(deep back long_reference)a
+
+    assert Enum.all?(
+             link_variations,
+             &(is_binary(&1.description) and String.trim(&1.description) != "")
+           )
+
+    assert Enum.all?(link_variations, &(is_binary(&1.note) and String.trim(&1.note) != ""))
+
+    link_source = story_file!("components/actions/link.story.exs")
+    assert link_source =~ "def function, do: &link_for_story/1"
+    assert link_source =~ "def link_for_story(assigns), do: UI.Actions.link(assigns)"
+    assert link_source =~ "use PhoenixStorybook.Story, :component"
+    refute link_source =~ "preview_section"
 
     root_index = story_file!("index.exs")
     actions_index = story_file!("components/actions/index.exs")

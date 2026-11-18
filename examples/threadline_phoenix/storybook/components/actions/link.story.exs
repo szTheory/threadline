@@ -18,11 +18,17 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory do
 
         The fragments keep this static preview local. Mounted navigation and authorization
         remain owned by the host application.
+
+        PhoenixStorybook 1.2.0 imports Phoenix.Component.link/1 while rendering component
+        stories, so this story uses a one-line adapter that delegates directly to the production
+        UI.Actions.link/1 function to avoid the import-name collision.
         """)
     }
   end
 
-  def function, do: &UI.Actions.link/1
+  def function, do: &link_for_story/1
+
+  def link_for_story(assigns), do: UI.Actions.link(assigns)
 
   def imports do
     [{Wrapper, [threadline_preview: 1]}]

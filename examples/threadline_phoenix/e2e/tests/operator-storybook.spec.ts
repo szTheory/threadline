@@ -3192,7 +3192,10 @@ test("Phase260 focused component retained primitive gallery (primitives/button)"
   const preview = page.locator(".threadline-ui[data-tl-theme]").first();
   await expect(preview).toContainText("Refresh Timeline");
   await expect(preview).toContainText("Audit Changes");
-  await expect(preview.getByRole("button", { name: "Open Audit Transaction", exact: true })).toBeVisible();
+  const openTransactionButtons = preview.getByRole("button", { name: "Open Audit Transaction", exact: true });
+  await expect(openTransactionButtons, "the retained gallery keeps both transaction examples").toHaveCount(2);
+  await expect(openTransactionButtons.first()).toBeVisible();
+  await expect(openTransactionButtons.nth(1)).toBeVisible();
   await expect(preview.getByRole("link", { name: "Return to Timeline", exact: true })).toHaveAttribute("href", "/audit");
   await expect(preview.getByRole("status")).toContainText("Loading Timeline Entry");
   await expectNoHorizontalOverflow(page);
