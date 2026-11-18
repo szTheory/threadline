@@ -17,7 +17,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ToastStory do
 
         Fixture provenance: `Fixtures.sample("stale")` and `Fixtures.sample("long_string")`.
         The fixed toast's max width is capped to its local preview column so it stays readable in
-        narrow Storybook layouts. This story-only cap leaves the production viewport rule intact.
+        narrow Storybook layouts; the preview also reserves enough height for its bottom inset.
+        These story-only bounds leave the production viewport rule intact.
         The Close control dismisses only the local preview; it does not establish a host
         notification or lifecycle.
         """)
@@ -34,7 +35,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ToastStory do
     """
     <.threadline_preview
       theme="dark"
-      style="transform: translateZ(0); min-height: 16rem; width: min(360px, calc(100vw - var(--tl-space-8)));"
+      style="transform: translateZ(0); min-height: 20rem; width: min(360px, calc(100vw - var(--tl-space-8)));"
     >
       <.psb-variation />
     </.threadline_preview>
