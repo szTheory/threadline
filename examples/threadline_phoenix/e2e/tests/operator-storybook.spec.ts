@@ -740,7 +740,7 @@ const phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
     purpose: "Loading semantic state",
-    fixture: "fixed production loading copy",
+    fixture: "production renderer's fixed copy",
     fixtureDetails: "the loading dispatch retains role=status and aria-busy=true",
     limitation: "This static preview does not start or measure an asynchronous request.",
     variations: [
@@ -755,7 +755,7 @@ const phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
     purpose: "Fallback error state",
-    fixture: "fixed production fallback copy",
+    fixture: "production renderer's fixed error copy",
     fixtureDetails: "unknown reason dispatch uses the distinct alert and retry/log guidance",
     limitation: "This static preview does not simulate a failed host request or retry.",
     variations: [
@@ -942,7 +942,7 @@ const pageStoryDocumentation = {
     limitation: "The guide is documentation only; static component examples do not submit or validate host form data.",
   },
   "/dev/storybook/states/data_state": {
-    purpose: "Semantic state owners",
+    purpose: "State renderer guide",
     provenance: "static production-renderer examples",
     limitation: "they do not exercise mounted authorization, database reads, refresh, or host state.",
   },

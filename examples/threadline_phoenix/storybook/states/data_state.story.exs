@@ -3,7 +3,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.States.DataStateStory do
 
   def doc do
     """
-    Semantic state owners
+    State renderer guide
 
     `UI.Data.data_state/1` dispatches to focused stories so each state can be reviewed and linked
     independently. These links document static production-renderer examples; they do not exercise
