@@ -15,6 +15,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.StatTileStory do
         These variations render the production `Threadline.OperatorSurface.UI.Display.stat_tile/1`
         with counts from the deterministic zero-count and Export fixture sets.
 
+        Fixture provenance: the values come from `ThreadlinePhoenixWeb.Storybook.Fixtures`.
+
         The values show the number of fixture records represented in each example. The long-label
         variation reuses the existing long-string fixture; no records are added to create it.
         """)

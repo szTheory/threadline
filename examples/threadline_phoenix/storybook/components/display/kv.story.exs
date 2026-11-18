@@ -15,6 +15,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.KvStory do
         These variations render the production `Threadline.OperatorSurface.UI.Display.kv/1` with
         ordinary, null-field, timezone-boundary, and long-value examples.
 
+        Fixture provenance: null, timezone, long, and non-ASCII values come from
+        `ThreadlinePhoenixWeb.Storybook.Fixtures`; ordinary values are fixed audit labels.
+
         The null-field example spells the missing value as `null` and keeps an empty string as a
         separate value. The timezone example preserves both the UTC and America/New_York text.
         """)

@@ -17,6 +17,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.RefStory do
         These examples render `Threadline.OperatorSurface.UI.Display.ref/1` with an ordinary
         Audit Change reference, a long identifier, non-ASCII text, and the null-field fixture.
 
+        Fixture provenance: long, non-ASCII, and null inputs come from
+        `ThreadlinePhoenixWeb.Storybook.Fixtures`; the ordinary identifier is reused from the
+        existing Data Display example.
+
         Each variation uses a specific copy label. The static preview exposes the component's
         copy affordance and full-value fallback; it does not verify clipboard delivery.
         """)

@@ -15,6 +15,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.CodeBlockStory do
         These variations render the production `Threadline.OperatorSurface.UI.Display.code_block/1`
         with ordinary JSON, a long audit summary, non-ASCII fixture text, and a null field.
 
+        Fixture provenance: long, non-ASCII, timezone, and null-field values come from
+        `ThreadlinePhoenixWeb.Storybook.Fixtures`; the ordinary Audit Action is a fixed label.
+
         The block preserves the supplied code as text. It does not execute or fetch the represented data.
         """)
     }
