@@ -1,4 +1,4 @@
-defmodule ThreadlinePhoenixWeb.Storybook.DataDisplay.DataTableStory do
+defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.DataDisplayStory do
   use PhoenixStorybook.Story, :page
 
   def doc do
@@ -9,7 +9,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.DataDisplay.DataTableStory do
     provenance, operational limit, and separately linkable meaningful variations.
 
     Fixture provenance: individual component stories use deterministic Storybook fixtures.
-    This guide is documentation only; static previews do not query host data or establish
+    Storybook documentation only. Static previews do not query host data or establish
     mounted permissions, route behavior, pagination, or refresh.
 
     **Reference and metadata**
@@ -36,22 +36,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.DataDisplay.DataTableStory do
 
   def render(assigns) do
     ~H"""
-    <nav aria-label="Data Display components">
-      <h2>Browse individual components</h2>
-      <ul>
-        <li><a href="/dev/storybook/components/display/ref">Reference</a></li>
-        <li><a href="/dev/storybook/components/display/kv">Key Value</a></li>
-        <li><a href="/dev/storybook/components/display/code_block">Code Block</a></li>
-        <li><a href="/dev/storybook/components/page/page_header">Page Header</a></li>
-        <li><a href="/dev/storybook/components/page/pager">Pager</a></li>
-        <li><a href="/dev/storybook/components/page/toolbar">Toolbar</a></li>
-        <li><a href="/dev/storybook/components/page/detail_header">Detail Header</a></li>
-        <li><a href="/dev/storybook/components/page/tabs">Tabs</a></li>
-        <li><a href="/dev/storybook/components/page/segmented_control">Segmented Control</a></li>
-        <li><a href="/dev/storybook/components/data/data_table">Data Table</a></li>
-        <li><a href="/dev/storybook/components/data/data_panel">Data Panel</a></li>
-      </ul>
-    </nav>
+    <div></div>
     """
   end
 end

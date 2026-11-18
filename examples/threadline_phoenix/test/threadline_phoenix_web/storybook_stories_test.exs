@@ -867,7 +867,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     assert length(Regex.scan(~r/\]\(\/dev\/storybook\//, doc)) == length(owner_routes)
-    refute story_file!("data_display/data_table.story.exs") =~ "Data Display contracts"
+    refute story_file!("components/guides/data_display.story.exs") =~ "Data Display contracts"
   end
 
   test "every rendered production UI function has an exact focused native owner" do
@@ -1689,7 +1689,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   test "Data Display guide links to native component owners outside product previews" do
-    source = story_file!("data_display/data_table.story.exs")
+    source = story_file!("components/guides/data_display.story.exs")
     [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
     [render] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
 
@@ -1698,8 +1698,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert doc =~
              "Fixture provenance: individual component stories use deterministic Storybook fixtures."
 
-    assert doc =~ "This guide is documentation only"
+    assert doc =~ "Storybook documentation only."
     refute render =~ "threadline_preview"
+    assert String.trim(render) == "<div></div>"
+    refute render =~ "href=\"/dev/storybook/components/"
     refute render =~ "threadline-ui"
 
     for href <- [
@@ -1716,7 +1718,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "/dev/storybook/components/data/data_panel"
         ] do
       assert doc =~ href
-      assert render =~ href
     end
   end
 
