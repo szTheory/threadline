@@ -10,7 +10,7 @@ Make the example PhoenixStorybook a useful catalog at several levels: individual
 
 ### Catalog structure
 
-- [ ] **CAT-01:** A maintainer can navigate a coherent hierarchy from individual components and their meaningful variations to named component groups, supported screens/areas, and user flows. Each entry has one clear review purpose; unrelated component families and state families are not combined in one showcase page.
+- [x] **CAT-01:** A maintainer can navigate a coherent hierarchy from individual components and their meaningful variations to named component groups, supported screens/areas, and user flows. Each entry has one clear review purpose; unrelated component families and state families are not combined in one showcase page.
 - [ ] **CAT-02:** Every existing component family shown in the current catalog has an independently browsable component story or a recorded source-backed reason it does not have a standalone component story. Meaningful component states/variants have distinct PhoenixStorybook variation IDs, descriptions/notes, and anchors so they can be inspected and linked separately without generating a flat sidebar entry for every value.
 - [ ] **CAT-03:** Each current named component group and supported screen/area is presented as a distinct, focused story. Independent operator screen states are separately inspectable at an appropriate level. Existing complete user-flow examples remain clearly identified as flows and link back to the relevant screen/job entries.
 
@@ -21,9 +21,9 @@ Make the example PhoenixStorybook a useful catalog at several levels: individual
 
 ### Traceability and behavioral boundary
 
-- [ ] **TRACE-01:** Every catalog entry that represents a supported job, route, scenario, actor, state, or fixture is linked through the existing `operator-journey-inventory.json`; no parallel catalog or job/state registry is introduced. Story routes and proof references reflect the reorganized entries.
-- [ ] **LIVE-01:** Storybook examples remain deterministic, static, and faithful to shared production components. They do not simulate host authorization, database reads/results, routing/query state, refresh, downloads, focus behavior, or mutations; mounted owners retain those claims.
-- [ ] **VERIFY-01:** Existing story/component contracts, Storybook route/browser checks, and affected mounted owners are updated and reused to protect the new hierarchy and behavior boundary. Final visual review is bound to current source, story route, fixture/state, theme, viewport, and zoom; limits are explicit. No new recurring CI lane or dependency is added without evidence.
+- [x] **TRACE-01:** Every catalog entry that represents a supported job, route, scenario, actor, state, or fixture is linked through the existing `operator-journey-inventory.json`; no parallel catalog or job/state registry is introduced. Story routes and proof references reflect the reorganized entries.
+- [x] **LIVE-01:** Storybook examples remain deterministic, static, and faithful to shared production components. They do not simulate host authorization, database reads/results, routing/query state, refresh, downloads, focus behavior, or mutations; mounted owners retain those claims.
+- [x] **VERIFY-01:** Existing story/component contracts, Storybook route/browser checks, and affected mounted owners are updated and reused to protect the new hierarchy and behavior boundary. Final visual review is bound to current source, story route, fixture/state, theme, viewport, and zoom; limits are explicit. No new recurring CI lane or dependency is added without evidence.
 
 ## Future requirements
 
@@ -42,13 +42,13 @@ Make the example PhoenixStorybook a useful catalog at several levels: individual
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| CAT-01 | Phase 261 | Pending |
+| CAT-01 | Phase 261 | Complete |
 | CAT-02 | Phase 260 | Pending |
 | CAT-03 | Phase 261 | Pending |
 | META-01 | Phase 259 | Complete |
 | COVERAGE-01 | Phase 259 | Complete |
-| TRACE-01 | Phase 261 | Pending |
-| LIVE-01 | Phase 261 | Pending |
-| VERIFY-01 | Phase 261 | Pending |
+| TRACE-01 | Phase 261 | Complete |
+| LIVE-01 | Phase 261 | Complete |
+| VERIFY-01 | Phase 261 | Complete |
 
 Coverage: 8/8 requirements map exactly once across Phases 259–261; no orphaned or duplicate ownership. The roadmap explicitly covers migration of all 14 current authored stories. Per-phase checks protect each delivered increment; Phase 261 owns final whole-catalog traceability and acceptance.

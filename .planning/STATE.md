@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v1.51
 current_phase: 261
 current_phase_name: Navigate Named Groups, Screens, and User Flows
-status: planned
-stopped_at: Phase 261 executable plans validated; parent plan review and execution next
-last_updated: "2026-11-18T19:16:56.122Z"
+status: in_progress
+stopped_at: Completed 261-01-PLAN.md
+last_updated: "2026-11-18T22:00:35Z"
 last_activity: 2026-11-18
-last_activity_desc: Phase 261 planned as 9 plans and 27 bounded tasks; implementation has not started
-state_head: 8738edd810a6081e4e39e232a40de724a0ca10c6
+last_activity_desc: Phase 261 Plan 01 completed; 8 plans and 23 bounded tasks remain
+state_head: d6eb4c0e3036bb2bb351322979f92fa09f96e789
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 22
-  completed_plans: 13
+  completed_plans: 14
 milestone_name: PhoenixStorybook Catalog Structure and Granularity
 ---
 
@@ -28,16 +28,16 @@ See [PROJECT](PROJECT.md), updated 2026-11-17 after the v1.50 review and v1.51 s
 
 ## Current Position
 
-Phase: 261 (Navigate Named Groups, Screens, and User Flows) — READY TO EXECUTE
-Plan: 0/9 Phase 261 plans executed; 27 bounded tasks are ready for parent plan review and execution
-Status: Ready to execute
-Last activity: 2026-11-18 — Phase 261 plans, source audit and validation mapping prepared; no implementation executed
+Phase: 261 (Navigate Named Groups, Screens, and User Flows) - EXECUTING
+Plan: 1/9 Phase 261 plans complete; 4/27 bounded tasks complete; Plan 02 is next
+Status: In progress
+Last activity: 2026-11-18 - Plan 01 completed with native Storybook discovery and responsive Data Table evidence
 
 Progress: [██████░░░░] 67% of v1.51 phases accepted (2/3 phases complete)
 
 ## Performance Metrics
 
-Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine completed plans and is verified 4/4; per-plan durations were not captured for Plans 06, 07, and 09. Phase 261 has nine sequential plans and 27 bounded tasks prepared; no implementation duration is claimed. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
+Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine completed plans and is verified 4/4; per-plan durations were not captured for Plans 06, 07, and 09. Phase 261 has nine sequential plans and 27 bounded tasks; Plan 01 is complete (4 tasks, 14 files) with a measured task-commit span of 58m57s; 8 plans remain. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -46,6 +46,7 @@ Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine compl
 | Phase 259 P02 | 38 min | 1 task | 4 files |
 | Phase 259 P03 | 103 min | 2 tasks | 8 files |
 | Phase 259 P04 | 96 min | 2 tasks | 9 files |
+| Phase 261 P01 | 59m measured commit span | 4 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -67,6 +68,10 @@ Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine compl
 - [Phase 259]: Keep story purpose, provenance, canonical references, and static limitations in native Storybook documentation outside the themed product preview.
 - [Phase 259]: Keep Export and Retention scenes deterministic and rendered by shared production components; static stories do not claim live operations.
 - [Phase 259]: Retire the shared annotation helper after every current caller migrates, preserving the registered Coverage proof selector and the existing story hierarchy.
+- [Phase 261]: PhoenixStorybook 1.2.0 recognizes native indexes through the _.index.exs suffix; runtime discovery is authoritative.
+- [Phase 261]: Existing canonical inventory sourceRefs remain the only story source mapping.
+- [Phase 261]: Data Table overflow belongs on the PhoenixStorybook rendered container using the existing tl-table-wrap class.
+- [Phase 261]: The E2E runner skips Chromium installation only when the locked Playwright package resolves an executable cached browser.
 
 ### Retained Lessons and Boundaries
 
@@ -107,13 +112,13 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 
 ## Session Continuity
 
-Last session: 2026-11-18T18:17:23.280Z
-Stopped at: Phase 261 executable plans validated; parent plan review and execution next
-Resume file: .planning/phases/261-navigate-named-groups-screens-and-user-flows/261-01-PLAN.md
+Last session: 2026-11-18T22:00:35Z
+Stopped at: Completed 261-01-PLAN.md
+Resume file: None
 
 ## Next Actor
 
-The parent acts next: independently check the nine Phase 261 plans, then execute the approved scope through its sequential waves without an intermediate maintainer feedback pause. No user action is needed. Preserve the existing no-5432/no-4100 boundaries. Phases 259 and 260 are verified 4/4. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+The parent acts next: review Plan 02, then continue the approved sequential Phase 261 plans without an intermediate maintainer feedback pause. No user action is needed. Preserve the existing no-5432/no-4100 boundaries. Phases 259 and 260 are verified 4/4. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
 
 ## Operator Next Steps
 
