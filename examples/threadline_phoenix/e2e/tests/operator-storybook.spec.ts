@@ -2187,7 +2187,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         : variationBlock.locator(`#${variation.componentId}`);
     let semantic = component;
     if ("componentSelector" in variation) {
-      semantic = page.getByRole(variation.role, { name: variation.name, exact: true });
+      semantic = variationBlock.getByRole(variation.role, { name: variation.name, exact: true });
     } else if (
       variation.role === "button" ||
       variation.role === "link" ||
@@ -2714,6 +2714,19 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     ) {
       await component.getByRole("button", { name: "Cancel", exact: true }).click();
       await expect(component, `${variation.id} local Cancel closes the inspected preview`).toHaveCount(0);
+    }
+    if (
+      "overlayInteraction" in variation &&
+      variation.overlayInteraction.kind === "accordion" &&
+      variation.overlayInteraction.open
+    ) {
+      const trigger = variationBlock.getByRole("button", {
+        name: variation.overlayInteraction.triggerName,
+        exact: true,
+      });
+      await trigger.click();
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(component, `${variation.id} production trigger closes its local region`).toBeHidden();
     }
   }
 
