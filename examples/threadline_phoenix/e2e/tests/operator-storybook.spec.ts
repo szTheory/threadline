@@ -76,7 +76,7 @@ const representativeStories = [
   { category: "foundation", path: "/dev/storybook/foundations/index", marker: "Follow what happened" },
   { category: "button", path: "/dev/storybook/components/actions/button", marker: "Open Audit Transaction" },
   { category: "form", path: "/dev/storybook/forms/field", marker: "" },
-  { category: "state", path: "/dev/storybook/states/data_state", marker: "Audit Changes appear after captured database transactions." },
+  { category: "state", path: "/dev/storybook/states/data_state", marker: "Browse each production state separately." },
   { category: "overlay", path: "/dev/storybook/overlays/modal", marker: "Review prune confirmation" },
   { category: "drawer", path: "/dev/storybook/overlays/drawer", marker: "Open audit filters" },
   { category: "data display", path: "/dev/storybook/data_display/data_table", marker: "Data Display component guide" },
@@ -733,6 +733,36 @@ const phase260FocusedStories = [
     ],
   },
   {
+    name: "Loading",
+    path: "/dev/storybook/states/loading",
+    routeKey: "states/loading",
+    sourcePath: "examples/threadline_phoenix/storybook/states/loading.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
+    purpose: "Loading semantic state",
+    fixture: "fixed production loading copy",
+    fixtureDetails: "the loading dispatch retains role=status and aria-busy=true",
+    limitation: "This static preview does not start or measure an asynchronous request.",
+    variations: [
+      { id: "loading", componentId: "loading-story-single-loading", role: "status", name: "", state: "loading dispatch", fixture: "production reason :loading", modifierClass: "tl-empty--loading", elementTag: "DIV", textIncludes: ["Loading audit changes…"], busy: true },
+    ],
+  },
+  {
+    name: "Fallback Error",
+    path: "/dev/storybook/states/fallback",
+    routeKey: "states/fallback",
+    sourcePath: "examples/threadline_phoenix/storybook/states/fallback.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
+    purpose: "Fallback error state",
+    fixture: "fixed production fallback copy",
+    fixtureDetails: "unknown reason dispatch uses the distinct alert and retry/log guidance",
+    limitation: "This static preview does not simulate a failed host request or retry.",
+    variations: [
+      { id: "unknown_reason", componentId: "fallback-story-single-unknown-reason", role: "alert", name: "", state: "generic fallback clause", fixture: "production fallback for reason :unknown", modifierClass: "tl-empty--error", elementTag: "DIV", textIncludes: ["Could not load audit data", "Retry, then check logs."] },
+    ],
+  },
+  {
     name: "No Data",
     path: "/dev/storybook/states/no_data",
     routeKey: "states/no_data",
@@ -844,6 +874,40 @@ const phase260FocusedStories = [
       { id: "long_labels", componentId: "segmented-control-story-single-long-labels", role: "group", name: "Theme support", textIncludes: ["Use a dark theme", "Use a light theme", "Follow the system setting"], state: "system setting selected with long labels", fixture: "authored long theme labels", modifierClass: "tl-segmented-control", elementTag: "DIV", segmentStates: [{ label: "Use a dark theme", pressed: false }, { label: "Use a light theme", pressed: false }, { label: "Follow the system setting", pressed: true }] },
     ],
   },
+  {
+    name: "Toast",
+    path: "/dev/storybook/components/overlays/toast",
+    routeKey: "components/overlays/toast",
+    sourcePath: "examples/threadline_phoenix/storybook/components/overlays/toast.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Overlay.toast/1",
+    purpose: "Toast component variations",
+    fixture: "Fixtures.sample(\"stale\") and Fixtures.sample(\"long_string\")",
+    fixtureDetails: "the exact stale timestamp, warning text, and complete long audit summary",
+    limitation: "Close dismisses the local static preview; no host notification or lifecycle is established.",
+    variations: [
+      { id: "info", componentId: "toast-story-single-info", role: "alert", name: "", state: "informational toast", fixture: "fixed action-ready copy", modifierClass: "tl-toast--info", elementTag: "DIV", textIncludes: ["Audit action ready", "The audit transaction is ready to review."] },
+      { id: "warning", componentId: "toast-story-single-warning", role: "alert", name: "", state: "stale Timeline warning", fixture: "Fixtures.sample(\"stale\").as_of", modifierClass: "tl-toast--warning", elementTag: "DIV", textIncludes: ["Timeline stale", "Could not refresh - showing last known Timeline entries from 2026-06-27 01:12:00Z. Retry."] },
+      { id: "error", componentId: "toast-story-single-error", role: "alert", name: "", state: "export error toast", fixture: "fixed retry and operator-log guidance", modifierClass: "tl-toast--error", elementTag: "DIV", textIncludes: ["Export failed", "The Evidence export could not be prepared.", "Retry, then check operator logs."] },
+      { id: "long_message", componentId: "toast-story-single-long-message", role: "alert", name: "", state: "long audit summary toast", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-toast--info", elementTag: "DIV", textIncludes: ["Audit context", "Audit Transaction retained 147 Audit Changes", "second reviewer."] },
+    ],
+  },
+  {
+    name: "Reconnect Banner",
+    path: "/dev/storybook/components/overlays/reconnect_banner",
+    routeKey: "components/overlays/reconnect_banner",
+    sourcePath: "examples/threadline_phoenix/storybook/components/overlays/reconnect_banner.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Overlay.reconnect_banner/1",
+    purpose: "Reconnect Banner component variations",
+    fixture: "production lifecycle selectors with static phx-error and phx-loading classes",
+    fixtureDetails: "the actual disconnected and reconnecting copy from the production renderer",
+    limitation: "The enclosing classes do not represent a LiveView socket state or mounted host connection.",
+    variations: [
+      { id: "disconnected", componentId: "reconnect-banner-story-single-disconnected", role: "status", name: "", state: "connection lost", fixture: "phx-error lifecycle selector", modifierClass: "tl-reconnect-banner", elementTag: "DIV", textIncludes: ["Connection lost.", "Read-only information may be stale; actions are paused"], lifecycleClass: "phx-error", visibleMessage: ".tl-reconnect-banner__lost", hiddenMessage: ".tl-reconnect-banner__reconnecting" },
+      { id: "reconnecting", componentId: "reconnect-banner-story-single-reconnecting", role: "status", name: "", state: "reconnecting", fixture: "phx-loading lifecycle selector", modifierClass: "tl-reconnect-banner", elementTag: "DIV", textIncludes: ["Reconnecting.", "Actions will remain unavailable until current status is refreshed."], lifecycleClass: "phx-loading", visibleMessage: ".tl-reconnect-banner__reconnecting", hiddenMessage: ".tl-reconnect-banner__lost" },
+    ],
+  },
 ] as const;
 const overlayNativeDocumentation = {
   "/dev/storybook/overlays/modal": {
@@ -878,9 +942,9 @@ const pageStoryDocumentation = {
     limitation: "The guide is documentation only; static component examples do not submit or validate host form data.",
   },
   "/dev/storybook/states/data_state": {
-    purpose: "State examples",
-    provenance: "Threadline.OperatorSurface.StressFixtures",
-    limitation: "These static examples do not establish mounted authorization or live source freshness.",
+    purpose: "Semantic state owners",
+    provenance: "static production-renderer examples",
+    limitation: "they do not exercise mounted authorization, database reads, refresh, or host state.",
   },
   "/dev/storybook/data_display/data_table": {
     purpose: "Data Display component guide",
@@ -1217,11 +1281,16 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/data/empty_state",
   "/dev/storybook/components/data/error_state",
   "/dev/storybook/components/data/loading_state",
+  "/dev/storybook/components/overlays/toast",
+  "/dev/storybook/components/overlays/reconnect_banner",
+  "/dev/storybook/states/loading",
+  "/dev/storybook/states/data_state",
   "/dev/storybook/states/no_data",
   "/dev/storybook/states/permission",
   "/dev/storybook/states/unavailable",
   "/dev/storybook/states/redacted",
   "/dev/storybook/states/pruned",
+  "/dev/storybook/states/fallback",
   "/dev/storybook/data_display/data_table",
   "/dev/storybook/forms/field",
   "/dev/storybook/foundations/index",
@@ -1480,12 +1549,19 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/data/empty_state.story.exs",
   "examples/threadline_phoenix/storybook/components/data/error_state.story.exs",
   "examples/threadline_phoenix/storybook/components/data/loading_state.story.exs",
+  "lib/threadline/operator_surface/ui/overlay.ex",
+  "examples/threadline_phoenix/storybook/components/overlays/index.exs",
+  "examples/threadline_phoenix/storybook/components/overlays/toast.story.exs",
+  "examples/threadline_phoenix/storybook/components/overlays/reconnect_banner.story.exs",
+  "examples/threadline_phoenix/storybook/states/data_state.story.exs",
   "examples/threadline_phoenix/storybook/states/index.exs",
+  "examples/threadline_phoenix/storybook/states/loading.story.exs",
   "examples/threadline_phoenix/storybook/states/no_data.story.exs",
   "examples/threadline_phoenix/storybook/states/permission.story.exs",
   "examples/threadline_phoenix/storybook/states/unavailable.story.exs",
   "examples/threadline_phoenix/storybook/states/redacted.story.exs",
   "examples/threadline_phoenix/storybook/states/pruned.story.exs",
+  "examples/threadline_phoenix/storybook/states/fallback.story.exs",
   "examples/threadline_phoenix/storybook/data_display/data_table.story.exs",
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
   "examples/threadline_phoenix/storybook/forms/field.story.exs",
@@ -2161,6 +2237,34 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     }
     if ("modifierClass" in variation) {
       expect(await component.getAttribute("class")).toContain(variation.modifierClass);
+    }
+    if (story.routeKey === "components/overlays/toast") {
+      const close = component.getByRole("button", { name: "Close", exact: true });
+      await expect(close, `${variation.id} keeps the production local close control`).toBeVisible();
+      const containment = await component.evaluate((element) => {
+        const preview = element.closest<HTMLElement>(".tl-storybook-preview");
+        const toastRect = element.getBoundingClientRect();
+        const previewRect = preview?.getBoundingClientRect();
+        return {
+          transform: preview ? getComputedStyle(preview).transform : "none",
+          toast: { left: toastRect.left, right: toastRect.right, top: toastRect.top, bottom: toastRect.bottom },
+          preview: previewRect
+            ? { left: previewRect.left, right: previewRect.right, top: previewRect.top, bottom: previewRect.bottom }
+            : null,
+        };
+      });
+      expect(containment.transform, "the fixed toast is contained by its own preview wrapper").not.toBe("none");
+      expect(containment.preview).not.toBeNull();
+      expect(containment.toast.left).toBeGreaterThanOrEqual(containment.preview!.left - 1);
+      expect(containment.toast.right).toBeLessThanOrEqual(containment.preview!.right + 1);
+      expect(containment.toast.top).toBeGreaterThanOrEqual(containment.preview!.top - 1);
+      expect(containment.toast.bottom).toBeLessThanOrEqual(containment.preview!.bottom + 1);
+    }
+    if ("lifecycleClass" in variation) {
+      const lifecycleRoot = component.locator("xpath=ancestor::*[@data-phx-main][1]");
+      await expect(lifecycleRoot).toHaveClass(new RegExp(`(?:^|\\s)${variation.lifecycleClass}(?:\\s|$)`));
+      await expect(component.locator(variation.visibleMessage)).toBeVisible();
+      await expect(component.locator(variation.hiddenMessage)).toBeHidden();
     }
     if (["alert", "search", "tablist", "group", "status"].includes(variation.role)) {
       await expect(component).toHaveAttribute("role", variation.role);
@@ -3846,11 +3950,30 @@ async function collectReportedStoryScenario(
 
   switch (story.path) {
     case "/dev/storybook/states/data_state": {
-      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
-      await expect(preview).toContainText("Audit Changes appear after captured database transactions.");
-      await expect(preview).toContainText("Retry, then check");
+      const guide = page.locator("main");
+      const ownerLinks = await guide.locator('a[href^="/dev/storybook/"]').evaluateAll((links) =>
+        links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
+      );
+      await expect(guide).toContainText("Browse each production state separately.");
+      await expect(page.locator(".threadline-ui")).toHaveCount(0);
+      expect(ownerLinks).toEqual([
+        "/dev/storybook/states/loading",
+        "/dev/storybook/states/no_data",
+        "/dev/storybook/states/permission",
+        "/dev/storybook/states/unavailable",
+        "/dev/storybook/states/redacted",
+        "/dev/storybook/states/pruned",
+        "/dev/storybook/states/fallback",
+        "/dev/storybook/components/data/empty_state",
+        "/dev/storybook/components/data/error_state",
+        "/dev/storybook/components/data/stale_banner",
+        "/dev/storybook/components/display/kv",
+        "/dev/storybook/components/page/pager",
+        "/dev/storybook/components/data/data_table",
+      ]);
       scenario = {
-        stateSamples: await preview.innerText(),
+        ownerLinks,
+        productPreviewCount: 0,
         nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
       };
       break;
@@ -4386,6 +4509,12 @@ for (const story of phase260FocusedStories) {
       }
     }
 
+    if (story.routeKey === "components/overlays/toast") {
+      const toast = page.locator("#toast-story-single-info");
+      await toast.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(toast, "the production close control dismisses only its local preview toast").toBeHidden();
+    }
+
     const receipt = {
       phase: 260,
       captureState: evidenceTarget.state,
@@ -4610,6 +4739,85 @@ test("Phase260 focused component guide (primitives/button)", async ({ page }, te
   console.info(`[phase-260 component guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
 });
 
+test("Phase260 focused component guide (states/data_state)", async ({ page }, testInfo) => {
+  const storyPath = "/dev/storybook/states/data_state";
+  const evidenceTarget = phase260EvidenceTarget();
+  expect(evidenceTarget).not.toBeNull();
+  expect(evidenceTarget!.state).toBe("after");
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const finishResourceCapture = beginResourceCapture(page);
+  await page.goto(storyPath);
+  const resources = await finishResourceCapture();
+  const servingIdentity = collectServingIdentity(page, storyPath, resources);
+  assertServingIdentity(servingIdentity);
+  expect(servingIdentity.candidate.dirtyPaths, "guide evidence uses a committed clean source revision").toEqual([]);
+  expect(
+    servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/states/data_state.story.exs"],
+  ).toMatch(/^[a-f0-9]{64}$/);
+
+  const identityArtifact = await retainEvidence(
+    testInfo,
+    "semantic-state-guide-serving-identity.json",
+    `${JSON.stringify(servingIdentity, null, 2)}\n`,
+    "application/json",
+    evidenceTarget!,
+  );
+  const documentation = await inspectPageStoryDocumentation(page, storyPath);
+  const guide = page.locator("main");
+  const ownerLinks = await guide.locator('a[href^="/dev/storybook/"]').evaluateAll((links) =>
+    links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
+  );
+  expect(ownerLinks).toEqual([
+    "/dev/storybook/states/loading",
+    "/dev/storybook/states/no_data",
+    "/dev/storybook/states/permission",
+    "/dev/storybook/states/unavailable",
+    "/dev/storybook/states/redacted",
+    "/dev/storybook/states/pruned",
+    "/dev/storybook/states/fallback",
+    "/dev/storybook/components/data/empty_state",
+    "/dev/storybook/components/data/error_state",
+    "/dev/storybook/components/data/stale_banner",
+    "/dev/storybook/components/display/kv",
+    "/dev/storybook/components/page/pager",
+    "/dev/storybook/components/data/data_table",
+  ]);
+  await expect(page.locator(".threadline-ui"), "the guide is Storybook documentation, not product UI").toHaveCount(0);
+
+  const viewports = [];
+  for (const width of [320, 375, 1280]) {
+    for (const shellMode of ["light", "dark"] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await setStorybookColorMode(page, shellMode);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const layout = await page.evaluate(() => ({
+        documentWidth: document.documentElement.clientWidth,
+        documentScrollWidth: document.documentElement.scrollWidth,
+        horizontalOverflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      }));
+      expect(layout.horizontalOverflow, `the state guide stays contained at ${width}px`).toBe(0);
+      const screenshotPath = await retainEvidence(
+        testInfo,
+        `semantic-state-guide-${width}-${shellMode}.png`,
+        await page.screenshot({ animations: "disabled", fullPage: true }),
+        "image/png",
+        evidenceTarget!,
+      );
+      viewports.push({ width, shellMode, ...layout, screenshotPath });
+    }
+  }
+
+  const receiptArtifact = await retainEvidence(
+    testInfo,
+    "semantic-state-guide-responsive-links.json",
+    `${JSON.stringify({ route: storyPath, documentation, ownerLinks, viewports }, null, 2)}\n`,
+    "application/json",
+    evidenceTarget!,
+  );
+  console.info(`[phase-260 state guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
+});
+
 test("Phase260 focused component guide (data_display/data_table)", async ({ page }, testInfo) => {
   const storyPath = "/dev/storybook/data_display/data_table";
   const evidenceTarget = evidenceTargetForStory(testInfo, storyPath);
@@ -4753,8 +4961,15 @@ for (const story of representativeStories) {
         }
 
         const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
-        await preview.waitFor({ state: "visible" });
-        await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system)$/);
+        if (story.path === "/dev/storybook/states/data_state") {
+          await expect(page.locator("main")).toBeVisible();
+          await expect(page.locator(".threadline-ui")).toHaveCount(0);
+          await expect(page.getByText(story.marker, { exact: false })).toBeVisible();
+        } else {
+          await preview.waitFor({ state: "visible" });
+          await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system)$/);
+          await expect(preview).toContainText(story.marker);
+        }
         const inlineAssets = await collectServedInlineAssets(page);
         const inlineAssetsArtifact = await retainEvidence(
           testInfo,
@@ -4788,11 +5003,6 @@ for (const story of representativeStories) {
           assertFoundationProof(foundationProof);
         }
 
-        await expect(preview).toHaveAttribute(
-          "data-tl-theme",
-          /^(dark|light|system)$/,
-        );
-        await expect(preview).toContainText(story.marker);
         const layout = await collectReportedStoryLayout(page, story, testInfo, evidenceTarget);
         const scenario = await collectReportedStoryScenario(page, story, testInfo, evidenceTarget);
         console.info(

@@ -800,21 +800,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "state and disclosure stories keep notes native and product samples intact" do
     stories = [
       {
-        "states/data_state.story.exs",
-        "State examples",
-        "Threadline.OperatorSurface.StressFixtures",
-        "These static examples do not establish mounted authorization or live source freshness.",
-        [
-          "<UI.Data.stale_banner",
-          "<UI.Data.empty_state",
-          "reason={:loading}",
-          "reason={:unauthorized}",
-          "<UI.Data.error_state",
-          "@fixtures.null_fields",
-          "@fixtures.pagination_boundary"
-        ]
-      },
-      {
         "overlays/disclosures.story.exs",
         "Disclosure and overlay examples",
         "curated Storybook fixtures",
@@ -852,22 +837,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     disclosures = story_file!("overlays/disclosures.story.exs")
-    states = story_file!("states/data_state.story.exs")
-    [state_doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, states, capture: :all_but_first)
-    [state_template] = Regex.run(~r/~H"""(.*?)"""/s, states, capture: :all_but_first)
 
     [disclosure_doc] =
       Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, disclosures, capture: :all_but_first)
 
     [disclosure_template] = Regex.run(~r/~H"""(.*?)"""/s, disclosures, capture: :all_but_first)
-
-    for annotation <- ["Null fields and timezone boundary", "Pagination boundary and zero count"] do
-      assert state_doc =~ annotation,
-             "state variation guidance #{annotation} must live in native Storybook documentation"
-
-      refute state_template =~ annotation,
-             "state variation guidance #{annotation} must not render as product UI"
-    end
 
     assert disclosure_template =~ "Recent audit activity is available for review."
     assert disclosure_doc =~ "Keyboard contract"
@@ -889,8 +863,165 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              "Destructive modal and filter drawer previews are isolated in their own stories"
 
     refute disclosures =~ "Overlay and disclosure contracts"
-    refute story_file!("states/data_state.story.exs") =~ "Data-state variation groups"
     refute story_file!("data_display/data_table.story.exs") =~ "Data Display contracts"
+  end
+
+  test "Phase260 semantic state entries are independent and the state page is native guidance" do
+    for {story, path, ids} <- [
+          {ThreadlinePhoenixWeb.Storybook.States.LoadingStory, "states/loading.story.exs",
+           ~w(loading)a},
+          {ThreadlinePhoenixWeb.Storybook.States.FallbackStory, "states/fallback.story.exs",
+           ~w(unknown_reason)a}
+        ] do
+      assert_component_story_contract!(
+        story,
+        path,
+        Threadline.OperatorSurface.UI.Data,
+        :data_state,
+        ids,
+        "Data",
+        true
+      )
+    end
+
+    states_index = story_file!("states/index.exs")
+
+    for {slug, label} <- [
+          {"loading", "Loading"},
+          {"no_data", "No Data"},
+          {"permission", "Permission"},
+          {"unavailable", "Unavailable"},
+          {"redacted", "Redacted"},
+          {"pruned", "Pruned"},
+          {"fallback", "Fallback Error"}
+        ] do
+      assert states_index =~ "entry(\"#{slug}\"), do: [name: \"#{label}\""
+    end
+
+    guide = story_file!("states/data_state.story.exs")
+    refute guide =~ "threadline_preview"
+    refute guide =~ "<UI."
+    assert guide =~ "UI.Data.data_state/1"
+
+    for owner <- [
+          "/dev/storybook/states/loading",
+          "/dev/storybook/states/no_data",
+          "/dev/storybook/states/permission",
+          "/dev/storybook/states/unavailable",
+          "/dev/storybook/states/redacted",
+          "/dev/storybook/states/pruned",
+          "/dev/storybook/states/fallback",
+          "/dev/storybook/components/data/empty_state",
+          "/dev/storybook/components/data/error_state",
+          "/dev/storybook/components/data/stale_banner",
+          "/dev/storybook/components/display/kv",
+          "/dev/storybook/components/page/pager",
+          "/dev/storybook/components/data/data_table"
+        ] do
+      assert guide =~ owner, "state guide must link the independent owner #{owner}"
+    end
+
+    loading = apply(ThreadlinePhoenixWeb.Storybook.States.LoadingStory, :variations, [])
+    assert hd(loading).attributes.id == "loading-story-single-loading"
+    assert hd(loading).attributes.reason == :loading
+
+    fallback = apply(ThreadlinePhoenixWeb.Storybook.States.FallbackStory, :variations, [])
+    assert hd(fallback).attributes.id == "fallback-story-single-unknown-reason"
+    assert hd(fallback).attributes.reason == :unknown
+
+    browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
+    assert browser_owner =~ "/dev/storybook/states/loading"
+    assert browser_owner =~ "/dev/storybook/states/fallback"
+    assert browser_owner =~ "loading-story-single-loading"
+    assert browser_owner =~ "fallback-story-single-unknown-reason"
+
+    [focused_paths] =
+      Regex.run(
+        ~r/const phase260FocusedStoryPaths = new Set\(\[(.*?)\]\);/s,
+        browser_owner,
+        capture: :all_but_first
+      )
+
+    [receipt_sources] =
+      Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
+        capture: :all_but_first
+      )
+
+    for {route, source} <- [
+          {"/dev/storybook/states/data_state",
+           "examples/threadline_phoenix/storybook/states/data_state.story.exs"},
+          {"/dev/storybook/states/loading",
+           "examples/threadline_phoenix/storybook/states/loading.story.exs"},
+          {"/dev/storybook/states/fallback",
+           "examples/threadline_phoenix/storybook/states/fallback.story.exs"}
+        ] do
+      assert focused_paths =~ route
+      assert receipt_sources =~ source
+    end
+  end
+
+  test "Phase260 Toast and Reconnect Banner stories own their production renderers" do
+    assert_component_story_contract!(
+      ThreadlinePhoenixWeb.Storybook.Components.Overlays.ToastStory,
+      "components/overlays/toast.story.exs",
+      Threadline.OperatorSurface.UI.Overlay,
+      :toast,
+      ~w(info warning error long_message)a,
+      "Overlay",
+      true
+    )
+
+    assert_component_story_contract!(
+      ThreadlinePhoenixWeb.Storybook.Components.Overlays.ReconnectBannerStory,
+      "components/overlays/reconnect_banner.story.exs",
+      Threadline.OperatorSurface.UI.Overlay,
+      :reconnect_banner,
+      ~w(disconnected reconnecting)a,
+      "Overlay",
+      true
+    )
+
+    overlays_index = story_file!("components/overlays/index.exs")
+    assert overlays_index =~ "entry(\"toast\"), do: [name: \"Toast\", index: 0]"
+
+    assert overlays_index =~
+             "entry(\"reconnect_banner\"), do: [name: \"Reconnect Banner\", index: 1]"
+
+    toast = story_file!("components/overlays/toast.story.exs")
+    assert toast =~ "Fixtures.sample(\"stale\")"
+    assert toast =~ "Fixtures.sample(\"long_string\")"
+    assert toast =~ "transform: translateZ(0); min-height: 16rem;"
+    assert toast =~ "local preview"
+
+    reconnect = story_file!("components/overlays/reconnect_banner.story.exs")
+    assert reconnect =~ "data-phx-main"
+    assert reconnect =~ "phx-error"
+    assert reconnect =~ "phx-loading"
+    assert reconnect =~ "represent a LiveView socket state"
+
+    browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
+
+    [focused_paths] =
+      Regex.run(
+        ~r/const phase260FocusedStoryPaths = new Set\(\[(.*?)\]\);/s,
+        browser_owner,
+        capture: :all_but_first
+      )
+
+    [receipt_sources] =
+      Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
+        capture: :all_but_first
+      )
+
+    for {route, source} <- [
+          {"/dev/storybook/components/overlays/toast",
+           "examples/threadline_phoenix/storybook/components/overlays/toast.story.exs"},
+          {"/dev/storybook/components/overlays/reconnect_banner",
+           "examples/threadline_phoenix/storybook/components/overlays/reconnect_banner.story.exs"}
+        ] do
+      assert focused_paths =~ route
+      assert receipt_sources =~ source
+    end
   end
 
   test "Switch and Combobox component stories own their production controls" do

@@ -1,91 +1,43 @@
 defmodule ThreadlinePhoenixWeb.Storybook.States.DataStateStory do
   use PhoenixStorybook.Story, :page
 
-  import ThreadlinePhoenixWeb.Storybook.Wrapper
-  alias ThreadlinePhoenixWeb.Storybook.Fixtures
-  alias Threadline.OperatorSurface.UI
-
   def doc do
     """
-    State examples
+    Semantic state owners
 
-    Fixture provenance: representative static samples plus allowlisted
-    Threadline.OperatorSurface.StressFixtures samples. This gallery keeps representative
-    data states visible without becoming a page-flow test. Accessibility notes: permission and
-    source-down states use alert semantics; loading uses status and aria-busy; stale data
-    stays above last-good content. Theme support: threadline_preview renders .threadline-ui
-    with data-tl-theme. Preview limitation: These static examples do not establish mounted authorization or live source freshness.
-
-    Covered states: empty, no-data, permission, loading, stale, generic error,
-    unavailable/source-down, redacted, pruned, null fields, pagination boundary,
-    timezone boundary, reconnecting, disabled, error, and zero_count. Review the
-    Null fields and timezone boundary and Pagination boundary and zero count samples
-    when checking those cases. Ugly cases covered:
-    #{Enum.join(Fixtures.ugly_cases(), ", ")}. Scope decisions: D-182-08, D-182-10,
-    D-182-13, D-182-15, D-182-16, D-182-17, D-182-23, D-182-24, and D-182-25.
+    `UI.Data.data_state/1` dispatches to focused stories so each state can be reviewed and linked
+    independently. These links document static production-renderer examples; they do not exercise
+    mounted authorization, database reads, refresh, or host state.
     """
   end
 
   def render(assigns) do
-    assigns = assign(assigns, :fixtures, Fixtures.component_assigns("states"))
-
     ~H"""
-    <.threadline_preview theme="system">
-      <UI.Display.stack gap="section">
-          <UI.Data.stale_banner
-            as_of={@fixtures.stale.as_of}
-            object_label={@fixtures.stale.object_label}
-          />
+    <main>
+      <h1>Semantic state owners</h1>
+      <p>Browse each production state separately. This guide contains Storybook documentation only.</p>
 
-          <UI.Display.cluster>
-            <UI.Data.empty_state role="status">
-              <:title><%= @fixtures.empty.title %></:title>
-              Audit Changes appear after captured database transactions.
-            </UI.Data.empty_state>
+      <h2>Data states</h2>
+      <ul>
+        <li><a href="/dev/storybook/states/loading">Loading</a></li>
+        <li><a href="/dev/storybook/states/no_data">No Data</a></li>
+        <li><a href="/dev/storybook/states/permission">Permission</a></li>
+        <li><a href="/dev/storybook/states/unavailable">Unavailable</a></li>
+        <li><a href="/dev/storybook/states/redacted">Redacted</a></li>
+        <li><a href="/dev/storybook/states/pruned">Pruned</a></li>
+        <li><a href="/dev/storybook/states/fallback">Fallback error</a></li>
+      </ul>
 
-            <UI.Data.data_state reason={@fixtures.no_data.reason} />
-          </UI.Display.cluster>
-
-          <UI.Display.cluster>
-            <UI.Data.data_state reason={:loading} />
-            <UI.Data.data_state reason={:unauthorized} capability={@fixtures.permission.capability} />
-          </UI.Display.cluster>
-
-          <UI.Display.cluster>
-            <UI.Data.data_state reason={:source_down} logs_label={@fixtures.source_down.logs_label} />
-            <UI.Data.error_state>
-              <:title><%= @fixtures.error.title %></:title>
-              Retry, then check <%= @fixtures.error.logs_label %>.
-            </UI.Data.error_state>
-          </UI.Display.cluster>
-
-          <UI.Display.cluster>
-            <UI.Data.data_state reason={:redacted} />
-            <UI.Data.data_state reason={:pruned} as_of={@fixtures.pruned.as_of} />
-          </UI.Display.cluster>
-
-          <UI.Display.card>
-            <:title>Audit Change values</:title>
-            <UI.Display.kv>
-              <:item key="Previous value"><%= inspect(@fixtures.null_fields.previous) %></:item>
-              <:item key="Current value"><%= @fixtures.null_fields.current %></:item>
-              <:item key="UTC"><%= @fixtures.timezone_boundary.utc %></:item>
-              <:item key="Local"><%= @fixtures.timezone_boundary.local %></:item>
-            </UI.Display.kv>
-          </UI.Display.card>
-
-          <UI.Display.card>
-            <:title>Results</:title>
-            <UI.Page.pager
-              shown={@fixtures.pagination_boundary.shown}
-              match_count={@fixtures.pagination_boundary.match_count}
-              has_older={@fixtures.pagination_boundary.has_older}
-              has_newer={@fixtures.pagination_boundary.has_newer}
-            />
-            <p><%= @fixtures.empty.count %> current rows and <%= @fixtures.zero_count.label %>.</p>
-          </UI.Display.card>
-      </UI.Display.stack>
-    </.threadline_preview>
+      <h2>Component owners</h2>
+      <ul>
+        <li><a href="/dev/storybook/components/data/empty_state">Empty State</a></li>
+        <li><a href="/dev/storybook/components/data/error_state">Error State</a></li>
+        <li><a href="/dev/storybook/components/data/stale_banner">Stale Banner</a></li>
+        <li><a href="/dev/storybook/components/display/kv">Key Value: null and timezone boundaries</a></li>
+        <li><a href="/dev/storybook/components/page/pager">Pager: zero, one, many, and pagination boundaries</a></li>
+        <li><a href="/dev/storybook/components/data/data_table">Data Table: zero and populated rows</a></li>
+      </ul>
+    </main>
     """
   end
 end
