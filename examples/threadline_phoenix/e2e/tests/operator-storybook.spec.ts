@@ -2268,6 +2268,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       expect(containment.transform, "the fixed toast is contained by its own preview wrapper").not.toBe("none");
       expect(containment.preview).not.toBeNull();
       const bounds = JSON.stringify(containment);
+      expect(containment.preview!.width, `Storybook preview has an available column width: ${bounds}`).toBeGreaterThan(0);
       expect(
         containment.toast.left,
         `toast stays inside its narrow preview: ${bounds}`,
