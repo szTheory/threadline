@@ -321,7 +321,7 @@ const phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.page_header/1",
     purpose: "Page Header component variations",
-    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixture: "shared long_string sample",
     fixtureDetails: "stable Audit Transaction title and sample(\"long_string\")",
     limitation: "The static heading and action do not establish mounted navigation or authorization.",
     variations: [
@@ -338,7 +338,7 @@ const phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.pager/1",
     purpose: "Pager component variations",
-    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixture: "shared zero_count and pagination_boundary samples",
     fixtureDetails: "zero_count, pagination_boundary, and the two changes in the Acme #4521 fixture",
     limitation: "do not update a mounted query, request host data, or prove authorization.",
     variations: [
@@ -357,7 +357,7 @@ const phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.toolbar/1",
     purpose: "Toolbar component variations",
-    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixture: "shared disabled and long_string samples",
     fixtureDetails: "disabled and long_string samples plus the fixed ticket.reopened filter label",
     limitation: "The static toolbar does not submit filters or query host records.",
     variations: [
@@ -374,7 +374,7 @@ const phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.detail_header/1",
     purpose: "Detail Header component variations",
-    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixture: "shared long_id sample",
     fixtureDetails: "the fixed Audit Transaction title, actor/action metadata, and long_id sample",
     limitation: "they do not navigate or deliver clipboard content from a mounted record.",
     variations: [

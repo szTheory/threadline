@@ -12,12 +12,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.ToolbarStory do
       header: MarkdownRenderer.markdown_to_html("Toolbar component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These variations render `Threadline.OperatorSurface.UI.Page.toolbar/1` with production
-        filter fields and action buttons.
+        These variations show the production Toolbar with filter fields and action buttons.
 
-        Fixture provenance: `ThreadlinePhoenixWeb.Storybook.Fixtures.sample("disabled")` and
-        `sample("long_string")`. The disabled variation marks both child controls disabled; the
-        static toolbar does not submit filters or query host records.
+        Fixture provenance: the shared `disabled` and `long_string` samples. The disabled
+        variation marks both child controls disabled.
+        The static toolbar does not submit filters or query host records.
         """)
     }
   end

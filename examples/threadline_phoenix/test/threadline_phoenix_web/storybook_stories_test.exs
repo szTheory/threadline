@@ -412,7 +412,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert detail_header_source =~ "Fixtures.sample(\"long_id\")"
     assert detail_header_source =~ "Copy Audit Transaction reference"
     assert detail_header_source =~ "metadata"
-    assert detail_header_source =~ "clipboard content from a mounted record"
+    normalized_detail_header_source = Regex.replace(~r/\s+/, detail_header_source, " ")
+    assert normalized_detail_header_source =~ "clipboard content from a mounted record"
   end
 
   test "stress session adapter source-anchors and fails closed while decoding the ledger" do

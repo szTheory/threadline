@@ -12,12 +12,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory do
       header: MarkdownRenderer.markdown_to_html("Pager component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These variations render `Threadline.OperatorSurface.UI.Page.pager/1` with zero, one,
-        many, and both keyset-boundary states.
+        These variations show the production Pager at zero, one, many, and both keyset boundaries.
 
-        Fixture provenance: the zero-count and pagination-boundary values come from
-        `ThreadlinePhoenixWeb.Storybook.Fixtures`; the one-page example uses the two changes in
-        the existing Acme #4521 transaction fixture.
+        Fixture provenance: the shared `zero_count` and `pagination_boundary` samples plus the
+        two-change Acme #4521 transaction fixture.
 
         Pager controls use the production disabled/count semantics in a static preview. They do
         not update a mounted query, request host data, or prove authorization.

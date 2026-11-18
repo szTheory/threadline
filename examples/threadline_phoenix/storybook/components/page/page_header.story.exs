@@ -12,10 +12,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory do
       header: MarkdownRenderer.markdown_to_html("Page Header component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These variations render `Threadline.OperatorSurface.UI.Page.page_header/1` with a title,
-        an unbound production action, and the existing long-string fixture.
+        These variations show the production Page Header with a title, an unbound action, and a
+        long-title example.
 
-        Fixture provenance: `ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_string")`.
+        Fixture provenance: the shared `long_string` sample.
         The static heading and action do not establish mounted navigation or authorization.
         """)
     }

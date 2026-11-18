@@ -12,12 +12,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
       header: MarkdownRenderer.markdown_to_html("Detail Header component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These variations render `Threadline.OperatorSurface.UI.Page.detail_header/1` with its
-        production title, metadata, and actions slots.
+        These variations show the production Detail Header with its title, metadata, and actions.
 
-        Fixture provenance: `ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_id")`. The
-        action and reference-copy controls are static previews; they do not navigate or deliver
-        clipboard content from a mounted record.
+        Fixture provenance: the shared `long_id` sample. The action and reference-copy controls
+        are static previews; they do not navigate or deliver clipboard content from a mounted
+        record.
         """)
     }
   end
