@@ -43,7 +43,7 @@ Deferred future catalog expansion, the unrelated local PostgreSQL todo, other-ph
 
 All plans are sequential: 261-01 → 261-02 → 261-03 → 261-04 → 261-05 → 261-06 → 261-07 → 261-08 → 261-09. Wave equals plan number. Canonical inventory and existing source/browser contract ownership couple the slices; no same-wave shared-file work is proposed.
 
-Nine plans are needed to honor the hard five-authored-file task limit while preserving every named source move, eighteen independent operation pages and coupled verification owners. The parent clarified that five plans was a target, not a cap. Every plan has three bounded tasks; no task exceeds five files. This is one approved Phase261, not new phase scope.
+Nine plans are needed to honor the hard five-authored-file task limit while preserving every named source move, eighteen independent operation pages and coupled verification owners. The parent clarified that five plans was a target, not a cap. Every plan has three bounded tasks; no task exceeds five files. This is one approved Phase261, not new phase scope. Plans 01, 02, 05, 06, 07, 08 and 09 now account explicitly for their respective 12/13/12/11/11/10/14 declared paths: rename pairs, required independent state pages, retirements and reused verification/inventory owners. Their calibrated 51,000–90,000-token estimates remain below the 100,000-token half-context target; task sizes and sequential wave ownership are unchanged.
 
 | Plan | Needs | Creates / changes |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Nine plans are needed to honor the hard five-authored-file task limit while pres
 
 ## Discovery, capability and assumption checkpoints
 
-- Discovery: Level 1, verified against the exact installed PhoenixStorybook 1.2.0 source and existing source-backed patterns. Actual runtime index discovery is deliberately the first execution task; planning does not claim it has run.
+- Discovery: Level 1, verified against the exact installed PhoenixStorybook 1.2.0 source and existing source-backed patterns. Research's two questions are resolved into explicit plans: 261-01-01/02 own scanner/runtime discovery and suffix alignment; 261-08-03 owns the inventory/mounted-source Acme omission list. Actual runtime discovery and flow content acceptance remain pending execution; planning does not claim they have run.
 - API coverage: deterministic detectApiIntegration over the Phase261 roadmap section plus CONTEXT returned detected=false and signals=[]. [COVERAGE](COVERAGE.md) records no external API integration.
 - Assumption delta: **no-change**. The detector returned wording signals for “second competing registry,” “alongside,” “another” and discretionary “choose.” These refer to prohibiting duplicate registries, updating existing references, and choosing private filenames. They do not add a new registry or domain identity. Existing job/scenario/actor/fixture IDs remain authoritative; ordinary sourceRef relationships extend the same inventory.
 - Schema push: **not applicable**. No schema, migration, ORM, database logic or package installation is planned.

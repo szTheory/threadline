@@ -272,16 +272,18 @@ When a story file moves, update existing `resource.storybook` source references 
 | A1 | The exact runtime result of current `index.exs` files under the running PhoenixStorybook app has not been freshly exercised in this research; dependency source shows the scanner condition and requires a focused discovery check. | Architecture Patterns / Pitfall 1 | The current sidebar may differ from a source-only inference; verify under the pinned app before path migration. |
 | A2 | No unrelated external OS/service config stores Storybook source paths; external state was not probed. | Runtime State Inventory | If a custom external catalog exists outside the inspected project, it would require separate evidence. |
 
-## Open Questions
+## Resolved Questions
+
+These planning questions now have explicit task owners and acceptance methods. Their runtime and content acceptance remains pending execution; this section does not claim new proof.
 
 1. **Are the current `index.exs` files actually loaded by the running PhoenixStorybook 1.2.0 app?**
    - What we know: the installed scanner exposes `.index.exs` as its suffix and only calls `index_entry` on paths ending with that suffix; authored index files and test helper currently use `index.exs`. `[VERIFIED: examples/threadline_phoenix/deps/phoenix_storybook/lib/phoenix_storybook/entries.ex:25-26,62-68; examples/threadline_phoenix/storybook/index.exs:1-18; examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs:2419-2425]`
-   - What's unclear: whether a separate route/build path compensates for this discrepancy at runtime.
-   - Recommendation: make a real Storybook discovery/route check the first plan task; align index files and test globs with observed pinned behavior.
+   - Planning resolution: tasks **261-01-01** and **261-01-02** own the current-tree scanner/runtime check before migration and the root/Components filename alignment to observed pinned behavior. The existing test helper and canonical source references follow the same scanner contract; later index tasks apply that proven suffix throughout the tree.
+   - Pending proof: whether any separate route/build path compensates for the current mismatch is established by 261-01-01, not assumed here. The actual runtime discovery and post-alignment navigation receipts remain pending.
 2. **Which of the five Acme journey routes lack static screen entries in this catalog?**
    - What we know: the canonical scenario orders `route.home`, `route.timeline`, `route.transaction`, `route.drawer`, and `route.row`; the scope only adds the supported transaction excerpt and existing supported operation screens. `[VERIFIED: examples/threadline_phoenix/e2e/support/operator-journey-inventory.json:2317-2327]`
-   - What's unclear: precise supported-screen linkage and omissions after catalog route reconciliation.
-   - Recommendation: enumerate every route from the inventory in the User Flow page, link only existing catalog screens, and label mounted-only/unrepresented steps rather than fabricate screens.
+   - Planning resolution: task **261-08-03** reads the canonical scenario and mounted owners, enumerates all five ordered route IDs, links the separately represented transaction excerpt, and identifies Home, Timeline, History drawer and Row history as mounted-only/unrepresented in this static flow. It preserves actor, correlation, fixture and proof distinctions without inventing screens.
+   - Pending acceptance: the final flow's omission list, source links and rendered documentation are verified by the existing ExUnit/browser owners during execution; no content or runtime acceptance is claimed by this resolution.
 
 ## Environment Availability
 
