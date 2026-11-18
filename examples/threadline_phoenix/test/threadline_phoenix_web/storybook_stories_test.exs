@@ -39,8 +39,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   )
 
   @form_contracts [
-    {"field/input", ["<UI.Form.field", "<UI.Form.input"]},
-    {"error text", ["<UI.Form.error"]},
     {"error summary", ["<UI.Form.error_summary"]},
     {"field group", ["<UI.Form.field_group"]},
     {"checkbox", [~s|type="checkbox"|]},
@@ -512,6 +510,75 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert receipt_sources =~ "examples/threadline_phoenix/storybook/components/forms/index.exs"
     assert receipt_sources =~ "lib/threadline/operator_surface/ui/form.ex"
+  end
+
+  test "Phase260 Form Error, Input and Field stories own production controls and states" do
+    for {story, path, function, variation_ids} <- [
+          {ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorStory,
+           "components/forms/error.story.exs", :error, ~w(ordinary long_error)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Forms.InputStory,
+           "components/forms/input.story.exs", :input,
+           ~w(text checkbox select textarea disabled long_value)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Forms.FieldStory,
+           "components/forms/field.story.exs", :field,
+           ~w(ordinary with_help invalid disabled empty_value)a}
+        ] do
+      assert_component_story_contract!(
+        story,
+        path,
+        Threadline.OperatorSurface.UI.Form,
+        function,
+        variation_ids,
+        "Form"
+      )
+    end
+
+    forms_index = story_file!("components/forms/index.exs")
+    assert forms_index =~ "entry(\"error\"), do: [name: \"Error\", index: 2]"
+    assert forms_index =~ "entry(\"input\"), do: [name: \"Input\", index: 3]"
+    assert forms_index =~ "entry(\"field\"), do: [name: \"Field\", index: 4]"
+
+    error_source = story_file!("components/forms/error.story.exs")
+    assert error_source =~ "Fixtures.component_assigns(\"forms\").error"
+    assert error_source =~ "Fixtures.sample(\"long_string\")"
+
+    input_source = story_file!("components/forms/input.story.exs")
+
+    for fixture <- ~w(field checkbox select textarea disabled long_string) do
+      assert input_source =~ fixture
+    end
+
+    field_source = story_file!("components/forms/field.story.exs")
+
+    for fixture <- ~w(field help error disabled empty_value aria-describedby) do
+      assert field_source =~ fixture
+    end
+
+    browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
+
+    [focused_paths] =
+      Regex.run(
+        ~r/const phase260FocusedStoryPaths = new Set\(\[(.*?)\]\);/s,
+        browser_owner,
+        capture: :all_but_first
+      )
+
+    [receipt_sources] =
+      Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
+        capture: :all_but_first
+      )
+
+    for {route, source} <- [
+          {"/dev/storybook/components/forms/error",
+           "examples/threadline_phoenix/storybook/components/forms/error.story.exs"},
+          {"/dev/storybook/components/forms/input",
+           "examples/threadline_phoenix/storybook/components/forms/input.story.exs"},
+          {"/dev/storybook/components/forms/field",
+           "examples/threadline_phoenix/storybook/components/forms/field.story.exs"}
+        ] do
+      assert focused_paths =~ route
+      assert receipt_sources =~ source
+    end
   end
 
   test "legacy primitive page is native guidance to every focused Action, Display, and Page owner" do

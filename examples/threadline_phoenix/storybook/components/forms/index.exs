@@ -8,4 +8,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.FormsIndex do
 
   def entry("label"), do: [name: "Label", index: 0]
   def entry("help"), do: [name: "Help", index: 1]
+  def entry("error"), do: [name: "Error", index: 2]
+  def entry("input"), do: [name: "Input", index: 3]
+  def entry("field"), do: [name: "Field", index: 4]
 end

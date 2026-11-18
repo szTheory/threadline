@@ -419,6 +419,61 @@ const phase260FocusedStories = [
     ],
   },
   {
+    name: "Error",
+    path: "/dev/storybook/components/forms/error",
+    routeKey: "components/forms/error",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/error.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.error/1",
+    purpose: "Error component variations",
+    fixture: "Fixtures.component_assigns(\"forms\").error",
+    fixtureDetails: "the ordinary retention policy error and long audit context sample",
+    limitation: "The static messages do not represent a host validation request.",
+    variations: [
+      { id: "ordinary", componentId: "error-story-single-ordinary", role: "generic", name: "", text: "Choose a valid retention policy before confirming.", state: "ordinary validation error", fixture: "Fixtures.component_assigns(\"forms\").error", modifierClass: "tl-error", elementTag: "P" },
+      { id: "long_error", componentId: "error-story-single-long-error", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."], state: "long error content wraps at narrow widths", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-error", elementTag: "P" },
+    ],
+  },
+  {
+    name: "Input",
+    path: "/dev/storybook/components/forms/input",
+    routeKey: "components/forms/input",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/input.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.input/1",
+    purpose: "Input component variations",
+    fixture: "Fixtures.component_assigns(\"forms\")",
+    fixtureDetails: "current form values, checkbox, severity choices, reason, and disabled fixture with a long value boundary",
+    limitation: "These static controls do not submit host form data.",
+    variations: [
+      { id: "text", componentId: "input-story-single-text", role: "textbox", name: "Audit Action", state: "ordinary text input", fixture: "Fixtures.component_assigns(\"forms\").field", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened" } },
+      { id: "checkbox", componentId: "input-story-single-checkbox", role: "checkbox", name: "Include redacted values", state: "unchecked checkbox", fixture: "Fixtures.component_assigns(\"forms\").checkbox", modifierClass: "tl-checkbox", elementTag: "INPUT", formControl: { role: "checkbox", label: "Include redacted values", type: "checkbox", value: "true", checked: false } },
+      { id: "select", componentId: "input-story-single-select", role: "combobox", name: "Severity", state: "Warning selected from the supported severity options", fixture: "Fixtures.component_assigns(\"forms\").select", modifierClass: "tl-control", elementTag: "SELECT", formControl: { role: "combobox", label: "Severity", value: "warning" } },
+      { id: "textarea", componentId: "input-story-single-textarea", role: "textbox", name: "Reason", state: "textarea with the existing Unicode reason", fixture: "Fixtures.component_assigns(\"forms\").textarea", modifierClass: "tl-control", elementTag: "TEXTAREA", formControl: { role: "textbox", label: "Reason", value: "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45." } },
+      { id: "disabled", componentId: "input-story-single-disabled", role: "textbox", name: "Audit Action", state: "disabled text input during source reconnection", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", disabled: true } },
+      { id: "long_value", componentId: "input-story-single-long-value", role: "textbox", name: "Audit Action", state: "complete long audit context in a text input", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer." } },
+    ],
+  },
+  {
+    name: "Field",
+    path: "/dev/storybook/components/forms/field",
+    routeKey: "components/forms/field",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/field.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.field/1",
+    purpose: "Field component variations",
+    fixture: "Fixtures.component_assigns(\"forms\")",
+    fixtureDetails: "the existing Audit Action field, its help and error messages, and the disabled reconnecting state",
+    limitation: "These static fields do not submit or validate host form data.",
+    variations: [
+      { id: "ordinary", componentId: "field-story-single-ordinary", role: "textbox", name: "Audit Action", state: "enabled text field without a message", fixture: "Fixtures.component_assigns(\"forms\").field", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened" } },
+      { id: "with_help", componentId: "field-story-single-with-help", role: "textbox", name: "Audit Action", state: "help text associated with the control", fixture: "Fixtures.component_assigns(\"forms\").help", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", describedBy: "field-story-single-with-help-help", helpText: "Use the exact Audit Action name when filtering." } },
+      { id: "invalid", componentId: "field-story-single-invalid", role: "textbox", name: "Retention policy", state: "invalid retention policy with its associated message", fixture: "Fixtures.component_assigns(\"forms\").error", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Retention policy", type: "text", value: "policy.unknown", describedBy: "field-story-single-invalid-error", errorText: "Choose a valid retention policy before confirming." } },
+      { id: "disabled", componentId: "field-story-single-disabled", role: "textbox", name: "Audit Action", state: "disabled field while the source is reconnecting", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", disabled: true } },
+      { id: "empty_value", componentId: "field-story-single-empty-value", role: "textbox", name: "Audit Action", state: "enabled empty value without an error", fixture: "supported empty text value", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "" } },
+    ],
+  },
+  {
     name: "Tabs",
     path: "/dev/storybook/components/page/tabs",
     routeKey: "components/page/tabs",
@@ -790,6 +845,9 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/page/segmented_control",
   "/dev/storybook/components/forms/label",
   "/dev/storybook/components/forms/help",
+  "/dev/storybook/components/forms/error",
+  "/dev/storybook/components/forms/input",
+  "/dev/storybook/components/forms/field",
   "/dev/storybook/foundations/index",
   "/dev/storybook/primitives/button",
 ]);
@@ -1030,6 +1088,9 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/forms/index.exs",
   "examples/threadline_phoenix/storybook/components/forms/label.story.exs",
   "examples/threadline_phoenix/storybook/components/forms/help.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/error.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/input.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/field.story.exs",
   "examples/threadline_phoenix/storybook/primitives/button.story.exs",
   "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
   "examples/threadline_phoenix/storybook/foundations/index.story.exs",
@@ -1543,6 +1604,37 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       const control = variationBlock.locator(`#${variation.describedControl}`);
       await expect(control).toHaveCount(1);
       await expect(control).toHaveAttribute("aria-describedby", variation.componentId);
+    }
+    if ("formControl" in variation) {
+      const control = variationBlock.getByRole(variation.formControl.role, {
+        name: variation.formControl.label,
+        exact: true,
+      });
+      if ("type" in variation.formControl) {
+        await expect(control).toHaveAttribute("type", variation.formControl.type);
+      }
+      await expect(control).toHaveValue(variation.formControl.value);
+      if ("checked" in variation.formControl) {
+        if (variation.formControl.checked) await expect(control).toBeChecked();
+        else await expect(control).not.toBeChecked();
+      }
+      if ("disabled" in variation.formControl) {
+        if (variation.formControl.disabled) await expect(control).toBeDisabled();
+        else await expect(control).toBeEnabled();
+      }
+      if ("describedBy" in variation.formControl) {
+        await expect(control).toHaveAttribute("aria-describedby", variation.formControl.describedBy);
+      }
+      if ("helpText" in variation.formControl) {
+        await expect(variationBlock.locator(`#${variation.componentId}-help`)).toHaveText(
+          variation.formControl.helpText,
+        );
+      }
+      if ("errorText" in variation.formControl) {
+        await expect(variationBlock.locator(`#${variation.componentId}-error`)).toHaveText(
+          variation.formControl.errorText,
+        );
+      }
     }
     if ("modifierClass" in variation) {
       expect(await component.getAttribute("class")).toContain(variation.modifierClass);
