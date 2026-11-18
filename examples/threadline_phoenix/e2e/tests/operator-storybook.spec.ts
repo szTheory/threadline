@@ -2019,7 +2019,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     if ("modifierClass" in variation) {
       expect(await component.getAttribute("class")).toContain(variation.modifierClass);
     }
-    if (["alert", "search", "tablist", "group"].includes(variation.role)) {
+    if (["alert", "search", "tablist", "group", "status"].includes(variation.role)) {
       await expect(component).toHaveAttribute("role", variation.role);
     }
     if ("tabSemantics" in variation) {
