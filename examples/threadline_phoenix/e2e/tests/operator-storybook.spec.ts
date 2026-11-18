@@ -1749,7 +1749,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       await expect(listbox).toHaveAttribute("role", "listbox");
       await expect(listbox).toHaveAttribute("aria-label", variation.comboboxOptions.name);
       await expect(listbox).toBeHidden();
-      const options = listbox.getByRole("option");
+      const options = listbox.locator('[role="option"]');
       await expect(options).toHaveCount(variation.comboboxOptions.options.length);
       for (const [index, option] of variation.comboboxOptions.options.entries()) {
         await expect(options.nth(index)).toHaveText(option.label);
