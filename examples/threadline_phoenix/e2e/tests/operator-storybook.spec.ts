@@ -11,6 +11,61 @@ test.beforeEach(async ({ page }) => {
 });
 
 const storybookIndexPath = "/dev/storybook";
+const dataTableLongId = `chg_00000000-0000-4000-8000-182182182182/correlation/${"threadline-".repeat(8)}`;
+const dataTableHeaders = [
+  "Audit Change",
+  "Subject",
+  "Audit Action",
+  "Actor",
+  "Severity",
+  "Previous value",
+  "Current value",
+  "Captured at",
+];
+const dataTableRows = [
+  {
+    key: "row-1",
+    status: "warning",
+    cells: [
+      dataTableLongId,
+      "ticket:4521",
+      "ticket.reopened",
+      "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
+      "warning",
+      "null",
+      "open",
+      "2026-06-27T01:12:00Z",
+    ],
+  },
+  {
+    key: "row-2",
+    status: "danger",
+    cells: [
+      "chg_00000000-0000-4000-8000-182-data-display-2",
+      "ticket_reply:991",
+      "reply.redacted",
+      "system:policy",
+      "danger",
+      "visible",
+      "null",
+      "2026-06-26 21:12 America/New_York",
+    ],
+  },
+  {
+    key: "row-3",
+    status: "success",
+    cells: [
+      "chg_00000000-0000-4000-8000-182-data-display-3",
+      "audit_export:ndjson",
+      "export.downloaded",
+      "support.operator@example.invalid",
+      "success",
+      "queued",
+      "downloaded",
+      "2026-06-27T01:18:30Z",
+    ],
+  },
+];
 const captureState =
   process.env.THREADLINE_PHASE260_CAPTURE_STATE ??
   process.env.THREADLINE_PHASE259_CAPTURE_STATE ??
@@ -559,6 +614,44 @@ const phase260FocusedStories = [
     ],
   },
   {
+    name: "Data Table",
+    path: "/dev/storybook/components/data/data_table",
+    routeKey: "components/data/data_table",
+    sourcePath: "examples/threadline_phoenix/storybook/components/data/data_table.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.data_table/1",
+    purpose: "Data Table component variations",
+    fixture: "Fixtures.sample(\"long_id\"), Fixtures.sample(\"non_ascii\"), Fixtures.sample(\"null_fields\"), and Fixtures.sample(\"timezone_boundary\")",
+    fixtureDetails: "the same three ticket, reply, and export rows used by the former Data Display story",
+    limitation: "These static rows do not query host data or establish mounted permissions.",
+    variations: [
+      { id: "zero", componentId: "data-table-story-single-zero", role: "table", name: "Audit Change records: zero", state: "zero rows", fixture: "empty list, no fabricated row", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [] } },
+      { id: "one", componentId: "data-table-story-single-one", role: "table", name: "Audit Change records: one", state: "one existing system-actor row", fixture: "existing row-2", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [dataTableRows[1]] } },
+      { id: "many", componentId: "data-table-story-single-many", role: "table", name: "Audit Change records: many", state: "all three existing rows", fixture: "ticket, reply, and export rows", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: dataTableRows } },
+      { id: "long_values", componentId: "data-table-story-single-long-values", role: "table", name: "Audit Change records: long values", state: "long reference and non-ASCII actor", fixture: "existing row-1 with long_id and non_ascii", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [dataTableRows[0]] } },
+      { id: "mixed_severity", componentId: "data-table-story-single-mixed-severity", role: "table", name: "Audit Change records: mixed severity", state: "warning, danger, and success stripes", fixture: "existing row severity values", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: dataTableRows } },
+    ],
+  },
+  {
+    name: "Data Panel",
+    path: "/dev/storybook/components/data/data_panel",
+    routeKey: "components/data/data_panel",
+    sourcePath: "examples/threadline_phoenix/storybook/components/data/data_panel.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.data_panel/1",
+    purpose: "Data Panel component variations",
+    fixture: "Fixtures.sample(\"pagination_boundary\") and Fixtures.sample(\"stale\")",
+    fixtureDetails: "the fixed pager range and stale timestamp shown with separately rendered data states",
+    limitation: "does not issue a database read, refresh a source, or establish mounted authorization.",
+    variations: [
+      { id: "populated", componentId: "data-panel-story-single-populated-region-ok", role: "generic", name: "", state: "populated region and pager", fixture: "fixed key/value data and pagination_boundary", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["ticket.reopened", "support.operator@example.invalid"], dataPanel: { state: "ok", hasData: true, hasPager: true } },
+      { id: "loading", componentId: "data-panel-story-single-loading-region-loading", role: "generic", name: "", state: "loading with status and busy semantics", fixture: "loading state with a supplied but hidden data slot", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["Loading audit changes…"], dataPanel: { state: "loading", hasData: false, hasPager: false, busy: true } },
+      { id: "empty", componentId: "data-panel-story-single-empty-region-empty", role: "generic", name: "", state: "first-run empty state", fixture: "empty state with a supplied but hidden data slot", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["No audit changes yet", "Audit changes appear after captured database transactions."], dataPanel: { state: "empty", hasData: false, hasPager: false } },
+      { id: "error", componentId: "data-panel-story-single-error-region-error", role: "generic", name: "", state: "failed load alert", fixture: "error state with a supplied but hidden data slot", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["Could not load audit data", "Retry, then check logs."], dataPanel: { state: "error", hasData: false, hasPager: false, alert: true } },
+      { id: "stale", componentId: "data-panel-story-single-stale-region-ok", role: "generic", name: "", state: "stale timestamp with last-known data still visible", fixture: "stale.as_of plus fixed data and pagination boundary", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["ticket.reopened", "support.operator@example.invalid"], dataPanel: { state: "ok", hasData: true, hasPager: true, stale: "Could not refresh - showing last known audit data from 2026-06-27 01:12:00Z. Retry." } },
+    ],
+  },
+  {
     name: "Tabs",
     path: "/dev/storybook/components/page/tabs",
     routeKey: "components/page/tabs",
@@ -938,6 +1031,8 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/forms/radio",
   "/dev/storybook/components/forms/switch",
   "/dev/storybook/components/forms/combobox",
+  "/dev/storybook/components/data/data_table",
+  "/dev/storybook/components/data/data_panel",
   "/dev/storybook/forms/field",
   "/dev/storybook/foundations/index",
   "/dev/storybook/primitives/button",
@@ -1187,6 +1282,9 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/forms/radio.story.exs",
   "examples/threadline_phoenix/storybook/components/forms/switch.story.exs",
   "examples/threadline_phoenix/storybook/components/forms/combobox.story.exs",
+  "examples/threadline_phoenix/storybook/components/data/index.exs",
+  "examples/threadline_phoenix/storybook/components/data/data_table.story.exs",
+  "examples/threadline_phoenix/storybook/components/data/data_panel.story.exs",
   "examples/threadline_phoenix/storybook/forms/field.story.exs",
   "examples/threadline_phoenix/storybook/primitives/button.story.exs",
   "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
@@ -1754,6 +1852,49 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       for (const [index, option] of variation.comboboxOptions.options.entries()) {
         await expect(options.nth(index)).toHaveText(option.label);
         await expect(options.nth(index)).toHaveAttribute("data-value", option.value);
+      }
+    }
+    if ("dataTable" in variation) {
+      await expect(component).toHaveAttribute("aria-label", variation.name);
+      await expect(component.locator("tbody")).toHaveAttribute("id", `${variation.componentId}-body`);
+      const headers = component.locator("thead th");
+      await expect(headers).toHaveText(variation.dataTable.headers);
+      const rows = component.locator("tbody > tr");
+      await expect(rows).toHaveCount(variation.dataTable.rows.length);
+
+      for (const [rowIndex, expectedRow] of variation.dataTable.rows.entries()) {
+        const row = rows.nth(rowIndex);
+        await expect(row).toHaveAttribute("id", `${variation.componentId}-${expectedRow.key}`);
+        await expect(row).toHaveAttribute("data-status", expectedRow.status);
+        const cells = row.locator("td");
+        await expect(cells).toHaveCount(variation.dataTable.headers.length);
+
+        for (const [cellIndex, expectedText] of expectedRow.cells.entries()) {
+          const cell = cells.nth(cellIndex);
+          await expect(cell).toHaveAttribute("data-label", variation.dataTable.headers[cellIndex]);
+          await expect(cell).toHaveText(expectedText);
+        }
+      }
+    }
+    if ("dataPanel" in variation) {
+      await expect(component).toHaveAttribute("data-state", variation.dataPanel.state);
+      const panel = component.locator(
+        "xpath=ancestor::section[contains(concat(' ', normalize-space(@class), ' '), ' tl-data-panel ')][1]",
+      );
+      await expect(panel).toHaveCount(1);
+      const dataContent = panel.locator(".tl-kv");
+      const pager = panel.locator(".tl-data-panel__pager .tl-pager");
+      if (variation.dataPanel.hasData) await expect(dataContent).toBeVisible();
+      else await expect(dataContent).toHaveCount(0);
+      if (variation.dataPanel.hasPager) await expect(pager).toBeVisible();
+      else await expect(pager).toHaveCount(0);
+      if ("busy" in variation.dataPanel) {
+        await expect(component.getByRole("status")).toHaveAttribute("aria-busy", "true");
+      }
+      if (variation.dataPanel.state === "empty") await expect(component.getByRole("status")).toBeVisible();
+      if ("alert" in variation.dataPanel) await expect(component.getByRole("alert")).toBeVisible();
+      if ("stale" in variation.dataPanel) {
+        await expect(panel.getByRole("status")).toHaveText(variation.dataPanel.stale);
       }
     }
     if ("errorSummary" in variation) {

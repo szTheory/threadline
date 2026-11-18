@@ -936,6 +936,49 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert combobox =~ "global attributes are placed on the outer wrapper"
   end
 
+  test "Data Table and Data Panel own separate focused component stories" do
+    assert_component_story_contract!(
+      ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory,
+      "components/data/data_table.story.exs",
+      Threadline.OperatorSurface.UI.Data,
+      :data_table,
+      ~w(zero one many long_values mixed_severity)a,
+      "Data",
+      true
+    )
+
+    assert_component_story_contract!(
+      ThreadlinePhoenixWeb.Storybook.Components.Data.DataPanelStory,
+      "components/data/data_panel.story.exs",
+      Threadline.OperatorSurface.UI.Data,
+      :data_panel,
+      ~w(populated loading empty error stale)a,
+      "Data",
+      true
+    )
+
+    data_index = story_file!("components/data/index.exs")
+    assert data_index =~ ~s|def folder_name, do: "Data"|
+    assert data_index =~ ~s|entry("data_table"), do: [name: "Data Table"|
+    assert data_index =~ ~s|entry("data_panel"), do: [name: "Data Panel"|
+
+    table = story_file!("components/data/data_table.story.exs")
+    assert table =~ "Fixtures.sample(\"long_id\")"
+    assert table =~ "Fixtures.sample(\"non_ascii\")"
+    assert table =~ "row_id: fn row ->"
+    assert table =~ "row_status: fn row -> row.severity end"
+    assert table =~ "tbody_id:"
+    assert table =~ ~s|<:col :let={row} label=\\"Audit Change\\">|
+
+    panel = story_file!("components/data/data_panel.story.exs")
+    assert panel =~ "state: :loading"
+    assert panel =~ "state: :empty"
+    assert panel =~ "state: :error"
+    assert panel =~ "as_of: stale.as_of"
+    assert panel =~ "slots: [data_slot(), pager_slot(boundary)]"
+    assert panel =~ "slots: [data_slot()]"
+  end
+
   test "Modal and Drawer keep Storybook documentation outside product compositions" do
     overlay_stories = [
       {
