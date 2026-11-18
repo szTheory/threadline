@@ -884,7 +884,7 @@ const phase260FocusedStories = [
     purpose: "Toast component variations",
     fixture: "Fixtures.sample(\"stale\") and Fixtures.sample(\"long_string\")",
     fixtureDetails: "the exact stale timestamp, warning text, and complete long audit summary",
-    limitation: "Close dismisses the local static preview; no host notification or lifecycle is established.",
+    limitation: "The Close control dismisses only the local preview; it does not establish a host notification or lifecycle.",
     variations: [
       { id: "info", componentId: "toast-story-single-info", role: "alert", name: "", state: "informational toast", fixture: "fixed action-ready copy", modifierClass: "tl-toast--info", elementTag: "DIV", textIncludes: ["Audit action ready", "The audit transaction is ready to review."] },
       { id: "warning", componentId: "toast-story-single-warning", role: "alert", name: "", state: "stale Timeline warning", fixture: "Fixtures.sample(\"stale\").as_of", modifierClass: "tl-toast--warning", elementTag: "DIV", textIncludes: ["Timeline stale", "Could not refresh - showing last known Timeline entries from 2026-06-27 01:12:00Z. Retry."] },
@@ -900,9 +900,9 @@ const phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.reconnect_banner/1",
     purpose: "Reconnect Banner component variations",
-    fixture: "production lifecycle selectors with static phx-error and phx-loading classes",
+    fixture: "Threadline lifecycle CSS selectors for disconnected and reconnecting states",
     fixtureDetails: "the actual disconnected and reconnecting copy from the production renderer",
-    limitation: "The enclosing classes do not represent a LiveView socket state or mounted host connection.",
+    limitation: "The enclosing data-phx-main classes are static selector samples only. They do not represent a LiveView socket state, mounted host connection, or disabled host action.",
     variations: [
       { id: "disconnected", componentId: "reconnect-banner-story-single-disconnected", role: "status", name: "", state: "connection lost", fixture: "phx-error lifecycle selector", modifierClass: "tl-reconnect-banner", elementTag: "DIV", textIncludes: ["Connection lost.", "Read-only information may be stale; actions are paused"], lifecycleClass: "phx-error", visibleMessage: ".tl-reconnect-banner__lost", hiddenMessage: ".tl-reconnect-banner__reconnecting" },
       { id: "reconnecting", componentId: "reconnect-banner-story-single-reconnecting", role: "status", name: "", state: "reconnecting", fixture: "phx-loading lifecycle selector", modifierClass: "tl-reconnect-banner", elementTag: "DIV", textIncludes: ["Reconnecting.", "Actions will remain unavailable until current status is refreshed."], lifecycleClass: "phx-loading", visibleMessage: ".tl-reconnect-banner__reconnecting", hiddenMessage: ".tl-reconnect-banner__lost" },
