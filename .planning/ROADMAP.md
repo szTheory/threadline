@@ -19,7 +19,7 @@ The maintainer requested this systematic pass after reviewing Coverage, States, 
 
 Numbering continues after archived Phase 258.
 
-- [ ] **Phase 259: Separate Storybook Notes from Product Previews** - Review actual Threadline UI with native Storybook documentation and a promptly visible Coverage verdict.
+- [x] **Phase 259: Separate Storybook Notes from Product Previews** - Review actual Threadline UI with native Storybook documentation and a promptly visible Coverage verdict. (completed 2026-11-17)
 - [ ] **Phase 260: Browse Individual Components and Meaningful Variations** - Inspect each existing component family and its meaningful states in focused native component stories.
 - [ ] **Phase 261: Navigate Named Groups, Screens, and User Flows** - Browse coherent higher-level examples and follow their canonical job/state/proof relationships through the finished catalog.
 
@@ -35,7 +35,7 @@ Numbering continues after archived Phase 258.
   2. Coverage's actual readiness verdict is visible in the initial review view at 320px and 375px under recorded viewport, zoom, theme, and Storybook-shell conditions; concise contextual notes remain accessible without a wall of text ahead of it.
   3. A reviewer can inspect Coverage's shared production heading with approved explicit size, weight, line height, and tracking, and can still distinguish its supplied static fixture from live database inspection.
   4. The annotation convention uses PhoenixStorybook 1.2.0's existing documentation/variation facilities and preserves its recognizable chrome in both Storybook color modes.
-**Plans**: 4/4 plans executed
+**Plans**: 4/4 plans complete
 **UI hint**: yes
 
 Plans:
@@ -66,8 +66,19 @@ Plans:
   2. Meaningful variants, including disabled, empty, permission, loading, stale, unavailable, error, redacted, pruned, null, pagination, and timezone boundaries where applicable, have distinct stable variation IDs and individually inspectable descriptions, notes, and anchors.
   3. Opening a button, field, table, or disclosure component shows only that component and the minimal context required to use it. Semantic state families are independently discoverable; the broad mixed Primitives, Data-state, Forms, Data Display, and Disclosures galleries no longer serve as their sole review surface.
   4. Examples reuse current production functions and deterministic ordinary/stress fixture owners, retain required labels/roles and isolated overlay controls, and avoid an exhaustive theme/state/data cross product or duplicate component definitions.
-**Plans**: TBD
+**Plans**: 9 plans
 **UI hint**: yes
+
+Plans:
+- [ ] 260-01-PLAN.md — Prove focused Action stories end to end.
+- [ ] 260-02-PLAN.md — Browse display signals and containers separately.
+- [ ] 260-03-PLAN.md — Browse exact values and focused foundation guidance.
+- [ ] 260-04-PLAN.md — Browse page controls one owner at a time.
+- [ ] 260-05-PLAN.md — Browse form fields and associated messages.
+- [ ] 260-06-PLAN.md — Finish form controls and separate data containers.
+- [ ] 260-07-PLAN.md — Browse data state components and semantic families.
+- [ ] 260-08-PLAN.md — Complete semantic states and isolate transient indicators.
+- [ ] 260-09-PLAN.md — Isolate disclosures and finish component reconciliation.
 
 **Planning constraints**: This is a substantial standalone delivery boundary despite its one umbrella requirement. Use native `%Variation{}` and groups only for related axes; do not put every value in the sidebar. Foundations remain maintainers' documentation with individually focused real component samples. Preserve required component coverage by migrating assertions to actual new owners, not by weakening checks or counting source markers in unrelated stories. Update changed links/proof owners incrementally, with final whole-catalog reconciliation in Phase 261.
 
@@ -114,7 +125,7 @@ Phase 259 moves Storybook-owned annotations out of the product theme across ever
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 259. Separate Storybook Notes from Product Previews | 4/4 | In Progress | — |
+| 259. Separate Storybook Notes from Product Previews | 4/4 | Complete    | 2026-11-17 |
 | 260. Browse Individual Components and Meaningful Variations | 0/TBD | Not started | — |
 | 261. Navigate Named Groups, Screens, and User Flows | 0/TBD | Not started | — |
 
