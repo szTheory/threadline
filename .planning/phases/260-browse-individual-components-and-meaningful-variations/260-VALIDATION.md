@@ -1,7 +1,7 @@
 ---
 phase: "260"
 slug: "browse-individual-components-and-meaningful-variations"
-status: draft
+status: complete
 nyquist_compliant: true
 wave_0_complete: true
 created: "2026-11-18"
@@ -32,9 +32,9 @@ created: "2026-11-18"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 260-01 through 260-09 source-owner tasks | 260-01..260-09 | Waves 1..9 | CAT-02 | T-260-SC | Static authored examples use known fixtures and existing production renderers; no host-controlled behavior is simulated. | ExUnit contract | `cd examples/threadline_phoenix && DB_HOST=127.0.0.1 DB_PORT=5433 MIX_ENV=test MIX_TEST_PARTITION="${THREADLINE_PHASE260_PARTITION:?set a fresh numeric test partition}" mix test test/threadline_phoenix_web/storybook_stories_test.exs test/threadline_phoenix_web/storybook_route_test.exs` | ✅ Existing; plans migrate assertions to actual focused owners | ⬜ pending |
-| 260-01 through 260-09 browser tasks | 260-01..260-09 | Waves 1..9 | CAT-02 | T-260-SC | Variations are inert, faithful renderings with native IDs and anchors; no mounted behavior is simulated. | Playwright | `DB_HOST=127.0.0.1 DB_PORT=5433 MIX_ENV=test MIX_TEST_PARTITION="${THREADLINE_PHASE260_PARTITION:?set a fresh numeric test partition}" THREADLINE_E2E_PORT=4231 mix verify.example_browser --project=desktop-chromium operator-storybook.spec.ts --grep 'Phase260 focused component' --retries=0` | ✅ Existing; each plan names its exact story grep and source-bound viewport assertions | ⬜ pending |
-| 260-09 whole-family source/inventory reconciliation | 260-09 | Wave 9 | CAT-02 | T-260-SC | No parallel component/job/state registry is introduced; each production component family has an owner or source-backed rationale. | ExUnit + E2E helper | `cd examples/threadline_phoenix/e2e && ./node_modules/.bin/tsx --test support/operator-route-evidence.test.ts` | ✅ Existing; current proof owners only | ⬜ pending |
+| 260-01 through 260-09 source-owner tasks | 260-01..260-09 | Waves 1..9 | CAT-02 | T-260-SC | Static authored examples use known fixtures and existing production renderers; no host-controlled behavior is simulated. | ExUnit contract | `cd examples/threadline_phoenix && DB_HOST=127.0.0.1 DB_PORT=5433 MIX_ENV=test MIX_TEST_PARTITION="${THREADLINE_PHASE260_PARTITION:?set a fresh numeric test partition}" mix test test/threadline_phoenix_web/storybook_stories_test.exs test/threadline_phoenix_web/storybook_route_test.exs` | ✅ Existing; plans migrate assertions to actual focused owners | ✅ passed; 41 tests, 0 failures, partition 2026111914 |
+| 260-01 through 260-09 browser tasks | 260-01..260-09 | Waves 1..9 | CAT-02 | T-260-SC | Variations are inert, faithful renderings with native IDs and anchors; no mounted behavior is simulated. | Playwright | `DB_HOST=127.0.0.1 DB_PORT=5433 MIX_ENV=test MIX_TEST_PARTITION="${THREADLINE_PHASE260_PARTITION:?set a fresh numeric test partition}" THREADLINE_E2E_PORT=4231 mix verify.example_browser --project=desktop-chromium operator-storybook.spec.ts --grep 'Phase260 focused component' --retries=0` | ✅ Existing; each plan names its exact story grep and source-bound viewport assertions | ✅ passed; 57/57, retries disabled, port 4231 |
+| 260-09 whole-family source/inventory reconciliation | 260-09 | Wave 9 | CAT-02 | T-260-SC | No parallel component/job/state registry is introduced; each production component family has an owner or source-backed rationale. | ExUnit + E2E helper | `cd examples/threadline_phoenix/e2e && ./node_modules/.bin/tsx --test support/operator-route-evidence.test.ts` | ✅ Existing; current proof owners only | ✅ passed; 17 tests |
 
 ## Wave 0 Requirements
 
@@ -46,9 +46,9 @@ All functional and layout claims have automated or independent-agent evidence. B
 
 ## Validation Sign-Off
 
-- [ ] Every plan task has an automated verification or explicit Wave 0 dependency.
-- [ ] No three consecutive tasks lack an automated check.
-- [ ] Existing infrastructure covers all phase requirements.
+- [x] Every plan task has an automated verification or explicit Wave 0 dependency.
+- [x] No three consecutive tasks lack an automated check.
+- [x] Existing infrastructure covers all phase requirements.
 - [ ] No watch-mode flags are used.
 - [x] Set `nyquist_compliant: true`; independent plan review confirmed every task has focused automated verification and the existing infrastructure covers the phase.
 

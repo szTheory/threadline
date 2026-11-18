@@ -20,7 +20,7 @@ The maintainer requested this systematic pass after reviewing Coverage, States, 
 Numbering continues after archived Phase 258.
 
 - [x] **Phase 259: Separate Storybook Notes from Product Previews** - Review actual Threadline UI with native Storybook documentation and a promptly visible Coverage verdict. (completed 2026-11-17)
-- [ ] **Phase 260: Browse Individual Components and Meaningful Variations** - Inspect each existing component family and its meaningful states in focused native component stories.
+- [x] **Phase 260: Browse Individual Components and Meaningful Variations** - Inspect each existing component family and its meaningful states in focused native component stories.
 - [ ] **Phase 261: Navigate Named Groups, Screens, and User Flows** - Browse coherent higher-level examples and follow their canonical job/state/proof relationships through the finished catalog.
 
 ## Phase Details
@@ -71,31 +71,31 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 260-01-PLAN.md — Prove focused Action stories end to end.
+- [x] 260-01-PLAN.md — Prove focused Action stories end to end.
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 260-02-PLAN.md — Browse display signals and containers separately.
+- [x] 260-02-PLAN.md — Browse display signals and containers separately.
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 260-03-PLAN.md — Browse exact values and focused foundation guidance.
+- [x] 260-03-PLAN.md — Browse exact values and focused foundation guidance.
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 260-04-PLAN.md — Browse page controls one owner at a time.
+- [x] 260-04-PLAN.md — Browse page controls one owner at a time.
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 260-05-PLAN.md — Browse form fields and associated messages.
+- [x] 260-05-PLAN.md — Browse form fields and associated messages.
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 260-06-PLAN.md — Finish form controls and separate data containers.
+- [x] 260-06-PLAN.md — Finish form controls and separate data containers.
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 260-07-PLAN.md — Browse data state components and semantic families.
+- [x] 260-07-PLAN.md — Browse data state components and semantic families.
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 260-08-PLAN.md — Complete semantic states and isolate transient indicators.
+- [x] 260-08-PLAN.md — Complete semantic states and isolate transient indicators.
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 260-09-PLAN.md — Isolate disclosures and finish component reconciliation.
+- [x] 260-09-PLAN.md — Isolate disclosures and finish component reconciliation.
 
 **Cross-cutting constraints:** <!-- gsd:generated -->
 - Each meaningful supported variation has a stable native ID, specific description and real deep-link anchor; exact production function ownership is checked.
@@ -115,7 +115,7 @@ Plans:
   3. The existing Acme #4521 investigation is discoverable as a flow overview with its supported steps, actors, fixtures, and links to appropriate screen entries or documented mounted owners; the catalog explicitly identifies excerpts and unrepresented screens rather than inventing a full static implementation.
   4. The existing journey inventory links reorganized story routes/anchors to their job, route, scenario, actor, represented state, fixture, renderer and proof owners where applicable. A maintainer can follow those links without encountering a second competing registry or unsupported coverage claims.
   5. Updated existing story/route/browser contracts and affected mounted checks establish the catalog hierarchy and static/live boundary. Final source-bound visual evidence covers the changed levels at narrow and desktop conditions, while existing auth, query/database, refresh, download, focus, and mutation claims remain with mounted owners and no fake behavior is credited.
-**Plans**: 9 plans approved; 24 bounded tasks
+**Plans**: TBD — plan this phase after Phase 260 verification.
 **UI hint**: yes
 
 **Planning constraints**: Use native page/example entries and navigation for compositions, screen states and flow guidance. Deduplicate overlapping Groups and Patterns by actual production responsibility, preserving current meaning and fixture references. Do not introduce new product screens to fill a taxonomy slot or duplicate LiveView markup. Prefer current shared renderers; if a whole screen cannot be represented faithfully, label the existing excerpt and link the mounted owner. Complete cross-catalog checks and independent review before milestone closeout; routine user UAT is not required.
@@ -148,10 +148,10 @@ Phase 259 moves Storybook-owned annotations out of the product theme across ever
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 259. Separate Storybook Notes from Product Previews | 4/4 | Complete    | 2026-11-17 |
-| 260. Browse Individual Components and Meaningful Variations | 0/9 | Ready to execute | — |
+| 260. Browse Individual Components and Meaningful Variations | 9/9 | Complete | 2026-11-18 |
 | 261. Navigate Named Groups, Screens, and User Flows | 0/TBD | Not started | — |
 
-**Requirement coverage**: 8/8 mapped exactly once. Phase 259 owns META-01 and COVERAGE-01 (complete, verified 4/4); Phase 260 owns CAT-02 (plans approved; execution pending); Phase 261 owns CAT-01, CAT-03, TRACE-01, LIVE-01 and VERIFY-01 (pending).
+**Requirement coverage**: 8/8 mapped exactly once. Phase 259 owns META-01 and COVERAGE-01 (complete, verified 4/4); Phase 260 owns CAT-02 (complete, verified 4/4); Phase 261 owns CAT-01, CAT-03, TRACE-01, LIVE-01 and VERIFY-01 (pending).
 
 ## Verification, Boundaries, and Continuation
 

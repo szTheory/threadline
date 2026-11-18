@@ -130,8 +130,8 @@ Running 3 tests using 1 worker
       2227 |     const emptyResponsiveTable =
       2228 |       "dataTable" in variation && variation.dataTable.rows.length === 0 && width < 1280;
       2229 |     if (emptyResponsiveTable || !overlayVisible) await expect(component).toBeAttached();
-        at inspectPhase260Viewport (/Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:2226:85)
-        at /Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:4794:29
+        at inspectPhase260Viewport (/Users/<user>/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:2226:85)
+        at /Users/<user>/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:4794:29
 
     attachment #1: p260-09-task2-r2-20261118-components-overlays-accordion-serving-identity-json (application/json)
     test-results/operator-storybook-operato-d19e7-ponents-overlays-accordion--desktop-chromium/attachments/p260-09-task2-r2-20261118-components-overlays-accordion-serving-identity-json-0515105b19d335d4353ad0be98d2ca1c0fa8343a

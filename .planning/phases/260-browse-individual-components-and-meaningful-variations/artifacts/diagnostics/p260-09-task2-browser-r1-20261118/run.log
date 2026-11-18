@@ -146,8 +146,8 @@ Running 3 tests using 1 worker
       2071 |   await expect(anchors).toHaveCount(story.variations.length);
       2072 |   expect(await outsideThreadlineTheme(purpose), "component purpose stays in PhoenixStorybook documentation").toBe(true);
       2073 |   expect(await outsideThreadlineTheme(docBody), "component provenance and limits stay outside .threadline-ui").toBe(true);
-        at inspectPhase260VariationDocumentation (/Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:2070:25)
-        at /Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:4773:27
+        at inspectPhase260VariationDocumentation (/Users/<user>/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:2070:25)
+        at /Users/<user>/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:4773:27
 
     attachment #1: p260-09-task2-r1-20261118-components-overlays-accordion-serving-identity-json (application/json)
     test-results/operator-storybook-operato-d19e7-ponents-overlays-accordion--desktop-chromium/attachments/p260-09-task2-r1-20261118-components-overlays-accordion-serving-identity-json-a96d3adaab09d01cd5a4a3e2e9e7190c081eb050
@@ -190,8 +190,8 @@ Running 3 tests using 1 worker
       2343 |       }
       2344 |       await expect(control).toHaveValue(variation.formControl.value);
       2345 |       if ("checked" in variation.formControl) {
-        at inspectPhase260Viewport (/Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:2342:31)
-        at /Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:4789:29
+        at inspectPhase260Viewport (/Users/<user>/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:2342:31)
+        at /Users/<user>/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:4789:29
 
     attachment #1: p260-09-task2-r1-20261118-overlays-modal-serving-identity-json (application/json)
     test-results/operator-storybook-operato-2f453-onent-Modal-overlays-modal--desktop-chromium/attachments/p260-09-task2-r1-20261118-overlays-modal-serving-identity-json-156ad03d56de770a6a3cd45a604eb1fe7d8071f0
@@ -232,8 +232,8 @@ Running 3 tests using 1 worker
       2362 |           variation.formControl.helpText,
       2363 |         );
       2364 |       }
-        at inspectPhase260Viewport (/Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:2361:80)
-        at /Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:4789:29
+        at inspectPhase260Viewport (/Users/<user>/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:2361:80)
+        at /Users/<user>/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:4789:29
 
     attachment #1: p260-09-task2-r1-20261118-overlays-drawer-serving-identity-json (application/json)
     test-results/operator-storybook-operato-3c2e7-ent-Drawer-overlays-drawer--desktop-chromium/attachments/p260-09-task2-r1-20261118-overlays-drawer-serving-identity-json-d210115ba9d0248398d26f010bcdd87ecb890a71

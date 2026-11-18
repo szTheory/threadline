@@ -13,12 +13,12 @@
     "command": "beam.smp",
     "commandError": null,
     "cwdExitCode": 0,
-    "cwd": "/Users/jon/projects/threadline/examples/threadline_phoenix",
+    "cwd": "/Users/<user>/projects/threadline/examples/threadline_phoenix",
     "cwdError": null
   },
   "candidate": {
-    "expectedRepositoryRoot": "/Users/jon/projects/threadline",
-    "actualRepositoryRoot": "/Users/jon/projects/threadline",
+    "expectedRepositoryRoot": "/Users/<user>/projects/threadline",
+    "actualRepositoryRoot": "/Users/<user>/projects/threadline",
     "gitRootExitCode": 0,
     "revision": "df8f3063c0bb33151e296d22ae4eb57995d047f4",
     "revisionExitCode": 0,
@@ -62,7 +62,7 @@
       "brand/assets/fonts/web/IBMPlexMono-normal-400.woff2": "c36f509c0a8f9f85f29cb44bc8701d8a9e0b14c499e77a884f789ead7093a7ac",
       "brand/assets/fonts/web/IBMPlexMono-normal-500.woff2": "a76f53ca6612e7b3828eec2311098675b7f9849ae4169a8bcef6302aec02a6c0"
     },
-    "exampleRoot": "/Users/jon/projects/threadline/examples/threadline_phoenix"
+    "exampleRoot": "/Users/<user>/projects/threadline/examples/threadline_phoenix"
   },
   "resources": [
     {
