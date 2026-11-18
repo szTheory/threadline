@@ -3,6 +3,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
   defoverridable doc: 0
 
   alias PhoenixStorybook.Rendering.MarkdownRenderer
+  alias Threadline.OperatorSurface.StressFixtures
   alias Threadline.OperatorSurface.UI
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
@@ -13,11 +14,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
       body:
         MarkdownRenderer.markdown_to_html("""
         These variations render the production `UI.Data.data_table/1` with empty, one-row,
-        many-row, long-value, and mixed-severity data. The production table uses each column
-        label for both its header and responsive cell label.
+        many-row, repeated-label, long-value, and mixed-severity data. The production table uses
+        each column label for both its header and responsive cell label.
 
         Fixture provenance: the three deterministic Audit Change rows from the former Data Display
-        example, `Fixtures.sample("long_id")`, `Fixtures.sample("non_ascii")`,
+        example, the canonical 25-row `state.many` StressFixtures data,
+        `Fixtures.sample("long_id")`, `Fixtures.sample("non_ascii")`,
         `Fixtures.sample("null_fields")`, and `Fixtures.sample("timezone_boundary")`.
 
         These static rows do not query host data or establish mounted permissions.
@@ -41,6 +43,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
 
   def variations do
     rows = rows()
+    repeated_label_rows = repeated_label_rows()
 
     [
       %Variation{
@@ -63,6 +66,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
         description: "All three deterministic Audit Change rows together.",
         note: "Keeps the existing ticket, reply, and export rows with their original values.",
         attributes: table_attributes("many", rows),
+        slots: columns()
+      },
+      %Variation{
+        id: :repeated_labels,
+        description:
+          "Twenty-five synthetic Audit Changes share the `insert` label and keep distinct identities.",
+        note:
+          "Uses canonical `state.many` rows. The fixture supplies table, operation, actor, ID, and timestamp; its table value appears under Subject. Neutral row status is presentation-only; absent before/current values are labeled as not supplied.",
+        attributes: table_attributes("repeated-labels", repeated_label_rows),
         slots: columns()
       },
       %Variation{
@@ -106,6 +118,26 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
       "<:col :let={row} label=\"Current value\"><%= row.current %></:col>",
       "<:col :let={row} label=\"Captured at\"><%= row.captured_at %></:col>"
     ]
+  end
+
+  defp repeated_label_rows do
+    {:ok, %{data: %{rows: changes}}} = StressFixtures.by_id("state.many")
+
+    changes
+    |> Enum.with_index(1)
+    |> Enum.map(fn {change, index} ->
+      %{
+        key: "state-many-#{index}",
+        id: change.id,
+        subject: change.table,
+        action: change.operation,
+        actor: change.actor,
+        severity: "neutral",
+        previous: "not supplied",
+        current: "not supplied",
+        captured_at: change.changed_at
+      }
+    end)
   end
 
   defp rows do

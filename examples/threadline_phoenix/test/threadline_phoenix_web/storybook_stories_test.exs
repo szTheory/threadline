@@ -39,13 +39,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   )
 
   @overlay_contracts [
-    {"modal", ["def function, do: &UI.Overlay.modal/1"]},
-    {"drawer", ["def function, do: &UI.Overlay.drawer/1"]},
-    {"toast", ["<UI.Overlay.toast"]},
-    {"tooltip", ["<UI.Overlay.tooltip"]},
-    {"popover", ["<UI.Overlay.popover"]},
-    {"dropdown", ["<UI.Overlay.dropdown"]},
-    {"accordion", ["<UI.Overlay.accordion"]}
+    {"modal", "overlays/modal.story.exs", "UI.Overlay.modal/1"},
+    {"drawer", "overlays/drawer.story.exs", "UI.Overlay.drawer/1"},
+    {"toast", "components/overlays/toast.story.exs", "UI.Overlay.toast/1"},
+    {"tooltip", "components/overlays/tooltip.story.exs", "UI.Overlay.tooltip/1"},
+    {"popover", "components/overlays/popover.story.exs", "UI.Overlay.popover/1"},
+    {"dropdown", "components/overlays/dropdown.story.exs", "UI.Overlay.dropdown/1"},
+    {"accordion", "components/overlays/accordion.story.exs", "UI.Overlay.accordion/1"}
   ]
 
   @data_display_component_stories [
@@ -797,73 +797,115 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute template =~ "UI.Display.value"
   end
 
-  test "state and disclosure stories keep notes native and product samples intact" do
-    stories = [
-      {
-        "overlays/disclosures.story.exs",
-        "Disclosure and overlay examples",
-        "curated Storybook fixtures",
-        "These previews do not establish host authorization or keyboard-focus behavior.",
-        [
-          "<UI.Display.alert",
-          "<UI.Overlay.toast",
-          "<UI.Overlay.tooltip",
-          "<UI.Overlay.popover",
-          "<UI.Overlay.dropdown",
-          "<UI.Overlay.accordion"
-        ]
-      }
+  test "Disclosures is native overlay guidance with one focused owner per link" do
+    source = story_file!("overlays/disclosures.story.exs")
+    [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
+    [template] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
+
+    assert doc =~ "Overlay component directory"
+    assert doc =~ "deterministic Storybook content"
+    assert doc =~ "do not establish"
+    assert template =~ "<div></div>"
+    refute source =~ "threadline_preview"
+    refute source =~ "UI.Overlay."
+    refute source =~ "UI.Display."
+
+    owner_routes = [
+      "/dev/storybook/components/overlays/toast",
+      "/dev/storybook/components/overlays/reconnect_banner",
+      "/dev/storybook/components/overlays/tooltip",
+      "/dev/storybook/components/overlays/popover",
+      "/dev/storybook/components/overlays/dropdown",
+      "/dev/storybook/components/overlays/accordion",
+      "/dev/storybook/overlays/modal",
+      "/dev/storybook/overlays/drawer",
+      "/dev/storybook/components/page/tabs",
+      "/dev/storybook/components/page/segmented_control"
     ]
 
-    for {path, purpose, provenance, limitation, samples} <- stories do
-      source = story_file!(path)
-      [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
-      [template] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
+    for route <- owner_routes do
+      assert doc =~ route
+    end
 
-      assert doc =~ purpose, "#{path} must identify its purpose in native Storybook documentation"
-      assert doc =~ provenance, "#{path} must retain fixture provenance in native documentation"
+    assert length(Regex.scan(~r/\]\(\/dev\/storybook\//, doc)) == length(owner_routes)
+    refute story_file!("data_display/data_table.story.exs") =~ "Data Display contracts"
+  end
 
-      assert doc =~ limitation,
-             "#{path} must state its static-preview limits in native documentation"
+  test "every rendered production UI function has an exact focused native owner" do
+    story_paths = Path.wildcard(Path.join(@storybook_root, "**/*.story.exs"))
+    story_sources = Map.new(story_paths, &{&1, File.read!(&1)})
 
-      assert template =~ "threadline_preview"
+    calls =
+      story_sources
+      |> Enum.flat_map(fn {path, source} ->
+        Regex.scan(
+          ~r/<(?:Threadline\.OperatorSurface\.)?UI\.(Actions|Data|Display|Form|Overlay|Page)\.([a-z_]+)/,
+          source,
+          capture: :all_but_first
+        )
+        |> Enum.map(fn [namespace, function] -> {"UI.#{namespace}.#{function}/1", path} end)
+      end)
+      |> Enum.uniq()
 
-      refute template =~ "preview_section",
-             "#{path} must not render Storybook-authored notes as product UI"
+    owner_index =
+      story_sources
+      |> Enum.flat_map(fn {path, source} ->
+        Regex.scan(~r/def function,\s*do:\s*&([A-Za-z0-9_.]+)\/1/, source,
+          capture: :all_but_first
+        )
+        |> Enum.map(fn [function] -> {function <> "/1", path} end)
+      end)
+      |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
 
-      for sample <- samples do
-        assert template =~ sample, "#{path} must retain production sample #{sample}"
+    for {function, caller} <- calls do
+      case function do
+        "UI.Display.value/1" ->
+          assert caller == "storybook/patterns/acme_4521_transaction.story.exs"
+          assert story_sources[caller] =~ "<UI.Display.value"
+
+        _ ->
+          owners = Map.get(owner_index, function, [])
+
+          assert owners != [],
+                 "#{function} rendered by #{caller} needs a focused component story owner"
+
+          if function == "UI.Data.data_state/1" do
+            assert length(owners) == 7,
+                   "each production reason for #{function} must have its own state story"
+          else
+            assert length(owners) == 1,
+                   "#{function} must have exactly one focused component owner, got #{inspect(owners)}"
+          end
       end
     end
 
-    disclosures = story_file!("overlays/disclosures.story.exs")
+    assert_exact_story_owner(
+      owner_index,
+      "UI.Overlay.accordion/1",
+      "storybook/components/overlays/accordion.story.exs"
+    )
 
-    [disclosure_doc] =
-      Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, disclosures, capture: :all_but_first)
+    refute exact_story_owner?(
+             owner_index,
+             "UI.Overlay.accordion/1",
+             "storybook/overlays/disclosures.story.exs"
+           )
 
-    [disclosure_template] = Regex.run(~r/~H"""(.*?)"""/s, disclosures, capture: :all_but_first)
+    refute exact_story_owner?(
+             Map.delete(owner_index, "UI.Overlay.accordion/1"),
+             "UI.Overlay.accordion/1",
+             "storybook/components/overlays/accordion.story.exs"
+           )
 
-    assert disclosure_template =~ "Recent audit activity is available for review."
-    assert disclosure_doc =~ "Keyboard contract"
-    assert disclosure_doc =~ "aria-expanded"
-    assert disclosure_doc =~ "disabled visual samples"
-    assert disclosure_doc =~ "mounted Timeline owns real exports"
-
-    assert disclosure_template =~
-             ~s|<span role="menuitem" aria-disabled="true" tabindex="-1" class="tl-link">Download CSV</span>|
-
-    assert disclosure_template =~
-             ~s|<span role="menuitem" aria-disabled="true" tabindex="-1" class="tl-link">Download NDJSON</span>|
-
-    refute disclosure_template =~ "href=\"/audit/exports"
-    refute disclosure_template =~ "Keyboard contract"
-    refute disclosure_template =~ "aria-expanded"
-
-    refute disclosures =~
-             "Destructive modal and filter drawer previews are isolated in their own stories"
-
-    refute disclosures =~ "Overlay and disclosure contracts"
-    refute story_file!("data_display/data_table.story.exs") =~ "Data Display contracts"
+    refute exact_story_owner?(
+             Map.update!(
+               owner_index,
+               "UI.Overlay.accordion/1",
+               &(&1 ++ ["storybook/overlays/disclosures.story.exs"])
+             ),
+             "UI.Overlay.accordion/1",
+             "storybook/components/overlays/accordion.story.exs"
+           )
   end
 
   test "Phase260 semantic state entries are independent and the state page is native guidance" do
@@ -1147,7 +1189,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/data/data_table.story.exs",
       Threadline.OperatorSurface.UI.Data,
       :data_table,
-      ~w(zero one many long_values mixed_severity)a,
+      ~w(zero one many repeated_labels long_values mixed_severity)a,
       "Data",
       true
     )
@@ -1174,6 +1216,21 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert table =~ "row_status: fn row -> row.severity end"
     assert table =~ "tbody_id:"
     assert table =~ ~s|<:col :let={row} label=\\"Audit Change\\">|
+
+    repeated_labels =
+      ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory.variations()
+      |> Enum.find(&(&1.id == :repeated_labels))
+
+    assert repeated_labels
+    repeated_rows = repeated_labels.attributes.rows
+    assert length(repeated_rows) == 25
+    assert Enum.map(repeated_rows, & &1.action) == List.duplicate("insert", 25)
+    assert repeated_rows |> Enum.map(& &1.id) |> Enum.uniq() |> length() == 25
+
+    assert Enum.all?(
+             repeated_rows,
+             &(&1.previous == "not supplied" and &1.current == "not supplied")
+           )
 
     panel = story_file!("components/data/data_panel.story.exs")
     assert panel =~ "state: :loading"
@@ -1522,20 +1579,16 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   test "overlay stories cover the UI-SPEC minimum with inert focus-contract examples" do
-    overlay_catalog_source =
-      [
-        "overlays/modal.story.exs",
-        "overlays/drawer.story.exs",
-        "overlays/disclosures.story.exs",
-        "components/overlays/accordion.story.exs"
-      ]
-      |> Enum.map_join("\n", &story_file!/1)
-
     modal_source = story_file!("overlays/modal.story.exs")
 
-    for {component, markers} <- @overlay_contracts do
-      assert rendered_or_source_backed?(overlay_catalog_source, component, markers),
-             "missing overlay Storybook coverage or source-backed rationale for #{component}"
+    for {component, path, production_function} <- @overlay_contracts do
+      source = story_file!(path)
+
+      [owner] =
+        Regex.run(~r/def function,\s*do:\s*&([A-Za-z0-9_.]+\/1)/, source, capture: :all_but_first)
+
+      assert owner == production_function,
+             "#{component} must point directly to #{production_function} in #{path}"
     end
 
     assert modal_source =~ "focus"
@@ -2295,11 +2348,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     )
   end
 
-  defp rendered_or_source_backed?(source, component, markers) do
-    Enum.all?(markers, &String.contains?(source, &1)) or
-      (source =~ "unsupported: #{component}" and
-         source =~ "Threadline.OperatorSurface.UI" and
-         source =~ "source-backed rationale")
+  defp assert_exact_story_owner(owner_index, production_function, expected_path) do
+    assert exact_story_owner?(owner_index, production_function, expected_path),
+           "#{production_function} must have only one exact owner at #{expected_path}"
+  end
+
+  defp exact_story_owner?(owner_index, production_function, expected_path) do
+    Map.get(owner_index, production_function, []) == [expected_path]
   end
 
   defp assert_component_story_contract!(

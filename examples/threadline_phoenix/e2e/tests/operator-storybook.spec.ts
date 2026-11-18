@@ -82,7 +82,7 @@ const representativeStories = [
   { category: "data display", path: "/dev/storybook/data_display/data_table", marker: "Data Display component guide" },
   { category: "data table", path: "/dev/storybook/components/data/data_table", marker: "ticket.reopened" },
   { category: "data panel", path: "/dev/storybook/components/data/data_panel", marker: "No audit changes yet" },
-  { category: "disclosures", path: "/dev/storybook/overlays/disclosures", marker: "Timeline stale" },
+  { category: "disclosures", path: "/dev/storybook/overlays/disclosures", marker: "Overlay component directory" },
   { category: "group", path: "/dev/storybook/groups/operator_groups", marker: "ticket.reopened" },
   { category: "pattern", path: "/dev/storybook/patterns/operator_patterns", marker: "Ticket reply changed" },
   {
@@ -630,6 +630,7 @@ const phase260FocusedStories = [
       { id: "zero", componentId: "data-table-story-single-zero", role: "table", name: "Audit Change records: zero", state: "zero rows", fixture: "empty list, no fabricated row", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [] } },
       { id: "one", componentId: "data-table-story-single-one", role: "table", name: "Audit Change records: one", state: "one existing system-actor row", fixture: "existing row-2", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [dataTableRows[1]] } },
       { id: "many", componentId: "data-table-story-single-many", role: "table", name: "Audit Change records: many", state: "all three existing rows", fixture: "ticket, reply, and export rows", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: dataTableRows } },
+      { id: "repeated_labels", componentId: "data-table-story-single-repeated-labels", role: "table", name: "Audit Change records: repeated labels", state: "25 synthetic rows with the same operation label and distinct IDs", fixture: "Threadline.OperatorSurface.StressFixtures.by_id(\"state.many\")", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [] }, repeatedLabels: { count: 25, operation: "insert", firstIdentity: "chg_00000000-0000-4000-8000-000000000001", lastIdentity: "chg_00000000-0000-4000-8000-000000000025" } },
       { id: "long_values", componentId: "data-table-story-single-long-values", role: "table", name: "Audit Change records: long values", state: "long reference and non-ASCII actor", fixture: "existing row-1 with long_id and non_ascii", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [dataTableRows[0]] } },
       { id: "mixed_severity", componentId: "data-table-story-single-mixed-severity", role: "table", name: "Audit Change records: mixed severity", state: "warning, danger, and success stripes", fixture: "existing row severity values", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: dataTableRows } },
     ],
@@ -1052,9 +1053,9 @@ const pageStoryDocumentation = {
     limitation: "This guide is documentation only; static previews do not query host data or establish mounted permissions, route behavior, pagination, or refresh.",
   },
   "/dev/storybook/overlays/disclosures": {
-    purpose: "Disclosure and overlay examples",
-    provenance: "curated Storybook fixtures",
-    limitation: "These previews do not establish host authorization or keyboard-focus behavior.",
+    purpose: "Overlay component directory",
+    provenance: "Focused production component stories with their own deterministic examples",
+    limitation: "Static previews do not establish mounted authorization, focus, routing, refresh, exports, or mutations.",
   },
   "/dev/storybook/groups/operator_groups": {
     purpose: "Recurring operator groups",
@@ -1389,6 +1390,7 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/overlays/accordion",
   "/dev/storybook/overlays/modal",
   "/dev/storybook/overlays/drawer",
+  "/dev/storybook/overlays/disclosures",
   "/dev/storybook/states/loading",
   "/dev/storybook/states/data_state",
   "/dev/storybook/states/no_data",
@@ -2225,7 +2227,10 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     if (overlayVisible) await expect(semantic, `${variation.id} keeps its accessible name`).toHaveCount(1);
     else await expect(semantic, `${variation.id} remains closed before activation`).toHaveCount(0);
     const emptyResponsiveTable =
-      "dataTable" in variation && variation.dataTable.rows.length === 0 && width < 1280;
+      "dataTable" in variation &&
+      variation.dataTable.rows.length === 0 &&
+      !("repeatedLabels" in variation) &&
+      width < 1280;
     if (emptyResponsiveTable || !overlayVisible) await expect(component).toBeAttached();
     else await expect(semantic).toBeVisible();
     if ("componentId" in variation) await expect(component).toHaveAttribute("id", variation.componentId);
@@ -2398,19 +2403,29 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       const headers = component.locator("thead th");
       await expect(headers).toHaveText(variation.dataTable.headers);
       const rows = component.locator("tbody > tr");
-      await expect(rows).toHaveCount(variation.dataTable.rows.length);
+      if ("repeatedLabels" in variation) {
+        await expect(rows, "the canonical dense fixture keeps its 25 rows").toHaveCount(variation.repeatedLabels.count);
+        const identities = await rows.locator("td:nth-child(1)").allTextContents();
+        const operations = await rows.locator("td:nth-child(3)").allTextContents();
+        expect(new Set(identities).size, "repeated operation labels retain row identity").toBe(variation.repeatedLabels.count);
+        expect(identities[0]).toBe(variation.repeatedLabels.firstIdentity);
+        expect(identities.at(-1)).toBe(variation.repeatedLabels.lastIdentity);
+        expect(operations).toEqual(Array(variation.repeatedLabels.count).fill(variation.repeatedLabels.operation));
+      } else {
+        await expect(rows).toHaveCount(variation.dataTable.rows.length);
 
-      for (const [rowIndex, expectedRow] of variation.dataTable.rows.entries()) {
-        const row = rows.nth(rowIndex);
-        await expect(row).toHaveAttribute("id", `${variation.componentId}-${expectedRow.key}`);
-        await expect(row).toHaveAttribute("data-status", expectedRow.status);
-        const cells = row.locator("td");
-        await expect(cells).toHaveCount(variation.dataTable.headers.length);
+        for (const [rowIndex, expectedRow] of variation.dataTable.rows.entries()) {
+          const row = rows.nth(rowIndex);
+          await expect(row).toHaveAttribute("id", `${variation.componentId}-${expectedRow.key}`);
+          await expect(row).toHaveAttribute("data-status", expectedRow.status);
+          const cells = row.locator("td");
+          await expect(cells).toHaveCount(variation.dataTable.headers.length);
 
-        for (const [cellIndex, expectedText] of expectedRow.cells.entries()) {
-          const cell = cells.nth(cellIndex);
-          await expect(cell).toHaveAttribute("data-label", variation.dataTable.headers[cellIndex]);
-          await expect(cell).toHaveText(expectedText);
+          for (const [cellIndex, expectedText] of expectedRow.cells.entries()) {
+            const cell = cells.nth(cellIndex);
+            await expect(cell).toHaveAttribute("data-label", variation.dataTable.headers[cellIndex]);
+            await expect(cell).toHaveText(expectedText);
+          }
         }
       }
     }
@@ -4319,22 +4334,26 @@ async function collectReportedStoryScenario(
       break;
     }
     case "/dev/storybook/overlays/disclosures": {
-      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
-      await expect(preview).toContainText("Timeline stale");
-      await expect(preview).toContainText("Show Audit Action details");
-      await expect(preview).not.toContainText("Keyboard contract");
-      await expect(preview).toContainText("Audit Action");
-      const exportMenuItems = preview.locator("#storybook-dropdown-menu [role=menuitem]");
-      await expect(exportMenuItems).toHaveCount(2);
-      await expect(exportMenuItems.nth(0)).toHaveText("Download CSV");
-      await expect(exportMenuItems.nth(0)).toHaveAttribute("aria-disabled", "true");
-      await expect(exportMenuItems.nth(1)).toHaveText("Download NDJSON");
-      await expect(exportMenuItems.nth(1)).toHaveAttribute("aria-disabled", "true");
-      await expect(preview.locator('a[href^="/audit/exports"]')).toHaveCount(0);
-      scenario = {
-        disclosureSamples: await preview.innerText(),
-        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
-      };
+      const nativeDocumentation = await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
+      const docBody = page.locator("#psb-doc-next").first();
+      const ownerLinks = await docBody.locator('a[href^="/dev/storybook/"]').evaluateAll((links) =>
+        links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
+      );
+      const expectedOwners = [
+        "/dev/storybook/components/overlays/toast",
+        "/dev/storybook/components/overlays/reconnect_banner",
+        "/dev/storybook/components/overlays/tooltip",
+        "/dev/storybook/components/overlays/popover",
+        "/dev/storybook/components/overlays/dropdown",
+        "/dev/storybook/components/overlays/accordion",
+        "/dev/storybook/overlays/modal",
+        "/dev/storybook/overlays/drawer",
+        "/dev/storybook/components/page/tabs",
+        "/dev/storybook/components/page/segmented_control",
+      ];
+      expect(ownerLinks, "the guide links to focused component owners only").toEqual(expectedOwners);
+      await expect(page.locator(".threadline-ui")).toHaveCount(0);
+      scenario = { ownerLinks, productPreviewCount: 0, nativeDocumentation };
       break;
     }
     case "/dev/storybook/forms/field": {
@@ -5124,6 +5143,86 @@ test("Phase260 focused component guide (states/data_state)", async ({ page }, te
     evidenceTarget!,
   );
   console.info(`[phase-260 state guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
+});
+
+test("Phase260 focused component guide (overlays/disclosures)", async ({ page }, testInfo) => {
+  const storyPath = "/dev/storybook/overlays/disclosures";
+  const evidenceTarget = evidenceTargetForStory(testInfo, storyPath);
+  expect(evidenceTarget.phase).toBe("260");
+  expect(evidenceTarget.state).toBe("after");
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const finishResourceCapture = beginResourceCapture(page);
+  await page.goto(storyPath);
+  const resources = await finishResourceCapture();
+  const servingIdentity = collectServingIdentity(page, storyPath, resources);
+  assertServingIdentity(servingIdentity);
+  expect(servingIdentity.candidate.dirtyPaths, "guide evidence uses a committed clean source revision").toEqual([]);
+  expect(
+    servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/overlays/disclosures.story.exs"],
+  ).toMatch(/^[a-f0-9]{64}$/);
+
+  const identityArtifact = await retainEvidence(
+    testInfo,
+    "overlay-component-guide-serving-identity.json",
+    `${JSON.stringify(servingIdentity, null, 2)}\n`,
+    "application/json",
+    evidenceTarget,
+  );
+  const documentation = await inspectPageStoryDocumentation(page, storyPath);
+  const docBody = page.locator("#psb-doc-next").first();
+  const ownerLinks = await docBody.locator('a[href^="/dev/storybook/"]').evaluateAll((links) =>
+    links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
+  );
+  expect(ownerLinks).toEqual([
+    "/dev/storybook/components/overlays/toast",
+    "/dev/storybook/components/overlays/reconnect_banner",
+    "/dev/storybook/components/overlays/tooltip",
+    "/dev/storybook/components/overlays/popover",
+    "/dev/storybook/components/overlays/dropdown",
+    "/dev/storybook/components/overlays/accordion",
+    "/dev/storybook/overlays/modal",
+    "/dev/storybook/overlays/drawer",
+    "/dev/storybook/components/page/tabs",
+    "/dev/storybook/components/page/segmented_control",
+  ]);
+  for (const href of ownerLinks) {
+    const response = await page.request.get(new URL(href ?? "", page.url()).toString());
+    expect(response.status(), `${href} resolves to a Storybook route`).toBe(200);
+  }
+  await expect(page.locator(".threadline-ui"), "catalog guidance contains no Threadline product preview").toHaveCount(0);
+
+  const viewports = [];
+  for (const width of [320, 375, 1280]) {
+    for (const shellMode of ["light", "dark"] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await setStorybookColorMode(page, shellMode);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const layout = await page.evaluate(() => ({
+        documentWidth: document.documentElement.clientWidth,
+        documentScrollWidth: document.documentElement.scrollWidth,
+        horizontalOverflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      }));
+      expect(layout.horizontalOverflow, `the native guide stays contained at ${width}px`).toBe(0);
+      const screenshotPath = await retainEvidence(
+        testInfo,
+        `overlay-component-guide-${width}-${shellMode}.png`,
+        await page.screenshot({ animations: "disabled", fullPage: true }),
+        "image/png",
+        evidenceTarget,
+      );
+      viewports.push({ width, shellMode, ...layout, screenshotPath });
+    }
+  }
+
+  const receiptArtifact = await retainEvidence(
+    testInfo,
+    "overlay-component-guide-responsive-links.json",
+    `${JSON.stringify({ route: storyPath, documentation, ownerLinks, viewports }, null, 2)}\n`,
+    "application/json",
+    evidenceTarget,
+  );
+  console.info(`[phase-260 overlay guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
 });
 
 test("Phase260 focused component guide (data_display/data_table)", async ({ page }, testInfo) => {

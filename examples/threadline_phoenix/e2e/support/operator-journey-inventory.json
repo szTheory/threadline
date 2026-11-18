@@ -743,6 +743,43 @@
         {"id":"conditional-route","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex","locator":"if Application.compile_env(:threadline_phoenix, :dev_routes)"},
         {"id":"catalog-mount","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex","locator":"live_storybook(\"/dev/storybook\""},
         {"id":"dependency-boundary","path":"examples/threadline_phoenix/mix.exs","locator":"{:phoenix_storybook, \"~> 1.2.0\", only: [:dev, :test]}"},
+        {"id":"storybook-components-branch","path":"examples/threadline_phoenix/storybook/components/index.exs","locator":"entry(\"overlays\")"},
+        {"id":"storybook-overlay-directory","path":"examples/threadline_phoenix/storybook/overlays/disclosures.story.exs","locator":"Overlay component directory"},
+        {"id":"storybook-overlay-toast-owner","path":"examples/threadline_phoenix/storybook/components/overlays/toast.story.exs","locator":"def function, do: &UI.Overlay.toast/1"},
+        {"id":"storybook-overlay-reconnect-owner","path":"examples/threadline_phoenix/storybook/components/overlays/reconnect_banner.story.exs","locator":"def function, do: &UI.Overlay.reconnect_banner/1"},
+        {"id":"storybook-overlay-tooltip-owner","path":"examples/threadline_phoenix/storybook/components/overlays/tooltip.story.exs","locator":"def function, do: &UI.Overlay.tooltip/1"},
+        {"id":"storybook-overlay-popover-owner","path":"examples/threadline_phoenix/storybook/components/overlays/popover.story.exs","locator":"def function, do: &UI.Overlay.popover/1"},
+        {"id":"storybook-overlay-dropdown-owner","path":"examples/threadline_phoenix/storybook/components/overlays/dropdown.story.exs","locator":"def function, do: &UI.Overlay.dropdown/1"},
+        {"id":"storybook-overlay-accordion-owner","path":"examples/threadline_phoenix/storybook/components/overlays/accordion.story.exs","locator":"def function, do: &UI.Overlay.accordion/1"},
+        {"id":"storybook-overlay-modal-owner","path":"examples/threadline_phoenix/storybook/overlays/modal.story.exs","locator":"def function, do: &UI.Overlay.modal/1"},
+        {"id":"storybook-overlay-drawer-owner","path":"examples/threadline_phoenix/storybook/overlays/drawer.story.exs","locator":"def function, do: &UI.Overlay.drawer/1"},
+        {"id":"storybook-acme-display-value-rationale","path":"examples/threadline_phoenix/storybook/patterns/acme_4521_transaction.story.exs","locator":"<UI.Display.value"},
+        {"id":"storybook-coverage-screen-owner","path":"examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs","locator":"Components.coverage_verdict"},
+        {"id":"catalog-state-index","path":"examples/threadline_phoenix/storybook/states/index.exs","locator":"entry(\"permission\")"},
+        {"id":"catalog-state-loading","path":"examples/threadline_phoenix/storybook/states/loading.story.exs","locator":"id: :loading"},
+        {"id":"catalog-state-no-data","path":"examples/threadline_phoenix/storybook/states/no_data.story.exs","locator":"id: :filtered_results"},
+        {"id":"catalog-state-permission","path":"examples/threadline_phoenix/storybook/states/permission.story.exs","locator":"id: :audit_read_required"},
+        {"id":"catalog-state-unavailable","path":"examples/threadline_phoenix/storybook/states/unavailable.story.exs","locator":"id: :source_down"},
+        {"id":"catalog-state-redacted","path":"examples/threadline_phoenix/storybook/states/redacted.story.exs","locator":"id: :redacted"},
+        {"id":"catalog-state-pruned","path":"examples/threadline_phoenix/storybook/states/pruned.story.exs","locator":"id: :as_of_boundary"},
+        {"id":"catalog-state-fallback","path":"examples/threadline_phoenix/storybook/states/fallback.story.exs","locator":"id: :unknown_reason"},
+        {"id":"catalog-empty-state","path":"examples/threadline_phoenix/storybook/components/data/empty_state.story.exs","locator":"id: :empty_history"},
+        {"id":"catalog-error-state","path":"examples/threadline_phoenix/storybook/components/data/error_state.story.exs","locator":"id: :generic_error"},
+        {"id":"catalog-loading-state","path":"examples/threadline_phoenix/storybook/components/data/loading_state.story.exs","locator":"id: :ordinary"},
+        {"id":"catalog-stale-banner","path":"examples/threadline_phoenix/storybook/components/data/stale_banner.story.exs","locator":"id: :ordinary"},
+        {"id":"catalog-data-panel","path":"examples/threadline_phoenix/storybook/components/data/data_panel.story.exs","locator":"id: :stale"},
+        {"id":"catalog-data-table","path":"examples/threadline_phoenix/storybook/components/data/data_table.story.exs","locator":"id: :long_values"},
+        {"id":"catalog-display-null","path":"examples/threadline_phoenix/storybook/components/display/kv.story.exs","locator":"id: :null_fields"},
+        {"id":"catalog-display-timezone","path":"examples/threadline_phoenix/storybook/components/display/kv.story.exs","locator":"id: :timezone_boundary"},
+        {"id":"catalog-display-long-values","path":"examples/threadline_phoenix/storybook/components/display/kv.story.exs","locator":"id: :long_values"},
+        {"id":"catalog-reference-null","path":"examples/threadline_phoenix/storybook/components/display/ref.story.exs","locator":"id: :null_value"},
+        {"id":"catalog-reference-long-id","path":"examples/threadline_phoenix/storybook/components/display/ref.story.exs","locator":"id: :long_id"},
+        {"id":"catalog-pager-count-boundaries","path":"examples/threadline_phoenix/storybook/components/page/pager.story.exs","locator":"id: :zero"},
+        {"id":"catalog-pager-pagination-boundary","path":"examples/threadline_phoenix/storybook/components/page/pager.story.exs","locator":"id: :newer_boundary"},
+        {"id":"catalog-disabled-controls","path":"examples/threadline_phoenix/storybook/components/page/toolbar.story.exs","locator":"id: :disabled"},
+        {"id":"catalog-toast-error","path":"examples/threadline_phoenix/storybook/components/overlays/toast.story.exs","locator":"id: :error"},
+        {"id":"catalog-operation-exports","path":"examples/threadline_phoenix/storybook/operations/exports.story.exs","locator":"ExportStatusLive.Components.job_history"},
+        {"id":"catalog-operation-retention","path":"examples/threadline_phoenix/storybook/operations/retention.story.exs","locator":"Components.retention_preview"},
         {"id":"operations-branch","path":"examples/threadline_phoenix/storybook/index.exs","locator":"entry(\"operations\")"},
         {"id":"operations-exports","path":"examples/threadline_phoenix/storybook/operations/exports.story.exs","locator":"ExportStatusLive.Components.job_history"},
         {"id":"operations-retention","path":"examples/threadline_phoenix/storybook/operations/retention.story.exs","locator":"Components.run_history"},
@@ -2775,7 +2812,8 @@
         "catalog": "PhoenixStorybook dev/test catalog",
         "storyId": "state.empty",
         "fixtureKey": "empty",
-        "databaseReset": "not a DB seed"
+        "databaseReset": "not a DB seed",
+        "storybookOwners": [{"route":"/dev/storybook/components/data/empty_state","variationAnchor":"empty_history","productionFunction":"Threadline.OperatorSurface.UI.Data.empty_state/1"},{"route":"/dev/storybook/components/data/data_panel","variationAnchor":"empty","productionFunction":"Threadline.OperatorSurface.UI.Data.data_panel/1"}]
       },
       "identity": {
         "fixtureId": "state.empty",
@@ -2795,6 +2833,8 @@
           "path": "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
           "locator": "\"empty\" => \"state.empty\""
         },
+        {"id":"src.state-empty-storybook-empty-state","path":"examples/threadline_phoenix/storybook/components/data/empty_state.story.exs","locator":"id: :empty_history"},
+        {"id":"src.state-empty-storybook-data-panel","path":"examples/threadline_phoenix/storybook/components/data/data_panel.story.exs","locator":"id: :empty"},
         {"id":"baseline-ordinary-4521","path":"examples/threadline_phoenix/lib/threadline_phoenix/demo/manifest.ex","locator":"@hero_close_number 4521"}
       ],
       "fixtureRefs": [
@@ -2809,10 +2849,12 @@
           "id": "proof.state-empty.1",
           "kind": "existing-proof-owner",
           "path": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
-          "locator": "test \"data-display stories cover the UI-SPEC minimum with representative ugly data\"",
+          "locator": "test \"Empty, Error, and Loading State own direct Data component stories\"",
           "owner": "storybook_stories_test.exs",
           "limitation": "Story catalog owner for this synthetic story; not mounted-route/browser proof."
         },
+        {"id":"proof.state-empty-storybook-empty-state","kind":"browser-owner","path":"examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts","locator":"name: \"Empty State\"","owner":"operator-storybook.spec.ts","limitation":"Static empty-state component preview; not a host query or mounted empty result."},
+        {"id":"proof.state-empty-storybook-data-panel","kind":"browser-owner","path":"examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts","locator":"name: \"Data Panel\"","owner":"operator-storybook.spec.ts","limitation":"Static data-panel variation; not a host query or mounted empty result."},
         {"id":"baseline-proof-ordinary-4521","kind":"renderer-contract-owner","path":"examples/threadline_phoenix/test/threadline_phoenix/demo_contract_test.exs","locator":"test \"#4521 row and reply snapshots match the represented close event\"","owner":"demo_contract_test.exs","limitation":"Existing Plan 249-03 database contract owner; comparison does not replace this selected stress fixture or prove its route UI."}
       ],
       "ordinaryBaseline": {"scenarioId":"scenario.acme-4521-investigation","sourceRefId":"baseline-ordinary-4521","proofRefId":"baseline-proof-ordinary-4521","selectionRole":"comparison-only","limitation":"Compare against a separately selected populated ordinary investigation; do not replace this stress fixture or claim its rendered behavior."},
@@ -3030,7 +3072,8 @@
         "catalog": "PhoenixStorybook dev/test catalog",
         "storyId": "state.permission-denied",
         "fixtureKey": "permission_denied",
-        "databaseReset": "not a DB seed"
+        "databaseReset": "not a DB seed",
+        "storybookOwners": [{"route":"/dev/storybook/states/permission","variationAnchor":"audit_read_required","productionFunction":"Threadline.OperatorSurface.UI.Data.data_state/1"}]
       },
       "identity": {
         "fixtureId": "state.permission-denied",
@@ -3051,6 +3094,7 @@
           "path": "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
           "locator": "\"permission_denied\" => \"state.permission-denied\""
         },
+        {"id":"src.state-permission-denied-storybook","path":"examples/threadline_phoenix/storybook/states/permission.story.exs","locator":"id: :audit_read_required"},
         {"id":"baseline-ordinary-4521","path":"examples/threadline_phoenix/lib/threadline_phoenix/demo/manifest.ex","locator":"@hero_close_number 4521"}
       ],
       "fixtureRefs": [
@@ -3065,10 +3109,11 @@
           "id": "proof.state-permission-denied.1",
           "kind": "existing-proof-owner",
           "path": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
-          "locator": "test \"data-display stories cover the UI-SPEC minimum with representative ugly data\"",
+          "locator": "test \"No Data and Permission own focused typed-reason state stories\"",
           "owner": "storybook_stories_test.exs",
           "limitation": "Story catalog owner for synthetic denial; not an authorization integration or browser receipt."
         },
+        {"id":"proof.state-permission-denied-storybook","kind":"browser-owner","path":"examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts","locator":"name: \"Permission\"","owner":"operator-storybook.spec.ts","limitation":"Static production reason preview; it does not execute host authorization."},
         {"id":"baseline-proof-ordinary-4521","kind":"renderer-contract-owner","path":"examples/threadline_phoenix/test/threadline_phoenix/demo_contract_test.exs","locator":"test \"#4521 row and reply snapshots match the represented close event\"","owner":"demo_contract_test.exs","limitation":"Existing Plan 249-03 database contract owner; comparison does not replace this selected stress fixture or prove its route UI."}
       ],
       "ordinaryBaseline": {"scenarioId":"scenario.acme-4521-investigation","sourceRefId":"baseline-ordinary-4521","proofRefId":"baseline-proof-ordinary-4521","selectionRole":"comparison-only","limitation":"Compare against a separately selected populated ordinary investigation; do not replace this stress fixture or claim its rendered behavior."},
@@ -3155,7 +3200,8 @@
         "catalog": "PhoenixStorybook dev/test catalog",
         "storyId": "state.pagination-boundary",
         "fixtureKey": "pagination_boundary",
-        "databaseReset": "not a DB seed"
+        "databaseReset": "not a DB seed",
+        "storybookOwners": [{"route":"/dev/storybook/components/page/pager","variationAnchor":"newer_boundary","productionFunction":"Threadline.OperatorSurface.UI.Page.pager/1"},{"route":"/dev/storybook/components/data/data_panel","variationAnchor":"populated","productionFunction":"Threadline.OperatorSurface.UI.Data.data_panel/1"}]
       },
       "identity": {
         "fixtureId": "state.pagination-boundary",
@@ -3175,6 +3221,8 @@
           "path": "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
           "locator": "\"pagination_boundary\" => %{"
         },
+        {"id":"src.state-pagination-boundary-storybook-pager","path":"examples/threadline_phoenix/storybook/components/page/pager.story.exs","locator":"id: :newer_boundary"},
+        {"id":"src.state-pagination-boundary-storybook-panel","path":"examples/threadline_phoenix/storybook/components/data/data_panel.story.exs","locator":"id: :populated"},
         {"id":"baseline-ordinary-4521","path":"examples/threadline_phoenix/lib/threadline_phoenix/demo/manifest.ex","locator":"@hero_close_number 4521"}
       ],
       "fixtureRefs": [
@@ -3189,10 +3237,12 @@
           "id": "proof.state-pagination-boundary.1",
           "kind": "existing-proof-owner",
           "path": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
-          "locator": "test \"data-display stories cover the UI-SPEC minimum with representative ugly data\"",
+          "locator": "test \"Phase260 Page component stories own their production renderers and variations\"",
           "owner": "storybook_stories_test.exs",
           "limitation": "Story catalog owner for the pagination fixture; not route pagination/browser acceptance."
         },
+        {"id":"proof.state-pagination-boundary-storybook-pager","kind":"browser-owner","path":"examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts","locator":"name: \"Pager\"","owner":"operator-storybook.spec.ts","limitation":"Static pager control semantics; no mounted page query is updated."},
+        {"id":"proof.state-pagination-boundary-storybook-panel","kind":"browser-owner","path":"examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts","locator":"name: \"Data Panel\"","owner":"operator-storybook.spec.ts","limitation":"Static data-panel composition; no database read or authorization is performed."},
         {"id":"baseline-proof-ordinary-4521","kind":"renderer-contract-owner","path":"examples/threadline_phoenix/test/threadline_phoenix/demo_contract_test.exs","locator":"test \"#4521 row and reply snapshots match the represented close event\"","owner":"demo_contract_test.exs","limitation":"Existing Plan 249-03 database contract owner; comparison does not replace this selected stress fixture or prove its route UI."}
       ],
       "ordinaryBaseline": {"scenarioId":"scenario.acme-4521-investigation","sourceRefId":"baseline-ordinary-4521","proofRefId":"baseline-proof-ordinary-4521","selectionRole":"comparison-only","limitation":"Compare against a separately selected populated ordinary investigation; do not replace this stress fixture or claim its rendered behavior."},
@@ -3281,7 +3331,8 @@
           "long_id",
           "long_string"
         ],
-        "databaseReset": "not a DB seed"
+        "databaseReset": "not a DB seed",
+        "storybookOwners": [{"route":"/dev/storybook/components/display/ref","variationAnchor":"long_id","productionFunction":"Threadline.OperatorSurface.UI.Display.ref/1"},{"route":"/dev/storybook/components/display/kv","variationAnchor":"long_values","productionFunction":"Threadline.OperatorSurface.UI.Display.kv/1"}]
       },
       "identity": {
         "fixtureIds": [
@@ -3304,6 +3355,8 @@
           "path": "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
           "locator": "\"long_string\" =>"
         },
+        {"id":"src.state-long-content-storybook-ref","path":"examples/threadline_phoenix/storybook/components/display/ref.story.exs","locator":"id: :long_id"},
+        {"id":"src.state-long-content-storybook-kv","path":"examples/threadline_phoenix/storybook/components/display/kv.story.exs","locator":"id: :long_values"},
         {"id":"baseline-ordinary-4521","path":"examples/threadline_phoenix/lib/threadline_phoenix/demo/manifest.ex","locator":"@hero_close_number 4521"}
       ],
       "fixtureRefs": [
@@ -3323,10 +3376,12 @@
           "id": "proof.state-long-content.1",
           "kind": "existing-proof-owner",
           "path": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
-          "locator": "test \"data-display stories cover the UI-SPEC minimum with representative ugly data\"",
+          "locator": "test \"Data Display component stories own focused production renderers and fixtures\"",
           "owner": "storybook_stories_test.exs",
           "limitation": "Story catalog owner for long strings; not rendered truncation acceptance."
         },
+        {"id":"proof.state-long-content-storybook-ref","kind":"browser-owner","path":"examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts","locator":"name: \"Reference\"","owner":"operator-storybook.spec.ts","limitation":"Static full-value and wrapping preview; it does not provide mounted clipboard delivery."},
+        {"id":"proof.state-long-content-storybook-kv","kind":"browser-owner","path":"examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts","locator":"name: \"Key Value\"","owner":"operator-storybook.spec.ts","limitation":"Static metadata preview; no host data query or locale negotiation is performed."},
         {"id":"baseline-proof-ordinary-4521","kind":"renderer-contract-owner","path":"examples/threadline_phoenix/test/threadline_phoenix/demo_contract_test.exs","locator":"test \"#4521 row and reply snapshots match the represented close event\"","owner":"demo_contract_test.exs","limitation":"Existing Plan 249-03 database contract owner; comparison does not replace this selected stress fixture or prove its route UI."}
       ],
       "ordinaryBaseline": {"scenarioId":"scenario.acme-4521-investigation","sourceRefId":"baseline-ordinary-4521","proofRefId":"baseline-proof-ordinary-4521","selectionRole":"comparison-only","limitation":"Compare against a separately selected populated ordinary investigation; do not replace this stress fixture or claim its rendered behavior."},
@@ -3412,7 +3467,8 @@
       "selection": {
         "catalog": "PhoenixStorybook dev/test catalog",
         "fixtureKey": "non_ascii",
-        "databaseReset": "not a DB seed"
+        "databaseReset": "not a DB seed",
+        "storybookOwners": [{"route":"/dev/storybook/components/display/kv","variationAnchor":"long_values","productionFunction":"Threadline.OperatorSurface.UI.Display.kv/1"},{"route":"/dev/storybook/components/display/ref","variationAnchor":"non_ascii","productionFunction":"Threadline.OperatorSurface.UI.Display.ref/1"}]
       },
       "identity": {
         "fixtureId": "non_ascii",
@@ -3432,6 +3488,8 @@
           "path": "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
           "locator": "\"non_ascii\" => \"Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.\""
         },
+        {"id":"src.state-unicode-storybook-kv","path":"examples/threadline_phoenix/storybook/components/display/kv.story.exs","locator":"id: :long_values"},
+        {"id":"src.state-unicode-storybook-ref","path":"examples/threadline_phoenix/storybook/components/display/ref.story.exs","locator":"id: :non_ascii"},
         {"id":"baseline-ordinary-4521","path":"examples/threadline_phoenix/lib/threadline_phoenix/demo/manifest.ex","locator":"@hero_close_number 4521"}
       ],
       "fixtureRefs": [
@@ -3446,10 +3504,12 @@
           "id": "proof.state-unicode.1",
           "kind": "existing-proof-owner",
           "path": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
-          "locator": "test \"data-display stories cover the UI-SPEC minimum with representative ugly data\"",
+          "locator": "test \"Data Display component stories own focused production renderers and fixtures\"",
           "owner": "storybook_stories_test.exs",
           "limitation": "Story catalog owner for Unicode data; not served-font or glyph coverage proof."
         },
+        {"id":"proof.state-unicode-storybook-kv","kind":"browser-owner","path":"examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts","locator":"name: \"Key Value\"","owner":"operator-storybook.spec.ts","limitation":"Static Unicode text preview; not font glyph coverage for every platform."},
+        {"id":"proof.state-unicode-storybook-ref","kind":"browser-owner","path":"examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts","locator":"name: \"Reference\"","owner":"operator-storybook.spec.ts","limitation":"Static Unicode reference preview; no mounted copy behavior is claimed."},
         {"id":"baseline-proof-ordinary-4521","kind":"renderer-contract-owner","path":"examples/threadline_phoenix/test/threadline_phoenix/demo_contract_test.exs","locator":"test \"#4521 row and reply snapshots match the represented close event\"","owner":"demo_contract_test.exs","limitation":"Existing Plan 249-03 database contract owner; comparison does not replace this selected stress fixture or prove its route UI."}
       ],
       "ordinaryBaseline": {"scenarioId":"scenario.acme-4521-investigation","sourceRefId":"baseline-ordinary-4521","proofRefId":"baseline-proof-ordinary-4521","selectionRole":"comparison-only","limitation":"Compare against a separately selected populated ordinary investigation; do not replace this stress fixture or claim its rendered behavior."},
@@ -3536,7 +3596,8 @@
         "catalog": "PhoenixStorybook dev/test catalog",
         "storyId": "state.many",
         "fixtureKey": "many",
-        "databaseReset": "not a DB seed"
+        "databaseReset": "not a DB seed",
+        "storybookOwners": [{"route":"/dev/storybook/components/data/data_table","variationAnchor":"repeated_labels","productionFunction":"Threadline.OperatorSurface.UI.Data.data_table/1"}]
       },
       "identity": {
         "fixtureId": "state.many",
@@ -3557,6 +3618,7 @@
           "path": "lib/threadline/operator_surface/stress_fixtures.ex",
           "locator": "id: \"chg_00000000-0000-4000-8000-00000000#{padded}\""
         },
+        {"id":"src.state-duplicate-labels-storybook-table","path":"examples/threadline_phoenix/storybook/components/data/data_table.story.exs","locator":"id: :repeated_labels"},
         {"id":"baseline-ordinary-4521","path":"examples/threadline_phoenix/lib/threadline_phoenix/demo/manifest.ex","locator":"@hero_close_number 4521"}
       ],
       "fixtureRefs": [
@@ -3571,10 +3633,11 @@
           "id": "proof.state-duplicate-labels.1",
           "kind": "existing-proof-owner",
           "path": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
-          "locator": "test \"data-display stories cover the UI-SPEC minimum with representative ugly data\"",
+          "locator": "test \"Data Table and Data Panel own separate focused component stories\"",
           "owner": "storybook_stories_test.exs",
-          "limitation": "Story catalog owner for repeated labels; no rendered sort or browser interaction is claimed."
+          "limitation": "The source contract ties the canonical state.many fixture to the focused Data Table variation; no mounted sort or query behavior is claimed."
         },
+        {"id":"proof.state-duplicate-labels-storybook-table","kind":"browser-owner","path":"examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts","locator":"name: \"Data Table\"","owner":"operator-storybook.spec.ts","limitation":"The browser proof checks repeated insert labels, distinct IDs, and responsive rendering in the static table; no host query or sorting behavior is claimed."},
         {"id":"baseline-proof-ordinary-4521","kind":"renderer-contract-owner","path":"examples/threadline_phoenix/test/threadline_phoenix/demo_contract_test.exs","locator":"test \"#4521 row and reply snapshots match the represented close event\"","owner":"demo_contract_test.exs","limitation":"Existing Plan 249-03 database contract owner; comparison does not replace this selected stress fixture or prove its route UI."}
       ],
       "ordinaryBaseline": {"scenarioId":"scenario.acme-4521-investigation","sourceRefId":"baseline-ordinary-4521","proofRefId":"baseline-proof-ordinary-4521","selectionRole":"comparison-only","limitation":"Compare against a separately selected populated ordinary investigation; do not replace this stress fixture or claim its rendered behavior."},
