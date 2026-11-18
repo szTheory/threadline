@@ -14,4 +14,5 @@ defmodule ThreadlinePhoenixWeb.Storybook.Index do
   def entry("groups"), do: [name: "Groups", index: 6]
   def entry("patterns"), do: [name: "Patterns", index: 7]
   def entry("operations"), do: [name: "Operations", index: 8]
+  def entry("components"), do: [name: "Components", index: 9]
 end

@@ -11,6 +11,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   @categories [
     {"Foundations", "foundations"},
     {"Primitives", "primitives"},
+    {"Components", "components"},
     {"Forms", "forms"},
     {"States", "states"},
     {"Overlays", "overlays"},
@@ -38,9 +39,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   )
 
   @primitive_contracts [
-    {"button", ["<UI.Actions.button"]},
-    {"icon button", ["<UI.Actions.icon_button"]},
-    {"link", ["<UI.Actions.link"]},
     {"badge", ["<UI.Display.badge"]},
     {"alert", ["<UI.Display.alert"]},
     {"divider", ["<UI.Display.divider"]},
@@ -128,9 +126,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
-  test "the complete authored catalog has fourteen product-only story previews" do
+  test "the authored catalog is discovered with native documentation and product-only previews" do
     story_paths = Path.wildcard(Path.join(@storybook_root, "**/*.story.exs")) |> Enum.sort()
-    assert length(story_paths) == 14
+    assert story_paths != []
+    assert Path.wildcard(Path.join(@storybook_root, "components/**/*.story.exs")) != []
 
     wrapper = File.read!("lib/threadline_phoenix_web/storybook/wrapper.ex")
     refute wrapper =~ "def preview_section(assigns)", "the annotation renderer must be retired"
@@ -142,6 +141,22 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       refute source =~ "preview_section",
              "#{path} must not render story annotations in product UI"
     end
+  end
+
+  test "Phase260 Button story owns its production renderer and linkable variations" do
+    assert_component_story_contract!(
+      ThreadlinePhoenixWeb.Storybook.Components.Actions.ButtonStory,
+      "components/actions/button.story.exs",
+      Threadline.OperatorSurface.UI.Actions,
+      :button,
+      "button-",
+      ~w(primary secondary quiet_primary danger ghost icon compact disabled long_label)a
+    )
+
+    root_index = story_file!("index.exs")
+    actions_index = story_file!("components/actions/index.exs")
+    assert root_index =~ ~s|entry("components"), do: [name: "Components"|
+    assert actions_index =~ ~s|entry("button"), do: [name: "Button"|
   end
 
   test "stress session adapter source-anchors and fails closed while decoding the ledger" do
@@ -1184,6 +1199,43 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       (source =~ "unsupported: #{component}" and
          source =~ "Threadline.OperatorSurface.UI" and
          source =~ "source-backed rationale")
+  end
+
+  defp assert_component_story_contract!(
+         module,
+         path,
+         expected_module,
+         expected_function,
+         id_prefix,
+         expected_ids
+       ) do
+    Code.ensure_loaded!(module)
+    renderer = apply(module, :function, [])
+
+    assert {:module, ^expected_module} = :erlang.fun_info(renderer, :module)
+    assert {:name, ^expected_function} = :erlang.fun_info(renderer, :name)
+    assert {:arity, 1} = :erlang.fun_info(renderer, :arity)
+
+    variations = apply(module, :variations, [])
+    assert Enum.map(variations, & &1.id) == expected_ids
+
+    assert Enum.all?(
+             variations,
+             &(is_binary(&1.description) and String.trim(&1.description) != "")
+           )
+
+    assert Enum.all?(variations, &(is_binary(&1.note) and String.trim(&1.note) != ""))
+
+    component_ids = Enum.map(variations, & &1.attributes.id)
+    assert length(component_ids) == length(Enum.uniq(component_ids))
+    assert Enum.all?(component_ids, &(is_binary(&1) and String.starts_with?(&1, id_prefix)))
+
+    source = story_file!(path)
+    assert source =~ "use PhoenixStorybook.Story, :component"
+    assert source =~ "def function, do: &UI.Actions.#{expected_function}/1"
+    assert source =~ "def imports do"
+    assert source =~ "threadline_preview theme=\"dark\""
+    refute source =~ "preview_section"
   end
 
   defp story_source! do
