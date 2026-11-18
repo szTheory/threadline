@@ -1084,6 +1084,48 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert data_index =~ ~s|entry("loading_state"), do: [name: "Loading State"|
   end
 
+  test "No Data and Permission own focused typed-reason state stories" do
+    assert_component_story_contract!(
+      ThreadlinePhoenixWeb.Storybook.States.NoDataStory,
+      "states/no_data.story.exs",
+      Threadline.OperatorSurface.UI.Data,
+      :data_state,
+      ~w(filtered_results)a,
+      "Data",
+      true
+    )
+
+    [no_data] = ThreadlinePhoenixWeb.Storybook.States.NoDataStory.variations()
+    assert no_data.attributes.reason == :no_data
+
+    no_data_source = story_file!("states/no_data.story.exs")
+    assert no_data_source =~ "reason: :no_data"
+    assert no_data_source =~ "fixed no-data copy"
+    refute no_data_source =~ "attributes: %{text:"
+
+    assert_component_story_contract!(
+      ThreadlinePhoenixWeb.Storybook.States.PermissionStory,
+      "states/permission.story.exs",
+      Threadline.OperatorSurface.UI.Data,
+      :data_state,
+      ~w(audit_read_required long_capability)a,
+      "Data",
+      true
+    )
+
+    [audit_read_required, long_capability] =
+      ThreadlinePhoenixWeb.Storybook.States.PermissionStory.variations()
+
+    assert audit_read_required.attributes.reason == :unauthorized
+    assert audit_read_required.attributes.capability == "audit:read"
+    assert long_capability.attributes.reason == :unauthorized
+    assert String.length(long_capability.attributes.capability) > 24
+
+    states_index = story_file!("states/index.exs")
+    assert states_index =~ ~s|entry("no_data"), do: [name: "No Data"|
+    assert states_index =~ ~s|entry("permission"), do: [name: "Permission"|
+  end
+
   test "Modal and Drawer keep Storybook documentation outside product compositions" do
     overlay_stories = [
       {

@@ -733,6 +733,37 @@ const phase260FocusedStories = [
     ],
   },
   {
+    name: "No Data",
+    path: "/dev/storybook/states/no_data",
+    routeKey: "states/no_data",
+    sourcePath: "examples/threadline_phoenix/storybook/states/no_data.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
+    purpose: "No Data semantic state",
+    fixture: "fixed no-data copy",
+    fixtureDetails: "the production renderer owns the filtered-results message and status role",
+    limitation: "The preview does not execute filters or query host rows.",
+    variations: [
+      { id: "filtered_results", componentId: "no-data-story-single-filtered-results", role: "status", name: "", state: "no rows match filters", fixture: "production reason :no_data", modifierClass: "tl-empty--no_data", elementTag: "DIV", textIncludes: ["No changes match these filters", "Clear a filter or widen the time range."] },
+    ],
+  },
+  {
+    name: "Permission",
+    path: "/dev/storybook/states/permission",
+    routeKey: "states/permission",
+    sourcePath: "examples/threadline_phoenix/storybook/states/permission.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
+    purpose: "Permission semantic state",
+    fixture: "Fixtures.sample(\"permission_denied\").capability",
+    fixtureDetails: "the standard audit:read capability and a longer value derived from it",
+    limitation: "This static example does not simulate an authorization decision.",
+    variations: [
+      { id: "audit_read_required", componentId: "permission-story-single-audit-read-required", role: "alert", name: "", state: "audit:read capability required", fixture: "Fixtures.sample(\"permission_denied\")", modifierClass: "tl-empty--permission", elementTag: "DIV", textIncludes: ["You do not have access to this audit data", "The audit data exists; your account needs", "audit:read"], focusableHeading: true, capabilityText: "audit:read" },
+      { id: "long_capability", componentId: "permission-story-single-long-capability", role: "alert", name: "", state: "long capability remains visible", fixture: "permission fixture capability extended with bounded segments", modifierClass: "tl-empty--permission", elementTag: "DIV", textIncludes: ["You do not have access to this audit data", "The audit data exists; your account needs"], focusableHeading: true, capabilityText: "audit:read:organization:ticket-history:evidence-export" },
+    ],
+  },
+  {
     name: "Tabs",
     path: "/dev/storybook/components/page/tabs",
     routeKey: "components/page/tabs",
@@ -1139,6 +1170,8 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/data/empty_state",
   "/dev/storybook/components/data/error_state",
   "/dev/storybook/components/data/loading_state",
+  "/dev/storybook/states/no_data",
+  "/dev/storybook/states/permission",
   "/dev/storybook/data_display/data_table",
   "/dev/storybook/forms/field",
   "/dev/storybook/foundations/index",
@@ -1397,6 +1430,9 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/data/empty_state.story.exs",
   "examples/threadline_phoenix/storybook/components/data/error_state.story.exs",
   "examples/threadline_phoenix/storybook/components/data/loading_state.story.exs",
+  "examples/threadline_phoenix/storybook/states/index.exs",
+  "examples/threadline_phoenix/storybook/states/no_data.story.exs",
+  "examples/threadline_phoenix/storybook/states/permission.story.exs",
   "examples/threadline_phoenix/storybook/data_display/data_table.story.exs",
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
   "examples/threadline_phoenix/storybook/forms/field.story.exs",
@@ -2078,6 +2114,15 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     }
     if ("busy" in variation) {
       await expect(component).toHaveAttribute("aria-busy", "true");
+    }
+    if ("focusableHeading" in variation && variation.focusableHeading) {
+      const heading = component.locator(".tl-empty__title");
+      await expect(heading).toHaveText("You do not have access to this audit data");
+      await expect(heading).toHaveAttribute("tabindex", "-1");
+      expect((await heading.getAttribute("id"))?.length).toBeGreaterThan(0);
+    }
+    if ("capabilityText" in variation) {
+      await expect(component.locator(".tl-empty__body code")).toHaveText(variation.capabilityText);
     }
     if ("tabSemantics" in variation) {
       const tabs = component.getByRole("tab");
