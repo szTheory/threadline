@@ -106,7 +106,7 @@ const phase260FocusedStories = [
     purpose: "Code Block component variations",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
     fixtureDetails: "ticket.reopened, timezone_boundary, long_string, non_ascii and null_fields values",
-    limitation: "Displayed code remains inert text; the story does not execute represented queries or commands.",
+    limitation: "The block preserves the supplied code as text. It does not execute or fetch the represented data.",
     variations: [
       { id: "ordinary", componentId: "code-block-story-single-ordinary", role: "generic", name: "", codeText: "{\"audit_action\":\"ticket.reopened\",\"captured_at\":\"2026-06-27T01:12:00Z\"}", state: "ordinary JSON sample", fixture: "ticket.reopened and timezone_boundary", modifierClass: "tl-code", elementTag: "PRE" },
       { id: "long_content", componentId: "code-block-story-single-long-content", role: "generic", name: "", codeText: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", state: "complete long audit summary", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-code", elementTag: "PRE" },
