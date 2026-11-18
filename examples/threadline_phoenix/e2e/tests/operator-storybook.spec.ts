@@ -1437,11 +1437,11 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       await expect(context, `${variation.id} retains its surrounding status role`).toHaveCount(1);
       if ("contextText" in variation) await expect(context).toContainText(variation.contextText);
     } else if ("contextText" in variation) {
-      const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ has: component }).first();
+      const preview = variationBlock.locator(".threadline-ui[data-tl-theme]").first();
       await expect(preview).toContainText(variation.contextText);
     }
     if ("nestedButton" in variation) {
-      const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ has: component }).first();
+      const preview = variationBlock.locator(".threadline-ui[data-tl-theme]").first();
       await expect(preview.getByRole("button", { name: variation.nestedButton, exact: true })).toBeVisible();
     }
     if ("pagerButtons" in variation) {
