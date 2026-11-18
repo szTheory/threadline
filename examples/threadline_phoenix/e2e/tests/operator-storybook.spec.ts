@@ -987,7 +987,7 @@ const pageStoryDocumentation = {
   "/dev/storybook/components/guides/forms": {
     purpose: "Form component guide",
     provenance: "Each linked entry identifies its exact production form renderer and fixture.",
-    limitation: "Storybook documentation only. Static component examples do not submit or validate host form data.",
+    limitation: "Storybook documentation only. The guide is documentation only; static component examples do not submit or validate host form data.",
   },
   "/dev/storybook/states/data_state": {
     purpose: "State renderer guide",
