@@ -156,7 +156,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           {"components/forms/_.index.exs", "/components/forms", "Forms", 2},
           {"components/data/_.index.exs", "/components/data", "Data", 3},
           {"components/page/_.index.exs", "/components/page", "Page", 4},
-          {"components/overlays/_.index.exs", "/components/overlays", "Overlays", 5}
+          {"components/overlays/_.index.exs", "/components/overlays", "Overlays", 5},
+          {"foundations/_.index.exs", "/foundations", "Foundations", 0},
+          {"states/_.index.exs", "/states", "States", 2}
         ] do
       folder = Enum.find(PhoenixStorybook.Entries.flat_list(tree), &(&1.path == folder_path))
 
@@ -962,7 +964,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
     end
 
-    states_index = story_file!("states/index.exs")
+    states_index = story_file!("states/_.index.exs")
 
     for {slug, label} <- [
           {"loading", "Loading"},
@@ -1429,7 +1431,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert long_capability.attributes.reason == :unauthorized
     assert String.length(long_capability.attributes.capability) > 24
 
-    states_index = story_file!("states/index.exs")
+    states_index = story_file!("states/_.index.exs")
     assert states_index =~ ~s|entry("no_data"), do: [name: "No Data"|
     assert states_index =~ ~s|entry("permission"), do: [name: "Permission"|
   end
@@ -1499,7 +1501,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert production_data =~ production_contract
     end
 
-    states_index = story_file!("states/index.exs")
+    states_index = story_file!("states/_.index.exs")
     assert states_index =~ ~s|entry("unavailable"), do: [name: "Unavailable"|
     assert states_index =~ ~s|entry("redacted"), do: [name: "Redacted"|
     assert states_index =~ ~s|entry("pruned"), do: [name: "Pruned"|
