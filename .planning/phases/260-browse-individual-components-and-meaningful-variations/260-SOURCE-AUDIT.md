@@ -15,7 +15,7 @@ This is the finite planning-to-source audit for the approved phase, not a runtim
 | RESEARCH | Page | page_header, pager, toolbar, detail_header, tabs, segmented_control | 04 | COVERED |
 | RESEARCH | Overlays | modal, drawer, toast, reconnect_banner, tooltip, popover, dropdown, accordion | 08–09 | COVERED |
 | RESEARCH | Helpers/screen renderers | full_value/value/shell rationales; job_history, run_history and retention_preview retain screen-level ownership; no hidden component drop | 03; 09 reconciliation | COVERED |
-| RESEARCH | Original fourteen stories | Foundations focused docs; five mixed gallery routes become native replacement guidance; existing Modal/Drawer remain focused; Groups/Patterns/Operations retained for Phase261 | 01,03,06,08,09 | COVERED |
+| RESEARCH | Original fourteen stories | Foundations focused docs; five mixed gallery routes become native replacement guidance after focused owners exist; existing Modal/Drawer remain focused; Groups/Patterns/Operations retained for Phase261 | 03,04,06,08,09 | COVERED |
 | RESEARCH | Proof ownership | Migrate source assertions to exact stories, native anchors, route/viewport proof and existing canonical inventory refs | 01–09 | COVERED |
 | RESEARCH | Static/live boundary | Actual source/fixtures; native documentation; no synthetic live operation; current mounted proofs retained | 01–09 | COVERED |
 | UI-SPEC | Eight explicit categories | Empty/loading/error/populated/partial/overflow/zero-one-many/long-text mapped to assigned component variants and responsive checks | 01–09; 09 final evidence | COVERED |
