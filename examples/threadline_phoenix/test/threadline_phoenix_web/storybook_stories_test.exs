@@ -38,11 +38,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     zero_count
   )
 
-  @primitive_contracts [
-    {"page header", ["<UI.Page.page_header"]},
-    {"pager", ["<UI.Page.pager"]}
-  ]
-
   @form_contracts [
     {"field/input", ["<UI.Form.field", "<UI.Form.input"]},
     {"label", ["<UI.Form.label"]},
@@ -65,9 +60,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     {"tooltip", ["<UI.Overlay.tooltip"]},
     {"popover", ["<UI.Overlay.popover"]},
     {"dropdown", ["<UI.Overlay.dropdown"]},
-    {"accordion", ["<UI.Overlay.accordion"]},
-    {"tabs", ["<UI.Page.tabs"]},
-    {"segmented control", ["<UI.Page.segmented_control"]}
+    {"accordion", ["<UI.Overlay.accordion"]}
   ]
 
   @data_display_contracts [
@@ -326,6 +319,167 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert code_block_source =~ "It does not execute or fetch the represented data"
   end
 
+  test "Phase260 Page component stories own their production renderers and variations" do
+    for {story, path, function, variation_ids} <- [
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory,
+           "components/page/page_header.story.exs", :page_header,
+           ~w(title_only with_actions long_title)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory,
+           "components/page/pager.story.exs", :pager,
+           ~w(zero one many older_boundary newer_boundary)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.ToolbarStory,
+           "components/page/toolbar.story.exs", :toolbar, ~w(ordinary disabled long_content)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory,
+           "components/page/detail_header.story.exs", :detail_header,
+           ~w(ordinary metadata with_actions long_reference)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory,
+           "components/page/tabs.story.exs", :tabs, ~w(default alternate_selected long_labels)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.SegmentedControlStory,
+           "components/page/segmented_control.story.exs", :segmented_control,
+           ~w(default alternate_selected long_labels)a}
+        ] do
+      assert_component_story_contract!(
+        story,
+        path,
+        Threadline.OperatorSurface.UI.Page,
+        function,
+        variation_ids,
+        "Page"
+      )
+    end
+
+    page_index = story_file!("components/page/index.exs")
+    browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
+
+    [focused_paths] =
+      Regex.run(
+        ~r/const phase260FocusedStoryPaths = new Set\(\[(.*?)\]\);/s,
+        browser_owner,
+        capture: :all_but_first
+      )
+
+    [receipt_sources] =
+      Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
+        capture: :all_but_first
+      )
+
+    for route <- [
+          "/dev/storybook/components/page/page_header",
+          "/dev/storybook/components/page/pager",
+          "/dev/storybook/components/page/toolbar",
+          "/dev/storybook/components/page/detail_header",
+          "/dev/storybook/components/page/tabs",
+          "/dev/storybook/components/page/segmented_control"
+        ] do
+      assert focused_paths =~ route
+    end
+
+    for source <- [
+          "examples/threadline_phoenix/storybook/components/page/index.exs",
+          "examples/threadline_phoenix/storybook/components/page/page_header.story.exs",
+          "examples/threadline_phoenix/storybook/components/page/pager.story.exs",
+          "examples/threadline_phoenix/storybook/components/page/toolbar.story.exs",
+          "examples/threadline_phoenix/storybook/components/page/detail_header.story.exs",
+          "lib/threadline/operator_surface/ui/page.ex"
+        ] do
+      assert receipt_sources =~ source
+    end
+
+    for {slug, label, index} <- [
+          {"page_header", "Page Header", 0},
+          {"pager", "Pager", 1},
+          {"toolbar", "Toolbar", 2},
+          {"detail_header", "Detail Header", 3},
+          {"tabs", "Tabs", 4},
+          {"segmented_control", "Segmented Control", 5}
+        ] do
+      assert page_index =~ "entry(\"#{slug}\"), do: [name: \"#{label}\", index: #{index}]"
+    end
+
+    page_header_source = story_file!("components/page/page_header.story.exs")
+    assert page_header_source =~ "Fixtures.sample(\"long_string\")"
+    assert page_header_source =~ "Threadline.OperatorSurface.UI.Actions.button"
+
+    pager_source = story_file!("components/page/pager.story.exs")
+    assert pager_source =~ "Fixtures.sample(\"zero_count\")"
+    assert pager_source =~ "Fixtures.sample(\"pagination_boundary\")"
+    assert pager_source =~ "Fixtures.acme_4521_transaction().changes"
+    assert pager_source =~ "older_boundary"
+    assert pager_source =~ "newer_boundary"
+    normalized_pager_source = Regex.replace(~r/\s+/, pager_source, " ")
+    assert normalized_pager_source =~ "do not update a mounted query"
+
+    toolbar_source = story_file!("components/page/toolbar.story.exs")
+    assert toolbar_source =~ "Fixtures.sample(\"disabled\")"
+    assert toolbar_source =~ "Fixtures.sample(\"long_string\")"
+    assert toolbar_source =~ "disabled>Apply filters"
+    assert toolbar_source =~ "static toolbar does not submit filters or query host records"
+
+    detail_header_source = story_file!("components/page/detail_header.story.exs")
+    assert detail_header_source =~ "Fixtures.sample(\"long_id\")"
+    assert detail_header_source =~ "Copy Audit Transaction reference"
+    assert detail_header_source =~ "metadata"
+    normalized_detail_header_source = Regex.replace(~r/\s+/, detail_header_source, " ")
+    assert normalized_detail_header_source =~ "clipboard content from a mounted record"
+
+    tabs_source = story_file!("components/page/tabs.story.exs")
+    assert tabs_source =~ "def function, do: &UI.Page.tabs/1"
+
+    normalized_tabs_source = String.replace(tabs_source, "\\\"", "\"")
+
+    assert normalized_tabs_source =~
+             ~s|id=\"storybook-tab-action\" controls=\"storybook-panel-action\" active|
+
+    assert normalized_tabs_source =~
+             ~s|id=\"storybook-panel-action\" role=\"tabpanel\" aria-labelledby=\"storybook-tab-action\"|
+
+    assert tabs_source =~ "alternate_selected"
+    assert tabs_source =~ "long_labels"
+    refute tabs_source =~ "phx-click=\""
+
+    segmented_source = story_file!("components/page/segmented_control.story.exs")
+    assert segmented_source =~ "def function, do: &UI.Page.segmented_control/1"
+    assert segmented_source =~ "Dark"
+    assert segmented_source =~ "Light"
+    assert segmented_source =~ "System"
+    assert segmented_source =~ "Follow the system setting"
+    refute segmented_source =~ "phx-click=\""
+
+    for {source, expected_ids} <- [
+          {tabs_source,
+           ~w(storybook-tab-action storybook-tab-change storybook-tab-actor storybook-tab-action-alternate storybook-tab-change-alternate storybook-tab-actor-alternate storybook-tab-action-long storybook-tab-change-long storybook-tab-actor-long)},
+          {segmented_source,
+           ~w(Theme support Use a dark theme Use a light theme Follow the system setting)}
+        ] do
+      assert Enum.all?(expected_ids, &String.contains?(source, &1))
+    end
+  end
+
+  test "legacy primitive page is native guidance to every focused Action, Display, and Page owner" do
+    source = story_file!("primitives/button.story.exs")
+    [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""/s, source, capture: :all_but_first)
+
+    links =
+      Regex.scan(~r/\]\((\/dev\/storybook\/components\/(?:actions|display|page)\/[^)]+)\)/, doc)
+      |> Enum.map(&List.last/1)
+      |> Enum.sort()
+
+    expected_links =
+      for category <- ~w(actions display page),
+          story <- Path.wildcard(Path.join("storybook/components/#{category}", "*.story.exs")) do
+        story
+        |> String.replace_prefix("storybook", "/dev/storybook")
+        |> String.replace_suffix(".story.exs", "")
+      end
+      |> Enum.sort()
+
+    assert links == expected_links
+    assert length(links) == 21
+    refute source =~ "threadline_preview"
+    refute source =~ "<UI."
+    refute source =~ "class=\"threadline-ui"
+  end
+
   test "stress session adapter source-anchors and fails closed while decoding the ledger" do
     assert File.exists?(@stress_session_path),
            "expected example-owned stress session adapter at #{@stress_session_path}"
@@ -374,12 +528,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
-  test "foundation, primitive, and form stories keep notes in native docs and real samples in previews" do
+  test "Foundation and form stories keep notes in native docs and real samples in previews" do
     stories = [
       {"foundations/index.story.exs", "Foundation rules",
        ["<UI.Page.page_header", "<UI.Display.alert"]},
-      {"primitives/button.story.exs", "Primitive variation groups",
-       ["<UI.Actions.button", "<UI.Display.stat_tile", "<UI.Page.pager"]},
       {"forms/field.story.exs", "Form variation groups",
        ["<UI.Form.field", "<UI.Form.error_summary", "<UI.Form.combobox"]}
     ]
@@ -476,9 +628,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "<UI.Overlay.tooltip",
           "<UI.Overlay.popover",
           "<UI.Overlay.dropdown",
-          "<UI.Overlay.accordion",
-          "<UI.Page.tabs",
-          "<UI.Page.segmented_control"
+          "<UI.Overlay.accordion"
         ]
       }
     ]
@@ -544,15 +694,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute disclosures =~ "Overlay and disclosure contracts"
     refute story_file!("states/data_state.story.exs") =~ "Data-state variation groups"
     refute story_file!("data_display/data_table.story.exs") =~ "Data Display contracts"
-  end
-
-  test "primitive stories cover the UI-SPEC minimum or provide source-backed rationale" do
-    source = story_file!("primitives/button.story.exs")
-
-    for {component, markers} <- @primitive_contracts do
-      assert rendered_or_source_backed?(source, component, markers),
-             "missing primitive Storybook coverage or source-backed rationale for #{component}"
-    end
   end
 
   test "form stories cover the UI-SPEC minimum or provide source-backed rationale" do
