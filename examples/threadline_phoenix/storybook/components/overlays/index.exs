@@ -8,4 +8,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.OverlaysIndex do
 
   def entry("toast"), do: [name: "Toast", index: 0]
   def entry("reconnect_banner"), do: [name: "Reconnect Banner", index: 1]
+  def entry("tooltip"), do: [name: "Tooltip", index: 2]
+  def entry("popover"), do: [name: "Popover", index: 3]
+  def entry("dropdown"), do: [name: "Dropdown", index: 4]
 end

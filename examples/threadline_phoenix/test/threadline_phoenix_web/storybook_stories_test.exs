@@ -1029,6 +1029,75 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
+  test "Phase260 disclosures have isolated component owners and meaningful variations" do
+    for {story, path, function, ids} <- [
+          {ThreadlinePhoenixWeb.Storybook.Components.Overlays.TooltipStory,
+           "components/overlays/tooltip.story.exs", :tooltip,
+           ~w(closed open_preview long_content)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Overlays.PopoverStory,
+           "components/overlays/popover.story.exs", :popover,
+           ~w(closed open_preview long_content)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Overlays.DropdownStory,
+           "components/overlays/dropdown.story.exs", :dropdown,
+           ~w(closed open_preview long_content)a}
+        ] do
+      assert_component_story_contract!(
+        story,
+        path,
+        Threadline.OperatorSurface.UI.Overlay,
+        function,
+        ids,
+        "Overlay",
+        true
+      )
+    end
+
+    tooltip = story_file!("components/overlays/tooltip.story.exs")
+    assert tooltip =~ "aria-describedby"
+    assert tooltip =~ "always emits its tooltip node"
+    assert tooltip =~ "Fixtures.sample(\"long_string\")"
+    assert tooltip =~ "Fixtures.sample(\"non_ascii\")"
+
+    popover = story_file!("components/overlays/popover.story.exs")
+    assert popover =~ "starts closed"
+    assert popover =~ "Fixtures.sample(\"long_string\")"
+    assert popover =~ "Fixtures.sample(\"non_ascii\")"
+
+    overlay_renderer =
+      File.read!(
+        Path.expand("../../../../lib/threadline/operator_surface/ui/overlay.ex", __DIR__)
+      )
+
+    assert overlay_renderer =~ "aria-controls={@id}"
+    assert overlay_renderer =~ "aria-haspopup=\"dialog\""
+
+    dropdown = story_file!("components/overlays/dropdown.story.exs")
+    assert dropdown =~ "mounted Timeline"
+    assert dropdown =~ ~s|role=\\"menuitem\\" aria-disabled=\\"true\\"|
+    refute dropdown =~ "href=\\\"/audit/exports"
+
+    overlays_index = story_file!("components/overlays/index.exs")
+
+    for {route, label} <- [
+          {"tooltip", "Tooltip"},
+          {"popover", "Popover"},
+          {"dropdown", "Dropdown"}
+        ] do
+      assert overlays_index =~ ~s|entry("#{route}"), do: [name: "#{label}"|
+      assert File.exists?(Path.join(@storybook_root, "components/overlays/#{route}.story.exs"))
+    end
+
+    browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
+
+    for route <- [
+          "/dev/storybook/components/overlays/tooltip",
+          "/dev/storybook/components/overlays/popover",
+          "/dev/storybook/components/overlays/dropdown"
+        ] do
+      assert browser_owner =~ route
+    end
+  end
+
   test "Switch and Combobox component stories own their production controls" do
     for {story, path, function, variation_ids} <- [
           {ThreadlinePhoenixWeb.Storybook.Components.Forms.SwitchStory,

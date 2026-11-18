@@ -908,6 +908,57 @@ const phase260FocusedStories = [
       { id: "reconnecting", componentId: "reconnect-banner-story-single-reconnecting", role: "status", name: "", state: "reconnecting", fixture: "phx-loading lifecycle selector", modifierClass: "tl-reconnect-banner", elementTag: "DIV", textIncludes: ["Reconnecting.", "Actions will remain unavailable until current status is refreshed."], lifecycleClass: "phx-loading", visibleMessage: ".tl-reconnect-banner__reconnecting", hiddenMessage: ".tl-reconnect-banner__lost" },
     ],
   },
+  {
+    name: "Tooltip",
+    path: "/dev/storybook/components/overlays/tooltip",
+    routeKey: "components/overlays/tooltip",
+    sourcePath: "examples/threadline_phoenix/storybook/components/overlays/tooltip.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Overlay.tooltip/1",
+    purpose: "Tooltip component variations",
+    fixture: "reconnecting-source copy, Fixtures.sample(\"long_string\"), and Fixtures.sample(\"non_ascii\")",
+    fixtureDetails: "trigger association plus short, long and Unicode tooltip copy",
+    limitation: "The production renderer always emits the tooltip node and has no open/close control; these examples verify content and association only.",
+    variations: [
+      { id: "closed", componentId: "tooltip-story-single-closed", componentSelector: "#tooltip-story-single-closed", role: "tooltip", name: "", textIncludes: ["Refresh is disabled while the source is reconnecting."], state: "short help content rendered with its trigger association", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Why disabled?", describedBy: "tooltip-story-single-closed" } },
+      { id: "open_preview", componentId: "tooltip-story-single-open-preview", componentSelector: "#tooltip-story-single-open-preview", role: "tooltip", name: "", textIncludes: ["The source is reconnecting", "refresh is unavailable"], state: "static content inspection; renderer exposes no open state", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Inspect refresh status", describedBy: "tooltip-story-single-open-preview" } },
+      { id: "long_content", componentId: "tooltip-story-single-long-content", componentSelector: "#tooltip-story-single-long-content", role: "tooltip", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes", "東京-42", "Revision reçue à 09:45"], state: "long and non-ASCII content rendered with the trigger association", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Audit context", describedBy: "tooltip-story-single-long-content" } },
+    ],
+  },
+  {
+    name: "Popover",
+    path: "/dev/storybook/components/overlays/popover",
+    routeKey: "components/overlays/popover",
+    sourcePath: "examples/threadline_phoenix/storybook/components/overlays/popover.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Overlay.popover/1",
+    purpose: "Popover component variations",
+    fixture: "retention.default plus shared long_string and non_ascii samples",
+    fixtureDetails: "separately anchored closed, openable policy and long-content previews",
+    limitation: "The local dialog preview does not read mounted host policy or establish host authorization or focus lifecycle.",
+    variations: [
+      { id: "closed", componentId: "popover-story-single-closed", componentSelector: "#popover-story-single-closed", role: "dialog", name: "Inspect policy", state: "policy dialog starts closed", fixture: "retention.default", elementTag: "DIV", overlayInteraction: { kind: "popover", triggerName: "Inspect policy", expanded: false, open: false } },
+      { id: "open_preview", componentId: "popover-story-single-open-preview", componentSelector: "#popover-story-single-open-preview", role: "dialog", name: "Open policy preview", state: "policy details opened by the production trigger", fixture: "retention.default", elementTag: "DIV", textIncludes: ["Review the retention window"], overlayInteraction: { kind: "popover", triggerName: "Open policy preview", expanded: true, open: true } },
+      { id: "long_content", componentId: "popover-story-single-long-content", componentSelector: "#popover-story-single-long-content", role: "dialog", name: "Inspect long policy context", state: "long and non-ASCII content in the opened policy dialog", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "東京-42", "Revision reçue à 09:45"], overlayInteraction: { kind: "popover", triggerName: "Inspect long policy context", expanded: true, open: true } },
+    ],
+  },
+  {
+    name: "Dropdown",
+    path: "/dev/storybook/components/overlays/dropdown",
+    routeKey: "components/overlays/dropdown",
+    sourcePath: "examples/threadline_phoenix/storybook/components/overlays/dropdown.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Overlay.dropdown/1",
+    purpose: "Dropdown component variations",
+    fixture: "disabled CSV and NDJSON samples plus Fixtures.sample(\"long_string\")",
+    fixtureDetails: "each menu has disabled items without href destinations",
+    limitation: "Static menu items do not start downloads; the mounted Timeline owns real exports.",
+    variations: [
+      { id: "closed", componentId: "dropdown-story-single-closed-menu", componentSelector: "#dropdown-story-single-closed-menu", role: "menu", name: "Export actions", state: "export menu starts closed", fixture: "disabled CSV and NDJSON export samples", elementTag: "DIV", overlayInteraction: { kind: "dropdown", triggerName: "Export actions", expanded: false, open: false }, menuItems: ["Download CSV", "Download NDJSON"] },
+      { id: "open_preview", componentId: "dropdown-story-single-open-preview-menu", componentSelector: "#dropdown-story-single-open-preview-menu", role: "menu", name: "Open export menu", state: "open menu with both export samples disabled", fixture: "disabled CSV and NDJSON export samples", elementTag: "DIV", overlayInteraction: { kind: "dropdown", triggerName: "Open export menu", expanded: true, open: true }, menuItems: ["Download CSV", "Download NDJSON"] },
+      { id: "long_content", componentId: "dropdown-story-single-long-content-menu", componentSelector: "#dropdown-story-single-long-content-menu", role: "menu", name: "Inspect export context", state: "open disabled menu item with complete long audit context", fixture: "Fixtures.sample(\"long_string\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "second reviewer."], overlayInteraction: { kind: "dropdown", triggerName: "Inspect export context", expanded: true, open: true }, menuItems: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."] },
+    ],
+  },
 ] as const;
 const overlayNativeDocumentation = {
   "/dev/storybook/overlays/modal": {
@@ -1283,6 +1334,9 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/data/loading_state",
   "/dev/storybook/components/overlays/toast",
   "/dev/storybook/components/overlays/reconnect_banner",
+  "/dev/storybook/components/overlays/tooltip",
+  "/dev/storybook/components/overlays/popover",
+  "/dev/storybook/components/overlays/dropdown",
   "/dev/storybook/states/loading",
   "/dev/storybook/states/data_state",
   "/dev/storybook/states/no_data",
@@ -1553,6 +1607,9 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/overlays/index.exs",
   "examples/threadline_phoenix/storybook/components/overlays/toast.story.exs",
   "examples/threadline_phoenix/storybook/components/overlays/reconnect_banner.story.exs",
+  "examples/threadline_phoenix/storybook/components/overlays/tooltip.story.exs",
+  "examples/threadline_phoenix/storybook/components/overlays/popover.story.exs",
+  "examples/threadline_phoenix/storybook/components/overlays/dropdown.story.exs",
   "examples/threadline_phoenix/storybook/states/data_state.story.exs",
   "examples/threadline_phoenix/storybook/states/index.exs",
   "examples/threadline_phoenix/storybook/states/loading.story.exs",
@@ -2005,6 +2062,34 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' psb-variation-block ')][1]",
     );
 
+    if ("overlayInteraction" in variation) {
+      const interaction = variation.overlayInteraction;
+      const trigger = variationBlock.getByRole("button", { name: interaction.triggerName, exact: true });
+      await expect(trigger, `${variation.id} has its own production trigger`).toBeVisible();
+
+      if (interaction.kind === "tooltip") {
+        const relationship = trigger.locator(
+          "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' tl-tooltip-trigger ')][1]",
+        );
+        await expect(relationship).toHaveAttribute("aria-describedby", interaction.describedBy);
+      } else {
+        if (interaction.kind === "popover") {
+          await expect(trigger).toHaveAttribute("aria-controls", variation.componentId);
+          await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+        } else if (interaction.kind === "dropdown") {
+          await expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+        } else {
+          await expect(trigger).toHaveAttribute("aria-controls", variation.componentId);
+        }
+
+        await expect(trigger).toHaveAttribute("aria-expanded", "false");
+        if (interaction.open) {
+          await trigger.click();
+          await expect(trigger).toHaveAttribute("aria-expanded", "true");
+        }
+      }
+    }
+
     if ("absent" in variation && variation.absent) {
       await expect(variationBlock.locator(".threadline-ui")).toHaveCount(1);
       await expect(variationBlock.locator(".tl-pager"), `${variation.id} keeps the production zero-count omission`).toHaveCount(0);
@@ -2039,10 +2124,15 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       semantic = page.getByRole(variation.role, { name: variation.name, exact: true });
     }
     await expect(component, `${variation.id} has one component instance`).toHaveCount(1);
-    await expect(semantic, `${variation.id} keeps its accessible name`).toHaveCount(1);
+    const overlayVisible =
+      !("overlayInteraction" in variation) ||
+      variation.overlayInteraction.kind === "tooltip" ||
+      variation.overlayInteraction.open;
+    if (overlayVisible) await expect(semantic, `${variation.id} keeps its accessible name`).toHaveCount(1);
+    else await expect(semantic, `${variation.id} remains closed before activation`).toHaveCount(0);
     const emptyResponsiveTable =
       "dataTable" in variation && variation.dataTable.rows.length === 0 && width < 1280;
-    if (emptyResponsiveTable) await expect(component).toBeAttached();
+    if (emptyResponsiveTable || !overlayVisible) await expect(component).toBeAttached();
     else await expect(semantic).toBeVisible();
     if ("componentId" in variation) await expect(component).toHaveAttribute("id", variation.componentId);
     if ("textParts" in variation) {
@@ -2056,6 +2146,44 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     }
     if ("textIncludes" in variation) {
       for (const text of variation.textIncludes) await expect(component).toContainText(text);
+    }
+    if ("overlayInteraction" in variation && variation.overlayInteraction.kind === "tooltip") {
+      await expect(component).toHaveAttribute("role", "tooltip");
+      await expect(component).toBeVisible();
+    }
+    if ("overlayInteraction" in variation && variation.overlayInteraction.kind === "popover") {
+      await expect(component).toHaveAttribute("role", "dialog");
+      await expect(component).toHaveAttribute("aria-labelledby", `${variation.componentId}-trigger`);
+      if (variation.overlayInteraction.open) await expect(component).toBeVisible();
+      else await expect(component).toBeHidden();
+    }
+    if ("overlayInteraction" in variation && variation.overlayInteraction.kind === "dropdown") {
+      await expect(component).toHaveAttribute("role", "menu");
+      await expect(component).toHaveAttribute("aria-labelledby", `${variation.componentId.replace(/-menu$/, "")}-button`);
+      if (variation.overlayInteraction.open) await expect(component).toBeVisible();
+      else await expect(component).toBeHidden();
+      if ("menuItems" in variation) {
+        const menuItems = component.locator('[role="menuitem"]');
+        await expect(menuItems).toHaveCount(variation.menuItems.length);
+        for (const [index, text] of variation.menuItems.entries()) {
+          await expect(menuItems.nth(index)).toHaveText(text);
+          await expect(menuItems.nth(index)).toHaveAttribute("aria-disabled", "true");
+          await expect(menuItems.nth(index)).not.toHaveAttribute("href");
+        }
+      }
+    }
+    if ("overlayInteraction" in variation && variation.overlayInteraction.kind !== "tooltip") {
+      const panelBox = await component.boundingBox();
+      if (variation.overlayInteraction.open) {
+        expect(panelBox, `${variation.id} open panel has geometry at ${width}px`).not.toBeNull();
+        expect(panelBox!.x, `${variation.id} stays within the viewport at ${width}px`).toBeGreaterThanOrEqual(-1);
+        expect(panelBox!.x + panelBox!.width, `${variation.id} stays within the viewport at ${width}px`).toBeLessThanOrEqual(width + 1);
+        const panelOverflow = await component.evaluate((element) => ({
+          clientWidth: (element as HTMLElement).clientWidth,
+          scrollWidth: (element as HTMLElement).scrollWidth,
+        }));
+        expect(panelOverflow.scrollWidth, `${variation.id} content fits its panel at ${width}px: ${JSON.stringify(panelOverflow)}`).toBeLessThanOrEqual(panelOverflow.clientWidth + 1);
+      }
     }
     if ("codeText" in variation) await expect(component.locator("code")).toHaveText(variation.codeText);
     if ("referenceValue" in variation) {
