@@ -788,14 +788,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       end
     end
 
-    form_guide = story_file!("forms/field.story.exs")
+    form_guide = story_file!("components/guides/forms.story.exs")
 
     [form_doc] =
       Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, form_guide, capture: :all_but_first)
 
-    [form_template] = Regex.run(~r/~H"""(.*?)"""/s, form_guide, capture: :all_but_first)
-
     assert form_doc =~ "Form component guide"
+    assert form_doc =~ "Storybook documentation only."
     assert form_doc =~ "fixture provenance"
     assert form_doc =~ "static component examples do not submit or validate host form data"
 
@@ -804,9 +803,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert form_doc =~ "/dev/storybook/components/forms/#{component}"
     end
 
-    assert form_template =~ "threadline_preview theme=\"dark\""
-    refute form_template =~ "<UI.Form."
-    refute form_template =~ "preview_section"
+    assert form_guide =~ ~s|~H"<div></div>"|
+    refute form_guide =~ "threadline_preview"
+    refute form_guide =~ "<UI.Form."
+    refute form_guide =~ "preview_section"
   end
 
   test "Foundations links focused owners and explains internal helpers in native documentation" do

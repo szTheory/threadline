@@ -75,7 +75,7 @@ const captureState =
 const representativeStories = [
   { category: "foundation", path: "/dev/storybook/foundations/index", marker: "Follow what happened" },
   { category: "button", path: "/dev/storybook/components/actions/button", marker: "Open Audit Transaction" },
-  { category: "form", path: "/dev/storybook/forms/field", marker: "" },
+  { category: "form", path: "/dev/storybook/components/guides/forms", marker: "" },
   { category: "state", path: "/dev/storybook/states/data_state", marker: "Browse each production state separately." },
   { category: "overlay", path: "/dev/storybook/overlays/modal", marker: "Review prune confirmation" },
   { category: "drawer", path: "/dev/storybook/overlays/drawer", marker: "Open audit filters" },
@@ -984,10 +984,10 @@ const pageStoryDocumentation = {
     provenance: "Each link opens its own focused production component story.",
     limitation: "Storybook documentation only. Static component previews do not establish mounted host routing or behavior.",
   },
-  "/dev/storybook/forms/field": {
+  "/dev/storybook/components/guides/forms": {
     purpose: "Form component guide",
     provenance: "Each linked entry identifies its exact production form renderer and fixture.",
-    limitation: "The guide is documentation only; static component examples do not submit or validate host form data.",
+    limitation: "Storybook documentation only. Static component examples do not submit or validate host form data.",
   },
   "/dev/storybook/states/data_state": {
     purpose: "State renderer guide",
@@ -1385,7 +1385,7 @@ const phase258SourceReceiptPaths = [
 const phase259SourceReceiptPaths = [
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs").path,
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-components-guides-actions-display-page-story-exs").path,
-  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-forms-field-story-exs").path,
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-components-guides-forms-story-exs").path,
   storybookSourceRef("operations-coverage-readiness").path,
   storybookSourceRef("storybook-overlay-modal-owner").path,
   storybookSourceRef("storybook-overlay-drawer-owner").path,
@@ -1520,7 +1520,7 @@ const orderedStyleSegments = [
 const reportedStorySourceIds = [
   "catalog-path-examples-threadline-phoenix-storybook-data-display-data-table-story-exs",
   "catalog-data-panel",
-  "catalog-path-examples-threadline-phoenix-storybook-forms-field-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-components-guides-forms-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-states-data-state-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-components-guides-actions-display-page-story-exs",
@@ -1541,7 +1541,7 @@ const reportedStoryPaths = new Set([
 const phase259PageStorySourceIds = [
   "catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-components-guides-actions-display-page-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-forms-field-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-components-guides-forms-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-states-data-state-story-exs",
   "storybook-overlay-directory",
   "catalog-path-examples-threadline-phoenix-storybook-groups-operator-groups-story-exs",
@@ -4262,11 +4262,10 @@ async function collectReportedStoryScenario(
       scenario = { ownerLinks, productPreviewCount: 0, nativeDocumentation };
       break;
     }
-    case "/dev/storybook/forms/field": {
-      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+    case "/dev/storybook/components/guides/forms": {
       const docBody = page.locator("#psb-doc-next").first();
       const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/forms/"]');
-      await expect(preview.locator(".tl-label, .tl-control, .tl-error, .tl-radio-group, .tl-switch, .tl-combobox")).toHaveCount(0);
+      await expect(page.locator(".threadline-ui"), "native form guide has no Threadline product preview").toHaveCount(0);
       await expect(ownerLinks, "form guide links directly to each focused form component").toHaveCount(10);
       const hrefs = await ownerLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
       expect(new Set(hrefs).size, "form guide links must resolve to unique owners").toBe(hrefs.length);

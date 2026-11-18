@@ -1,7 +1,6 @@
-defmodule ThreadlinePhoenixWeb.Storybook.Forms.FieldStory do
+defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.FormsStory do
   use PhoenixStorybook.Story, :page
 
-  import ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
     """
@@ -22,17 +21,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Forms.FieldStory do
     - [Combobox](/dev/storybook/components/forms/combobox)
 
     fixture provenance: Each linked entry identifies its exact production form renderer and fixture.
-    The guide is documentation only; static component examples do not submit or validate host form data.
+    Storybook documentation only. The guide is documentation only; static component examples do not submit or validate host form data.
     """
   end
 
-  def render(assigns) do
-    assigns = Phoenix.Component.assign(assigns, :empty_guide, true)
-
-    ~H"""
-    <.threadline_preview theme="dark">
-      <%= if @empty_guide do %><% end %>
-    </.threadline_preview>
-    """
-  end
+  def render(assigns), do: ~H"<div></div>"
 end
