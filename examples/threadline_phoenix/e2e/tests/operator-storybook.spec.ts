@@ -385,6 +385,146 @@ const phase260FocusedStories = [
     ],
   },
   {
+    name: "Label",
+    path: "/dev/storybook/components/forms/label",
+    routeKey: "components/forms/label",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/label.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.label/1",
+    purpose: "Label component variations",
+    fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")",
+    fixtureDetails: "the existing Audit Action field label plus long_string and non_ascii samples",
+    limitation: "The controls do not submit to the host app.",
+    variations: [
+      { id: "ordinary", componentId: "label-story-single-ordinary", role: "generic", name: "", text: "Audit Action", state: "ordinary form label", fixture: "component_assigns(\"forms\").field.label", modifierClass: "tl-label", elementTag: "LABEL", labelTarget: "storybook-label-target-ordinary" },
+      { id: "long_text", componentId: "label-story-single-long-text", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."], state: "long form label wraps without losing context", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-label", elementTag: "LABEL", labelTarget: "storybook-label-target-long" },
+      { id: "non_ascii", componentId: "label-story-single-non-ascii", role: "generic", name: "", textIncludes: ["Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "non-ASCII form label", fixture: "Fixtures.sample(\"non_ascii\")", modifierClass: "tl-label", elementTag: "LABEL", labelTarget: "storybook-label-target-non-ascii" },
+    ],
+  },
+  {
+    name: "Help",
+    path: "/dev/storybook/components/forms/help",
+    routeKey: "components/forms/help",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/help.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.help/1",
+    purpose: "Help component variations",
+    fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")",
+    fixtureDetails: "the existing Audit Action help plus long_string and non_ascii samples",
+    limitation: "This static example does not validate or submit host form data.",
+    variations: [
+      { id: "ordinary", componentId: "help-story-single-ordinary", role: "generic", name: "", text: "Use the exact Audit Action name when filtering.", state: "ordinary field guidance", fixture: "component_assigns(\"forms\").help", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-ordinary" },
+      { id: "long_text", componentId: "help-story-single-long-text", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."], state: "long field guidance wraps without losing context", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-long" },
+      { id: "non_ascii", componentId: "help-story-single-non-ascii", role: "generic", name: "", textIncludes: ["Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "non-ASCII field guidance", fixture: "Fixtures.sample(\"non_ascii\")", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-non-ascii" },
+    ],
+  },
+  {
+    name: "Error",
+    path: "/dev/storybook/components/forms/error",
+    routeKey: "components/forms/error",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/error.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.error/1",
+    purpose: "Error component variations",
+    fixture: "Fixtures.component_assigns(\"forms\").error",
+    fixtureDetails: "the ordinary retention policy error and long audit context sample",
+    limitation: "The static messages do not represent a host validation request.",
+    variations: [
+      { id: "ordinary", componentId: "error-story-single-ordinary", role: "generic", name: "", text: "Choose a valid retention policy before confirming.", state: "ordinary validation error", fixture: "Fixtures.component_assigns(\"forms\").error", modifierClass: "tl-error", elementTag: "P" },
+      { id: "long_error", componentId: "error-story-single-long-error", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."], state: "long error content wraps at narrow widths", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-error", elementTag: "P" },
+    ],
+  },
+  {
+    name: "Input",
+    path: "/dev/storybook/components/forms/input",
+    routeKey: "components/forms/input",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/input.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.input/1",
+    purpose: "Input component variations",
+    fixture: "Fixtures.component_assigns(\"forms\")",
+    fixtureDetails: "current form values, checkbox, severity choices, reason, and disabled fixture with a long value boundary",
+    limitation: "These static controls do not submit host form data.",
+    variations: [
+      { id: "text", componentId: "input-story-single-text", role: "textbox", name: "Audit Action", state: "ordinary text input", fixture: "Fixtures.component_assigns(\"forms\").field", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened" } },
+      { id: "checkbox", componentId: "input-story-single-checkbox", role: "checkbox", name: "Include redacted values", state: "unchecked checkbox", fixture: "Fixtures.component_assigns(\"forms\").checkbox", modifierClass: "tl-checkbox", elementTag: "INPUT", formControl: { role: "checkbox", label: "Include redacted values", type: "checkbox", value: "true", checked: false } },
+      { id: "select", componentId: "input-story-single-select", role: "combobox", name: "Severity", state: "Warning selected from the supported severity options", fixture: "Fixtures.component_assigns(\"forms\").select", modifierClass: "tl-control", elementTag: "SELECT", formControl: { role: "combobox", label: "Severity", value: "warning" } },
+      { id: "textarea", componentId: "input-story-single-textarea", role: "textbox", name: "Reason", state: "textarea with the existing Unicode reason", fixture: "Fixtures.component_assigns(\"forms\").textarea", modifierClass: "tl-control", elementTag: "TEXTAREA", formControl: { role: "textbox", label: "Reason", value: "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45." } },
+      { id: "disabled", componentId: "input-story-single-disabled", role: "textbox", name: "Audit Action", state: "disabled text input during source reconnection", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", disabled: true } },
+      { id: "long_value", componentId: "input-story-single-long-value", role: "textbox", name: "Audit Action", state: "complete long audit context in a text input", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer." } },
+    ],
+  },
+  {
+    name: "Field",
+    path: "/dev/storybook/components/forms/field",
+    routeKey: "components/forms/field",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/field.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.field/1",
+    purpose: "Field component variations",
+    fixture: "Fixtures.component_assigns(\"forms\")",
+    fixtureDetails: "the existing Audit Action field, its help and error messages, and the disabled reconnecting state",
+    limitation: "These static fields do not submit or validate host form data.",
+    variations: [
+      { id: "ordinary", componentId: "field-story-single-ordinary", role: "textbox", name: "Audit Action", state: "enabled text field without a message", fixture: "Fixtures.component_assigns(\"forms\").field", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", describedBy: null } },
+      { id: "with_help", componentId: "field-story-single-with-help", role: "textbox", name: "Audit Action", state: "help text associated with the control", fixture: "Fixtures.component_assigns(\"forms\").help", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", describedBy: "field-story-single-with-help-help", helpText: "Use the exact Audit Action name when filtering." } },
+      { id: "invalid", componentId: "field-story-single-invalid", role: "textbox", name: "Retention policy", state: "invalid retention policy with its associated message", fixture: "Fixtures.component_assigns(\"forms\").error", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Retention policy", type: "text", value: "policy.unknown", describedBy: "field-story-single-invalid-error", errorText: "Choose a valid retention policy before confirming." } },
+      { id: "disabled", componentId: "field-story-single-disabled", role: "textbox", name: "Audit Action", state: "disabled field while the source is reconnecting", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", disabled: true, describedBy: null } },
+      { id: "empty_value", componentId: "field-story-single-empty-value", role: "textbox", name: "Audit Action", state: "enabled empty value without an error", fixture: "supported empty text value", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "", describedBy: null } },
+    ],
+  },
+  {
+    name: "Error Summary",
+    path: "/dev/storybook/components/forms/error_summary",
+    routeKey: "components/forms/error_summary",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/error_summary.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.error_summary/1",
+    purpose: "Error Summary component variations",
+    fixture: "Fixtures.component_assigns(\"forms\").error",
+    fixtureDetails: "ordinary and multiple field errors plus long_string retention guidance",
+    limitation: "does not verify the mounted focus lifecycle",
+    variations: [
+      { id: "one_error", componentId: "error-summary-story-single-one-error", role: "alert", name: "", state: "one error linked to Audit Action", fixture: "fixed Audit Action validation message", modifierClass: "tl-error-summary", elementTag: "DIV", errorSummary: { title: "There is a problem", errors: [{ target: "error-summary-story-single-one-error-audit-action", message: "Choose an Audit Action before continuing." }] } },
+      { id: "multiple_errors", componentId: "error-summary-story-single-multiple-errors", role: "alert", name: "", state: "two field errors with a custom summary title", fixture: "Fixtures.component_assigns(\"forms\").error", modifierClass: "tl-error-summary", elementTag: "DIV", errorSummary: { title: "There is a problem with this filter", errors: [{ target: "error-summary-story-single-multiple-errors-audit-action", message: "Choose an Audit Action before continuing." }, { target: "error-summary-story-single-multiple-errors-retention-policy", message: "Choose a valid retention policy before confirming." }] } },
+      { id: "long_error", componentId: "error-summary-story-single-long-error", role: "alert", name: "", state: "long retention error linked to its field", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-error-summary", elementTag: "DIV", errorSummary: { title: "Review the retention policy value", errors: [{ target: "error-summary-story-single-long-error-retention-policy", message: "Retention policy review: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer." }] } },
+    ],
+  },
+  {
+    name: "Field Group",
+    path: "/dev/storybook/components/forms/field_group",
+    routeKey: "components/forms/field_group",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/field_group.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.field_group/1",
+    purpose: "Field Group component variations",
+    fixture: "Fixtures.component_assigns(\"forms\").checkbox",
+    fixtureDetails: "the Include redacted values control with an ordinary or long legend",
+    limitation: "The examples are static and do not submit form data.",
+    variations: [
+      { id: "ordinary", componentId: "field-group-story-single-ordinary", role: "generic", name: "", state: "checkbox inside the Export options fieldset", fixture: "Export options and Include redacted values", modifierClass: "tl-filter-group", elementTag: "FIELDSET", groupSemantics: { legend: "Export options", checkbox: "Include redacted values" } },
+      { id: "long_legend", componentId: "field-group-story-single-long-legend", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."], state: "long legend with a related checkbox", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-filter-group", elementTag: "FIELDSET", groupSemantics: { legend: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", checkbox: "Include redacted values" } },
+    ],
+  },
+  {
+    name: "Radio",
+    path: "/dev/storybook/components/forms/radio",
+    routeKey: "components/forms/radio",
+    sourcePath: "examples/threadline_phoenix/storybook/components/forms/radio.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.radio/1",
+    purpose: "Radio component variations",
+    fixture: "Fixtures.component_assigns(\"forms\").radio",
+    fixtureDetails: "ordinary export choices plus long and non-ASCII labels",
+    limitation: "The static examples do not submit an export request.",
+    variations: [
+      { id: "selected", componentId: "radio-story-single-selected", role: "group", name: "Export format", state: "CSV selected", fixture: "CSV and NDJSON export options", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "export_format_selected", radioOptions: [{ label: "CSV", value: "CSV", id: "export_format_selected-CSV", checked: true }, { label: "NDJSON", value: "NDJSON", id: "export_format_selected-NDJSON", checked: false }] },
+      { id: "unselected", componentId: "radio-story-single-unselected", role: "group", name: "Export format", state: "no export format selected", fixture: "CSV and NDJSON export options", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "export_format_unselected", radioOptions: [{ label: "CSV", value: "CSV", id: "export_format_unselected-CSV", checked: false }, { label: "NDJSON", value: "NDJSON", id: "export_format_unselected-NDJSON", checked: false }] },
+      { id: "disabled", componentId: "radio-story-single-disabled", role: "group", name: "Export format", state: "selected export format with disabled options", fixture: "CSV and NDJSON export options", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "export_format_disabled", radioOptions: [{ label: "CSV", value: "CSV", id: "export_format_disabled-CSV", checked: true, disabled: true }, { label: "NDJSON", value: "NDJSON", id: "export_format_disabled-NDJSON", checked: false, disabled: true }] },
+      { id: "long_labels", componentId: "radio-story-single-long-labels", role: "group", name: "Audit context", textIncludes: ["Audit: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", "Subject: Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "long and non-ASCII radio labels", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "audit_context_long_labels", radioOptions: [{ label: "Audit: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", value: "long-audit-context", id: "audit_context_long_labels-long-audit-context", checked: false }, { label: "Subject: Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", value: "unicode-subject", id: "audit_context_long_labels-unicode-subject", checked: true }] },
+    ],
+  },
+  {
     name: "Tabs",
     path: "/dev/storybook/components/page/tabs",
     routeKey: "components/page/tabs",
@@ -754,6 +894,14 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/page/detail_header",
   "/dev/storybook/components/page/tabs",
   "/dev/storybook/components/page/segmented_control",
+  "/dev/storybook/components/forms/label",
+  "/dev/storybook/components/forms/help",
+  "/dev/storybook/components/forms/error",
+  "/dev/storybook/components/forms/input",
+  "/dev/storybook/components/forms/field",
+  "/dev/storybook/components/forms/error_summary",
+  "/dev/storybook/components/forms/field_group",
+  "/dev/storybook/components/forms/radio",
   "/dev/storybook/foundations/index",
   "/dev/storybook/primitives/button",
 ]);
@@ -991,6 +1139,15 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/page/detail_header.story.exs",
   "examples/threadline_phoenix/storybook/components/page/tabs.story.exs",
   "examples/threadline_phoenix/storybook/components/page/segmented_control.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/index.exs",
+  "examples/threadline_phoenix/storybook/components/forms/label.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/help.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/error.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/input.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/field.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/error_summary.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/field_group.story.exs",
+  "examples/threadline_phoenix/storybook/components/forms/radio.story.exs",
   "examples/threadline_phoenix/storybook/primitives/button.story.exs",
   "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
   "examples/threadline_phoenix/storybook/foundations/index.story.exs",
@@ -999,6 +1156,7 @@ const phase260SourcePaths = [
   "lib/threadline/operator_surface/ui/actions.ex",
   "lib/threadline/operator_surface/ui/display.ex",
   "lib/threadline/operator_surface/ui/page.ex",
+  "lib/threadline/operator_surface/ui/form.ex",
 ];
 const sourceReceiptPaths = [
   "brand/brand.json",
@@ -1491,6 +1649,93 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     }
     if ("elementTag" in variation) {
       expect(await component.evaluate((element) => element.tagName.toLowerCase())).toBe(variation.elementTag.toLowerCase());
+    }
+    if ("labelTarget" in variation) {
+      await expect(component).toHaveAttribute("for", variation.labelTarget);
+      const target = variationBlock.locator(`#${variation.labelTarget}`);
+      await expect(target).toHaveCount(1);
+      await expect(target).toHaveAttribute("type", "text");
+    }
+    if ("describedControl" in variation) {
+      await expect(component).toHaveAttribute("id", variation.componentId);
+      const control = variationBlock.locator(`#${variation.describedControl}`);
+      await expect(control).toHaveCount(1);
+      await expect(control).toHaveAttribute("aria-describedby", variation.componentId);
+    }
+    if ("formControl" in variation) {
+      const control = variationBlock.getByRole(variation.formControl.role, {
+        name: variation.formControl.label,
+        exact: true,
+      });
+      if ("type" in variation.formControl) {
+        await expect(control).toHaveAttribute("type", variation.formControl.type);
+      }
+      await expect(control).toHaveValue(variation.formControl.value);
+      if ("checked" in variation.formControl) {
+        if (variation.formControl.checked) await expect(control).toBeChecked();
+        else await expect(control).not.toBeChecked();
+      }
+      if ("disabled" in variation.formControl) {
+        if (variation.formControl.disabled) await expect(control).toBeDisabled();
+        else await expect(control).toBeEnabled();
+      }
+      if ("describedBy" in variation.formControl) {
+        if (variation.formControl.describedBy === null) {
+          await expect(control).not.toHaveAttribute("aria-describedby");
+        } else {
+          await expect(control).toHaveAttribute("aria-describedby", variation.formControl.describedBy);
+        }
+      }
+      if ("helpText" in variation.formControl) {
+        await expect(variationBlock.locator(`#${variation.componentId}-help`)).toHaveText(
+          variation.formControl.helpText,
+        );
+      }
+      if ("errorText" in variation.formControl) {
+        await expect(variationBlock.locator(`#${variation.componentId}-error`)).toHaveText(
+          variation.formControl.errorText,
+        );
+      }
+    }
+    if ("errorSummary" in variation) {
+      await expect(component).toHaveAttribute("aria-labelledby", `${variation.componentId}-title`);
+      await expect(component).toHaveAttribute("tabindex", "-1");
+      await expect(variationBlock.locator(`#${variation.componentId}-title`)).toHaveText(
+        variation.errorSummary.title,
+      );
+      const links = component.getByRole("link");
+      await expect(links).toHaveCount(variation.errorSummary.errors.length);
+      for (const expected of variation.errorSummary.errors) {
+        const link = component.getByRole("link", { name: expected.message, exact: true });
+        await expect(link).toHaveAttribute("href", `#${expected.target}`);
+        await expect(variationBlock.locator(`#${expected.target}`)).toHaveCount(1);
+      }
+    }
+    if ("groupSemantics" in variation) {
+      const group = variationBlock.getByRole("group", {
+        name: variation.groupSemantics.legend,
+        exact: true,
+      });
+      await expect(group).toHaveAttribute("id", variation.componentId);
+      await expect(group.locator("legend")).toHaveText(variation.groupSemantics.legend);
+      await expect(
+        group.getByRole("checkbox", { name: variation.groupSemantics.checkbox, exact: true }),
+      ).toBeVisible();
+    }
+    if ("radioOptions" in variation) {
+      await expect(component).toHaveAttribute("aria-label", variation.name);
+      const radios = component.getByRole("radio");
+      await expect(radios).toHaveCount(variation.radioOptions.length);
+      for (const option of variation.radioOptions) {
+        const radio = component.getByRole("radio", { name: option.label, exact: true });
+        await expect(radio).toHaveAttribute("id", option.id);
+        await expect(radio).toHaveAttribute("name", variation.radioName);
+        await expect(radio).toHaveValue(option.value);
+        if (option.checked) await expect(radio).toBeChecked();
+        else await expect(radio).not.toBeChecked();
+        if ("disabled" in option && option.disabled) await expect(radio).toBeDisabled();
+        else await expect(radio).toBeEnabled();
+      }
     }
     if ("modifierClass" in variation) {
       expect(await component.getAttribute("class")).toContain(variation.modifierClass);

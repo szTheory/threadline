@@ -133,7 +133,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
         <% aria_describedby = [
           @help_text && @help_id,
           @errors != [] && @error_id
-        ] |> Enum.reject(&is_nil/1) |> Enum.join(" ") %>
+        ] |> Enum.filter(&is_binary/1) |> Enum.join(" ") %>
 
         <.input
           id={@id}
@@ -205,6 +205,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
     attr(:name, :string, required: true)
     attr(:value, :any, default: nil)
     attr(:options, :list, default: [])
+    attr(:disabled, :boolean, default: false)
     attr(:class, :any, default: nil)
     attr(:rest, :global)
 
@@ -218,6 +219,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
             name={@name}
             value={value}
             checked={to_string(value) == to_string(@value)}
+            disabled={@disabled}
             class="tl-radio__input"
           />
           <label for={"#{@name}-#{value}"} class="tl-radio__label"><%= label %></label>
