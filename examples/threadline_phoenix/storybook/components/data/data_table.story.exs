@@ -53,8 +53,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
       %Variation{
         id: :one,
         description: "One existing system-actor Audit Change row.",
-        note: "Shows row identity, severity, null value, and the existing UTC capture time.",
-        attributes: table_attributes("one", Enum.take(rows, 1)),
+        note:
+          "Shows row identity, danger severity, a null current value, and its local capture time.",
+        attributes: table_attributes("one", [Enum.at(rows, 1)]),
         slots: columns()
       },
       %Variation{
