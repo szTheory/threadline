@@ -1054,8 +1054,8 @@ const pageStoryDocumentation = {
   },
   "/dev/storybook/overlays/disclosures": {
     purpose: "Overlay component directory",
-    provenance: "Open one production component at a time",
-    limitation: "Static previews do not establish mounted authorization, focus, routing, refresh, exports, or mutations.",
+    provenance: "deterministic Storybook content",
+    limitation: "They do not establish mounted authorization, keyboard focus lifecycle, host routing, refresh, exports, or mutations.",
   },
   "/dev/storybook/groups/operator_groups": {
     purpose: "Recurring operator groups",
