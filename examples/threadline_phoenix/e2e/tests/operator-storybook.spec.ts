@@ -4699,13 +4699,24 @@ async function exercisePhase261CatalogRoute(
   const hasThreadlinePreview = storySource.includes("threadline_preview");
   const finishResourceCapture = beginResourceCapture(page);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(storybookIndexPath);
+  const legacyGuideRoutes = new Set([
+    "/dev/storybook/primitives/button",
+    "/dev/storybook/forms/field",
+    "/dev/storybook/data_display/data_table",
+  ]);
+  const currentBeforeGuideCapture =
+    process.env.THREADLINE_PHASE261_CAPTURE_STATE === "before" && legacyGuideRoutes.has(story.path);
 
-  const routeLink = page.locator(`a[href="${story.path}"]`).first();
-  await expect(routeLink, `${story.path} must be a native Storybook link`).toBeVisible();
-  await routeLink.focus();
-  await expect(routeLink, "native Storybook links must be keyboard reachable").toBeFocused();
-  await routeLink.press("Enter");
+  // The old guide routes have no visible native sidebar owner before their move.
+  // Capture those pages by URL; the after-state still requires keyboard discovery.
+  await page.goto(currentBeforeGuideCapture ? story.path : storybookIndexPath);
+  if (!currentBeforeGuideCapture) {
+    const routeLink = page.locator(`a[href="${story.path}"]`).first();
+    await expect(routeLink, `${story.path} must be a native Storybook link`).toBeVisible();
+    await routeLink.focus();
+    await expect(routeLink, "native Storybook links must be keyboard reachable").toBeFocused();
+    await routeLink.press("Enter");
+  }
   await page.waitForURL((url) => url.pathname === story.path);
   await expect(page.locator("#psb-live-container")).toBeVisible();
   if (hasThreadlinePreview) {
