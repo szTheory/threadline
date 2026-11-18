@@ -692,9 +692,9 @@ const phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.empty_state/1",
     purpose: "Empty State component variations",
-    fixture: "Fixtures.sample(\"empty\") and fixed filtered-results copy",
+    fixture: "Fixtures.sample(\"empty\")",
     fixtureDetails: "the ordinary first-run title and a separate no-matching-filter message",
-    limitation: "These static messages do not query host rows or apply filters.",
+    limitation: "Neither preview queries the host database.",
     variations: [
       { id: "empty_history", componentId: "empty-state-story-single-empty-history", role: "status", name: "", state: "first-run empty history", fixture: "Fixtures.sample(\"empty\")", modifierClass: "tl-empty", elementTag: "DIV", textIncludes: ["No audit changes yet", "Audit Changes appear after captured database transactions."] },
       { id: "filtered_results", componentId: "empty-state-story-single-filtered-results", role: "status", name: "", state: "filters match no rows", fixture: "fixed filtered-results message", modifierClass: "tl-empty", elementTag: "DIV", textIncludes: ["No changes match these filters", "Clear a filter or widen the time range."] },
@@ -710,7 +710,7 @@ const phase260FocusedStories = [
     purpose: "Error State component variations",
     fixture: "Fixtures.sample(\"error\") and Fixtures.sample(\"long_string\")",
     fixtureDetails: "the operator log next step and full long audit summary boundary",
-    limitation: "The static alert does not issue a request, retry a source, or move mounted focus.",
+    limitation: "The preview does not run a request, retry a source, or move mounted focus.",
     variations: [
       { id: "generic_error", componentId: "error-state-story-single-generic-error", role: "alert", name: "", state: "ordinary load failure alert", fixture: "Fixtures.sample(\"error\")", modifierClass: "tl-empty--error", elementTag: "DIV", textIncludes: ["Could not load audit data", "Retry, then check operator logs."] },
       { id: "long_error", componentId: "error-state-story-single-long-error", role: "alert", name: "", state: "long audit summary in the error alert", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-empty--error", elementTag: "DIV", textIncludes: ["Could not load audit data", "Retry, then check operator logs.", "Audit Transaction retained 147 Audit Changes", "second reviewer."] },
@@ -726,7 +726,7 @@ const phase260FocusedStories = [
     purpose: "Loading State component variations",
     fixture: "ordinary production default and Fixtures.sample(\"long_string\")",
     fixtureDetails: "the default loading copy and a long caller-supplied context label",
-    limitation: "Static previews do not start or measure a request.",
+    limitation: "These static previews do not start or measure a request.",
     variations: [
       { id: "ordinary", componentId: "loading-state-story-single-ordinary", role: "status", name: "", state: "ordinary loading status", fixture: "production default loading copy", modifierClass: "tl-empty--loading", elementTag: "DIV", textIncludes: ["Loading audit changes…"], busy: true },
       { id: "long_label", componentId: "loading-state-story-single-long-label", role: "status", name: "", state: "long caller-supplied loading context", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-empty--loading", elementTag: "DIV", textIncludes: ["Loading audit changes for", "Audit Transaction retained 147 Audit Changes", "second reviewer."], busy: true },
