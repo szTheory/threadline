@@ -551,7 +551,7 @@ const phase260FocusedStories = [
     purpose: "Combobox component variations",
     fixture: "Fixtures.component_assigns(\"forms\").combobox",
     fixtureDetails: "the current support operator value, an empty text value, and long/non-ASCII option labels",
-    limitation: "The static listbox stays closed and does not select an option or query host data.",
+    limitation: "These static examples do not select an option or read host data.",
     variations: [
       { id: "populated", componentId: "combobox-story-single-populated", role: "combobox", name: "Actor", state: "support operator value with two closed-list options", fixture: "component_assigns(\"forms\").combobox and existing actor options", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "support.operator@example.invalid" }, comboboxOptions: { listboxId: "combobox-story-single-populated-listbox", name: "actor", options: [{ label: "Support operator", value: "support.operator@example.invalid" }, { label: "System actor", value: "system:retention" }] } },
       { id: "empty_value", componentId: "combobox-story-single-empty-value", role: "combobox", name: "Actor", state: "empty text value with the same closed list", fixture: "supported empty string plus existing actor options", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "" }, comboboxOptions: { listboxId: "combobox-story-single-empty-value-listbox", name: "actor", options: [{ label: "Support operator", value: "support.operator@example.invalid" }, { label: "System actor", value: "system:retention" }] } },
