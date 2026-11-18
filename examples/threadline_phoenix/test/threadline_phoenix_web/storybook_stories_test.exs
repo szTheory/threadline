@@ -154,7 +154,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           {"components/actions/_.index.exs", "/components/actions", "Actions", 0},
           {"components/display/_.index.exs", "/components/display", "Display", 1},
           {"components/forms/_.index.exs", "/components/forms", "Forms", 2},
-          {"components/data/_.index.exs", "/components/data", "Data", 3}
+          {"components/data/_.index.exs", "/components/data", "Data", 3},
+          {"components/page/_.index.exs", "/components/page", "Page", 4},
+          {"components/overlays/_.index.exs", "/components/overlays", "Overlays", 5}
         ] do
       folder = Enum.find(PhoenixStorybook.Entries.flat_list(tree), &(&1.path == folder_path))
 
@@ -410,7 +412,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
     end
 
-    page_index = story_file!("components/page/index.exs")
+    page_index = story_file!("components/page/_.index.exs")
     browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
 
     focused_paths = browser_owner
@@ -1050,7 +1052,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       true
     )
 
-    overlays_index = story_file!("components/overlays/index.exs")
+    overlays_index = story_file!("components/overlays/_.index.exs")
     assert overlays_index =~ "entry(\"toast\"), do: [name: \"Toast\", index: 0]"
 
     assert overlays_index =~
@@ -1142,7 +1144,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert dropdown =~ ~s|role=\\"menuitem\\" aria-disabled=\\"true\\"|
     refute dropdown =~ "href=\\\"/audit/exports"
 
-    overlays_index = story_file!("components/overlays/index.exs")
+    overlays_index = story_file!("components/overlays/_.index.exs")
 
     for {route, label} <- [
           {"tooltip", "Tooltip"},

@@ -3,7 +3,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.OverlaysIndex do
 
   def folder_name, do: "Overlays"
   def folder_icon, do: {:fa, "window", :thin}
-  def folder_index, do: 4
+  def folder_index, do: 5
   def folder_open?, do: true
 
   def entry("toast"), do: [name: "Toast", index: 0]
