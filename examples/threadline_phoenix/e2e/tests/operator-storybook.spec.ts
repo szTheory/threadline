@@ -323,7 +323,7 @@ const phase260FocusedStories = [
     purpose: "Page Header component variations",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
     fixtureDetails: "stable Audit Transaction title and sample(\"long_string\")",
-    limitation: "The static heading and unbound action do not establish mounted navigation or authorization.",
+    limitation: "The static heading and action do not establish mounted navigation or authorization.",
     variations: [
       { id: "title_only", componentId: "page-header-story-single-title-only", role: "generic", name: "", text: "Audit Transaction #4521", state: "page title only", fixture: "stable Audit Transaction title", elementTag: "H1" },
       { id: "with_actions", componentId: "page-header-story-single-with-actions", role: "generic", name: "", text: "Audit Transaction #4521", state: "page title with an unbound primary action", fixture: "stable Audit Transaction title", elementTag: "H1", nestedButton: "Open Audit Transaction" },
@@ -340,7 +340,7 @@ const phase260FocusedStories = [
     purpose: "Pager component variations",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
     fixtureDetails: "zero_count, pagination_boundary, and the two changes in the Acme #4521 fixture",
-    limitation: "Static pager examples do not update a mounted query, request host data, or prove authorization.",
+    limitation: "do not update a mounted query, request host data, or prove authorization.",
     variations: [
       { id: "zero", role: "generic", name: "", absent: true, state: "zero matching changes suppress pager markup", fixture: "Fixtures.sample(\"zero_count\")" },
       { id: "one", componentId: "pager-story-single-one", role: "generic", name: "", textIncludes: ["Showing 1 of 2 matching changes"], state: "one displayed change from two matches", fixture: "Fixtures.acme_4521_transaction().changes", elementTag: "NAV", pagerButtons: [{ name: "Older", disabled: false }] },
