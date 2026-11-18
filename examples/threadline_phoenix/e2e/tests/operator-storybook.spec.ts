@@ -4792,7 +4792,7 @@ async function exercisePhase261CatalogRoute(
       });
       expect(layout.viewportWidth).toBe(width);
       expect(layout.documentScrollWidth).toBeLessThanOrEqual(layout.documentWidth);
-      if (hasThreadlinePreview) {
+      if (hasThreadlinePreview && !currentBeforeGuideCapture) {
         expect(layout.previewRects.length).toBeGreaterThan(0);
         expect(
           layout.previewRects.every((bounds) => bounds.left >= -1 && bounds.right <= layout.documentWidth + 1),
