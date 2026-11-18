@@ -685,6 +685,54 @@ const phase260FocusedStories = [
     ],
   },
   {
+    name: "Empty State",
+    path: "/dev/storybook/components/data/empty_state",
+    routeKey: "components/data/empty_state",
+    sourcePath: "examples/threadline_phoenix/storybook/components/data/empty_state.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.empty_state/1",
+    purpose: "Empty State component variations",
+    fixture: "Fixtures.sample(\"empty\") and fixed filtered-results copy",
+    fixtureDetails: "the ordinary first-run title and a separate no-matching-filter message",
+    limitation: "These static messages do not query host rows or apply filters.",
+    variations: [
+      { id: "empty_history", componentId: "empty-state-story-single-empty-history", role: "status", name: "", state: "first-run empty history", fixture: "Fixtures.sample(\"empty\")", modifierClass: "tl-empty", elementTag: "DIV", textIncludes: ["No audit changes yet", "Audit Changes appear after captured database transactions."] },
+      { id: "filtered_results", componentId: "empty-state-story-single-filtered-results", role: "status", name: "", state: "filters match no rows", fixture: "fixed filtered-results message", modifierClass: "tl-empty", elementTag: "DIV", textIncludes: ["No changes match these filters", "Clear a filter or widen the time range."] },
+    ],
+  },
+  {
+    name: "Error State",
+    path: "/dev/storybook/components/data/error_state",
+    routeKey: "components/data/error_state",
+    sourcePath: "examples/threadline_phoenix/storybook/components/data/error_state.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.error_state/1",
+    purpose: "Error State component variations",
+    fixture: "Fixtures.sample(\"error\") and Fixtures.sample(\"long_string\")",
+    fixtureDetails: "the operator log next step and full long audit summary boundary",
+    limitation: "The static alert does not issue a request, retry a source, or move mounted focus.",
+    variations: [
+      { id: "generic_error", componentId: "error-state-story-single-generic-error", role: "alert", name: "", state: "ordinary load failure alert", fixture: "Fixtures.sample(\"error\")", modifierClass: "tl-empty--error", elementTag: "DIV", textIncludes: ["Could not load audit data", "Retry, then check operator logs."] },
+      { id: "long_error", componentId: "error-state-story-single-long-error", role: "alert", name: "", state: "long audit summary in the error alert", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-empty--error", elementTag: "DIV", textIncludes: ["Could not load audit data", "Retry, then check operator logs.", "Audit Transaction retained 147 Audit Changes", "second reviewer."] },
+    ],
+  },
+  {
+    name: "Loading State",
+    path: "/dev/storybook/components/data/loading_state",
+    routeKey: "components/data/loading_state",
+    sourcePath: "examples/threadline_phoenix/storybook/components/data/loading_state.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.loading_state/1",
+    purpose: "Loading State component variations",
+    fixture: "ordinary production default and Fixtures.sample(\"long_string\")",
+    fixtureDetails: "the default loading copy and a long caller-supplied context label",
+    limitation: "Static previews do not start or measure a request.",
+    variations: [
+      { id: "ordinary", componentId: "loading-state-story-single-ordinary", role: "status", name: "", state: "ordinary loading status", fixture: "production default loading copy", modifierClass: "tl-empty--loading", elementTag: "DIV", textIncludes: ["Loading audit changes…"], busy: true },
+      { id: "long_label", componentId: "loading-state-story-single-long-label", role: "status", name: "", state: "long caller-supplied loading context", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-empty--loading", elementTag: "DIV", textIncludes: ["Loading audit changes for", "Audit Transaction retained 147 Audit Changes", "second reviewer."], busy: true },
+    ],
+  },
+  {
     name: "Tabs",
     path: "/dev/storybook/components/page/tabs",
     routeKey: "components/page/tabs",
@@ -1088,6 +1136,9 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/data/data_panel",
   "/dev/storybook/components/data/stale_banner",
   "/dev/storybook/components/data/coverage_verdict",
+  "/dev/storybook/components/data/empty_state",
+  "/dev/storybook/components/data/error_state",
+  "/dev/storybook/components/data/loading_state",
   "/dev/storybook/data_display/data_table",
   "/dev/storybook/forms/field",
   "/dev/storybook/foundations/index",
@@ -1343,6 +1394,9 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/data/data_panel.story.exs",
   "examples/threadline_phoenix/storybook/components/data/stale_banner.story.exs",
   "examples/threadline_phoenix/storybook/components/data/coverage_verdict.story.exs",
+  "examples/threadline_phoenix/storybook/components/data/empty_state.story.exs",
+  "examples/threadline_phoenix/storybook/components/data/error_state.story.exs",
+  "examples/threadline_phoenix/storybook/components/data/loading_state.story.exs",
   "examples/threadline_phoenix/storybook/data_display/data_table.story.exs",
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
   "examples/threadline_phoenix/storybook/forms/field.story.exs",
@@ -2021,6 +2075,9 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     }
     if (["alert", "search", "tablist", "group", "status"].includes(variation.role)) {
       await expect(component).toHaveAttribute("role", variation.role);
+    }
+    if ("busy" in variation) {
+      await expect(component).toHaveAttribute("aria-busy", "true");
     }
     if ("tabSemantics" in variation) {
       const tabs = component.getByRole("tab");

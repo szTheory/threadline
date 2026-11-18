@@ -1019,6 +1019,71 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert data_index =~ ~s|entry("coverage_verdict"), do: [name: "Coverage Verdict"|
   end
 
+  test "Empty, Error, and Loading State own direct Data component stories" do
+    for {module, path, function, ids} <- [
+          {
+            ThreadlinePhoenixWeb.Storybook.Components.Data.EmptyStateStory,
+            "components/data/empty_state.story.exs",
+            :empty_state,
+            ~w(empty_history filtered_results)a
+          },
+          {
+            ThreadlinePhoenixWeb.Storybook.Components.Data.ErrorStateStory,
+            "components/data/error_state.story.exs",
+            :error_state,
+            ~w(generic_error long_error)a
+          },
+          {
+            ThreadlinePhoenixWeb.Storybook.Components.Data.LoadingStateStory,
+            "components/data/loading_state.story.exs",
+            :loading_state,
+            ~w(ordinary long_label)a
+          }
+        ] do
+      assert_component_story_contract!(
+        module,
+        path,
+        Threadline.OperatorSurface.UI.Data,
+        function,
+        ids,
+        "Data",
+        true
+      )
+    end
+
+    [empty_history, filtered_results] =
+      ThreadlinePhoenixWeb.Storybook.Components.Data.EmptyStateStory.variations()
+
+    assert empty_history.attributes.role == "status"
+    assert Enum.any?(empty_history.slots, &String.contains?(&1, "No audit changes yet"))
+
+    assert Enum.any?(
+             filtered_results.slots,
+             &String.contains?(&1, "No changes match these filters")
+           )
+
+    [generic_error, long_error] =
+      ThreadlinePhoenixWeb.Storybook.Components.Data.ErrorStateStory.variations()
+
+    assert generic_error.slots |> Enum.join(" ") =~ "operator logs"
+
+    assert long_error.slots |> Enum.join(" ") =~
+             ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_string")
+
+    [ordinary_loading, long_loading] =
+      ThreadlinePhoenixWeb.Storybook.Components.Data.LoadingStateStory.variations()
+
+    assert ordinary_loading.slots == []
+
+    assert long_loading.slots |> Enum.join(" ") =~
+             ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_string")
+
+    data_index = story_file!("components/data/index.exs")
+    assert data_index =~ ~s|entry("empty_state"), do: [name: "Empty State"|
+    assert data_index =~ ~s|entry("error_state"), do: [name: "Error State"|
+    assert data_index =~ ~s|entry("loading_state"), do: [name: "Loading State"|
+  end
+
   test "Modal and Drawer keep Storybook documentation outside product compositions" do
     overlay_stories = [
       {
