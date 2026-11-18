@@ -40,8 +40,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
   @primitive_contracts [
     {"page header", ["<UI.Page.page_header"]},
-    {"pager", ["<UI.Page.pager"]},
-    {"stat tile", ["<UI.Display.stat_tile"]}
+    {"pager", ["<UI.Page.pager"]}
   ]
 
   @form_contracts [
@@ -72,11 +71,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   ]
 
   @data_display_contracts [
-    {"ref", ["<UI.Display.ref"]},
-    {"kv", ["<UI.Display.kv"]},
     {"data table", ["<UI.Data.data_table"]},
     {"data panel", ["<UI.Data.data_panel"]},
-    {"code block", ["<UI.Display.code_block"]},
     {"detail header", ["<UI.Page.detail_header"]},
     {"toolbar", ["<UI.Page.toolbar"]}
   ]
@@ -220,7 +216,17 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            "components/display/stack.story.exs", :stack, ~w(stack section inline tight)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.ClusterStory,
            "components/display/cluster.story.exs", :cluster,
-           ~w(start between end wrapping_long_content)a}
+           ~w(start between end wrapping_long_content)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.StatTileStory,
+           "components/display/stat_tile.story.exs", :stat_tile, ~w(zero one many long_label)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.RefStory,
+           "components/display/ref.story.exs", :ref, ~w(ordinary long_id non_ascii null_value)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.KvStory,
+           "components/display/kv.story.exs", :kv,
+           ~w(populated null_fields timezone_boundary long_values)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.CodeBlockStory,
+           "components/display/code_block.story.exs", :code_block,
+           ~w(ordinary long_content non_ascii null_value)a}
         ] do
       assert_component_story_contract!(
         story,
@@ -242,7 +248,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           {"avatar", "Avatar", 4},
           {"card", "Card", 5},
           {"stack", "Stack", 6},
-          {"cluster", "Cluster", 7}
+          {"cluster", "Cluster", 7},
+          {"stat_tile", "Stat Tile", 8},
+          {"ref", "Reference", 9},
+          {"kv", "Key Value", 10},
+          {"code_block", "Code Block", 11}
         ] do
       assert display_index =~ "entry(\"#{slug}\"), do: [name: \"#{label}\", index: #{index}]"
     end
@@ -285,6 +295,35 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     assert card_source =~ "Threadline.OperatorSurface.UI.Actions.button"
+
+    stat_tile_source = story_file!("components/display/stat_tile.story.exs")
+    assert stat_tile_source =~ "Fixtures.sample(\"zero_count\").count"
+    assert stat_tile_source =~ "Fixtures.operations_exports(:ordinary).jobs_count"
+    assert stat_tile_source =~ "Fixtures.operations_exports(:many).jobs_count"
+    assert stat_tile_source =~ "Fixtures.sample(\"long_string\")"
+    assert stat_tile_source =~ "they do not read the host database"
+
+    ref_source = story_file!("components/display/ref.story.exs")
+    assert ref_source =~ "Fixtures.sample(\"long_id\")"
+    assert ref_source =~ "Fixtures.sample(\"non_ascii\")"
+    assert ref_source =~ "null_fields.previous"
+    assert ref_source =~ "Copy long Audit Change reference"
+
+    kv_source = story_file!("components/display/kv.story.exs")
+    assert kv_source =~ "null_fields.current"
+    assert kv_source =~ "Captured at (UTC)"
+    assert kv_source =~ "timezone.local"
+    assert kv_source =~ "Fixtures.sample(\"long_string\")"
+    assert kv_source =~ "Fixtures.sample(\"non_ascii\")"
+    assert kv_source =~ "they do not read host records"
+
+    code_block_source = story_file!("components/display/code_block.story.exs")
+    assert code_block_source =~ "Fixtures.sample(\"long_string\")"
+    assert code_block_source =~ "Fixtures.sample(\"non_ascii\")"
+    assert code_block_source =~ "null_fields.current"
+    assert code_block_source =~ "&#123;\\\"audit_action\\\""
+    assert code_block_source =~ "&#123;\\\"previous\\\":null"
+    assert code_block_source =~ "It does not execute or fetch the represented data"
   end
 
   test "stress session adapter source-anchors and fails closed while decoding the ledger" do
@@ -364,6 +403,33 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         assert template =~ sample, "#{path} must retain the actual production sample #{sample}"
       end
     end
+  end
+
+  test "Foundations links focused owners and explains internal helpers in native documentation" do
+    source = story_file!("foundations/index.story.exs")
+    [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
+    [template] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
+
+    for href <- [
+          "/dev/storybook/components/display/badge",
+          "/dev/storybook/components/display/alert",
+          "/dev/storybook/components/display/ref",
+          "/dev/storybook/components/display/kv",
+          "/dev/storybook/components/display/code_block"
+        ] do
+      assert doc =~ href, "Foundation guidance must link directly to #{href}"
+    end
+
+    assert doc =~ "UI.Display.full_value/1"
+    assert doc =~ "UI.Display.value/1"
+    assert doc =~ "UI.Page.shell/1"
+    assert doc =~ "does not read active host settings"
+    assert template =~ "theme=\"dark\""
+    assert template =~ "theme=\"light\""
+    assert template =~ "foundation-body-sample"
+    assert template =~ "Threadline.OperatorSurface.UI.Display.badge/1"
+    refute template =~ "UI.Display.full_value"
+    refute template =~ "UI.Display.value"
   end
 
   test "state, data display, and disclosure stories keep notes native and product samples intact" do

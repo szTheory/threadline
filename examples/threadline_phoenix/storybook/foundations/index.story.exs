@@ -9,16 +9,25 @@ defmodule ThreadlinePhoenixWeb.Storybook.Foundations.IndexStory do
     """
     Foundation rules
 
-    Tokens, theme lanes, typography, density, radius, focus, and motion rules for component review.
+    Focused samples for the dark and light themes, headline and reading type, identifier text,
+    and the status colors used by production components. The dark Threadline preview appears
+    first; the light preview follows. These static examples document visual contracts. The page
+    does not read active host settings.
 
-    fixture provenance: representative values come from ThreadlinePhoenixWeb.Storybook.Fixtures,
-    which samples Threadline.OperatorSurface.StressFixtures through an explicit allowlist.
-    accessibility, theme support, and ugly-data coverage are noted per D-182-13, D-182-14,
-    D-182-16, D-182-17, D-182-18, D-182-23, D-182-24, and D-182-25.
+    fixture provenance: the body and identifier samples come from
+    ThreadlinePhoenixWeb.Storybook.Fixtures. accessibility notes: each status includes a word
+    label, and the identifier remains selectable code. theme support is rendered by
+    threadline_preview, .threadline-ui, and data-tl-theme.
 
-    Ugly cases covered: #{Enum.join(Fixtures.ugly_cases(), ", ")}.
-    Preview contract: threadline_preview renders .threadline-ui with data-tl-theme.
-    These static examples document visual contracts; they do not read active host settings.
+    Browse focused owners: [Badge](/dev/storybook/components/display/badge),
+    [Alert](/dev/storybook/components/display/alert),
+    [Reference](/dev/storybook/components/display/ref),
+    [Key Value](/dev/storybook/components/display/kv), and
+    [Code Block](/dev/storybook/components/display/code_block).
+
+    Internal helpers `UI.Display.full_value/1` and `UI.Display.value/1` are exercised through
+    Reference and Key Value. `UI.Page.shell/1` is the application shell covered by mounted screens.
+    These are not separate user-facing component samples.
     """
   end
 
@@ -26,39 +35,30 @@ defmodule ThreadlinePhoenixWeb.Storybook.Foundations.IndexStory do
     assigns = assign(assigns, :fixtures, Fixtures.component_assigns("foundations"))
 
     ~H"""
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme="dark" id="foundation-theme-dark">
       <UI.Page.page_header title="Follow what happened">
+        <:lede>Review the table, the record, what changed, who changed it and when.</:lede>
       </UI.Page.page_header>
 
-      <UI.Display.stack gap="section">
-        <UI.Display.card>
-          <:title>Recent audit activity</:title>
-          <UI.Display.stack>
-            <%= for theme <- @fixtures.themes do %>
-              <.threadline_preview theme={theme}>
-                <UI.Display.alert variant="info">
-                  Audit history is available for this workspace.
-                </UI.Display.alert>
-              </.threadline_preview>
-            <% end %>
-          </UI.Display.stack>
-        </UI.Display.card>
+      <UI.Display.card>
+        <:title>Typography and status samples</:title>
+        <p data-testid="foundation-body-sample">
+          A support operator reopened ticket:4521 after reviewing the history.
+        </p>
+        <UI.Display.badge variant="success">Recorded</UI.Display.badge>
+        <UI.Display.kv>
+          <:item key="Actor"><%= @fixtures.typography_sample %></:item>
+          <:item key="Identifier"><code><%= @fixtures.long_string %></code></:item>
+        </UI.Display.kv>
+        <UI.Display.code_block>Threadline.OperatorSurface.UI.Display.badge/1</UI.Display.code_block>
+      </UI.Display.card>
+    </.threadline_preview>
 
-        <UI.Display.card>
-          <:title>Audit change details</:title>
-          <p data-testid="foundation-body-sample">
-            A support operator reopened ticket:4521 after reviewing the history.
-          </p>
-          <UI.Display.cluster>
-            <UI.Display.badge variant="success">Recorded</UI.Display.badge>
-          </UI.Display.cluster>
-          <UI.Display.kv>
-            <:item key="Actor">Support operator</:item>
-            <:item key="Action">ticket.reopened</:item>
-            <:item key="Correlation"><code><%= @fixtures.typography_sample %></code></:item>
-          </UI.Display.kv>
-        </UI.Display.card>
-      </UI.Display.stack>
+    <.threadline_preview theme="light" id="foundation-theme-light">
+      <UI.Display.alert variant="info">
+        Audit history is available for this workspace.
+      </UI.Display.alert>
+      <UI.Display.badge variant="info">Informational</UI.Display.badge>
     </.threadline_preview>
     """
   end
