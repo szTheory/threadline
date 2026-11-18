@@ -744,7 +744,7 @@ const phase260FocusedStories = [
     fixtureDetails: "the production renderer owns the filtered-results message and status role",
     limitation: "The preview does not execute filters or query host rows.",
     variations: [
-      { id: "filtered_results", componentId: "no-data-story-single-filtered-results", role: "status", name: "", state: "no rows match filters", fixture: "production reason :no_data", modifierClass: "tl-empty--no_data", elementTag: "DIV", textIncludes: ["No changes match these filters", "Clear a filter or widen the time range."] },
+      { id: "filtered_results", componentId: "no-data-story-single-filtered-results", role: "status", name: "", state: "no rows match filters", fixture: "production reason :no_data", modifierClass: "tl-empty--no_data", elementTag: "DIV", textIncludes: ["No changes match these filters", "Clear a filter or widen the time range."], decorativeIcon: true },
     ],
   },
   {
@@ -759,8 +759,55 @@ const phase260FocusedStories = [
     fixtureDetails: "the standard audit:read capability and a longer value derived from it",
     limitation: "This static example does not simulate an authorization decision.",
     variations: [
-      { id: "audit_read_required", componentId: "permission-story-single-audit-read-required", role: "alert", name: "", state: "audit:read capability required", fixture: "Fixtures.sample(\"permission_denied\")", modifierClass: "tl-empty--permission", elementTag: "DIV", textIncludes: ["You do not have access to this audit data", "The audit data exists; your account needs", "audit:read"], focusableHeading: true, capabilityText: "audit:read" },
-      { id: "long_capability", componentId: "permission-story-single-long-capability", role: "alert", name: "", state: "long capability remains visible", fixture: "permission fixture capability extended with bounded segments", modifierClass: "tl-empty--permission", elementTag: "DIV", textIncludes: ["You do not have access to this audit data", "The audit data exists; your account needs"], focusableHeading: true, capabilityText: "audit:read:organization:ticket-history:evidence-export" },
+      { id: "audit_read_required", componentId: "permission-story-single-audit-read-required", role: "alert", name: "", state: "audit:read capability required", fixture: "Fixtures.sample(\"permission_denied\")", modifierClass: "tl-empty--permission", elementTag: "DIV", textIncludes: ["You do not have access to this audit data", "The audit data exists; your account needs", "audit:read"], focusableHeading: true, capabilityText: "audit:read", decorativeIcon: true },
+      { id: "long_capability", componentId: "permission-story-single-long-capability", role: "alert", name: "", state: "long capability remains visible", fixture: "permission fixture capability extended with bounded segments", modifierClass: "tl-empty--permission", elementTag: "DIV", textIncludes: ["You do not have access to this audit data", "The audit data exists; your account needs"], focusableHeading: true, capabilityText: "audit:read:organization:ticket-history:evidence-export", decorativeIcon: true },
+    ],
+  },
+  {
+    name: "Unavailable",
+    path: "/dev/storybook/states/unavailable",
+    routeKey: "states/unavailable",
+    sourcePath: "examples/threadline_phoenix/storybook/states/unavailable.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
+    purpose: "Unavailable semantic state",
+    fixture: "Fixtures.component_assigns(\"states\").source_down",
+    fixtureDetails: "the ordinary operator-log label and a long audit-context boundary",
+    limitation: "The preview does not check source availability or auth.",
+    variations: [
+      { id: "source_down", componentId: "unavailable-story-single-source-down", role: "alert", name: "", state: "source-down alert with operator next step", fixture: "existing source-down state fixture", modifierClass: "tl-empty--unavailable", elementTag: "DIV", textIncludes: ["Audit data is temporarily unavailable", "This is not a permissions issue.", "Retry, then check operator logs."], decorativeIcon: true },
+      { id: "long_logs_label", componentId: "unavailable-story-single-long-logs-label", role: "alert", name: "", state: "long source-down logs label", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-empty--unavailable", elementTag: "DIV", textIncludes: ["Audit data is temporarily unavailable", "This is not a permissions issue.", "Audit Transaction retained 147 Audit Changes", "operator logs"], decorativeIcon: true },
+    ],
+  },
+  {
+    name: "Redacted",
+    path: "/dev/storybook/states/redacted",
+    routeKey: "states/redacted",
+    sourcePath: "examples/threadline_phoenix/storybook/states/redacted.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
+    purpose: "Redacted semantic state",
+    fixture: "fixed redaction copy",
+    fixtureDetails: "the production distinction between withheld, unauthorized and empty data",
+    limitation: "This static example does not read a value or make a redaction-policy decision.",
+    variations: [
+      { id: "redacted", componentId: "redacted-story-single-redacted", role: "status", name: "", state: "existing value withheld by policy", fixture: "production reason :redacted", modifierClass: "tl-empty--unavailable", elementTag: "DIV", textIncludes: ["Value redacted by policy", "This value exists but is withheld.", "This is not a permissions issue.", "Check the redaction policy before relying on this view."], decorativeIcon: true },
+    ],
+  },
+  {
+    name: "Pruned",
+    path: "/dev/storybook/states/pruned",
+    routeKey: "states/pruned",
+    sourcePath: "examples/threadline_phoenix/storybook/states/pruned.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
+    purpose: "Pruned semantic state",
+    fixture: "Fixtures.component_assigns(\"states\").pruned.as_of",
+    fixtureDetails: "permanent retention deletion with and without the existing as-of date",
+    limitation: "The preview does not read retention policy or establish a deletion decision.",
+    variations: [
+      { id: "pruned", componentId: "pruned-story-single-pruned", role: "status", name: "", state: "retention removed the audit data", fixture: "production reason :pruned", modifierClass: "tl-empty--unavailable", elementTag: "DIV", textIncludes: ["Audit data pruned under retention", "This audit data was permanently deleted under retention.", "This is not a permissions issue."], decorativeIcon: true },
+      { id: "as_of_boundary", componentId: "pruned-story-single-as-of-boundary", role: "status", name: "", state: "retention removal with fixture as-of timestamp", fixture: "2026-06-01", modifierClass: "tl-empty--unavailable", elementTag: "DIV", textIncludes: ["Audit data pruned under retention on 2026-06-01", "This audit data was permanently deleted under retention."], decorativeIcon: true },
     ],
   },
   {
@@ -1172,6 +1219,9 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/data/loading_state",
   "/dev/storybook/states/no_data",
   "/dev/storybook/states/permission",
+  "/dev/storybook/states/unavailable",
+  "/dev/storybook/states/redacted",
+  "/dev/storybook/states/pruned",
   "/dev/storybook/data_display/data_table",
   "/dev/storybook/forms/field",
   "/dev/storybook/foundations/index",
@@ -1433,6 +1483,9 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/states/index.exs",
   "examples/threadline_phoenix/storybook/states/no_data.story.exs",
   "examples/threadline_phoenix/storybook/states/permission.story.exs",
+  "examples/threadline_phoenix/storybook/states/unavailable.story.exs",
+  "examples/threadline_phoenix/storybook/states/redacted.story.exs",
+  "examples/threadline_phoenix/storybook/states/pruned.story.exs",
   "examples/threadline_phoenix/storybook/data_display/data_table.story.exs",
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
   "examples/threadline_phoenix/storybook/forms/field.story.exs",
@@ -2123,6 +2176,12 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     }
     if ("capabilityText" in variation) {
       await expect(component.locator(".tl-empty__body code")).toHaveText(variation.capabilityText);
+    }
+    if ("decorativeIcon" in variation && variation.decorativeIcon) {
+      const icon = component.locator(":scope > .tl-empty__icon");
+      await expect(icon).toHaveCount(1);
+      await expect(icon).toHaveAttribute("aria-hidden", "true");
+      expect(await icon.locator("path").count()).toBeGreaterThan(0);
     }
     if ("tabSemantics" in variation) {
       const tabs = component.getByRole("tab");

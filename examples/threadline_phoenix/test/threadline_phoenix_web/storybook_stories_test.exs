@@ -1126,6 +1126,77 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert states_index =~ ~s|entry("permission"), do: [name: "Permission"|
   end
 
+  test "Unavailable, Redacted, and Pruned own distinct typed-reason stories" do
+    for {module, path, ids} <- [
+          {
+            ThreadlinePhoenixWeb.Storybook.States.UnavailableStory,
+            "states/unavailable.story.exs",
+            ~w(source_down long_logs_label)a
+          },
+          {
+            ThreadlinePhoenixWeb.Storybook.States.RedactedStory,
+            "states/redacted.story.exs",
+            ~w(redacted)a
+          },
+          {
+            ThreadlinePhoenixWeb.Storybook.States.PrunedStory,
+            "states/pruned.story.exs",
+            ~w(pruned as_of_boundary)a
+          }
+        ] do
+      assert_component_story_contract!(
+        module,
+        path,
+        Threadline.OperatorSurface.UI.Data,
+        :data_state,
+        ids,
+        "Data",
+        true
+      )
+    end
+
+    [source_down, long_logs_label] =
+      ThreadlinePhoenixWeb.Storybook.States.UnavailableStory.variations()
+
+    assert source_down.attributes.reason == :source_down
+    assert source_down.attributes.logs_label == "operator logs"
+    assert long_logs_label.attributes.reason == :source_down
+
+    assert long_logs_label.attributes.logs_label =~
+             ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_string")
+
+    [redacted] = ThreadlinePhoenixWeb.Storybook.States.RedactedStory.variations()
+    assert redacted.attributes.reason == :redacted
+
+    [pruned, as_of_boundary] = ThreadlinePhoenixWeb.Storybook.States.PrunedStory.variations()
+    assert pruned.attributes.reason == :pruned
+    refute Map.has_key?(pruned.attributes, :as_of)
+    assert as_of_boundary.attributes.as_of == "2026-06-01"
+
+    production_data =
+      File.read!(Path.expand("../../lib/threadline/operator_surface/ui/data.ex", File.cwd!()))
+
+    for production_contract <- [
+          "def data_state(%{reason: :no_data} = assigns)",
+          "icon={:funnel}",
+          "def data_state(%{reason: :unauthorized} = assigns)",
+          "icon={:lock}",
+          "def data_state(%{reason: :source_down} = assigns)",
+          "icon={:cloud_off}",
+          "def data_state(%{reason: :redacted} = assigns)",
+          "icon={:eye_off}",
+          "def data_state(%{reason: :pruned} = assigns)",
+          "icon={:archive}"
+        ] do
+      assert production_data =~ production_contract
+    end
+
+    states_index = story_file!("states/index.exs")
+    assert states_index =~ ~s|entry("unavailable"), do: [name: "Unavailable"|
+    assert states_index =~ ~s|entry("redacted"), do: [name: "Redacted"|
+    assert states_index =~ ~s|entry("pruned"), do: [name: "Pruned"|
+  end
+
   test "Modal and Drawer keep Storybook documentation outside product compositions" do
     overlay_stories = [
       {
