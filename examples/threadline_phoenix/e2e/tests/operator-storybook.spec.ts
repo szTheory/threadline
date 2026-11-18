@@ -959,6 +959,55 @@ const phase260FocusedStories = [
       { id: "long_content", componentId: "dropdown-story-single-long-content-menu", componentSelector: "#dropdown-story-single-long-content-menu", role: "menu", name: "Inspect export context", state: "open disabled menu item with complete long audit context", fixture: "Fixtures.sample(\"long_string\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "second reviewer."], overlayInteraction: { kind: "dropdown", triggerName: "Inspect export context", expanded: true, open: true }, menuItems: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."] },
     ],
   },
+  {
+    name: "Accordion",
+    path: "/dev/storybook/components/overlays/accordion",
+    routeKey: "components/overlays/accordion",
+    sourcePath: "examples/threadline_phoenix/storybook/components/overlays/accordion.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Overlay.accordion/1",
+    purpose: "Accordion component variations",
+    fixture: "Audit Action context and the shared long_string sample",
+    fixtureDetails: "collapsed and expanded detail regions plus a long trigger title",
+    limitation: "The local preview shows only this component's toggle; it does not establish persisted host state or mounted navigation.",
+    variations: [
+      { id: "collapsed", componentId: "accordion-story-single-collapsed-content", componentSelector: "#accordion-story-single-collapsed-content", role: "region", name: "Show Audit Action details", state: "detail region starts collapsed", fixture: "fixed Audit Action context", elementTag: "DIV", overlayInteraction: { kind: "accordion", triggerName: "Show Audit Action details", expanded: false, open: false } },
+      { id: "expanded", componentId: "accordion-story-single-expanded-content", componentSelector: "#accordion-story-single-expanded-content", role: "region", name: "Show Audit Action details", state: "detail region is expanded", fixture: "fixed Audit Action context", elementTag: "DIV", textIncludes: ["support.operator@example.invalid", "ticket.reopened", "ticket:4521"], overlayInteraction: { kind: "accordion", triggerName: "Show Audit Action details", expanded: true, open: true } },
+      { id: "long_title", componentId: "accordion-story-single-long-title-content", componentSelector: "#accordion-story-single-long-title-content", role: "region", name: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", state: "expanded region with a long trigger title", fixture: "Fixtures.sample(\"long_string\")", elementTag: "DIV", textIncludes: ["complete long Audit Action context"], overlayInteraction: { kind: "accordion", triggerName: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", expanded: true, open: true } },
+    ],
+  },
+  {
+    name: "Modal",
+    path: "/dev/storybook/overlays/modal",
+    routeKey: "overlays/modal",
+    sourcePath: "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Overlay.modal/1",
+    purpose: "Destructive retention confirmation",
+    fixture: "long_id audit reference from the Threadline sample fixtures",
+    fixtureDetails: "a unique confirmation form and exact long audit context in each variation",
+    limitation: "The mounted retention route owns authorization and deletion.",
+    variations: [
+      { id: "default", componentSelector: ".tl-modal-container", role: "dialog", name: "Prune retention window permanently?", state: "default destructive confirmation opened by its local preview trigger", fixture: "Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["Permanently remove audit records older than the configured retention window.", "Prune records permanently"], formControl: { role: "textbox", label: "Confirmation text", type: "text", value: "default" }, overlayInteraction: { kind: "modal", triggerName: "Review prune confirmation", open: true } },
+      { id: "long_content", componentSelector: ".tl-modal-container", role: "dialog", name: "Review long audit context before pruning", state: "open confirmation with complete long audit context", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "second reviewer."], formControl: { role: "textbox", label: "Confirmation text", type: "text", value: "default" }, overlayInteraction: { kind: "modal", triggerName: "Review long prune confirmation", open: true } },
+    ],
+  },
+  {
+    name: "Drawer",
+    path: "/dev/storybook/overlays/drawer",
+    routeKey: "overlays/drawer",
+    sourcePath: "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Overlay.drawer/1",
+    purpose: "Audit action filter drawer",
+    fixture: "the representative audit action value ticket.reopened",
+    fixtureDetails: "default filter and long shared audit-context help text",
+    limitation: "Mounted route filtering remains with the host activity screen.",
+    variations: [
+      { id: "default", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "default filter drawer opened by its local preview trigger", fixture: "ticket.reopened", elementTag: "DIV", textIncludes: ["Filter the activity list to matching audit actions."], formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", helpText: "Filter the activity list to matching audit actions." }, overlayInteraction: { kind: "drawer", triggerName: "Open audit filters", open: true } },
+      { id: "long_content", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "open drawer with complete long filter guidance", fixture: "Fixtures.sample(\"long_string\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "second reviewer."], formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", helpText: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer." }, overlayInteraction: { kind: "drawer", triggerName: "Open long audit filters", open: true } },
+    ],
+  },
 ] as const;
 const overlayNativeDocumentation = {
   "/dev/storybook/overlays/modal": {
@@ -1337,6 +1386,9 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/overlays/tooltip",
   "/dev/storybook/components/overlays/popover",
   "/dev/storybook/components/overlays/dropdown",
+  "/dev/storybook/components/overlays/accordion",
+  "/dev/storybook/overlays/modal",
+  "/dev/storybook/overlays/drawer",
   "/dev/storybook/states/loading",
   "/dev/storybook/states/data_state",
   "/dev/storybook/states/no_data",
@@ -1610,6 +1662,9 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/overlays/tooltip.story.exs",
   "examples/threadline_phoenix/storybook/components/overlays/popover.story.exs",
   "examples/threadline_phoenix/storybook/components/overlays/dropdown.story.exs",
+  "examples/threadline_phoenix/storybook/components/overlays/accordion.story.exs",
+  "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
+  "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
   "examples/threadline_phoenix/storybook/states/data_state.story.exs",
   "examples/threadline_phoenix/storybook/states/index.exs",
   "examples/threadline_phoenix/storybook/states/loading.story.exs",
@@ -2072,13 +2127,26 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
           "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' tl-tooltip-trigger ')][1]",
         );
         await expect(relationship).toHaveAttribute("aria-describedby", interaction.describedBy);
+      } else if (interaction.kind === "modal" || interaction.kind === "drawer") {
+        const layer = variationBlock.locator(
+          interaction.kind === "modal" ? ".tl-modal-container" : ".tl-drawer-container",
+        );
+        if (await layer.isVisible()) {
+          await layer.getByRole("button", { name: "Cancel", exact: true }).click();
+          await expect(layer, `${variation.id} local Cancel removes the previous viewport preview`).toHaveCount(0);
+        }
+        await expect(layer, `${variation.id} starts closed before its local trigger`).toHaveCount(0);
+        if (interaction.open) {
+          await trigger.click();
+          await expect(variationBlock.getByRole("dialog", { name: variation.name, exact: true })).toBeVisible();
+        }
       } else {
         if (interaction.kind === "popover") {
           await expect(trigger).toHaveAttribute("aria-controls", variation.componentId);
           await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
         } else if (interaction.kind === "dropdown") {
           await expect(trigger).toHaveAttribute("aria-haspopup", "menu");
-        } else {
+        } else if (interaction.kind === "accordion") {
           await expect(trigger).toHaveAttribute("aria-controls", variation.componentId);
         }
 
@@ -2126,6 +2194,28 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       (variation.role === "img" && variation.name !== "")
     ) {
       semantic = page.getByRole(variation.role, { name: variation.name, exact: true });
+    }
+    const closedModalOrDrawer =
+      "overlayInteraction" in variation &&
+      (variation.overlayInteraction.kind === "modal" || variation.overlayInteraction.kind === "drawer") &&
+      !variation.overlayInteraction.open;
+    if (closedModalOrDrawer) {
+      await expect(component, `${variation.id} starts without mounting an overlay layer`).toHaveCount(0);
+      await expect(semantic, `${variation.id} starts without a visible dialog`).toHaveCount(0);
+      componentProofs.push({
+        variationId: variation.id,
+        componentId: null,
+        role: variation.role,
+        accessibleName: variation.name,
+        renderedText: "",
+        state: variation.state,
+        fixture: variation.fixture,
+        disabled: false,
+        href: null,
+        elementTag: null,
+        modifierClass: null,
+      });
+      continue;
     }
     await expect(component, `${variation.id} has one component instance`).toHaveCount(1);
     const overlayVisible =
@@ -2176,6 +2266,28 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
           await expect(menuItems.nth(index)).not.toHaveAttribute("href");
         }
       }
+    }
+    if ("overlayInteraction" in variation && variation.overlayInteraction.kind === "accordion") {
+      await expect(component).toHaveAttribute("role", "region");
+      await expect(component).toHaveAttribute(
+        "aria-labelledby",
+        `${variation.componentId.replace(/-content$/, "")}-button`,
+      );
+      const trigger = variationBlock.getByRole("button", {
+        name: variation.overlayInteraction.triggerName,
+        exact: true,
+      });
+      await expect(trigger).toHaveAttribute("aria-expanded", String(variation.overlayInteraction.expanded));
+      if (variation.overlayInteraction.open) await expect(component).toBeVisible();
+      else await expect(component).toBeHidden();
+    }
+    if (
+      "overlayInteraction" in variation &&
+      (variation.overlayInteraction.kind === "modal" || variation.overlayInteraction.kind === "drawer")
+    ) {
+      const dialog = component.locator('[role="dialog"]');
+      await expect(dialog).toHaveAttribute("aria-modal", "true");
+      await expect(dialog.getByRole("heading", { name: variation.name, exact: true })).toBeVisible();
     }
     if ("overlayInteraction" in variation && variation.overlayInteraction.kind !== "tooltip") {
       const panelBox = await component.boundingBox();
@@ -2589,6 +2701,15 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       elementTag: "elementTag" in variation ? variation.elementTag : null,
       modifierClass: "modifierClass" in variation ? variation.modifierClass : null,
     });
+
+    if (
+      "overlayInteraction" in variation &&
+      (variation.overlayInteraction.kind === "modal" || variation.overlayInteraction.kind === "drawer") &&
+      variation.overlayInteraction.open
+    ) {
+      await component.getByRole("button", { name: "Cancel", exact: true }).click();
+      await expect(component, `${variation.id} local Cancel closes the inspected preview`).toHaveCount(0);
+    }
   }
 
   await expectNoHorizontalOverflow(page);

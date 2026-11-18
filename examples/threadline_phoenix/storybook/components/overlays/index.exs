@@ -11,4 +11,5 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.OverlaysIndex do
   def entry("tooltip"), do: [name: "Tooltip", index: 2]
   def entry("popover"), do: [name: "Popover", index: 3]
   def entry("dropdown"), do: [name: "Dropdown", index: 4]
+  def entry("accordion"), do: [name: "Accordion", index: 5]
 end

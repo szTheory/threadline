@@ -8,6 +8,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DrawerStory do
   """
 
   alias Threadline.OperatorSurface.UI
+  alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
   alias PhoenixStorybook.Rendering.MarkdownRenderer
 
@@ -33,23 +34,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DrawerStory do
   end
 
   def template do
-    """
-    <.threadline_preview theme="dark">
-      <button
-        type="button"
-        class="tl-button tl-button--primary"
-        phx-click={JS.push("psb-assign", value: %{show: true})}
-      >
-        Open audit filters
-      </button>
-      <%= if @psb_variation_attrs[0][:show] do %>
-        <.psb-variation/>
-      <% end %>
-    </.threadline_preview>
-    """
+    drawer_template(:default, "Open audit filters")
   end
 
   def variations do
+    long_text = Fixtures.sample("long_string")
+
     [
       %Variation{
         id: :default,
@@ -62,41 +52,74 @@ defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DrawerStory do
           on_cancel: JS.push("psb-assign", value: %{variation_id: :default, show: false})
         },
         slots: [
-          """
-          <UI.Display.stack>
-            <h2 id="drawer-story-single-default-title" class="tl-detail-header__title">
-              Audit filter drawer
-            </h2>
-            <p id="drawer-story-single-default-description" class="tl-page__lede">
-              Filter the activity list to matching audit actions.
-            </p>
-            <UI.Form.field
-              id="drawer-action"
-              name="drawer_action"
-              label="Audit Action"
-              value="ticket.reopened"
-              help_text="Filter the activity list to matching audit actions."
-            />
-            <UI.Display.cluster justify="end">
-              <button
-                type="button"
-                class="tl-button tl-button--secondary"
-                phx-click={JS.push("psb-assign", value: %{variation_id: :default, show: false})}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                class="tl-button tl-button--primary"
-                phx-click={JS.push("psb-assign", value: %{variation_id: :default, show: false})}
-              >
-                Apply filters
-              </button>
-            </UI.Display.cluster>
-          </UI.Display.stack>
-          """
-        ]
+          drawer_slots(
+            "default",
+            "ticket.reopened",
+            "Filter the activity list to matching audit actions.",
+            :default
+          )
+        ],
+        template: drawer_template(:default, "Open audit filters")
+      },
+      %Variation{
+        id: :long_content,
+        description: "Open the filter drawer with a complete long Audit Action context example.",
+        note:
+          "The local controls only close this preview; they do not filter host data or establish mounted focus behavior.",
+        attributes: %{
+          show: false,
+          on_cancel: JS.push("psb-assign", value: %{variation_id: :long_content, show: false})
+        },
+        slots: [drawer_slots("long-content", "ticket.reopened", long_text, :long_content)],
+        template: drawer_template(:long_content, "Open long audit filters")
       }
     ]
+  end
+
+  defp drawer_template(variation_id, trigger_label) do
+    """
+    <.threadline_preview theme="dark">
+      <button
+        type="button"
+        class="tl-button tl-button--primary"
+        phx-click={JS.push("psb-assign", value: %{variation_id: :#{variation_id}, show: true})}
+      >
+        #{trigger_label}
+      </button>
+      <%= if @psb_variation_attrs[0][:show] do %>
+        <.psb-variation/>
+      <% end %>
+    </.threadline_preview>
+    """
+  end
+
+  defp drawer_slots(prefix, value, help_text, variation_id) do
+    action_id = if prefix == "default", do: "drawer-action", else: "drawer-action-long"
+
+    """
+    <UI.Display.stack>
+      <h2 id="drawer-story-single-#{prefix}-title" class="tl-detail-header__title">
+        Audit filter drawer
+      </h2>
+      <p id="drawer-story-single-#{prefix}-description" class="tl-page__lede">
+        Filter the activity list to matching audit actions.
+      </p>
+      <UI.Form.field
+        id="#{action_id}"
+        name="#{action_id}"
+        label="Audit Action"
+        value="#{value}"
+        help_text="#{help_text}"
+      />
+      <UI.Display.cluster justify="end">
+        <button type="button" class="tl-button tl-button--secondary" phx-click={JS.push("psb-assign", value: %{variation_id: :#{variation_id}, show: false})}>
+          Cancel
+        </button>
+        <button type="button" class="tl-button tl-button--primary" phx-click={JS.push("psb-assign", value: %{variation_id: :#{variation_id}, show: false})}>
+          Apply filters
+        </button>
+      </UI.Display.cluster>
+    </UI.Display.stack>
+    """
   end
 end

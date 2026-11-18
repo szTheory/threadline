@@ -1039,7 +1039,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            ~w(closed open_preview long_content)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Overlays.DropdownStory,
            "components/overlays/dropdown.story.exs", :dropdown,
-           ~w(closed open_preview long_content)a}
+           ~w(closed open_preview long_content)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Overlays.AccordionStory,
+           "components/overlays/accordion.story.exs", :accordion,
+           ~w(collapsed expanded long_title)a}
         ] do
       assert_component_story_contract!(
         story,
@@ -1081,7 +1084,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for {route, label} <- [
           {"tooltip", "Tooltip"},
           {"popover", "Popover"},
-          {"dropdown", "Dropdown"}
+          {"dropdown", "Dropdown"},
+          {"accordion", "Accordion"}
         ] do
       assert overlays_index =~ ~s|entry("#{route}"), do: [name: "#{label}"|
       assert File.exists?(Path.join(@storybook_root, "components/overlays/#{route}.story.exs"))
@@ -1092,10 +1096,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for route <- [
           "/dev/storybook/components/overlays/tooltip",
           "/dev/storybook/components/overlays/popover",
-          "/dev/storybook/components/overlays/dropdown"
+          "/dev/storybook/components/overlays/dropdown",
+          "/dev/storybook/components/overlays/accordion"
         ] do
       assert browser_owner =~ route
     end
+
+    assert browser_owner =~
+             "examples/threadline_phoenix/storybook/components/overlays/accordion.story.exs"
   end
 
   test "Switch and Combobox component stories own their production controls" do
@@ -1411,9 +1419,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "long_id audit reference from the Threadline sample fixtures",
         "The mounted retention route owns authorization and deletion.",
         "Review prune confirmation",
-        "modal-story-single-default-title",
-        "modal-story-single-default-description",
-        "storybook-prune-confirm",
+        [
+          {:default, "modal-story-single-default-title", "modal-story-single-default-description",
+           "storybook-prune-confirm",
+           "Permanently remove audit records older than the configured retention window."},
+          {:long_content, "modal-story-single-long-content-title",
+           "modal-story-single-long-content-description", "storybook-prune-confirm-long",
+           "Audit Transaction retained 147 Audit Changes"}
+        ],
         "Prune records permanently"
       },
       {
@@ -1423,9 +1436,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "representative audit action value ticket.reopened",
         "Mounted route filtering remains with the host activity screen.",
         "Open audit filters",
-        "drawer-story-single-default-title",
-        "drawer-story-single-default-description",
-        "drawer-action",
+        [
+          {:default, "drawer-story-single-default-title",
+           "drawer-story-single-default-description", "drawer-action",
+           "Filter the activity list to matching audit actions."},
+          {:long_content, "drawer-story-single-long-content-title",
+           "drawer-story-single-long-content-description", "drawer-action-long",
+           "Audit Transaction retained 147 Audit Changes"}
+        ],
         "Apply filters"
       }
     ]
@@ -1437,9 +1455,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           provenance,
           limitation,
           trigger,
-          title_id,
-          description_id,
-          control_id,
+          variation_expectations,
           product_action
         } <- overlay_stories do
       Code.ensure_loaded!(module)
@@ -1468,32 +1484,51 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       refute template =~ "preview_section"
       refute template =~ "focus"
 
-      [variation] = apply(module, :variations, [])
-      assert variation.id == :default
-      assert variation.description =~ "Open"
-      assert variation.note =~ "preview"
-      assert variation.note =~ "mounted"
-      assert variation.attributes.show == false
-      assert Map.has_key?(variation.attributes, :on_cancel)
+      variations = apply(module, :variations, [])
+      assert Enum.map(variations, & &1.id) == [:default, :long_content]
 
-      slots = Enum.join(variation.slots, "\n")
-      assert slots =~ title_id
-      assert slots =~ description_id
-      assert slots =~ control_id
-      assert slots =~ product_action
+      all_slot_ids =
+        for {variation, {variation_id, title_id, description_id, control_id, content}} <-
+              Enum.zip(variations, variation_expectations),
+            into: [] do
+          assert variation.id == variation_id
+          assert variation.description =~ if(variation_id == :default, do: "Open", else: "long")
+          assert variation.note =~ "preview"
+          assert variation.note =~ "mounted"
+          assert variation.attributes.show == false
+          assert Map.has_key?(variation.attributes, :on_cancel)
+          assert variation.template =~ "threadline_preview"
+          assert variation.template =~ "<.psb-variation/>"
 
-      assert length(Regex.scan(~r/\bid="[^"]+"/, slots)) ==
-               length(Regex.scan(~r/\bid="[^"]+"/, slots) |> Enum.uniq())
+          slots = Enum.join(variation.slots, "\n")
+          assert slots =~ title_id
+          assert slots =~ description_id
+          assert slots =~ control_id
+          assert slots =~ content
+          if variation_id == :default, do: assert(slots =~ product_action)
 
-      refute slots =~ "static preview"
-      refute slots =~ "focus behavior"
-      refute slots =~ "isolated drawer preview"
+          ids = Regex.scan(~r/\bid="([^"]+)"/, slots, capture: :all_but_first) |> List.flatten()
+          assert length(ids) == length(Enum.uniq(ids))
+          refute slots =~ "static preview"
+          refute slots =~ "focus behavior"
+          refute slots =~ "isolated drawer preview"
+          ids
+        end
+        |> List.flatten()
+
+      assert length(all_slot_ids) == length(Enum.uniq(all_slot_ids)),
+             "each Modal/Drawer variation must own distinct labels and controls"
     end
   end
 
   test "overlay stories cover the UI-SPEC minimum with inert focus-contract examples" do
     overlay_catalog_source =
-      ["overlays/modal.story.exs", "overlays/drawer.story.exs", "overlays/disclosures.story.exs"]
+      [
+        "overlays/modal.story.exs",
+        "overlays/drawer.story.exs",
+        "overlays/disclosures.story.exs",
+        "components/overlays/accordion.story.exs"
+      ]
       |> Enum.map_join("\n", &story_file!/1)
 
     modal_source = story_file!("overlays/modal.story.exs")
@@ -1508,17 +1543,26 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert modal_source =~ "inert destructive"
     refute modal_source =~ "phx-submit"
 
-    assert modal_source =~
-             ~s|JS.push("psb-assign", value: %{variation_id: :default, show: true})|
+    assert modal_source =~ "modal_template(:default, \"Review prune confirmation\")"
 
-    assert length(Regex.scan(~r/JS\.push\(/, modal_source)) == 3
+    assert String.contains?(
+             modal_source,
+             "JS.push(\"psb-assign\", value: %{variation_id: :" <>
+               <<35>> <>
+               "{variation_id}, show: true})"
+           )
+
+    assert length(Regex.scan(~r/JS\.push\(/, modal_source)) == 4
 
     assert length(
              Regex.scan(
                ~r/JS\.push\("psb-assign", value: %\{variation_id: :default, show: false\}\)/,
                modal_source
              )
-           ) == 2
+           ) == 1
+
+    assert modal_source =~ "variation_id: :long_content, show: false"
+    assert modal_source =~ "Fixtures.sample(\"long_string\")"
 
     assert modal_source =~ ~r/attributes:\s*%\{\s*show:\s*false,\s*on_cancel:/s
     refute modal_source =~ "<form"
