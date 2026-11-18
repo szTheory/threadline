@@ -1,0 +1,260 @@
+Resolving Hex dependencies...
+Resolution completed in 0.017s
+Unchanged:
+  plug 1.20.3 VULNERABLE!
+    EEF-CVE-2026-120287 (MEDIUM)
+    aka: CVE-2026-120287, GHSA-qj4r-jh2r-rw3f
+    Multipart `:length` limit not charged for part and header framing in Plug.Parsers.MULTIPART
+    https://osv.dev/vulnerability/EEF-CVE-2026-120287
+Found packages with security advisories, see above for details
+Compiling 86 files (.ex)
+Generated threadline_phoenix app
+demo.seed complete
+
+added 10 packages, and audited 11 packages in 345ms
+
+found 0 vulnerabilities
+npm warn install-scripts 3 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.1 (postinstall: node install.js)
+npm warn install-scripts   fsevents@2.3.2 (install: (install scripts present))
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> test
+> npm run test:unit && playwright test --project=desktop-chromium operator-storybook.spec.ts --grep Phase260 focused component.*(components/overlays/accordion|overlays/modal|overlays/drawer) --retries=0
+
+
+> test:unit
+> tsx --test support/operator-surface-paths.test.ts support/operator-ci-evidence.test.ts support/slow-specs.test.ts
+
+✔ journey identity includes project, file, and complete title path (0.382166ms)
+✔ native reporter file suites do not become part of the title path (0.40925ms)
+✔ required inventory names every supported journey and material failure class (1.161875ms)
+✔ semantic inventory additions preserve the established voting identities and reasons (5.725833ms)
+✔ semantic brand references stay source-linked without copying token values or hashes (1.11325ms)
+✔ renamed file or title no longer satisfies the expected identity (0.457667ms)
+✔ filtered projects, duplicate identities, and unexpected projects fail closed (0.146584ms)
+✔ missing, malformed, zero-test, and skipped executed reports fail closed (0.182166ms)
+✔ failed and retry-passed required tests do not count as green evidence (0.097584ms)
+✔ receipt rejects forged run identity and contains only allowlisted synthetic fields (0.164375ms)
+✔ reporter-supplied run metadata cannot override the trusted workflow identity (0.066209ms)
+✔ native Playwright list and executed JSON prove both voting projects (0.2255ms)
+✔ plain node loads the receipt script without tsx and prints both usage forms (56.021292ms)
+✔ split matrix legs reconcile across repeated --discovered and --executed files (45.522541ms)
+✔ a dropped matrix leg's executed file fails closed as not executed (45.445625ms)
+✔ the same executed test supplied in two leg files is rejected as a duplicate (46.043541ms)
+✔ zero --executed or --discovered files and stray positionals are usage errors (215.803666ms)
+✔ the report size cap applies to every repeated input file (45.566334ms)
+✔ the legacy four-positional --verify form still writes the receipt (47.396875ms)
+✔ resolves repository evidence identically from root, nested cwd, and a worktree (32.679959ms)
+✔ explicit fixture and output flags override deterministic defaults without environment lookup (0.890625ms)
+✔ required JSON failures name the dataset, resolved path, repository scope, and recovery command (0.770167ms)
+✔ a required dataset read fails closed rather than reporting an empty result (0.523833ms)
+✔ e2e artifact targets cannot traverse out of the e2e root (0.237541ms)
+✔ every remaining capture consumer shares contained paths and immutable snapshots (0.71025ms)
+✔ nondeterministic producers stay inside one generated boundary (0.213208ms)
+✔ route scorecard readers enumerate the generated root exactly, without prefix confusion (1.627458ms)
+✔ rejects traversal, absolute escape, prefix confusion, and symlink escape (1.286ms)
+✔ resolves first-run output paths beneath a root that does not exist yet (0.5895ms)
+✔ rejects immutable and generated root aliasing while allowing a separated output (0.983166ms)
+✔ review diff commands stay contained in the repository (0.407833ms)
+✔ atomic replacement writes complete bytes through a sibling temporary file (10.109916ms)
+✔ atomic replacement preserves the target and removes its temporary file on failure (5.125ms)
+::warning::slow-specs: no Playwright JSON report
+::warning::slow-specs: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+::warning::slow-specs: Playwright report exceeds the size limit
+::warning::slow-specs: usage: slow-specs.ts <report.json> --label <name> --out <timings.json>
+▶ slow-specs
+  ✔ ranks by summed duration and caps the table at 20 rows (0.793458ms)
+  ✔ sums durations across retries and flags retried tests (0.110083ms)
+  ✔ skipped tests and tests without results are excluded from rows and totals (0.277709ms)
+  ✔ per-project and per-file totals plus the unattributed remainder (0.089042ms)
+  ✔ escapes pipes and newlines and caps long titles (0.074416ms)
+  ✔ rows with an unsafe project name are dropped and counted (0.052459ms)
+  ✔ main writes the timings JSON and appends the step summary (0.656708ms)
+  ✔ missing, malformed, and oversized reports warn without throwing (4.276ms)
+✔ slow-specs (6.830958ms)
+ℹ tests 41
+ℹ suites 1
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 566.821334
+(node:1825) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:1826) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1826) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:1826) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [desktop-chromium] › tests/operator-storybook.spec.ts:4748:3 › operator Storybook maintainer lane › Phase260 focused component Accordion (components/overlays/accordion) (15.9s)
+(node:2205) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2205) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:2205) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [desktop-chromium] › tests/operator-storybook.spec.ts:4748:3 › operator Storybook maintainer lane › Phase260 focused component Modal (overlays/modal) (16.4s)
+(node:2521) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2521) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:2521) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 [desktop-chromium] › tests/operator-storybook.spec.ts:4748:3 › operator Storybook maintainer lane › Phase260 focused component Drawer (overlays/drawer) (16.4s)
+
+
+  1) [desktop-chromium] › tests/operator-storybook.spec.ts:4748:3 › operator Storybook maintainer lane › Phase260 focused component Accordion (components/overlays/accordion)
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('#psb-doc-next .psb-doc').first()
+    Timeout: 15000ms
+    [32m- Expected substring  - 1[39m
+    [31m+ Received string     + 7[39m
+
+    [32m- [7mThe local preview shows only this component's toggle[27m; it does not establish persisted host[7m [27mstate or mounted navigation.[39m
+    [31m+[39m
+    [31m+       These variations render the production UI.Overlay.accordion/1 with its button, region,[39m
+    [31m+ aria-controls, and aria-expanded relationship.[39m
+    [31m+ Fixture provenance: Audit Action context and the shared long_string sample. The local[39m
+    [31m+ [7mpreview shows the component's disclosure behavior[27m; it does not establish persisted host[39m
+    [31m+ state or mounted navigation.[39m
+    [31m+ [43m    [49m[39m
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 15000ms[22m
+    [2m  - waiting for locator('#psb-doc-next .psb-doc').first()[22m
+    [2m    34 × locator resolved to <div class="psb psb-doc psb:text-sm psb:md:text-base psb:leading-7 psb:text-slate-700 psb:dark:text-slate-500">…</div>[22m
+    [2m       - unexpected value "[22m
+    [2m      These variations render the production UI.Overlay.accordion/1 with its button, region,[22m
+    [2maria-controls, and aria-expanded relationship.[22m
+    [2mFixture provenance: Audit Action context and the shared long_string sample. The local[22m
+    [2mpreview shows the component's disclosure behavior; it does not establish persisted host[22m
+    [2mstate or mounted navigation.[22m
+    [2m    "[22m
+
+
+      2068 |   await expect(purpose).toBeVisible();
+      2069 |   await expect(docBody).toContainText(story.fixture);
+    > 2070 |   await expect(docBody).toContainText(story.limitation);
+           |                         ^
+      2071 |   await expect(anchors).toHaveCount(story.variations.length);
+      2072 |   expect(await outsideThreadlineTheme(purpose), "component purpose stays in PhoenixStorybook documentation").toBe(true);
+      2073 |   expect(await outsideThreadlineTheme(docBody), "component provenance and limits stay outside .threadline-ui").toBe(true);
+        at inspectPhase260VariationDocumentation (/Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:2070:25)
+        at /Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:4773:27
+
+    attachment #1: p260-09-task2-r1-20261118-components-overlays-accordion-serving-identity-json (application/json)
+    test-results/operator-storybook-operato-d19e7-ponents-overlays-accordion--desktop-chromium/attachments/p260-09-task2-r1-20261118-components-overlays-accordion-serving-identity-json-a96d3adaab09d01cd5a4a3e2e9e7190c081eb050
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/operator-storybook-operato-d19e7-ponents-overlays-accordion--desktop-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/operator-storybook-operato-d19e7-ponents-overlays-accordion--desktop-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/operator-storybook-operato-d19e7-ponents-overlays-accordion--desktop-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/operator-storybook-operato-d19e7-ponents-overlays-accordion--desktop-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-chromium] › tests/operator-storybook.spec.ts:4748:3 › operator Storybook maintainer lane › Phase260 focused component Modal (overlays/modal)
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('.psb-variation-anchor-link').first().locator('xpath=ancestor::*[contains(concat(\' \', normalize-space(@class), \' \'), \' psb-variation-block \')][1]').getByRole('textbox', { name: 'Confirmation text', exact: true })
+    Expected: [32m"text"[39m
+    Received: [31m""[39m
+    Timeout:  15000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 15000ms[22m
+    [2m  - waiting for locator('.psb-variation-anchor-link').first().locator('xpath=ancestor::*[contains(concat(\' \', normalize-space(@class), \' \'), \' psb-variation-block \')][1]').getByRole('textbox', { name: 'Confirmation text', exact: true })[22m
+    [2m    34 × locator resolved to <input value="default" class="tl-control" data-tl-initial-focus="" id="storybook-prune-confirm" name="storybook-prune-confirm"/>[22m
+    [2m       - unexpected value "null"[22m
+
+
+      2340 |       });
+      2341 |       if ("type" in variation.formControl) {
+    > 2342 |         await expect(control).toHaveAttribute("type", variation.formControl.type);
+           |                               ^
+      2343 |       }
+      2344 |       await expect(control).toHaveValue(variation.formControl.value);
+      2345 |       if ("checked" in variation.formControl) {
+        at inspectPhase260Viewport (/Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:2342:31)
+        at /Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:4789:29
+
+    attachment #1: p260-09-task2-r1-20261118-overlays-modal-serving-identity-json (application/json)
+    test-results/operator-storybook-operato-2f453-onent-Modal-overlays-modal--desktop-chromium/attachments/p260-09-task2-r1-20261118-overlays-modal-serving-identity-json-156ad03d56de770a6a3cd45a604eb1fe7d8071f0
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/operator-storybook-operato-2f453-onent-Modal-overlays-modal--desktop-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/operator-storybook-operato-2f453-onent-Modal-overlays-modal--desktop-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/operator-storybook-operato-2f453-onent-Modal-overlays-modal--desktop-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/operator-storybook-operato-2f453-onent-Modal-overlays-modal--desktop-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [desktop-chromium] › tests/operator-storybook.spec.ts:4748:3 › operator Storybook maintainer lane › Phase260 focused component Drawer (overlays/drawer)
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.psb-variation-anchor-link').first().locator('xpath=ancestor::*[contains(concat(\' \', normalize-space(@class), \' \'), \' psb-variation-block \')][1]').locator('#undefined-help')
+    Expected: [32m"Filter the activity list to matching audit actions."[39m
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toHaveText" with timeout 15000ms[22m
+    [2m  - waiting for locator('.psb-variation-anchor-link').first().locator('xpath=ancestor::*[contains(concat(\' \', normalize-space(@class), \' \'), \' psb-variation-block \')][1]').locator('#undefined-help')[22m
+
+
+      2359 |       }
+      2360 |       if ("helpText" in variation.formControl) {
+    > 2361 |         await expect(variationBlock.locator(`#${variation.componentId}-help`)).toHaveText(
+           |                                                                                ^
+      2362 |           variation.formControl.helpText,
+      2363 |         );
+      2364 |       }
+        at inspectPhase260Viewport (/Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:2361:80)
+        at /Users/jon/projects/threadline/.claude/worktrees/phase260-p06/examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts:4789:29
+
+    attachment #1: p260-09-task2-r1-20261118-overlays-drawer-serving-identity-json (application/json)
+    test-results/operator-storybook-operato-3c2e7-ent-Drawer-overlays-drawer--desktop-chromium/attachments/p260-09-task2-r1-20261118-overlays-drawer-serving-identity-json-d210115ba9d0248398d26f010bcdd87ecb890a71
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/operator-storybook-operato-3c2e7-ent-Drawer-overlays-drawer--desktop-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/operator-storybook-operato-3c2e7-ent-Drawer-overlays-drawer--desktop-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/operator-storybook-operato-3c2e7-ent-Drawer-overlays-drawer--desktop-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/operator-storybook-operato-3c2e7-ent-Drawer-overlays-drawer--desktop-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [desktop-chromium] › tests/operator-storybook.spec.ts:4748:3 › operator Storybook maintainer lane › Phase260 focused component Accordion (components/overlays/accordion)
+    [desktop-chromium] › tests/operator-storybook.spec.ts:4748:3 › operator Storybook maintainer lane › Phase260 focused component Modal (overlays/modal)
+    [desktop-chromium] › tests/operator-storybook.spec.ts:4748:3 › operator Storybook maintainer lane › Phase260 focused component Drawer (overlays/drawer)
+** (Mix) verify.example_browser failed (1)

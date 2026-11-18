@@ -969,7 +969,7 @@ const phase260FocusedStories = [
     purpose: "Accordion component variations",
     fixture: "Audit Action context and the shared long_string sample",
     fixtureDetails: "collapsed and expanded detail regions plus a long trigger title",
-    limitation: "The local preview shows only this component's toggle; it does not establish persisted host state or mounted navigation.",
+    limitation: "The local preview shows the component's disclosure behavior; it does not establish persisted host state or mounted navigation.",
     variations: [
       { id: "collapsed", componentId: "accordion-story-single-collapsed-content", componentSelector: "#accordion-story-single-collapsed-content", role: "region", name: "Show Audit Action details", state: "detail region starts collapsed", fixture: "fixed Audit Action context", elementTag: "DIV", overlayInteraction: { kind: "accordion", triggerName: "Show Audit Action details", expanded: false, open: false } },
       { id: "expanded", componentId: "accordion-story-single-expanded-content", componentSelector: "#accordion-story-single-expanded-content", role: "region", name: "Show Audit Action details", state: "detail region is expanded", fixture: "fixed Audit Action context", elementTag: "DIV", textIncludes: ["support.operator@example.invalid", "ticket.reopened", "ticket:4521"], overlayInteraction: { kind: "accordion", triggerName: "Show Audit Action details", expanded: true, open: true } },
@@ -988,8 +988,8 @@ const phase260FocusedStories = [
     fixtureDetails: "a unique confirmation form and exact long audit context in each variation",
     limitation: "The mounted retention route owns authorization and deletion.",
     variations: [
-      { id: "default", componentSelector: ".tl-modal-container", role: "dialog", name: "Prune retention window permanently?", state: "default destructive confirmation opened by its local preview trigger", fixture: "Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["Permanently remove audit records older than the configured retention window.", "Prune records permanently"], formControl: { role: "textbox", label: "Confirmation text", type: "text", value: "default" }, overlayInteraction: { kind: "modal", triggerName: "Review prune confirmation", open: true } },
-      { id: "long_content", componentSelector: ".tl-modal-container", role: "dialog", name: "Review long audit context before pruning", state: "open confirmation with complete long audit context", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "second reviewer."], formControl: { role: "textbox", label: "Confirmation text", type: "text", value: "default" }, overlayInteraction: { kind: "modal", triggerName: "Review long prune confirmation", open: true } },
+      { id: "default", componentSelector: ".tl-modal-container", role: "dialog", name: "Prune retention window permanently?", state: "default destructive confirmation opened by its local preview trigger", fixture: "Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["Permanently remove audit records older than the configured retention window.", "Prune records permanently"], formControl: { role: "textbox", label: "Confirmation text", value: "default" }, overlayInteraction: { kind: "modal", triggerName: "Review prune confirmation", open: true } },
+      { id: "long_content", componentSelector: ".tl-modal-container", role: "dialog", name: "Review long audit context before pruning", state: "open confirmation with complete long audit context", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "second reviewer."], formControl: { role: "textbox", label: "Confirmation text", value: "default" }, overlayInteraction: { kind: "modal", triggerName: "Review long prune confirmation", open: true } },
     ],
   },
   {
@@ -1004,8 +1004,8 @@ const phase260FocusedStories = [
     fixtureDetails: "default filter and long shared audit-context help text",
     limitation: "Mounted route filtering remains with the host activity screen.",
     variations: [
-      { id: "default", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "default filter drawer opened by its local preview trigger", fixture: "ticket.reopened", elementTag: "DIV", textIncludes: ["Filter the activity list to matching audit actions."], formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", helpText: "Filter the activity list to matching audit actions." }, overlayInteraction: { kind: "drawer", triggerName: "Open audit filters", open: true } },
-      { id: "long_content", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "open drawer with complete long filter guidance", fixture: "Fixtures.sample(\"long_string\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "second reviewer."], formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", helpText: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer." }, overlayInteraction: { kind: "drawer", triggerName: "Open long audit filters", open: true } },
+      { id: "default", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "default filter drawer opened by its local preview trigger", fixture: "ticket.reopened", elementTag: "DIV", textIncludes: ["Filter the activity list to matching audit actions."], formControl: { role: "textbox", label: "Audit Action", value: "ticket.reopened", helpText: "Filter the activity list to matching audit actions.", helpId: "drawer-action-help" }, overlayInteraction: { kind: "drawer", triggerName: "Open audit filters", open: true } },
+      { id: "long_content", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "open drawer with complete long filter guidance", fixture: "Fixtures.sample(\"long_string\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "second reviewer."], formControl: { role: "textbox", label: "Audit Action", value: "ticket.reopened", helpText: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", helpId: "drawer-action-long-help" }, overlayInteraction: { kind: "drawer", triggerName: "Open long audit filters", open: true } },
     ],
   },
 ] as const;
@@ -2358,9 +2358,14 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         }
       }
       if ("helpText" in variation.formControl) {
-        await expect(variationBlock.locator(`#${variation.componentId}-help`)).toHaveText(
-          variation.formControl.helpText,
-        );
+        const helpId =
+          "helpId" in variation.formControl
+            ? variation.formControl.helpId
+            : "componentId" in variation
+              ? `${variation.componentId}-help`
+              : null;
+        expect(helpId, `${variation.id} identifies the exact help-text owner`).not.toBeNull();
+        await expect(variationBlock.locator(`#${helpId!}`)).toHaveText(variation.formControl.helpText);
       }
       if ("errorText" in variation.formControl) {
         await expect(variationBlock.locator(`#${variation.componentId}-error`)).toHaveText(
