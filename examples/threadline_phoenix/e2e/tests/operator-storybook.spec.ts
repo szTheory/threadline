@@ -2241,6 +2241,16 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     if (story.routeKey === "components/overlays/toast") {
       const close = component.getByRole("button", { name: "Close", exact: true });
       await expect(close, `${variation.id} keeps the production local close control`).toBeVisible();
+      await expect
+        .poll(
+          () =>
+            component.evaluate((element) => {
+              const transform = getComputedStyle(element).transform;
+              return transform === "none" ? 0 : Math.abs(new DOMMatrix(transform).m42);
+            }),
+          { message: `${variation.id} entrance transform settles before layout measurement` },
+        )
+        .toBeLessThan(0.5);
       const containment = await component.evaluate((element) => {
         const preview = element.closest<HTMLElement>(".tl-storybook-preview");
         const toastRect = element.getBoundingClientRect();
