@@ -1,0 +1,15 @@
+{
+  "attempt": "p260-09-task1-browser-r4",
+  "command": "mix verify.example_browser --project=desktop-chromium operator-storybook.spec.ts --grep 'Phase260 focused component.*(components/overlays/tooltip|components/overlays/popover|components/overlays/dropdown)' --retries=0",
+  "result": "partial pass; Tooltip locator and Dropdown cross-viewport state checks failed",
+  "selected_cases": 3,
+  "passed_cases": ["Popover"],
+  "findings": [
+    "Tooltip has no computed accessible name of its own; its production contract is aria-describedby on the trigger wrapper.",
+    "Dropdown remained open from one viewport sample into the next, invalidating the next sample's closed-state precondition."
+  ],
+  "resolution": "Locate Tooltip by its production id and assert its role plus trigger relationship; reset Dropdown to collapsed before each viewport sample.",
+  "database": "dedicated example test database partition 2026111897 at 127.0.0.1:5433",
+  "application_port": 4231,
+  "note": "Popover completed all six width and shell-mode observations."
+}

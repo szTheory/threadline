@@ -920,9 +920,9 @@ const phase260FocusedStories = [
     fixtureDetails: "trigger association plus short, long and Unicode tooltip copy",
     limitation: "renderer always emits its tooltip node",
     variations: [
-      { id: "closed", componentId: "tooltip-story-single-closed", componentSelector: "#tooltip-story-single-closed", role: "tooltip", name: "", textIncludes: ["Refresh is disabled while the source is reconnecting."], state: "short help content rendered with its trigger association", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Why disabled?", describedBy: "tooltip-story-single-closed" } },
-      { id: "open_preview", componentId: "tooltip-story-single-open-preview", componentSelector: "#tooltip-story-single-open-preview", role: "tooltip", name: "", textIncludes: ["The source is reconnecting", "refresh is unavailable"], state: "static content inspection; renderer exposes no open state", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Inspect refresh status", describedBy: "tooltip-story-single-open-preview" } },
-      { id: "long_content", componentId: "tooltip-story-single-long-content", componentSelector: "#tooltip-story-single-long-content", role: "tooltip", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes", "東京-42", "Revision reçue à 09:45"], state: "long and non-ASCII content rendered with the trigger association", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Audit context", describedBy: "tooltip-story-single-long-content" } },
+      { id: "closed", componentId: "tooltip-story-single-closed", role: "tooltip", name: "", textIncludes: ["Refresh is disabled while the source is reconnecting."], state: "short help content rendered with its trigger association", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Why disabled?", describedBy: "tooltip-story-single-closed" } },
+      { id: "open_preview", componentId: "tooltip-story-single-open-preview", role: "tooltip", name: "", textIncludes: ["The source is reconnecting", "refresh is unavailable"], state: "static content inspection; renderer exposes no open state", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Inspect refresh status", describedBy: "tooltip-story-single-open-preview" } },
+      { id: "long_content", componentId: "tooltip-story-single-long-content", role: "tooltip", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes", "東京-42", "Revision reçue à 09:45"], state: "long and non-ASCII content rendered with the trigger association", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Audit context", describedBy: "tooltip-story-single-long-content" } },
     ],
   },
   {
@@ -2082,6 +2082,10 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
           await expect(trigger).toHaveAttribute("aria-controls", variation.componentId);
         }
 
+        if ((await trigger.getAttribute("aria-expanded")) === "true") {
+          await trigger.click();
+          await expect(trigger).toHaveAttribute("aria-expanded", "false");
+        }
         await expect(trigger).toHaveAttribute("aria-expanded", "false");
         if (interaction.open) {
           await trigger.click();
@@ -2149,6 +2153,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     }
     if ("overlayInteraction" in variation && variation.overlayInteraction.kind === "tooltip") {
       await expect(component).toHaveAttribute("role", "tooltip");
+      await expect(component).toHaveAttribute("id", variation.overlayInteraction.describedBy);
       await expect(component).toBeVisible();
     }
     if ("overlayInteraction" in variation && variation.overlayInteraction.kind === "popover") {
