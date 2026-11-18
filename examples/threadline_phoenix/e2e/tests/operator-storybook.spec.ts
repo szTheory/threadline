@@ -79,7 +79,9 @@ const representativeStories = [
   { category: "state", path: "/dev/storybook/states/data_state", marker: "Audit Changes appear after captured database transactions." },
   { category: "overlay", path: "/dev/storybook/overlays/modal", marker: "Review prune confirmation" },
   { category: "drawer", path: "/dev/storybook/overlays/drawer", marker: "Open audit filters" },
-  { category: "data display", path: "/dev/storybook/data_display/data_table", marker: "ticket.reopened" },
+  { category: "data display", path: "/dev/storybook/data_display/data_table", marker: "Data Display component guide" },
+  { category: "data table", path: "/dev/storybook/components/data/data_table", marker: "ticket.reopened" },
+  { category: "data panel", path: "/dev/storybook/components/data/data_panel", marker: "No audit changes yet" },
   { category: "disclosures", path: "/dev/storybook/overlays/disclosures", marker: "Timeline stale" },
   { category: "group", path: "/dev/storybook/groups/operator_groups", marker: "ticket.reopened" },
   { category: "pattern", path: "/dev/storybook/patterns/operator_patterns", marker: "Ticket reply changed" },
@@ -652,6 +654,37 @@ const phase260FocusedStories = [
     ],
   },
   {
+    name: "Stale Banner",
+    path: "/dev/storybook/components/data/stale_banner",
+    routeKey: "components/data/stale_banner",
+    sourcePath: "examples/threadline_phoenix/storybook/components/data/stale_banner.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Data.stale_banner/1",
+    purpose: "Stale Banner component variations",
+    fixture: "Fixtures.sample(\"stale\") and Fixtures.sample(\"long_string\")",
+    fixtureDetails: "the fixed stale timestamp, Timeline label, and complete long audit summary label",
+    limitation: "This static warning does not report a live refresh or establish source freshness.",
+    variations: [
+      { id: "ordinary", componentId: "stale-banner-story-single-ordinary", role: "status", name: "", state: "last-known Timeline data with the fixed stale timestamp", fixture: "Fixtures.sample(\"stale\")", modifierClass: "tl-alert--warning", elementTag: "DIV", textIncludes: ["Could not refresh - showing last known Timeline entries", "2026-06-27 01:12:00Z", "Retry."] },
+      { id: "long_object_label", componentId: "stale-banner-story-single-long-object-label", role: "status", name: "", state: "warning with the complete long object label", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-alert--warning", elementTag: "DIV", textIncludes: ["Could not refresh - showing last known Audit Transaction retained 147 Audit Changes", "second reviewer.", "2026-06-27 01:12:00Z"] },
+    ],
+  },
+  {
+    name: "Coverage Verdict",
+    path: "/dev/storybook/components/data/coverage_verdict",
+    routeKey: "components/data/coverage_verdict",
+    sourcePath: "examples/threadline_phoenix/storybook/components/data/coverage_verdict.story.exs",
+    productionSourcePath: "lib/threadline/operator_surface/live/coverage_live/components.ex",
+    productionFunction: "Threadline.OperatorSurface.Live.CoverageLive.Components.coverage_verdict/1",
+    purpose: "Coverage Verdict component variation",
+    fixture: "fixture.coverage-readiness-ordinary",
+    fixtureDetails: "the fixed public schema snapshot with 3 covered, 0 needing capture, and 1 expected gap",
+    limitation: "The preview does not inspect the host database or perform authorization, schema selection, refresh, or remediation.",
+    variations: [
+      { id: "tracked_ready", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "tracked-ready verdict with exact table counts", fixture: "Fixtures.operations_coverage_readiness()", modifierClass: "tl-coverage-verdict--tracked-ready", elementTag: "SECTION", textIncludes: ["Ready for tracked tables", "3 covered", "0", "1 expected gap"], coverageHeading: "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.", coverageCounts: [{ label: "Covered", value: "3" }, { label: "Needs capture", value: "0" }, { label: "Expected gaps", value: "1" }] },
+    ],
+  },
+  {
     name: "Tabs",
     path: "/dev/storybook/components/page/tabs",
     routeKey: "components/page/tabs",
@@ -724,9 +757,9 @@ const pageStoryDocumentation = {
     limitation: "These static examples do not establish mounted authorization or live source freshness.",
   },
   "/dev/storybook/data_display/data_table": {
-    purpose: "Data Display examples",
-    provenance: "Threadline.OperatorSurface.StressFixtures",
-    limitation: "These static examples do not query host data or establish mounted permissions.",
+    purpose: "Data Display component guide",
+    provenance: "individual component stories use deterministic Storybook fixtures",
+    limitation: "This guide is documentation only; static previews do not query host data or establish mounted permissions, route behavior, pagination, or refresh.",
   },
   "/dev/storybook/overlays/disclosures": {
     purpose: "Disclosure and overlay examples",
@@ -766,18 +799,19 @@ const coverageEvidenceWidths = [320, 375, 768, 1280];
 const coverageStoryPath = "/dev/storybook/operations/coverage_readiness";
 const coverageMountedPath = "/audit/coverage?schema=public";
 const dataTablePanelChecks = [
-  { id: "storybook-data-panel-region-ok", selector: "#storybook-data-panel-region-ok", text: "Mixed severity" },
+  { id: "data-panel-story-single-populated-region-ok", selector: "#data-panel-story-single-populated-region-ok", text: "ticket.reopened" },
   {
-    id: "storybook-loading-panel-region-loading",
-    selector: "#storybook-loading-panel-region-loading",
+    id: "data-panel-story-single-loading-region-loading",
+    selector: "#data-panel-story-single-loading-region-loading",
     text: "Loading audit changes…",
   },
-  { id: "storybook-empty-panel-region-empty", selector: "#storybook-empty-panel-region-empty", text: "No audit changes yet" },
+  { id: "data-panel-story-single-empty-region-empty", selector: "#data-panel-story-single-empty-region-empty", text: "No audit changes yet" },
   {
-    id: "storybook-error-panel-region-error",
-    selector: "#storybook-error-panel-region-error",
+    id: "data-panel-story-single-error-region-error",
+    selector: "#data-panel-story-single-error-region-error",
     text: "Could not load audit data",
   },
+  { id: "data-panel-story-single-stale", selector: "#data-panel-story-single-stale", text: "Could not refresh" },
 ];
 const exportSceneChecks = [
   { name: "ordinary", jobCount: 1, text: ["Completed", "Download export"] },
@@ -807,6 +841,25 @@ async function expectThreadlinePreview(page: Page, marker: string) {
   await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system)$/);
   await expect(preview).toContainText(marker);
   await expectNoHorizontalOverflow(page);
+}
+
+async function expectRepresentativeStory(
+  page: Page,
+  story: { path: string; marker: string },
+) {
+  if (story.path === "/dev/storybook/data_display/data_table") {
+    const readMore = page.locator("#psb-read-more");
+    if (await readMore.isVisible()) await readMore.click();
+    const docBody = page.locator("#psb-doc-next").first();
+    await expect(docBody).toContainText(story.marker);
+    const purpose = page.getByText(story.marker, { exact: true });
+    expect(await purpose.evaluate((element) => element.closest(".threadline-ui") === null)).toBe(true);
+    await expect(page.locator(".threadline-ui")).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
+    return;
+  }
+
+  await expectThreadlinePreview(page, story.marker);
 }
 
 async function inspectOverlayNativeDocumentation(page: Page, storyPath: keyof typeof overlayNativeDocumentation, requireBoundary: boolean) {
@@ -1033,6 +1086,9 @@ const phase260FocusedStoryPaths = new Set([
   "/dev/storybook/components/forms/combobox",
   "/dev/storybook/components/data/data_table",
   "/dev/storybook/components/data/data_panel",
+  "/dev/storybook/components/data/stale_banner",
+  "/dev/storybook/components/data/coverage_verdict",
+  "/dev/storybook/data_display/data_table",
   "/dev/storybook/forms/field",
   "/dev/storybook/foundations/index",
   "/dev/storybook/primitives/button",
@@ -1196,7 +1252,8 @@ const reportedStorySources = [
 ];
 const reportedStoryPaths = new Set([
   "/dev/storybook/states/data_state",
-  "/dev/storybook/data_display/data_table",
+  "/dev/storybook/components/data/data_table",
+  "/dev/storybook/components/data/data_panel",
   "/dev/storybook/forms/field",
   "/dev/storybook/foundations/index",
   "/dev/storybook/groups/operator_groups",
@@ -1214,7 +1271,6 @@ const phase259PageStoryPaths = new Set([
   "/dev/storybook/primitives/button",
   "/dev/storybook/forms/field",
   "/dev/storybook/states/data_state",
-  "/dev/storybook/data_display/data_table",
   "/dev/storybook/overlays/disclosures",
   "/dev/storybook/groups/operator_groups",
   "/dev/storybook/patterns/operator_patterns",
@@ -1285,6 +1341,10 @@ const phase260SourcePaths = [
   "examples/threadline_phoenix/storybook/components/data/index.exs",
   "examples/threadline_phoenix/storybook/components/data/data_table.story.exs",
   "examples/threadline_phoenix/storybook/components/data/data_panel.story.exs",
+  "examples/threadline_phoenix/storybook/components/data/stale_banner.story.exs",
+  "examples/threadline_phoenix/storybook/components/data/coverage_verdict.story.exs",
+  "examples/threadline_phoenix/storybook/data_display/data_table.story.exs",
+  "lib/threadline/operator_surface/live/coverage_live/components.ex",
   "examples/threadline_phoenix/storybook/forms/field.story.exs",
   "examples/threadline_phoenix/storybook/primitives/button.story.exs",
   "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
@@ -1745,9 +1805,14 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       continue;
     }
 
-    const component = variationBlock.locator(`#${variation.componentId}`);
+    const component =
+      "componentSelector" in variation
+        ? variationBlock.locator(variation.componentSelector)
+        : variationBlock.locator(`#${variation.componentId}`);
     let semantic = component;
-    if (
+    if ("componentSelector" in variation) {
+      semantic = page.getByRole(variation.role, { name: variation.name, exact: true });
+    } else if (
       variation.role === "button" ||
       variation.role === "link" ||
       (variation.role === "img" && variation.name !== "")
@@ -1760,7 +1825,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       "dataTable" in variation && variation.dataTable.rows.length === 0 && width < 1280;
     if (emptyResponsiveTable) await expect(component).toBeAttached();
     else await expect(semantic).toBeVisible();
-    await expect(component).toHaveAttribute("id", variation.componentId);
+    if ("componentId" in variation) await expect(component).toHaveAttribute("id", variation.componentId);
     if ("textParts" in variation) {
       const children = component.locator(":scope > *");
       await expect(children).toHaveCount(variation.textParts.length);
@@ -1899,6 +1964,16 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       if ("alert" in variation.dataPanel) await expect(component.getByRole("alert")).toBeVisible();
       if ("stale" in variation.dataPanel) {
         await expect(panel.locator('.tl-alert--warning[role="status"]')).toHaveText(variation.dataPanel.stale);
+      }
+    }
+    if ("coverageHeading" in variation) {
+      await expect(component.locator(".tl-coverage-verdict__title")).toHaveText(variation.coverageHeading);
+      const counts = component.locator(".tl-coverage-verdict__count");
+      await expect(counts).toHaveCount(variation.coverageCounts.length);
+      for (const [index, expected] of variation.coverageCounts.entries()) {
+        const count = counts.nth(index);
+        await expect(count.locator("dt")).toHaveText(expected.label);
+        await expect(count.locator("dd")).toHaveText(expected.value);
       }
     }
     if ("errorSummary" in variation) {
@@ -2062,7 +2137,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
 
     componentProofs.push({
       variationId: variation.id,
-      componentId: variation.componentId,
+      componentId: "componentId" in variation ? variation.componentId : null,
       role: variation.role,
       accessibleName: variation.name || null,
       renderedText:
@@ -3122,11 +3197,11 @@ async function collectReportedStoryLayout(
     const layout = await measureVisibleStoryContent(page);
     let requiredContent: Record<string, unknown> | null = null;
 
-    if (story.path === "/dev/storybook/data_display/data_table") {
+    if (story.path === "/dev/storybook/components/data/data_panel") {
       const selector = dataTablePanelChecks.map(({ selector: panelSelector }) => panelSelector).join(", ");
       const actualPanelIds = await page.locator(selector).evaluateAll((elements) => elements.map((element) => element.id).sort());
       const expectedPanelIds = dataTablePanelChecks.map(({ id }) => id).sort();
-      expect.soft(actualPanelIds, `Data Table must retain the exact required state panel set at ${width}px`).toEqual(expectedPanelIds);
+      expect.soft(actualPanelIds, `Data Panel must retain the exact required state set at ${width}px`).toEqual(expectedPanelIds);
 
       const panelObservations = [];
       for (const panel of dataTablePanelChecks) {
@@ -3136,16 +3211,16 @@ async function collectReportedStoryLayout(
           observation: await assertRequiredStoryText(
             page.locator(panel.selector),
             panel.text,
-            `Data Table ${panel.id} at ${width}px`,
+            `Data Panel ${panel.id} at ${width}px`,
           ),
         });
       }
 
       let negativeControl = null;
       if (width === 1280) {
-        const errorPanel = dataTablePanelChecks.find(({ id }) => id === "storybook-error-panel-region-error")!;
+        const errorPanel = dataTablePanelChecks.find(({ id }) => id === "data-panel-story-single-error-region-error")!;
         negativeControl = await runHiddenStoryTextNegativeControl(page.locator(errorPanel.selector), errorPanel.text);
-        expect.soft(negativeControl.passed, "the visibility predicate must reject a hidden Data Table error state").toBe(true);
+        expect.soft(negativeControl.passed, "the visibility predicate must reject hidden Data Panel error text").toBe(true);
       }
 
       requiredContent = { expectedPanelIds, actualPanelIds, panelObservations, negativeControl };
@@ -3191,7 +3266,7 @@ async function collectReportedStoryLayout(
       target.clippingAncestors.filter((ancestor) =>
         !(
           [
-            "/dev/storybook/data_display/data_table",
+            "/dev/storybook/components/data/data_table",
             "/dev/storybook/operations/exports",
             "/dev/storybook/operations/retention",
           ].includes(story.path) &&
@@ -3248,7 +3323,7 @@ async function collectReportedStoryLayout(
   }
 
   let tableScroll = null;
-  if (story.path === "/dev/storybook/data_display/data_table") {
+  if (story.path === "/dev/storybook/components/data/data_table") {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
     tableScroll = await inspectDataTableScroll(page);
@@ -3265,7 +3340,7 @@ async function collectReportedStoryLayout(
 
   if (
     movedVertically &&
-    ["data display", "operations export"].includes(story.category)
+    ["data display", "data table", "data panel", "operations export"].includes(story.category)
   ) {
     lowerScreenshot = await retainEvidence(
       testInfo,
@@ -3620,24 +3695,35 @@ async function collectReportedStoryScenario(
       break;
     }
     case "/dev/storybook/data_display/data_table": {
-      const table = page.locator(".tl-table-wrap table").first();
-      const tableText = (await table.innerText()).trim();
-      const panels = await page
-        .locator("#storybook-data-panel, #storybook-loading-panel, #storybook-empty-panel, #storybook-error-panel")
-        .evaluateAll((elements) =>
-          elements.map((element) => ({
-            id: element.id,
-            className: typeof element.className === "string" ? element.className : "",
-            text: (element.textContent ?? "").trim().replace(/\s+/g, " "),
-          })),
-        );
-
-      scenario = {
-        populatedTableText: tableText,
-        panelProjections: panels,
-        statesInStoryText: await page.locator(".threadline-ui[data-tl-theme]").first().innerText(),
-        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
-      };
+      const nativeDocumentation = await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
+      const docBody = page.locator("#psb-doc-next").first();
+      const ownerLinks = await docBody.locator('a[href^="/dev/storybook/components/"]').evaluateAll((links) =>
+        links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
+      );
+      await expect(page.locator(".threadline-ui")).toHaveCount(0);
+      scenario = { nativeDocumentation, ownerLinks, productPreviewCount: 0 };
+      break;
+    }
+    case "/dev/storybook/components/data/data_table": {
+      const tableVariations = await page.locator(".tl-table-wrap table").evaluateAll((elements) =>
+        elements.map((table) => ({
+          id: table.id,
+          label: table.getAttribute("aria-label"),
+          rowCount: table.querySelectorAll("tbody > tr").length,
+        })),
+      );
+      scenario = { tableVariations };
+      break;
+    }
+    case "/dev/storybook/components/data/data_panel": {
+      const panelVariations = await page.locator(".tl-data-panel").evaluateAll((elements) =>
+        elements.map((panel) => ({
+          id: panel.id,
+          state: panel.getAttribute("data-state"),
+          text: (panel.textContent ?? "").trim().replace(/\s+/g, " "),
+        })),
+      );
+      scenario = { panelVariations };
       break;
     }
     case "/dev/storybook/overlays/disclosures": {
@@ -4363,6 +4449,94 @@ test("Phase260 focused component guide (primitives/button)", async ({ page }, te
   console.info(`[phase-260 component guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
 });
 
+test("Phase260 focused component guide (data_display/data_table)", async ({ page }, testInfo) => {
+  const storyPath = "/dev/storybook/data_display/data_table";
+  const evidenceTarget = evidenceTargetForStory(testInfo, storyPath);
+  expect(evidenceTarget.phase).toBe("260");
+  expect(evidenceTarget.state).toBe("after");
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const finishResourceCapture = beginResourceCapture(page);
+  await page.goto(storyPath);
+  const resources = await finishResourceCapture();
+  const servingIdentity = collectServingIdentity(page, storyPath, resources);
+  assertServingIdentity(servingIdentity);
+  expect(servingIdentity.candidate.dirtyPaths, "guide evidence uses a committed clean source revision").toEqual([]);
+  expect(
+    servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/data_display/data_table.story.exs"],
+  ).toMatch(/^[a-f0-9]{64}$/);
+
+  const identityArtifact = await retainEvidence(
+    testInfo,
+    "data-display-component-guide-serving-identity.json",
+    `${JSON.stringify(servingIdentity, null, 2)}\n`,
+    "application/json",
+    evidenceTarget,
+  );
+  const documentation = await inspectPageStoryDocumentation(page, storyPath);
+  const docBody = page.locator("#psb-doc-next").first();
+  const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/"]');
+  const expectedHrefs = [
+    "/dev/storybook/components/display/ref",
+    "/dev/storybook/components/display/kv",
+    "/dev/storybook/components/display/code_block",
+    "/dev/storybook/components/page/page_header",
+    "/dev/storybook/components/page/pager",
+    "/dev/storybook/components/page/toolbar",
+    "/dev/storybook/components/page/detail_header",
+    "/dev/storybook/components/page/tabs",
+    "/dev/storybook/components/page/segmented_control",
+    "/dev/storybook/components/data/data_table",
+    "/dev/storybook/components/data/data_panel",
+  ];
+  await expect(ownerLinks).toHaveCount(expectedHrefs.length);
+  const hrefs = await ownerLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
+  expect(hrefs).toEqual(expectedHrefs);
+  for (const href of hrefs) {
+    const link = docBody.locator(`a[href="${href}"]`);
+    expect(await link.evaluate((element) => element.closest(".threadline-ui") === null)).toBe(true);
+    const response = await page.request.get(new URL(href ?? "", page.url()).toString());
+    expect(response.status(), `${href} resolves to an individual component story`).toBe(200);
+  }
+
+  const renderedLinks = page.getByRole("navigation", { name: "Data Display components" }).getByRole("link");
+  await expect(renderedLinks).toHaveCount(expectedHrefs.length);
+  expect(await renderedLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")))).toEqual(expectedHrefs);
+  await expect(page.locator(".threadline-ui"), "the guide contains no Threadline product preview").toHaveCount(0);
+
+  const viewports = [];
+  for (const width of [320, 375, 1280]) {
+    for (const shellMode of ["light", "dark"] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await setStorybookColorMode(page, shellMode);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const layout = await page.evaluate(() => ({
+        documentWidth: document.documentElement.clientWidth,
+        documentScrollWidth: document.documentElement.scrollWidth,
+        horizontalOverflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      }));
+      expect(layout.horizontalOverflow, `the Data Display guide stays contained at ${width}px`).toBe(0);
+      const screenshotPath = await retainEvidence(
+        testInfo,
+        `data-display-guide-${width}-${shellMode}.png`,
+        await page.screenshot({ animations: "disabled", fullPage: true }),
+        "image/png",
+        evidenceTarget,
+      );
+      viewports.push({ width, shellMode, ...layout, screenshotPath });
+    }
+  }
+
+  const receiptArtifact = await retainEvidence(
+    testInfo,
+    "data-display-component-guide-responsive-links.json",
+    `${JSON.stringify({ route: storyPath, documentation, links: hrefs, viewports }, null, 2)}\n`,
+    "application/json",
+    evidenceTarget,
+  );
+  console.info(`[phase-260 Data Display guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
+});
+
 for (const story of representativeStories) {
     test(`renders the representative ${story.category} story`, async ({ page }, testInfo) => {
       if (reportedStoryPaths.has(story.path)) {
@@ -4467,8 +4641,7 @@ for (const story of representativeStories) {
       }
 
       await page.goto(story.path);
-
-      await expectThreadlinePreview(page, story.marker);
+      await expectRepresentativeStory(page, story);
     });
   }
 
@@ -4480,7 +4653,7 @@ for (const story of representativeStories) {
 
       for (const story of representativeStories.filter(({ path }) => path !== coverageStoryPath)) {
         await page.goto(story.path);
-        await expectThreadlinePreview(page, story.marker);
+        await expectRepresentativeStory(page, story);
       }
     });
   }

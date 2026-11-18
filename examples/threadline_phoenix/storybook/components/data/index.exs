@@ -8,4 +8,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.DataIndex do
 
   def entry("data_table"), do: [name: "Data Table", index: 0]
   def entry("data_panel"), do: [name: "Data Panel", index: 1]
+  def entry("stale_banner"), do: [name: "Stale Banner", index: 2]
+  def entry("coverage_verdict"), do: [name: "Coverage Verdict", index: 3]
 end

@@ -48,11 +48,19 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     {"accordion", ["<UI.Overlay.accordion"]}
   ]
 
-  @data_display_contracts [
-    {"data table", ["<UI.Data.data_table"]},
-    {"data panel", ["<UI.Data.data_panel"]},
-    {"detail header", ["<UI.Page.detail_header"]},
-    {"toolbar", ["<UI.Page.toolbar"]}
+  @data_display_component_stories [
+    {"components/display/ref.story.exs", "def function, do: &UI.Display.ref/1", "long_id"},
+    {"components/display/kv.story.exs", "def function, do: &UI.Display.kv/1",
+     "timezone_boundary"},
+    {"components/display/code_block.story.exs", "def function, do: &UI.Display.code_block/1",
+     "long_string"},
+    {"components/page/detail_header.story.exs", "def function, do: &UI.Page.detail_header/1",
+     "detail-header"},
+    {"components/page/toolbar.story.exs", "def function, do: &UI.Page.toolbar/1", "disabled"},
+    {"components/data/data_table.story.exs", "def function, do: &UI.Data.data_table/1",
+     "long_id"},
+    {"components/data/data_panel.story.exs", "def function, do: &UI.Data.data_panel/1",
+     "pagination_boundary"}
   ]
 
   @group_story_ids [
@@ -789,7 +797,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute template =~ "UI.Display.value"
   end
 
-  test "state, data display, and disclosure stories keep notes native and product samples intact" do
+  test "state and disclosure stories keep notes native and product samples intact" do
     stories = [
       {
         "states/data_state.story.exs",
@@ -804,22 +812,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "<UI.Data.error_state",
           "@fixtures.null_fields",
           "@fixtures.pagination_boundary"
-        ]
-      },
-      {
-        "data_display/data_table.story.exs",
-        "Data Display examples",
-        "Threadline.OperatorSurface.StressFixtures",
-        "These static examples do not query host data or establish mounted permissions.",
-        [
-          "<UI.Page.detail_header",
-          "<UI.Page.toolbar",
-          "<UI.Data.data_table",
-          "id=\"storybook-data-panel\"",
-          "id=\"storybook-loading-panel\"",
-          "id=\"storybook-empty-panel\"",
-          "id=\"storybook-error-panel\"",
-          "<UI.Display.code_block"
         ]
       },
       {
@@ -979,6 +971,54 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert panel =~ "slots: [data_slot()]"
   end
 
+  test "Stale Banner and Coverage Verdict own focused Data component stories" do
+    assert_component_story_contract!(
+      ThreadlinePhoenixWeb.Storybook.Components.Data.StaleBannerStory,
+      "components/data/stale_banner.story.exs",
+      Threadline.OperatorSurface.UI.Data,
+      :stale_banner,
+      ~w(ordinary long_object_label)a,
+      "Data",
+      true
+    )
+
+    stale_banner = story_file!("components/data/stale_banner.story.exs")
+    assert stale_banner =~ "Fixtures.sample(\"stale\")"
+    assert stale_banner =~ "Fixtures.sample(\"long_string\")"
+    assert stale_banner =~ "stale-banner-story-single-long-object-label"
+
+    coverage_module = ThreadlinePhoenixWeb.Storybook.Components.Data.CoverageVerdictStory
+    Code.ensure_loaded!(coverage_module)
+    renderer = apply(coverage_module, :function, [])
+
+    assert {:module, Threadline.OperatorSurface.Live.CoverageLive.Components} =
+             :erlang.fun_info(renderer, :module)
+
+    assert {:name, :coverage_verdict} = :erlang.fun_info(renderer, :name)
+    assert {:arity, 1} = :erlang.fun_info(renderer, :arity)
+
+    [variation] = apply(coverage_module, :variations, [])
+    assert variation.id == :tracked_ready
+    assert variation.description != ""
+    assert variation.note != ""
+    assert variation.attributes.schema == "public"
+    assert variation.attributes.snapshot.covered_count == 3
+    assert variation.attributes.snapshot.uncovered_count == 0
+    assert variation.attributes.snapshot.expected_uncovered_count == 1
+
+    coverage_verdict = story_file!("components/data/coverage_verdict.story.exs")
+    assert coverage_verdict =~ "def function, do: &Components.coverage_verdict/1"
+    assert coverage_verdict =~ "fixture.coverage-readiness-ordinary"
+    assert coverage_verdict =~ "3 covered tables, 0 needing capture, and 1 expected gap"
+    assert coverage_verdict =~ "threadline_preview theme=\"dark\""
+    assert coverage_verdict =~ "PhoenixStorybook provides the"
+    refute coverage_verdict =~ "route.coverage"
+
+    data_index = story_file!("components/data/index.exs")
+    assert data_index =~ ~s|entry("stale_banner"), do: [name: "Stale Banner"|
+    assert data_index =~ ~s|entry("coverage_verdict"), do: [name: "Coverage Verdict"|
+  end
+
   test "Modal and Drawer keep Storybook documentation outside product compositions" do
     overlay_stories = [
       {
@@ -1127,25 +1167,50 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            "the destructive-action negative control must reject event wiring"
   end
 
-  test "data-display stories cover the UI-SPEC minimum with representative ugly data" do
-    source = story_file!("data_display/data_table.story.exs") <> "\n" <> helper_sources()
+  test "Data Display guide links to native component owners outside product previews" do
+    source = story_file!("data_display/data_table.story.exs")
+    [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
+    [render] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
 
-    for {component, markers} <- @data_display_contracts do
-      assert rendered_or_source_backed?(source, component, markers),
-             "missing data-display Storybook coverage or source-backed rationale for #{component}"
-    end
+    assert doc =~ "Data Display component guide"
 
-    for ugly_case <- [
-          "long_id",
-          "null_fields",
-          "mixed_severity",
-          "pagination_boundary",
-          "timezone_boundary",
-          "disabled",
-          "error",
-          "empty"
+    assert doc =~
+             "Fixture provenance: individual component stories use deterministic Storybook fixtures."
+
+    assert doc =~ "This guide is documentation only"
+    refute render =~ "threadline_preview"
+    refute render =~ "threadline-ui"
+
+    for href <- [
+          "/dev/storybook/components/display/ref",
+          "/dev/storybook/components/display/kv",
+          "/dev/storybook/components/display/code_block",
+          "/dev/storybook/components/page/page_header",
+          "/dev/storybook/components/page/pager",
+          "/dev/storybook/components/page/toolbar",
+          "/dev/storybook/components/page/detail_header",
+          "/dev/storybook/components/page/tabs",
+          "/dev/storybook/components/page/segmented_control",
+          "/dev/storybook/components/data/data_table",
+          "/dev/storybook/components/data/data_panel"
         ] do
-      assert source =~ ugly_case, "missing data-display ugly-data case #{ugly_case}"
+      assert doc =~ href
+      assert render =~ href
+    end
+  end
+
+  test "Data Display component stories own focused production renderers and fixtures" do
+    for {path, renderer, fixture_marker} <- @data_display_component_stories do
+      source = story_file!(path)
+
+      assert source =~ "use PhoenixStorybook.Story, :component",
+             "#{path} must be a component story"
+
+      assert source =~ renderer, "#{path} must bind its production renderer"
+      assert source =~ "def variations do", "#{path} must own variations separately"
+
+      assert source =~ fixture_marker,
+             "#{path} must retain fixture provenance for #{fixture_marker}"
     end
   end
 
@@ -1837,7 +1902,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert Enum.all?(variations, &(is_binary(&1.note) and String.trim(&1.note) != ""))
 
-    unless allow_explicit_id do
+    if allow_explicit_id do
+      explicit_ids = Enum.map(variations, &Map.get(&1.attributes, :id))
+      assert Enum.all?(explicit_ids, &is_binary/1), "every explicit component ID must be present"
+
+      assert length(explicit_ids) == length(Enum.uniq(explicit_ids)),
+             "component IDs must be unique"
+    else
       refute Enum.any?(variations, &Map.has_key?(&1.attributes, :id)),
              "PhoenixStorybook generates stable per-variation component IDs"
     end
