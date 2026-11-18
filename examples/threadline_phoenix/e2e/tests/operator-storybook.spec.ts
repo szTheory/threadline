@@ -916,7 +916,7 @@ const phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.tooltip/1",
     purpose: "Tooltip component variations",
-    fixture: "reconnecting-source copy, Fixtures.sample(\"long_string\"), and Fixtures.sample(\"non_ascii\")",
+    fixture: "a reconnecting-source explanation and the shared long_string and non_ascii samples",
     fixtureDetails: "trigger association plus short, long and Unicode tooltip copy",
     limitation: "The production renderer always emits the tooltip node and has no open/close control; these examples verify content and association only.",
     variations: [
@@ -933,7 +933,7 @@ const phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.popover/1",
     purpose: "Popover component variations",
-    fixture: "retention.default plus shared long_string and non_ascii samples",
+    fixture: "retention policy metadata plus shared long_string and non_ascii samples",
     fixtureDetails: "separately anchored closed, openable policy and long-content previews",
     limitation: "The local dialog preview does not read mounted host policy or establish host authorization or focus lifecycle.",
     variations: [
@@ -950,7 +950,7 @@ const phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.dropdown/1",
     purpose: "Dropdown component variations",
-    fixture: "disabled CSV and NDJSON samples plus Fixtures.sample(\"long_string\")",
+    fixture: "shared long_string sample",
     fixtureDetails: "each menu has disabled items without href destinations",
     limitation: "Static menu items do not start downloads; the mounted Timeline owns real exports.",
     variations: [
