@@ -179,7 +179,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert Enum.all?(link_variations, &(is_binary(&1.note) and String.trim(&1.note) != ""))
 
     link_source = story_file!("components/actions/link.story.exs")
-    assert link_source =~ "def function, do: &link_for_story/1"
+    assert link_source =~ "def function, do: &__MODULE__.link_for_story/1"
     assert link_source =~ "def link_for_story(assigns), do: UI.Actions.link(assigns)"
     assert link_source =~ "use PhoenixStorybook.Story, :component"
     refute link_source =~ "preview_section"

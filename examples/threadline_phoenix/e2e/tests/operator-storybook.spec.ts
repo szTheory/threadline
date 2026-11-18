@@ -93,7 +93,7 @@ const phase260FocusedStories = [
     variations: [
       { id: "deep", componentId: "link-story-single-deep", role: "link", name: "Open audit transaction", text: "Open audit transaction", href: "#transaction-detail", state: "local deep-link example", fixture: "stable operator label" },
       { id: "back", componentId: "link-story-single-back", role: "link", name: "Return to Timeline", text: "Return to Timeline", href: "#timeline", state: "local back-link example", fixture: "component_assigns(\"primitives\").link.label" },
-      { id: "long_reference", componentId: "link-story-single-long-reference", role: "link", name: "Open Audit Change chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline", text: "Open Audit Change chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline", href: "#audit-change", state: "long local reference", fixture: "Fixtures.sample(\"long_id\")" },
+      { id: "long_reference", componentId: "link-story-single-long-reference", role: "link", name: "Open Audit Change chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", text: "Open Audit Change chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", href: "#audit-change", state: "long local reference", fixture: "Fixtures.sample(\"long_id\")" },
     ],
   },
 ] as const;
@@ -3197,7 +3197,9 @@ test("Phase260 focused component retained primitive gallery (primitives/button)"
   await expect(openTransactionButtons.first()).toBeVisible();
   await expect(openTransactionButtons.nth(1)).toBeVisible();
   await expect(preview.getByRole("link", { name: "Return to Timeline", exact: true })).toHaveAttribute("href", "/audit");
-  await expect(preview.getByRole("status")).toContainText("Loading Timeline Entry");
+  const loadingTimeline = preview.getByRole("status").filter({ hasText: "Loading Timeline Entry" });
+  await expect(loadingTimeline, "the retained gallery keeps its loading example").toHaveCount(1);
+  await expect(loadingTimeline).toContainText("Loading Timeline Entry");
   await expectNoHorizontalOverflow(page);
 });
 

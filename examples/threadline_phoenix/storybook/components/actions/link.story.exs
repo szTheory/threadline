@@ -26,7 +26,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory do
     }
   end
 
-  def function, do: &link_for_story/1
+  def function, do: &__MODULE__.link_for_story/1
 
   def link_for_story(assigns), do: UI.Actions.link(assigns)
 
