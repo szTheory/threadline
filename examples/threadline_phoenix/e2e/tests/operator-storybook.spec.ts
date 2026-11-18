@@ -98,12 +98,11 @@ const representativeStories = [
     marker: "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
   },
 ];
-const phase260FocusedStories = [
+let phase260FocusedStories = [
   {
     name: "Stat Tile",
     path: "/dev/storybook/components/display/stat_tile",
     routeKey: "components/display/stat_tile",
-    sourcePath: "examples/threadline_phoenix/storybook/components/display/stat_tile.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.stat_tile/1",
     purpose: "Stat Tile component variations",
@@ -121,7 +120,6 @@ const phase260FocusedStories = [
     name: "Reference",
     path: "/dev/storybook/components/display/ref",
     routeKey: "components/display/ref",
-    sourcePath: "examples/threadline_phoenix/storybook/components/display/ref.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.ref/1",
     purpose: "Reference component variations",
@@ -139,7 +137,6 @@ const phase260FocusedStories = [
     name: "Key Value",
     path: "/dev/storybook/components/display/kv",
     routeKey: "components/display/kv",
-    sourcePath: "examples/threadline_phoenix/storybook/components/display/kv.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.kv/1",
     purpose: "Key Value component variations",
@@ -157,7 +154,6 @@ const phase260FocusedStories = [
     name: "Code Block",
     path: "/dev/storybook/components/display/code_block",
     routeKey: "components/display/code_block",
-    sourcePath: "examples/threadline_phoenix/storybook/components/display/code_block.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.code_block/1",
     purpose: "Code Block component variations",
@@ -175,7 +171,6 @@ const phase260FocusedStories = [
     name: "Button",
     path: "/dev/storybook/components/actions/button",
     routeKey: "components/actions/button",
-    sourcePath: "examples/threadline_phoenix/storybook/components/actions/button.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/actions.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Actions.button/1",
     purpose: "Button component variations",
@@ -198,7 +193,6 @@ const phase260FocusedStories = [
     name: "Icon Button",
     path: "/dev/storybook/components/actions/icon_button",
     routeKey: "components/actions/icon_button",
-    sourcePath: "examples/threadline_phoenix/storybook/components/actions/icon_button.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/actions.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Actions.icon_button/1",
     purpose: "Icon Button component variations",
@@ -215,7 +209,6 @@ const phase260FocusedStories = [
     name: "Link",
     path: "/dev/storybook/components/actions/link",
     routeKey: "components/actions/link",
-    sourcePath: "examples/threadline_phoenix/storybook/components/actions/link.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/actions.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Actions.link/1",
     purpose: "Link component variations",
@@ -232,7 +225,6 @@ const phase260FocusedStories = [
     name: "Badge",
     path: "/dev/storybook/components/display/badge",
     routeKey: "components/display/badge",
-    sourcePath: "examples/threadline_phoenix/storybook/components/display/badge.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.badge/1",
     purpose: "Badge component variations",
@@ -254,7 +246,6 @@ const phase260FocusedStories = [
     name: "Alert",
     path: "/dev/storybook/components/display/alert",
     routeKey: "components/display/alert",
-    sourcePath: "examples/threadline_phoenix/storybook/components/display/alert.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.alert/1",
     purpose: "Alert component variations",
@@ -273,7 +264,6 @@ const phase260FocusedStories = [
     name: "Divider",
     path: "/dev/storybook/components/display/divider",
     routeKey: "components/display/divider",
-    sourcePath: "examples/threadline_phoenix/storybook/components/display/divider.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.divider/1",
     purpose: "Divider component variations",
@@ -289,7 +279,6 @@ const phase260FocusedStories = [
     name: "Spinner",
     path: "/dev/storybook/components/display/spinner",
     routeKey: "components/display/spinner",
-    sourcePath: "examples/threadline_phoenix/storybook/components/display/spinner.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.spinner/1",
     purpose: "Spinner component variations",
@@ -305,7 +294,6 @@ const phase260FocusedStories = [
     name: "Avatar",
     path: "/dev/storybook/components/display/avatar",
     routeKey: "components/display/avatar",
-    sourcePath: "examples/threadline_phoenix/storybook/components/display/avatar.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.avatar/1",
     purpose: "Avatar component variations",
@@ -321,7 +309,6 @@ const phase260FocusedStories = [
     name: "Card",
     path: "/dev/storybook/components/display/card",
     routeKey: "components/display/card",
-    sourcePath: "examples/threadline_phoenix/storybook/components/display/card.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.card/1",
     purpose: "Card component variations",
@@ -338,7 +325,6 @@ const phase260FocusedStories = [
     name: "Stack",
     path: "/dev/storybook/components/display/stack",
     routeKey: "components/display/stack",
-    sourcePath: "examples/threadline_phoenix/storybook/components/display/stack.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.stack/1",
     purpose: "Stack component variations",
@@ -356,7 +342,6 @@ const phase260FocusedStories = [
     name: "Cluster",
     path: "/dev/storybook/components/display/cluster",
     routeKey: "components/display/cluster",
-    sourcePath: "examples/threadline_phoenix/storybook/components/display/cluster.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.cluster/1",
     purpose: "Cluster component variations",
@@ -374,7 +359,6 @@ const phase260FocusedStories = [
     name: "Page Header",
     path: "/dev/storybook/components/page/page_header",
     routeKey: "components/page/page_header",
-    sourcePath: "examples/threadline_phoenix/storybook/components/page/page_header.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.page_header/1",
     purpose: "Page Header component variations",
@@ -391,7 +375,6 @@ const phase260FocusedStories = [
     name: "Pager",
     path: "/dev/storybook/components/page/pager",
     routeKey: "components/page/pager",
-    sourcePath: "examples/threadline_phoenix/storybook/components/page/pager.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.pager/1",
     purpose: "Pager component variations",
@@ -410,7 +393,6 @@ const phase260FocusedStories = [
     name: "Toolbar",
     path: "/dev/storybook/components/page/toolbar",
     routeKey: "components/page/toolbar",
-    sourcePath: "examples/threadline_phoenix/storybook/components/page/toolbar.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.toolbar/1",
     purpose: "Toolbar component variations",
@@ -427,7 +409,6 @@ const phase260FocusedStories = [
     name: "Detail Header",
     path: "/dev/storybook/components/page/detail_header",
     routeKey: "components/page/detail_header",
-    sourcePath: "examples/threadline_phoenix/storybook/components/page/detail_header.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.detail_header/1",
     purpose: "Detail Header component variations",
@@ -445,7 +426,6 @@ const phase260FocusedStories = [
     name: "Label",
     path: "/dev/storybook/components/forms/label",
     routeKey: "components/forms/label",
-    sourcePath: "examples/threadline_phoenix/storybook/components/forms/label.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.label/1",
     purpose: "Label component variations",
@@ -462,7 +442,6 @@ const phase260FocusedStories = [
     name: "Help",
     path: "/dev/storybook/components/forms/help",
     routeKey: "components/forms/help",
-    sourcePath: "examples/threadline_phoenix/storybook/components/forms/help.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.help/1",
     purpose: "Help component variations",
@@ -479,7 +458,6 @@ const phase260FocusedStories = [
     name: "Error",
     path: "/dev/storybook/components/forms/error",
     routeKey: "components/forms/error",
-    sourcePath: "examples/threadline_phoenix/storybook/components/forms/error.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.error/1",
     purpose: "Error component variations",
@@ -495,7 +473,6 @@ const phase260FocusedStories = [
     name: "Input",
     path: "/dev/storybook/components/forms/input",
     routeKey: "components/forms/input",
-    sourcePath: "examples/threadline_phoenix/storybook/components/forms/input.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.input/1",
     purpose: "Input component variations",
@@ -515,7 +492,6 @@ const phase260FocusedStories = [
     name: "Field",
     path: "/dev/storybook/components/forms/field",
     routeKey: "components/forms/field",
-    sourcePath: "examples/threadline_phoenix/storybook/components/forms/field.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.field/1",
     purpose: "Field component variations",
@@ -534,7 +510,6 @@ const phase260FocusedStories = [
     name: "Error Summary",
     path: "/dev/storybook/components/forms/error_summary",
     routeKey: "components/forms/error_summary",
-    sourcePath: "examples/threadline_phoenix/storybook/components/forms/error_summary.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.error_summary/1",
     purpose: "Error Summary component variations",
@@ -551,7 +526,6 @@ const phase260FocusedStories = [
     name: "Field Group",
     path: "/dev/storybook/components/forms/field_group",
     routeKey: "components/forms/field_group",
-    sourcePath: "examples/threadline_phoenix/storybook/components/forms/field_group.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.field_group/1",
     purpose: "Field Group component variations",
@@ -567,7 +541,6 @@ const phase260FocusedStories = [
     name: "Radio",
     path: "/dev/storybook/components/forms/radio",
     routeKey: "components/forms/radio",
-    sourcePath: "examples/threadline_phoenix/storybook/components/forms/radio.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.radio/1",
     purpose: "Radio component variations",
@@ -585,7 +558,6 @@ const phase260FocusedStories = [
     name: "Switch",
     path: "/dev/storybook/components/forms/switch",
     routeKey: "components/forms/switch",
-    sourcePath: "examples/threadline_phoenix/storybook/components/forms/switch.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.switch/1",
     purpose: "Switch component variations",
@@ -602,7 +574,6 @@ const phase260FocusedStories = [
     name: "Combobox",
     path: "/dev/storybook/components/forms/combobox",
     routeKey: "components/forms/combobox",
-    sourcePath: "examples/threadline_phoenix/storybook/components/forms/combobox.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.combobox/1",
     purpose: "Combobox component variations",
@@ -619,7 +590,6 @@ const phase260FocusedStories = [
     name: "Data Table",
     path: "/dev/storybook/components/data/data_table",
     routeKey: "components/data/data_table",
-    sourcePath: "examples/threadline_phoenix/storybook/components/data/data_table.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.data_table/1",
     purpose: "Data Table component variations",
@@ -639,7 +609,6 @@ const phase260FocusedStories = [
     name: "Data Panel",
     path: "/dev/storybook/components/data/data_panel",
     routeKey: "components/data/data_panel",
-    sourcePath: "examples/threadline_phoenix/storybook/components/data/data_panel.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.data_panel/1",
     purpose: "Data Panel component variations",
@@ -658,7 +627,6 @@ const phase260FocusedStories = [
     name: "Stale Banner",
     path: "/dev/storybook/components/data/stale_banner",
     routeKey: "components/data/stale_banner",
-    sourcePath: "examples/threadline_phoenix/storybook/components/data/stale_banner.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.stale_banner/1",
     purpose: "Stale Banner component variations",
@@ -674,7 +642,6 @@ const phase260FocusedStories = [
     name: "Coverage Verdict",
     path: "/dev/storybook/components/data/coverage_verdict",
     routeKey: "components/data/coverage_verdict",
-    sourcePath: "examples/threadline_phoenix/storybook/components/data/coverage_verdict.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/live/coverage_live/components.ex",
     productionFunction: "Threadline.OperatorSurface.Live.CoverageLive.Components.coverage_verdict/1",
     purpose: "Coverage Verdict component variation",
@@ -689,7 +656,6 @@ const phase260FocusedStories = [
     name: "Empty State",
     path: "/dev/storybook/components/data/empty_state",
     routeKey: "components/data/empty_state",
-    sourcePath: "examples/threadline_phoenix/storybook/components/data/empty_state.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.empty_state/1",
     purpose: "Empty State component variations",
@@ -705,7 +671,6 @@ const phase260FocusedStories = [
     name: "Error State",
     path: "/dev/storybook/components/data/error_state",
     routeKey: "components/data/error_state",
-    sourcePath: "examples/threadline_phoenix/storybook/components/data/error_state.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.error_state/1",
     purpose: "Error State component variations",
@@ -721,7 +686,6 @@ const phase260FocusedStories = [
     name: "Loading State",
     path: "/dev/storybook/components/data/loading_state",
     routeKey: "components/data/loading_state",
-    sourcePath: "examples/threadline_phoenix/storybook/components/data/loading_state.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.loading_state/1",
     purpose: "Loading State component variations",
@@ -737,7 +701,6 @@ const phase260FocusedStories = [
     name: "Loading",
     path: "/dev/storybook/states/loading",
     routeKey: "states/loading",
-    sourcePath: "examples/threadline_phoenix/storybook/states/loading.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
     purpose: "Loading semantic state",
@@ -752,7 +715,6 @@ const phase260FocusedStories = [
     name: "Fallback Error",
     path: "/dev/storybook/states/fallback",
     routeKey: "states/fallback",
-    sourcePath: "examples/threadline_phoenix/storybook/states/fallback.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
     purpose: "Fallback error state",
@@ -767,7 +729,6 @@ const phase260FocusedStories = [
     name: "No Data",
     path: "/dev/storybook/states/no_data",
     routeKey: "states/no_data",
-    sourcePath: "examples/threadline_phoenix/storybook/states/no_data.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
     purpose: "No Data semantic state",
@@ -782,7 +743,6 @@ const phase260FocusedStories = [
     name: "Permission",
     path: "/dev/storybook/states/permission",
     routeKey: "states/permission",
-    sourcePath: "examples/threadline_phoenix/storybook/states/permission.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
     purpose: "Permission semantic state",
@@ -798,7 +758,6 @@ const phase260FocusedStories = [
     name: "Unavailable",
     path: "/dev/storybook/states/unavailable",
     routeKey: "states/unavailable",
-    sourcePath: "examples/threadline_phoenix/storybook/states/unavailable.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
     purpose: "Unavailable semantic state",
@@ -814,7 +773,6 @@ const phase260FocusedStories = [
     name: "Redacted",
     path: "/dev/storybook/states/redacted",
     routeKey: "states/redacted",
-    sourcePath: "examples/threadline_phoenix/storybook/states/redacted.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
     purpose: "Redacted semantic state",
@@ -829,7 +787,6 @@ const phase260FocusedStories = [
     name: "Pruned",
     path: "/dev/storybook/states/pruned",
     routeKey: "states/pruned",
-    sourcePath: "examples/threadline_phoenix/storybook/states/pruned.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
     purpose: "Pruned semantic state",
@@ -845,7 +802,6 @@ const phase260FocusedStories = [
     name: "Tabs",
     path: "/dev/storybook/components/page/tabs",
     routeKey: "components/page/tabs",
-    sourcePath: "examples/threadline_phoenix/storybook/components/page/tabs.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.tabs/1",
     purpose: "Tabs component variations",
@@ -862,7 +818,6 @@ const phase260FocusedStories = [
     name: "Segmented Control",
     path: "/dev/storybook/components/page/segmented_control",
     routeKey: "components/page/segmented_control",
-    sourcePath: "examples/threadline_phoenix/storybook/components/page/segmented_control.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.segmented_control/1",
     purpose: "Segmented Control component variations",
@@ -879,7 +834,6 @@ const phase260FocusedStories = [
     name: "Toast",
     path: "/dev/storybook/components/overlays/toast",
     routeKey: "components/overlays/toast",
-    sourcePath: "examples/threadline_phoenix/storybook/components/overlays/toast.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.toast/1",
     purpose: "Toast component variations",
@@ -897,7 +851,6 @@ const phase260FocusedStories = [
     name: "Reconnect Banner",
     path: "/dev/storybook/components/overlays/reconnect_banner",
     routeKey: "components/overlays/reconnect_banner",
-    sourcePath: "examples/threadline_phoenix/storybook/components/overlays/reconnect_banner.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.reconnect_banner/1",
     purpose: "Reconnect Banner component variations",
@@ -913,7 +866,6 @@ const phase260FocusedStories = [
     name: "Tooltip",
     path: "/dev/storybook/components/overlays/tooltip",
     routeKey: "components/overlays/tooltip",
-    sourcePath: "examples/threadline_phoenix/storybook/components/overlays/tooltip.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.tooltip/1",
     purpose: "Tooltip component variations",
@@ -930,7 +882,6 @@ const phase260FocusedStories = [
     name: "Popover",
     path: "/dev/storybook/components/overlays/popover",
     routeKey: "components/overlays/popover",
-    sourcePath: "examples/threadline_phoenix/storybook/components/overlays/popover.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.popover/1",
     purpose: "Popover component variations",
@@ -947,7 +898,6 @@ const phase260FocusedStories = [
     name: "Dropdown",
     path: "/dev/storybook/components/overlays/dropdown",
     routeKey: "components/overlays/dropdown",
-    sourcePath: "examples/threadline_phoenix/storybook/components/overlays/dropdown.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.dropdown/1",
     purpose: "Dropdown component variations",
@@ -964,7 +914,6 @@ const phase260FocusedStories = [
     name: "Accordion",
     path: "/dev/storybook/components/overlays/accordion",
     routeKey: "components/overlays/accordion",
-    sourcePath: "examples/threadline_phoenix/storybook/components/overlays/accordion.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.accordion/1",
     purpose: "Accordion component variations",
@@ -981,7 +930,6 @@ const phase260FocusedStories = [
     name: "Modal",
     path: "/dev/storybook/overlays/modal",
     routeKey: "overlays/modal",
-    sourcePath: "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.modal/1",
     purpose: "Destructive retention confirmation",
@@ -997,7 +945,6 @@ const phase260FocusedStories = [
     name: "Drawer",
     path: "/dev/storybook/overlays/drawer",
     routeKey: "overlays/drawer",
-    sourcePath: "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.drawer/1",
     purpose: "Audit action filter drawer",
@@ -1087,7 +1034,6 @@ const viewportWidths = [320, 375, 768];
 const reportedViewportWidths = [320, 375, 768, 1280];
 const coverageMountedEvidenceWidths = [375, 1280];
 const coverageEvidenceWidths = [320, 375, 768, 1280];
-const coverageStoryPath = "/dev/storybook/operations/coverage_readiness";
 const coverageMountedPath = "/audit/coverage?schema=public";
 const dataTablePanelChecks = [
   { id: "data-panel-story-single-populated-region-ok", selector: "#data-panel-story-single-populated-region-ok", text: "ticket.reopened" },
@@ -1332,8 +1278,75 @@ async function runHiddenStoryTextNegativeControl(locator: Locator, expectedText:
 
 const repositoryRoot = resolve(process.cwd(), "../../..");
 const exampleRoot = resolve(repositoryRoot, "examples/threadline_phoenix");
+type StorybookSourceRef = { id: string; path: string; locator: string };
+const storybookInventoryPath = resolve(
+  exampleRoot,
+  "e2e/support/operator-journey-inventory.json",
+);
+const storybookInventory = JSON.parse(readFileSync(storybookInventoryPath, "utf8"));
+const storybookResource = storybookInventory.resourceDispositions.find(
+  (resource: { id?: string }) => resource.id === "resource.storybook",
+);
+if (!storybookResource) throw new Error("Missing canonical resource.storybook source relationships");
+const storybookSourceRefs: StorybookSourceRef[] = storybookResource.sourceRefs;
+function storybookSourceRef(id: string): StorybookSourceRef {
+  const reference = storybookSourceRefs.find((candidate) => candidate.id === id);
+  if (!reference) throw new Error(`Missing canonical Storybook source reference ${id}`);
+  return reference;
+}
+
+const storybookContentPrefix = "examples/threadline_phoenix/storybook/";
+const storybookContentSourceRefs = storybookSourceRefs.filter((reference) =>
+  reference.path.startsWith(storybookContentPrefix),
+);
+const storybookContentSourcePaths = [
+  ...new Set(storybookContentSourceRefs.map((reference) => reference.path)),
+];
+function storybookRouteForSourcePath(sourcePath: string) {
+  if (!sourcePath.startsWith(storybookContentPrefix) || !sourcePath.endsWith(".story.exs")) {
+    throw new Error(`Expected a canonical Storybook story source path, got ${sourcePath}`);
+  }
+
+  return sourcePath
+    .slice(storybookContentPrefix.length)
+    .replace(/\.story\.exs$/, "");
+}
+const coverageStoryPath = `/dev/storybook/${storybookRouteForSourcePath(
+  storybookSourceRef("operations-coverage-readiness").path,
+)}`;
+
+const storyRefsByPath = new Map<string, StorybookSourceRef[]>();
+for (const reference of storybookContentSourceRefs) {
+  if (!reference.path.endsWith(".story.exs")) continue;
+  const refs = storyRefsByPath.get(reference.path) ?? [];
+  refs.push(reference);
+  storyRefsByPath.set(reference.path, refs);
+}
+const phase261CatalogStories = [...storyRefsByPath.entries()]
+  .map(([sourcePath, sourceRefs]) => {
+    const routeKey = storybookRouteForSourcePath(sourcePath);
+    return {
+      routeKey,
+      path: `/dev/storybook/${routeKey}`,
+      sourcePath,
+      sourceRefs,
+    };
+  })
+  .sort((left, right) => left.routeKey.localeCompare(right.routeKey));
+const phase261CatalogStoryPaths = new Set(
+  phase261CatalogStories.map((story) => story.path),
+);
+
+phase260FocusedStories = phase260FocusedStories.map((story) => {
+  const catalogStory = phase261CatalogStories.find(
+    (candidate) => candidate.routeKey === story.routeKey,
+  );
+  if (!catalogStory) throw new Error(`Missing canonical sourceRef for ${story.routeKey}`);
+  return { ...story, sourcePath: catalogStory.sourcePath };
+});
+
 type EvidenceTarget = {
-  phase: "local" | "257" | "258" | "259" | "260";
+  phase: "local" | "257" | "258" | "259" | "260" | "261";
   state: string;
   runId: string;
   artifactRoot: string;
@@ -1343,80 +1356,21 @@ const phase257Directory = ".planning/phases/257-trust-and-brand-the-served-story
 const phase259Directory = ".planning/phases/259-separate-storybook-notes-from-product-previews";
 const phase258Directory = ".planning/phases/258-present-coverage-readiness-with-honest-evidence";
 const phase260Directory = ".planning/phases/260-browse-individual-components-and-meaningful-variations";
-const phase260FocusedStoryPaths = new Set([
-  "/dev/storybook/components/actions/button",
-  "/dev/storybook/components/actions/icon_button",
-  "/dev/storybook/components/actions/link",
-  "/dev/storybook/components/display/badge",
-  "/dev/storybook/components/display/alert",
-  "/dev/storybook/components/display/divider",
-  "/dev/storybook/components/display/spinner",
-  "/dev/storybook/components/display/avatar",
-  "/dev/storybook/components/display/card",
-  "/dev/storybook/components/display/stack",
-  "/dev/storybook/components/display/cluster",
-  "/dev/storybook/components/display/stat_tile",
-  "/dev/storybook/components/display/ref",
-  "/dev/storybook/components/display/kv",
-  "/dev/storybook/components/display/code_block",
-  "/dev/storybook/components/page/page_header",
-  "/dev/storybook/components/page/pager",
-  "/dev/storybook/components/page/toolbar",
-  "/dev/storybook/components/page/detail_header",
-  "/dev/storybook/components/page/tabs",
-  "/dev/storybook/components/page/segmented_control",
-  "/dev/storybook/components/forms/label",
-  "/dev/storybook/components/forms/help",
-  "/dev/storybook/components/forms/error",
-  "/dev/storybook/components/forms/input",
-  "/dev/storybook/components/forms/field",
-  "/dev/storybook/components/forms/error_summary",
-  "/dev/storybook/components/forms/field_group",
-  "/dev/storybook/components/forms/radio",
-  "/dev/storybook/components/forms/switch",
-  "/dev/storybook/components/forms/combobox",
-  "/dev/storybook/components/data/data_table",
-  "/dev/storybook/components/data/data_panel",
-  "/dev/storybook/components/data/stale_banner",
-  "/dev/storybook/components/data/coverage_verdict",
-  "/dev/storybook/components/data/empty_state",
-  "/dev/storybook/components/data/error_state",
-  "/dev/storybook/components/data/loading_state",
-  "/dev/storybook/components/overlays/toast",
-  "/dev/storybook/components/overlays/reconnect_banner",
-  "/dev/storybook/components/overlays/tooltip",
-  "/dev/storybook/components/overlays/popover",
-  "/dev/storybook/components/overlays/dropdown",
-  "/dev/storybook/components/overlays/accordion",
-  "/dev/storybook/overlays/modal",
-  "/dev/storybook/overlays/drawer",
-  "/dev/storybook/overlays/disclosures",
-  "/dev/storybook/states/loading",
-  "/dev/storybook/states/data_state",
-  "/dev/storybook/states/no_data",
-  "/dev/storybook/states/permission",
-  "/dev/storybook/states/unavailable",
-  "/dev/storybook/states/redacted",
-  "/dev/storybook/states/pruned",
-  "/dev/storybook/states/fallback",
-  "/dev/storybook/data_display/data_table",
-  "/dev/storybook/forms/field",
-  "/dev/storybook/foundations/index",
-  "/dev/storybook/primitives/button",
-]);
+const phase261Directory = ".planning/phases/261-navigate-named-groups-screens-and-user-flows";
+const phase260FocusedStoryPaths = new Set(phase260FocusedStories.map((story) => story.path));
 const phase258NewSourcePaths = [
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
-  "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs",
-  "examples/threadline_phoenix/storybook/groups/operator_groups.story.exs",
-  "examples/threadline_phoenix/storybook/patterns/operator_patterns.story.exs",
-  "examples/threadline_phoenix/storybook/patterns/acme_4521_transaction.story.exs",
-  "examples/threadline_phoenix/storybook/operations/exports.story.exs",
-  "examples/threadline_phoenix/storybook/operations/retention.story.exs",
+  storybookSourceRef("operations-coverage-readiness").path,
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-operator-groups-story-exs").path,
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-patterns-operator-patterns-story-exs").path,
+  storybookSourceRef("patterns-acme-4521-transaction").path,
+  storybookSourceRef("operations-exports").path,
+  storybookSourceRef("operations-retention").path,
 ];
 const phase258SourceReceiptPaths = [
   "lib/threadline/operator_surface/live/coverage_live.ex",
   ...phase258NewSourcePaths,
-  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
+  storybookSourceRef("operations-pure-fixtures").path,
   "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json",
   "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
   "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts",
@@ -1426,17 +1380,17 @@ const phase258SourceReceiptPaths = [
   "examples/threadline_phoenix/mix.lock",
   "examples/threadline_phoenix/e2e/package-lock.json",
   "examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex",
-  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex",
+  storybookSourceRef("storybook-wrapper").path,
 ];
 const phase259SourceReceiptPaths = [
-  "examples/threadline_phoenix/storybook/foundations/index.story.exs",
-  "examples/threadline_phoenix/storybook/primitives/button.story.exs",
-  "examples/threadline_phoenix/storybook/forms/field.story.exs",
-  "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs",
-  "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
-  "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
-  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex",
-  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs").path,
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-primitives-button-story-exs").path,
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-forms-field-story-exs").path,
+  storybookSourceRef("operations-coverage-readiness").path,
+  storybookSourceRef("storybook-overlay-modal-owner").path,
+  storybookSourceRef("storybook-overlay-drawer-owner").path,
+  storybookSourceRef("storybook-wrapper").path,
+  storybookSourceRef("operations-pure-fixtures").path,
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
   "lib/threadline/operator_surface/ui/overlay.ex",
   "lib/threadline/operator_surface/style/08_overlays_motion.css",
@@ -1485,6 +1439,22 @@ function phase260EvidenceTarget(): EvidenceTarget | null {
   };
 }
 
+function phase261EvidenceTarget(): EvidenceTarget | null {
+  const state = process.env.THREADLINE_PHASE261_CAPTURE_STATE;
+  if (state === undefined) return null;
+  if (!(state === "before" || state === "after")) {
+    throw new Error("Phase 261 evidence requires THREADLINE_PHASE261_CAPTURE_STATE=before|after.");
+  }
+
+  return {
+    phase: "261",
+    state,
+    runId: sanitizedCaptureId(process.env.THREADLINE_PHASE261_CAPTURE_ID ?? "", "261"),
+    artifactRoot: resolve(repositoryRoot, phase261Directory, "artifacts", state),
+    artifactPrefix: `${phase261Directory}/artifacts/${state}`,
+  };
+}
+
 function phase257EvidenceTarget(): EvidenceTarget | null {
   const state = process.env.THREADLINE_PHASE257_CAPTURE_STATE;
   if (!(state === "before" || state === "after")) return null;
@@ -1528,6 +1498,7 @@ function isHistoricalCoverageBaseline(target: EvidenceTarget) {
 
 function evidenceTargetForStory(testInfo: TestInfo, storyPath: string): EvidenceTarget {
   return (
+    (phase261CatalogStoryPaths.has(storyPath) ? phase261EvidenceTarget() : null) ??
     (phase260FocusedStoryPaths.has(storyPath) ? phase260EvidenceTarget() : null) ??
     phase259EvidenceTarget() ??
     (storyPath === coverageStoryPath ? phase258EvidenceTarget() : null) ??
@@ -1546,49 +1517,42 @@ const orderedStyleSegments = [
   "08_overlays_motion.css",
   "09_responsive.css",
 ];
-const reportedStorySources = [
-  "examples/threadline_phoenix/storybook/data_display/data_table.story.exs",
-  "examples/threadline_phoenix/storybook/forms/field.story.exs",
-  "examples/threadline_phoenix/storybook/foundations/index.story.exs",
-  "examples/threadline_phoenix/storybook/states/data_state.story.exs",
-  "examples/threadline_phoenix/storybook/primitives/button.story.exs",
-  "examples/threadline_phoenix/storybook/groups/operator_groups.story.exs",
-  "examples/threadline_phoenix/storybook/operations/exports.story.exs",
-  "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
-  "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
-  "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
-  "examples/threadline_phoenix/storybook/patterns/operator_patterns.story.exs",
-  "examples/threadline_phoenix/storybook/patterns/acme_4521_transaction.story.exs",
-  "examples/threadline_phoenix/storybook/operations/retention.story.exs",
+const reportedStorySourceIds = [
+  "catalog-path-examples-threadline-phoenix-storybook-data-display-data-table-story-exs",
+  "catalog-data-panel",
+  "catalog-path-examples-threadline-phoenix-storybook-forms-field-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-states-data-state-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-primitives-button-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-operator-groups-story-exs",
+  "operations-exports",
+  "storybook-overlay-modal-owner",
+  "storybook-overlay-drawer-owner",
+  "storybook-overlay-directory",
+  "catalog-path-examples-threadline-phoenix-storybook-patterns-operator-patterns-story-exs",
+  "patterns-acme-4521-transaction",
+  "operations-retention",
 ];
+const reportedStorySources = reportedStorySourceIds.map((id) => storybookSourceRef(id).path);
 const reportedStoryPaths = new Set([
-  "/dev/storybook/states/data_state",
-  "/dev/storybook/components/data/data_table",
-  "/dev/storybook/components/data/data_panel",
-  "/dev/storybook/forms/field",
-  "/dev/storybook/foundations/index",
-  "/dev/storybook/groups/operator_groups",
-  "/dev/storybook/operations/exports",
-  "/dev/storybook/operations/retention",
-  "/dev/storybook/patterns/operator_patterns",
-  "/dev/storybook/patterns/acme_4521_transaction",
-  "/dev/storybook/overlays/modal",
-  "/dev/storybook/overlays/drawer",
-  "/dev/storybook/overlays/disclosures",
+  ...reportedStorySourceIds.map((id) => "/dev/storybook/" + storybookRouteForSourcePath(storybookSourceRef(id).path)),
   coverageStoryPath,
 ]);
-const phase259PageStoryPaths = new Set([
-  "/dev/storybook/foundations/index",
-  "/dev/storybook/primitives/button",
-  "/dev/storybook/forms/field",
-  "/dev/storybook/states/data_state",
-  "/dev/storybook/overlays/disclosures",
-  "/dev/storybook/groups/operator_groups",
-  "/dev/storybook/patterns/operator_patterns",
-  "/dev/storybook/patterns/acme_4521_transaction",
-  "/dev/storybook/operations/exports",
-  "/dev/storybook/operations/retention",
-]);
+const phase259PageStorySourceIds = [
+  "catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-primitives-button-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-forms-field-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-states-data-state-story-exs",
+  "storybook-overlay-directory",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-operator-groups-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-patterns-operator-patterns-story-exs",
+  "patterns-acme-4521-transaction",
+  "operations-exports",
+  "operations-retention",
+];
+const phase259PageStoryPaths = new Set(
+  phase259PageStorySourceIds.map((id) => "/dev/storybook/" + storybookRouteForSourcePath(storybookSourceRef(id).path)),
+);
 const approvedFontAssets = [
   {
     family: "Threadline Familjen Grotesk",
@@ -1612,83 +1576,19 @@ const approvedFontAssets = [
   },
 ];
 const phase260SourcePaths = [
-  "examples/threadline_phoenix/storybook/index.exs",
-  "examples/threadline_phoenix/storybook/components/index.exs",
-  "examples/threadline_phoenix/storybook/components/actions/index.exs",
-  "examples/threadline_phoenix/storybook/components/actions/button.story.exs",
-  "examples/threadline_phoenix/storybook/components/actions/icon_button.story.exs",
-  "examples/threadline_phoenix/storybook/components/actions/link.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/index.exs",
-  "examples/threadline_phoenix/storybook/components/display/badge.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/alert.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/divider.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/spinner.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/avatar.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/card.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/stack.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/cluster.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/stat_tile.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/ref.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/kv.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/code_block.story.exs",
-  "examples/threadline_phoenix/storybook/components/page/index.exs",
-  "examples/threadline_phoenix/storybook/components/page/page_header.story.exs",
-  "examples/threadline_phoenix/storybook/components/page/pager.story.exs",
-  "examples/threadline_phoenix/storybook/components/page/toolbar.story.exs",
-  "examples/threadline_phoenix/storybook/components/page/detail_header.story.exs",
-  "examples/threadline_phoenix/storybook/components/page/tabs.story.exs",
-  "examples/threadline_phoenix/storybook/components/page/segmented_control.story.exs",
-  "examples/threadline_phoenix/storybook/components/forms/index.exs",
-  "examples/threadline_phoenix/storybook/components/forms/label.story.exs",
-  "examples/threadline_phoenix/storybook/components/forms/help.story.exs",
-  "examples/threadline_phoenix/storybook/components/forms/error.story.exs",
-  "examples/threadline_phoenix/storybook/components/forms/input.story.exs",
-  "examples/threadline_phoenix/storybook/components/forms/field.story.exs",
-  "examples/threadline_phoenix/storybook/components/forms/error_summary.story.exs",
-  "examples/threadline_phoenix/storybook/components/forms/field_group.story.exs",
-  "examples/threadline_phoenix/storybook/components/forms/radio.story.exs",
-  "examples/threadline_phoenix/storybook/components/forms/switch.story.exs",
-  "examples/threadline_phoenix/storybook/components/forms/combobox.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/index.exs",
-  "examples/threadline_phoenix/storybook/components/data/data_table.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/data_panel.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/stale_banner.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/coverage_verdict.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/empty_state.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/error_state.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/loading_state.story.exs",
-  "lib/threadline/operator_surface/ui/overlay.ex",
-  "examples/threadline_phoenix/storybook/components/overlays/index.exs",
-  "examples/threadline_phoenix/storybook/components/overlays/toast.story.exs",
-  "examples/threadline_phoenix/storybook/components/overlays/reconnect_banner.story.exs",
-  "examples/threadline_phoenix/storybook/components/overlays/tooltip.story.exs",
-  "examples/threadline_phoenix/storybook/components/overlays/popover.story.exs",
-  "examples/threadline_phoenix/storybook/components/overlays/dropdown.story.exs",
-  "examples/threadline_phoenix/storybook/components/overlays/accordion.story.exs",
-  "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
-  "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
-  "examples/threadline_phoenix/storybook/states/data_state.story.exs",
-  "examples/threadline_phoenix/storybook/states/index.exs",
-  "examples/threadline_phoenix/storybook/states/loading.story.exs",
-  "examples/threadline_phoenix/storybook/states/no_data.story.exs",
-  "examples/threadline_phoenix/storybook/states/permission.story.exs",
-  "examples/threadline_phoenix/storybook/states/unavailable.story.exs",
-  "examples/threadline_phoenix/storybook/states/redacted.story.exs",
-  "examples/threadline_phoenix/storybook/states/pruned.story.exs",
-  "examples/threadline_phoenix/storybook/states/fallback.story.exs",
-  "examples/threadline_phoenix/storybook/data_display/data_table.story.exs",
-  "lib/threadline/operator_surface/live/coverage_live/components.ex",
-  "examples/threadline_phoenix/storybook/forms/field.story.exs",
-  "examples/threadline_phoenix/storybook/primitives/button.story.exs",
-  "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
-  "examples/threadline_phoenix/storybook/foundations/index.story.exs",
-  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/components/link_adapter.ex",
+  ...storybookContentSourcePaths,
+  storybookSourceRef("storybook-backend").path,
+  storybookSourceRef("storybook-wrapper").path,
+  storybookSourceRef("storybook-link-adapter").path,
+  storybookSourceRef("operations-pure-fixtures").path,
   "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+  "lib/threadline/operator_surface/live/coverage_live/components.ex",
   "lib/threadline/operator_surface/ui/actions.ex",
   "lib/threadline/operator_surface/ui/data.ex",
   "lib/threadline/operator_surface/ui/display.ex",
-  "lib/threadline/operator_surface/ui/page.ex",
   "lib/threadline/operator_surface/ui/form.ex",
+  "lib/threadline/operator_surface/ui/overlay.ex",
+  "lib/threadline/operator_surface/ui/page.ex",
 ];
 const sourceReceiptPaths = [
   "brand/brand.json",
@@ -4786,6 +4686,145 @@ test.describe("operator Storybook maintainer lane", () => {
       `[phase-258 mounted baseline] identity=${identityArtifact} assets=${assetsArtifact} observation=${observation.artifact}`,
     );
   });
+
+async function exercisePhase261CatalogRoute(
+  page: Page,
+  testInfo: TestInfo,
+  story: (typeof phase261CatalogStories)[number],
+  expectedContent?: string,
+) {
+  const target = evidenceTargetForStory(testInfo, story.path);
+  const caseKey = testInfo.title.replace(/[^a-zA-Z0-9-]/g, "-").toLowerCase();
+  const finishResourceCapture = beginResourceCapture(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(storybookIndexPath);
+
+  const routeLink = page.locator(`a[href="${story.path}"]`).first();
+  await expect(routeLink, `${story.path} must be a native Storybook link`).toBeVisible();
+  await routeLink.focus();
+  await expect(routeLink, "native Storybook links must be keyboard reachable").toBeFocused();
+  await routeLink.press("Enter");
+  await page.waitForURL((url) => url.pathname === story.path);
+  await expect(page.locator("#psb-live-container")).toBeVisible();
+  await expect(page.locator(".threadline-ui[data-tl-theme]").first()).toBeVisible();
+  if (expectedContent) {
+    await expect(page.locator(".threadline-ui").first()).toContainText(expectedContent);
+  }
+
+  const sourceOwners = story.sourceRefs.map((reference) => {
+    const source = readFileSync(resolve(repositoryRoot, reference.path), "utf8");
+    expect(source, `inventory locator ${reference.id} must resolve`).toContain(reference.locator);
+    return {
+      id: reference.id,
+      path: reference.path,
+      locator: reference.locator,
+      sha256: sha256(source),
+    };
+  });
+  const resources = await finishResourceCapture();
+  const servingIdentity = collectServingIdentity(page, story.path, resources);
+  assertServingIdentity(servingIdentity);
+  expect(servingIdentity.candidate.sourceDigests[story.sourcePath]).toMatch(/^[a-f0-9]{64}$/);
+
+  const servingIdentityArtifact = await retainEvidence(
+    testInfo,
+    `phase261-${caseKey}-serving-identity.json`,
+    `${JSON.stringify(servingIdentity, null, 2)}\n`,
+    "application/json",
+    target,
+  );
+  const observations = [];
+  const screenshots = [];
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const shellMode of ["light", "dark"] as const) {
+      await setStorybookColorMode(page, shellMode);
+      const layout = await page.evaluate(() => {
+        const documentWidth = document.documentElement.clientWidth;
+        const previewRects = Array.from(
+          document.querySelectorAll<HTMLElement>(".threadline-ui[data-tl-theme]"),
+        ).map((element) => {
+          const bounds = element.getBoundingClientRect();
+          return { left: bounds.left, right: bounds.right, width: bounds.width };
+        });
+        return {
+          viewportWidth: window.innerWidth,
+          documentWidth,
+          documentScrollWidth: document.documentElement.scrollWidth,
+          previewRects,
+          productThemes: Array.from(
+            document.querySelectorAll<HTMLElement>(".threadline-ui[data-tl-theme]"),
+          ).map((element) => element.dataset.tlTheme ?? ""),
+          cssZoom: getComputedStyle(document.documentElement).zoom,
+          visualViewportScale: window.visualViewport?.scale ?? null,
+          devicePixelRatio: window.devicePixelRatio,
+        };
+      });
+      expect(layout.viewportWidth).toBe(width);
+      expect(layout.documentScrollWidth).toBeLessThanOrEqual(layout.documentWidth);
+      expect(layout.previewRects.length).toBeGreaterThan(0);
+      expect(
+        layout.previewRects.every((bounds) => bounds.left >= 0 && bounds.right <= layout.documentWidth + 1),
+      ).toBe(true);
+      expect(layout.productThemes.every(Boolean)).toBe(true);
+
+      const screenshot = await retainEvidence(
+        testInfo,
+        `phase261-${caseKey}-${width}-${shellMode}.png`,
+        await page.screenshot({ animations: "disabled", fullPage: true }),
+        "image/png",
+        target,
+      );
+      screenshots.push({ viewport: width, shellMode, path: screenshot });
+      observations.push({ shellMode, ...layout });
+    }
+  }
+
+  const receipt = {
+    phase: 261,
+    captureState: target.state,
+    captureId: target.runId,
+    route: story.path,
+    sourceOwners,
+    servingAppIdentity: servingIdentity,
+    observations,
+    screenshots,
+    comparisonLimits: [
+      "Static Storybook previews establish presentation and native navigation only.",
+      "Mounted routes retain authorization, database reads, refresh, downloads, focus lifecycle and mutations.",
+      "Managed browser chrome zoom is not observable; CSS zoom, visual viewport scale and device scale are recorded.",
+    ],
+  };
+  const receiptArtifact = await retainEvidence(
+    testInfo,
+    `phase261-${caseKey}-responsive.json`,
+    `${JSON.stringify(receipt, null, 2)}\n`,
+    "application/json",
+    target,
+  );
+  expect(receiptArtifact.startsWith(`${target.artifactPrefix}/${target.runId}-`)).toBe(true);
+  console.info(`[phase-261 catalog] route=${story.path} identity=${servingIdentityArtifact} receipt=${receiptArtifact}`);
+}
+
+test("Phase261 native discovery", async ({ page }, testInfo) => {
+  const buttonStory = phase261CatalogStories.find(
+    (story) => story.routeKey === "components/actions/button",
+  );
+  if (!buttonStory) throw new Error("The canonical inventory has no Button Storybook source owner");
+
+  await exercisePhase261CatalogRoute(
+    page,
+    testInfo,
+    buttonStory,
+    "Open Audit Transaction",
+  );
+});
+
+for (const story of phase261CatalogStories) {
+  test(`Phase261 catalog ${story.routeKey}`, async ({ page }, testInfo) => {
+    await exercisePhase261CatalogRoute(page, testInfo, story);
+  });
+}
 
 for (const story of phase260FocusedStories) {
   test(`Phase260 focused component ${story.name} (${story.routeKey})`, async ({ page }, testInfo) => {

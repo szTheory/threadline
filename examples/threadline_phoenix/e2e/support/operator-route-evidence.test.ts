@@ -7,14 +7,24 @@ import { execFileSync } from "node:child_process";
 const root = resolve(import.meta.dirname, "../../../..");
 const fixturePath = resolve(root, "test/fixtures/operator_surface/route-inventory.json");
 const coverageVerdictCssPath = resolve(root, "lib/threadline/operator_surface/style/08_overlays_motion.css");
-const coverageStorySourcePath = resolve(root, "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs");
+const semanticInventoryPath = resolve(root, "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json");
+const semanticInventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
+const storybookResource = semanticInventory.resourceDispositions.find((resource: { id?: string }) => resource.id === "resource.storybook");
+if (!storybookResource) throw new Error("Missing canonical resource.storybook source relationships");
+const storybookSourceRefs: Array<{ id: string; path: string; locator: string }> = storybookResource.sourceRefs;
+const storybookSourceRef = (id: string) => {
+  const reference = storybookSourceRefs.find((candidate) => candidate.id === id);
+  if (!reference) throw new Error(`Missing canonical Storybook source reference ${id}`);
+  return reference;
+};
+const storybookSourcePaths = [...new Set(storybookSourceRefs.map((reference) => reference.path))];
+const coverageStorySourcePath = resolve(root, storybookSourceRef("operations-coverage-readiness").path);
 const coverageLiveComponentsPath = resolve(root, "lib/threadline/operator_surface/live/coverage_live/components.ex");
 const coverageVerdictCss = readFileSync(coverageVerdictCssPath, "utf8");
 const coverageStorySource = readFileSync(coverageStorySourcePath, "utf8");
 const coverageLiveComponents = readFileSync(coverageLiveComponentsPath, "utf8");
 const router = readFileSync(resolve(root, "lib/threadline/operator_surface/router.ex"), "utf8");
 const routerPaths = [...router.matchAll(/live\("([^"]+)"/g)].map((m) => m[1]).sort();
-const semanticInventoryPath = resolve(root, "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json");
 const activeRequirementsPath = ".planning/REQUIREMENTS.md";
 const archivedV148RequirementsPath = ".planning/milestones/v1.48-REQUIREMENTS.md";
 const adm06RequirementLocator = "**ADM-06**: Ordinary fictional help-desk scenarios have internally consistent organizations, actors, records, actions, transactions, chronology and return paths while retaining stable private fixture identities.";
@@ -42,38 +52,7 @@ const semanticSourcePaths = [
   "lib/threadline/operator_surface/live/retention_history_live.ex",
   "lib/threadline/operator_surface/live/retention_history_live/components.ex",
   "lib/threadline/operator_surface/live/export_status_live/components.ex",
-  "examples/threadline_phoenix/storybook/operations/exports.story.exs",
-  "examples/threadline_phoenix/storybook/operations/retention.story.exs",
-  "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs",
-  "examples/threadline_phoenix/storybook/index.exs",
-  "examples/threadline_phoenix/storybook/components/index.exs",
-  "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs",
-  "examples/threadline_phoenix/storybook/components/overlays/toast.story.exs",
-  "examples/threadline_phoenix/storybook/components/overlays/reconnect_banner.story.exs",
-  "examples/threadline_phoenix/storybook/components/overlays/tooltip.story.exs",
-  "examples/threadline_phoenix/storybook/components/overlays/popover.story.exs",
-  "examples/threadline_phoenix/storybook/components/overlays/dropdown.story.exs",
-  "examples/threadline_phoenix/storybook/components/overlays/accordion.story.exs",
-  "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
-  "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
-  "examples/threadline_phoenix/storybook/states/index.exs",
-  "examples/threadline_phoenix/storybook/states/loading.story.exs",
-  "examples/threadline_phoenix/storybook/states/no_data.story.exs",
-  "examples/threadline_phoenix/storybook/states/permission.story.exs",
-  "examples/threadline_phoenix/storybook/states/unavailable.story.exs",
-  "examples/threadline_phoenix/storybook/states/redacted.story.exs",
-  "examples/threadline_phoenix/storybook/states/pruned.story.exs",
-  "examples/threadline_phoenix/storybook/states/fallback.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/data_panel.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/data_table.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/empty_state.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/error_state.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/loading_state.story.exs",
-  "examples/threadline_phoenix/storybook/components/data/stale_banner.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/kv.story.exs",
-  "examples/threadline_phoenix/storybook/components/display/ref.story.exs",
-  "examples/threadline_phoenix/storybook/components/page/pager.story.exs",
-  "examples/threadline_phoenix/storybook/components/page/toolbar.story.exs",
+  ...storybookSourcePaths,
   "lib/threadline/operator_surface/controllers/theme_controller.ex",
   "lib/threadline/operator_surface/controllers/export_controller.ex",
   "lib/threadline/operator_surface/fonts.ex",
@@ -109,8 +88,6 @@ const semanticSourcePaths = [
   "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/retention_tail.ex",
   "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/retention_runs.ex",
   "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/exports.ex",
-  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
-  "examples/threadline_phoenix/storybook/patterns/acme_4521_transaction.story.exs",
   "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
   "examples/threadline_phoenix/test/threadline_phoenix_web/operator_surface_test.exs",
   "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json",
@@ -954,8 +931,8 @@ function semanticInventoryErrors(
 
 function coverageStoryContractErrors(inventory: SemanticInventory, sources: Record<string, string>) {
   const errors: string[] = [];
-  const storyPath = "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs";
-  const fixturePath = "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex";
+  const storyPath = storybookSourceRef("operations-coverage-readiness").path;
+  const fixturePath = storybookSourceRef("operations-pure-fixtures").path;
   const componentPath = "lib/threadline/operator_surface/live/coverage_live/components.ex";
   const browserPath = "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts";
   const catalog = inventory.resourceDispositions?.find((resource) => resource.id === "resource.storybook");

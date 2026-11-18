@@ -439,7 +439,12 @@ if [[ "$PREVIEW_MODE" != "1" ]]; then
   else
     npm install
   fi
-  npx playwright install chromium
+  if chromium_executable="$(node -e 'process.stdout.write(require("@playwright/test").chromium.executablePath())' 2>/dev/null)" &&
+    [[ -n "$chromium_executable" && -x "$chromium_executable" ]]; then
+    echo "Using installed Playwright Chromium: $chromium_executable"
+  else
+    npx playwright install chromium
+  fi
 fi
 
 PHX_PID=""

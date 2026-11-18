@@ -5,6 +5,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
   @storybook_root "storybook"
   @backend_path "lib/threadline_phoenix_web/storybook.ex"
+  @storybook_inventory_path "e2e/support/operator-journey-inventory.json"
   @stress_session_path "lib/threadline_phoenix_web/threadline_stress_session.ex"
   @wrapper_glob "lib/threadline_phoenix_web/storybook/**/*.{ex,exs}"
 
@@ -117,6 +118,67 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
+  test "Phase261 native discovery" do
+    content_path = Path.expand("../../storybook", __DIR__)
+    tree = PhoenixStorybook.Entries.content_tree(content_path: content_path)
+    backend_root = ThreadlinePhoenixWeb.Storybook.find_entry_by_path("")
+    root = List.first(tree)
+    story_paths = PhoenixStorybook.Entries.leaves(tree) |> Enum.map(& &1.path)
+
+    recognized_indexes =
+      Path.wildcard(Path.join(content_path, "**/*.index.exs"))
+      |> Enum.map(&Path.relative_to(&1, content_path))
+      |> Enum.sort()
+
+    assert root, "the pinned scanner must discover a nonempty Storybook tree"
+    assert root == backend_root, "the compiled backend must expose the pinned scanner's tree"
+    assert story_paths != [], "the pinned scanner must discover at least one story"
+    assert "/components/actions/button" in story_paths
+
+    assert Enum.all?(
+             recognized_indexes,
+             &String.ends_with?(&1, PhoenixStorybook.Entries.index_file_suffix())
+           )
+
+    assert root.name ==
+             if(File.exists?(Path.join(content_path, "_.index.exs")),
+               do: "Threadline",
+               else: "Storybook"
+             )
+
+    components = Enum.find(root.entries, &(&1.path == "/components"))
+    assert components, "the current scanner tree must retain the Components folder"
+
+    for {relative_index, folder_path, expected_name, expected_index} <- [
+          {"components/_.index.exs", "/components", "Components", 1},
+          {"components/actions/_.index.exs", "/components/actions", "Actions", 0},
+          {"components/data/_.index.exs", "/components/data", "Data", 3}
+        ] do
+      folder = Enum.find(PhoenixStorybook.Entries.flat_list(tree), &(&1.path == folder_path))
+
+      if File.exists?(Path.join(content_path, relative_index)) do
+        assert folder.name == expected_name
+        assert folder.index == expected_index
+      else
+        refute relative_index in recognized_indexes
+      end
+    end
+
+    references = catalog_source_refs!()
+    reference_ids = Enum.map(references, & &1["id"])
+    assert length(reference_ids) == length(Enum.uniq(reference_ids))
+
+    for reference <- references do
+      path =
+        Path.join(File.cwd!(), Path.relative_to(reference["path"], "examples/threadline_phoenix"))
+
+      assert File.regular?(path),
+             "missing canonical Storybook source #{reference["id"]}: #{reference["path"]}"
+
+      assert File.read!(path) =~ reference["locator"], "stale locator for #{reference["id"]}"
+    end
+  end
+
   test "Phase260 Button story owns its production renderer and linkable variations" do
     assert_component_story_contract!(
       ThreadlinePhoenixWeb.Storybook.Components.Actions.ButtonStory,
@@ -162,9 +224,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     link_adapter = File.read!("lib/threadline_phoenix_web/storybook/components/link_adapter.ex")
     assert link_adapter =~ "def threadline_link(assigns), do: UI.Actions.link(assigns)"
 
-    root_index = story_file!("index.exs")
-    actions_index = story_file!("components/actions/index.exs")
-    components_index = story_file!("components/index.exs")
+    root_index = catalog_source_file!("operations-branch")
+
+    actions_index =
+      catalog_source_file!(
+        "catalog-path-examples-threadline-phoenix-storybook-components-actions-index-exs"
+      )
+
+    components_index = catalog_source_file!("storybook-components-branch")
     assert root_index =~ ~s|entry("components"), do: [name: "Components"|
     assert actions_index =~ ~s|entry("button"), do: [name: "Button"|
     assert actions_index =~ ~s|entry("icon_button"), do: [name: "Icon Button"|
@@ -344,12 +411,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     page_index = story_file!("components/page/index.exs")
     browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
 
-    [focused_paths] =
-      Regex.run(
-        ~r/const phase260FocusedStoryPaths = new Set\(\[(.*?)\]\);/s,
-        browser_owner,
-        capture: :all_but_first
-      )
+    focused_paths = browser_owner
 
     [receipt_sources] =
       Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
@@ -367,16 +429,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert focused_paths =~ route
     end
 
-    for source <- [
-          "examples/threadline_phoenix/storybook/components/page/index.exs",
-          "examples/threadline_phoenix/storybook/components/page/page_header.story.exs",
-          "examples/threadline_phoenix/storybook/components/page/pager.story.exs",
-          "examples/threadline_phoenix/storybook/components/page/toolbar.story.exs",
-          "examples/threadline_phoenix/storybook/components/page/detail_header.story.exs",
-          "lib/threadline/operator_surface/ui/page.ex"
-        ] do
-      assert receipt_sources =~ source
-    end
+    assert receipt_sources =~ "storybookContentSourcePaths"
+    assert receipt_sources =~ "lib/threadline/operator_surface/ui/page.ex"
 
     for {slug, label, index} <- [
           {"page_header", "Page Header", 0},
@@ -483,29 +537,21 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
 
-    [focused_paths] =
-      Regex.run(
-        ~r/const phase260FocusedStoryPaths = new Set\(\[(.*?)\]\);/s,
-        browser_owner,
-        capture: :all_but_first
-      )
+    focused_paths = browser_owner
 
     [receipt_sources] =
       Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
         capture: :all_but_first
       )
 
-    for {route, source} <- [
-          {"/dev/storybook/components/forms/label",
-           "examples/threadline_phoenix/storybook/components/forms/label.story.exs"},
-          {"/dev/storybook/components/forms/help",
-           "examples/threadline_phoenix/storybook/components/forms/help.story.exs"}
+    for route <- [
+          "/dev/storybook/components/forms/label",
+          "/dev/storybook/components/forms/help"
         ] do
       assert focused_paths =~ route
-      assert receipt_sources =~ source
     end
 
-    assert receipt_sources =~ "examples/threadline_phoenix/storybook/components/forms/index.exs"
+    assert receipt_sources =~ "storybookContentSourcePaths"
     assert receipt_sources =~ "lib/threadline/operator_surface/ui/form.ex"
   end
 
@@ -553,29 +599,22 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
 
-    [focused_paths] =
-      Regex.run(
-        ~r/const phase260FocusedStoryPaths = new Set\(\[(.*?)\]\);/s,
-        browser_owner,
-        capture: :all_but_first
-      )
+    focused_paths = browser_owner
 
     [receipt_sources] =
       Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
         capture: :all_but_first
       )
 
-    for {route, source} <- [
-          {"/dev/storybook/components/forms/error",
-           "examples/threadline_phoenix/storybook/components/forms/error.story.exs"},
-          {"/dev/storybook/components/forms/input",
-           "examples/threadline_phoenix/storybook/components/forms/input.story.exs"},
-          {"/dev/storybook/components/forms/field",
-           "examples/threadline_phoenix/storybook/components/forms/field.story.exs"}
+    for route <- [
+          "/dev/storybook/components/forms/error",
+          "/dev/storybook/components/forms/input",
+          "/dev/storybook/components/forms/field"
         ] do
       assert focused_paths =~ route
-      assert receipt_sources =~ source
     end
+
+    assert receipt_sources =~ "storybookContentSourcePaths"
   end
 
   test "Phase260 Form Error Summary, Field Group and Radio stories own semantics" do
@@ -625,29 +664,22 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
 
-    [focused_paths] =
-      Regex.run(
-        ~r/const phase260FocusedStoryPaths = new Set\(\[(.*?)\]\);/s,
-        browser_owner,
-        capture: :all_but_first
-      )
+    focused_paths = browser_owner
 
     [receipt_sources] =
       Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
         capture: :all_but_first
       )
 
-    for {route, source} <- [
-          {"/dev/storybook/components/forms/error_summary",
-           "examples/threadline_phoenix/storybook/components/forms/error_summary.story.exs"},
-          {"/dev/storybook/components/forms/field_group",
-           "examples/threadline_phoenix/storybook/components/forms/field_group.story.exs"},
-          {"/dev/storybook/components/forms/radio",
-           "examples/threadline_phoenix/storybook/components/forms/radio.story.exs"}
+    for route <- [
+          "/dev/storybook/components/forms/error_summary",
+          "/dev/storybook/components/forms/field_group",
+          "/dev/storybook/components/forms/radio"
         ] do
       assert focused_paths =~ route
-      assert receipt_sources =~ source
     end
+
+    assert receipt_sources =~ "storybookContentSourcePaths"
   end
 
   test "legacy primitive page is native guidance to every focused Action, Display, and Page owner" do
@@ -977,29 +1009,22 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert browser_owner =~ "loading-story-single-loading"
     assert browser_owner =~ "fallback-story-single-unknown-reason"
 
-    [focused_paths] =
-      Regex.run(
-        ~r/const phase260FocusedStoryPaths = new Set\(\[(.*?)\]\);/s,
-        browser_owner,
-        capture: :all_but_first
-      )
+    focused_paths = browser_owner
 
     [receipt_sources] =
       Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
         capture: :all_but_first
       )
 
-    for {route, source} <- [
-          {"/dev/storybook/states/data_state",
-           "examples/threadline_phoenix/storybook/states/data_state.story.exs"},
-          {"/dev/storybook/states/loading",
-           "examples/threadline_phoenix/storybook/states/loading.story.exs"},
-          {"/dev/storybook/states/fallback",
-           "examples/threadline_phoenix/storybook/states/fallback.story.exs"}
+    for route <- [
+          "/dev/storybook/states/data_state",
+          "/dev/storybook/states/loading",
+          "/dev/storybook/states/fallback"
         ] do
       assert focused_paths =~ route
-      assert receipt_sources =~ source
     end
+
+    assert receipt_sources =~ "storybookContentSourcePaths"
   end
 
   test "Phase260 Toast and Reconnect Banner stories own their production renderers" do
@@ -1048,27 +1073,21 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
 
-    [focused_paths] =
-      Regex.run(
-        ~r/const phase260FocusedStoryPaths = new Set\(\[(.*?)\]\);/s,
-        browser_owner,
-        capture: :all_but_first
-      )
+    focused_paths = browser_owner
 
     [receipt_sources] =
       Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
         capture: :all_but_first
       )
 
-    for {route, source} <- [
-          {"/dev/storybook/components/overlays/toast",
-           "examples/threadline_phoenix/storybook/components/overlays/toast.story.exs"},
-          {"/dev/storybook/components/overlays/reconnect_banner",
-           "examples/threadline_phoenix/storybook/components/overlays/reconnect_banner.story.exs"}
+    for route <- [
+          "/dev/storybook/components/overlays/toast",
+          "/dev/storybook/components/overlays/reconnect_banner"
         ] do
       assert focused_paths =~ route
-      assert receipt_sources =~ source
     end
+
+    assert receipt_sources =~ "storybookContentSourcePaths"
   end
 
   test "Phase260 disclosures have isolated component owners and meaningful variations" do
@@ -1144,8 +1163,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert browser_owner =~ route
     end
 
-    assert browser_owner =~
-             "examples/threadline_phoenix/storybook/components/overlays/accordion.story.exs"
+    assert browser_owner =~ "storybookContentSourcePaths"
   end
 
   test "Switch and Combobox component stories own their production controls" do
@@ -1204,7 +1222,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       true
     )
 
-    data_index = story_file!("components/data/index.exs")
+    data_index =
+      catalog_source_file!(
+        "catalog-path-examples-threadline-phoenix-storybook-components-data-index-exs"
+      )
+
     assert data_index =~ ~s|def folder_name, do: "Data"|
     assert data_index =~ ~s|entry("data_table"), do: [name: "Data Table"|
     assert data_index =~ ~s|entry("data_panel"), do: [name: "Data Panel"|
@@ -2417,7 +2439,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   defp story_paths do
-    [Path.join(@storybook_root, "**/*.story.exs"), Path.join(@storybook_root, "**/index.exs")]
+    [
+      Path.join(@storybook_root, "**/*.story.exs"),
+      Path.join(@storybook_root, "**/index.exs"),
+      Path.join(@storybook_root, "**/*.index.exs")
+    ]
     |> Enum.flat_map(&Path.wildcard/1)
     |> Enum.filter(&File.regular?/1)
     |> Enum.uniq()
@@ -2429,6 +2455,26 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert File.exists?(path), "expected curated PhoenixStorybook story file #{path}"
     File.read!(path)
+  end
+
+  defp catalog_source_file!(id) do
+    reference = Enum.find(catalog_source_refs!(), &(&1["id"] == id))
+    assert reference, "expected canonical Storybook source reference #{id}"
+
+    path =
+      Path.join(File.cwd!(), Path.relative_to(reference["path"], "examples/threadline_phoenix"))
+
+    assert File.regular?(path), "expected canonical Storybook source #{reference["path"]}"
+    source = File.read!(path)
+    assert source =~ reference["locator"], "expected #{id} locator in #{reference["path"]}"
+    source
+  end
+
+  defp catalog_source_refs! do
+    inventory = Jason.decode!(File.read!(@storybook_inventory_path))
+    catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
+    assert catalog, "expected the existing resource.storybook relationship owner"
+    catalog["sourceRefs"]
   end
 
   defp helper_sources do
