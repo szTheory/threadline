@@ -3097,6 +3097,11 @@ for (const story of phase260FocusedStories) {
     for (const width of [320, 375, 1280]) {
       for (const shellMode of ["light", "dark"] as const) {
         await setStorybookColorMode(page, shellMode);
+        await page.evaluate(() => {
+          const scroller = document.querySelector<HTMLElement>("#psb-live-container");
+          if (scroller) scroller.scrollTop = 0;
+          window.scrollTo(0, 0);
+        });
         const observation = await inspectPhase260Viewport(page, story, width);
         const screenshot = await retainEvidence(
           testInfo,
