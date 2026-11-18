@@ -688,8 +688,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert receipt_sources =~ "storybookContentSourcePaths"
   end
 
-  test "legacy primitive page is native guidance to every focused Action, Display, and Page owner" do
-    source = story_file!("primitives/button.story.exs")
+  test "Actions, Display and Page guide is native documentation for every focused owner" do
+    source = story_file!("components/guides/actions_display_page.story.exs")
     [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""/s, source, capture: :all_but_first)
 
     links =
@@ -708,6 +708,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert links == expected_links
     assert length(links) == 21
+    assert doc =~ "Storybook documentation only."
     refute source =~ "threadline_preview"
     refute source =~ "<UI."
     refute source =~ "class=\"threadline-ui"

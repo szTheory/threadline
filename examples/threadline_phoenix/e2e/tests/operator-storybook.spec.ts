@@ -979,10 +979,10 @@ const pageStoryDocumentation = {
     provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
     limitation: "These static examples document visual contracts. The page does not read active host settings.",
   },
-  "/dev/storybook/primitives/button": {
-    purpose: "Focused component guide",
+  "/dev/storybook/components/guides/actions_display_page": {
+    purpose: "Actions, Display and Page component guide",
     provenance: "Each link opens its own focused production component story.",
-    limitation: "These are static component previews; they do not establish mounted host routing or behavior.",
+    limitation: "Storybook documentation only. Static component previews do not establish mounted host routing or behavior.",
   },
   "/dev/storybook/forms/field": {
     purpose: "Form component guide",
@@ -1384,7 +1384,7 @@ const phase258SourceReceiptPaths = [
 ];
 const phase259SourceReceiptPaths = [
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs").path,
-  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-primitives-button-story-exs").path,
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-components-guides-actions-display-page-story-exs").path,
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-forms-field-story-exs").path,
   storybookSourceRef("operations-coverage-readiness").path,
   storybookSourceRef("storybook-overlay-modal-owner").path,
@@ -1523,7 +1523,7 @@ const reportedStorySourceIds = [
   "catalog-path-examples-threadline-phoenix-storybook-forms-field-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-states-data-state-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-primitives-button-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-components-guides-actions-display-page-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-groups-operator-groups-story-exs",
   "operations-exports",
   "storybook-overlay-modal-owner",
@@ -1540,7 +1540,7 @@ const reportedStoryPaths = new Set([
 ]);
 const phase259PageStorySourceIds = [
   "catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-primitives-button-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-components-guides-actions-display-page-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-forms-field-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-states-data-state-story-exs",
   "storybook-overlay-directory",
@@ -4277,7 +4277,7 @@ async function collectReportedStoryScenario(
       };
       break;
     }
-    case "/dev/storybook/primitives/button": {
+    case "/dev/storybook/components/guides/actions_display_page": {
       const preview = page.locator(".threadline-ui[data-tl-theme]");
       await expect(preview, "component guide prose stays in Storybook chrome").toHaveCount(0);
       const docBody = page.locator("#psb-doc-next").first();
@@ -4700,7 +4700,6 @@ async function exercisePhase261CatalogRoute(
   const finishResourceCapture = beginResourceCapture(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   const legacyGuideRoutes = new Set([
-    "/dev/storybook/primitives/button",
     "/dev/storybook/forms/field",
     "/dev/storybook/data_display/data_table",
   ]);
@@ -5079,10 +5078,10 @@ test("Phase260 focused foundation page (foundations/index)", async ({ page }, te
   console.info(`[phase-260 focused foundations] identity=${identityArtifact} proof=${foundationProofArtifact} receipt=${receiptArtifact}`);
 });
 
-test("Phase260 focused component guide (primitives/button)", async ({ page }, testInfo) => {
-  const storyPath = "/dev/storybook/primitives/button";
+test("Phase261 focused component guide (components/guides/actions_display_page)", async ({ page }, testInfo) => {
+  const storyPath = "/dev/storybook/components/guides/actions_display_page";
   const evidenceTarget = evidenceTargetForStory(testInfo, storyPath);
-  expect(evidenceTarget.phase).toBe("260");
+  expect(evidenceTarget.phase).toBe("261");
   expect(evidenceTarget.state).toBe("after");
 
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -5092,11 +5091,11 @@ test("Phase260 focused component guide (primitives/button)", async ({ page }, te
   const servingIdentity = collectServingIdentity(page, storyPath, resources);
   assertServingIdentity(servingIdentity);
   expect(servingIdentity.candidate.dirtyPaths, "guide evidence uses a committed clean source revision").toEqual([]);
-  expect(servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/primitives/button.story.exs"]).toMatch(/^[a-f0-9]{64}$/);
+  expect(servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/components/guides/actions_display_page.story.exs"]).toMatch(/^[a-f0-9]{64}$/);
 
   const identityArtifact = await retainEvidence(
     testInfo,
-    "primitive-component-guide-serving-identity.json",
+    "actions-display-page-guide-serving-identity.json",
     `${JSON.stringify(servingIdentity, null, 2)}\n`,
     "application/json",
     evidenceTarget,
@@ -5128,7 +5127,7 @@ test("Phase260 focused component guide (primitives/button)", async ({ page }, te
       expect(layout.horizontalOverflow, `the native guide stays contained at ${width}px`).toBe(0);
       const screenshotPath = await retainEvidence(
         testInfo,
-        `primitive-component-guide-${width}-${shellMode}.png`,
+        `actions-display-page-guide-${width}-${shellMode}.png`,
         await page.screenshot({ animations: "disabled", fullPage: true }),
         "image/png",
         evidenceTarget,
@@ -5139,12 +5138,12 @@ test("Phase260 focused component guide (primitives/button)", async ({ page }, te
 
   const receiptArtifact = await retainEvidence(
     testInfo,
-    "primitive-component-guide-responsive-links.json",
+    "actions-display-page-guide-responsive-links.json",
     `${JSON.stringify({ route: storyPath, documentation, links: hrefs, viewports }, null, 2)}\n`,
     "application/json",
     evidenceTarget,
   );
-  console.info(`[phase-260 component guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
+  console.info(`[phase-261 Actions/Display/Page guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
 });
 
 test("Phase260 focused component guide (states/data_state)", async ({ page }, testInfo) => {

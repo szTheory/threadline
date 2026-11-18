@@ -1,9 +1,9 @@
-defmodule ThreadlinePhoenixWeb.Storybook.Primitives.ButtonStory do
+defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageStory do
   use PhoenixStorybook.Story, :page
 
   def doc do
     """
-    Focused component guide
+    Actions, Display and Page component guide
 
     The former primitive gallery combined unrelated controls and examples. Browse each production
     component on its own page; meaningful states and labels have separate variation anchors there.
@@ -15,7 +15,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Primitives.ButtonStory do
 
     Page: [Page Header](/dev/storybook/components/page/page_header) · [Pager](/dev/storybook/components/page/pager) · [Toolbar](/dev/storybook/components/page/toolbar) · [Detail Header](/dev/storybook/components/page/detail_header) · [Tabs](/dev/storybook/components/page/tabs) · [Segmented Control](/dev/storybook/components/page/segmented_control)
 
-    These are static component previews; they do not establish mounted host routing or behavior.
+    Storybook documentation only. Static component previews do not establish mounted host routing or behavior.
     """
   end
 
