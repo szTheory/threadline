@@ -17,6 +17,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.StatTileStory do
 
         Fixture provenance: the values come from `ThreadlinePhoenixWeb.Storybook.Fixtures`.
 
+        These counts describe static fixture records; they do not read the host database.
+
         The values show the number of fixture records represented in each example. The long-label
         variation reuses the existing long-string fixture; no records are added to create it.
         """)

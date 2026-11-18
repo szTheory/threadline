@@ -18,6 +18,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.KvStory do
         Fixture provenance: null, timezone, long, and non-ASCII values come from
         `ThreadlinePhoenixWeb.Storybook.Fixtures`; ordinary values are fixed audit labels.
 
+        The static values illustrate formatting only; they do not read host records.
+
         The null-field example spells the missing value as `null` and keeps an empty string as a
         separate value. The timezone example preserves both the UTC and America/New_York text.
         """)

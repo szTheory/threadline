@@ -52,7 +52,7 @@ const phase260FocusedStories = [
     purpose: "Stat Tile component variations",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
     fixtureDetails: "zero_count and operations_exports(:ordinary/:many) fixture counts",
-    limitation: "Counts describe the static fixture records; they do not read the host database.",
+    limitation: "These counts describe static fixture records; they do not read the host database.",
     variations: [
       { id: "zero", componentId: "stat-tile-story-single-zero", role: "generic", name: "", text: "Audit Changes 0", state: "zero fixture count", fixture: "Fixtures.sample(\"zero_count\").count", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "one", componentId: "stat-tile-story-single-one", role: "generic", name: "", text: "Export jobs 1", state: "one ordinary Export job", fixture: "Fixtures.operations_exports(:ordinary).jobs_count", modifierClass: "tl-card--metric", elementTag: "DIV" },
@@ -70,7 +70,7 @@ const phase260FocusedStories = [
     purpose: "Reference component variations",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
     fixtureDetails: "ordinary Data Display reference and long_id, non_ascii, and null_fields samples",
-    limitation: "The static preview shows copy controls and disclosure markup; it does not verify clipboard delivery.",
+    limitation: "The static preview exposes the component's copy affordance and full-value fallback; it does not verify clipboard delivery.",
     variations: [
       { id: "ordinary", componentId: "ref-story-single-ordinary", role: "generic", name: "", textIncludes: ["Copy"], referenceValue: "chg_00000000-0000-4000-8000-182-data-display-2", copyLabel: "Copy ordinary Audit Change reference", state: "ordinary complete reference", fixture: "existing Data Display fixture identifier", modifierClass: "tl-ref", elementTag: "SPAN" },
       { id: "long_id", componentId: "ref-story-single-long-id", role: "generic", name: "", textIncludes: ["Copy"], referenceValue: "chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", copyLabel: "Copy long Audit Change reference", fullValue: "chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", state: "truncated long reference with full-value fallback", fixture: "Fixtures.sample(\"long_id\")", modifierClass: "tl-ref", elementTag: "SPAN" },
@@ -88,7 +88,7 @@ const phase260FocusedStories = [
     purpose: "Key Value component variations",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
     fixtureDetails: "null_fields, timezone_boundary, long_string and non_ascii samples",
-    limitation: "The static values illustrate formatting only and do not read host records.",
+    limitation: "The static values illustrate formatting only; they do not read host records.",
     variations: [
       { id: "populated", componentId: "kv-story-single-populated", role: "generic", name: "", textIncludes: ["ticket.reopened", "support.operator@example.invalid", "ticket:4521"], state: "ordinary populated metadata", fixture: "fixed ticket.reopened audit example", modifierClass: "tl-kv", elementTag: "DL" },
       { id: "null_fields", componentId: "kv-story-single-null-fields", role: "generic", name: "", textIncludes: ["null", "policy.retention_window_days", "Empty string"], state: "null and empty string remain distinct", fixture: "Fixtures.sample(\"null_fields\")", modifierClass: "tl-kv", elementTag: "DL" },

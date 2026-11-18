@@ -301,6 +301,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert stat_tile_source =~ "Fixtures.operations_exports(:ordinary).jobs_count"
     assert stat_tile_source =~ "Fixtures.operations_exports(:many).jobs_count"
     assert stat_tile_source =~ "Fixtures.sample(\"long_string\")"
+    assert stat_tile_source =~ "they do not read the host database"
 
     ref_source = story_file!("components/display/ref.story.exs")
     assert ref_source =~ "Fixtures.sample(\"long_id\")"
@@ -314,6 +315,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert kv_source =~ "timezone.local"
     assert kv_source =~ "Fixtures.sample(\"long_string\")"
     assert kv_source =~ "Fixtures.sample(\"non_ascii\")"
+    assert kv_source =~ "they do not read host records"
 
     code_block_source = story_file!("components/display/code_block.story.exs")
     assert code_block_source =~ "Fixtures.sample(\"long_string\")"
