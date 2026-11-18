@@ -1054,7 +1054,7 @@ const pageStoryDocumentation = {
   },
   "/dev/storybook/overlays/disclosures": {
     purpose: "Overlay component directory",
-    provenance: "Focused production component stories with their own deterministic examples",
+    provenance: "Open one production component at a time",
     limitation: "Static previews do not establish mounted authorization, focus, routing, refresh, exports, or mutations.",
   },
   "/dev/storybook/groups/operator_groups": {
@@ -2317,7 +2317,6 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       await expect(component.getByRole("button", { name: variation.copyLabel, exact: true })).toBeVisible();
     }
     if ("fullValue" in variation) {
-      const variationBlock = page.locator(".psb-variation-block").filter({ has: component }).first();
       await expect(variationBlock.locator(".tl-full-value summary")).toHaveText(
         "Show full long audit change reference",
       );
