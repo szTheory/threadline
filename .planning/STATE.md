@@ -4,11 +4,11 @@ milestone: v1.51
 current_phase: 260
 current_phase_name: Browse Individual Components and Meaningful Variations
 status: complete
-stopped_at: Phase 260 verification complete; Phase 261 is next for discussion and planning
-last_updated: "2026-11-18T17:45:42Z"
+stopped_at: Phase 261 context gathered; planning catalog hierarchy, named groups, screen-state entries, and Acme flow
+last_updated: "2026-11-18T18:03:18.538Z"
 last_activity: 2026-11-18
 last_activity_desc: Phase 260 complete and verified 4/4; Phase 261 planning is next
-state_head: 1caf33774e32b7b9f53830c7deaeeaf0dea64f98
+state_head: 019745d7b4a4280bf29211839ea5f0c46a484aaa
 progress:
   total_phases: 3
   completed_phases: 2
@@ -107,9 +107,9 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 
 ## Session Continuity
 
-Last session: 2026-11-17T22:58:01.843Z
-Stopped at: Phase 260 verified complete, ready to discuss and plan Phase 261
-Resume file: None
+Last session: 2026-11-18T18:03:18.497Z
+Stopped at: Phase 261 context gathered; planning catalog hierarchy, named groups, screen-state entries, and Acme flow
+Resume file: .planning/phases/261-navigate-named-groups-screens-and-user-flows/261-CONTEXT.md
 
 ## Next Actor
 
