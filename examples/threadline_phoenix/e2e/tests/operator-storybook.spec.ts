@@ -4719,11 +4719,14 @@ async function exercisePhase261CatalogRoute(
   }
   await page.waitForURL((url) => url.pathname === story.path);
   await expect(page.locator("#psb-live-container")).toBeVisible();
-  if (hasThreadlinePreview) {
+  if (currentBeforeGuideCapture) {
+    await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
+  } else if (hasThreadlinePreview) {
     await expect(page.locator(".threadline-ui[data-tl-theme]:visible").first()).toBeVisible();
   } else {
-    if (!currentBeforeGuideCapture) expect(storySource).toContain("Storybook documentation only.");
-    await expect(page.locator("main h1").first()).toBeVisible();
+    expect(storySource).toContain("Storybook documentation only.");
+    await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
+    await expect(page.locator("#psb-doc-next").first()).toBeVisible();
     await expect(page.locator(".threadline-ui[data-tl-theme]")).toHaveCount(0);
   }
   if (expectedContent) {
