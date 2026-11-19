@@ -4697,10 +4697,18 @@ async function exercisePhase261CatalogRoute(
       const screensFolder = page.locator("#psb-sidebar nav").getByText("Screens", { exact: true });
       await expect(screensFolder, "Screens must be discoverable in the native Storybook sidebar").toBeVisible();
       await screensFolder.click();
-      if (!(await routeLink.isVisible())) {
-        const exportsFolder = page.locator("#psb-sidebar nav").getByText("Exports", { exact: true });
-        await expect(exportsFolder, "Screens/Exports must be discoverable in the native Storybook sidebar").toBeVisible();
-        await exportsFolder.click();
+      for (const section of story.routeKey.split("/").slice(1, -1)) {
+        if (await routeLink.isVisible()) break;
+        const sectionLabel = section
+          .split(/[_-]/)
+          .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+          .join(" ");
+        const sectionFolder = page.locator("#psb-sidebar nav").getByText(sectionLabel, { exact: true });
+        await expect(
+          sectionFolder,
+          `Screens/${sectionLabel} must be discoverable in the native Storybook sidebar`,
+        ).toBeVisible();
+        await sectionFolder.click();
       }
     }
     await expect(routeLink, `${story.path} must be a native Storybook link`).toBeVisible();
