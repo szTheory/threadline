@@ -73,6 +73,29 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     "group.permission-denied.current"
   ]
 
+  @focused_group_contracts [
+    {
+      "toolbar",
+      "group.toolbar.current",
+      "group.toolbar.current",
+      "groups/toolbar.story.exs",
+      "/dev/storybook/groups/toolbar",
+      ThreadlinePhoenixWeb.Storybook.Groups.ToolbarStory,
+      "UI.Page.toolbar",
+      "Apply filters"
+    },
+    {
+      "detail_header",
+      "group.detail-header.current",
+      "group.detail_header.current",
+      "groups/detail_header.story.exs",
+      "/dev/storybook/groups/detail_header",
+      ThreadlinePhoenixWeb.Storybook.Groups.DetailHeaderStory,
+      "UI.Page.detail_header",
+      "Transaction detail group"
+    }
+  ]
+
   @pattern_contracts [
     "toolbar plus filters",
     "detail header plus metadata",
@@ -157,6 +180,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           {"components/data/_.index.exs", "/components/data", "Data", 3},
           {"components/page/_.index.exs", "/components/page", "Page", 4},
           {"components/overlays/_.index.exs", "/components/overlays", "Overlays", 5},
+          {"groups/_.index.exs", "/groups", "Groups", 3},
           {"foundations/_.index.exs", "/foundations", "Foundations", 0},
           {"states/_.index.exs", "/states", "States", 2}
         ] do
@@ -1746,6 +1770,38 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     for story_id <- @group_story_ids do
       assert source =~ story_id, "missing recurring group Storybook coverage for #{story_id}"
+    end
+  end
+
+  test "focused group pages keep their canonical fixture and static boundary in native docs" do
+    references = catalog_source_refs!()
+
+    for {key, story_id, fixture_key, path, route, module, renderer, preview_marker} <-
+          @focused_group_contracts do
+      source = story_file!(path)
+      assert source =~ ~s|Fixtures.group_sample("#{key}")|
+      assert source =~ renderer
+
+      expected_path = "examples/threadline_phoenix/#{@storybook_root}/#{path}"
+      [reference] = Enum.filter(references, &(&1["path"] == expected_path))
+      assert reference["catalogRoute"] == route
+      assert reference["fixtureId"] == story_id
+      assert reference["fixtureKey"] == fixture_key
+      assert reference["limitation"] =~ "Static Storybook composition"
+      assert catalog_story_route!(reference["id"]) == route
+
+      Code.ensure_loaded!(module)
+      doc = apply(module, :doc, [])
+      html = render_story(module)
+
+      assert doc =~ "Fixture identity: `#{story_id}`"
+      assert doc =~ "fixture key: `#{fixture_key}`"
+      assert doc =~ "previously shown in both the Groups and Patterns"
+      assert doc =~ "No mounted product route or operator job is claimed."
+      assert html =~ preview_marker
+      assert html =~ ~s|class="threadline-ui"|
+      refute html =~ story_id
+      refute html =~ "No mounted product route"
     end
   end
 
