@@ -842,6 +842,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     [template] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
 
     assert doc =~ "Overlay component directory"
+    assert doc =~ "Storybook documentation only."
     assert doc =~ "deterministic Storybook content"
     assert doc =~ "do not establish"
     assert template =~ "<div></div>"

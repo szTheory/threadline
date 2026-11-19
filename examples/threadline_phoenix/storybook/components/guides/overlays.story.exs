@@ -20,8 +20,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.OverlaysStory do
     Tabs and Segmented Control are page controls with their own focused stories: [Tabs](/dev/storybook/components/page/tabs)
     and [Segmented Control](/dev/storybook/components/page/segmented_control).
 
-    These static component previews use deterministic Storybook content. They do not establish
-    mounted authorization, keyboard focus lifecycle, host routing, refresh, exports, or mutations.
+    Storybook documentation only. These static component previews use deterministic Storybook content.
+    They do not establish mounted authorization, keyboard focus lifecycle, host routing, refresh,
+    exports, or mutations.
     """
   end
 
