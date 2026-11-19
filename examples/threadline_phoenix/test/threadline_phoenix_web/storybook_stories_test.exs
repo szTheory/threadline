@@ -956,7 +956,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for {function, caller} <- calls do
       case function do
         "UI.Display.value/1" ->
-          assert caller == "storybook/patterns/acme_4521_transaction.story.exs"
+          assert caller == "storybook/screens/transactions/acme_4521_excerpt.story.exs"
           assert story_sources[caller] =~ "<UI.Display.value"
 
         _ ->
@@ -1874,8 +1874,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "Acme transaction excerpt keeps native documentation outside the product composition" do
     stories = [
       {
-        ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory,
-        "patterns/acme_4521_transaction.story.exs",
+        ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory,
+        "screens/transactions/acme_4521_excerpt.story.exs",
         "Acme #4521 transaction excerpt",
         ["route.transaction", "job.acme-4521-investigation", "fixture-manifest-ticket"],
         ["Transaction · populated ordinary fixture", "route.transaction", "proof-4521-db"],
@@ -2429,7 +2429,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
-  test "Phase255 Acme #4521 Transaction has a dedicated static Storybook page" do
+  test "Phase261 Acme #4521 transaction excerpt preserves its seeded fixture and shared renderers" do
     fixture = ThreadlinePhoenixWeb.Storybook.Fixtures.acme_4521_transaction()
 
     assert fixture == %{
@@ -2475,7 +2475,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert html =~ ~s|data-tl-theme="#{theme}"|
       assert html =~ "Acme #4521 Support investigation"
 
-      assert ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory.doc() =~
+      assert ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory.doc() =~
                "Fixture state: one populated ordinary excerpt"
 
       refute html =~ "populated ordinary fixture"
@@ -2541,7 +2541,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert Enum.all?(copy_values, &(&1 == "walk-acme-4521-close"))
     end
 
-    story_source = story_file!("patterns/acme_4521_transaction.story.exs")
+    story_source = story_file!("screens/transactions/acme_4521_excerpt.story.exs")
     assert story_source =~ ~s|copy_label="Copy correlation id"|
 
     for marker <- [
@@ -2574,7 +2574,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute story_source =~ "Internal:"
   end
 
-  test "Phase252 Operations stories link the existing semantic resource and route inventory" do
+  test "Phase261 Operations and transaction excerpt link the canonical resource and route inventory" do
     inventory = Jason.decode!(File.read!("e2e/support/operator-journey-inventory.json"))
     catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
 
@@ -2592,11 +2592,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       for proof <- surface["proofRefs"], do: assert(source =~ proof["id"])
     end
 
-    story_path = "patterns/acme_4521_transaction.story.exs"
+    story_path = "screens/transactions/acme_4521_excerpt.story.exs"
     story_source = story_file!(story_path)
 
     resource_reference =
-      Enum.find(catalog["sourceRefs"], &(&1["id"] == "patterns-acme-4521-transaction"))
+      Enum.find(
+        catalog["sourceRefs"],
+        &(&1["id"] == "catalog-transaction-screen-acme-4521-excerpt")
+      )
 
     assert resource_reference,
            "the Transaction story must be linked from the existing Storybook resource"
@@ -2624,6 +2627,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert scenario["jobId"] == surface["jobId"]
     assert scenario["selection"]["routeIds"] |> Enum.at(2) == surface["routeId"]
     assert story_source =~ scenario["id"]
+
+    scenario_story_reference =
+      Enum.find(scenario["sourceRefs"], &(&1["id"] == "scenario-4521-story-excerpt"))
+
+    assert scenario_story_reference["path"] == resource_reference["path"]
+    assert scenario_story_reference["locator"] == resource_reference["locator"]
 
     for proof <- surface["uiCoverage"]["populated"]["proofRefIds"],
         do: assert(story_source =~ proof)
@@ -2823,7 +2832,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   defp render_acme_4521_story(theme) do
-    module = ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory
+    module = ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory
     Code.ensure_loaded!(module)
 
     Phoenix.LiveViewTest.render_component(

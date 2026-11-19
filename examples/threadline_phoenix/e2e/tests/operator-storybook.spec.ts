@@ -85,7 +85,7 @@ const representativeStories = [
   { category: "disclosures", path: "/dev/storybook/components/guides/overlays", marker: "Overlay component directory" },
   {
     category: "transaction excerpt",
-    path: "/dev/storybook/patterns/acme_4521_transaction",
+    path: "/dev/storybook/screens/transactions/acme_4521_excerpt",
     marker: "Audit Transaction",
   },
   { category: "operations export", path: "/dev/storybook/operations/exports", marker: "Download export" },
@@ -1002,7 +1002,7 @@ const pageStoryDocumentation = {
     provenance: "deterministic Storybook content",
     limitation: "They do not establish mounted authorization, keyboard focus lifecycle, host routing, refresh, exports, or mutations.",
   },
-  "/dev/storybook/patterns/acme_4521_transaction": {
+  "/dev/storybook/screens/transactions/acme_4521_excerpt": {
     purpose: "Acme #4521 transaction excerpt",
     provenance: "fixture-manifest-ticket",
     limitation: "Static composition establishes no route, authorization, query, database, clipboard, focus or mutation behavior, and no human comprehension.",
@@ -1359,7 +1359,7 @@ const phase258NewSourcePaths = [
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-modal-destructive-story-exs").path,
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-offline-story-exs").path,
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-permission-denied-story-exs").path,
-  storybookSourceRef("patterns-acme-4521-transaction").path,
+  storybookSourceRef("catalog-transaction-screen-acme-4521-excerpt").path,
   storybookSourceRef("operations-exports").path,
   storybookSourceRef("operations-retention").path,
 ];
@@ -1530,7 +1530,7 @@ const reportedStorySourceIds = [
   "storybook-overlay-modal-owner",
   "storybook-overlay-drawer-owner",
   "storybook-overlay-directory",
-  "patterns-acme-4521-transaction",
+  "catalog-transaction-screen-acme-4521-excerpt",
   "operations-retention",
 ];
 const reportedStorySources = reportedStorySourceIds.map((id) => storybookSourceRef(id).path);
@@ -1550,7 +1550,7 @@ const phase259PageStorySourceIds = [
   "catalog-path-examples-threadline-phoenix-storybook-groups-modal-destructive-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-groups-offline-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-groups-permission-denied-story-exs",
-  "patterns-acme-4521-transaction",
+  "catalog-transaction-screen-acme-4521-excerpt",
   "operations-exports",
   "operations-retention",
 ];
@@ -4308,7 +4308,7 @@ async function collectReportedStoryScenario(
       };
       break;
     }
-    case "/dev/storybook/patterns/acme_4521_transaction": {
+    case "/dev/storybook/screens/transactions/acme_4521_excerpt": {
       const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
       await expect(preview.locator(".tl-page__title")).toHaveText("Acme #4521 Support investigation");
       await expect(preview.locator(".tl-page__lede")).toHaveCount(0);
@@ -5648,7 +5648,7 @@ for (const story of representativeStories) {
   test("Acme #4521 transaction preview uses full Storybook content width at the shell breakpoint", async ({
     page,
   }, testInfo) => {
-    const storyPath = "/dev/storybook/patterns/acme_4521_transaction";
+    const storyPath = "/dev/storybook/screens/transactions/acme_4521_excerpt";
     const preview = page.locator('[data-threadline-storybook-preview="true"]');
     const responsiveContentSelectors = [
       ".tl-page__title",
@@ -5825,7 +5825,7 @@ for (const story of representativeStories) {
         const documentRoot = document.documentElement;
 
         return {
-          route: "/dev/storybook/patterns/acme_4521_transaction",
+          route: "/dev/storybook/screens/transactions/acme_4521_excerpt",
           viewportWidth,
           root: {
             rect: {

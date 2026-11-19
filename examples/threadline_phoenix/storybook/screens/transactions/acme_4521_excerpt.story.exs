@@ -1,4 +1,4 @@
-defmodule ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory do
+defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory do
   use PhoenixStorybook.Story, :page
 
   import ThreadlinePhoenixWeb.Storybook.Wrapper
@@ -27,7 +27,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory do
     Static composition establishes no route, authorization, query, database, clipboard,
     focus or mutation behavior, and no human comprehension.
 
-    Source: `examples/threadline_phoenix/storybook/patterns/acme_4521_transaction.story.exs`.
+    Source: `examples/threadline_phoenix/storybook/screens/transactions/acme_4521_excerpt.story.exs`.
     """
   end
 
