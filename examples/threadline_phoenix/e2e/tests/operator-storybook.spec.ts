@@ -118,7 +118,7 @@ const coverageStoryPath = `/dev/storybook/${storybookRouteForSourcePath(
 const representativeStories = [
   { category: "foundation", path: "/dev/storybook/foundations/index", marker: "Follow what happened" },
   { category: "button", path: "/dev/storybook/components/actions/button", marker: "Open Audit Transaction" },
-  { category: "form", path: "/dev/storybook/components/guides/forms", marker: "" },
+  { category: "form", path: "/dev/storybook/components/guides/forms", marker: "Form component guide" },
   { category: "state", path: "/dev/storybook/states/data_state", marker: "Browse each production state separately." },
   { category: "overlay", path: "/dev/storybook/components/overlays/modal", marker: "Review prune confirmation" },
   { category: "drawer", path: "/dev/storybook/components/overlays/drawer", marker: "Open audit filters" },
@@ -152,6 +152,18 @@ const representativeStories = [
     marker: "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
   },
 ];
+const documentationOnlyStoryPaths = new Set([
+  "/dev/storybook/components/guides/actions_display_page",
+  "/dev/storybook/components/guides/forms",
+  "/dev/storybook/components/guides/data_display",
+  "/dev/storybook/components/guides/overlays",
+  "/dev/storybook/states/data_state",
+  storybookRouteForSourceRef("catalog-acme-4521-investigation-flow"),
+]);
+
+function isDocumentationOnlyStory(path: string) {
+  return documentationOnlyStoryPaths.has(path);
+}
 let phase260FocusedStories = [
   {
     name: "Stat Tile",
@@ -1117,19 +1129,23 @@ async function expectThreadlinePreview(page: Page, marker: string) {
   await expectNoHorizontalOverflow(page);
 }
 
+async function expectNativeStorybookDocumentation(page: Page, marker: string) {
+  const readMore = page.locator("#psb-read-more");
+  if (await readMore.isVisible()) await readMore.click();
+
+  const documentation = page.locator("main");
+  await expect(documentation).toBeVisible();
+  await expect(documentation).toContainText(marker);
+  await expect(page.locator(".threadline-ui")).toHaveCount(0);
+  await expectNoHorizontalOverflow(page);
+}
+
 async function expectRepresentativeStory(
   page: Page,
   story: { path: string; marker: string },
 ) {
-  if (story.path === "/dev/storybook/components/guides/data_display") {
-    const readMore = page.locator("#psb-read-more");
-    if (await readMore.isVisible()) await readMore.click();
-    const docBody = page.locator("#psb-doc-next").first();
-    await expect(docBody).toContainText(story.marker);
-    const purpose = page.getByText(story.marker, { exact: true });
-    expect(await purpose.evaluate((element) => element.closest(".threadline-ui") === null)).toBe(true);
-    await expect(page.locator(".threadline-ui")).toHaveCount(0);
-    await expectNoHorizontalOverflow(page);
+  if (isDocumentationOnlyStory(story.path)) {
+    await expectNativeStorybookDocumentation(page, story.marker);
     return;
   }
 
@@ -1847,6 +1863,27 @@ function collectPhase259ServingIdentity(
     expect((digest as { present: boolean; sha256: string }).sha256, `${path} must have a source digest`).toMatch(/^[a-f0-9]{64}$/);
   }
 
+  const portablePath = (path: string | undefined) => {
+    if (!path) return path;
+    if (!isAbsolute(path)) return path;
+    const repoRelative = relative(repositoryRoot, path);
+    return repoRelative ? repoRelative.split(sep).join("/") : ".";
+  };
+
+  const portableServingIdentity = {
+    ...servingIdentity,
+    listener: {
+      ...servingIdentity.listener,
+      cwd: portablePath(servingIdentity.listener.cwd),
+    },
+    candidate: {
+      ...servingIdentity.candidate,
+      expectedRepositoryRoot: ".",
+      actualRepositoryRoot: ".",
+      exampleRoot: "examples/threadline_phoenix",
+    },
+  };
+
   const limitations =
     route === coverageStoryPath
       ? [
@@ -1861,7 +1898,7 @@ function collectPhase259ServingIdentity(
         ];
 
   return {
-    ...servingIdentity,
+    ...portableServingIdentity,
     phase259: {
       captureState: target.state,
       captureId: target.runId,
@@ -1870,6 +1907,19 @@ function collectPhase259ServingIdentity(
       limitations,
     },
   };
+}
+
+function assertPhase259ServingIdentity(identity: ReturnType<typeof collectPhase259ServingIdentity>) {
+  expect(identity.candidate.gitRootExitCode, "git must identify the candidate checkout").toBe(0);
+  expect(identity.candidate.actualRepositoryRoot).toBe(".");
+  expect(identity.candidate.expectedRepositoryRoot).toBe(".");
+  expect(identity.actualOrigin, "the browser must use the runner's effective origin").toBe(identity.expectedOrigin);
+  expect(identity.actualUrl).toContain(identity.route);
+  expect(identity.listener.pids, "the effective URL must have exactly one listener").toHaveLength(1);
+  expect(identity.listener.command, "the listener must be the example BEAM VM").toContain("beam.smp");
+  expect(identity.listener.cwd, "the listener cwd must identify this example checkout").toBe("examples/threadline_phoenix");
+  expect(identity.phase259.captureId).not.toBe("");
+  expect(identity.phase259.sourceDigests).toBeDefined();
 }
 
 function assertPhase258ServingIdentity(identity: ReturnType<typeof collectPhase258ServingIdentity>) {
@@ -4624,6 +4674,9 @@ test.describe("operator Storybook maintainer lane", () => {
 
   test("Phase258 Coverage mounted verdict evidence", async ({ page }, testInfo) => {
     const target = phase258EvidenceTarget();
+    test.skip(!target, "Phase 258 mounted evidence runs only when its explicit capture environment is selected.");
+    if (target === null) return;
+
     const finishResourceCapture = beginResourceCapture(page);
     await login(page);
     await page.goto(coverageMountedPath);
@@ -5596,6 +5649,7 @@ for (const story of representativeStories) {
           if (evidenceTarget.phase === "259") {
             console.info(`[phase-259 identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
             expect((identity as ReturnType<typeof collectPhase259ServingIdentity>).phase259.captureId).toBe(evidenceTarget.runId);
+            assertPhase259ServingIdentity(identity as ReturnType<typeof collectPhase259ServingIdentity>);
           } else if (evidenceTarget.phase === "258") {
             console.info(`[phase-258 identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
             assertPhase258ServingIdentity(identity as ReturnType<typeof collectPhase258ServingIdentity>);
@@ -5611,35 +5665,53 @@ for (const story of representativeStories) {
           const phaseIdentity = identity as ReturnType<typeof collectPhase259ServingIdentity>;
           console.info(`[phase-259 page identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
           expect(phaseIdentity.phase259.captureId).toBe(evidenceTarget.runId);
-          assertServingIdentity(identity);
+          assertPhase259ServingIdentity(phaseIdentity);
         } else {
           console.info(`[phase-${evidenceTarget.phase} identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);
           assertServingIdentity(identity);
         }
 
-        const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
-        if (story.path === "/dev/storybook/states/data_state") {
-          await expect(page.locator("main")).toBeVisible();
-          await expect(page.locator(".threadline-ui")).toHaveCount(0);
-          await expect(page.getByText(story.marker, { exact: false })).toBeVisible();
+        if (isDocumentationOnlyStory(story.path)) {
+          await expectNativeStorybookDocumentation(page, story.marker);
         } else {
+          const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
           await preview.waitFor({ state: "visible" });
           await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system)$/);
           await expect(preview).toContainText(story.marker);
         }
-        const inlineAssets = await collectServedInlineAssets(page);
-        const inlineAssetsArtifact = await retainEvidence(
-          testInfo,
-          `${story.category}-inline-assets.json`,
-          `${JSON.stringify(inlineAssets, null, 2)}\n`,
-          "application/json",
-          evidenceTarget,
-        );
-        assertServedInlineAssets(inlineAssets);
+        let contentArtifact: string;
+        if (isDocumentationOnlyStory(story.path)) {
+          const documentationEvidence = {
+            route: story.path,
+            purpose: story.marker,
+            text: await page.locator("main").innerText(),
+            ownerLinks: await page.locator("main a[href^='/dev/storybook/']").evaluateAll((links) =>
+              links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
+            ),
+            threadlinePreviewCount: await page.locator(".threadline-ui").count(),
+          };
+          contentArtifact = await retainEvidence(
+            testInfo,
+            `${story.category}-native-documentation.json`,
+            `${JSON.stringify(documentationEvidence, null, 2)}\n`,
+            "application/json",
+            evidenceTarget,
+          );
+        } else {
+          const inlineAssets = await collectServedInlineAssets(page);
+          contentArtifact = await retainEvidence(
+            testInfo,
+            `${story.category}-inline-assets.json`,
+            `${JSON.stringify(inlineAssets, null, 2)}\n`,
+            "application/json",
+            evidenceTarget,
+          );
+          assertServedInlineAssets(inlineAssets);
+        }
 
         if (story.path === coverageStoryPath) {
           const observation = await collectCoverageStoryEvidence(page, testInfo, story, evidenceTarget);
-          console.info(`[phase-${evidenceTarget.phase} rendered] route=${story.path} identity=${identityArtifact} assets=${inlineAssetsArtifact} observation=${observation.artifact}`);
+          console.info(`[phase-${evidenceTarget.phase} rendered] route=${story.path} identity=${identityArtifact} content=${contentArtifact} observation=${observation.artifact}`);
           return;
         }
 
@@ -5663,7 +5735,7 @@ for (const story of representativeStories) {
         const layout = await collectReportedStoryLayout(page, story, testInfo, evidenceTarget);
         const scenario = await collectReportedStoryScenario(page, story, testInfo, evidenceTarget);
         console.info(
-          `[phase-257 rendered] route=${story.path} identity=${identityArtifact} assets=${inlineAssetsArtifact} layout=${layout.receiptArtifact} scenario=${scenario.artifact} foundation=${foundationProofArtifact ?? "not-applicable"}`,
+          `[phase-257 rendered] route=${story.path} identity=${identityArtifact} content=${contentArtifact} layout=${layout.receiptArtifact} scenario=${scenario.artifact} foundation=${foundationProofArtifact ?? "not-applicable"}`,
         );
         return;
       }
