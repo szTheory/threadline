@@ -4,16 +4,16 @@ milestone: v1.51
 current_phase: 261
 current_phase_name: Navigate Named Groups, Screens, and User Flows
 status: executing
-stopped_at: Completed 261-04-PLAN.md
-last_updated: "2026-11-19T01:08:18.180Z"
+stopped_at: Completed 261-05-PLAN.md
+last_updated: "2026-11-19T02:35:43.292Z"
 last_activity: 2026-11-19
-last_activity_desc: Plan 04 completed with nested Overlay guidance and focused Modal/Drawer stories
-state_head: a5efc1ee9cb464cc4d7a5e38e3c68aa83c47d686
+last_activity_desc: Plan 05 completed with six named Group stories and retired duplicate galleries
+state_head: c4e01f7e85217bbf5a4bdca6a9d1e0204b8aae1e
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 22
-  completed_plans: 17
+  completed_plans: 18
 milestone_name: PhoenixStorybook Catalog Structure and Granularity
 ---
 
@@ -29,15 +29,15 @@ See [PROJECT](PROJECT.md), updated 2026-11-17 after the v1.50 review and v1.51 s
 ## Current Position
 
 Phase: 261 (Navigate Named Groups, Screens, and User Flows) - EXECUTING
-Plan: 5 of 9
+Plan: 6 of 9
 Status: Ready to execute
-Last activity: 2026-11-19 - Plan 04 completed with nested Overlay guidance and focused Modal/Drawer stories
+Last activity: 2026-11-19 - Plan 05 completed with six named Group stories and retired duplicate galleries
 
 Progress: [██████░░░░] 67% of v1.51 phases accepted (2/3 phases complete)
 
 ## Performance Metrics
 
-Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine completed plans and is verified 4/4; per-plan durations were not captured for Plans 06, 07, and 09. Phase 261 has nine sequential plans and 28 bounded tasks after one scoped responsive-containment task was added to Plan 01. Plans 01 through 04 are complete (13 tasks across 41 declared paths); measured task-commit spans were 58m57s, 31m36s, 53m22s, and 55m. Five plans and 15 tasks remain. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
+Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine completed plans and is verified 4/4; per-plan durations were not captured for Plans 06, 07, and 09. Phase 261 has nine sequential plans and 28 bounded tasks after one scoped responsive-containment task was added to Plan 01. Plans 01 through 05 are complete (16 tasks across 53 declared paths); measured task-commit spans were 58m57s, 31m36s, 53m22s, 55m, and 1h 11m. Four plans and 12 tasks remain. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -50,6 +50,7 @@ Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine compl
 | Phase 261 P02 | 31m36s | 3 tasks | 9 files |
 | Phase 261 P03 | 53m22s | 3 tasks | 54 files |
 | Phase 261 P04 | 55min | 3 tasks | 66 files |
+| Phase 261 P05 | 1h 11m | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,9 @@ Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine compl
 - [Phase 261]: After-state guide checks expand the native Components/Guides folder before requiring visible keyboard-reachable routes.
 - [Phase 261]: Resolve Overlay guide destinations from the existing resource.storybook sourceRefs so the canonical inventory remains the sole story map.
 - [Phase 261]: Keep Modal and Drawer stories as static previews and preserve mounted authorization, focus, filtering, and mutation proof ownership.
+- [Phase 261]: Keep one native Group story per existing fixture identity and leave the Acme transaction excerpt under Patterns.
+- [Phase 261]: Keep reconnect visibility tied to actual LiveView lifecycle classes; the static story does not simulate a disconnected socket.
+- [Phase 261]: Keep the destructive modal visible but inert and preserve the static-versus-mounted proof boundary.
 
 ### Retained Lessons and Boundaries
 
@@ -121,14 +125,14 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 
 ## Session Continuity
 
-Last session: 2026-11-19T01:08:18.015Z
-Stopped at: Completed 261-04-PLAN.md
+Last session: 2026-11-19T02:35:43.138Z
+Stopped at: Completed 261-05-PLAN.md
 Resume file: None
 
 ## Next Actor
 
-The parent acts next: continue the approved sequential Phase 261 plans at Plan 05 without an intermediate maintainer feedback pause. No user action is needed. Preserve the existing no-5432/no-4100 boundaries. Phases 259 and 260 are verified 4/4. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+The parent acts next: continue the approved sequential Phase 261 plans at Plan 06 without an intermediate maintainer feedback pause. No user action is needed. Preserve the existing no-5432/no-4100 boundaries. Phases 259 and 260 are verified 4/4. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
 
 ## Operator Next Steps
 
-- Execute the prepared Phase 261 Plans 05–09 for named groups, screens/areas, user flows, and whole-catalog reconciliation; return the total update after Phase 261. This does not authorize milestone closeout or push.
+- Execute the prepared Phase 261 Plans 06–09 for screens/areas, user flows, and whole-catalog reconciliation; return the total update after Phase 261. This does not authorize milestone closeout or push.
