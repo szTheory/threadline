@@ -5,9 +5,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory do
     """
     Acme #4521 Support Investigation
 
-    Job: `job.acme-4521-investigation`  
-    Scenario: `scenario.acme-4521-investigation`  
-    Audience: authenticated, read-only, organization-scoped Acme support investigator.  
+    Job: `job.acme-4521-investigation`
+
+    Scenario: `scenario.acme-4521-investigation`
+
+    Audience: authenticated, read-only, organization-scoped Acme support investigator.
     Event actor: `closer@acme.example.com`. Stable correlation: `walk-acme-4521-close`.
 
     Storybook documentation only. This is a documentation-only overview of the existing five-step mounted journey, in its
