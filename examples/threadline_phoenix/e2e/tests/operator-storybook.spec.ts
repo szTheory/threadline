@@ -83,8 +83,6 @@ const representativeStories = [
   { category: "data table", path: "/dev/storybook/components/data/data_table", marker: "ticket.reopened" },
   { category: "data panel", path: "/dev/storybook/components/data/data_panel", marker: "No audit changes yet" },
   { category: "disclosures", path: "/dev/storybook/components/guides/overlays", marker: "Overlay component directory" },
-  { category: "group", path: "/dev/storybook/groups/operator_groups", marker: "ticket.reopened" },
-  { category: "pattern", path: "/dev/storybook/patterns/operator_patterns", marker: "Ticket reply changed" },
   {
     category: "transaction excerpt",
     path: "/dev/storybook/patterns/acme_4521_transaction",
@@ -1004,16 +1002,6 @@ const pageStoryDocumentation = {
     provenance: "deterministic Storybook content",
     limitation: "They do not establish mounted authorization, keyboard focus lifecycle, host routing, refresh, exports, or mutations.",
   },
-  "/dev/storybook/groups/operator_groups": {
-    purpose: "Recurring operator groups",
-    provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    limitation: "The full design-system ledger remains a ratchet/projection source and is not generated into Storybook navigation.",
-  },
-  "/dev/storybook/patterns/operator_patterns": {
-    purpose: "Small operator patterns",
-    provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    limitation: "This is a static preview of production components. It does not establish host authentication, authorization, navigation flows, focus lifecycle, or mutations.",
-  },
   "/dev/storybook/patterns/acme_4521_transaction": {
     purpose: "Acme #4521 transaction excerpt",
     provenance: "fixture-manifest-ticket",
@@ -1365,8 +1353,12 @@ const phase260FocusedStoryPaths = new Set(phase260FocusedStories.map((story) => 
 const phase258NewSourcePaths = [
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
   storybookSourceRef("operations-coverage-readiness").path,
-  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-operator-groups-story-exs").path,
-  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-patterns-operator-patterns-story-exs").path,
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-toolbar-story-exs").path,
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-detail-header-story-exs").path,
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-data-panel-story-exs").path,
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-modal-destructive-story-exs").path,
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-offline-story-exs").path,
+  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-permission-denied-story-exs").path,
   storybookSourceRef("patterns-acme-4521-transaction").path,
   storybookSourceRef("operations-exports").path,
   storybookSourceRef("operations-retention").path,
@@ -1528,12 +1520,16 @@ const reportedStorySourceIds = [
   "catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-states-data-state-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-components-guides-actions-display-page-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-groups-operator-groups-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-toolbar-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-detail-header-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-data-panel-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-modal-destructive-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-offline-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-permission-denied-story-exs",
   "operations-exports",
   "storybook-overlay-modal-owner",
   "storybook-overlay-drawer-owner",
   "storybook-overlay-directory",
-  "catalog-path-examples-threadline-phoenix-storybook-patterns-operator-patterns-story-exs",
   "patterns-acme-4521-transaction",
   "operations-retention",
 ];
@@ -1548,8 +1544,12 @@ const phase259PageStorySourceIds = [
   "catalog-path-examples-threadline-phoenix-storybook-components-guides-forms-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-states-data-state-story-exs",
   "storybook-overlay-directory",
-  "catalog-path-examples-threadline-phoenix-storybook-groups-operator-groups-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-patterns-operator-patterns-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-toolbar-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-detail-header-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-data-panel-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-modal-destructive-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-offline-story-exs",
+  "catalog-path-examples-threadline-phoenix-storybook-groups-permission-denied-story-exs",
   "patterns-acme-4521-transaction",
   "operations-exports",
   "operations-retention",
@@ -4308,37 +4308,6 @@ async function collectReportedStoryScenario(
       };
       break;
     }
-    case "/dev/storybook/groups/operator_groups": {
-      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
-      await expect(preview).toContainText("ticket.reopened");
-      await expect(preview).toContainText("Transaction detail group");
-      await expect(preview.locator('a[href^="/dev/storybook/"]')).toHaveCount(0);
-      const modalCount = await page.locator(".tl-modal-container").count();
-      const dialogCount = await page.getByRole("dialog").count();
-      expect(modalCount, "the Groups route must not open the separate Modal story").toBe(0);
-      expect(dialogCount, "the Groups route must not block on an unrelated dialog").toBe(0);
-      const nativeDocumentation = await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
-      const negativeControl = await runMisplacedDocumentationNegativeControl(page);
-      scenario = {
-        productContent: await preview.innerText(),
-        nativeDocumentation,
-        negativeControl,
-        unrelatedModalPanels: modalCount,
-        unrelatedDialogs: dialogCount,
-      };
-      break;
-    }
-    case "/dev/storybook/patterns/operator_patterns": {
-      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
-      await expect(preview.getByRole("heading", { name: "Ticket reply changed", exact: true })).toBeVisible();
-      await expect(preview.getByRole("button", { name: "Prune records permanently", exact: true })).toBeVisible();
-      await expect(preview.locator('a[href^="/dev/storybook/"]')).toHaveCount(0);
-      scenario = {
-        productContent: await preview.innerText(),
-        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
-      };
-      break;
-    }
     case "/dev/storybook/patterns/acme_4521_transaction": {
       const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
       await expect(preview.locator(".tl-page__title")).toHaveText("Acme #4521 Support investigation");
@@ -4730,6 +4699,59 @@ async function exercisePhase261CatalogRoute(
     await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
   } else if (hasThreadlinePreview) {
     await expect(page.locator(".threadline-ui[data-tl-theme]:visible").first()).toBeVisible();
+    if (story.routeKey.startsWith("groups/")) {
+      const preview = page.locator(".threadline-ui[data-tl-theme]:visible").first();
+      switch (story.routeKey) {
+        case "groups/toolbar": {
+          await expect(preview.getByRole("search")).toBeVisible();
+          const applyButtons = preview.getByRole("button", { name: "Apply filters", exact: true });
+          await expect(applyButtons).toHaveCount(2);
+          await expect(applyButtons.nth(0)).toBeEnabled();
+          await expect(applyButtons.nth(1)).toBeDisabled();
+          break;
+        }
+        case "groups/detail_header": {
+          await expect(preview.getByRole("heading", { name: "Transaction detail group", exact: true })).toBeVisible();
+          await expect(preview.getByRole("heading", { name: "Ticket reply changed", exact: true })).toBeVisible();
+          const references = preview.locator(".tl-secondary-ref");
+          await expect(references).toHaveCount(2);
+          await expect(references.first()).toHaveAttribute("title", /correlation\/threadline/);
+          break;
+        }
+        case "groups/data_panel": {
+          const regions = preview.locator(".tl-data-panel__region");
+          await expect(regions).toHaveCount(2);
+          await expect(regions.nth(0)).toHaveAttribute("data-state", "ok");
+          await expect(regions.nth(0).getByRole("table")).toBeVisible();
+          await expect(regions.nth(1)).toHaveAttribute("data-state", "empty");
+          await expect(regions.nth(1)).toContainText("No audit changes yet");
+          break;
+        }
+        case "groups/modal_destructive": {
+          const dialog = preview.getByRole("dialog");
+          await expect(dialog).toBeVisible();
+          await expect(dialog.getByRole("heading", { name: "Prune retention window permanently?", exact: true })).toBeVisible();
+          const destructiveButton = dialog.getByRole("button", { name: "Prune records permanently", exact: true });
+          await expect(destructiveButton).toBeVisible();
+          expect(await destructiveButton.evaluate((element) =>
+            element.hasAttribute("phx-click") || element.hasAttribute("data-confirm"),
+          )).toBe(false);
+          break;
+        }
+        case "groups/offline": {
+          await expect(preview.getByRole("status")).toContainText("Reconnecting");
+          await expect(preview.getByRole("alert")).toContainText("Timeline data is stale while the source reconnects.");
+          await expect(preview.getByRole("button", { name: "Retry while reconnecting", exact: true })).toBeDisabled();
+          break;
+        }
+        case "groups/permission_denied": {
+          const alert = preview.getByRole("alert");
+          await expect(alert).toContainText("You do not have access to this audit data");
+          await expect(alert).toContainText("audit:read");
+          break;
+        }
+      }
+    }
   } else {
     expect(storySource).toContain("Storybook documentation only.");
     await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);

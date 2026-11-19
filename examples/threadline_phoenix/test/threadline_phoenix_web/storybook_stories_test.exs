@@ -123,16 +123,17 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       ThreadlinePhoenixWeb.Storybook.Groups.OfflineStory,
       "UI.Overlay.reconnect_banner",
       "Retry while reconnecting"
+    },
+    {
+      "permission_denied",
+      "group.permission-denied.current",
+      "group.permission_denied.current",
+      "groups/permission_denied.story.exs",
+      "/dev/storybook/groups/permission_denied",
+      ThreadlinePhoenixWeb.Storybook.Groups.PermissionDeniedStory,
+      "UI.Data.data_state",
+      "You do not have access to this audit data"
     }
-  ]
-
-  @pattern_contracts [
-    "toolbar plus filters",
-    "detail header plus metadata",
-    "data panel plus state and pager",
-    "inert destructive modal",
-    "offline and reconnect",
-    "permission denied"
   ]
 
   test "backend and wrapper render stories through the Threadline preview context" do
@@ -783,7 +784,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute source =~ "rescue"
   end
 
-  test "story taxonomy includes the required categories and small Patterns branch" do
+  test "story taxonomy includes the required categories and retained Acme Patterns excerpt" do
     source = story_source!()
 
     for {label, dir} <- @categories do
@@ -799,7 +800,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     source = story_source!() <> "\n" <> helper_sources()
 
     for term <- [
-          "curated documentation",
+          "def doc do",
           "fixture provenance",
           "accessibility",
           "theme support",
@@ -1791,16 +1792,49 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
-  test "group stories are traceable to explicit recurring stress fixture groups" do
-    source = story_file!("groups/operator_groups.story.exs")
+  test "each allowlisted group fixture has one focused story and duplicate galleries are absent" do
+    references = catalog_source_refs!()
 
-    assert source =~ "Threadline.OperatorSurface.StressFixtures"
-    assert source =~ "fixture provenance"
-    assert source =~ "ledger remains"
+    focused_paths =
+      @focused_group_contracts
+      |> Enum.map(fn {_, _, _, path, _, _, _, _} ->
+        "examples/threadline_phoenix/#{@storybook_root}/#{path}"
+      end)
+      |> Enum.sort()
 
-    for story_id <- @group_story_ids do
-      assert source =~ story_id, "missing recurring group Storybook coverage for #{story_id}"
-    end
+    focused_references =
+      Enum.filter(references, fn reference ->
+        String.starts_with?(
+          reference["path"],
+          "examples/threadline_phoenix/#{@storybook_root}/groups/"
+        ) and
+          String.ends_with?(reference["path"], ".story.exs")
+      end)
+
+    assert Enum.map(focused_references, & &1["path"]) |> Enum.sort() == focused_paths
+
+    focused_story_ids = Enum.map(@focused_group_contracts, &elem(&1, 1))
+    assert Enum.sort(focused_story_ids) == Enum.sort(@group_story_ids)
+
+    registered_group_stories =
+      Path.wildcard(Path.join(@storybook_root, "groups/*.story.exs"))
+      |> Enum.sort()
+
+    assert registered_group_stories ==
+             Enum.map(@focused_group_contracts, fn {_, _, _, path, _, _, _, _} ->
+               Path.join(@storybook_root, path)
+             end)
+             |> Enum.sort()
+
+    refute File.exists?(Path.join(@storybook_root, "groups/operator_groups.story.exs"))
+    refute File.exists?(Path.join(@storybook_root, "patterns/operator_patterns.story.exs"))
+
+    retired_gallery_ids = [
+      "catalog-path-examples-threadline-phoenix-storybook-groups-operator-groups-story-exs",
+      "catalog-path-examples-threadline-phoenix-storybook-patterns-operator-patterns-story-exs"
+    ]
+
+    refute Enum.any?(references, &(&1["id"] in retired_gallery_ids))
   end
 
   test "focused group pages keep their canonical fixture and static boundary in native docs" do
@@ -1836,60 +1870,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
-  test "patterns branch stays small and excludes stress page-flow generation" do
-    source = story_file!("patterns/operator_patterns.story.exs")
-
-    for contract <- @pattern_contracts do
-      assert source =~ contract, "missing small Patterns branch contract #{contract}"
-    end
-
-    refute source =~ "test/fixtures/operator_surface/design-system-ledger.json"
-    refute source =~ "page.home"
-    refute source =~ "page.timeline"
-    refute source =~ "footgun."
-    refute source =~ "operator-stress"
-  end
-
-  test "Groups, Patterns, and Acme keep native documentation outside product compositions" do
+  test "Acme transaction excerpt keeps native documentation outside the product composition" do
     stories = [
-      {
-        ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory,
-        "groups/operator_groups.story.exs",
-        "Recurring operator groups",
-        ["group.toolbar.current", "group.data-panel.current", "group.permission-denied.current"],
-        [
-          "Recurring operator groups",
-          "fixture provenance",
-          "group.toolbar.current",
-          "Destructive modal group"
-        ],
-        [
-          "ticket.reopened",
-          "Transaction detail group",
-          "Use an exact Audit Action name",
-          "support.operator@example.invalid",
-          "Timeline data is stale while the source reconnects."
-        ],
-        ["/audit/__stress.", "null_fields", "Cases"]
-      },
-      {
-        ThreadlinePhoenixWeb.Storybook.Patterns.OperatorPatternsStory,
-        "patterns/operator_patterns.story.exs",
-        "Small operator patterns",
-        ["toolbar plus filters", "detail header plus metadata", "permission denied"],
-        [
-          "Small operator patterns",
-          "toolbar plus filters",
-          "inert destructive modal",
-          "Pattern source"
-        ],
-        [
-          "Ticket reply changed",
-          "Prune records permanently",
-          "Timeline data is stale while the source reconnects."
-        ],
-        ["/audit/__stress.", "null_fields", "Cases"]
-      },
       {
         ThreadlinePhoenixWeb.Storybook.Patterns.Acme4521TransactionStory,
         "patterns/acme_4521_transaction.story.exs",
