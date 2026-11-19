@@ -1,6 +1,0 @@
-{
-  "route": "/dev/storybook/foundations/index",
-  "fixtureMarker": "Foundation rules",
-  "foundationText": "Foundation rules\n\nTokens, theme lanes, typography, density, radius, focus, and motion rules for component review.\n\nFollow what happened\n\nAudit history uses calm hierarchy, dense spacing, visible focus, and exact domain language.\n\ntheme support\naccessibility\nfixture provenance\nTheme lanes\ndata-tl-theme=\"dark\" uses the real Threadline.OperatorSurface.Style.css lane.\ndata-tl-theme=\"light\" uses the real Threadline.OperatorSurface.Style.css lane.\ndata-tl-theme=\"system\" uses the real Threadline.OperatorSurface.Style.css lane.\nTypography and density\n\nBody text stays readable at 16px, labels stay compact, and refs use mono only for technical anchors such as Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45..\n\ncompact\ndefault\nspacious\nRadius, focus, and motion\nRadius\n3px, 4px, 6px, 8px\nMotion\n120ms, 180ms, 240ms\nFocus\nVisible ring from Style.css, not a Storybook-only override.",
-  "typographySample": "Typography and density\n\nBody text stays readable at 16px, labels stay compact, and refs use mono only for technical anchors such as Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45..\n\ncompact\ndefault\nspacious"
-}

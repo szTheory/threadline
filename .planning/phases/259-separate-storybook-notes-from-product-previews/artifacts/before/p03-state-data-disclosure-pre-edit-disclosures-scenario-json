@@ -1,5 +1,0 @@
-{
-  "route": "/dev/storybook/overlays/disclosures",
-  "fixtureMarker": "Timeline stale",
-  "disclosureSamples": "Overlay and disclosure contracts\n\nStatic examples for non-modal overlays and expandable controls.\n\nDestructive modal and filter drawer previews are isolated in their own stories. This page keeps toast, tooltip, popover, dropdown, accordion, tabs, and segmented-control examples in normal document flow.\nTimeline stale\nCould not refresh - showing last known Timeline entries from 2026-06-27 01:12:00Z.\n×\nWhy disabled?\nRefresh is disabled while the source is reconnecting.\nInspect policy\nExport actions\nKeyboard contract\nAudit Action\nAudit Change\nActor\nAudit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.\nDark\nLight\nSystem"
-}

@@ -1,8 +1,0 @@
-1..1
-not ok 1 - test the complete authored catalog has fourteen product-only story previews
-  # 1) test the complete authored catalog has fourteen product-only story previews (ThreadlinePhoenixWeb.StorybookStoriesTest)
-  #      test/threadline_phoenix_web/storybook_stories_test.exs:131
-  #      the annotation renderer must be retired
-  #      code: refute wrapper =~ "def preview_section(assigns)", "the annotation renderer must be retired"
-  #      stacktrace:
-  #        test/threadline_phoenix_web/storybook_stories_test.exs:136: (test)
