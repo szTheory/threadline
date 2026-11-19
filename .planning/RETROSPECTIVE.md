@@ -1427,7 +1427,53 @@ Actual final browser report durations are317.890s desktop/263.130s mobile, with 
 - No full root suite, fresh broad CI, package release or remote push was run. Focused owners and r12 browser proof are recorded in the phase archive.
 - No total-session speedup or cost percentage is inferred.
 
+## Milestone: v1.51 — PhoenixStorybook Catalog Structure and Granularity
+
+**Completed:** 2026-11-19 (local planning milestone; `verified_closeout`, audit `tech_debt`)
+**Phases:** 3 | **Plans:** 22 | **Tasks:** 32 | **Requirements:** 8/8
+
+### What Was Built
+
+- Structured the PhoenixStorybook catalog across six native levels: individual components and variations, named groups, screens, and user flows.
+- Reconciled all 86 authored story paths through the canonical journey inventory; static examples remain separate from mounted routing, authorization, reads, refresh, downloads, focus, and mutation owners.
+- Completed the documentation and preview boundary across the catalog, including the Acme #4521 flow with five ordered steps.
+
+### What Worked
+
+- Cheap source, inventory, formatting, and browser-list preflights caught issues before another long browser run.
+- After the initial browser run exposed eight failures, fixes were limited to the three navigation waits and one Dropdown race; targeted reruns covered the affected cases without repeating the full 144-case owner.
+- Ordinary guide checks wrote local artifacts. The explicit Foundation capture verified clean-source identity and routed its receipt to the owning phase archive.
+- Independent phase verification, security review, code review, and the cross-phase integration check provided distinct evidence before closeout.
+
+### What Was Inefficient
+
+- The first 24-minute browser run started before source was frozen. It produced eight failures: four dirty-source receipt checks, three navigation waits, and one Dropdown transition race. Source freeze and cheap preflights are now explicit before long runs.
+- A first ordinary browser attempt could not start Chromium in the sandbox; the same bounded check succeeded with the approved browser launch. The setup failure is retained in the run log.
+- The complete 144-case browser owner and historical full root suite were not rerun during closeout; the audit records this limit alongside targeted and clean-source results.
+
+### Patterns Established
+
+- Freeze the source revision before a long browser run; retain every invocation and its exit status, including failed setup attempts.
+- Route ordinary review artifacts locally. Require explicit phase-owned receipts only for captured evidence, with serving identity tied to a clean source revision.
+- Fix the known failure class, then rerun the affected cases; do not repeat a broad owner without evidence that its unchanged cases need it.
+- Hand-check GSD state and roadmap projections after lifecycle commands; archive movement can complete while project-specific status still needs reconciliation.
+
+### Key Lessons
+
+1. A source freeze plus cheap preflights would have prevented the dirty-source receipt failures in the first 24-minute run.
+2. Preserve the distinction between local diagnostic output and phase-owned captured evidence so routine checks do not create false custody failures.
+3. Targeted reruns are useful when the failure scope is established and the full owner is expensive; keep the untouched full-suite limitation visible.
+4. Stop at the maintainer review boundary, then use feedback and current evidence to rank the next milestone.
+
+### Cost Observations
+
+- Model mix, total sessions, and cost were not instrumented in this planning archive.
+- The first browser owner took about 24 minutes; closeout used five selected guide checks, 41 helper tests, and one explicit Foundation capture instead of another 144-case run.
+- No historical full root suite, package release, or remote push was performed. The configured v1.51 Git tag is local.
+
 ## Cross-Milestone Trends
+
+- v1.51 shows that source freeze and cheap browser preflights should precede expensive evidence runs; route ordinary artifacts locally and reserve phase-owned receipts for explicit captures.
 
 - v1.49 confirms that Storybook visual evidence must bind to the served source/assets and show the content under review; a stale or cropped screenshot cannot establish the current rendered state.
 - v1.47 shows that release automation needs the commit-type discipline to hold up: a correct pipeline still opened an empty, red release PR because a CI-only change used a releasable type. It also shows pre-registered replays can replace paid measurement rounds.
