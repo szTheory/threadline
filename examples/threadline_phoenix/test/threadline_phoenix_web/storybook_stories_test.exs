@@ -2156,6 +2156,52 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.LoadingStory,
         ["Previewing retention estimates…", "role=\"status\""],
         ["loading state", "not a live request"]
+      },
+      {
+        "error",
+        ThreadlinePhoenixWeb.Storybook.Screens.Retention.ErrorStory,
+        ["Retention preview is unavailable", "Retention history could not be loaded"],
+        [
+          "static projection",
+          "not a saved failed run",
+          "not a retry result",
+          "not an authorization decision",
+          "no SQL query, refresh, prune, scheduling, or mutation"
+        ]
+      },
+      {
+        "denied",
+        ThreadlinePhoenixWeb.Storybook.Screens.Retention.DeniedStory,
+        ["You do not have access to this audit data"],
+        [
+          "illustration",
+          "not an authorization decision",
+          "not a response from the host",
+          "no SQL query, refresh, prune, scheduling, or mutation"
+        ]
+      },
+      {
+        "partial",
+        ThreadlinePhoenixWeb.Storybook.Screens.Retention.PartialStory,
+        [
+          "Not started",
+          "No duration recorded",
+          "No start time recorded",
+          "No additional outcome details",
+          "No completed run yet",
+          "Not recorded",
+          "Empty-transaction cleanup is disabled"
+        ],
+        [
+          "one pending row",
+          "no deletion count, duration, start time, or completion time recorded",
+          "pending status and missing metadata visible",
+          "no completed run yet",
+          "static estimate",
+          "not a partial SQL query result",
+          "not a recorded outcome",
+          "no SQL query, prune, schedule, refresh, or mutation"
+        ]
       }
     ]
 
@@ -2236,6 +2282,29 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert loading.runs == []
     assert is_nil(loading.preview)
     assert loading.preview_state == :loading
+
+    error = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:error)
+    assert error.runs == []
+    assert is_nil(error.preview)
+    assert error.preview_state == :error
+
+    denied = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:denied)
+    assert denied.runs == []
+    assert is_nil(denied.preview)
+    assert denied.preview_state == :error
+
+    partial = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:partial)
+    assert partial.runs_count == 1
+    assert partial.retention_summary.latest_completed == "No completed run yet"
+    assert is_nil(partial.retention_summary.total_deleted)
+    assert partial.preview.result.deleted_changes == 14
+    assert partial.preview.policy.delete_empty_transactions == false
+    [{_dom_id, partial_run}] = partial.runs
+    assert partial_run.status == "pending"
+    assert is_nil(partial_run.deleted_count)
+    assert is_nil(partial_run.duration_ms)
+    assert is_nil(partial_run.started_at)
+    assert is_nil(partial_run.completed_at)
   end
 
   test "Phase252 Retention uses shared read-only production history and preview" do
