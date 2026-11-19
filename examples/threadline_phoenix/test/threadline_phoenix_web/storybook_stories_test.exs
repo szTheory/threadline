@@ -93,6 +93,36 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       ThreadlinePhoenixWeb.Storybook.Groups.DetailHeaderStory,
       "UI.Page.detail_header",
       "Transaction detail group"
+    },
+    {
+      "data_panel",
+      "group.data-panel.current",
+      "group.data_panel.current",
+      "groups/data_panel.story.exs",
+      "/dev/storybook/groups/data_panel",
+      ThreadlinePhoenixWeb.Storybook.Groups.DataPanelStory,
+      "UI.Data.data_panel",
+      "ticket:4521"
+    },
+    {
+      "modal_destructive",
+      "group.modal-destructive.current",
+      "group.modal_destructive.current",
+      "groups/modal_destructive.story.exs",
+      "/dev/storybook/groups/modal_destructive",
+      ThreadlinePhoenixWeb.Storybook.Groups.ModalDestructiveStory,
+      "UI.Overlay.modal",
+      "Prune records permanently"
+    },
+    {
+      "offline",
+      "group.offline.current",
+      "group.offline.current",
+      "groups/offline.story.exs",
+      "/dev/storybook/groups/offline",
+      ThreadlinePhoenixWeb.Storybook.Groups.OfflineStory,
+      "UI.Overlay.reconnect_banner",
+      "Retry while reconnecting"
     }
   ]
 
@@ -1793,10 +1823,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       Code.ensure_loaded!(module)
       doc = apply(module, :doc, [])
       html = render_story(module)
+      normalized_doc = Regex.replace(~r/\s+/, doc, " ")
 
       assert doc =~ "Fixture identity: `#{story_id}`"
       assert doc =~ "fixture key: `#{fixture_key}`"
-      assert doc =~ "previously shown in both the Groups and Patterns"
+      assert normalized_doc =~ "previously shown in both the Groups and Patterns"
       assert doc =~ "No mounted product route or operator job is claimed."
       assert html =~ preview_marker
       assert html =~ ~s|class="threadline-ui"|
