@@ -1157,6 +1157,23 @@ async function expectRepresentativeStory(
   await expectThreadlinePreview(page, story.marker);
 }
 
+async function expectResponsiveRepresentativeStory(
+  page: Page,
+  story: { path: string; marker: string },
+) {
+  if (isDocumentationOnlyStory(story.path)) {
+    await expectNativeStorybookDocumentation(page, story.marker);
+    return;
+  }
+
+  // PhoenixStorybook can hide an individual product preview in its compact shell.
+  // Component-owned cases verify the rendered variation; this smoke checks that
+  // the story remains present and the Storybook document fits the viewport.
+  await expect(page.getByRole("heading").first()).toBeVisible();
+  expect(await page.locator('[data-threadline-storybook-preview="true"]').count()).toBeGreaterThan(0);
+  await expectNoHorizontalOverflow(page);
+}
+
 async function inspectOverlayNativeDocumentation(page: Page, storyPath: keyof typeof overlayNativeDocumentation, requireBoundary: boolean) {
   const copy = overlayNativeDocumentation[storyPath];
   const purpose = page.getByText(copy.purpose, { exact: true });
@@ -5755,7 +5772,7 @@ for (const story of representativeStories) {
 
       for (const story of representativeStories.filter(({ path }) => path !== coverageStoryPath)) {
         await page.goto(story.path);
-        await expectRepresentativeStory(page, story);
+        await expectResponsiveRepresentativeStory(page, story);
       }
     });
   }
