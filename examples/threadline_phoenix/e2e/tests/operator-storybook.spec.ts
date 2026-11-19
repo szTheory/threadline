@@ -1393,7 +1393,10 @@ const phase259Directory = ".planning/phases/259-separate-storybook-notes-from-pr
 const phase258Directory = ".planning/phases/258-present-coverage-readiness-with-honest-evidence";
 const phase260Directory = ".planning/phases/260-browse-individual-components-and-meaningful-variations";
 const phase261Directory = ".planning/phases/261-navigate-named-groups-screens-and-user-flows";
-const phase260FocusedStoryPaths = new Set(phase260FocusedStories.map((story) => story.path));
+const phase260FocusedStoryPaths = new Set([
+  ...phase260FocusedStories.map((story) => story.path),
+  "/dev/storybook/foundations/index",
+]);
 const phase258NewSourcePaths = [
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
   storybookSourceRef("operations-coverage-readiness").path,
@@ -5326,15 +5329,14 @@ test("Phase260 focused foundation page (foundations/index)", async ({ page }, te
     evidenceTarget,
   );
   expect(receiptArtifact.startsWith(`${evidenceTarget.artifactPrefix}/${evidenceTarget.runId}-`)).toBe(true);
-  expect(docBody).toContainText("UI.Display.full_value/1");
+  await expect(docBody).toContainText("UI.Display.full_value/1");
   console.info(`[phase-260 focused foundations] identity=${identityArtifact} proof=${foundationProofArtifact} receipt=${receiptArtifact}`);
 });
 
 test("Phase261 focused component guide (components/guides/actions_display_page)", async ({ page }, testInfo) => {
   const storyPath = "/dev/storybook/components/guides/actions_display_page";
-  const evidenceTarget = evidenceTargetForStory(testInfo, storyPath);
-  expect(evidenceTarget.phase).toBe("261");
-  expect(evidenceTarget.state).toBe("after");
+  const captureTarget = phase261EvidenceTarget();
+  const evidenceTarget = captureTarget ?? localEvidenceTarget(testInfo);
 
   await page.setViewportSize({ width: 1280, height: 900 });
   const finishResourceCapture = beginResourceCapture(page);
@@ -5342,8 +5344,11 @@ test("Phase261 focused component guide (components/guides/actions_display_page)"
   const resources = await finishResourceCapture();
   const servingIdentity = collectServingIdentity(page, storyPath, resources);
   assertServingIdentity(servingIdentity);
-  expect(servingIdentity.candidate.dirtyPaths, "guide evidence uses a committed clean source revision").toEqual([]);
-  expect(servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/components/guides/actions_display_page.story.exs"]).toMatch(/^[a-f0-9]{64}$/);
+  if (captureTarget) {
+    expect(captureTarget.state).toBe("after");
+    expect(servingIdentity.candidate.dirtyPaths, "guide capture uses a committed clean source revision").toEqual([]);
+    expect(servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/components/guides/actions_display_page.story.exs"]).toMatch(/^[a-f0-9]{64}$/);
+  }
 
   const identityArtifact = await retainEvidence(
     testInfo,
@@ -5400,9 +5405,8 @@ test("Phase261 focused component guide (components/guides/actions_display_page)"
 
 test("Phase260 focused component guide (states/data_state)", async ({ page }, testInfo) => {
   const storyPath = "/dev/storybook/states/data_state";
-  const evidenceTarget = phase260EvidenceTarget();
-  expect(evidenceTarget).not.toBeNull();
-  expect(evidenceTarget!.state).toBe("after");
+  const captureTarget = phase260EvidenceTarget();
+  const evidenceTarget = captureTarget ?? localEvidenceTarget(testInfo);
 
   await page.setViewportSize({ width: 1280, height: 900 });
   const finishResourceCapture = beginResourceCapture(page);
@@ -5410,17 +5414,20 @@ test("Phase260 focused component guide (states/data_state)", async ({ page }, te
   const resources = await finishResourceCapture();
   const servingIdentity = collectServingIdentity(page, storyPath, resources);
   assertServingIdentity(servingIdentity);
-  expect(servingIdentity.candidate.dirtyPaths, "guide evidence uses a committed clean source revision").toEqual([]);
-  expect(
-    servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/states/data_state.story.exs"],
-  ).toMatch(/^[a-f0-9]{64}$/);
+  if (captureTarget) {
+    expect(captureTarget.state).toBe("after");
+    expect(servingIdentity.candidate.dirtyPaths, "guide capture uses a committed clean source revision").toEqual([]);
+    expect(
+      servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/states/data_state.story.exs"],
+    ).toMatch(/^[a-f0-9]{64}$/);
+  }
 
   const identityArtifact = await retainEvidence(
     testInfo,
     "semantic-state-guide-serving-identity.json",
     `${JSON.stringify(servingIdentity, null, 2)}\n`,
     "application/json",
-    evidenceTarget!,
+    evidenceTarget,
   );
   const documentation = await inspectPageStoryDocumentation(page, storyPath);
   const guide = page.locator("main");
@@ -5461,7 +5468,7 @@ test("Phase260 focused component guide (states/data_state)", async ({ page }, te
         `semantic-state-guide-${width}-${shellMode}.png`,
         await page.screenshot({ animations: "disabled", fullPage: true }),
         "image/png",
-        evidenceTarget!,
+        evidenceTarget,
       );
       viewports.push({ width, shellMode, ...layout, screenshotPath });
     }
@@ -5472,16 +5479,15 @@ test("Phase260 focused component guide (states/data_state)", async ({ page }, te
     "semantic-state-guide-responsive-links.json",
     `${JSON.stringify({ route: storyPath, documentation, ownerLinks, viewports }, null, 2)}\n`,
     "application/json",
-    evidenceTarget!,
+    evidenceTarget,
   );
   console.info(`[phase-260 state guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
 });
 
 test("Phase261 focused component guide (components/guides/overlays)", async ({ page }, testInfo) => {
   const storyPath = "/dev/storybook/components/guides/overlays";
-  const evidenceTarget = evidenceTargetForStory(testInfo, storyPath);
-  expect(evidenceTarget.phase).toBe("261");
-  expect(evidenceTarget.state).toBe("after");
+  const captureTarget = phase261EvidenceTarget();
+  const evidenceTarget = captureTarget ?? localEvidenceTarget(testInfo);
 
   await page.setViewportSize({ width: 1280, height: 900 });
   const finishResourceCapture = beginResourceCapture(page);
@@ -5489,10 +5495,13 @@ test("Phase261 focused component guide (components/guides/overlays)", async ({ p
   const resources = await finishResourceCapture();
   const servingIdentity = collectServingIdentity(page, storyPath, resources);
   assertServingIdentity(servingIdentity);
-  expect(servingIdentity.candidate.dirtyPaths, "guide evidence uses a committed clean source revision").toEqual([]);
-  expect(
-    servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/components/guides/overlays.story.exs"],
-  ).toMatch(/^[a-f0-9]{64}$/);
+  if (captureTarget) {
+    expect(captureTarget.state).toBe("after");
+    expect(servingIdentity.candidate.dirtyPaths, "guide capture uses a committed clean source revision").toEqual([]);
+    expect(
+      servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/components/guides/overlays.story.exs"],
+    ).toMatch(/^[a-f0-9]{64}$/);
+  }
 
   const identityArtifact = await retainEvidence(
     testInfo,
@@ -5559,9 +5568,8 @@ test("Phase261 focused component guide (components/guides/overlays)", async ({ p
 
 test("Phase261 focused component guide (components/guides/data_display)", async ({ page }, testInfo) => {
   const storyPath = "/dev/storybook/components/guides/data_display";
-  const evidenceTarget = evidenceTargetForStory(testInfo, storyPath);
-  expect(evidenceTarget.phase).toBe("261");
-  expect(evidenceTarget.state).toBe("after");
+  const captureTarget = phase261EvidenceTarget();
+  const evidenceTarget = captureTarget ?? localEvidenceTarget(testInfo);
 
   await page.setViewportSize({ width: 1280, height: 900 });
   const finishResourceCapture = beginResourceCapture(page);
@@ -5569,10 +5577,13 @@ test("Phase261 focused component guide (components/guides/data_display)", async 
   const resources = await finishResourceCapture();
   const servingIdentity = collectServingIdentity(page, storyPath, resources);
   assertServingIdentity(servingIdentity);
-  expect(servingIdentity.candidate.dirtyPaths, "guide evidence uses a committed clean source revision").toEqual([]);
-  expect(
-    servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/components/guides/data_display.story.exs"],
-  ).toMatch(/^[a-f0-9]{64}$/);
+  if (captureTarget) {
+    expect(captureTarget.state).toBe("after");
+    expect(servingIdentity.candidate.dirtyPaths, "guide capture uses a committed clean source revision").toEqual([]);
+    expect(
+      servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/components/guides/data_display.story.exs"],
+    ).toMatch(/^[a-f0-9]{64}$/);
+  }
 
   const identityArtifact = await retainEvidence(
     testInfo,

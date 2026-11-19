@@ -1,7 +1,7 @@
 ---
 phase: "260"
 slug: "browse-individual-components-and-meaningful-variations"
-status: complete
+status: validated
 nyquist_compliant: true
 wave_0_complete: true
 created: "2026-11-18"
@@ -49,7 +49,22 @@ All functional and layout claims have automated or independent-agent evidence. B
 - [x] Every plan task has an automated verification or explicit Wave 0 dependency.
 - [x] No three consecutive tasks lack an automated check.
 - [x] Existing infrastructure covers all phase requirements.
-- [ ] No watch-mode flags are used.
+- [x] No watch-mode flags are used.
 - [x] Set `nyquist_compliant: true`; independent plan review confirmed every task has focused automated verification and the existing infrastructure covers the phase.
 
-**Approval:** pending planning and execution
+**Approval:** The executable map was approved before implementation; runtime acceptance and the final browser-owner follow-up are recorded above.
+
+## Validation Audit 2026-11-19
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
+
+## Closeout Reliability Retest 2026-11-19
+
+- `mix verify.format`, `git diff --check`, and Playwright collection passed; collection resolved the exact five selected desktop cases: the Phase 260 Foundation page and four Phase 260/261 guide owners.
+- The first ordinary sandboxed invocation selected all five cases but Chromium failed before any test body ran because macOS denied its MachPort bootstrap. The invocation and output are retained at `artifacts/diagnostics/v151-closeout-guide-retest.log`; the wrapper also exposed zsh's read-only `status` variable while recording its exit.
+- Re-running the same selection with the approved browser launch access passed all five cases in 17.6 seconds. The E2E helper unit suite passed 41/41. It used fresh partition `operator_v151_closeout_guides`, PostgreSQL `localhost:5433`, and app port `4231`; capture variables were unset, so guide artifacts used Playwright's local output directory. See `artifacts/diagnostics/v151-closeout/guide-retest-r2-escalated.log`.
+- This run confirms ordinary guide selection and the awaited Foundation documentation assertion. Phase/state/clean-source custody assertions remain enabled for explicit phase captures. The full browser matrix and historical full repository suite were not rerun.

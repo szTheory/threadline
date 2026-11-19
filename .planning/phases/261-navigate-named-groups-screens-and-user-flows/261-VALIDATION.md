@@ -138,6 +138,12 @@ The browser invocations and outcomes are retained in `artifacts/diagnostics/v151
 - Partition `261191678`: 5 passes, 2 failures, 1 skip. All five native documentation/flow representatives passed. The compact loops exposed a hidden Data Table preview in PhoenixStorybook's compact shell; the smoke now checks shell content/overflow and leaves preview visibility to its component owner. See `browser-r2-261191678.log`.
 - Partition `261191679`: both affected compact viewport cases passed with retries disabled; runner preflight passed 41/41. See `browser-r3-261191679.log`.
 
+- Partition `261191680`, capture `p261-closeout-20261119-r4`: final clean-source selection passed 7/7 executed cases with the Phase 258 capture-only case skipped before navigation; exit 0. The runner preflight passed 41/41. The managed invocation output and retained after-state receipts identify the exact selected cases; the database preparation log is `db-prepare-261191680.log`. Source was clean at `68250a42` before launch. This is the last bounded closeout selection; the 144-case owner and historical full root suite were not rerun.
+
 Each partition was freshly created and migrated against `127.0.0.1:5433` before its invocation; setup logs retain command and exit status. Browser runs used port `4231`. No browser test or SQL client used shared PostgreSQL `5432` or browser port `4100`. The normal-run Phase 258 capture-only test was skipped before navigation in both eight-case runs. The 144-case browser owner was not rerun.
 
 Dependency resolution reported lock-selected medium advisories for `idna 7.1.0` (EEF-CVE-2026-117678) and `plug 1.20.3` (EEF-CVE-2026-120287); no dependency manifests or lockfiles changed. The Plug advisory is already in Phase 261's deferred items. The idna advisory is recorded for closeout review rather than treated as fixed by these catalog checks.
+
+## Closeout Reliability Retest 2026-11-19
+
+The ordinary, non-capture Playwright selection also passed the Actions/Display/Page, Overlays, and Data Display guide owners (3 of the five selected tests; the other two covered Phase 260). This confirms that the Phase 261 guide contracts run with their local artifact fallback when no capture environment is set. The invocation used the same isolated partition and ports recorded in Phase 260's validation follow-up; see `../260-browse-individual-components-and-meaningful-variations/artifacts/diagnostics/v151-closeout/guide-retest-r2-escalated.log`. No full browser matrix or repository suite was rerun.
