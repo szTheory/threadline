@@ -2831,6 +2831,94 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            |> Enum.member?("proof-coverage-story-static")
   end
 
+  test "Phase261 Acme investigation flow documents canonical owners without simulating mounted behavior" do
+    story_path = "user_flows/acme_4521_investigation.story.exs"
+    story_source = story_file!(story_path)
+    browser_source = File.read!("e2e/tests/operator-storybook.spec.ts")
+    story = ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory
+    doc = story.doc()
+
+    assert doc =~ "Storybook documentation only."
+
+    assert doc =~
+             "Audience: authenticated, read-only, organization-scoped Acme support investigator"
+
+    assert doc =~ "closer@acme.example.com"
+    assert doc =~ "walk-acme-4521-close"
+    assert doc =~ "/dev/storybook/screens/transactions/acme_4521_excerpt"
+
+    route_order = [
+      "route.home",
+      "route.timeline",
+      "route.transaction",
+      "route.drawer",
+      "route.row"
+    ]
+
+    assert Enum.map(route_order, &(:binary.match(doc, &1) |> elem(0))) ==
+             Enum.sort(Enum.map(route_order, &(:binary.match(doc, &1) |> elem(0))))
+
+    inventory = Jason.decode!(File.read!("e2e/support/operator-journey-inventory.json"))
+
+    scenario =
+      Enum.find(inventory["scenarios"], &(&1["id"] == "scenario.acme-4521-investigation"))
+
+    catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
+
+    assert scenario["jobId"] == "job.acme-4521-investigation"
+    assert scenario["selection"]["routeIds"] == route_order
+    assert scenario["selection"]["correlation"] == "walk-acme-4521-close"
+
+    for fixture_id <- [
+          "fixture-manifest-ticket",
+          "fixture-manifest-correlation",
+          "fixture-seed-action"
+        ] do
+      assert Enum.any?(scenario["fixtureRefs"], &(&1["id"] == fixture_id))
+      assert doc =~ fixture_id
+    end
+
+    for proof_id <- [
+          "proof-4521-db",
+          "proof-4521-action",
+          "proof-4521-return",
+          "proof-4521-correlation"
+        ] do
+      assert Enum.any?(scenario["proofRefs"], &(&1["id"] == proof_id))
+      assert doc =~ proof_id
+    end
+
+    resource_reference =
+      Enum.find(catalog["sourceRefs"], &(&1["id"] == "catalog-acme-4521-investigation-flow"))
+
+    scenario_reference =
+      Enum.find(scenario["sourceRefs"], &(&1["id"] == "scenario-4521-story-flow"))
+
+    assert resource_reference["path"] == "examples/threadline_phoenix/storybook/#{story_path}"
+    assert scenario_reference["path"] == resource_reference["path"]
+    assert scenario_reference["locator"] == resource_reference["locator"]
+    assert story_source =~ resource_reference["locator"]
+    assert doc =~ "Home, Timeline, the History drawer, and Row history are mounted-only"
+    assert doc =~ "not new test or capture receipts"
+
+    assert Regex.match?(
+             ~r|"/dev/storybook/user_flows/acme_4521_investigation": \{\s+purpose: "Acme #4521 Support Investigation",\s+provenance: "scenario\.acme-4521-investigation",\s+limitation: "This static story performs no navigation, authorization, database read, refresh, download, focus management, or mutation\.",\s+\},|s,
+             browser_source
+           )
+
+    html = render_story(story)
+    refute html =~ "threadline-preview"
+    refute html =~ "tl-"
+
+    screens_index = ThreadlinePhoenixWeb.Storybook.ScreensIndex
+    flows_index = ThreadlinePhoenixWeb.Storybook.UserFlowsIndex
+    assert screens_index.folder_name() == "Screens"
+    assert screens_index.folder_index() == 4
+    assert flows_index.folder_name() == "User Flows"
+    assert flows_index.folder_index() == 5
+    assert flows_index.folder_open?()
+  end
+
   defp render_acme_4521_story(theme) do
     module = ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory
     Code.ensure_loaded!(module)

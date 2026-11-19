@@ -1007,6 +1007,11 @@ const pageStoryDocumentation = {
     provenance: "fixture-manifest-ticket",
     limitation: "Static composition establishes no route, authorization, query, database, clipboard, focus or mutation behavior, and no human comprehension.",
   },
+  "/dev/storybook/user_flows/acme_4521_investigation": {
+    purpose: "Acme #4521 Support Investigation",
+    provenance: "scenario.acme-4521-investigation",
+    limitation: "This static story performs no navigation, authorization, database read, refresh, download, focus management, or mutation.",
+  },
   "/dev/storybook/operations/exports": {
     purpose: "Export status scenes",
     provenance: "scenario.acme-4521-investigation",

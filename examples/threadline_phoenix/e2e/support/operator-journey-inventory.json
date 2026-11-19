@@ -822,6 +822,7 @@
         {"id":"operations-pure-fixtures","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def operations_retention(scene)"},
         {"id":"operations-coverage-readiness","path":"examples/threadline_phoenix/storybook/screens/coverage/tracked_ready.story.exs","locator":"Components.coverage_verdict","limitation":"Static supplied Coverage verdict only; no live schema read, authorization, refresh or remediation is performed."},
         {"id":"catalog-transaction-screen-acme-4521-excerpt","path":"examples/threadline_phoenix/storybook/screens/transactions/acme_4521_excerpt.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory"},
+        {"id":"catalog-acme-4521-investigation-flow","path":"examples/threadline_phoenix/storybook/user_flows/acme_4521_investigation.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory"},
         {"id":"catalog-path-examples-threadline-phoenix-storybook-components-actions-button-story-exs","path":"examples/threadline_phoenix/storybook/components/actions/button.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.ButtonStory do"},
         {"id":"catalog-path-examples-threadline-phoenix-storybook-components-actions-icon-button-story-exs","path":"examples/threadline_phoenix/storybook/components/actions/icon_button.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.IconButtonStory do"},
         {"id":"catalog-path-examples-threadline-phoenix-storybook-components-actions-link-story-exs","path":"examples/threadline_phoenix/storybook/components/actions/link.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory do"},
@@ -2449,7 +2450,8 @@
         {"id": "scenario-4521-write", "path": "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/anchors.ex", "locator": "Support.reply_and_close("},
         {"id": "scenario-4521-redaction", "path": "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/anchors.ex", "locator": "internal_note_body: \"synthetic-secret-canary-239-6f71\""},
         {"id": "scenario-4521-db-contract", "path": "examples/threadline_phoenix/test/threadline_phoenix/demo_contract_test.exs", "locator": "test \"#4521 row and reply snapshots match the represented close event\""},
-        {"id":"scenario-4521-story-excerpt","path":"examples/threadline_phoenix/storybook/screens/transactions/acme_4521_excerpt.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory"}
+        {"id":"scenario-4521-story-excerpt","path":"examples/threadline_phoenix/storybook/screens/transactions/acme_4521_excerpt.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory"},
+        {"id":"scenario-4521-story-flow","path":"examples/threadline_phoenix/storybook/user_flows/acme_4521_investigation.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory"}
       ],
       "proofRefs": [
         {"id": "proof-4521-db", "kind": "database-contract-owner", "path": "examples/threadline_phoenix/test/threadline_phoenix/demo_contract_test.exs", "locator": "test \"#4521 row and reply snapshots match the represented close event\"", "owner": "demo_contract_test.exs", "limitation": "Existing database proof owner; this selection contract does not rerun or claim a new capture receipt."},
