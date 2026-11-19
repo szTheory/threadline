@@ -72,6 +72,49 @@ const captureState =
   process.env.THREADLINE_PHASE258_CAPTURE_STATE ??
   process.env.THREADLINE_PHASE257_CAPTURE_STATE ??
   "local";
+const repositoryRoot = resolve(process.cwd(), "../../..");
+const exampleRoot = resolve(repositoryRoot, "examples/threadline_phoenix");
+type StorybookSourceRef = { id: string; path: string; locator: string };
+const storybookInventoryPath = resolve(
+  exampleRoot,
+  "e2e/support/operator-journey-inventory.json",
+);
+const storybookInventory = JSON.parse(readFileSync(storybookInventoryPath, "utf8"));
+const storybookResource = storybookInventory.resourceDispositions.find(
+  (resource: { id?: string }) => resource.id === "resource.storybook",
+);
+if (!storybookResource) throw new Error("Missing canonical resource.storybook source relationships");
+const storybookSourceRefs: StorybookSourceRef[] = storybookResource.sourceRefs;
+function storybookSourceRef(id: string): StorybookSourceRef {
+  const reference = storybookSourceRefs.find((candidate) => candidate.id === id);
+  if (!reference) throw new Error(`Missing canonical Storybook source reference ${id}`);
+  return reference;
+}
+
+const storybookContentPrefix = "examples/threadline_phoenix/storybook/";
+const storybookContentSourceRefs = storybookSourceRefs.filter((reference) =>
+  reference.path.startsWith(storybookContentPrefix),
+);
+const storybookContentSourcePaths = [
+  ...new Set(storybookContentSourceRefs.map((reference) => reference.path)),
+];
+function storybookRouteForSourcePath(sourcePath: string) {
+  if (!sourcePath.startsWith(storybookContentPrefix) || !sourcePath.endsWith(".story.exs")) {
+    throw new Error(`Expected a canonical Storybook story source path, got ${sourcePath}`);
+  }
+
+  return sourcePath
+    .slice(storybookContentPrefix.length)
+    .replace(/\.story\.exs$/, "");
+}
+function storybookRouteForSourceRef(id: string) {
+  return `/dev/storybook/${storybookRouteForSourcePath(storybookSourceRef(id).path)}`;
+}
+
+const coverageStoryPath = `/dev/storybook/${storybookRouteForSourcePath(
+  storybookSourceRef("operations-coverage-readiness").path,
+)}`;
+
 const representativeStories = [
   { category: "foundation", path: "/dev/storybook/foundations/index", marker: "Follow what happened" },
   { category: "button", path: "/dev/storybook/components/actions/button", marker: "Open Audit Transaction" },
@@ -88,8 +131,21 @@ const representativeStories = [
     path: "/dev/storybook/screens/transactions/acme_4521_excerpt",
     marker: "Audit Transaction",
   },
-  { category: "operations export", path: "/dev/storybook/operations/exports", marker: "Download export" },
-  { category: "operations retention", path: "/dev/storybook/operations/retention", marker: "Estimated AuditChange candidates" },
+  {
+    category: "Export screen ordinary state",
+    path: storybookRouteForSourceRef("catalog-export-screen-ordinary"),
+    marker: "Completed",
+  },
+  {
+    category: "Retention screen ordinary state",
+    path: storybookRouteForSourceRef("catalog-retention-screen-ordinary"),
+    marker: "Estimated AuditChange candidates",
+  },
+  {
+    category: "Acme investigation flow",
+    path: storybookRouteForSourceRef("catalog-acme-4521-investigation-flow"),
+    marker: "Storybook documentation only.",
+  },
   {
     category: "screen coverage tracked-ready",
     path: "/dev/storybook/screens/coverage/tracked_ready",
@@ -1007,20 +1063,20 @@ const pageStoryDocumentation = {
     provenance: "fixture-manifest-ticket",
     limitation: "Static composition establishes no route, authorization, query, database, clipboard, focus or mutation behavior, and no human comprehension.",
   },
-  "/dev/storybook/user_flows/acme_4521_investigation": {
+  [storybookRouteForSourceRef("catalog-acme-4521-investigation-flow")]: {
     purpose: "Acme #4521 Support Investigation",
     provenance: "scenario.acme-4521-investigation",
     limitation: "This static story performs no navigation, authorization, database read, refresh, download, focus management, or mutation.",
   },
-  "/dev/storybook/operations/exports": {
-    purpose: "Export status scenes",
-    provenance: "scenario.acme-4521-investigation",
-    limitation: "Static examples do not establish permissions, query results, file availability, downloads, persistence or reconnect safety.",
+  [storybookRouteForSourceRef("catalog-export-screen-ordinary")]: {
+    purpose: "Ordinary Export history",
+    provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures.operations_exports(:ordinary)",
+    limitation: "does not establish permissions, database results, downloads",
   },
-  "/dev/storybook/operations/retention": {
-    purpose: "Retention history and estimate scenes",
-    provenance: "completed-small14-row record",
-    limitation: "Static composition cannot establish permissions, SQL counts, persistence or reconnect safety.",
+  [storybookRouteForSourceRef("catalog-retention-screen-ordinary")]: {
+    purpose: "Ordinary Retention history and estimate",
+    provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:ordinary)",
+    limitation: "not a SQL result or recorded outcome",
   },
 } as const;
 const viewportWidths = [320, 375, 768];
@@ -1043,18 +1099,6 @@ const dataTablePanelChecks = [
   },
   { id: "data-panel-story-single-stale", selector: "#data-panel-story-single-stale", text: "Could not refresh" },
 ];
-const exportSceneChecks = [
-  { name: "ordinary", jobCount: 1, text: ["Completed", "Download export"] },
-  { name: "empty", jobCount: 0, text: ["No export jobs"] },
-  { name: "loading", jobCount: 0, text: ["Loading"] },
-  { name: "error", jobCount: 0, text: ["Export history could not be loaded"] },
-  { name: "denied", jobCount: 0, text: ["You do not have access to this audit data"] },
-  { name: "partial", jobCount: 1, text: ["Completed", "File unavailable"] },
-  { name: "zero", jobCount: 0, text: ["No export jobs"] },
-  { name: "many", jobCount: 5, text: ["Completed", "Queued", "Running", "Failed"] },
-  { name: "long_text", jobCount: 1, text: ["Failed", "Export failed."] },
-];
-
 async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => {
     const root = document.documentElement;
@@ -1269,49 +1313,6 @@ async function runHiddenStoryTextNegativeControl(locator: Locator, expectedText:
   }
 }
 
-const repositoryRoot = resolve(process.cwd(), "../../..");
-const exampleRoot = resolve(repositoryRoot, "examples/threadline_phoenix");
-type StorybookSourceRef = { id: string; path: string; locator: string };
-const storybookInventoryPath = resolve(
-  exampleRoot,
-  "e2e/support/operator-journey-inventory.json",
-);
-const storybookInventory = JSON.parse(readFileSync(storybookInventoryPath, "utf8"));
-const storybookResource = storybookInventory.resourceDispositions.find(
-  (resource: { id?: string }) => resource.id === "resource.storybook",
-);
-if (!storybookResource) throw new Error("Missing canonical resource.storybook source relationships");
-const storybookSourceRefs: StorybookSourceRef[] = storybookResource.sourceRefs;
-function storybookSourceRef(id: string): StorybookSourceRef {
-  const reference = storybookSourceRefs.find((candidate) => candidate.id === id);
-  if (!reference) throw new Error(`Missing canonical Storybook source reference ${id}`);
-  return reference;
-}
-
-const storybookContentPrefix = "examples/threadline_phoenix/storybook/";
-const storybookContentSourceRefs = storybookSourceRefs.filter((reference) =>
-  reference.path.startsWith(storybookContentPrefix),
-);
-const storybookContentSourcePaths = [
-  ...new Set(storybookContentSourceRefs.map((reference) => reference.path)),
-];
-function storybookRouteForSourcePath(sourcePath: string) {
-  if (!sourcePath.startsWith(storybookContentPrefix) || !sourcePath.endsWith(".story.exs")) {
-    throw new Error(`Expected a canonical Storybook story source path, got ${sourcePath}`);
-  }
-
-  return sourcePath
-    .slice(storybookContentPrefix.length)
-    .replace(/\.story\.exs$/, "");
-}
-function storybookRouteForSourceRef(id: string) {
-  return `/dev/storybook/${storybookRouteForSourcePath(storybookSourceRef(id).path)}`;
-}
-
-const coverageStoryPath = `/dev/storybook/${storybookRouteForSourcePath(
-  storybookSourceRef("operations-coverage-readiness").path,
-)}`;
-
 const storyRefsByPath = new Map<string, StorybookSourceRef[]>();
 for (const reference of storybookContentSourceRefs) {
   if (!reference.path.endsWith(".story.exs")) continue;
@@ -1365,8 +1366,8 @@ const phase258NewSourcePaths = [
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-offline-story-exs").path,
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-permission-denied-story-exs").path,
   storybookSourceRef("catalog-transaction-screen-acme-4521-excerpt").path,
-  storybookSourceRef("operations-exports").path,
-  storybookSourceRef("operations-retention").path,
+  storybookSourceRef("catalog-export-screen-ordinary").path,
+  storybookSourceRef("catalog-retention-screen-ordinary").path,
 ];
 const phase258SourceReceiptPaths = [
   "lib/threadline/operator_surface/live/coverage_live.ex",
@@ -1531,12 +1532,13 @@ const reportedStorySourceIds = [
   "catalog-path-examples-threadline-phoenix-storybook-groups-modal-destructive-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-groups-offline-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-groups-permission-denied-story-exs",
-  "operations-exports",
+  "catalog-export-screen-ordinary",
   "storybook-overlay-modal-owner",
   "storybook-overlay-drawer-owner",
   "storybook-overlay-directory",
   "catalog-transaction-screen-acme-4521-excerpt",
-  "operations-retention",
+  "catalog-retention-screen-ordinary",
+  "catalog-acme-4521-investigation-flow",
 ];
 const reportedStorySources = reportedStorySourceIds.map((id) => storybookSourceRef(id).path);
 const reportedStoryPaths = new Set([
@@ -1556,8 +1558,9 @@ const phase259PageStorySourceIds = [
   "catalog-path-examples-threadline-phoenix-storybook-groups-offline-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-groups-permission-denied-story-exs",
   "catalog-transaction-screen-acme-4521-excerpt",
-  "operations-exports",
-  "operations-retention",
+  "catalog-export-screen-ordinary",
+  "catalog-retention-screen-ordinary",
+  "catalog-acme-4521-investigation-flow",
 ];
 const phase259PageStoryPaths = new Set(
   phase259PageStorySourceIds.map((id) => "/dev/storybook/" + storybookRouteForSourcePath(storybookSourceRef(id).path)),
@@ -2068,15 +2071,15 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
           await expect(trigger).toHaveAttribute("aria-controls", variation.componentId);
         }
 
-        if ((await trigger.getAttribute("aria-expanded")) === "true") {
+        const initiallyExpanded = (await trigger.getAttribute("aria-expanded")) === "true";
+        if (interaction.open && !initiallyExpanded) {
+          await trigger.click();
+          await expect(trigger).toHaveAttribute("aria-expanded", "true");
+        } else if (!interaction.open && initiallyExpanded) {
           await trigger.click();
           await expect(trigger).toHaveAttribute("aria-expanded", "false");
         }
-        await expect(trigger).toHaveAttribute("aria-expanded", "false");
-        if (interaction.open) {
-          await trigger.click();
-          await expect(trigger).toHaveAttribute("aria-expanded", "true");
-        }
+        await expect(trigger).toHaveAttribute("aria-expanded", String(interaction.open));
       }
     }
 
@@ -2176,7 +2179,9 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     if ("overlayInteraction" in variation && variation.overlayInteraction.kind === "dropdown") {
       await expect(component).toHaveAttribute("role", "menu");
       await expect(component).toHaveAttribute("aria-labelledby", `${variation.componentId.replace(/-menu$/, "")}-button`);
-      if (variation.overlayInteraction.open) await expect(component).toBeVisible();
+      if (variation.overlayInteraction.open) {
+        await expect(component).toBeVisible();
+      }
       else await expect(component).toBeHidden();
       if ("menuItems" in variation) {
         const menuItems = component.locator('[role="menuitem"]');
@@ -2211,8 +2216,38 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       await expect(dialog.getByRole("heading", { name: variation.name, exact: true })).toBeVisible();
     }
     if ("overlayInteraction" in variation && variation.overlayInteraction.kind !== "tooltip") {
-      const panelBox = await component.boundingBox();
+      let panelBox = await component.boundingBox();
       if (variation.overlayInteraction.open) {
+        try {
+          await expect
+            .poll(
+              async () => {
+                panelBox = await component.boundingBox();
+                return panelBox;
+              },
+              { timeout: 2_000 },
+            )
+            .not.toBeNull();
+        } catch (error) {
+          const panelState = await component.evaluate((element) => {
+            const panel = element as HTMLElement;
+            const style = getComputedStyle(panel);
+            const bounds = panel.getBoundingClientRect();
+            const trigger = document.getElementById(panel.id.replace(/-menu$/, "-button"));
+            return {
+              id: panel.id,
+              className: panel.className,
+              display: style.display,
+              visibility: style.visibility,
+              opacity: style.opacity,
+              width: bounds.width,
+              height: bounds.height,
+              triggerExpanded: trigger?.getAttribute("aria-expanded"),
+              parentDisplay: panel.parentElement ? getComputedStyle(panel.parentElement).display : null,
+            };
+          });
+          throw new Error(`${error instanceof Error ? error.message : String(error)}\nPanel state: ${JSON.stringify(panelState)}`);
+        }
         expect(panelBox, `${variation.id} open panel has geometry at ${width}px`).not.toBeNull();
         expect(panelBox!.x, `${variation.id} stays within the viewport at ${width}px`).toBeGreaterThanOrEqual(-1);
         expect(panelBox!.x + panelBox!.width, `${variation.id} stays within the viewport at ${width}px`).toBeLessThanOrEqual(width + 1);
@@ -3729,40 +3764,6 @@ async function collectReportedStoryLayout(
       requiredContent = { expectedPanelIds, actualPanelIds, panelObservations, negativeControl };
     }
 
-    if (story.path === "/dev/storybook/operations/exports") {
-      const scenesLocator = page
-        .locator(".threadline-ui .tl-storybook-preview > .tl-stack")
-        .first()
-        .locator(":scope > div");
-      const actualSceneCount = await scenesLocator.count();
-      expect.soft(actualSceneCount, `Exports must retain all nine static scenes at ${width}px`).toBe(exportSceneChecks.length);
-
-      const sceneObservations = [];
-      for (const [index, scene] of exportSceneChecks.entries()) {
-        const section = scenesLocator.nth(index);
-        const jobCount = await section.locator('[data-testid="export-job"]').count();
-        expect.soft(jobCount, `Exports ${scene.name} scene must retain its expected fixture rows at ${width}px`).toBe(scene.jobCount);
-
-        const textObservations = [];
-        for (const expectedText of scene.text) {
-          textObservations.push(
-            await assertRequiredStoryText(section, expectedText, `Exports ${scene.name} content at ${width}px`),
-          );
-        }
-        sceneObservations.push({ name: scene.name, jobCount, textObservations });
-      }
-
-      let negativeControl = null;
-      if (width === 1280) {
-        const errorIndex = exportSceneChecks.findIndex(({ name }) => name === "error");
-        const errorSection = scenesLocator.nth(errorIndex);
-        negativeControl = await runHiddenStoryTextNegativeControl(errorSection, "Export history could not be loaded");
-        expect.soft(negativeControl.passed, "the visibility predicate must reject a hidden Exports error scene").toBe(true);
-      }
-
-      requiredContent = { expectedSceneCount: exportSceneChecks.length, actualSceneCount, sceneObservations, negativeControl };
-    }
-
     measurements.push({ ...layout, requiredContent });
 
     const unexpectedClips = layout.targets.flatMap((target) =>
@@ -3770,8 +3771,8 @@ async function collectReportedStoryLayout(
         !(
           [
             "/dev/storybook/components/data/data_table",
-            "/dev/storybook/operations/exports",
-            "/dev/storybook/operations/retention",
+            storybookRouteForSourceRef("catalog-export-screen-long-text"),
+            storybookRouteForSourceRef("catalog-retention-screen-long-text"),
           ].includes(story.path) &&
           ancestor.className.split(/\s+/).includes("tl-table-wrap") &&
           ["auto", "scroll"].includes(ancestor.overflowX)
@@ -4325,46 +4326,39 @@ async function collectReportedStoryScenario(
       };
       break;
     }
-    case "/dev/storybook/operations/exports": {
-      const scenes = await page
-        .locator(".threadline-ui .tl-storybook-preview > .tl-stack")
-        .first()
-        .locator(":scope > div")
-        .evaluateAll((elements, sceneNames) =>
-          elements.map((element, index) => ({
-            scene: sceneNames[index] ?? null,
-            text: (element.innerText || element.textContent || "").trim().replace(/\s+/g, " "),
-            statuses: Array.from(element.querySelectorAll<HTMLElement>("[role=status], [role=alert]")).map((element) => ({
-              role: element.getAttribute("role"),
-              text: (element.innerText || element.textContent || "").trim().replace(/\s+/g, " "),
-            })),
-          })),
-          exportSceneChecks.map(({ name }) => name),
-        );
+    case storybookRouteForSourceRef("catalog-export-screen-ordinary"): {
+      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+      await expect(preview).toContainText("Completed");
       scenario = {
-        staticExportScenes: scenes,
+        productContent: await preview.innerText(),
         nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
       };
       break;
     }
-    case "/dev/storybook/operations/retention": {
-      const scenes = await page
-        .locator(".threadline-ui .tl-storybook-preview > .tl-stack")
-        .first()
-        .locator(":scope > div")
-        .evaluateAll((elements) =>
-          elements.map((element) => ({
-            text: (element.innerText || element.textContent || "").trim().replace(/\s+/g, " "),
-            statuses: Array.from(element.querySelectorAll<HTMLElement>("[role=status], [role=alert]")).map((item) => ({
-              role: item.getAttribute("role"),
-              text: (item.innerText || item.textContent || "").trim().replace(/\s+/g, " "),
-            })),
-          })),
-        );
+    case storybookRouteForSourceRef("catalog-retention-screen-ordinary"): {
+      const preview = page.locator(".threadline-ui[data-tl-theme]").first();
+      await expect(preview).toContainText("Estimated AuditChange candidates");
+      await expect(preview).toContainText("Completed");
       scenario = {
-        staticRetentionScenes: scenes,
+        productContent: await preview.innerText(),
         nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
       };
+      break;
+    }
+    case storybookRouteForSourceRef("catalog-acme-4521-investigation-flow"): {
+      const docBody = page.locator("#psb-doc-next").first();
+      const nativeDocumentation = await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
+      const ownerLinks = await docBody.locator('a[href^="/dev/storybook/"]').evaluateAll((links) =>
+        links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
+      );
+      const transactionRoute = storybookRouteForSourceRef("catalog-transaction-screen-acme-4521-excerpt");
+      expect(ownerLinks, "the flow links to its represented Transaction screen").toEqual([transactionRoute]);
+      const transactionLink = docBody.getByRole("link", { name: /Acme #4521 transaction\s+excerpt/ });
+      await expect(transactionLink).toHaveAttribute("href", transactionRoute);
+      await transactionLink.focus();
+      await expect(transactionLink, "the flow's screen link must be keyboard reachable").toBeFocused();
+      await expect(page.locator(".threadline-ui"), "flow documentation stays outside the product preview").toHaveCount(0);
+      scenario = { ownerLinks, nativeDocumentation, productPreviewCount: 0 };
       break;
     }
     case "/dev/storybook/components/overlays/modal": {
@@ -4687,41 +4681,42 @@ async function exercisePhase261CatalogRoute(
   // Capture those pages by URL; the after-state still requires keyboard discovery.
   await page.goto(currentBeforeGuideCapture ? story.path : storybookIndexPath);
   if (!currentBeforeGuideCapture) {
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const routeLink = page.locator(`a[href="${story.path}"]`).first();
+    const sidebar = page.locator("#psb-sidebar nav");
+    const ensureFolderOpen = async (label: string, context: string) => {
+      const folder = sidebar.getByText(label, { exact: true });
+      await expect(folder, `${context} must be discoverable in the native Storybook sidebar`).toBeVisible();
+      const folderAction = () => folder.evaluate((element) => element.parentElement?.getAttribute("phx-click"));
+      if ((await folderAction()) === "open-folder") {
+        await folder.click();
+        await expect.poll(folderAction, { timeout: 15_000 }).toBe("close-folder");
+      }
+    };
     if (story.path.startsWith("/dev/storybook/components/guides/") && !(await routeLink.isVisible())) {
-      const guideFolder = page.locator("#psb-sidebar nav").getByText("Guides", { exact: true });
-      await expect(guideFolder, "Components/Guides must be discoverable in the native Storybook sidebar").toBeVisible();
-      await guideFolder.click();
+      await ensureFolderOpen("Guides", "Components/Guides");
     }
     if (story.path.startsWith("/dev/storybook/groups/") && !(await routeLink.isVisible())) {
-      const groupFolder = page.locator("#psb-sidebar nav").getByText("Groups", { exact: true });
-      await expect(groupFolder, "Groups must be discoverable in the native Storybook sidebar").toBeVisible();
-      await groupFolder.click();
+      await ensureFolderOpen("Groups", "Groups");
     }
     if (story.path.startsWith("/dev/storybook/screens/") && !(await routeLink.isVisible())) {
-      const screensFolder = page.locator("#psb-sidebar nav").getByText("Screens", { exact: true });
-      await expect(screensFolder, "Screens must be discoverable in the native Storybook sidebar").toBeVisible();
-      await screensFolder.click();
+      await ensureFolderOpen("Screens", "Screens");
       for (const section of story.routeKey.split("/").slice(1, -1)) {
         if (await routeLink.isVisible()) break;
         const sectionLabel = section
           .split(/[_-]/)
           .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
           .join(" ");
-        const sectionFolder = page.locator("#psb-sidebar nav").getByText(sectionLabel, { exact: true });
-        await expect(
-          sectionFolder,
-          `Screens/${sectionLabel} must be discoverable in the native Storybook sidebar`,
-        ).toBeVisible();
-        await sectionFolder.click();
+        await ensureFolderOpen(sectionLabel, `Screens/${sectionLabel}`);
       }
     }
     await expect(routeLink, `${story.path} must be a native Storybook link`).toBeVisible();
     await routeLink.focus();
     await expect(routeLink, "native Storybook links must be keyboard reachable").toBeFocused();
-    await routeLink.press("Enter");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => new URL(page.url()).pathname, { timeout: 15_000 }).toBe(story.path);
   }
-  await page.waitForURL((url) => url.pathname === story.path);
+  await expect.poll(() => new URL(page.url()).pathname, { timeout: 15_000 }).toBe(story.path);
   await expect(page.locator("#psb-live-container")).toBeVisible();
   if (currentBeforeGuideCapture) {
     await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
@@ -4833,6 +4828,46 @@ async function exercisePhase261CatalogRoute(
               elements.map((element) => element.getAttribute("data-tl-copy")),
             );
             expect(copiedValues).toContain(longCorrelation);
+            break;
+          }
+        }
+      }
+      if (story.routeKey.startsWith("screens/retention/")) {
+        const retentionPreview = page.locator(".threadline-ui[data-tl-theme]:visible").first();
+        switch (story.routeKey) {
+          case "screens/retention/ordinary":
+            await expect(retentionPreview).toContainText("Estimated AuditChange candidates");
+            await expect(retentionPreview).toContainText("Completed");
+            break;
+          case "screens/retention/empty":
+            await expect(retentionPreview.getByRole("heading", { name: "No retention runs", exact: true })).toBeVisible();
+            break;
+          case "screens/retention/loading":
+            await expect(retentionPreview.getByRole("status")).toContainText("Previewing retention estimates");
+            break;
+          case "screens/retention/error":
+            await expect(retentionPreview.getByRole("alert")).toContainText("Retention history could not be loaded");
+            break;
+          case "screens/retention/denied":
+            await expect(retentionPreview).toContainText("You do not have access to this audit data");
+            break;
+          case "screens/retention/partial":
+            await expect(retentionPreview).toContainText("Not started");
+            await expect(retentionPreview).toContainText("No completed run yet");
+            break;
+          case "screens/retention/zero":
+            await expect(retentionPreview.getByRole("heading", { name: "No retention runs", exact: true })).toBeVisible();
+            await expect(retentionPreview).toContainText("Estimated AuditChange candidates");
+            break;
+          case "screens/retention/many":
+            await expect(retentionPreview).toContainText("18356");
+            await expect(retentionPreview).toContainText("Failed");
+            await expect(retentionPreview).toContainText("1 run has no deletion count");
+            break;
+          case "screens/retention/long_text": {
+            const longId = `chg_00000000-0000-4000-8000-182182182182/correlation/${"threadline-".repeat(8)}`;
+            await expect(retentionPreview).toContainText("9999999999");
+            await expect(retentionPreview).toContainText(longId);
             break;
           }
         }
@@ -5008,6 +5043,7 @@ for (const story of phase260FocusedStories) {
     const resources = await finishResourceCapture();
     const servingIdentity = collectServingIdentity(page, story.path, resources);
     assertServingIdentity(servingIdentity);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     if (evidenceTarget.phase === "260") {
       expect(evidenceTarget.state).toBe("after");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { relative, resolve } from "node:path";
 import test from "node:test";
 import { execFileSync } from "node:child_process";
 
@@ -18,6 +18,13 @@ const storybookSourceRef = (id: string) => {
   return reference;
 };
 const storybookSourcePaths = [...new Set(storybookSourceRefs.map((reference) => reference.path))];
+function authoredStoryPaths(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) return authoredStoryPaths(path);
+    return entry.isFile() && entry.name.endsWith(".story.exs") ? [relative(root, path).replaceAll("\\", "/")] : [];
+  }).sort();
+}
 const coverageStorySourcePath = resolve(root, storybookSourceRef("operations-coverage-readiness").path);
 const coverageLiveComponentsPath = resolve(root, "lib/threadline/operator_surface/live/coverage_live/components.ex");
 const coverageVerdictCss = readFileSync(coverageVerdictCssPath, "utf8");
@@ -1046,6 +1053,47 @@ for (const shell of [...new Set(["bash", ...(existsSync("/bin/bash") ? ["/bin/ba
     assert.equal(run(["operator-page-capture.spec.ts", "--grep", "home route"]), "npm test -- operator-page-capture.spec.ts --grep home\\ route");
   });
 }
+
+test("Storybook native hierarchy covers every authored story and splits operation scenes", () => {
+  const storybookRoot = resolve(root, "examples/threadline_phoenix/storybook");
+  const rootIndex = readFileSync(resolve(root, storybookSourceRef("storybook-root-index").path), "utf8");
+  const rootFolders = [...rootIndex.matchAll(/entry\("([^"]+)"\)/g)].map((match) => match[1]);
+  assert.deepEqual(rootFolders, ["foundations", "components", "states", "groups", "screens", "user_flows"]);
+
+  const authoredPaths = authoredStoryPaths(storybookRoot);
+  const catalogStories = storybookSourceRefs.filter((reference) =>
+    reference.path.startsWith("examples/threadline_phoenix/storybook/") && reference.path.endsWith(".story.exs"),
+  );
+  const catalogPaths = catalogStories.map((reference) => reference.path).sort();
+  assert.deepEqual([...new Set(catalogPaths)].sort(), authoredPaths, "the canonical catalog must cover all current stories and no retired story paths");
+  assert.equal(authoredPaths.filter((path) => path.startsWith("examples/threadline_phoenix/storybook/groups/")).length, 6);
+  assert.equal(existsSync(resolve(storybookRoot, "operations/exports.story.exs")), false);
+  assert.equal(existsSync(resolve(storybookRoot, "operations/retention.story.exs")), false);
+
+  for (const [name, routeId, fixtureFunction, surfaceName] of [
+    ["export", "route.exports", "operations_exports", "exports"],
+    ["retention", "route.retention", "operations_retention", "retention"],
+  ] as const) {
+    const catalogPrefix = `catalog-${name}-screen-`;
+    const surfacePrefix = `source-${surfaceName}-screen-`;
+    const catalogScenes = catalogStories.filter((reference) => reference.id.startsWith(catalogPrefix));
+    const surface = semanticInventory.surfaces.find((candidate: SemanticSurface) => candidate.routeId === routeId);
+    assert.ok(surface, `missing mounted ${name} route inventory`);
+    const surfaceScenes = (surface.sourceRefs ?? []).filter((reference: SemanticReference) => reference.id?.startsWith(surfacePrefix));
+    const catalogByScene = new Map(catalogScenes.map((reference) => [reference.id.slice(catalogPrefix.length), reference]));
+    const surfaceByScene = new Map(surfaceScenes.map((reference: SemanticReference) => [reference.id!.slice(surfacePrefix.length), reference]));
+    assert.equal(catalogScenes.length, 9, `${name} has one native story per named state`);
+    assert.deepEqual([...catalogByScene.keys()].sort(), [...surfaceByScene.keys()].sort());
+    for (const [scene, catalogReference] of catalogByScene) {
+      assert.equal(catalogReference.locator, `Fixtures.${fixtureFunction}(:${scene.replaceAll("-", "_")})`);
+      assert.deepEqual(
+        { path: surfaceByScene.get(scene)?.path, locator: surfaceByScene.get(scene)?.locator },
+        { path: catalogReference.path, locator: catalogReference.locator },
+        `${name} mounted route inventory points to the corresponding focused story for ${scene}`,
+      );
+    }
+  }
+});
 
 test("Acme #4521 investigation links Home, Timeline, transaction, drawer, and direct row history", () => {
   const inventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));

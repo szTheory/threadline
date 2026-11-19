@@ -185,6 +185,18 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert story_paths != [], "the pinned scanner must discover at least one story"
     assert "/components/actions/button" in story_paths
 
+    assert Enum.map(Enum.sort_by(root.entries, & &1.index), &{&1.name, &1.path, &1.index}) == [
+             {"Foundations", "/foundations", 0},
+             {"Components", "/components", 1},
+             {"States", "/states", 2},
+             {"Groups", "/groups", 3},
+             {"Screens", "/screens", 4},
+             {"User Flows", "/user_flows", 5}
+           ]
+
+    assert Path.wildcard(Path.join(content_path, "**/index.exs")) == [],
+           "all authored indexes must use the pinned .index.exs suffix"
+
     assert Enum.all?(
              recognized_indexes,
              &String.ends_with?(&1, PhoenixStorybook.Entries.index_file_suffix())
@@ -234,6 +246,37 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
       assert File.read!(path) =~ reference["locator"], "stale locator for #{reference["id"]}"
     end
+
+    catalog_story_references =
+      Enum.filter(references, fn reference ->
+        String.starts_with?(reference["path"], "examples/threadline_phoenix/storybook/") and
+          String.ends_with?(reference["path"], ".story.exs")
+      end)
+
+    catalog_story_paths =
+      catalog_story_references
+      |> Enum.map(&Path.relative_to(&1["path"], "examples/threadline_phoenix"))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    authored_story_paths =
+      Path.wildcard(Path.join(content_path, "**/*.story.exs"))
+      |> Enum.map(&Path.relative_to(&1, File.cwd!()))
+      |> Enum.sort()
+
+    assert catalog_story_paths == authored_story_paths,
+           "the canonical inventory must cover every authored Storybook story exactly by path"
+
+    catalog_story_routes =
+      catalog_story_references
+      |> Enum.map(&catalog_story_route!(&1["id"]))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    discovered_story_routes = Enum.map(story_paths, &"/dev/storybook#{&1}") |> Enum.sort()
+
+    assert catalog_story_routes == discovered_story_routes,
+           "every inventory story source must resolve to one scanner-discovered route"
   end
 
   test "Phase260 Button story owns its production renderer and linkable variations" do
@@ -281,7 +324,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     link_adapter = File.read!("lib/threadline_phoenix_web/storybook/components/link_adapter.ex")
     assert link_adapter =~ "def threadline_link(assigns), do: UI.Actions.link(assigns)"
 
-    root_index = catalog_source_file!("operations-branch")
+    root_index = catalog_source_file!("storybook-root-index")
 
     actions_index =
       catalog_source_file!(
@@ -2427,23 +2470,66 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute story_source =~ "Internal:"
   end
 
-  test "Phase261 Operations and transaction excerpt link the canonical resource and route inventory" do
+  test "Phase261 operation scenes and Acme excerpt link the canonical catalog and route inventory" do
     inventory = Jason.decode!(File.read!("e2e/support/operator-journey-inventory.json"))
     catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
 
-    for {kind, route} <- [{"exports", "route.exports"}, {"retention", "route.retention"}] do
-      path = "operations/#{kind}.story.exs"
-      source = story_file!(path)
-      reference = Enum.find(catalog["sourceRefs"], &(&1["id"] == "operations-#{kind}"))
-      assert reference, "Operations #{kind} must be linked from the existing catalog resource"
-      assert reference["path"] == "examples/threadline_phoenix/storybook/#{path}"
-      assert source =~ reference["locator"]
-      surface = Enum.find(inventory["surfaces"], &(&1["routeId"] == route))
-      assert source =~ surface["routeId"]
-      assert source =~ surface["jobId"]
-      assert Enum.any?(surface["sourceRefs"], &(&1["path"] == reference["path"]))
-      for proof <- surface["proofRefs"], do: assert(source =~ proof["id"])
+    operation_suites = [
+      {"export", "exports", "route.exports", "job.operator-export-status", "operations_exports"},
+      {"retention", "retention", "route.retention", "job.operator-retention-operations",
+       "operations_retention"}
+    ]
+
+    for {catalog_key, screen_folder, route_id, job_id, fixture_function} <- operation_suites do
+      surface = Enum.find(inventory["surfaces"], &(&1["routeId"] == route_id))
+      assert surface, "#{route_id} must keep its mounted route and proof owners"
+
+      scene_names =
+        Enum.map(ThreadlinePhoenixWeb.Storybook.Fixtures.operation_cases(), &Atom.to_string/1)
+
+      assert length(scene_names) == 9
+
+      for scene <- scene_names do
+        scene_key = String.replace(scene, "_", "-")
+        story_path = "screens/#{screen_folder}/#{scene}.story.exs"
+        expected_locator = "Fixtures.#{fixture_function}(:#{scene})"
+        source = story_file!(story_path)
+        catalog_id = "catalog-#{catalog_key}-screen-#{scene_key}"
+        surface_id = "source-#{screen_folder}-screen-#{scene_key}"
+
+        catalog_reference = Enum.find(catalog["sourceRefs"], &(&1["id"] == catalog_id))
+        assert catalog_reference, "#{route_id} #{scene} must be linked from resource.storybook"
+        assert catalog_reference["path"] == "examples/threadline_phoenix/storybook/#{story_path}"
+        assert catalog_reference["locator"] == expected_locator
+        assert source =~ catalog_reference["locator"]
+
+        surface_reference = Enum.find(surface["sourceRefs"], &(&1["id"] == surface_id))
+        assert surface_reference, "#{route_id} #{scene} must map to its exact story source"
+        assert surface_reference["path"] == catalog_reference["path"]
+        assert surface_reference["locator"] == catalog_reference["locator"]
+        assert source =~ route_id
+        assert source =~ job_id
+        for proof <- surface["proofRefs"], do: assert(source =~ proof["id"])
+      end
+
+      assert Enum.count(catalog["sourceRefs"], fn reference ->
+               String.starts_with?(
+                 reference["path"],
+                 "examples/threadline_phoenix/storybook/screens/#{screen_folder}/"
+               ) and
+                 String.ends_with?(reference["path"], ".story.exs")
+             end) == 9
     end
+
+    refute Enum.any?(
+             catalog["sourceRefs"],
+             &(&1["id"] in [
+                 "catalog-operation-exports",
+                 "catalog-operation-retention",
+                 "operations-exports",
+                 "operations-retention"
+               ])
+           )
 
     story_path = "screens/transactions/acme_4521_excerpt.story.exs"
     story_source = story_file!(story_path)
@@ -2700,6 +2786,16 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert doc =~ "walk-acme-4521-close"
     assert doc =~ "/dev/storybook/screens/transactions/acme_4521_excerpt"
 
+    [transaction_link_target] =
+      Regex.run(
+        ~r/\[Acme #4521 transaction\s+excerpt\]\(([^)]+)\)/,
+        doc,
+        capture: :all_but_first
+      )
+
+    assert transaction_link_target ==
+             catalog_story_route!("catalog-transaction-screen-acme-4521-excerpt")
+
     route_order = [
       "route.home",
       "route.timeline",
@@ -2754,10 +2850,16 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert doc =~ "Home, Timeline, the History drawer, and Row history are mounted-only"
     assert doc =~ "not new test or capture receipts"
 
-    assert Regex.match?(
-             ~r|"/dev/storybook/user_flows/acme_4521_investigation": \{\s+purpose: "Acme #4521 Support Investigation",\s+provenance: "scenario\.acme-4521-investigation",\s+limitation: "This static story performs no navigation, authorization, database read, refresh, download, focus management, or mutation\.",\s+\},|s,
-             browser_source
-           )
+    assert browser_source =~
+             ~s|[storybookRouteForSourceRef("catalog-acme-4521-investigation-flow")]: {|
+
+    for marker <- [
+          "purpose: \"Acme #4521 Support Investigation\"",
+          "provenance: \"scenario.acme-4521-investigation\"",
+          "limitation: \"This static story performs no navigation, authorization, database read, refresh, download, focus management, or mutation.\""
+        ] do
+      assert browser_source =~ marker
+    end
 
     html = render_story(story)
     refute html =~ "threadline-preview"
