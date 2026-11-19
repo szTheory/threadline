@@ -10,7 +10,7 @@ Every row mutation that matters is captured durably and linked to who did it and
 
 ## Current State
 
-v1.51 PhoenixStorybook Catalog Structure and Granularity is complete as a local planning milestone: three phases, 22 plans, 32 tasks, and eight of eight requirements. Its audit is `tech_debt` with no requirement, integration, or flow blockers; all three phase verifications and the cross-phase audit pass. The audit carries two below-threshold Phase 259 security items, three Phase 260 visual polish recommendations, and the existing medium `idna`/`plug` advisories. There were no open audit items; 84 previously acknowledged historical items carry forward, with none newly acknowledged. The full 144-case browser owner and historical full root suite were not rerun. v1.51 is not a package release and nothing was pushed. Current main remains `7ebb3149`; Threadline 1.2.0 remains the latest Hex release. See the [v1.51 audit](milestones/v1.51-MILESTONE-AUDIT.md), [v1.51 requirements](milestones/v1.51-REQUIREMENTS.md), and [v1.51 roadmap](milestones/v1.51-ROADMAP.md), plus the [v1.50 audit](milestones/v1.50-MILESTONE-AUDIT.md), [v1.49 audit](milestones/v1.49-MILESTONE-AUDIT.md), and [v1.48 closeout](milestones/v1.48-CLOSEOUT.md).
+v1.51 PhoenixStorybook Catalog Structure and Granularity is complete as a local planning milestone: three phases, 22 plans, 32 tasks, and eight of eight requirements. Its audit is `tech_debt` with no requirement, integration, or flow blockers; all three phase verifications and the cross-phase audit pass. The audit carries two below-threshold Phase 259 security items, three Phase 260 visual polish recommendations, and the existing medium `idna`/`plug` advisories. There were no open audit items; 84 previously acknowledged historical items carry forward, with none newly acknowledged. The full 144-case browser owner and historical full root suite were not rerun. The maintainer's live review found recurring PhoenixStorybook mode/canvas problems and an off-brand Alert example; the bounded fix is captured in the quick-task record. v1.52 Task-coherent UI craft: Export lifecycle is now the active local planning milestone. v1.51 and v1.52 are not package releases; nothing was pushed. Current main remains `7ebb3149`; Threadline 1.2.0 remains the latest Hex release. See the [v1.51 audit](milestones/v1.51-MILESTONE-AUDIT.md), [v1.51 requirements](milestones/v1.51-REQUIREMENTS.md), and [v1.51 roadmap](milestones/v1.51-ROADMAP.md), plus the [v1.50 audit](milestones/v1.50-MILESTONE-AUDIT.md), [v1.49 audit](milestones/v1.49-MILESTONE-AUDIT.md), and [v1.48 closeout](milestones/v1.48-CLOSEOUT.md).
 
 **Previous release history:**
 
@@ -25,9 +25,17 @@ Threadline **1.2.0** is the latest version published on Hex.pm with ExDoc (publi
 
 The example catalog now supports review from individual production components and their meaningful variations through six named hierarchy levels, six component groups, 20 focused screen stories, and an Acme #4521 investigation guide with five ordered steps. Its 86 authored story paths map through the canonical journey inventory. Storybook descriptions and fixture/provenance notes use PhoenixStorybook's normal documentation; `.threadline-ui` contains only Threadline-rendered previews. Deterministic static examples remain distinct from mounted routing, authorization, database reads, refresh, downloads, focus, and mutation behavior. All eight requirements and three phase goals are verified; the integration audit found 3/3 phase transitions and the one catalog user flow complete. The audit is `tech_debt`, with no blockers; its three visual follow-ups, two Phase 259 below-threshold security items, and existing `idna`/`plug` advisories remain disclosed. This is a local planning milestone, not a package release or push. See the [requirements](milestones/v1.51-REQUIREMENTS.md), [audit](milestones/v1.51-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.51-ROADMAP.md).
 
-## Current focus: v1.51 maintainer review
+## Current Milestone: v1.52 Task-coherent UI craft: Export lifecycle
 
-The next actor is the maintainer, following the standing UI review loop. Capture feedback from the archived slice and complete bounded quick cleanup where appropriate before selecting another UI milestone. The broader operator UI program continues; v1.51 does not claim overall UI completion.
+**Goal:** Make the operator's export task clear and trustworthy from starting a scoped export through reviewing its status, handling denial or failure, downloading completed output, and returning to the committed Timeline search.
+
+**Target features:**
+- Review one existing export job across its relevant production controls and variations, shared group or pattern, export screens and states, and complete task flow.
+- Apply the approved brand and Impeccable's design critique to visual hierarchy, responsive composition, accessibility, and plain user-facing language without changing public APIs or inventing host behavior.
+- Keep Storybook previews bound to existing production renderers, fixtures, and the canonical journey inventory; retain mounted LiveView owners for authorization, status refresh, download, and return behavior.
+- Establish repeatable automated proof for the changed slice while keeping visual, mounted-behavior, accessibility, and copy-review evidence distinct.
+
+This is the first bounded slice of a longer UI program. Later milestones will repeat the same task-first review across other high-value jobs; this milestone does not claim product-wide UI completion.
 
 ## Previous completed planning milestone: v1.50 Storybook Brand Foundation and Coverage Readiness
 
@@ -63,7 +71,7 @@ Scope was approved2026-11-10. The original grant covered the review branch/ordin
 
 ## Next Milestone Goals
 
-The maintainer review of v1.51 and any bounded feedback cleanup come next. After that review, synthesize current catalog, safety, performance, integration, and dependency evidence into ranked candidates before selecting a milestone. The operator UI remains a multi-milestone program; v1.51 does not mean the catalog or product UI is finished.
+After v1.52, rank the next supported actor/job/scenario from the canonical journey inventory and repeat the same bounded cross-level quality pass. Continue to consider persistence/connection safety, measured performance, and adopter-led integration work on the rolling arc; promote safety ahead of UI only if a bounded check proves material failure. The operator UI remains a multi-milestone program.
 
 ## Latest Milestone Shipped: v1.47 Release on autopilot (2026-10-29)
 
@@ -94,6 +102,10 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 > **Evidence CLI errata:** `mix verify.evidence` was planned for early milestones but never shipped; runnable viewer is `mix threadline.evidence.show` only.
 
 ## Requirements
+
+### Active (v1.52)
+
+- [ ] Task-coherent export lifecycle UI requirements — see [REQUIREMENTS](REQUIREMENTS.md).
 
 ### Validated
 
@@ -422,4 +434,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-19 after v1.51 closeout.*
+*Last updated: 2026-11-19 after v1.52 planning started.*

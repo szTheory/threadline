@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.51
-status: Awaiting next milestone
-stopped_at: v1.51 archived — maintainer review is next
-last_updated: "2026-11-19T16:08:20Z"
+milestone: v1.52
+milestone_name: "Task-coherent UI craft: Export lifecycle"
+status: planning
+last_updated: "2026-11-19T23:56:05.564Z"
 last_activity: 2026-11-19
-last_activity_desc: Milestone v1.51 completed and archived
-state_head: 1181e41ff76efdc659a65c88d8590cfcc97f128e
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 22
-  completed_plans: 22
-  percent: 100
-milestone_name: PhoenixStorybook Catalog Structure and Granularity
-current_phase: 261
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Threadline
@@ -24,14 +20,15 @@ current_phase: 261
 See [PROJECT](PROJECT.md), updated 2026-11-19 after v1.51 closeout.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** The maintainer reviews the archived v1.51 slice and records feedback; complete bounded quick cleanup where appropriate before selecting another milestone.
+**Current focus:** v1.51 feedback is captured and bounded cleanup is complete. The next UI milestone is proposed but not selected; preserve the multi-milestone, task-coherent program and wait for scope direction before starting it.
 
 ## Current Position
 
-Phase: Milestone v1.51 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-19 — Milestone v1.51 completed and archived
+Status: Defining requirements
+Last activity: 2026-11-19 — Milestone v1.52 started
+
 
 ## Performance Metrics
 
@@ -135,6 +132,7 @@ At v1.51 close: 0 open items, 0 newly acknowledged items, and 84 prior acknowled
 | --- | --- | --- | --- | --- | --- |
 | 261115-v4g | Fix Storybook preview layout and isolate overlays | 2026-11-16 | 5545da49 | Complete | [Quick task](quick/261115-v4g-fix-storybook-preview-layout-and-isolate/) |
 | 261116-wv2 | Apply the approved Familjen Grotesk heading role to both Coverage headings and guard it with source checks | 2026-11-16 | 51ec39cb | Complete | [261116-wv2-apply-the-approved-familjen-grotesk-head](./quick/261116-wv2-apply-the-approved-familjen-grotesk-head/) |
+| 261119-o9z | Follow PhoenixStorybook theme across preview levels, keep canvases transparent, and refine Alert | 2026-11-19 | — | Complete (uncommitted) | [261119-o9z](./quick/261119-o9z-make-threadline-storybook-previews-follo/) |
 
 ## Session Continuity
 
@@ -144,9 +142,9 @@ Resume file: None
 
 ## Next Actor
 
-The maintainer acts next: review the archived v1.51 slice, record ad-hoc feedback, and complete bounded quick cleanup where appropriate. After that, synthesize current evidence into ranked candidates before selecting another milestone. Do not push, publish, or release as part of this planning closeout. Keep v1.50's `human_needed` verifier status and six flags preserved in its archive. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+The maintainer acts next on the proposed next-slice scope: approve or redirect it. Live-review feedback is captured, bounded cleanup is complete, and the updated [MILESTONE-ARC](MILESTONE-ARC.md) ranks follow-on work. Do not start a milestone, push, publish, or release before the scope decision. Keep v1.50's `human_needed` verifier status and six flags preserved in its archive.
 
 ## Operator Next Steps
 
 
-- Review v1.51 and record feedback; then rank the next milestone candidates from current evidence.
+- Decide whether to select the proposed task-coherent UI craft slice in [MILESTONE-ARC](MILESTONE-ARC.md); keep the Storybook server and isolated database available during the live review.
