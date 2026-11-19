@@ -2138,6 +2138,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   test "Phase261 Retention screens preserve their fixture scene and static boundary" do
+    long_id = ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_id")
+
     stories = [
       {
         "ordinary",
@@ -2202,6 +2204,24 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "not a recorded outcome",
           "no SQL query, prune, schedule, refresh, or mutation"
         ]
+      },
+      {
+        "zero",
+        ThreadlinePhoenixWeb.Storybook.Screens.Retention.ZeroStory,
+        ["Retention preview", "Estimated AuditChange candidates", "0", "No retention runs"],
+        ["separate review route", "zero-count fixture", "zero preview candidates"]
+      },
+      {
+        "many",
+        ThreadlinePhoenixWeb.Storybook.Screens.Retention.ManyStory,
+        ["Completed", "Failed", "18356", "1 run has no deletion count"],
+        ["three history rows", "two completed runs", "one failed run"]
+      },
+      {
+        "long_text",
+        ThreadlinePhoenixWeb.Storybook.Screens.Retention.LongTextStory,
+        ["Retention preview", "Estimated AuditChange candidates", "9999999999", long_id],
+        ["complete", "long_id", "without abbreviation"]
       }
     ]
 
@@ -2210,7 +2230,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     operation_cases =
       Enum.map(ThreadlinePhoenixWeb.Storybook.Fixtures.operation_cases(), &Atom.to_string/1)
 
-    assert scenes == Enum.take(operation_cases, length(stories))
+    assert scenes == operation_cases, "Retention must own every operation scene exactly once"
 
     for {scene, module, content_markers, documentation_markers} <- stories do
       source = story_file!("screens/retention/#{scene}.story.exs")
@@ -2305,6 +2325,31 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert is_nil(partial_run.duration_ms)
     assert is_nil(partial_run.started_at)
     assert is_nil(partial_run.completed_at)
+
+    zero = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:zero)
+    assert zero.runs == []
+    assert zero.runs_count == 0
+    assert zero.preview_state == :ready
+    assert zero.preview.result.deleted_changes == 0
+    assert zero.preview.result.deleted_transactions == 0
+
+    many = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:many)
+    assert many.runs_count == 3
+    assert many.retention_summary.total_deleted == 18_356
+    assert many.retention_summary.missing_deletion_counts == 1
+    assert many.retention_summary.failure_count == 1
+    assert Enum.count(many.runs, fn {_dom_id, run} -> run.status == "completed" end) == 2
+    assert Enum.count(many.runs, fn {_dom_id, run} -> run.status == "failed" end) == 1
+    assert many.preview_state == :idle
+    assert is_nil(many.preview)
+
+    long_text = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:long_text)
+    assert long_text.runs_count == 1
+    [{_dom_id, long_text_run}] = long_text.runs
+    assert long_text_run.id == long_id
+    assert long_text_run.deleted_count == 9_999_999_999
+    assert long_text.retention_summary.total_deleted == 9_999_999_999
+    assert long_text.preview.result.deleted_changes == 14
   end
 
   test "Phase252 Retention uses shared read-only production history and preview" do
