@@ -1,0 +1,11 @@
+{
+  "attempt": "p260-09-task1-source-r2",
+  "command": "DB_HOST=127.0.0.1 DB_PORT=5433 MIX_ENV=test MIX_TEST_PARTITION=2026111892 mix test test/threadline_phoenix_web/storybook_stories_test.exs test/threadline_phoenix_web/storybook_route_test.exs",
+  "result": "failed",
+  "tests": 40,
+  "failures": 1,
+  "finding": "An Elixir source-text assertion escaped quotes twice while checking PhoenixStorybook's overlay folder labels.",
+  "resolution": "Use an interpolated ~s sigil with unescaped double quotes for the exact index entry.",
+  "database": "dedicated example test database partition 2026111892 at 127.0.0.1:5433",
+  "application_port": 4231
+}

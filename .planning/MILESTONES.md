@@ -1,5 +1,38 @@
 # Project milestones: Threadline
 
+## v1.51 PhoenixStorybook Catalog Structure and Granularity (Shipped: 2026-11-19)
+
+**Phases completed:** 3 phases, 22 plans, 32 tasks
+
+**Requirements and audit:** 8/8 requirements, 3/3 phase verifications, 3/3 phase transitions, and the Acme #4521 flow complete. The audit is `tech_debt` with no requirement, integration, or flow blockers; closeout type is `verified_closeout`. The open-artifact scan found zero open items, with zero newly acknowledged and 84 prior acknowledgments carried forward.
+
+**Known limits:** The full 144-case browser owner and historical full root suite were not rerun. Phase 260's visual review retains three polish recommendations; two below-threshold Phase 259 security items and the existing medium `idna`/`plug` advisories remain disclosed in the [audit](milestones/v1.51-MILESTONE-AUDIT.md).
+
+**Boundary:** This was a local planning milestone. No package release or remote push occurred.
+
+**Key accomplishments:**
+- Coverage now keeps fixture notes in native Storybook documentation and presents the shared verdict with the approved responsive heading metrics.
+- Modal and Drawer now keep purpose, fixture provenance, and scope limits in PhoenixStorybook documentation while their themed previews show production overlay compositions and isolated local controls.
+- Foundations, Primitives, Forms, States, Data Display, and Disclosures now separate native Storybook guidance from the production components and states shown in their previews.
+- Groups, Patterns, the Acme excerpt, Exports, and Retention now keep Storybook notes outside product previews, completing the fourteen-story boundary with current-source browser evidence.
+- Button, Icon Button, and Link now have separate PhoenixStorybook stories with linkable variations and responsive browser evidence.
+- Eight Display components now have separate PhoenixStorybook routes with meaningful, linkable variations and responsive proof.
+- Four exact-value display components now have focused PhoenixStorybook routes, and Foundations links to those individual owners instead of repeating a mixed component gallery.
+- Page controls now have focused PhoenixStorybook entries, and the old mixed primitive gallery is a native guide to individual component owners.
+- Form controls and state helpers now have individual PhoenixStorybook stories with independently linkable variations.
+- Switch, Combobox and the data renderers now have focused PhoenixStorybook stories with deterministic values, meaningful variations and exact production ownership.
+- Semantic data-state examples now have separate Storybook owners, preserving their distinct production meanings and fixture boundaries.
+- Loading, Fallback, Toast and Reconnect Banner now have focused Storybook owners with native variation links, truthful fixture notes and responsive proof.
+- Overlay controls now open as focused native stories, the broad Disclosures page is a Storybook guide, and every component owner is reconciled to existing production and journey sources.
+- Three retained PhoenixStorybook guides now sit under Components/Guides, with source references and responsive browser proof following the native navigation.
+- Overlay guidance and focused Modal/Drawer stories now live under Components, with route ownership derived from the canonical inventory.
+- Six individually addressable group previews now use their canonical fixtures and source mappings, with duplicate gallery ownership retired.
+- Nine native Export stories now expose every deterministic fixture through the shared renderers, with source-bound responsive checks and no live-operation claims.
+- Nine individually addressable Retention stories use the existing operation fixtures and production renderers, with explicit static limits and responsive browser proof.
+- Coverage and the Acme #4521 journey are now distinct, source-linked Screens and User Flows entries in PhoenixStorybook.
+
+---
+
 ## v1.50 Storybook Brand Foundation and Coverage Readiness (Completed: 2026-11-17)
 
 **Phases completed:** 2 phases, 5 plans, 4 tasks

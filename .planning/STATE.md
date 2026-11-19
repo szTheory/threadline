@@ -1,14 +1,12 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.51
-current_phase: 261
-current_phase_name: Navigate Named Groups, Screens, and User Flows
-status: complete
-stopped_at: Phase 261 verified complete; v1.51 milestone closeout remains separate
-last_updated: "2026-11-19T14:49:08.113Z"
+status: Awaiting next milestone
+stopped_at: v1.51 archived — maintainer review is next
+last_updated: "2026-11-19T16:08:20Z"
 last_activity: 2026-11-19
-last_activity_desc: Phase 261 verified 5/5 after whole-catalog reconciliation and bounded browser retests
-state_head: ab2642b6c600bf7b5c1b5ddbff62d313afc8bc56
+last_activity_desc: Milestone v1.51 completed and archived
+state_head: 1181e41ff76efdc659a65c88d8590cfcc97f128e
 progress:
   total_phases: 3
   completed_phases: 3
@@ -16,29 +14,28 @@ progress:
   completed_plans: 22
   percent: 100
 milestone_name: PhoenixStorybook Catalog Structure and Granularity
+current_phase: 261
 ---
 
 # Project State: Threadline
 
 ## Project Reference
 
-See [PROJECT](PROJECT.md), updated 2026-11-17 after the v1.50 review and v1.51 selection.
+See [PROJECT](PROJECT.md), updated 2026-11-19 after v1.51 closeout.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Complete the approved Storybook catalog hierarchy through Phases 260 and 261. The maintainer explicitly waived the normal milestone-end feedback pause for this run and asked for one total update after uninterrupted completion.
+**Current focus:** The maintainer reviews the archived v1.51 slice and records feedback; complete bounded quick cleanup where appropriate before selecting another milestone.
 
 ## Current Position
 
-Phase: 261 (Navigate Named Groups, Screens, and User Flows) - COMPLETE
-Plan: 9 of 9
-Status: Verified 5/5 success criteria
-Last activity: 2026-11-19 - Plan 09 reconciled the catalog and completed current-source acceptance
-
-Progress: [██████████] 100% of v1.51 planned phases accepted (3/3 phases complete; milestone closeout not performed)
+Phase: Milestone v1.51 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-11-19 — Milestone v1.51 completed and archived
 
 ## Performance Metrics
 
-Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine completed plans and is verified 4/4; per-plan durations were not captured for Plans 06, 07, and 09. Phase 261 has nine sequential plans and 28 bounded tasks; all 28 tasks are complete and the phase is verified 5/5. Plans 01–07 measured 58m57s, 31m36s, 53m22s, 55m, 1h 11m, 40m26s, and 52m; Plan 08 took 58m; Plan 09 duration was not captured. Its first full browser pass took 23.9m and had eight failures; bounded affected-case reruns passed without repeating the 144-case owner. See the Phase 261 validation and summary for the bottleneck and evidence. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
+Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine completed plans and is verified 4/4; per-plan durations were not captured for Plans 06, 07, and 09. Phase 261 has nine sequential plans and 28 bounded tasks; all 28 tasks are complete and the phase is verified 5/5. Plans 01–07 measured 58m57s, 31m36s, 53m22s, 55m, 1h 11m, 40m26s, and 52m; Plan 08 took 58m; Plan 09 duration was not captured. Its first full browser pass took 23.9m and had eight failures; bounded affected-case reruns passed without repeating the 144-case owner. See the [Phase 261 validation](milestones/v1.51-phases/261-navigate-named-groups-screens-and-user-flows/261-VALIDATION.md) and [summary](milestones/v1.51-phases/261-navigate-named-groups-screens-and-user-flows/261-09-SUMMARY.md). Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -118,7 +115,7 @@ During v1.51 closeout preflight, `pg_isready` was mistakenly run against shared 
 
 ## Open-Artifact Audit
 
-At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 prior acknowledgments (82 total). The Phase 258 acknowledgement preserves its `human_needed` status and six unresolved flags; acknowledgment does not mean fixed.
+At v1.51 close: 0 open items, 0 newly acknowledged items, and 84 prior acknowledgments carried forward. The Phase 258 acknowledgement preserves its `human_needed` status and six unresolved flags; acknowledgment does not mean fixed.
 
 ## Deferred Items
 
@@ -141,14 +138,15 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 
 ## Session Continuity
 
-Last session: 2026-11-19T08:09:18Z
-Stopped at: Phase 261 verified complete; v1.51 milestone not archived
+Last session: 2026-11-19T16:08:20Z
+Stopped at: v1.51 archived — maintainer review is next
 Resume file: None
 
 ## Next Actor
 
-The parent acts next: return the requested total update. Phase 261 is complete; stop before v1.51 milestone closeout, publication, or a new milestone. No user action is needed to preserve this boundary. Keep the v1.50 verifier status and six flags archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+The maintainer acts next: review the archived v1.51 slice, record ad-hoc feedback, and complete bounded quick cleanup where appropriate. After that, synthesize current evidence into ranked candidates before selecting another milestone. Do not push, publish, or release as part of this planning closeout. Keep v1.50's `human_needed` verifier status and six flags preserved in its archive. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
 
 ## Operator Next Steps
 
-- Return the total update after Phase 261. This does not authorize milestone closeout, push, or release.
+
+- Review v1.51 and record feedback; then rank the next milestone candidates from current evidence.

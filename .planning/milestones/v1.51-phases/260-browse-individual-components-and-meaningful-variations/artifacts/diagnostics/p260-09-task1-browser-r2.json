@@ -1,0 +1,11 @@
+{
+  "attempt": "p260-09-task1-browser-r2",
+  "command": "mix verify.example_browser --project=desktop-chromium operator-storybook.spec.ts --grep 'Phase260 focused component.*(components/overlays/tooltip|components/overlays/popover|components/overlays/dropdown)' --retries=0",
+  "result": "failed native documentation provenance assertions",
+  "selected_cases": 3,
+  "browser_launch": "Chromium launched and the app served all three stories.",
+  "finding": "Expected provenance values used source-code expressions that were not present in rendered PhoenixStorybook prose.",
+  "resolution": "Match the native displayed provenance text while retaining exact source ownership checks.",
+  "database": "dedicated example test database partition 2026111895 at 127.0.0.1:5433",
+  "application_port": 4231
+}

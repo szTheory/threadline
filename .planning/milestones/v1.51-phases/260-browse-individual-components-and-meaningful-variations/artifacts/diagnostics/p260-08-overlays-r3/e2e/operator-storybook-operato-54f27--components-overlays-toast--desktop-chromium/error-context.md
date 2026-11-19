@@ -1,0 +1,340 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: operator-storybook.spec.ts >> operator Storybook maintainer lane >> Phase260 focused component Toast (components/overlays/toast)
+- Location: tests/operator-storybook.spec.ts:4483:3
+
+# Error details
+
+```
+Error: toast stays inside its narrow preview: {"transform":"matrix(1, 0, 0, 1, 0, 0)","toast":{"left":110,"right":144,"top":299,"bottom":1167,"width":34},"preview":{"left":160,"right":160,"top":927,"bottom":1183,"width":0}}
+
+expect(received).toBeGreaterThanOrEqual(expected)
+
+Expected: >= 159
+Received:    110
+```
+
+# Page snapshot
+
+```yaml
+- generic:
+  - generic:
+    - banner [ref=e1]:
+      - generic [ref=e2]:
+        - link " Live Storybook" [ref=e4] [cursor=pointer]:
+          - /url: /dev/storybook
+          - generic [ref=e5]: 
+          - text: Live Storybook
+        - button "" [active] [ref=e7] [cursor=pointer]:
+          - generic [ref=e8]:
+            - generic [ref=e9]: 
+            - text: 
+          - text:    
+      - button "" [ref=e11] [cursor=pointer]:
+        - generic [ref=e12]: 
+      - navigation [ref=e13] [cursor=pointer]:
+        - generic [ref=e15]: 
+        - generic [ref=e16]: Components
+        - generic [ref=e17]: 
+        - generic [ref=e18]: Overlays
+        - generic [ref=e19]: 
+        - generic [ref=e20]: Toast
+    - text:                                                                                                                             
+    - generic [ref=e22]:
+      - generic [ref=e23]:
+        - generic [ref=e24]:
+          - heading "Toast" [level=2] [ref=e25]
+          - generic [ref=e26]:
+            - combobox [ref=e28]:
+              - option "Stories" [selected]
+              - option "Playground"
+              - option "Source"
+            - text:   
+        - paragraph [ref=e30]: Toast component variations
+        - generic [ref=e31]:
+          - text: 
+          - generic [ref=e32] [cursor=pointer]:
+            - generic [ref=e33]: 
+            - text: Read less
+          - generic [ref=e35]:
+            - paragraph [ref=e36]:
+              - text: These variations render the production
+              - code [ref=e37]: UI.Overlay.toast/1
+              - text: with info, warning, error, and long-message content. The warning retains the fixture's exact stale timestamp.
+            - paragraph [ref=e38]:
+              - text: "Fixture provenance:"
+              - code [ref=e39]: Fixtures.sample("stale")
+              - text: and
+              - code [ref=e40]: Fixtures.sample("long_string")
+              - text: . The fixed toast's max width is capped to its local preview column so it stays readable in narrow Storybook layouts. This story-only cap leaves the production viewport rule intact. The Close control dismisses only the local preview; it does not establish a host notification or lifecycle.
+      - generic [ref=e41]:
+        - generic [ref=e42]:
+          - generic [ref=e43]:
+            - link "Informational toast confirming an audit action is ready." [ref=e44] [cursor=pointer]:
+              - /url: "#info"
+              - text:  Informational toast confirming an audit action is ready.
+            - text: 
+          - paragraph [ref=e46]: Static sample; it does not follow a mounted operation or action result.
+          - alert [ref=e49]:
+            - generic: Audit action ready
+            - generic: The audit transaction is ready to review.
+            - button "Close" [ref=e50]: ×
+          - generic [ref=e51]:
+            - text: 
+            - generic [ref=e52]: "<.threadline_preview theme=\"dark\" style=\"transform: translateZ(0); min-height: 16rem;\"> <.toast id=\"toast-story-single-info\" title=\"Audit action ready\" kind=\"info\" style=\"max-width: min(360px, calc(100% - var(--tl-space-8)));\" > The audit transaction is ready to review. </.toast> </.threadline_preview>"
+        - generic [ref=e53]:
+          - generic [ref=e54]:
+            - link "Warning toast for a stale Timeline refresh." [ref=e55] [cursor=pointer]:
+              - /url: "#warning"
+              - text:  Warning toast for a stale Timeline refresh.
+            - text: 
+          - paragraph [ref=e57]: Uses the stale fixture's exact UTC timestamp; no refresh request runs here.
+          - alert [ref=e60]:
+            - generic: Timeline stale
+            - generic: Could not refresh - showing last known Timeline entries from 2026-06-27 01:12:00Z. Retry.
+            - button "Close" [ref=e61]: ×
+          - generic [ref=e62]:
+            - text: 
+            - generic [ref=e63]: "<.threadline_preview theme=\"dark\" style=\"transform: translateZ(0); min-height: 16rem;\"> <.toast id=\"toast-story-single-warning\" title=\"Timeline stale\" kind=\"warning\" style=\"max-width: min(360px, calc(100% - var(--tl-space-8)));\" > Could not refresh - showing last known Timeline entries from 2026-06-27 01:12:00Z. Retry. </.toast> </.threadline_preview>"
+        - generic [ref=e64]:
+          - generic [ref=e65]:
+            - link "Error toast with a clear retry and logging next step." [ref=e66] [cursor=pointer]:
+              - /url: "#error"
+              - text:  Error toast with a clear retry and logging next step.
+            - text: 
+          - paragraph [ref=e68]: Static error content; the retry guidance does not trigger a host request.
+          - alert [ref=e71]:
+            - generic: Export failed
+            - generic: The Evidence export could not be prepared. Retry, then check operator logs.
+            - button "Close" [ref=e72]: ×
+          - generic [ref=e73]:
+            - text: 
+            - generic [ref=e74]: "<.threadline_preview theme=\"dark\" style=\"transform: translateZ(0); min-height: 16rem;\"> <.toast id=\"toast-story-single-error\" title=\"Export failed\" kind=\"error\" style=\"max-width: min(360px, calc(100% - var(--tl-space-8)));\" > The Evidence export could not be prepared. Retry, then check operator logs. </.toast> </.threadline_preview>"
+        - generic [ref=e75]:
+          - generic [ref=e76]:
+            - link "Long audit summary wraps inside the contained fixed toast." [ref=e77] [cursor=pointer]:
+              - /url: "#long-message"
+              - text:  Long audit summary wraps inside the contained fixed toast.
+            - text: 
+          - paragraph [ref=e79]: Uses the complete long_string fixture to check narrow preview wrapping.
+          - alert [ref=e82]:
+            - generic: Audit context
+            - generic: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.
+            - button "Close" [ref=e83]: ×
+          - generic [ref=e84]:
+            - text: 
+            - generic [ref=e85]: "<.threadline_preview theme=\"dark\" style=\"transform: translateZ(0); min-height: 16rem;\"> <.toast id=\"toast-story-single-long-message\" title=\"Audit context\" kind=\"info\" style=\"max-width: min(360px, calc(100% - var(--tl-space-8)));\" > Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. </.toast> </.threadline_preview>"
+```
+
+# Test source
+
+```ts
+  2174 |       const pager = panel.locator(".tl-data-panel__pager .tl-pager");
+  2175 |       if (variation.dataPanel.hasData) await expect(dataContent).toBeVisible();
+  2176 |       else await expect(dataContent).toHaveCount(0);
+  2177 |       if (variation.dataPanel.hasPager) await expect(pager).toBeVisible();
+  2178 |       else await expect(pager).toHaveCount(0);
+  2179 |       if ("busy" in variation.dataPanel) {
+  2180 |         await expect(component.getByRole("status")).toHaveAttribute("aria-busy", "true");
+  2181 |       }
+  2182 |       if (variation.dataPanel.state === "empty") await expect(component.getByRole("status")).toBeVisible();
+  2183 |       if ("alert" in variation.dataPanel) await expect(component.getByRole("alert")).toBeVisible();
+  2184 |       if ("stale" in variation.dataPanel) {
+  2185 |         await expect(panel.locator('.tl-alert--warning[role="status"]')).toHaveText(variation.dataPanel.stale);
+  2186 |       }
+  2187 |     }
+  2188 |     if ("coverageHeading" in variation) {
+  2189 |       await expect(component.locator(".tl-coverage-verdict__title")).toHaveText(variation.coverageHeading);
+  2190 |       const counts = component.locator(".tl-coverage-verdict__count");
+  2191 |       await expect(counts).toHaveCount(variation.coverageCounts.length);
+  2192 |       for (const [index, expected] of variation.coverageCounts.entries()) {
+  2193 |         const count = counts.nth(index);
+  2194 |         await expect(count.locator("dt")).toHaveText(expected.label);
+  2195 |         await expect(count.locator("dd")).toHaveText(expected.value);
+  2196 |       }
+  2197 |     }
+  2198 |     if ("errorSummary" in variation) {
+  2199 |       await expect(component).toHaveAttribute("aria-labelledby", `${variation.componentId}-title`);
+  2200 |       await expect(component).toHaveAttribute("tabindex", "-1");
+  2201 |       await expect(variationBlock.locator(`#${variation.componentId}-title`)).toHaveText(
+  2202 |         variation.errorSummary.title,
+  2203 |       );
+  2204 |       const links = component.getByRole("link");
+  2205 |       await expect(links).toHaveCount(variation.errorSummary.errors.length);
+  2206 |       for (const expected of variation.errorSummary.errors) {
+  2207 |         const link = component.getByRole("link", { name: expected.message, exact: true });
+  2208 |         await expect(link).toHaveAttribute("href", `#${expected.target}`);
+  2209 |         await expect(variationBlock.locator(`#${expected.target}`)).toHaveCount(1);
+  2210 |       }
+  2211 |     }
+  2212 |     if ("groupSemantics" in variation) {
+  2213 |       const group = variationBlock.getByRole("group", {
+  2214 |         name: variation.groupSemantics.legend,
+  2215 |         exact: true,
+  2216 |       });
+  2217 |       await expect(group).toHaveAttribute("id", variation.componentId);
+  2218 |       await expect(group.locator("legend")).toHaveText(variation.groupSemantics.legend);
+  2219 |       await expect(
+  2220 |         group.getByRole("checkbox", { name: variation.groupSemantics.checkbox, exact: true }),
+  2221 |       ).toBeVisible();
+  2222 |     }
+  2223 |     if ("radioOptions" in variation) {
+  2224 |       await expect(component).toHaveAttribute("aria-label", variation.name);
+  2225 |       const radios = component.getByRole("radio");
+  2226 |       await expect(radios).toHaveCount(variation.radioOptions.length);
+  2227 |       for (const option of variation.radioOptions) {
+  2228 |         const radio = component.getByRole("radio", { name: option.label, exact: true });
+  2229 |         await expect(radio).toHaveAttribute("id", option.id);
+  2230 |         await expect(radio).toHaveAttribute("name", variation.radioName);
+  2231 |         await expect(radio).toHaveValue(option.value);
+  2232 |         if (option.checked) await expect(radio).toBeChecked();
+  2233 |         else await expect(radio).not.toBeChecked();
+  2234 |         if ("disabled" in option && option.disabled) await expect(radio).toBeDisabled();
+  2235 |         else await expect(radio).toBeEnabled();
+  2236 |       }
+  2237 |     }
+  2238 |     if ("modifierClass" in variation) {
+  2239 |       expect(await component.getAttribute("class")).toContain(variation.modifierClass);
+  2240 |     }
+  2241 |     if (story.routeKey === "components/overlays/toast") {
+  2242 |       const close = component.getByRole("button", { name: "Close", exact: true });
+  2243 |       await expect(close, `${variation.id} keeps the production local close control`).toBeVisible();
+  2244 |       const containment = await component.evaluate((element) => {
+  2245 |         const preview = element.closest<HTMLElement>(".tl-storybook-preview");
+  2246 |         const toastRect = element.getBoundingClientRect();
+  2247 |         const previewRect = preview?.getBoundingClientRect();
+  2248 |         return {
+  2249 |           transform: preview ? getComputedStyle(preview).transform : "none",
+  2250 |           toast: {
+  2251 |             left: toastRect.left,
+  2252 |             right: toastRect.right,
+  2253 |             top: toastRect.top,
+  2254 |             bottom: toastRect.bottom,
+  2255 |             width: toastRect.width,
+  2256 |           },
+  2257 |           preview: previewRect
+  2258 |             ? {
+  2259 |                 left: previewRect.left,
+  2260 |                 right: previewRect.right,
+  2261 |                 top: previewRect.top,
+  2262 |                 bottom: previewRect.bottom,
+  2263 |                 width: previewRect.width,
+  2264 |               }
+  2265 |             : null,
+  2266 |         };
+  2267 |       });
+  2268 |       expect(containment.transform, "the fixed toast is contained by its own preview wrapper").not.toBe("none");
+  2269 |       expect(containment.preview).not.toBeNull();
+  2270 |       const bounds = JSON.stringify(containment);
+  2271 |       expect(
+  2272 |         containment.toast.left,
+  2273 |         `toast stays inside its narrow preview: ${bounds}`,
+> 2274 |       ).toBeGreaterThanOrEqual(containment.preview!.left - 1);
+       |         ^ Error: toast stays inside its narrow preview: {"transform":"matrix(1, 0, 0, 1, 0, 0)","toast":{"left":110,"right":144,"top":299,"bottom":1167,"width":34},"preview":{"left":160,"right":160,"top":927,"bottom":1183,"width":0}}
+  2275 |       expect(
+  2276 |         containment.toast.right,
+  2277 |         `toast stays inside its narrow preview: ${bounds}`,
+  2278 |       ).toBeLessThanOrEqual(containment.preview!.right + 1);
+  2279 |       expect(
+  2280 |         containment.toast.top,
+  2281 |         `toast stays inside its preview height: ${bounds}`,
+  2282 |       ).toBeGreaterThanOrEqual(containment.preview!.top - 1);
+  2283 |       expect(
+  2284 |         containment.toast.bottom,
+  2285 |         `toast stays inside its preview height: ${bounds}`,
+  2286 |       ).toBeLessThanOrEqual(containment.preview!.bottom + 1);
+  2287 |     }
+  2288 |     if ("lifecycleClass" in variation) {
+  2289 |       const lifecycleRoot = component.locator("xpath=ancestor::*[@data-phx-main][1]");
+  2290 |       await expect(lifecycleRoot).toHaveClass(new RegExp(`(?:^|\\s)${variation.lifecycleClass}(?:\\s|$)`));
+  2291 |       await expect(component.locator(variation.visibleMessage)).toBeVisible();
+  2292 |       await expect(component.locator(variation.hiddenMessage)).toBeHidden();
+  2293 |     }
+  2294 |     if (["alert", "search", "tablist", "group", "status"].includes(variation.role)) {
+  2295 |       await expect(component).toHaveAttribute("role", variation.role);
+  2296 |     }
+  2297 |     if ("busy" in variation) {
+  2298 |       await expect(component).toHaveAttribute("aria-busy", "true");
+  2299 |     }
+  2300 |     if ("focusableHeading" in variation && variation.focusableHeading) {
+  2301 |       const heading = component.locator(".tl-empty__title");
+  2302 |       await expect(heading).toHaveText("You do not have access to this audit data");
+  2303 |       await expect(heading).toHaveAttribute("tabindex", "-1");
+  2304 |       expect((await heading.getAttribute("id"))?.length).toBeGreaterThan(0);
+  2305 |     }
+  2306 |     if ("capabilityText" in variation) {
+  2307 |       await expect(component.locator(".tl-empty__body code")).toHaveText(variation.capabilityText);
+  2308 |     }
+  2309 |     if ("decorativeIcon" in variation && variation.decorativeIcon) {
+  2310 |       const icon = component.locator(":scope > .tl-empty__icon");
+  2311 |       await expect(icon).toHaveCount(1);
+  2312 |       await expect(icon).toHaveAttribute("aria-hidden", "true");
+  2313 |       expect(await icon.locator("path").count()).toBeGreaterThan(0);
+  2314 |     }
+  2315 |     if ("tabSemantics" in variation) {
+  2316 |       const tabs = component.getByRole("tab");
+  2317 |       await expect(tabs).toHaveCount(variation.tabSemantics.length);
+  2318 |       for (const expected of variation.tabSemantics) {
+  2319 |         const tab = component.getByRole("tab", { name: expected.label, exact: true });
+  2320 |         await expect(tab).toHaveAttribute("id", expected.id);
+  2321 |         await expect(tab).toHaveAttribute("aria-controls", expected.controls);
+  2322 |         await expect(tab).toHaveAttribute("aria-selected", String(expected.selected));
+  2323 |         await expect(tab).toHaveAttribute("tabindex", expected.selected ? "0" : "-1");
+  2324 |         await expect(tab).not.toHaveAttribute("phx-click");
+  2325 | 
+  2326 |         const panel = page.locator(`#${expected.controls}`);
+  2327 |         await expect(panel, `${expected.label} has one matching panel`).toHaveCount(1);
+  2328 |         await expect(panel).toHaveAttribute("role", "tabpanel");
+  2329 |         await expect(panel).toHaveAttribute("aria-labelledby", expected.id);
+  2330 |         await expect(panel).toContainText(expected.panelText);
+  2331 |         if (expected.selected) await expect(panel).toBeVisible();
+  2332 |         else await expect(panel).toBeHidden();
+  2333 |       }
+  2334 |     }
+  2335 |     if ("ariaDisabled" in variation) {
+  2336 |       await expect(component).toHaveAttribute("aria-disabled", String(variation.ariaDisabled));
+  2337 |     }
+  2338 |     if ("fieldValue" in variation && "fieldLabel" in variation) {
+  2339 |       await expect(component.getByRole("textbox", { name: variation.fieldLabel, exact: true })).toHaveValue(
+  2340 |         variation.fieldValue,
+  2341 |       );
+  2342 |     }
+  2343 |     if ("disabledChildren" in variation) {
+  2344 |       for (const child of variation.disabledChildren) {
+  2345 |         await expect(component.getByRole(child.role, { name: child.name, exact: true })).toBeDisabled();
+  2346 |       }
+  2347 |     }
+  2348 |     if ("segmentStates" in variation) {
+  2349 |       const buttons = component.getByRole("button");
+  2350 |       await expect(buttons).toHaveCount(variation.segmentStates.length);
+  2351 |       for (const expected of variation.segmentStates) {
+  2352 |         const button = component.getByRole("button", { name: expected.label, exact: true });
+  2353 |         await expect(button).toHaveAttribute("type", "button");
+  2354 |         await expect(button).toHaveAttribute("aria-pressed", String(expected.pressed));
+  2355 |         await expect(button).not.toHaveAttribute("phx-click");
+  2356 |       }
+  2357 |     }
+  2358 |     if (variation.role === "img") await expect(component).toHaveAttribute("alt", variation.name);
+  2359 |     if ("imageAlt" in variation) await expect(component).toHaveAttribute("alt", variation.imageAlt);
+  2360 |     if (variation.elementTag === "IMG") {
+  2361 |       await expect.poll(() => component.evaluate((element) => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
+  2362 |     }
+  2363 |     if ("maxDimension" in variation) {
+  2364 |       const box = await component.boundingBox();
+  2365 |       expect(box, `${variation.id} has rendered dimensions`).not.toBeNull();
+  2366 |       expect(box!.width).toBeGreaterThan(0);
+  2367 |       expect(box!.height).toBeGreaterThan(0);
+  2368 |       expect(box!.width).toBeLessThanOrEqual(variation.maxDimension);
+  2369 |       expect(box!.height).toBeLessThanOrEqual(variation.maxDimension);
+  2370 |     }
+  2371 |     if ("href" in variation) {
+  2372 |       expect(variation.href, `${variation.id} stays a local fragment`).toMatch(/^#/);
+  2373 |       await expect(component).toHaveAttribute("href", variation.href);
+  2374 |     }
+```

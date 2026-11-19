@@ -1,0 +1,3 @@
+worktree_path=/Users/jon/projects/threadline/.claude/worktrees/phase260-p06
+branch=worktree-agent-phase260-p06-inline
+expected_base=2c0e25ae2bd3d4d57befbb6dfca13ed0e0477a9a

@@ -1,0 +1,6 @@
+{
+  "route": "/dev/storybook/states/data_state",
+  "purpose": "Browse each production state separately.",
+  "text": "UI.Data.data_state/1 dispatches to focused stories so each state can be reviewed and linked independently. These links document static production-renderer examples; they do not exercise mounted authorization, database reads, refresh, or host state.",
+  "threadlinePreviewCount": 0
+}
