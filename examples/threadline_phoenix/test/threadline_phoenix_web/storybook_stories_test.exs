@@ -11,16 +11,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
   @categories [
     {"Foundations", "foundations"},
-    {"Primitives", "primitives"},
     {"Components", "components"},
-    {"Forms", "forms"},
     {"States", "states"},
-    {"Overlays", "overlays"},
-    {"Data Display", "data_display"},
     {"Groups", "groups"},
-    {"Patterns", "patterns"},
-    {"Operations", "operations"},
-    {"Screens", "screens"}
+    {"Screens", "screens"},
+    {"User Flows", "user_flows"}
   ]
 
   @ugly_cases ~w(
@@ -785,7 +780,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute source =~ "rescue"
   end
 
-  test "story taxonomy includes the required categories and retained Acme Patterns excerpt" do
+  test "story taxonomy matches the required review levels" do
     source = story_source!()
 
     for {label, dir} <- @categories do
@@ -1915,72 +1910,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
-  test "Phase252 Operations Export is a pure static composition of the production renderer" do
-    source = story_file!("operations/exports.story.exs")
-    assert source =~ "ExportStatusLive.Components.job_history"
-    [doc_source] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
-    normalized_doc_source = Regex.replace(~r/\s+/, doc_source, " ")
-
-    for reference <- [
-          "route.exports",
-          "job.operator-export-status",
-          "source-exports-6",
-          "proof-exports-1",
-          "scenario.acme-4521-investigation"
-        ] do
-      assert source =~ reference
-    end
-
-    module = ThreadlinePhoenixWeb.Storybook.Operations.ExportsStory
-    Code.ensure_loaded!(module)
-    doc = apply(module, :doc, [])
-
-    for marker <- [
-          "Export status scenes",
-          "route.exports",
-          "job.operator-export-status",
-          "source-exports-6",
-          "proof-exports-1",
-          "scenario.acme-4521-investigation",
-          "scenario.state-export-failed",
-          "Static examples do not establish permissions"
-        ] do
-      assert doc =~ marker, "Export documentation must retain #{marker}"
-    end
-
-    assert normalized_doc_source =~ "The error panel is a static projection"
-
-    html =
-      Phoenix.LiveViewTest.render_component(
-        fn assigns -> apply(module, :render, [assigns]) end,
-        %{}
-      )
-
-    ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
-
-    assert length(ids) == length(Enum.uniq(ids)),
-           "static compositions must retain unique document IDs"
-
-    refute html =~ "Static Operations Export"
-    refute html =~ "static example"
-    refute html =~ "Static examples do not establish permissions"
-    refute html =~ "Static error projection"
-    assert html =~ "data-testid=\"export-jobs\""
-    assert html =~ "walk-acme-4521-close"
-    assert html =~ "Loading"
-    assert html =~ "Queued"
-    assert html =~ "role=\"status\""
-    assert html =~ "Failed"
-    # Embedded CSS mentions phx attributes; only actual tag attributes are controls.
-    refute Regex.match?(~r/<[^>]*\sphx-(?:submit|click)=/, html)
-    refute source =~ "Demo.Seed"
-    refute source =~ "Repo."
-    fixtures = ThreadlinePhoenixWeb.Storybook.Fixtures
-
-    assert apply(fixtures, :operations_exports, [:ordinary]) ==
-             apply(fixtures, :operations_exports, [:ordinary])
-  end
-
   test "Phase261 Exports expose ordinary, empty, and loading as focused scene pages" do
     stories = [
       {
@@ -2351,82 +2280,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert long_text_run.deleted_count == 9_999_999_999
     assert long_text.retention_summary.total_deleted == 9_999_999_999
     assert long_text.preview.result.deleted_changes == 14
-  end
-
-  test "Phase252 Retention uses shared read-only production history and preview" do
-    source = story_file!("operations/retention.story.exs")
-
-    live_source =
-      File.read!("../../lib/threadline/operator_surface/live/retention_history_live.ex")
-
-    assert source =~ "RetentionHistoryLive.Components"
-    assert source =~ "Components.run_history"
-    assert source =~ "Components.retention_preview"
-    assert live_source =~ "RetentionHistoryLive.Components"
-    assert live_source =~ "Components.run_history"
-    assert live_source =~ "Components.retention_preview"
-    module = ThreadlinePhoenixWeb.Storybook.Operations.RetentionStory
-    Code.ensure_loaded!(module)
-    doc = apply(module, :doc, [])
-    source = story_file!("operations/retention.story.exs")
-    [doc_source] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
-    normalized_doc_source = Regex.replace(~r/\s+/, doc_source, " ")
-
-    for marker <- [
-          "Retention history and estimate scenes",
-          "route.retention",
-          "job.operator-retention-operations",
-          "source-retention-preview",
-          "proof-retention-1",
-          "completed-small14-row record",
-          "scenario.offboarded-co-retention-boundary",
-          "Static composition cannot establish permissions"
-        ] do
-      assert doc =~ marker, "Retention documentation must retain #{marker}"
-    end
-
-    assert normalized_doc_source =~ "empty state is a static example"
-    assert normalized_doc_source =~ "error state is also a static projection"
-
-    html =
-      Phoenix.LiveViewTest.render_component(
-        fn assigns -> apply(module, :render, [assigns]) end,
-        %{}
-      )
-
-    refute html =~ "Static Operations Retention"
-    refute html =~ "static example"
-    refute html =~ "Static error projection"
-    refute html =~ "A transient preview is not a recorded run"
-    refute html =~ "Pending projection"
-    assert html =~ "Estimated AuditChange candidates"
-    assert html =~ "sequential estimates, not a snapshot"
-    assert html =~ "Empty-transaction cleanup is disabled"
-    assert html =~ "Loading"
-    assert html =~ "role=\"status\""
-    refute Regex.match?(~r/<[^>]*\sphx-(?:submit|click)=/, html)
-    ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
-    assert length(ids) == length(Enum.uniq(ids))
-    partial = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:partial)
-    assert partial.retention_summary.latest_completed == "No completed run yet"
-    assert partial.retention_summary.total_deleted == nil
-    assert html =~ "No completed run yet"
-    sample = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:ordinary)
-    [{_, run}] = sample.runs
-    assert run.deleted_count == 14
-    assert run.duration_ms == 320
-    refute Map.has_key?(sample.preview, :target)
-    assert sample == ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:ordinary)
-
-    for reference <- [
-          "route.retention",
-          "job.operator-retention-operations",
-          "source-retention-preview",
-          "proof-retention-1",
-          "scenario.offboarded-co-retention-boundary"
-        ] do
-      assert source =~ reference
-    end
   end
 
   test "Phase261 Acme #4521 transaction excerpt preserves its seeded fixture and shared renderers" do
