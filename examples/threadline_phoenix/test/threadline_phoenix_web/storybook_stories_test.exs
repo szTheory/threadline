@@ -1980,6 +1980,77 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              apply(fixtures, :operations_exports, [:ordinary])
   end
 
+  test "Phase261 Exports expose ordinary, empty, and loading as focused scene pages" do
+    stories = [
+      {
+        "ordinary",
+        ThreadlinePhoenixWeb.Storybook.Screens.Exports.OrdinaryStory,
+        "ExportStatusLive.Components.job_history",
+        ["scenario.acme-4521-investigation", "completed-job projection"],
+        ["data-testid=\"export-jobs\"", "Completed"]
+      },
+      {
+        "empty",
+        ThreadlinePhoenixWeb.Storybook.Screens.Exports.EmptyStory,
+        "UI.Data.empty_state",
+        ["production empty-state renderer", "does not read host data"],
+        ["No export jobs", "Start an export from Timeline"]
+      },
+      {
+        "loading",
+        ThreadlinePhoenixWeb.Storybook.Screens.Exports.LoadingStory,
+        "UI.Data.data_state",
+        ["production loading renderer", "does not issue a live query"],
+        ["role=\"status\"", "Loading"]
+      }
+    ]
+
+    for {scene, module, renderer, documentation_markers, content_markers} <- stories do
+      source = story_file!("screens/exports/#{scene}.story.exs")
+      assert source =~ "Fixtures.operations_exports(:#{scene})"
+      assert source =~ renderer
+      refute source =~ "Demo.Seed"
+      refute source =~ "Repo."
+
+      Code.ensure_loaded!(module)
+      doc = apply(module, :doc, [])
+      normalized_doc = Regex.replace(~r/\s+/, doc, " ")
+
+      html =
+        Phoenix.LiveViewTest.render_component(
+          fn assigns -> apply(module, :render, [assigns]) end,
+          %{}
+        )
+
+      for marker <-
+            [
+              "route.exports",
+              "job.operator-export-status",
+              "source-exports-6",
+              "proof-exports-1",
+              "proof-exports-2",
+              "operations_exports(:#{scene})"
+            ] ++ documentation_markers do
+        assert normalized_doc =~ marker,
+               "#{scene} Export documentation must retain #{marker}"
+      end
+
+      assert html =~ ~s|class="threadline-ui"|
+      for marker <- content_markers, do: assert(html =~ marker)
+      refute html =~ "Static examples do not establish permissions"
+
+      fixture =
+        apply(ThreadlinePhoenixWeb.Storybook.Fixtures, :operations_exports, [
+          String.to_existing_atom(scene)
+        ])
+
+      assert fixture ==
+               apply(ThreadlinePhoenixWeb.Storybook.Fixtures, :operations_exports, [
+                 String.to_existing_atom(scene)
+               ])
+    end
+  end
+
   test "Phase252 Retention uses shared read-only production history and preview" do
     source = story_file!("operations/retention.story.exs")
 

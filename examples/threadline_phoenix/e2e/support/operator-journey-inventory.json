@@ -443,6 +443,9 @@
         {"id":"source-exports-9","path":"examples/threadline_phoenix/e2e/tests/operator-accessibility.spec.ts","locator":"test(\"keeps export and retention journeys readable across themes, widths, and a live reconnect\""},
         {"id":"source-route-exports-9","path":"lib/threadline/operator_surface/live/export_status_live.ex","locator":"\"queue_timeline_export_context\"","kind":"production-source"},
         {"id":"source-exports-catalog","path":"examples/threadline_phoenix/storybook/operations/exports.story.exs","locator":"ExportStatusLive.Components.job_history"},
+        {"id":"source-exports-screen-ordinary","path":"examples/threadline_phoenix/storybook/screens/exports/ordinary.story.exs","locator":"Fixtures.operations_exports(:ordinary)"},
+        {"id":"source-exports-screen-empty","path":"examples/threadline_phoenix/storybook/screens/exports/empty.story.exs","locator":"Fixtures.operations_exports(:empty)"},
+        {"id":"source-exports-screen-loading","path":"examples/threadline_phoenix/storybook/screens/exports/loading.story.exs","locator":"Fixtures.operations_exports(:loading)"},
         {"id":"source-exports-shared-history","path":"lib/threadline/operator_surface/live/export_status_live/components.ex","locator":"def job_history(assigns)"}
       ],
       "proofRefs": [
@@ -779,6 +782,9 @@
         {"id":"catalog-disabled-controls","path":"examples/threadline_phoenix/storybook/components/page/toolbar.story.exs","locator":"id: :disabled"},
         {"id":"catalog-toast-error","path":"examples/threadline_phoenix/storybook/components/overlays/toast.story.exs","locator":"id: :error"},
         {"id":"catalog-operation-exports","path":"examples/threadline_phoenix/storybook/operations/exports.story.exs","locator":"ExportStatusLive.Components.job_history"},
+        {"id":"catalog-export-screen-ordinary","path":"examples/threadline_phoenix/storybook/screens/exports/ordinary.story.exs","locator":"Fixtures.operations_exports(:ordinary)"},
+        {"id":"catalog-export-screen-empty","path":"examples/threadline_phoenix/storybook/screens/exports/empty.story.exs","locator":"Fixtures.operations_exports(:empty)"},
+        {"id":"catalog-export-screen-loading","path":"examples/threadline_phoenix/storybook/screens/exports/loading.story.exs","locator":"Fixtures.operations_exports(:loading)"},
         {"id":"catalog-operation-retention","path":"examples/threadline_phoenix/storybook/operations/retention.story.exs","locator":"Components.retention_preview"},
         {"id":"operations-branch","path":"examples/threadline_phoenix/storybook/_.index.exs","locator":"entry(\"components\")"},
         {"id":"operations-exports","path":"examples/threadline_phoenix/storybook/operations/exports.story.exs","locator":"ExportStatusLive.Components.job_history"},
