@@ -4693,6 +4693,16 @@ async function exercisePhase261CatalogRoute(
       await expect(groupFolder, "Groups must be discoverable in the native Storybook sidebar").toBeVisible();
       await groupFolder.click();
     }
+    if (story.path.startsWith("/dev/storybook/screens/") && !(await routeLink.isVisible())) {
+      const screensFolder = page.locator("#psb-sidebar nav").getByText("Screens", { exact: true });
+      await expect(screensFolder, "Screens must be discoverable in the native Storybook sidebar").toBeVisible();
+      await screensFolder.click();
+      if (!(await routeLink.isVisible())) {
+        const exportsFolder = page.locator("#psb-sidebar nav").getByText("Exports", { exact: true });
+        await expect(exportsFolder, "Screens/Exports must be discoverable in the native Storybook sidebar").toBeVisible();
+        await exportsFolder.click();
+      }
+    }
     await expect(routeLink, `${story.path} must be a native Storybook link`).toBeVisible();
     await routeLink.focus();
     await expect(routeLink, "native Storybook links must be keyboard reachable").toBeFocused();
@@ -4761,6 +4771,57 @@ async function exercisePhase261CatalogRoute(
           await expect(alert).toContainText("You do not have access to this audit data");
           await expect(alert).toContainText("audit:read");
           break;
+        }
+      }
+      if (story.routeKey.startsWith("screens/exports/")) {
+        const exportJobs = preview.locator('[data-testid="export-job"]');
+        switch (story.routeKey) {
+          case "screens/exports/ordinary":
+            await expect(exportJobs).toHaveCount(1);
+            await expect(preview.locator("#operation-exports-ordinary")).toContainText(
+              "Showing the most recent 1 export job",
+            );
+            await expect(exportJobs.first()).toContainText("Completed");
+            break;
+          case "screens/exports/empty":
+          case "screens/exports/zero":
+            await expect(exportJobs).toHaveCount(0);
+            await expect(preview.getByRole("heading", { name: "No export jobs", exact: true })).toBeVisible();
+            break;
+          case "screens/exports/loading":
+            await expect(preview.getByRole("status")).toContainText("Loading");
+            break;
+          case "screens/exports/error":
+            await expect(preview.getByRole("alert")).toContainText("Export history could not be loaded");
+            break;
+          case "screens/exports/denied":
+            await expect(preview.getByRole("alert")).toContainText("You do not have access to this audit data");
+            break;
+          case "screens/exports/partial":
+            await expect(exportJobs).toHaveCount(1);
+            await expect(exportJobs.first()).toContainText("Not started");
+            break;
+          case "screens/exports/many":
+            await expect(exportJobs).toHaveCount(5);
+            await expect(preview.locator("#operation-exports-many")).toContainText(
+              "Showing the most recent 5 export jobs",
+            );
+            break;
+          case "screens/exports/long_text": {
+            const longId = `chg_00000000-0000-4000-8000-182182182182/correlation/${"threadline-".repeat(8)}`;
+            const longCorrelation =
+              "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.";
+            await expect(exportJobs).toHaveCount(1);
+            await expect(exportJobs.first()).toHaveAttribute(
+              "id",
+              `operation-exports-long-text-job-${longId}`,
+            );
+            const copiedValues = await exportJobs.first().locator("code[data-tl-copy]").evaluateAll((elements) =>
+              elements.map((element) => element.getAttribute("data-tl-copy")),
+            );
+            expect(copiedValues).toContain(longCorrelation);
+            break;
+          }
         }
       }
     }

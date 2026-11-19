@@ -2023,8 +2023,36 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "ExportStatusLive.Components.job_history",
         ["file path and start time absent", "does not claim file availability"],
         ["data-testid=\"export-jobs\"", "Completed"]
+      },
+      {
+        "zero",
+        ThreadlinePhoenixWeb.Storybook.Screens.Exports.ZeroStory,
+        "UI.Data.empty_state",
+        ["separate zero-count review route", "production empty state"],
+        ["No export jobs", "Start an export from Timeline"]
+      },
+      {
+        "many",
+        ThreadlinePhoenixWeb.Storybook.Screens.Exports.ManyStory,
+        "ExportStatusLive.Components.job_history",
+        ["five jobs across its existing readiness groups", "does not create export jobs"],
+        ["Showing the most recent 5 export jobs", "Completed", "Queued", "Running", "Failed"]
+      },
+      {
+        "long_text",
+        ThreadlinePhoenixWeb.Storybook.Screens.Exports.LongTextStory,
+        "ExportStatusLive.Components.job_history",
+        ["shared `long_id` and `long_string` samples", "complete fixture values"],
+        ["second reviewer."]
       }
     ]
+
+    scenes = Enum.map(stories, &elem(&1, 0))
+
+    operation_cases =
+      Enum.map(ThreadlinePhoenixWeb.Storybook.Fixtures.operation_cases(), &Atom.to_string/1)
+
+    assert scenes == operation_cases, "Exports must own every operation scene exactly once"
 
     for {scene, module, renderer, documentation_markers, content_markers} <- stories do
       source = story_file!("screens/exports/#{scene}.story.exs")
@@ -2075,6 +2103,36 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         assert fixture.jobs_count == 1
         assert is_nil(job.file_path)
         assert is_nil(job.started_at)
+      end
+
+      if scene == "zero" do
+        assert fixture.jobs_count == 0
+        assert fixture.job_groups == []
+      end
+
+      if scene == "many" do
+        jobs = Enum.flat_map(fixture.job_groups, & &1.jobs)
+        assert fixture.jobs_count == 5
+
+        assert Enum.sort(Enum.map(jobs, & &1.status)) == [
+                 "completed",
+                 "failed",
+                 "pending",
+                 "queued",
+                 "running"
+               ]
+      end
+
+      if scene == "long_text" do
+        [job] = Enum.flat_map(fixture.job_groups, & &1.jobs)
+        assert fixture.jobs_count == 1
+        assert job.id == ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_id")
+
+        assert job.query_params["correlation_id"] ==
+                 ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_string")
+
+        assert html =~ ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_id")
+        assert html =~ ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_string")
       end
     end
   end
