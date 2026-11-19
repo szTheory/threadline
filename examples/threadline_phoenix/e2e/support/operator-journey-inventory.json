@@ -744,7 +744,7 @@
         {"id":"catalog-mount","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex","locator":"live_storybook(\"/dev/storybook\""},
         {"id":"dependency-boundary","path":"examples/threadline_phoenix/mix.exs","locator":"{:phoenix_storybook, \"~> 1.2.0\", only: [:dev, :test]}"},
         {"id":"storybook-components-branch","path":"examples/threadline_phoenix/storybook/components/_.index.exs","locator":"entry(\"overlays\")"},
-        {"id":"storybook-overlay-directory","path":"examples/threadline_phoenix/storybook/overlays/disclosures.story.exs","locator":"Overlay component directory"},
+        {"id":"storybook-overlay-directory","path":"examples/threadline_phoenix/storybook/components/guides/overlays.story.exs","locator":"Overlay component directory"},
         {"id":"storybook-overlay-toast-owner","path":"examples/threadline_phoenix/storybook/components/overlays/toast.story.exs","locator":"def function, do: &UI.Overlay.toast/1"},
         {"id":"storybook-overlay-reconnect-owner","path":"examples/threadline_phoenix/storybook/components/overlays/reconnect_banner.story.exs","locator":"def function, do: &UI.Overlay.reconnect_banner/1"},
         {"id":"storybook-overlay-tooltip-owner","path":"examples/threadline_phoenix/storybook/components/overlays/tooltip.story.exs","locator":"def function, do: &UI.Overlay.tooltip/1"},

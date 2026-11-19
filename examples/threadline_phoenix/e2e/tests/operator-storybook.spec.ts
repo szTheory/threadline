@@ -82,7 +82,7 @@ const representativeStories = [
   { category: "data display", path: "/dev/storybook/components/guides/data_display", marker: "Data Display component guide" },
   { category: "data table", path: "/dev/storybook/components/data/data_table", marker: "ticket.reopened" },
   { category: "data panel", path: "/dev/storybook/components/data/data_panel", marker: "No audit changes yet" },
-  { category: "disclosures", path: "/dev/storybook/overlays/disclosures", marker: "Overlay component directory" },
+  { category: "disclosures", path: "/dev/storybook/components/guides/overlays", marker: "Overlay component directory" },
   { category: "group", path: "/dev/storybook/groups/operator_groups", marker: "ticket.reopened" },
   { category: "pattern", path: "/dev/storybook/patterns/operator_patterns", marker: "Ticket reply changed" },
   {
@@ -999,7 +999,7 @@ const pageStoryDocumentation = {
     provenance: "individual component stories use deterministic Storybook fixtures",
     limitation: "Storybook documentation only. Static previews do not query host data or establish mounted permissions, route behavior, pagination, or refresh.",
   },
-  "/dev/storybook/overlays/disclosures": {
+  "/dev/storybook/components/guides/overlays": {
     purpose: "Overlay component directory",
     provenance: "deterministic Storybook content",
     limitation: "They do not establish mounted authorization, keyboard focus lifecycle, host routing, refresh, exports, or mutations.",
@@ -1311,6 +1311,10 @@ function storybookRouteForSourcePath(sourcePath: string) {
     .slice(storybookContentPrefix.length)
     .replace(/\.story\.exs$/, "");
 }
+function storybookRouteForSourceRef(id: string) {
+  return `/dev/storybook/${storybookRouteForSourcePath(storybookSourceRef(id).path)}`;
+}
+
 const coverageStoryPath = `/dev/storybook/${storybookRouteForSourcePath(
   storybookSourceRef("operations-coverage-readiness").path,
 )}`;
@@ -4239,7 +4243,7 @@ async function collectReportedStoryScenario(
       scenario = { panelVariations };
       break;
     }
-    case "/dev/storybook/overlays/disclosures": {
+    case "/dev/storybook/components/guides/overlays": {
       const nativeDocumentation = await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
       const docBody = page.locator("#psb-doc-next").first();
       const ownerLinks = await docBody.locator('a[href^="/dev/storybook/"]').evaluateAll((links) =>
@@ -4252,8 +4256,8 @@ async function collectReportedStoryScenario(
         "/dev/storybook/components/overlays/popover",
         "/dev/storybook/components/overlays/dropdown",
         "/dev/storybook/components/overlays/accordion",
-        "/dev/storybook/overlays/modal",
-        "/dev/storybook/overlays/drawer",
+        storybookRouteForSourceRef("storybook-overlay-modal-owner"),
+        storybookRouteForSourceRef("storybook-overlay-drawer-owner"),
         "/dev/storybook/components/page/tabs",
         "/dev/storybook/components/page/segmented_control",
       ];
@@ -5229,10 +5233,10 @@ test("Phase260 focused component guide (states/data_state)", async ({ page }, te
   console.info(`[phase-260 state guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
 });
 
-test("Phase260 focused component guide (overlays/disclosures)", async ({ page }, testInfo) => {
-  const storyPath = "/dev/storybook/overlays/disclosures";
+test("Phase261 focused component guide (components/guides/overlays)", async ({ page }, testInfo) => {
+  const storyPath = "/dev/storybook/components/guides/overlays";
   const evidenceTarget = evidenceTargetForStory(testInfo, storyPath);
-  expect(evidenceTarget.phase).toBe("260");
+  expect(evidenceTarget.phase).toBe("261");
   expect(evidenceTarget.state).toBe("after");
 
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -5243,7 +5247,7 @@ test("Phase260 focused component guide (overlays/disclosures)", async ({ page },
   assertServingIdentity(servingIdentity);
   expect(servingIdentity.candidate.dirtyPaths, "guide evidence uses a committed clean source revision").toEqual([]);
   expect(
-    servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/overlays/disclosures.story.exs"],
+    servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/components/guides/overlays.story.exs"],
   ).toMatch(/^[a-f0-9]{64}$/);
 
   const identityArtifact = await retainEvidence(
@@ -5265,8 +5269,8 @@ test("Phase260 focused component guide (overlays/disclosures)", async ({ page },
     "/dev/storybook/components/overlays/popover",
     "/dev/storybook/components/overlays/dropdown",
     "/dev/storybook/components/overlays/accordion",
-    "/dev/storybook/overlays/modal",
-    "/dev/storybook/overlays/drawer",
+    storybookRouteForSourceRef("storybook-overlay-modal-owner"),
+    storybookRouteForSourceRef("storybook-overlay-drawer-owner"),
     "/dev/storybook/components/page/tabs",
     "/dev/storybook/components/page/segmented_control",
   ]);
@@ -5306,7 +5310,7 @@ test("Phase260 focused component guide (overlays/disclosures)", async ({ page },
     "application/json",
     evidenceTarget,
   );
-  console.info(`[phase-260 overlay guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
+  console.info(`[phase-261 overlay guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
 });
 
 test("Phase261 focused component guide (components/guides/data_display)", async ({ page }, testInfo) => {

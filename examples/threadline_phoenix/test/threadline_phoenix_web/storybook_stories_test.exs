@@ -837,8 +837,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   test "Disclosures is native overlay guidance with one focused owner per link" do
-    source = story_file!("overlays/disclosures.story.exs")
-    [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
+    source = story_file!("components/guides/overlays.story.exs")
+    doc = ThreadlinePhoenixWeb.Storybook.Components.Guides.OverlaysStory.doc()
     [template] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
 
     assert doc =~ "Overlay component directory"
@@ -856,8 +856,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "/dev/storybook/components/overlays/popover",
       "/dev/storybook/components/overlays/dropdown",
       "/dev/storybook/components/overlays/accordion",
-      "/dev/storybook/overlays/modal",
-      "/dev/storybook/overlays/drawer",
+      catalog_story_route!("storybook-overlay-modal-owner"),
+      catalog_story_route!("storybook-overlay-drawer-owner"),
       "/dev/storybook/components/page/tabs",
       "/dev/storybook/components/page/segmented_control"
     ]
@@ -927,7 +927,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute exact_story_owner?(
              owner_index,
              "UI.Overlay.accordion/1",
-             "storybook/overlays/disclosures.story.exs"
+             "storybook/components/guides/overlays.story.exs"
            )
 
     refute exact_story_owner?(
@@ -940,7 +940,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              Map.update!(
                owner_index,
                "UI.Overlay.accordion/1",
-               &(&1 ++ ["storybook/overlays/disclosures.story.exs"])
+               &(&1 ++ ["storybook/components/guides/overlays.story.exs"])
              ),
              "UI.Overlay.accordion/1",
              "storybook/components/overlays/accordion.story.exs"
@@ -2495,6 +2495,21 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
     assert catalog, "expected the existing resource.storybook relationship owner"
     catalog["sourceRefs"]
+  end
+
+  defp catalog_story_route!(id) do
+    reference = Enum.find(catalog_source_refs!(), &(&1["id"] == id))
+    assert reference, "expected canonical Storybook source reference #{id}"
+
+    source_path = reference["path"]
+    prefix = "examples/threadline_phoenix/storybook/"
+    assert String.starts_with?(source_path, prefix)
+    assert String.ends_with?(source_path, ".story.exs")
+
+    source_path
+    |> String.replace_prefix(prefix, "")
+    |> String.replace_suffix(".story.exs", "")
+    |> then(&"/dev/storybook/#{&1}")
   end
 
   defp helper_sources do
