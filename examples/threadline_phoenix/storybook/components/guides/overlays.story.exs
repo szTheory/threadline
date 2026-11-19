@@ -47,7 +47,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.OverlaysStory do
         |> String.replace_suffix(".story.exs", "")
         |> then(&"/dev/storybook/#{&1}")
       else
-        _ -> raise ArgumentError, "missing canonical Storybook route source reference #{source_ref_id}"
+        _ ->
+          raise ArgumentError,
+                "missing canonical Storybook route source reference #{source_ref_id}"
       end
 
     route
