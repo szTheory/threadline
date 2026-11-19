@@ -2137,6 +2137,107 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
+  test "Phase261 Retention screens preserve their fixture scene and static boundary" do
+    stories = [
+      {
+        "ordinary",
+        ThreadlinePhoenixWeb.Storybook.Screens.Retention.OrdinaryStory,
+        ["Retention preview", "Estimated AuditChange candidates", "Completed"],
+        ["completed-small14-row record", "14-AuditChange preview projection"]
+      },
+      {
+        "empty",
+        ThreadlinePhoenixWeb.Storybook.Screens.Retention.EmptyStory,
+        ["No retention runs"],
+        ["no runs", "not a recorded run"]
+      },
+      {
+        "loading",
+        ThreadlinePhoenixWeb.Storybook.Screens.Retention.LoadingStory,
+        ["Previewing retention estimates…", "role=\"status\""],
+        ["loading state", "not a live request"]
+      }
+    ]
+
+    scenes = Enum.map(stories, &elem(&1, 0))
+
+    operation_cases =
+      Enum.map(ThreadlinePhoenixWeb.Storybook.Fixtures.operation_cases(), &Atom.to_string/1)
+
+    assert scenes == Enum.take(operation_cases, length(stories))
+
+    for {scene, module, content_markers, documentation_markers} <- stories do
+      source = story_file!("screens/retention/#{scene}.story.exs")
+      assert source =~ "Fixtures.operations_retention(:#{scene})"
+      assert source =~ "Components.retention_preview"
+      assert source =~ "Components.run_history"
+
+      for field <-
+            ~w(preview preview_state runs runs_count default_limit retention_summary retention_actions streamed table_id) do
+        assert source =~ "@scene.#{field}"
+      end
+
+      refute source =~ "Repo."
+      refute source =~ "Demo.Seed"
+      refute source =~ "Pruner.trigger_if_target"
+
+      Code.ensure_loaded!(module)
+      doc = apply(module, :doc, [])
+      normalized_doc = Regex.replace(~r/\s+/, doc, " ")
+
+      for marker <-
+            [
+              "route.retention",
+              "job.operator-retention-operations",
+              "source-retention-preview",
+              "source-retention-6",
+              "proof-retention-1",
+              "proof-retention-2",
+              "operations_retention(:#{scene})",
+              "static",
+              "SQL",
+              "destructive confirmation target"
+            ] ++ documentation_markers do
+        assert normalized_doc =~ marker,
+               "#{scene} Retention documentation must retain #{marker}"
+      end
+
+      html =
+        Phoenix.LiveViewTest.render_component(
+          fn assigns -> apply(module, :render, [assigns]) end,
+          %{}
+        )
+
+      assert html =~ ~s|class="threadline-ui"|
+      for marker <- content_markers, do: assert(html =~ marker)
+      refute Regex.match?(~r/<[^>]*\sphx-(?:submit|click)=/, html)
+
+      fixture =
+        apply(ThreadlinePhoenixWeb.Storybook.Fixtures, :operations_retention, [
+          String.to_existing_atom(scene)
+        ])
+
+      assert fixture.scene == String.to_existing_atom(scene)
+      assert fixture.runs_count == length(fixture.runs)
+      assert fixture.retention_actions == %{evidence_path: nil}
+    end
+
+    ordinary = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:ordinary)
+    assert ordinary.runs_count == 1
+    assert ordinary.retention_summary.total_deleted == 14
+    assert ordinary.preview.result.deleted_changes == 14
+
+    empty = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:empty)
+    assert empty.runs == []
+    assert is_nil(empty.preview)
+    assert empty.preview_state == :idle
+
+    loading = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:loading)
+    assert loading.runs == []
+    assert is_nil(loading.preview)
+    assert loading.preview_state == :loading
+  end
+
   test "Phase252 Retention uses shared read-only production history and preview" do
     source = story_file!("operations/retention.story.exs")
 
