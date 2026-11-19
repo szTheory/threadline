@@ -113,6 +113,8 @@ No planning blocker. Phase 259 owns the reviewed Coverage 320/375px first-view d
 
 Plan 07 observed the host PostgreSQL 14 process listening on 5432 and left it untouched; all Plan 07 test databases used only the project-owned PostgreSQL 16 service on 5433.
 
+During v1.51 closeout preflight, `pg_isready` was mistakenly run against shared port 5432 and reported that its listener was accepting. No Threadline test or SQL client used that port, and no database mutation was made by the readiness probe. Do not probe or use 5432 again.
+
 ## Open-Artifact Audit
 
 At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 prior acknowledgments (82 total). The Phase 258 acknowledgement preserves its `human_needed` status and six unresolved flags; acknowledgment does not mean fixed.
@@ -126,6 +128,8 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 | deferred_items | Phase 256: matched Transaction image omits lower fields of its second change card; add scrolled evidence if a later claim needs it. | acknowledged | 2026-11-16 | v1.49 |
 | deferred_items | Phase 256: shutdown logged a CleanupTask connection ownership timeout; no data loss demonstrated. Reproduce only if later evidence warrants it. | acknowledged | 2026-11-16 | v1.49 |
 | deferred_items | Phase 259: Example startup logged CleanupTask PostgreSQL 42P01 for `threadline.threadline_export_jobs` before migrations; focused tests passed. Investigate startup ordering separately. | deferred | 2026-11-17 | v1.51 |
+| deferred_items | Phase 259: Example startup can log `Threadline.Export.CleanupTask` failures with PostgreSQL error `42P01` because `threadline.threadline_export_jobs` is absent during startup. Focused tests and `mix precommit` passed; investigate startup ordering separately. | acknowledged | 2026-11-19 | v1.51 |
+| deferred_items | Phase 261: Focused ExUnit emitted pre-existing module redefinition warnings for two shape-fixture migration modules; all 42 selected tests passed. The browser runner also reported the lock-selected Plug 1.20.3 medium advisory EEF-CVE-2026-120287. Both remain outside this catalog-only change. | acknowledged | 2026-11-19 | v1.51 |
 
 ## Quick Tasks Completed
 
