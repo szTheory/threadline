@@ -446,6 +446,9 @@
         {"id":"source-exports-screen-ordinary","path":"examples/threadline_phoenix/storybook/screens/exports/ordinary.story.exs","locator":"Fixtures.operations_exports(:ordinary)"},
         {"id":"source-exports-screen-empty","path":"examples/threadline_phoenix/storybook/screens/exports/empty.story.exs","locator":"Fixtures.operations_exports(:empty)"},
         {"id":"source-exports-screen-loading","path":"examples/threadline_phoenix/storybook/screens/exports/loading.story.exs","locator":"Fixtures.operations_exports(:loading)"},
+        {"id":"source-exports-screen-error","path":"examples/threadline_phoenix/storybook/screens/exports/error.story.exs","locator":"Fixtures.operations_exports(:error)"},
+        {"id":"source-exports-screen-denied","path":"examples/threadline_phoenix/storybook/screens/exports/denied.story.exs","locator":"Fixtures.operations_exports(:denied)"},
+        {"id":"source-exports-screen-partial","path":"examples/threadline_phoenix/storybook/screens/exports/partial.story.exs","locator":"Fixtures.operations_exports(:partial)"},
         {"id":"source-exports-shared-history","path":"lib/threadline/operator_surface/live/export_status_live/components.ex","locator":"def job_history(assigns)"}
       ],
       "proofRefs": [
@@ -785,6 +788,9 @@
         {"id":"catalog-export-screen-ordinary","path":"examples/threadline_phoenix/storybook/screens/exports/ordinary.story.exs","locator":"Fixtures.operations_exports(:ordinary)"},
         {"id":"catalog-export-screen-empty","path":"examples/threadline_phoenix/storybook/screens/exports/empty.story.exs","locator":"Fixtures.operations_exports(:empty)"},
         {"id":"catalog-export-screen-loading","path":"examples/threadline_phoenix/storybook/screens/exports/loading.story.exs","locator":"Fixtures.operations_exports(:loading)"},
+        {"id":"catalog-export-screen-error","path":"examples/threadline_phoenix/storybook/screens/exports/error.story.exs","locator":"Fixtures.operations_exports(:error)"},
+        {"id":"catalog-export-screen-denied","path":"examples/threadline_phoenix/storybook/screens/exports/denied.story.exs","locator":"Fixtures.operations_exports(:denied)"},
+        {"id":"catalog-export-screen-partial","path":"examples/threadline_phoenix/storybook/screens/exports/partial.story.exs","locator":"Fixtures.operations_exports(:partial)"},
         {"id":"catalog-operation-retention","path":"examples/threadline_phoenix/storybook/operations/retention.story.exs","locator":"Components.retention_preview"},
         {"id":"operations-branch","path":"examples/threadline_phoenix/storybook/_.index.exs","locator":"entry(\"components\")"},
         {"id":"operations-exports","path":"examples/threadline_phoenix/storybook/operations/exports.story.exs","locator":"ExportStatusLive.Components.job_history"},

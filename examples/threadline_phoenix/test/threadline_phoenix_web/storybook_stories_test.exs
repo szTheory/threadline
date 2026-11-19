@@ -2002,6 +2002,27 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "UI.Data.data_state",
         ["production loading renderer", "does not issue a live query"],
         ["role=\"status\"", "Loading"]
+      },
+      {
+        "error",
+        ThreadlinePhoenixWeb.Storybook.Screens.Exports.ErrorStory,
+        "UI.Data.error_state",
+        ["does not indicate a live retry", "seeded failed-job record"],
+        ["role=\"alert\"", "Export history could not be loaded"]
+      },
+      {
+        "denied",
+        ThreadlinePhoenixWeb.Storybook.Screens.Exports.DeniedStory,
+        "UI.Data.data_state",
+        ["does not establish that a host request was authorized or denied"],
+        ["permission"]
+      },
+      {
+        "partial",
+        ThreadlinePhoenixWeb.Storybook.Screens.Exports.PartialStory,
+        "ExportStatusLive.Components.job_history",
+        ["file path and start time absent", "does not claim file availability"],
+        ["data-testid=\"export-jobs\"", "Completed"]
       }
     ]
 
@@ -2048,6 +2069,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                apply(ThreadlinePhoenixWeb.Storybook.Fixtures, :operations_exports, [
                  String.to_existing_atom(scene)
                ])
+
+      if scene == "partial" do
+        [job] = Enum.flat_map(fixture.job_groups, & &1.jobs)
+        assert fixture.jobs_count == 1
+        assert is_nil(job.file_path)
+        assert is_nil(job.started_at)
+      end
     end
   end
 
