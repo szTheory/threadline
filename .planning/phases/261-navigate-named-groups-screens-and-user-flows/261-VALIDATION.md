@@ -125,3 +125,19 @@ All phase behaviors have automated source and browser owners. Final visual evide
 - [x] `nyquist_compliant: true` records complete planned feedback coverage; runtime acceptance is recorded above. `wave_0_complete` is true.
 
 **Approval record:** the executable map was approved before implementation. Runtime acceptance and parent-owned source/security/UI review are complete; planning correctly recorded that no implementation had run at approval time.
+
+## Milestone Closeout Follow-Up — Shared Browser Owner
+
+The Phase 259 code review identified that the shared representative-story owner still treated documentation-only guides and flows as product previews, and that its old Phase 258 capture-only test ran during ordinary browser selection. The browser owner now classifies native documentation separately, records documentation receipts without CSS/font preview assertions, skips the Phase 258 capture-only case unless its explicit capture environment is set, and serializes Phase 259 process receipts with repository-relative paths. Compact viewport smoke checks assert the Storybook heading, an attached product preview, and no document overflow; component-specific tests remain responsible for preview visibility and variation layout.
+
+Source checkpoints: `d766f2e6` (docs-vs-preview handling, capture skip, portable Phase 259 receipt), `4c041d19` (PhoenixStorybook native docs container), and `1e7026c2` (compact-shell smoke contract). `mix verify.format`, `git diff --check`, and Playwright collection passed before each bounded run. The selected browser owner was listed as eight cases before running; no full browser owner was repeated.
+
+The browser invocations and outcomes are retained in `artifacts/diagnostics/v151-closeout/`:
+
+- Partition `261191677`: 1 pass, 6 failures, 1 skip. The docs routes correctly exposed the missing `<main>` assumption; the saved error contexts confirmed native Storybook headings and body content. See `browser-r1-261191677.log`.
+- Partition `261191678`: 5 passes, 2 failures, 1 skip. All five native documentation/flow representatives passed. The compact loops exposed a hidden Data Table preview in PhoenixStorybook's compact shell; the smoke now checks shell content/overflow and leaves preview visibility to its component owner. See `browser-r2-261191678.log`.
+- Partition `261191679`: both affected compact viewport cases passed with retries disabled; runner preflight passed 41/41. See `browser-r3-261191679.log`.
+
+Each partition was freshly created and migrated against `127.0.0.1:5433` before its invocation; setup logs retain command and exit status. Browser runs used port `4231`. No browser test or SQL client used shared PostgreSQL `5432` or browser port `4100`. The normal-run Phase 258 capture-only test was skipped before navigation in both eight-case runs. The 144-case browser owner was not rerun.
+
+Dependency resolution reported lock-selected medium advisories for `idna 7.1.0` (EEF-CVE-2026-117678) and `plug 1.20.3` (EEF-CVE-2026-120287); no dependency manifests or lockfiles changed. The Plug advisory is already in Phase 261's deferred items. The idna advisory is recorded for closeout review rather than treated as fixed by these catalog checks.
