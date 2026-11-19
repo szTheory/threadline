@@ -1,9 +1,9 @@
 ---
 phase: "261"
 slug: navigate-named-groups-screens-and-user-flows
-status: planned
+status: complete
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: "2026-11-18"
 ---
 
@@ -35,11 +35,11 @@ created: "2026-11-18"
 
 | Requirement | Secure behavior / contract | Test type | Automated owner | File exists | Status |
 |-------------|----------------------------|-----------|-----------------|-------------|--------|
-| CAT-01 | Six clear native hierarchy levels, one review purpose per entry, correct PhoenixStorybook folder/index discovery | ExUnit + Playwright | `storybook_stories_test.exs`; `operator-storybook.spec.ts` | Yes; update | Pending |
-| CAT-03 | Six focused group stories; Coverage, Exports, Retention, and Acme excerpt as separate screens; operation scenes separately navigable; flow links to relevant screens | ExUnit + Playwright | `storybook_stories_test.exs`; `operator-storybook.spec.ts` | Yes; update | Pending |
-| TRACE-01 | Every migrated story route/source/fixture/proof reference resolves in the existing canonical journey inventory | ExUnit/source contract | `storybook_stories_test.exs` and inventory assertions | Yes; update | Pending |
-| LIVE-01 | Static previews use deterministic fixtures and shared production renderers; docs do not claim mounted authorization, reads, refresh, downloads, focus, or mutations | ExUnit + Playwright; reuse mounted owners only if their contract changes | Story source boundary, `operator-storybook.spec.ts`, existing mounted owner references | Yes; update/reuse | Pending |
-| VERIFY-01 | New story routes render; native docs links resolve; responsive evidence is source/fixture/theme/viewport/zoom-bound | ExUnit + Playwright | `storybook_route_test.exs`; `operator-storybook.spec.ts` and its existing evidence protocol | Yes; update | Pending |
+| CAT-01 | Six clear native hierarchy levels, one review purpose per entry, correct PhoenixStorybook folder/index discovery | ExUnit + Playwright | `storybook_stories_test.exs`; `operator-storybook.spec.ts` | Yes; update | Pass |
+| CAT-03 | Six focused group stories; Coverage, Exports, Retention, and Acme excerpt as separate screens; operation scenes separately navigable; flow links to relevant screens | ExUnit + Playwright | `storybook_stories_test.exs`; `operator-storybook.spec.ts` | Yes; update | Pass |
+| TRACE-01 | Every migrated story route/source/fixture/proof reference resolves in the existing canonical journey inventory | ExUnit/source contract | `storybook_stories_test.exs` and inventory assertions | Yes; update | Pass |
+| LIVE-01 | Static previews use deterministic fixtures and shared production renderers; docs do not claim mounted authorization, reads, refresh, downloads, focus, or mutations | ExUnit + Playwright; reuse mounted owners only if their contract changes | Story source boundary, `operator-storybook.spec.ts`, existing mounted owner references | Yes; update/reuse | Pass |
+| VERIFY-01 | New story routes render; native docs links resolve; responsive evidence is source/fixture/theme/viewport/zoom-bound | ExUnit + Playwright | `storybook_route_test.exs`; `operator-storybook.spec.ts` and its existing evidence protocol | Yes; update | Pass |
 
 ## Planned Task and Wave Map
 
@@ -87,9 +87,29 @@ No new test harness, dependency, CI lane or manual-only verification is required
 
 ## Wave 0 Requirements
 
-- [ ] Update `storybook_stories_test.exs` discovery to match the pinned PhoenixStorybook 1.2.0 index-file suffix and verify the six-root tree.
-- [ ] Extend the existing `operator-storybook.spec.ts` to cover migrated story routes, independently navigable operation states, documentation links, boundary copy, and required viewport/theme evidence.
-- [ ] Reuse existing isolated PostgreSQL and app startup mechanisms; do not use shared PostgreSQL 5432 or browser port 4100.
+- [x] Update `storybook_stories_test.exs` discovery to match the pinned PhoenixStorybook 1.2.0 index-file suffix and verify the six-root tree.
+- [x] Extend the existing `operator-storybook.spec.ts` to cover migrated story routes, independently navigable operation states, documentation links, boundary copy, and required viewport/theme evidence.
+- [x] Reuse existing isolated PostgreSQL and app startup mechanisms; do not use shared PostgreSQL 5432 or browser port 4100.
+
+## Execution Record — Plan 09
+
+**Source freeze:** `ee70b1e727953a4a509b5c731c79f7039a896811` (`test(261-09): reconcile Storybook catalog ownership`). The tracked source tree was clean for the final browser run. No production API, mounted route, database behavior, dependency, or package files changed.
+
+**Cheap checks before browser acceptance:** the pinned scanner/source ExUnit owner passed (43/43 on partition `261191665`), the package boundary owner passed (4/4 on partition `261191666`), `mix verify.format` passed, JSON parsing passed, and the coupled Node route-evidence owner passed 18/18. Playwright `--list` confirmed 144 selected cases before the full owner started. A later source-digest reconciliation matched all 86 currently authored Storybook stories to the visual-run receipt exactly; no story source changed between that capture and the frozen source.
+
+**Browser acceptance and bounded repairs:**
+
+- Full owner run `p261-09-03-20261119-r2`, partition `261191668`, took 23.9 minutes and reported 136/144 passing. It exposed three navigation failures, one Dropdown viewport race, and four failures caused by required clean-source receipts running before the source commit. The four clean-source cases are not product failures.
+- The initial default Chromium launch at partition `261191667` failed before reaching the app because macOS denied the browser sandbox bootstrap; 43 launch failures were recorded and the run was stopped. The same bounded owner then ran using the approved escalated browser launch.
+- Retests isolated the failures: the three navigation cases passed on `261191669`; Dropdown exposed an open/closed transition race on `261191670`, a temporary test-helper initialization error on `261191671`, and transition races on `261191673`/`261191674`. The helper was corrected to preserve an already-open menu across viewport changes. Dropdown passed on `261191675` and again in the final clean-source run.
+- Final clean-source run `p261-09-03-20261119-r10`, partition `261191676`, passed 5/5 selected cases in 26.7 seconds: Dropdown, the three Phase 261 guides, and the Phase 260 Data States guide. It also passed the runner's 41/41 Node preflight. Together, the initial 136 passes and targeted reruns cover all 144 selected browser cases; the full 144-case owner was not repeated.
+- The earlier visual capture receipt records 12 dirty inventory/test/deletion paths, so it is not presented as a clean-worktree run. Its 86/86 Storybook story-source digests match the final source, and fresh clean-source receipts cover the guide pages and Dropdown. The captured responsive images and route receipts are retained under `artifacts/after/`.
+
+**Other invocation notes:** one preflight used the nonexistent `./deps/.bin/mix` path and exited 127 before starting a test; the corrected `mix` shim was used thereafter. One formatter shell invocation failed before formatting because a read-only shell variable name was reused; the corrected formatter completed successfully. An early source partition `261191664` had one ordering failure; the corrected source owner passed 43/43 on `261191665`. These setup/test attempts are recorded as failures, not counted as green runs. Detailed raw full-run output and exit status are in `artifacts/diagnostics/p261-09-execution/`.
+
+**Efficiency lesson:** run inventory/format/source/boundary checks and `--list` before the browser owner; commit/freeze the tested source before requiring clean-source receipts; use bounded waits and rerun only failed cases. The navigation helper now polls connected LiveView state and route changes for 15 seconds, and the overlay viewport check no longer toggles an already-open menu. This preflight rule is also recorded in the repository's `AGENTS.md`.
+
+**Isolation and limits:** example tests/browser used PostgreSQL `127.0.0.1:5433` and app port `4231`; shared PostgreSQL `5432` and browser port `4100` were untouched. Historical full root suite was not rerun. Mounted authorization, database reads, refresh, downloads, focus, and mutation owners were unchanged and remain the sole evidence for those behaviors. No push, release, or milestone closeout occurred.
 
 ## Manual-Only Verifications
 
@@ -101,7 +121,7 @@ All phase behaviors have automated source and browser owners. Final visual evide
 - [x] Sampling continuity: every planned task runs the existing focused source owners.
 - [x] Planned tracer/expansion tasks cover the existing test-owner gaps; execution remains pending.
 - [x] No watch-mode flags.
-- [ ] Feedback latency remains bounded by focused ExUnit per task, a tracer route check, the scoped Data Table responsive owner, and one final wave browser gate.
-- [x] `nyquist_compliant: true` records complete planned feedback coverage; it is not an implementation or runtime pass. `wave_0_complete` remains false until execution proves the owner changes.
+- [x] Feedback latency remains bounded by focused ExUnit per task, cheap consistency checks before the browser owner, a tracer route check, and affected-case retests.
+- [x] `nyquist_compliant: true` records complete planned feedback coverage; runtime acceptance is recorded above. `wave_0_complete` is true.
 
-**Approval:** executable mapping complete; independent plan review and all runtime acceptance remain pending. No implementation was executed during planning.
+**Approval record:** the executable map was approved before implementation. Runtime acceptance and parent-owned source/security/UI review are complete; planning correctly recorded that no implementation had run at approval time.

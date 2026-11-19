@@ -11,8 +11,8 @@ Make the example PhoenixStorybook a useful catalog at several levels: individual
 ### Catalog structure
 
 - [x] **CAT-01:** A maintainer can navigate a coherent hierarchy from individual components and their meaningful variations to named component groups, supported screens/areas, and user flows. Each entry has one clear review purpose; unrelated component families and state families are not combined in one showcase page.
-- [ ] **CAT-02:** Every existing component family shown in the current catalog has an independently browsable component story or a recorded source-backed reason it does not have a standalone component story. Meaningful component states/variants have distinct PhoenixStorybook variation IDs, descriptions/notes, and anchors so they can be inspected and linked separately without generating a flat sidebar entry for every value.
-- [ ] **CAT-03:** Each current named component group and supported screen/area is presented as a distinct, focused story. Independent operator screen states are separately inspectable at an appropriate level. Existing complete user-flow examples remain clearly identified as flows and link back to the relevant screen/job entries.
+- [x] **CAT-02:** Every existing component family shown in the current catalog has an independently browsable component story or a recorded source-backed reason it does not have a standalone component story. Meaningful component states/variants have distinct PhoenixStorybook variation IDs, descriptions/notes, and anchors so they can be inspected and linked separately without generating a flat sidebar entry for every value.
+- [x] **CAT-03:** Each current named component group and supported screen/area is presented as a distinct, focused story. Independent operator screen states are separately inspectable at an appropriate level. Existing complete user-flow examples remain clearly identified as flows and link back to the relevant screen/job entries.
 
 ### Storybook and product presentation boundary
 
@@ -43,8 +43,8 @@ Make the example PhoenixStorybook a useful catalog at several levels: individual
 | Requirement | Phase | Status |
 | --- | --- | --- |
 | CAT-01 | Phase 261 | Complete |
-| CAT-02 | Phase 260 | Pending |
-| CAT-03 | Phase 261 | Pending |
+| CAT-02 | Phase 260 | Complete |
+| CAT-03 | Phase 261 | Complete |
 | META-01 | Phase 259 | Complete |
 | COVERAGE-01 | Phase 259 | Complete |
 | TRACE-01 | Phase 261 | Complete |
