@@ -18,8 +18,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OfflineStory do
     Fixture identity: `#{sample.story_id}`; fixture key: `#{sample.fixture_key}`.
     No mounted product route or operator job is claimed. This static Storybook page
     does not reconnect, retry a request, or replace host authorization checks.
-    Accessibility: reconnect status remains announced and the retry control is truly
-    disabled while disconnected. Theme support: Threadline's light and dark previews.
+    Accessibility: the reconnect status is shown when LiveView applies its real
+    connection-state classes; this static page leaves it hidden. The retry control
+    uses a real disabled attribute. Theme support: Threadline's light and dark previews.
     """
   end
 

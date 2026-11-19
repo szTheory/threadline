@@ -4708,7 +4708,11 @@ async function exercisePhase261CatalogRoute(
       const preview = page.locator(".threadline-ui[data-tl-theme]:visible").first();
       switch (story.routeKey) {
         case "groups/toolbar": {
-          await expect(preview.getByRole("search")).toBeVisible();
+          const toolbars = preview.getByRole("search");
+          await expect(toolbars).toHaveCount(2);
+          await expect(toolbars.nth(0)).toBeVisible();
+          await expect(toolbars.nth(0)).toHaveAttribute("aria-disabled", "false");
+          await expect(toolbars.nth(1)).toHaveAttribute("aria-disabled", "true");
           const applyButtons = preview.getByRole("button", { name: "Apply filters", exact: true });
           await expect(applyButtons).toHaveCount(2);
           await expect(applyButtons.nth(0)).toBeEnabled();
@@ -4744,7 +4748,10 @@ async function exercisePhase261CatalogRoute(
           break;
         }
         case "groups/offline": {
-          await expect(preview.getByRole("status")).toContainText("Reconnecting");
+          const reconnectStatus = preview.locator(".tl-reconnect-banner");
+          await expect(reconnectStatus).toHaveCount(1);
+          await expect(reconnectStatus).toHaveAttribute("role", "status");
+          await expect(reconnectStatus).toBeHidden();
           await expect(preview.getByRole("alert")).toContainText("Timeline data is stale while the source reconnects.");
           await expect(preview.getByRole("button", { name: "Retry while reconnecting", exact: true })).toBeDisabled();
           break;
@@ -4792,9 +4799,30 @@ async function exercisePhase261CatalogRoute(
   const observations = [];
   const screenshots = [];
   for (const width of [320, 375, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
     for (const shellMode of ["light", "dark"] as const) {
-      await setStorybookColorMode(page, shellMode);
+      if (story.routeKey === "groups/modal_destructive") {
+        // The already-visible modal covers Storybook chrome. Set shell mode
+        // on the native index, then reach the static story through its link.
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await page.goto(storybookIndexPath);
+        const routeLink = page.locator(`a[href="${story.path}"]`).first();
+        if (!(await routeLink.isVisible())) {
+          const groupFolder = page.locator("#psb-sidebar nav").getByText("Groups", { exact: true });
+          await expect(groupFolder, "Groups must be discoverable in the native Storybook sidebar").toBeVisible();
+          await groupFolder.click();
+        }
+        await setStorybookColorMode(page, shellMode);
+        await expect(routeLink, `${story.path} must be a native Storybook link`).toBeVisible();
+        await routeLink.focus();
+        await expect(routeLink, "native Storybook links must be keyboard reachable").toBeFocused();
+        await routeLink.press("Enter");
+        await page.waitForURL((url) => url.pathname === story.path);
+        await expect(page.locator(".threadline-ui[data-tl-theme]:visible").first().getByRole("dialog")).toBeVisible();
+        await page.setViewportSize({ width, height: 900 });
+      } else {
+        await page.setViewportSize({ width, height: 900 });
+        await setStorybookColorMode(page, shellMode);
+      }
       const layout = await page.evaluate(() => {
         const documentWidth = document.documentElement.clientWidth;
         const visiblePreviews = Array.from(
