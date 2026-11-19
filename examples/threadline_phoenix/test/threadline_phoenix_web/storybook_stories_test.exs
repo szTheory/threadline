@@ -40,7 +40,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   )
 
   @overlay_contracts [
-    {"modal", "overlays/modal.story.exs", "UI.Overlay.modal/1"},
+    {"modal", "components/overlays/modal.story.exs", "UI.Overlay.modal/1"},
     {"drawer", "overlays/drawer.story.exs", "UI.Overlay.drawer/1"},
     {"toast", "components/overlays/toast.story.exs", "UI.Overlay.toast/1"},
     {"tooltip", "components/overlays/tooltip.story.exs", "UI.Overlay.tooltip/1"},
@@ -1511,7 +1511,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "Modal and Drawer keep Storybook documentation outside product compositions" do
     overlay_stories = [
       {
-        ThreadlinePhoenixWeb.Storybook.Overlays.ModalStory,
+        ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory,
         :modal,
         "Destructive retention confirmation",
         "long_id audit reference from the Threadline sample fixtures",
@@ -1620,7 +1620,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   test "overlay stories cover the UI-SPEC minimum with inert focus-contract examples" do
-    modal_source = story_file!("overlays/modal.story.exs")
+    modal_source = story_file!("components/overlays/modal.story.exs")
 
     for {component, path, production_function} <- @overlay_contracts do
       source = story_file!(path)

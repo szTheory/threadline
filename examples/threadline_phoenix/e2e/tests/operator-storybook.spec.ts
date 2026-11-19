@@ -77,7 +77,7 @@ const representativeStories = [
   { category: "button", path: "/dev/storybook/components/actions/button", marker: "Open Audit Transaction" },
   { category: "form", path: "/dev/storybook/components/guides/forms", marker: "" },
   { category: "state", path: "/dev/storybook/states/data_state", marker: "Browse each production state separately." },
-  { category: "overlay", path: "/dev/storybook/overlays/modal", marker: "Review prune confirmation" },
+  { category: "overlay", path: "/dev/storybook/components/overlays/modal", marker: "Review prune confirmation" },
   { category: "drawer", path: "/dev/storybook/overlays/drawer", marker: "Open audit filters" },
   { category: "data display", path: "/dev/storybook/components/guides/data_display", marker: "Data Display component guide" },
   { category: "data table", path: "/dev/storybook/components/data/data_table", marker: "ticket.reopened" },
@@ -928,8 +928,8 @@ let phase260FocusedStories = [
   },
   {
     name: "Modal",
-    path: "/dev/storybook/overlays/modal",
-    routeKey: "overlays/modal",
+    path: "/dev/storybook/components/overlays/modal",
+    routeKey: "components/overlays/modal",
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.modal/1",
     purpose: "Destructive retention confirmation",
@@ -958,7 +958,7 @@ let phase260FocusedStories = [
   },
 ] as const;
 const overlayNativeDocumentation = {
-  "/dev/storybook/overlays/modal": {
+  "/dev/storybook/components/overlays/modal": {
     purpose: "Destructive retention confirmation",
     provenance: "This example uses the long_id audit reference from the Threadline sample fixtures.",
     limitation: "The mounted retention route owns authorization and deletion.",
@@ -4393,7 +4393,7 @@ async function collectReportedStoryScenario(
       };
       break;
     }
-    case "/dev/storybook/overlays/modal": {
+    case "/dev/storybook/components/overlays/modal": {
       const preview = page.locator(".threadline-ui[data-tl-theme]").first();
       const modalContainer = page.locator(".tl-modal-container");
       const dialog = page.getByRole("dialog");
@@ -5415,7 +5415,7 @@ for (const story of representativeStories) {
                 : collectServingIdentity(page, story.path, resources)
             : evidenceTarget.phase === "259" &&
                 (phase259PageStoryPaths.has(story.path) ||
-                  story.path === "/dev/storybook/overlays/modal" ||
+                  story.path === "/dev/storybook/components/overlays/modal" ||
                   story.path === "/dev/storybook/overlays/drawer")
               ? collectPhase259ServingIdentity(page, story.path, resources, evidenceTarget)
               : collectServingIdentity(page, story.path, resources);
@@ -5440,7 +5440,7 @@ for (const story of representativeStories) {
         } else if (
           evidenceTarget.phase === "259" &&
           (phase259PageStoryPaths.has(story.path) ||
-            story.path === "/dev/storybook/overlays/modal" ||
+            story.path === "/dev/storybook/components/overlays/modal" ||
             story.path === "/dev/storybook/overlays/drawer")
         ) {
           const phaseIdentity = identity as ReturnType<typeof collectPhase259ServingIdentity>;

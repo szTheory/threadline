@@ -23,7 +23,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.OperatorGroupsStory do
     and group.permission-denied.current.
     This is fixture provenance, not a mounted route inventory.
     Fixture identities: #{Enum.map_join(["toolbar", "data_panel", "detail_header", "modal_destructive", "offline", "permission_denied"], ", ", fn key -> Fixtures.group_sample(key).fixture_key end)}.
-    The modal interaction is documented separately at `/dev/storybook/overlays/modal`.
+    The modal interaction is documented separately at `/dev/storybook/components/overlays/modal`.
     This is a static component composition; it does not establish host routes,
     authorization, live queries, mounted focus, or mutation behavior.
 

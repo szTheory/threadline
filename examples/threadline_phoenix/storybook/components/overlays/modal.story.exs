@@ -1,4 +1,4 @@
-defmodule ThreadlinePhoenixWeb.Storybook.Overlays.ModalStory do
+defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
   use PhoenixStorybook.Story, :component
   defoverridable doc: 0
 
