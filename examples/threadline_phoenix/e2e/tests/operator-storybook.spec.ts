@@ -4688,6 +4688,11 @@ async function exercisePhase261CatalogRoute(
       await expect(guideFolder, "Components/Guides must be discoverable in the native Storybook sidebar").toBeVisible();
       await guideFolder.click();
     }
+    if (story.path.startsWith("/dev/storybook/groups/") && !(await routeLink.isVisible())) {
+      const groupFolder = page.locator("#psb-sidebar nav").getByText("Groups", { exact: true });
+      await expect(groupFolder, "Groups must be discoverable in the native Storybook sidebar").toBeVisible();
+      await groupFolder.click();
+    }
     await expect(routeLink, `${story.path} must be a native Storybook link`).toBeVisible();
     await routeLink.focus();
     await expect(routeLink, "native Storybook links must be keyboard reachable").toBeFocused();
