@@ -4,16 +4,16 @@ milestone: v1.51
 current_phase: 261
 current_phase_name: Navigate Named Groups, Screens, and User Flows
 status: executing
-stopped_at: Completed 261-06-PLAN.md
-last_updated: "2026-11-19T03:31:51.263Z"
+stopped_at: Completed 261-07-PLAN.md
+last_updated: "2026-11-19T04:34:36.507Z"
 last_activity: 2026-11-19
-last_activity_desc: Plan 06 completed with nine deterministic Export state stories
-state_head: 2ec4d18c8cc33fbff592a75e6e749d67edfc63f0
+last_activity_desc: Plan 07 completed with nine deterministic Retention state stories and responsive proof
+state_head: 8cfca1c70ad9894a29e78c38d0b60853cb1a4d1e
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 22
-  completed_plans: 19
+  completed_plans: 20
 milestone_name: PhoenixStorybook Catalog Structure and Granularity
 ---
 
@@ -29,15 +29,15 @@ See [PROJECT](PROJECT.md), updated 2026-11-17 after the v1.50 review and v1.51 s
 ## Current Position
 
 Phase: 261 (Navigate Named Groups, Screens, and User Flows) - EXECUTING
-Plan: 7 of 9
+Plan: 8 of 9
 Status: Ready to execute
-Last activity: 2026-11-19 - Plan 06 completed with nine deterministic Export state stories
+Last activity: 2026-11-19 - Plan 07 completed with nine deterministic Retention state stories and responsive proof
 
 Progress: [██████░░░░] 67% of v1.51 phases accepted (2/3 phases complete)
 
 ## Performance Metrics
 
-Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine completed plans and is verified 4/4; per-plan durations were not captured for Plans 06, 07, and 09. Phase 261 has nine sequential plans and 28 bounded tasks after one scoped responsive-containment task was added to Plan 01. Plans 01 through 06 are complete (19 tasks across 65 declared paths); measured task-commit spans were 58m57s, 31m36s, 53m22s, 55m, 1h 11m, and 40m26s. Three plans and 9 tasks remain. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
+Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine completed plans and is verified 4/4; per-plan durations were not captured for Plans 06, 07, and 09. Phase 261 has nine sequential plans and 28 bounded tasks after one scoped responsive-containment task was added to Plan 01. Plans 01 through 07 are complete (22 tasks); two plans and 6 tasks remain. Measured task-commit spans were 58m57s, 31m36s, 53m22s, 55m, 1h 11m, 40m26s, and 52m. Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -52,6 +52,7 @@ Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine compl
 | Phase 261 P04 | 55min | 3 tasks | 66 files |
 | Phase 261 P05 | 1h 11m | 3 tasks | 12 files |
 | Phase 261 P06 | 40m | 3 tasks | 12 files |
+| Phase 261 P07 | 52m | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -89,6 +90,8 @@ Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine compl
 - [Phase 261]: Keep all nine Export stories bound to their existing deterministic fixtures and shared production renderers.
 - [Phase 261]: Keep the journey inventory as the single map of story, route, fixture, and proof ownership.
 - [Phase 261]: Leave authorization, database reads, retries, downloads, and persistence claims with existing mounted owners.
+- [Phase 261]: Retention scenes remain independently addressable and reuse their exact fixtures and shared production renderers; Storybook documentation states the static limits.
+- [Phase 261]: The existing browser owner expands nested screen folders from canonical route segments while the journey inventory remains the sole catalog map.
 
 ### Retained Lessons and Boundaries
 
@@ -105,6 +108,8 @@ No new todo was created by roadmapping. Existing seeds and historical acknowledg
 ### Blockers/Concerns
 
 No planning blocker. Phase 259 owns the reviewed Coverage 320/375px first-view displacement and explicit heading metrics; the approved Familjen Grotesk family is already applied. This is new work and does not revise Phase 258's archived status. The historical full root suite is not green and has not been rerun; focused v1.50 owners passed. Preserve the shared PostgreSQL 5432 stop and consumed special test/browser windows. During Plan 03 setup, a quiet `mix ecto.migrate` ran with default development settings against `threadline_phoenix_dev` on `localhost:5432` and exited 0; whether it applied migrations is unknown. It was intentionally left untouched, and there was no later inspection or rollback. All subsequent Plan 03 database work used the isolated `127.0.0.1:5433` test service.
+
+Plan 07 observed the host PostgreSQL 14 process listening on 5432 and left it untouched; all Plan 07 test databases used only the project-owned PostgreSQL 16 service on 5433.
 
 ## Open-Artifact Audit
 
@@ -129,14 +134,14 @@ At v1.50 close: 0 open items, 1 newly acknowledged verification item plus 81 pri
 
 ## Session Continuity
 
-Last session: 2026-11-19T03:31:51.033Z
-Stopped at: Completed 261-06-PLAN.md
+Last session: 2026-11-19T04:34:35.997Z
+Stopped at: Completed 261-07-PLAN.md
 Resume file: None
 
 ## Next Actor
 
-The parent acts next: continue the approved sequential Phase 261 plans at Plan 07 without an intermediate maintainer feedback pause. No user action is needed. Preserve the existing no-5432/no-4100 boundaries. Phases 259 and 260 are verified 4/4. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
+The parent acts next: continue the approved sequential Phase 261 plans at Plan 08 without an intermediate maintainer feedback pause. No user action is needed. Preserve the existing no-5432/no-4100 boundaries. CAT-03 remains pending until Phase 261 closes. Phases 259 and 260 are verified 4/4. The v1.50 verifier status and six flags remain archived. Follow [MILESTONE-ARC](MILESTONE-ARC.md).
 
 ## Operator Next Steps
 
-- Execute the prepared Phase 261 Plans 07–09 for Retention screens, user flows, and whole-catalog reconciliation; return the total update after Phase 261. This does not authorize milestone closeout or push.
+- Execute the prepared Phase 261 Plans 08–09 for user flows and whole-catalog reconciliation; return the total update after Phase 261. This does not authorize milestone closeout or push.
