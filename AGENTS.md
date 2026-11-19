@@ -67,6 +67,14 @@ failures before a suite starts, and consume the current orchestration stop/hando
 before retrying. Zero completed iterations do not by themselves renew an attempt
 or window. This adds no approval gate to routine authorized checks.
 
+Before a long suite, app process or browser run, do cheap source-to-owner and fixture
+reference checks, formatting/whitespace and data-file parsing, then list the exact
+selected tests. Verify the intended database, port and capacity before booting an
+app. After a failure, preserve the receipt, identify and fix its cause, and rerun
+only the affected owner in fresh isolated state; keep already-passing cases when
+their relevant source did not change. Add a small source contract when it can move
+a recurring mismatch from a browser run into a cheap check.
+
 These come from the project's OSS DNA (`prompts/threadline-elixir-oss-dna.md`):
 
 - **Named entrypoints**: prefer `mix verify.*` / `mix ci.*` aliases over ad-hoc commands. Contributors and CI cite these verbatim.
