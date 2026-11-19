@@ -78,7 +78,7 @@ const representativeStories = [
   { category: "form", path: "/dev/storybook/components/guides/forms", marker: "" },
   { category: "state", path: "/dev/storybook/states/data_state", marker: "Browse each production state separately." },
   { category: "overlay", path: "/dev/storybook/components/overlays/modal", marker: "Review prune confirmation" },
-  { category: "drawer", path: "/dev/storybook/overlays/drawer", marker: "Open audit filters" },
+  { category: "drawer", path: "/dev/storybook/components/overlays/drawer", marker: "Open audit filters" },
   { category: "data display", path: "/dev/storybook/components/guides/data_display", marker: "Data Display component guide" },
   { category: "data table", path: "/dev/storybook/components/data/data_table", marker: "ticket.reopened" },
   { category: "data panel", path: "/dev/storybook/components/data/data_panel", marker: "No audit changes yet" },
@@ -943,8 +943,8 @@ let phase260FocusedStories = [
   },
   {
     name: "Drawer",
-    path: "/dev/storybook/overlays/drawer",
-    routeKey: "overlays/drawer",
+    path: "/dev/storybook/components/overlays/drawer",
+    routeKey: "components/overlays/drawer",
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.drawer/1",
     purpose: "Audit action filter drawer",
@@ -965,7 +965,7 @@ const overlayNativeDocumentation = {
     variation: "Open the modal to inspect the production confirmation and local controls.",
     note: "The destructive button is intentionally unbound. Escape, Cancel, and backdrop click are local preview controls; they do not establish mounted keyboard focus or retention behavior.",
   },
-  "/dev/storybook/overlays/drawer": {
+  "/dev/storybook/components/overlays/drawer": {
     purpose: "Audit action filter drawer",
     provenance: "This example uses the representative audit action value ticket.reopened.",
     limitation: "Mounted route filtering remains with the host activity screen.",
@@ -4545,7 +4545,7 @@ async function collectReportedStoryScenario(
       };
       break;
     }
-    case "/dev/storybook/overlays/drawer": {
+    case "/dev/storybook/components/overlays/drawer": {
       const preview = page.locator(".threadline-ui[data-tl-theme]").first();
       const drawerContainer = page.locator(".tl-drawer-container");
       const dialog = page.getByRole("dialog");
@@ -5416,7 +5416,7 @@ for (const story of representativeStories) {
             : evidenceTarget.phase === "259" &&
                 (phase259PageStoryPaths.has(story.path) ||
                   story.path === "/dev/storybook/components/overlays/modal" ||
-                  story.path === "/dev/storybook/overlays/drawer")
+                  story.path === "/dev/storybook/components/overlays/drawer")
               ? collectPhase259ServingIdentity(page, story.path, resources, evidenceTarget)
               : collectServingIdentity(page, story.path, resources);
         const identityArtifact = await retainEvidence(
@@ -5441,7 +5441,7 @@ for (const story of representativeStories) {
           evidenceTarget.phase === "259" &&
           (phase259PageStoryPaths.has(story.path) ||
             story.path === "/dev/storybook/components/overlays/modal" ||
-            story.path === "/dev/storybook/overlays/drawer")
+            story.path === "/dev/storybook/components/overlays/drawer")
         ) {
           const phaseIdentity = identity as ReturnType<typeof collectPhase259ServingIdentity>;
           console.info(`[phase-259 page identity] ${identityArtifact} ${JSON.stringify(identity.listener)}`);

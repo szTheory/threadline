@@ -752,7 +752,7 @@
         {"id":"storybook-overlay-dropdown-owner","path":"examples/threadline_phoenix/storybook/components/overlays/dropdown.story.exs","locator":"def function, do: &UI.Overlay.dropdown/1"},
         {"id":"storybook-overlay-accordion-owner","path":"examples/threadline_phoenix/storybook/components/overlays/accordion.story.exs","locator":"def function, do: &UI.Overlay.accordion/1"},
         {"id":"storybook-overlay-modal-owner","path":"examples/threadline_phoenix/storybook/components/overlays/modal.story.exs","locator":"def function, do: &UI.Overlay.modal/1"},
-        {"id":"storybook-overlay-drawer-owner","path":"examples/threadline_phoenix/storybook/overlays/drawer.story.exs","locator":"def function, do: &UI.Overlay.drawer/1"},
+        {"id":"storybook-overlay-drawer-owner","path":"examples/threadline_phoenix/storybook/components/overlays/drawer.story.exs","locator":"def function, do: &UI.Overlay.drawer/1"},
         {"id":"storybook-acme-display-value-rationale","path":"examples/threadline_phoenix/storybook/patterns/acme_4521_transaction.story.exs","locator":"<UI.Display.value"},
         {"id":"storybook-coverage-screen-owner","path":"examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs","locator":"Components.coverage_verdict"},
         {"id":"catalog-state-index","path":"examples/threadline_phoenix/storybook/states/_.index.exs","locator":"entry(\"permission\")"},

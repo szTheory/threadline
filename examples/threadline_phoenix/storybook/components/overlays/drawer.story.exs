@@ -1,4 +1,4 @@
-defmodule ThreadlinePhoenixWeb.Storybook.Overlays.DrawerStory do
+defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
   use PhoenixStorybook.Story, :component
   defoverridable doc: 0
 

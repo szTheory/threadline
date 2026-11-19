@@ -41,7 +41,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
   @overlay_contracts [
     {"modal", "components/overlays/modal.story.exs", "UI.Overlay.modal/1"},
-    {"drawer", "overlays/drawer.story.exs", "UI.Overlay.drawer/1"},
+    {"drawer", "components/overlays/drawer.story.exs", "UI.Overlay.drawer/1"},
     {"toast", "components/overlays/toast.story.exs", "UI.Overlay.toast/1"},
     {"tooltip", "components/overlays/tooltip.story.exs", "UI.Overlay.tooltip/1"},
     {"popover", "components/overlays/popover.story.exs", "UI.Overlay.popover/1"},
@@ -1528,7 +1528,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "Prune records permanently"
       },
       {
-        ThreadlinePhoenixWeb.Storybook.Overlays.DrawerStory,
+        ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory,
         :drawer,
         "Audit action filter drawer",
         "representative audit action value ticket.reopened",
