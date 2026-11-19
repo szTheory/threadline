@@ -1133,9 +1133,14 @@ async function expectNativeStorybookDocumentation(page: Page, marker: string) {
   const readMore = page.locator("#psb-read-more");
   if (await readMore.isVisible()) await readMore.click();
 
-  const documentation = page.locator("main");
+  const documentation = page.locator("#psb-doc-next");
   await expect(documentation).toBeVisible();
-  await expect(documentation).toContainText(marker);
+  const purpose = page.getByText(marker, { exact: false }).first();
+  await expect(purpose).toBeVisible();
+  expect(
+    await purpose.evaluate((element) => element.closest(".threadline-ui") === null),
+    "native Storybook documentation stays outside the Threadline preview",
+  ).toBe(true);
   await expect(page.locator(".threadline-ui")).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 }
@@ -5684,10 +5689,7 @@ for (const story of representativeStories) {
           const documentationEvidence = {
             route: story.path,
             purpose: story.marker,
-            text: await page.locator("main").innerText(),
-            ownerLinks: await page.locator("main a[href^='/dev/storybook/']").evaluateAll((links) =>
-              links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
-            ),
+            text: await page.locator("#psb-doc-next").innerText(),
             threadlinePreviewCount: await page.locator(".threadline-ui").count(),
           };
           contentArtifact = await retainEvidence(
