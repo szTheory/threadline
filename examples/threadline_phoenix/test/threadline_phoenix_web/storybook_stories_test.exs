@@ -19,7 +19,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     {"Data Display", "data_display"},
     {"Groups", "groups"},
     {"Patterns", "patterns"},
-    {"Operations", "operations"}
+    {"Operations", "operations"},
+    {"Screens", "screens"}
   ]
 
   @ugly_cases ~w(
@@ -2628,8 +2629,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         do: assert(story_source =~ proof)
   end
 
-  test "Phase259 Coverage readiness keeps notes native and the preview product-only" do
-    story_path = "operations/coverage_readiness.story.exs"
+  test "Phase261 Coverage tracked-ready screen keeps notes native and the preview product-only" do
+    story_path = "screens/coverage/tracked_ready.story.exs"
     story_source = story_file!(story_path)
     fixture_source = File.read!("lib/threadline_phoenix_web/storybook/fixtures.ex")
 
@@ -2666,7 +2667,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute story_source =~ "Repo."
     refute story_source =~ "Threadline.Health.trigger_coverage"
 
-    module = ThreadlinePhoenixWeb.Storybook.Operations.CoverageReadinessStory
+    module = ThreadlinePhoenixWeb.Storybook.Screens.Coverage.TrackedReadyStory
     Code.ensure_loaded!(module)
 
     doc = apply(module, :doc, []) |> String.trim()
@@ -2797,6 +2798,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert catalog_reference["path"] == "examples/threadline_phoenix/storybook/#{story_path}"
     assert catalog_reference["locator"] == "Components.coverage_verdict"
     assert route["jobId"] == "job.operator-coverage-readiness"
+
+    route_story_reference =
+      Enum.find(route["sourceRefs"], &(&1["id"] == "source-coverage-story-ordinary"))
+
+    assert route_story_reference["path"] == "examples/threadline_phoenix/storybook/#{story_path}"
+    assert route_story_reference["locator"] == catalog_reference["locator"]
 
     for id <- [
           "source-coverage-story-ordinary",

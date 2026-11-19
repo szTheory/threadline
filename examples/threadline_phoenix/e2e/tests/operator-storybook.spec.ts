@@ -91,8 +91,8 @@ const representativeStories = [
   { category: "operations export", path: "/dev/storybook/operations/exports", marker: "Download export" },
   { category: "operations retention", path: "/dev/storybook/operations/retention", marker: "Estimated AuditChange candidates" },
   {
-    category: "operations coverage readiness",
-    path: "/dev/storybook/operations/coverage_readiness",
+    category: "screen coverage tracked-ready",
+    path: "/dev/storybook/screens/coverage/tracked_ready",
     marker: "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
   },
 ];

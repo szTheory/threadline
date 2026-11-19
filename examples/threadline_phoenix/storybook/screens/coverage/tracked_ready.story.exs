@@ -1,4 +1,4 @@
-defmodule ThreadlinePhoenixWeb.Storybook.Operations.CoverageReadinessStory do
+defmodule ThreadlinePhoenixWeb.Storybook.Screens.Coverage.TrackedReadyStory do
   use PhoenixStorybook.Story, :page
   import ThreadlinePhoenixWeb.Storybook.Wrapper
   alias Threadline.OperatorSurface.Live.CoverageLive.Components
