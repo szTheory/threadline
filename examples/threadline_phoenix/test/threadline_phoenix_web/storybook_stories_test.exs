@@ -486,7 +486,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            ~w(title_only with_actions long_title)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory,
            "components/page/pager.story.exs", :pager,
-           ~w(zero one many older_boundary newer_boundary)a},
+           ~w(zero one many older_boundary newer_boundary actor_single_page)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.ToolbarStory,
            "components/page/toolbar.story.exs", :toolbar, ~w(ordinary disabled long_content)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory,
@@ -1427,7 +1427,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
             ThreadlinePhoenixWeb.Storybook.Components.Data.EmptyStateStory,
             "components/data/empty_state.story.exs",
             :empty_state,
-            ~w(empty_history filtered_results)a
+            ~w(empty_history filtered_results visible_scope outside_window)a
           },
           {
             ThreadlinePhoenixWeb.Storybook.Components.Data.ErrorStateStory,
