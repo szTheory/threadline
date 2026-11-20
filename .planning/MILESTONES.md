@@ -1,5 +1,33 @@
 # Project milestones: Threadline
 
+## v1.53 Actor History task craft (Completed: 2026-11-20)
+
+**Phases completed:** 2 phases, 2 plans, 3 tasks
+
+**Key accomplishments:**
+- Made Actor History legible across shared components, realistic states, Storybook, and its canonical inventory.
+- Verified the mounted Actor History to transaction to Timeline task with keyboard and responsive evidence.
+
+**Audit:** `tech_debt`; 9/9 requirements, 5/5 integration connections, and one complete task flow, with no requirement, integration, or flow blockers. **Closeout:** `override_closeout` because two existing seeds were acknowledged for carry-forward; 83 earlier acknowledgments remain carried forward. Their original statuses were not changed. [Audit](milestones/v1.53-MILESTONE-AUDIT.md), [roadmap](milestones/v1.53-ROADMAP.md), and [requirements](milestones/v1.53-REQUIREMENTS.md).
+
+**Boundary:** Local planning milestone only. No tag, package release, remote push, or publication occurred.
+
+---
+
+## v1.52 Task-coherent UI craft: Export lifecycle (Completed: 2026-11-19)
+
+**Phases completed:** 2 phases, 2 plans, 5 tasks, 7/7 requirements
+
+**Key accomplishments:**
+- Clarified export outcomes and added traceable PhoenixStorybook component, screen, and flow examples using shared production rendering.
+- Verified the scoped export task from committed Timeline filters through protected download and exact return with accessible states.
+
+**Audit:** `tech_debt`; no requirement, integration, or flow blockers. Eight expected connections and one complete flow are recorded in the [audit](milestones/v1.52-MILESTONE-AUDIT.md).
+
+**Boundary:** Local planning milestone only. No package release, tag, remote push, or publication occurred.
+
+---
+
 ## v1.51 PhoenixStorybook Catalog Structure and Granularity (Shipped: 2026-11-19)
 
 **Phases completed:** 3 phases, 22 plans, 32 tasks

@@ -129,7 +129,9 @@ unless a relevant change or defect justifies it.
 
 **Milestone guide.** Before choosing or closing a milestone, read `.planning/MILESTONE-GUIDE.txt`
 (intent, lenses, selection loop, quality/CI/release bar, roadmap ladder to 1.0.0) with
-`.planning/MILESTONE-ARC.md`. Operator-UI design work is parked until 1.0.0.
+`.planning/MILESTONE-ARC.md`. Operator-UI work follows the approved Brand and Admin direction
+below: the task-first quality program is authorized across milestones, with each next scope
+selected from current evidence at milestone close.
 
 **`state.begin-phase` argument style depends on which tool is on PATH — check first.**
 - `@opengsd/gsd-core` v1.14.0 (`gsd-tools.cjs`, current): requires **flags** —
@@ -183,11 +185,13 @@ task blocker. Do not treat one milestone as overall UI completion. At the end of
 each UI milestone, stop for the maintainer's requested review, capture ad-hoc
 feedback, complete bounded `$gsd-quick` cleanup tasks where appropriate, then
 continue with the next UI milestone. Carry larger feedback items into the rolling
-UI backlog. This requested review loop is project steering, not a manual UAT
-gate for behavior that can be verified automatically. Keep persistence/connection
-safety, measured performance, adopter-led integrations, and measured dependency
-work in the rolling horizon; promote safety ahead of UI only if a bounded check
-proves a material failure.
+UI backlog. Maintainer feedback is steering, not the coverage system; derive
+coverage from the canonical inventory and review it proactively across catalog
+levels and complete jobs. This requested review loop is project steering, not a
+manual UAT gate for behavior that can be verified automatically. Keep
+persistence/connection safety, measured performance, adopter-led integrations,
+and measured dependency work in the rolling horizon; promote safety ahead of UI
+only if a bounded check proves a material failure.
 
 PhoenixStorybook and Phoenix LiveView/HEEx are the approved implementation for
 this milestone, not React. Revisit migration to Fablebook only when it is ready
@@ -207,6 +211,49 @@ continue the remaining work across milestones. Do not create a parallel catalog
 registry or use static stories to simulate mounted routing, authorization,
 database reads, refresh, downloads, focus or mutation behavior.
 
+For each UI pass, apply the Impeccable design critique when available and check the
+shared production component both on its own and in the full screen. Use the approved
+brand tokens and the established conventions for that component type. Prefer an
+existing component with explicit, meaningful variants; add bespoke UI only when its
+behavior or meaning is actually different. Cover the states that change the design
+decision (ordinary, empty, error/unavailable, and relevant boundaries), and omit
+actions or pagination directions that cannot be used. Check hierarchy, spacing,
+alignment, responsive wrapping, and whether links and controls communicate their
+actual affordance. Remove repeated calls to action and decorative metadata that add
+noise rather than helping the operator understand the record.
+
+Review ergonomics: standalone component stories default to a transparent
+Storybook canvas; use an explicit themed surface for screen/state examples that
+need the app background. Prefer shared wrapper behavior over one-off story
+patches. If changed CSS is compiled into a long-running app process, reload that
+process after the source change and verify the affected live route before
+handing it back. Keep the preview available for review and make its URL and
+readiness clear so the maintainer does not have to guess or hard-refresh stale
+output.
+
+Checkout ergonomics: continue in the checkout that owns the active milestone and
+preview. Use explicit tool working directories when needed; do not ask the
+maintainer to manually change directories or create a new worktree just because
+a milestone changes. Isolate elsewhere only when a concrete conflict or safety
+need makes it materially useful.
+
+Threadline's operator CSS is embedded by `Threadline.OperatorSurface.Style` at
+compile time through `@external_resource` and `@stylesheet`. Running `mix compile`
+updates the compiled file but does not replace that module in an
+already-running Phoenix VM; a browser hard refresh cannot load it. After changes
+to these CSS segments, restart the Storybook app once, then check the requested
+live route and rendered stylesheet before reporting the fix.
+
+PhoenixStorybook's `:page` story renderer does not apply its `color_mode_class`
+to the page sandbox. The color-mode hook toggles `psb:dark` on the document root,
+so Threadline Storybook theme CSS must also follow that root state; do not rely
+only on `color_mode_sandbox_light_class`, which covers component variations.
+The selected mode is persisted per browser as `psb_selected_color_mode`. Before
+diagnosing a dark preview as stale CSS or a theme bug, check the switcher's
+selected mode and the live `html.psb` / `html.psb:dark` root class; then confirm
+the Threadline tokens follow it. A dark appearance alone does not establish a
+broken mode switch.
+
 ## Reference Documents
 
 - `prompts/audit-lib-domain-model-reference.md` — full domain model, entities, bounded contexts, API shapes
@@ -215,3 +262,10 @@ database reads, refresh, downloads, focus or mutation behavior.
 - `brand/BRAND.md` and `brand/brand.json` — current approved identity and voice
 - `prompts/Threadline Brand Book.txt` — historical identity; superseded by `brand/`
 - `prompts/prior-art/` — ecosystem research (Elixir/Phoenix/Ecto best practices, auth domain, CI/CD patterns)
+
+## Privacy
+
+Do not copy the maintainer's name, home-directory path, shell prompt, or other
+machine-specific identifiers from local context into tracked files, planning
+artifacts, examples, or commit messages. Use role names and repository-relative
+paths; include absolute local paths in chat only when a clickable link is useful.

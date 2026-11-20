@@ -1,150 +1,92 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.52
-milestone_name: "Task-coherent UI craft: Export lifecycle"
-status: planning
-last_updated: "2026-11-19T23:56:05.564Z"
-last_activity: 2026-11-19
+milestone: v1.53
+status: Awaiting next milestone
+stopped_at: v1.53 archived; next milestone scoping pending
+last_updated: "2026-11-20T16:43:04Z"
+last_activity: 2026-11-20
+last_activity_desc: v1.53 archive reconciled; next milestone remains unselected
+state_head: bd2ef7615a8e5c0958954c383a4826aedf5ee974
 progress:
-  total_phases: 0
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_phases: 2
+  completed_phases: 2
+  total_plans: 2
+  completed_plans: 2
+milestone_name: Actor History task craft
+current_phase: null
 ---
 
 # Project State: Threadline
 
 ## Project Reference
 
-See [PROJECT](PROJECT.md), updated 2026-11-19 after v1.51 closeout.
+See [PROJECT](PROJECT.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). No milestone requirements are active.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.51 feedback is captured and bounded cleanup is complete. The next UI milestone is proposed but not selected; preserve the multi-milestone, task-coherent program and wait for scope direction before starting it.
+**Current focus:** v1.53 Actor History is archived. Select and scope the next bounded milestone from the ranked arc; continue in this checkout.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: —
 Plan: —
-Status: Defining requirements
-Last activity: 2026-11-19 — Milestone v1.52 started
-
+Status: No milestone active; v1.53 archived
+Last activity: 2026-11-20 — Milestone v1.53 completed and archived
 
 ## Performance Metrics
 
-Phase 259 has four completed plans and is verified 4/4. Phase 260 has nine completed plans and is verified 4/4; per-plan durations were not captured for Plans 06, 07, and 09. Phase 261 has nine sequential plans and 28 bounded tasks; all 28 tasks are complete and the phase is verified 5/5. Plans 01–07 measured 58m57s, 31m36s, 53m22s, 55m, 1h 11m, 40m26s, and 52m; Plan 08 took 58m; Plan 09 duration was not captured. Its first full browser pass took 23.9m and had eight failures; bounded affected-case reruns passed without repeating the 144-case owner. See the [Phase 261 validation](milestones/v1.51-phases/261-navigate-named-groups-screens-and-user-flows/261-VALIDATION.md) and [summary](milestones/v1.51-phases/261-navigate-named-groups-screens-and-user-flows/261-09-SUMMARY.md). Historical timing remains in the [v1.49 phase records](milestones/v1.49-phases/) and [v1.50 phase records](milestones/v1.50-phases/); no complete v1.50 milestone total was established.
-**Per-Plan Metrics:**
-
-| Plan | Duration | Tasks | Files |
-|------|----------|-------|-------|
-| Phase 259 P01 | 65 min | 2 tasks | 7 files |
-| Phase 259 P02 | 38 min | 1 task | 4 files |
-| Phase 259 P03 | 103 min | 2 tasks | 8 files |
-| Phase 259 P04 | 96 min | 2 tasks | 9 files |
-| Phase 261 P01 | 59m measured commit span | 4 tasks | 14 files |
-| Phase 261 P02 | 31m36s | 3 tasks | 9 files |
-| Phase 261 P03 | 53m22s | 3 tasks | 54 files |
-| Phase 261 P04 | 55min | 3 tasks | 66 files |
-| Phase 261 P05 | 1h 11m | 3 tasks | 12 files |
-| Phase 261 P06 | 40m | 3 tasks | 12 files |
-| Phase 261 P07 | 52m | 3 tasks | 12 files |
-| Phase 261 P08 | 58m | 3 tasks | 32 files |
-| Phase 261 P09 | Not captured | 3 tasks | 12 source files |
+v1.53 completed two phases, two plans, and three tasks. Total elapsed time and token use were not measured; do not infer them from partial plan timings. Focused mounted-flow, accessibility, and Storybook checks and their limits are recorded in its archive. The full root suite and full 144-case browser owner were not rerun.
 
 ## Accumulated Context
 
 ### Decisions
 
-- The 2026-11-17 maintainer review selected v1.51 and authorized autonomous ordinary GSD work. Migrate all 14 current stories through native component/variation, named group, screen/area and flow levels. Storybook owns its notes/provenance; `.threadline-ui` wraps actual product UI only. Phase 259 owns presentation/Coverage, Phase 260 individual components, Phase 261 higher-level navigation and final acceptance. See [research](research/2026-11-17-storybook-catalog-architecture.md).
-- On 2026-11-18 the maintainer reiterated the requested catalog hierarchy after reviewing Coverage, data states, Button primitives and Disclosures, and explicitly authorized uninterrupted execution through the selected v1.51 phases without routine feedback. Preserve the normal end-of-UI-milestone review loop for future milestones; this run's review pause is waived until the total update after Phase 261.
-- Phase 259 reuses the accepted catalog architecture research rather than claiming a new phase-specific research artifact; the longer phase-research run was stopped before it wrote one. Its implementation plan and independent checker found no need to revisit catalog decisions.
-- v1.50 is archived with two phases, five plans and six requirements satisfied. Phase 257 verification is current at 11/11. Phase 258 product verification is 5/5, but its canonical status remains `human_needed` for six unresolved engine annotations; `override_closeout` acknowledges one audit item without changing the verifier status or clearing flags. The historical port-4000 process identity remains unknown.
-- Use approved `brand/` assets, type roles and shared production style owners; inspect existing font loading/token parity before changes. Keep PhoenixStorybook chrome recognizable, the current runtime token system, and the example/dev/test boundary.
-- The canonical journey inventory owns `job.operator-coverage-readiness` and `/coverage`. Exports and Retention already have stories. Phase 258 uses a small internal verdict renderer shared with the mounted route; its static story stays inert and the mounted route retains operational behavior.
-- Static stories do not own routing, authorization, selected-schema/query state, database reads, refresh, downloads or focus. Keep those with mounted owners and reuse affected existing checks; cheap consistency checks precede longer checks.
-- November 15 screenshots predate completed preview/overlay cleanup. Establish actual served checkout/assets/theme/viewport/zoom before classifying current defects. Keep final evidence and limits source-bound; no broad matrix, new dependency, React/Fablebook, new CI lane or package release.
-- [Phase 259]: Keep Coverage heading tracking locally at -0.01em; leave global tokens unchanged.
-- [Phase 259]: Keep story purpose, provenance, and limitations in native Storybook documentation outside .threadline-ui.
-- [Phase 259]: Treat overlay preview controls as local only; mounted focus, authorization, filtering, and retention remain with host routes.
-- [Phase 259]: Page-story purpose stays in the native documentation header; provenance and limitations stay in its expanded body.
-- [Phase 259]: Production components, state panels, fixtures, and accessible names remain in previews as the documentation boundary moves.
-- [Phase 259]: Keep story purpose, provenance, canonical references, and static limitations in native Storybook documentation outside the themed product preview.
-- [Phase 259]: Keep Export and Retention scenes deterministic and rendered by shared production components; static stories do not claim live operations.
-- [Phase 259]: Retire the shared annotation helper after every current caller migrates, preserving the registered Coverage proof selector and the existing story hierarchy.
-- [Phase 261]: PhoenixStorybook 1.2.0 recognizes native indexes through the _.index.exs suffix; runtime discovery is authoritative.
-- [Phase 261]: Existing canonical inventory sourceRefs remain the only story source mapping.
-- [Phase 261]: Data Table overflow belongs on the PhoenixStorybook rendered container using the existing tl-table-wrap class.
-- [Phase 261]: The E2E runner skips Chromium installation only when the locked Playwright package resolves an executable cached browser.
-- [Phase 261]: Keep the existing story routes and variation IDs stable; change only their native navigation owners.
-- [Phase 261]: Assert on visible product previews only when a story declares one; allow one CSS pixel of symmetric rounding for fractional browser geometry.
-- [Phase 261]: Keep guide navigation, provenance, and limitations in PhoenixStorybook doc/0 with an empty rendered canvas.
-- [Phase 261]: After-state guide checks expand the native Components/Guides folder before requiring visible keyboard-reachable routes.
-- [Phase 261]: Resolve Overlay guide destinations from the existing resource.storybook sourceRefs so the canonical inventory remains the sole story map.
-- [Phase 261]: Keep Modal and Drawer stories as static previews and preserve mounted authorization, focus, filtering, and mutation proof ownership.
-- [Phase 261]: Keep one native Group story per existing fixture identity and leave the Acme transaction excerpt under Patterns.
-- [Phase 261]: Keep reconnect visibility tied to actual LiveView lifecycle classes; the static story does not simulate a disconnected socket.
-- [Phase 261]: Keep the destructive modal visible but inert and preserve the static-versus-mounted proof boundary.
-- [Phase 261]: Keep all nine Export stories bound to their existing deterministic fixtures and shared production renderers.
-- [Phase 261]: Keep the journey inventory as the single map of story, route, fixture, and proof ownership.
-- [Phase 261]: Leave authorization, database reads, retries, downloads, and persistence claims with existing mounted owners.
-- [Phase 261]: Retention scenes remain independently addressable and reuse their exact fixtures and shared production renderers; Storybook documentation states the static limits.
-- [Phase 261]: The existing browser owner expands nested screen folders from canonical route segments while the journey inventory remains the sole catalog map.
-
-### Retained Lessons and Boundaries
-
-v1.49 is complete and archived: seven requirements, Phases 254–256, no unsatisfied requirements or broken flows. Its two visual/evidence warnings and three approved carry-forwards remain in the [audit](milestones/v1.49-MILESTONE-AUDIT.md). v1.48 remains complete, merged and closed. The [run retrospective](research/2026-11-12-autonomous-run-retrospective.md) and [living retrospective](RETROSPECTIVE.md) retain failures, applied improvements and measured limits; no global speedup is claimed.
-
-No unrelated app, database or service was touched. The task-owned PostgreSQL 15.17 cluster used for Phase 257 was stopped at completion; shared PostgreSQL 14 and other projects remain untouched. Raw proof/data/cache and unrelated maintainer tool-version edits are preserved. No full-root/default-browser/localrealzoom/native-clipboard/foreground window is renewed. Preserve explicit attempt and no-retry stops; fresh approval is required only for their actual authority boundary, not routine checks already covered by a phase grant.
-
-REL-01 is observed; v1.2.0 is published on Hex, with release verification, package smoke test and distribution sync complete. Recorded main `7ebb3149` passed all 22 applicable checks. Three post-refresh runs passed; latest partition ratios met target 3/3 and min 2/3, so keep weights unchanged and observe natural CI. Flake Detection passed nine iterations and closed #90. These are retained results, not new runs. See [release evidence](milestones/v1.47-phases/247.1-close-gap-rel-01-rel-02-releasable-type-guard-and-release-pr/247.1-REL01-EVIDENCE.md).
+- v1.53 covered only `job.operator-actor-inspection` at `/actors/:kind/:id`, as mapped in the [canonical journey inventory](../examples/threadline_phoenix/e2e/support/operator-journey-inventory.json).
+- Phase 264 owns actor identity/scope/window language, activity outcomes, transaction summaries, approved-brand presentation, native Storybook stories, fixtures, and inventory traceability. Phase 265 owns the mounted actor-to-transaction-to-Timeline task and changed-slice accessibility.
+- Preserve current public API, authorization, organization-scope, query, and route behavior unless executable evidence shows a concrete task blocker and the scope is recorded before changing it.
+- PhoenixStorybook is the live visual iteration surface. Keep story metadata outside `.threadline-ui`, previews bound to shared production renderers, and mounted claims with mounted tests. Check the saved Storybook mode and live root class before diagnosing dark previews.
+- The UI program spans multiple milestones. Apply approved-brand and Impeccable judgment from component through complete flow; reuse shared components and meaningful variants; review task language, hierarchy, alignment, affordances, plausible data, and state-specific actions. Maintainer review is design steering, not manual behavior UAT.
+- Fablebook books are scenario inspiration, not a white-label target. Add or rename adopter examples only when a concrete job benefits; keep ordinary fictional data separate from sensitive-data stress cases and make no compliance claims. Custom SVG icons remain evidence-gated.
+- v1.52 Export lifecycle is complete and archived with an audit of `tech_debt`, 7/7 requirements, 8/8 expected integration links, and one complete flow. No release, push, or publication occurred.
 
 ### Pending Todos
 
-No new todo was created by roadmapping. Existing seeds and historical acknowledgments retain their recorded triggers; they do not widen v1.51.
+- Revalidate configured-schema zero-count Redaction states against current code, the mounted proof owner, and the canonical inventory during the next milestone's scope discussion; do not treat the historical copy note as a confirmed defect.
+- Keep domain-clear adopter scenarios as a later candidate. Do not rename Acme or Globex without mapping a concrete job and expected coverage benefit.
 
-### Blockers/Concerns
+### Blockers and Concerns
 
-No planning blocker. Phase 259 owns the reviewed Coverage 320/375px first-view displacement and explicit heading metrics; the approved Familjen Grotesk family is already applied. This is new work and does not revise Phase 258's archived status. The historical full root suite is not green and has not been rerun; focused v1.50 owners passed. Preserve the shared PostgreSQL 5432 stop and consumed special test/browser windows. During Plan 03 setup, a quiet `mix ecto.migrate` ran with default development settings against `threadline_phoenix_dev` on `localhost:5432` and exited 0; whether it applied migrations is unknown. It was intentionally left untouched, and there was no later inspection or rollback. All subsequent Plan 03 database work used the isolated `127.0.0.1:5433` test service.
-
-Plan 07 observed the host PostgreSQL 14 process listening on 5432 and left it untouched; all Plan 07 test databases used only the project-owned PostgreSQL 16 service on 5433.
-
-During v1.51 closeout preflight, `pg_isready` was mistakenly run against shared port 5432 and reported that its listener was accepting. No Threadline test or SQL client used that port, and no database mutation was made by the readiness probe. Do not probe or use 5432 again.
-
-## Open-Artifact Audit
-
-At v1.51 close: 0 open items, 0 newly acknowledged items, and 84 prior acknowledgments carried forward. The Phase 258 acknowledgement preserves its `human_needed` status and six unresolved flags; acknowledgment does not mean fixed.
+- Do not probe or use shared PostgreSQL port 5432. A historical Phase 259 migration reached it with unknown effects; a later readiness probe made no mutation. Neither event authorizes inspection, rollback, or reuse. Use only the existing isolated task-owned database on port 5433 for database checks.
+- Keep the current PhoenixStorybook server on port 4100 and isolated Postgres service on port 5433 running; do not stop or duplicate the preview while continuing this work.
+- Previously consumed full-root, default-browser, local-real-zoom, native-clipboard, foreground, and explicit no-retry/attempt stops remain consumed. Scoped checks may proceed only within their existing authority; no stop is renewed here.
+- Historical root-suite failures remain unresolved and the v1.51 full 144-case browser owner was not rerun. Do not claim a current full-suite pass.
+- v1.51's below-threshold security findings, visual recommendations, and medium `idna`/`plug` advisories remain as recorded in its archive. They do not automatically enter v1.53.
 
 ## Deferred Items
 
 | Category | Item | Status | Deferred At | Milestone |
 | --- | --- | --- | --- | --- |
-| verification_gaps | Phase 258 remains `human_needed` with product_status passed 5/5; four unresolved edge annotations and two descriptorless prohibitions remain unverified. Acknowledged for v1.50 override_closeout without changing the report or clearing flags. | acknowledged | 2026-11-17 | v1.50 |
-| deferred_items | Phase 256: Home health badge count unit is unclear; clarify when Home is next in scope. | acknowledged | 2026-11-16 | v1.49 |
-| deferred_items | Phase 256: matched Transaction image omits lower fields of its second change card; add scrolled evidence if a later claim needs it. | acknowledged | 2026-11-16 | v1.49 |
-| deferred_items | Phase 256: shutdown logged a CleanupTask connection ownership timeout; no data loss demonstrated. Reproduce only if later evidence warrants it. | acknowledged | 2026-11-16 | v1.49 |
-| deferred_items | Phase 259: Example startup logged CleanupTask PostgreSQL 42P01 for `threadline.threadline_export_jobs` before migrations; focused tests passed. Investigate startup ordering separately. | deferred | 2026-11-17 | v1.51 |
-| deferred_items | Phase 259: Example startup can log `Threadline.Export.CleanupTask` failures with PostgreSQL error `42P01` because `threadline.threadline_export_jobs` is absent during startup. Focused tests and `mix precommit` passed; investigate startup ordering separately. | acknowledged | 2026-11-19 | v1.51 |
-| deferred_items | Phase 261: Focused ExUnit emitted pre-existing module redefinition warnings for two shape-fixture migration modules; all 42 selected tests passed. The browser runner also reported the lock-selected Plug 1.20.3 medium advisory EEF-CVE-2026-120287. Both remain outside this catalog-only change. | acknowledged | 2026-11-19 | v1.51 |
+| Verification | Phase 258 remains `human_needed` with product score 5/5 and six unresolved annotations; acknowledgment did not clear flags. | Preserved | 2026-11-17 | v1.50 |
+| UI/evidence | Home badge count unit, lower Transaction fields omitted from matched evidence, and CleanupTask connection timeout without demonstrated loss. | Acknowledged; original triggers retained in [audit](milestones/v1.49-MILESTONE-AUDIT.md) | 2026-11-16 | v1.49 |
+| Startup | Export CleanupTask can log PostgreSQL 42P01 before migrations; investigate startup ordering separately. | Acknowledged | 2026-11-19 | v1.51 |
+| Verification/dependencies | Shape-fixture module redefinition warnings and existing lock-selected medium advisories. | Acknowledged | 2026-11-19 | v1.51 |
+| Operator UI backlog | SEED-008 carry items acknowledged for future job-level re-triage; seed status remains active and original findings are not claimed current or fixed. | Acknowledged for carry-forward | 2026-11-20 | v1.53 |
+| Scenario portfolio | Domain-clear adopter/scenario proposal acknowledged for later, job-led evaluation; seed remains dormant and no broad Acme/Globex rename is authorized. | Acknowledged for carry-forward | 2026-11-20 | v1.53 |
 
-## Quick Tasks Completed
-
-| # | Description | Date | Commit | Status | Directory |
-| --- | --- | --- | --- | --- | --- |
-| 261115-v4g | Fix Storybook preview layout and isolate overlays | 2026-11-16 | 5545da49 | Complete | [Quick task](quick/261115-v4g-fix-storybook-preview-layout-and-isolate/) |
-| 261116-wv2 | Apply the approved Familjen Grotesk heading role to both Coverage headings and guard it with source checks | 2026-11-16 | 51ec39cb | Complete | [261116-wv2-apply-the-approved-familjen-grotesk-head](./quick/261116-wv2-apply-the-approved-familjen-grotesk-head/) |
-| 261119-o9z | Follow PhoenixStorybook theme across preview levels, keep canvases transparent, and refine Alert | 2026-11-19 | — | Complete (uncommitted) | [261119-o9z](./quick/261119-o9z-make-threadline-storybook-previews-follo/) |
+The v1.53 closeout scan found zero open items and retained 85 acknowledgments (two newly acknowledged seeds and 83 carried forward). Historical details remain in the milestone archives; no item is claimed fixed.
 
 ## Session Continuity
 
-Last session: 2026-11-19T16:08:20Z
-Stopped at: v1.51 archived — maintainer review is next
+Last session: 2026-11-20
+
+Stopped at: v1.53 locally archived; no milestone is active. The live Storybook and isolated Postgres services remain running for the maintainer.
+
 Resume file: None
 
 ## Next Actor
 
-The maintainer acts next on the proposed next-slice scope: approve or redirect it. Live-review feedback is captured, bounded cleanup is complete, and the updated [MILESTONE-ARC](MILESTONE-ARC.md) ranks follow-on work. Do not start a milestone, push, publish, or release before the scope decision. Keep v1.50's `human_needed` verifier status and six flags preserved in its archive.
+After clearing context, the maintainer can start `$gsd-new-milestone`, using the Redaction inspection candidate in [MILESTONE-ARC](MILESTONE-ARC.md) as the recommendation to revalidate and scope. Once the next milestone is selected and ready for execution, use `$gsd-autonomous` in a fresh context. Continue in this checkout; no directory change or worktree switch is needed. Keep the port 4100 Storybook and port 5433 Postgres service running. Do not use port 5432. No tag, push, publication, package release, or unrelated service cleanup is authorized.
 
 ## Operator Next Steps
 
 
-- Decide whether to select the proposed task-coherent UI craft slice in [MILESTONE-ARC](MILESTONE-ARC.md); keep the Storybook server and isolated database available during the live review.
+- Start the next milestone with `$gsd-new-milestone` after context reset; revalidate the Redaction candidate during scope, then use `$gsd-autonomous` after the milestone is selected and ready.

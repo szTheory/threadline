@@ -10,7 +10,7 @@ Every row mutation that matters is captured durably and linked to who did it and
 
 ## Current State
 
-v1.51 PhoenixStorybook Catalog Structure and Granularity is complete as a local planning milestone: three phases, 22 plans, 32 tasks, and eight of eight requirements. Its audit is `tech_debt` with no requirement, integration, or flow blockers; all three phase verifications and the cross-phase audit pass. The audit carries two below-threshold Phase 259 security items, three Phase 260 visual polish recommendations, and the existing medium `idna`/`plug` advisories. There were no open audit items; 84 previously acknowledged historical items carry forward, with none newly acknowledged. The full 144-case browser owner and historical full root suite were not rerun. The maintainer's live review found recurring PhoenixStorybook mode/canvas problems and an off-brand Alert example; the bounded fix is captured in the quick-task record. v1.52 Task-coherent UI craft: Export lifecycle is now the active local planning milestone. v1.51 and v1.52 are not package releases; nothing was pushed. Current main remains `7ebb3149`; Threadline 1.2.0 remains the latest Hex release. See the [v1.51 audit](milestones/v1.51-MILESTONE-AUDIT.md), [v1.51 requirements](milestones/v1.51-REQUIREMENTS.md), and [v1.51 roadmap](milestones/v1.51-ROADMAP.md), plus the [v1.50 audit](milestones/v1.50-MILESTONE-AUDIT.md), [v1.49 audit](milestones/v1.49-MILESTONE-AUDIT.md), and [v1.48 closeout](milestones/v1.48-CLOSEOUT.md).
+v1.53 Actor History task craft is complete as a local planning milestone: two phases, two plans, three tasks, and 9/9 requirements. Its audit is `tech_debt` with no requirement, integration, or flow blockers; it records 5/5 expected connections and one complete actor-to-transaction-to-Timeline flow, alongside narrow visual and assertion evidence limits. Two backlog seeds were acknowledged for carry-forward; their underlying statuses were not changed. The operator UI remains a multi-milestone program. The full root suite, full 144-case browser owner, exact new copy-announcement assertion, and maximum-window Storybook route receipt were not established for this milestone. v1.51–v1.53 are planning milestones, not package releases; no tag, push, or publication occurred. Current main remains `7ebb3149`; Threadline 1.2.0 remains the latest Hex release. See the [v1.53 audit](milestones/v1.53-MILESTONE-AUDIT.md), [requirements](milestones/v1.53-REQUIREMENTS.md), and [roadmap](milestones/v1.53-ROADMAP.md), plus the [v1.52 audit](milestones/v1.52-MILESTONE-AUDIT.md), [v1.51 audit](milestones/v1.51-MILESTONE-AUDIT.md), [v1.50 audit](milestones/v1.50-MILESTONE-AUDIT.md), [v1.49 audit](milestones/v1.49-MILESTONE-AUDIT.md), and [v1.48 closeout](milestones/v1.48-CLOSEOUT.md).
 
 **Previous release history:**
 
@@ -21,21 +21,21 @@ Threadline **1.2.0** is the latest version published on Hex.pm with ExDoc (publi
 - v1.47: CI-02 browser split median 461 s over five main runs (limit 540 s); CI-03 slowest/fastest partition ratio at or below 1.15 on every lane; release-please ignores unshipped-only commits.
 - v1.46: 6/6 phases, 27/27 plans, 49 tasks, and 26/26 requirements (planning milestone; operator UI refinement).
 
-## Latest completed planning milestone: v1.51 PhoenixStorybook Catalog Structure and Granularity
+## Latest completed planning milestone: v1.53 Actor History task craft
 
-The example catalog now supports review from individual production components and their meaningful variations through six named hierarchy levels, six component groups, 20 focused screen stories, and an Acme #4521 investigation guide with five ordered steps. Its 86 authored story paths map through the canonical journey inventory. Storybook descriptions and fixture/provenance notes use PhoenixStorybook's normal documentation; `.threadline-ui` contains only Threadline-rendered previews. Deterministic static examples remain distinct from mounted routing, authorization, database reads, refresh, downloads, focus, and mutation behavior. All eight requirements and three phase goals are verified; the integration audit found 3/3 phase transitions and the one catalog user flow complete. The audit is `tech_debt`, with no blockers; its three visual follow-ups, two Phase 259 below-threshold security items, and existing `idna`/`plug` advisories remain disclosed. This is a local planning milestone, not a package release or push. See the [requirements](milestones/v1.51-REQUIREMENTS.md), [audit](milestones/v1.51-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.51-ROADMAP.md).
+The existing Actor History job now has linked component, screen-state, and user-flow stories using shared production presentation and deterministic fixtures. The mounted path to a transaction and back to filtered Timeline was verified. All nine requirements, both phase goals, five integration connections, and the selected flow are complete. The audit is `tech_debt` because two Nyquist records and narrow story/announcement execution receipts are missing; it has no product requirement, integration, or flow blocker. This is a local planning milestone, not a package release, tag, or push. See the [requirements](milestones/v1.53-REQUIREMENTS.md), [audit](milestones/v1.53-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.53-ROADMAP.md).
 
-## Current Milestone: v1.52 Task-coherent UI craft: Export lifecycle
+## Completed milestone scope: v1.53 Actor History task craft
 
-**Goal:** Make the operator's export task clear and trustworthy from starting a scoped export through reviewing its status, handling denial or failure, downloading completed output, and returning to the committed Timeline search.
+**Goal:** Help an operator understand one actor's recorded activity within the selected window and visible scope, inspect a relevant transaction, and pivot back to Timeline with actor context.
 
 **Target features:**
-- Review one existing export job across its relevant production controls and variations, shared group or pattern, export screens and states, and complete task flow.
-- Apply the approved brand and Impeccable's design critique to visual hierarchy, responsive composition, accessibility, and plain user-facing language without changing public APIs or inventing host behavior.
-- Keep Storybook previews bound to existing production renderers, fixtures, and the canonical journey inventory; retain mounted LiveView owners for authorization, status refresh, download, and return behavior.
-- Establish repeatable automated proof for the changed slice while keeping visual, mounted-behavior, accessibility, and copy-review evidence distinct.
+- Clarify actor identity, visible scope, selected time window, transaction summaries, and distinct no-activity/invalid-reference outcomes in plain operator language.
+- Review the relevant production components and variations, applicable groups/patterns, screen states, and complete task across native PhoenixStorybook entries.
+- Apply the approved brand and Impeccable judgment to hierarchy, responsive composition, accessibility, and domain language while preserving current public and route contracts absent a proven task blocker.
+- Keep Storybook previews bound to deterministic fictional fixtures, shared production renderers, and the canonical journey inventory; retain mounted LiveView owners for authorization, scope, query, pagination, and navigation behavior.
 
-This is the first bounded slice of a longer UI program. Later milestones will repeat the same task-first review across other high-value jobs; this milestone does not claim product-wide UI completion.
+This was a bounded slice of the continuing multi-milestone UI program. It does not claim product-wide UI completion. The archived [requirements](milestones/v1.53-REQUIREMENTS.md), [audit](milestones/v1.53-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.53-ROADMAP.md) preserve scope and evidence.
 
 ## Previous completed planning milestone: v1.50 Storybook Brand Foundation and Coverage Readiness
 
@@ -71,7 +71,7 @@ Scope was approved2026-11-10. The original grant covered the review branch/ordin
 
 ## Next Milestone Goals
 
-After v1.52, rank the next supported actor/job/scenario from the canonical journey inventory and repeat the same bounded cross-level quality pass. Continue to consider persistence/connection safety, measured performance, and adopter-led integration work on the rolling arc; promote safety ahead of UI only if a bounded check proves material failure. The operator UI remains a multi-milestone program.
+The recommended next candidate is a bounded Redaction inspection slice: check configured-schema zero-count groups and redacted-value presentation against the current mounted owner, shared renderer, canonical inventory, and proof. This is a planning candidate, not an active milestone or a reported data leak. Re-rank it during fresh GSD milestone scoping. Continue to consider persistence/connection safety, measured performance, and adopter-led integration work; promote safety ahead of UI only if a bounded check proves material failure. The operator UI remains a multi-milestone program. Domain-clear adopter scenarios are a later candidate; do not rename Acme or Globex without a concrete job-level benefit.
 
 ## Latest Milestone Shipped: v1.47 Release on autopilot (2026-10-29)
 
@@ -103,12 +103,9 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ## Requirements
 
-### Active (v1.52)
-
-- [ ] Task-coherent export lifecycle UI requirements — see [REQUIREMENTS](REQUIREMENTS.md).
-
 ### Validated
 
+- [x] **ACT-01–04, BRAND-01, STORY-01, TRACE-01, FLOW-01, A11Y-01 (v1.53)** — Made Actor History legible across shared components, realistic states, Storybook, and the canonical inventory; verified the mounted actor-to-transaction-to-filtered-Timeline task. All nine requirements and both phase verifications pass. The audit is `tech_debt` with no requirement, integration, or flow blockers; missing Nyquist records and narrow browser/assertion receipt limits remain explicit. See the [v1.53 archive](milestones/v1.53-REQUIREMENTS.md) and [audit](milestones/v1.53-MILESTONE-AUDIT.md).
 - [x] **CAT-01/02/03, META-01, COVERAGE-01, TRACE-01, LIVE-01, VERIFY-01 (v1.51)** — Structured the PhoenixStorybook catalog from individual production components and variations through named groups, screens, and a documented user flow. All 86 story paths reconcile through the canonical journey inventory; Threadline previews remain distinct from Storybook notes and mounted behavior. Three phases verified; the audit records `tech_debt` with no requirement, integration, or flow blockers. See the [v1.51 archive](milestones/v1.51-REQUIREMENTS.md).
 - [x] **PREVIEW-01, BRAND-01, COVERAGE-01, BOUNDARY-01, EVIDENCE-01, VERIFY-01 (v1.50)** — Corrected served Storybook identity and added one static Coverage job that shares production presentation while preserving mounted behavior. All six requirements and both product goals are satisfied; the audit records `tech_debt` and `override_closeout` because six Phase 258 engine flags remain unverified and visible. See the [v1.50 archive](milestones/v1.50-REQUIREMENTS.md).
 - [x] **INV-01/02, STORY-01/02/03, VERIFY-01, EVIDENCE-01 (v1.49)** — Mapped and presented the Acme #4521 investigation in a bounded production-rendered Storybook excerpt; preserved the existing mounted route/focus journey and source-bound review limits. Three phases complete; audit `tech_debt` with no unsatisfied requirements or broken flows. See the [v1.49 archive](milestones/v1.49-ROADMAP.md).
@@ -227,9 +224,9 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 - [x] **Supply chain, CI economy and repo hygiene (Phases 214–223)** — a required Hex audit gate, a committed exact toolchain pin, a required local-path/PII guard with a forward scrub, measured CI waste removal and caching, a voting newest-toolchain lane, and legible check names. Validated in v1.43 (2026-09-30); released as 0.11.1 and 0.11.2.
 - [x] **Behavioral depth: properties, telemetry, adopter API and partitioned CI (Phases 224–230)** — CAPT-01/02, PROP-01..08, TELE-01..04, QRY-01/02, HLTH-01..04, SUITE-01..06 and REL-01. These cover mutation-controlled pure and DB-backed property tests, a leak-checked 14-event telemetry registry, `history/3` `:limit`, `health.coverage --strict`/`--all-schemas`, and weighted partitioned CI at -40.1% net test-step time. Validated in v1.44 (2026-10-02); released as 0.12.0.
 
-### Active
+### Current milestone requirements
 
-No active milestone requirements. The next milestone will be selected after the maintainer reviews v1.51 and any bounded feedback cleanup is complete.
+No milestone is active. v1.53 Actor History task craft is archived with nine requirements mapped to Phases 264–265; see its [requirements](milestones/v1.53-REQUIREMENTS.md), [audit](milestones/v1.53-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.53-ROADMAP.md). The recommended Redaction follow-up remains subject to fresh milestone scoping.
 
 ### Out of Scope
 
@@ -249,7 +246,7 @@ No active milestone requirements. The next milestone will be selected after the 
 
 ## Context
 
-**Current state (v1.51, 2026-11-19):** The catalog increment is complete and archived locally. Its 86 stories span six PhoenixStorybook levels and map through the canonical journey inventory. The audit is `tech_debt`: it discloses three visual polish recommendations, two below-threshold Phase 259 security items, and existing medium `idna`/`plug` advisories. The full 144-case browser owner and historical full root suite were not rerun. The maintainer review is the next actor boundary; no subsequent milestone is selected. This planning closeout is not a package release or remote push.
+**Current state (v1.53, 2026-11-20):** Actor History is complete and archived locally. Its component, group, screen-state, and flow entries reconcile through the canonical journey inventory. The audit is `tech_debt`: it discloses missing Nyquist records, a six-of-seven Storybook route receipt, and an unexecuted exact copy-announcement assertion. The full 144-case browser owner and historical full root suite were not rerun. No milestone is active; Redaction inspection is the recommended next candidate pending fresh GSD scoping. This planning closeout is not a package release, tag, or remote push.
 
 **Admin delivery (v1.48,2026-11-13):** Phoenix LiveView/HEEx and example-only PhoenixStorybook now share production components/approved assets through complete existing jobs. Host authorizers and scope remain explicit; catalog projections are not credited as SQL/mutation proof. Actual required candidate CI and bounded source/pixel/goal reviews pass, with inherited quality notes retained. No captured-data model or trigger-backed boundary changed.
 
@@ -306,6 +303,8 @@ Standing research, verification, dependency and CI/CD policy: [Research and deli
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Use PhoenixStorybook's native hierarchy for components, variations, named groups, screens, and flows; keep the journey inventory as the only traceability map | Native entries support focused browsing while preserving existing route/job/fixture/proof owners and the static-versus-mounted boundary | ✓ v1.51: 86 story paths across six levels; 8/8 requirements verified |
+| Apply approved-brand and Impeccable review from component through complete user flow; favor shared components and purposeful variants | Consistency compounds across levels; inspect task language, hierarchy, alignment, affordances, realistic states, and impossible actions together | ✓ v1.53: recorded as the standing review method in `AGENTS.md` and the milestone guide; used for the bounded Actor History work |
+| Use adopter scenarios only when they improve a supported job or proof | Clear industry data can stress ordinary, sensitive, error, and boundary cases; renaming tenant fixtures alone does not add coverage | ✓ v1.53 portfolio review: defer Acme/Globex rename; rank incremental scenario work later |
 | Apply the approved spool/typography through shared production components | Complete ordinary jobs before broad catalog expansion; preserve exact audit values and plain labels | ✓ v1.48, current matched-source and required-CI proof |
 | Keep Storybook static render claims separate from mounted route and authorization behavior | A Storybook state catalog cannot substitute for real query, focus, access or mutation owners | ✓ v1.50 static fixture and mounted-route proof remain distinct |
 | Establish served revision/assets before diagnosing reported Storybook appearance | Older captures can describe a prior checkout or omit the relevant content; source and rendered proof must agree | ✓ v1.50 source-bound r12 evidence; historical port identity remains unknown |
@@ -434,4 +433,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-19 after v1.52 planning started.*
+*Last updated: 2026-11-20 after v1.53 closeout.*

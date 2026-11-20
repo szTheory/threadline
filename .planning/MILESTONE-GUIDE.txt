@@ -2,7 +2,7 @@ THREADLINE MILESTONE GUIDE
 Reusable intent for choosing, delivering, and closing future milestones
 
 Adopted: 2026-09-25 (after v1.41 close and the 0.10.2 release)
-Revised: 2026-10-29 (after v1.47 closeout; earlier revision 2026-10-11 after v1.46). Folded in the maintainer's new
+Revised: 2026-11-20 (after v1.53 closeout; prior revision 2026-10-29 after v1.47 closeout). Folded in the maintainer's new
 boilerplate lines: no dependabot-only milestones, CI DX, tautological
 tests, a performance baseline and ratchet, circular dependencies,
 JTBD/GOV.UK docs voice, and scanning for blind spots.
@@ -213,14 +213,34 @@ done earlier, stop earlier.
 
 7. ROADMAP HORIZONS (provisional; refresh at every close)
 
-Current at v1.48 setup (2026-11-10): the maintainer approved Threadline Admin:
+Historical baseline at v1.48 setup (2026-11-10): the maintainer approved Threadline Admin:
 brand and complete journeys, Phases 248-253, using PhoenixStorybook with Phoenix
 LiveView/HEEx now. Fablebook is a later readiness/adoption decision, not a new
 milestone dependency. The signed-off brand source is brand/BRAND.md and brand.json.
 The approved mount correction and current #61/#90 proof/security gates belong to
 the baseline phase; the broader foundation queue stays separate and unwaived.
-Published package remains 1.1.0. ROADMAP.md is the current execution structure;
-older future-version forecasts below are historical, not a competing active plan.
+The package was 1.1.0 at that time. This snapshot is historical; current release
+and milestone status is recorded below and in PROJECT.md.
+
+Current at v1.53 close (2026-11-20): v1.53 Actor History task craft is complete
+and archived locally; no milestone is active. Continue the approved multi-milestone
+operator-UI program through bounded user-job slices. Use the canonical journey
+inventory as the only route/job/state/fixture/proof ledger, and review production
+components, groups, screen states, and whole task flows together. Apply Impeccable
+craft and the approved brand at each level; reuse shared components and meaningful
+variants, remove impossible actions, and check hierarchy, spacing, alignment,
+affordance, realistic data, and domain language. PhoenixStorybook remains the live
+visual iteration surface; keep actual navigation, authorization, query, and database
+claims with mounted owners. Maintainer review is design steering, not routine manual
+UAT. Redaction inspection is the recommended next candidate only after fresh GSD
+planning confirms the configured-schema zero-count question against current code and
+proof. Fablebook examples may inspire realistic adopter scenarios, but do not treat
+them as white-label targets or rename tenant fixtures without a job-level benefit.
+Keep normal fictional business data separate from sensitive-data stress cases; make
+no compliance claims. See the current [ranked arc](MILESTONE-ARC.md).
+
+ROADMAP.md is the current execution structure; older future-version forecasts below
+are historical, not a competing active plan.
 
 
 This section is the canonical scope sketch per rung. MILESTONE-ARC.md holds

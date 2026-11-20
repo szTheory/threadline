@@ -2,6 +2,66 @@
 
 *Living document updated after each milestone.*
 
+## Milestone: v1.52 — Task-coherent UI craft: Export lifecycle
+
+**Completed:** 2026-11-19 (local planning milestone; audit `tech_debt`)  
+**Phases:** 2 | **Plans:** 2 | **Tasks:** 5 | **Requirements:** 7/7
+
+### What was built
+
+- Made export outcomes and next actions distinct across shared presentation and focused PhoenixStorybook stories.
+- Verified the selected export task from committed Timeline filters through protected download and exact return.
+- Preserved the distinction between static story evidence and mounted authorization, refresh, download, and navigation behavior.
+
+### What worked
+
+- The canonical journey inventory kept the new catalog entries tied to existing jobs, routes, fixtures, sources, states, and proof owners.
+- Focused mounted browser owners established the real task flow without repeating the full historical browser suite.
+- A final live Storybook check traced the reported dark presentation to the browser's persisted mode preference. Selecting Light updated the Storybook root class and Threadline tokens without restarting the app or changing the component.
+
+### Key lessons
+
+1. Before diagnosing a dark Storybook preview as stale CSS or a theme defect, check the selected mode and live `html.psb` / `html.psb:dark` class, then confirm Threadline tokens follow it. A saved browser preference can explain an otherwise correct switcher.
+2. A hard refresh cannot replace CSS already compiled into a running BEAM application. When a stylesheet change is not served, verify the checkout and running app first; restart only the task-owned app when the VM is demonstrably serving the old compiled module. Preserve shared preview services during review.
+3. Keep the UI program job-first across components, groups, screen states, and flows. Use maintainer feedback to steer quality and backlog order; automate behavior proof at the route and component boundaries that own it.
+
+### Limits
+
+- No full root suite, full 144-case browser owner, package release, tag, push, or publication was performed for this milestone.
+- The audit retains the existing advisory and evidence limits; these do not block the completed export task.
+- Total session time and token use were not measured.
+
+## Milestone: v1.53 — Actor History task craft
+
+**Completed:** 2026-11-20 (local planning milestone; audit `tech_debt`; `override_closeout` for two acknowledged carry-forward seeds)
+**Phases:** 2 | **Plans:** 2 | **Tasks:** 3 | **Requirements:** 9/9
+
+### What was built
+
+- Clarified Actor History across shared production components, realistic screen states, native PhoenixStorybook entries, and the canonical journey inventory.
+- Verified the mounted actor-to-transaction-to-Actor-History-to-filtered-Timeline task with focused keyboard and responsive evidence.
+- Reconciled inventory source/fixture links and recorded honest proof limits for the maximum-window story and exact copy announcement.
+
+### What worked
+
+- The canonical journey inventory remained the single traceability source for jobs, routes, fixtures, states, renderers, and proof owners.
+- Separating Storybook presentation claims from mounted routing and authorization claims kept the catalog useful without overstating behavior.
+- The independent integration review caught stale source and fixture references and unsupported loading/partial-result claims before closeout.
+
+### Key lessons
+
+1. Apply the approved brand and Impeccable judgment from individual components through groups, screen states, and complete user flows. Reuse shared components and meaningful variants; review hierarchy, spacing, alignment, affordances, domain language, and realistic data together.
+2. Empty and error states should share a coherent system; show actions only when the current state can perform them. Timeline markers should align with their content rows as the number of items grows.
+3. Use PhoenixStorybook as the live visual iteration surface and check its selected theme and live root class before diagnosing stale CSS. A hard refresh cannot replace CSS embedded in a running BEAM module; first confirm the serving checkout and VM, then restart only the task-owned app when old compiled code is established.
+4. Fablebook examples can inspire Threadline's adopter scenarios, including sensitive-data stress cases, but they are not a white-label target. Add or rename fictional adopters only when a concrete job gains better coverage; keep ordinary data separate from stress cases and avoid unsupported compliance claims.
+
+### Limits
+
+- The audit is `tech_debt`: Nyquist validation records are missing for both phases, the recorded Storybook receipt covers six of seven current routes, and the exact newly added `Copied.` announcement assertion has no execution receipt because Chromium did not launch.
+- No full root suite, full 144-case browser owner, real-zoom study, or human-comprehension study is claimed. No package release, tag, push, or publication occurred.
+- Two backlog seeds were acknowledged for carry-forward; their source statuses remain unchanged. The acknowledged items are not claimed fixed.
+- Total session time and token use were not measured.
+
 ## Milestone: v1.0 — MVP
 
 **Shipped:** 2026-04-23  
