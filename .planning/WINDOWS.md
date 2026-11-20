@@ -2,9 +2,9 @@
 schema_version: 1
 open_count: 0
 waived_count: 40
-fixed_count: 28
-total_count: 68
-last_updated: 2026-11-17T18:52:55.276Z
+fixed_count: 29
+total_count: 69
+last_updated: 2026-11-20T22:41:08Z
 ---
 
 # Broken Windows Ledger
@@ -83,6 +83,7 @@ last_updated: 2026-11-17T18:52:55.276Z
 | 66 | 243 | deviation | examples/threadline_phoenix/e2e/support/operator-candidate-review.ts |  | Historical generated asset drift is disclosed while candidate local assets remain strictly verified. | fixed |  | 2026-10-11T03:34:47.109Z | 2026-10-11T03:35:02.236Z |
 | 67 | 243 | deviation | test/partition_weights.txt |  | Candidate identity now includes the required sorted CI partition-weight inventory. | fixed |  | 2026-10-11T03:34:47.219Z | 2026-10-11T03:35:02.350Z |
 | 68 | 259 | deviation | examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts |  | Fixed the undefined captureState browser-helper reference exposed by the overlay baseline before browser interaction. | fixed |  | 2026-11-17T18:52:39.215Z | 2026-11-17T18:52:55.276Z |
+| 69 | 266 | deviation | examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs | 1475 | The Storybook variation contract mismatch was cleared by ID-based Empty State and Error State assertions plus the complete expected-ID lists; the full owner passed (43 tests, 0 failures). | fixed | Quick 261120-o20, commit 9c316c0e | 2026-11-20T21:26:11.615Z | 2026-11-20T22:41:08Z |
 
 ````json
 [
@@ -944,6 +945,19 @@ last_updated: 2026-11-17T18:52:55.276Z
     "recorded_at": "2026-11-17T18:52:39.215Z",
     "resolved_at": "2026-11-17T18:52:55.276Z",
     "milestone": "v1.51"
+  },
+  {
+    "id": 69,
+    "kind": "deviation",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": null,
+    "description": "The Storybook variation contract mismatch was cleared by ID-based Empty State and Error State assertions plus the complete expected-ID lists; the full owner passed (43 tests, 0 failures).",
+    "status": "fixed",
+    "reason": "Quick 261120-o20, commit 9c316c0e",
+    "recorded_at": "2026-11-20T21:26:11.615Z",
+    "resolved_at": "2026-11-20T22:41:08Z",
+    "milestone": "v1.54"
   }
 ]
 ````
