@@ -224,10 +224,10 @@ Adapt the presentation and fixture to Redaction; do not reuse the Coverage fixtu
 
 ## Open Questions
 
-1. **Which materially different Redaction outcomes merit separate screen/state stories?**
+1. **RESOLVED — Which materially different Redaction outcomes merit separate screen/state stories?**
    - What we know: The UI contract requires the ordinary deterministic state and separate no-policy, unreadable, invalid-schema, and refresh-in-flight stories only where operator meaning differs. [VERIFIED: `266-UI-SPEC.md:51-56`]
-   - What's unclear: Final story names/grouping are intentionally left to agent discretion.
-   - Recommendation: Keep the ordinary story and flow guide; add separate named states only if the story catalog communicates a distinct operator outcome that the ordinary scene cannot. [VERIFIED: `266-CONTEXT.md:21-25,36-39`]
+   - Resolution: Plans 01–02 select six separately named screen outcomes: ordinary configured/readable comparison, missing-trigger drift, partial unreadable deployment, no configured policy, unavailable inspection, and invalid schema. Plan 03 retains the named flow guide. These outcomes differ in operator interpretation or recovery, consistent with delegated story grouping. [VERIFIED: `266-CONTEXT.md:21-25,36-39`; `266-01-PLAN.md`; `266-02-PLAN.md`; `266-03-PLAN.md`]
+   - Refresh rationale: No separate refresh-in-flight story is needed: the existing refresh control's transient “Inspecting policy…” feedback does not create a different inspection result. Preserve loading coverage at that control boundary and keep real refresh behavior with mounted owners; a static story must not simulate a request. [VERIFIED: `266-02-PLAN.md`, task “Separate absent policy, unavailable inspection and invalid schema”]
 
 ## Environment Availability
 
