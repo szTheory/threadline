@@ -134,19 +134,18 @@ contains both findings. This is not a dependency-only milestone.
   upstream offers a compatible path or the maintainer explicitly changes the
   support policy. Do not claim the Plug patch alone closes #112.
 - The authorized release-train patch updated Plug to 1.20.4 in the root, bench,
-  and example lockfiles, using isolated task-local Mix paths. The named
-  `mix verify.deps_audit` then exited nonzero: the Plug advisory is gone, but
-  the root still has blocking LiveView 1.2.11 (fixed in 1.2.14), the example
-  has LiveView 1.1.33 (fixed in 1.1.34), and the example-only idna finding
-  remains nonblocking. No claim that issue #112 is fully cleared is warranted.
+  and example lockfiles and LiveView to 1.2.14 in root and 1.1.34 in the
+  example, using isolated task-local Mix paths. The final named
+  `mix verify.deps_audit` passes with no blocking findings; example-only idna
+  remains nonblocking, so issue #112 is not fully clean.
 - The LiveView advisory concerns a crafted URL-less WebSocket join that can
   skip `live_session` on-mount hooks. The Redaction LiveView defines
   `handle_params/3` and reads the authorization-hook assign before inspecting
-  policy; no Threadline exploit has been confirmed. Updating LiveView locks to
-  patched versions is a separate security decision. The maintainer was asked
-  whether to extend the release-train patch; response is pending. Keep all
-  dependency work outside v1.54 and preserve the Elixir 1.15 floor and the
-  nonblocking idna treatment.
+  policy; no Threadline exploit has been confirmed. The maintainer approved
+  extending the release-train patch to fixed LiveView versions. The
+  `phoenix_template` lock remains at 1.0.4 because 1.1.0 requires Elixir ~> 1.16,
+  above the project's 1.15 floor. Keep dependency work outside v1.54 and
+  preserve the nonblocking idna treatment.
 
 Primary sources: [Plug security advisory
 GHSA-qj4r-jh2r-rw3f](https://github.com/elixir-plug/plug/security/advisories/GHSA-qj4r-jh2r-rw3f),
@@ -182,9 +181,7 @@ review and capture high-signal corrections in the rolling backlog.
 ## GSD milestone setup
 
 The maintainer selected v1.54 and authorized GSD autonomous through closeout.
-Requirements are active in `.planning/REQUIREMENTS.md`; create and approve the
-roadmap before phase planning. Then run GSD autonomous through discussion,
-planning, execution, verification, and reviews. A new LiveView advisory was
-found in the separate dependency audit after the authorized Plug lock update;
-the maintainer's version-bump decision is pending. Keep that release-train work
-outside v1.54.
+Requirements and the Phase 266 roadmap are active; continue the per-phase
+workflow through planning, execution, verification, and reviews. The separate
+advisory decision is resolved, the named audit has no blocking findings, and
+the release-train lock patch remains outside v1.54.

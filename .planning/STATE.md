@@ -5,7 +5,7 @@ milestone_name: Redaction inspection task craft
 current_phase: 266
 current_phase_name: Understand and Inspect Redaction Policy
 status: planning
-stopped_at: v1.54 roadmap created; Phase 266 ready for planning; separate dependency execution stop preserved
+stopped_at: Phase 266 UI design contract approved; proceed to plan; advisory patch and audit resolved
 last_updated: "2026-11-20"
 last_activity: 2026-11-20
 last_activity_desc: Roadmap established with all five requirements assigned to Phase 266
@@ -30,7 +30,7 @@ See [PROJECT](PROJECT.md), [REQUIREMENTS](REQUIREMENTS.md), [ROADMAP](ROADMAP.md
 
 Phase: 266 (Understand and Inspect Redaction Policy; 1 of 1 in v1.54) — ready for planning
 Plan: Not started; plan count TBD
-Status: Ready to plan; separate dependency execution stop preserved
+Status: Ready to plan
 Last activity: 2026-11-20 — Roadmap created; 5/5 requirements mapped exactly once
 
 Progress: [░░░░░░░░░░] 0% of v1.54 phases accepted (0/1 phases complete)
@@ -62,7 +62,7 @@ v1.53 completed two phases, two plans, and three tasks. Total elapsed time and t
 - Keep the current PhoenixStorybook server on port 4100 and isolated Postgres service on port 5433 running; do not stop or duplicate the preview while continuing this work.
 - Previously consumed full-root, default-browser, local-real-zoom, native-clipboard, foreground, and explicit no-retry/attempt stops remain consumed. Scoped checks may proceed only within their existing authority; no stop is renewed here.
 - Historical root-suite failures remain unresolved and the v1.51 full 144-case browser owner was not rerun. Do not claim a current full-suite pass.
-- The authorized Plug lock update removed the Plug advisory, but the required dependency audit still reports a blocking Phoenix LiveView advisory. A separate version-bump decision is pending; do not include dependency repair in v1.54 or claim the audit is clean.
+- The separate release-train patch updates Plug to 1.20.4 in root, bench and example locks; Phoenix LiveView to 1.2.14 in root and 1.1.34 in the example; and retains `phoenix_template` 1.0.4 for the Elixir 1.15 floor. `mix verify.deps_audit` reports no blocking findings; the example-only `idna` 7.1.0 finding remains nonblocking. Keep this dependency work outside v1.54.
 - v1.51's below-threshold security findings, visual recommendations, and historical advisories remain as recorded in its archive. They do not automatically enter v1.54.
 
 ## Deferred Items
@@ -82,14 +82,14 @@ The v1.53 closeout scan found zero open items and retained 85 acknowledgments (t
 
 Last session: 2026-11-20
 
-Stopped at: v1.54 roadmap created; Phase 266 is ready for planning. The parent presents the concrete roadmap and continues the approved workflow. Preserve the separate dependency-audit stop before execution until its decision resolves. Live Storybook and isolated Postgres remain running.
+Stopped at: v1.54 roadmap created; Phase 266 is ready for planning. The separate LiveView advisory decision is resolved: fixed root/example versions are locked and the named dependency audit has no blocking finding. Continue the approved workflow. Live Storybook and isolated Postgres remain running.
 
 Resume file: None
 
 ## Next Actor
 
-The parent acts next: present the roadmap and continue approved autonomous discussion/planning for Phase 266. A blocking LiveView advisory has a separate pending decision; retain the recorded stop before phase execution until resolved. No routine selection question is needed. At local milestone closeout, provide the live PhoenixStorybook in Chrome for the requested maintainer review and stop; no next milestone, tag, push, publication, package release or unrelated service cleanup is authorized.
+The parent acts next: continue approved autonomous discussion/research/planning/execution for Phase 266. The LiveView advisory decision is resolved with fixed versions in root and example locks; the named audit is clear of blocking findings and the example-only idna finding remains nonblocking. No routine selection question is needed. At local milestone closeout, provide the live PhoenixStorybook in Chrome for the requested maintainer review and stop; no next milestone, tag, push, publication, package release or unrelated service cleanup is authorized.
 
 ## Operator Next Steps
 
-- Plan Phase 266 from the approved Redaction scope and existing source/proof owners; execute only after the separate advisory decision resolves the recorded stop. Keep the requested live Storybook review as the milestone boundary.
+- Continue Phase 266 from its approved Redaction scope and existing source/proof owners. The separate dependency decision is resolved; keep its lock patch outside the milestone and retain the requested live Storybook review as the milestone boundary.
