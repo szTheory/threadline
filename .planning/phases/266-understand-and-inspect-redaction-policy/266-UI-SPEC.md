@@ -160,7 +160,7 @@ Evidence and owner mapping: current renderer evidence is `PolicyRedactionLive.re
 | Source | Decisions Used |
 |--------|---------------|
 | `.planning/REQUIREMENTS.md` and `266-CONTEXT.md` | Existing read-only job; preserve accurate current copy; configured zero-count versus absent/unreadable/invalid states; native Storybook task coverage; mounted proof; scope limits. |
-| `.planning/ROADMAP.md` and `.planning/STATE.md` | One task-coherent Phase 266; keep the separate dependency stop, existing preview/database ownership, and bounded affected-job review. |
+| `.planning/ROADMAP.md` and `.planning/STATE.md` | One task-coherent Phase 266; keep the completed dependency patch outside this phase, preserve existing preview/database ownership, and bound the affected-job review. |
 | `brand/BRAND.md`, `brand/brand.json`, `brand/assets/README.md` | Approved dark/light palette, type families and hierarchy, calm/exact voice, and status words before color. |
 | `lib/threadline/operator_surface/style/01_tokens.css` and `DESIGN-SYSTEM.md` | Existing semantic aliases, spacing tokens, typography roles, responsive breakpoint, and shared component boundaries. |
 | `test/threadline/brandbook_token_parity_test.exs` | Source inspection confirms the intended parity contract maps approved contrast roles, operation colors, and distinct control/divider edges to both functional theme lanes; this research did not execute the test. |

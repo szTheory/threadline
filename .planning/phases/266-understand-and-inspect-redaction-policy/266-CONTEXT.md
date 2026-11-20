@@ -6,7 +6,7 @@
 <domain>
 ## Phase Boundary
 
-Complete the existing read-only `/audit/policy/redaction` operator job with clear configured-versus-deployed meaning and inspection limits, production-rendered native PhoenixStorybook screen/state and flow examples, direct mounted proof for configured-schema zero-count explanations, and affected-job presentation review. Do not change policy semantics, SQL, capture behavior, route or public API contracts, or extend into historical-row or downstream-export claims. Dependency advisory work remains a separate release-train decision.
+Complete the existing read-only `/audit/policy/redaction` operator job with clear configured-versus-deployed meaning and inspection limits, production-rendered native PhoenixStorybook screen/state and flow examples, direct mounted proof for configured-schema zero-count explanations, and affected-job presentation review. Do not change policy semantics, SQL, capture behavior, route or public API contracts, or extend into historical-row or downstream-export claims. Dependency advisory work remains separate from this phase; the approved Plug and LiveView patch is complete, its named audit has no blocking findings, and example-only idna remains nonblocking.
 
 </domain>
 
@@ -75,6 +75,6 @@ Complete the existing read-only `/audit/policy/redaction` operator job with clea
 ## Deferred Ideas
 
 - Evidence, Coverage, Retention, adopter-led scenario expansion, broader catalog work, and measured performance or dependency-footprint changes remain for later evidence-led slices.
-- The separate LiveView advisory/version decision remains outside this phase. Preserve the current execution stop until the maintainer resolves it.
+- The Plug and LiveView advisory/version patch remains outside this phase and is complete. The named dependency audit has no blocking findings; the example-only idna finding remains nonblocking under the Elixir 1.15 support floor.
 
 </deferred>

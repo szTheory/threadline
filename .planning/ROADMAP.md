@@ -30,7 +30,7 @@ All five [requirements](REQUIREMENTS.md) form one complete read-only operator ta
 
 **Goal:** Operators can complete the existing Redaction inspection task, understand what the result establishes, and distinguish zero-count, absent, unreadable, and invalid outcomes. Maintainers can inspect the same production presentation in traceable, read-only PhoenixStorybook screen/state and flow stories.
 
-**Depends on:** Phase 265 (completed v1.53); established catalog structure from Phase 261. The separate dependency-advisory execution stop remains in force until its pending decision is resolved; it does not expand this phase.
+**Depends on:** Phase 265 (completed v1.53); established catalog structure from Phase 261. The separate Plug and LiveView dependency patch is complete and its named audit reports no blocking findings; the example-only idna finding remains nonblocking. This release-train work does not expand the phase.
 
 **Requirements:** RED-01, RED-02, RED-03, RED-04, RED-05.
 
