@@ -496,7 +496,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            "components/page/tabs.story.exs", :tabs, ~w(default alternate_selected long_labels)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.SegmentedControlStory,
            "components/page/segmented_control.story.exs", :segmented_control,
-           ~w(default alternate_selected long_labels)a}
+           ~w(default alternate_selected long_labels actor_history_window actor_history_window_max)a}
         ] do
       assert_component_story_contract!(
         story,
@@ -1433,7 +1433,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
             ThreadlinePhoenixWeb.Storybook.Components.Data.ErrorStateStory,
             "components/data/error_state.story.exs",
             :error_state,
-            ~w(generic_error long_error)a
+            ~w(generic_error invalid_actor_reference long_error)a
           },
           {
             ThreadlinePhoenixWeb.Storybook.Components.Data.LoadingStateStory,
@@ -1453,8 +1453,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
     end
 
-    [empty_history, filtered_results] =
+    empty_state_variations =
       ThreadlinePhoenixWeb.Storybook.Components.Data.EmptyStateStory.variations()
+      |> Map.new(&{&1.id, &1})
+
+    empty_history = Map.fetch!(empty_state_variations, :empty_history)
+    filtered_results = Map.fetch!(empty_state_variations, :filtered_results)
 
     assert empty_history.attributes.role == "status"
     assert Enum.any?(empty_history.slots, &String.contains?(&1, "No audit changes yet"))
@@ -1464,8 +1468,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              &String.contains?(&1, "No changes match these filters")
            )
 
-    [generic_error, long_error] =
+    error_state_variations =
       ThreadlinePhoenixWeb.Storybook.Components.Data.ErrorStateStory.variations()
+      |> Map.new(&{&1.id, &1})
+
+    generic_error = Map.fetch!(error_state_variations, :generic_error)
+    long_error = Map.fetch!(error_state_variations, :long_error)
 
     assert generic_error.slots |> Enum.join(" ") =~ "operator logs"
 
