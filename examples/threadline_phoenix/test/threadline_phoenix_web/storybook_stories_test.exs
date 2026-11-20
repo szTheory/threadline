@@ -3003,6 +3003,151 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert Enum.any?(catalog["sourceRefs"], &(&1["id"] == "storybook-coverage-screen-owner"))
   end
 
+  test "Phase266 Redaction drift and partial stories keep their meanings distinct" do
+    stories = [
+      {
+        :drift,
+        ThreadlinePhoenixWeb.Storybook.Screens.Redaction.DriftStory,
+        "screens/redaction/drift.story.exs",
+        "source-redaction-screen-drift",
+        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.DriftStory"
+      },
+      {
+        :partial,
+        ThreadlinePhoenixWeb.Storybook.Screens.Redaction.PartialStory,
+        "screens/redaction/partial.story.exs",
+        "source-redaction-screen-partial",
+        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.PartialStory"
+      }
+    ]
+
+    inventory = Jason.decode!(File.read!(@storybook_inventory_path))
+    route = Enum.find(inventory["surfaces"], &(&1["id"] == "route.redaction"))
+    catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
+    assert route
+    assert catalog
+
+    for {scene, story, story_path, source_id, locator} <- stories do
+      assert File.regular?(Path.join(@storybook_root, story_path)),
+             "expected the native Redaction #{scene} story at #{story_path}"
+
+      source = story_file!(story_path)
+      Code.ensure_loaded!(story)
+      fixture = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(scene)
+
+      assert fixture == ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(scene)
+
+      rendered = render_story(story)
+
+      assert rendered =~
+               Phoenix.LiveViewTest.render_component(
+                 fn assigns ->
+                   apply(Threadline.OperatorSurface.Live.PolicyRedactionLive, :inspection, [
+                     assigns
+                   ])
+                 end,
+                 fixture
+               )
+
+      route_ref = Enum.find(route["sourceRefs"], &(&1["id"] == source_id))
+      catalog_ref = Enum.find(catalog["sourceRefs"], &(&1["id"] == "catalog-#{source_id}"))
+      assert route_ref
+      assert catalog_ref
+      assert route_ref["path"] == "examples/threadline_phoenix/#{@storybook_root}/#{story_path}"
+      assert catalog_ref["path"] == route_ref["path"]
+      assert route_ref["locator"] == locator
+      assert catalog_ref["locator"] == locator
+      assert source =~ locator
+      assert source =~ "theme_mode=\"storybook\""
+      refute source =~ "Repo."
+      refute source =~ "phx-click"
+
+      doc = story |> apply(:doc, []) |> String.replace(~r/\s+/, " ")
+
+      for marker <- [
+            "route.redaction",
+            "job.operator-redaction-inspection",
+            "proof-redaction-1",
+            "proof-redaction-2",
+            "fixture: redaction_inspection(:#{scene})",
+            "static"
+          ] do
+        assert doc =~ marker
+      end
+    end
+
+    drift = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(:drift)
+
+    assert drift.report.summary == %{
+             drift_detected: 1,
+             could_not_introspect: 0,
+             config_matches_deployed: 0
+           }
+
+    drift_html = render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.DriftStory)
+    assert drift_html =~ "Redaction drift detected"
+    assert drift_html =~ "No deployed Threadline trigger found for configured table."
+    assert drift_html =~ "No matching deployed policy rows yet."
+
+    drift_sections =
+      Regex.scan(
+        ~r/<section\b(?=[^>]*data-testid=\"policy-section\")[^>]*>.*?<\/section>/s,
+        drift_html
+      )
+
+    assert Enum.any?(drift_sections, fn [section] ->
+             section =~ "Drift detected (1)" and
+               section =~ "No deployed Threadline trigger found for configured table."
+           end)
+
+    assert Enum.any?(drift_sections, fn [section] ->
+             section =~ "Config matches deployed (0)" and
+               section =~ "No matching deployed policy rows yet."
+           end)
+
+    partial = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(:partial)
+
+    assert partial.report.summary == %{
+             drift_detected: 0,
+             could_not_introspect: 1,
+             config_matches_deployed: 1
+           }
+
+    partial_html = render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.PartialStory)
+    assert partial_html =~ "Deployed policy could not be inspected"
+    assert partial_html =~ "Could not inspect (1)"
+    assert partial_html =~ "Config matches deployed (1)"
+    refute partial_html =~ "Configured policy matches deployed trigger policy"
+    refute partial_html =~ "private function source sentinel"
+  end
+
+  test "Phase266 Redaction boundary rendering keeps long Unicode and markup as escaped text" do
+    schema = "support_監査<record>&" <> String.duplicate("_identifier", 14)
+    error = "Choose a schema from the list; <private diagnostic> & keep this text."
+
+    html =
+      Phoenix.LiveViewTest.render_component(
+        fn assigns ->
+          apply(Threadline.OperatorSurface.Live.PolicyRedactionLive, :inspection, [assigns])
+        end,
+        %{
+          report: nil,
+          schema: schema,
+          available_schemas: ["public", schema],
+          form_error: error,
+          inspected_at: nil,
+          base_path: "/audit",
+          coverage_enabled: false,
+          evidence_enabled: false
+        }
+      )
+
+    assert html =~ "support_監査&lt;record&gt;&amp;"
+    assert html =~ "&lt;private diagnostic&gt; &amp;"
+    refute html =~ "<private diagnostic>"
+    assert html =~ "id=\"policy-redaction-schema\""
+  end
+
   defp render_story(module) do
     Phoenix.LiveViewTest.render_component(
       fn assigns -> apply(module, :render, [assigns]) end,
