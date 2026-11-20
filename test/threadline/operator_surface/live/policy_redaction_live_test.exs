@@ -184,9 +184,80 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert count_occurrences(html, "No configured policy to compare") == 4
         refute html =~ "No redaction drift detected."
+        refute html =~ "All configured tables introspected."
+        refute html =~ "No matching deployed policy rows yet."
         refute html =~ "No introspection failures."
         refute html =~ "Deployed matches config"
         refute html =~ "Deployed matches config</dt>"
+      end
+
+      test "configured matching table explains zero-count drift and inspection categories", %{
+        conn: conn
+      } do
+        prepare_support_tickets!()
+
+        Application.put_env(:threadline, :trigger_capture,
+          tables: %{
+            "support.tickets" => [
+              exclude: ["password_hash"],
+              mask: ["email"],
+              mask_placeholder: "[MASKED]"
+            ]
+          }
+        )
+
+        {:ok, _view, html} = live(conn, "/audit/policy/redaction?schema=support")
+        report = RedactionPresenter.build(repo: Repo, schema: "support")
+
+        assert Enum.map(report.tables, & &1.table) == ["support.tickets"]
+        assert report.summary.drift_detected == 0
+        assert report.summary.could_not_introspect == 0
+        assert report.summary.config_matches_deployed == 1
+
+        assert_empty_policy_section(
+          html,
+          "Drift detected (0)",
+          "No redaction drift detected."
+        )
+
+        assert_empty_policy_section(
+          html,
+          "Could not inspect (0)",
+          "All configured tables introspected."
+        )
+
+        assert html =~
+                 "Configured: host application policy. Deployed: current database trigger definition."
+
+        assert html =~ "This inspection compares current deployed trigger definitions only."
+
+        assert html =~
+                 "It does not establish whether historical audit rows or downstream exports were redacted."
+
+        refute html =~ "No configured policy to compare"
+      end
+
+      test "configured missing-trigger table explains zero-count deployed matches", %{conn: conn} do
+        prepare_support_tickets!()
+        Repo.query!(TriggerSQL.drop_trigger("support.tickets"))
+        Application.put_env(:threadline, :trigger_capture, tables: %{"support.tickets" => []})
+
+        {:ok, _view, html} = live(conn, "/audit/policy/redaction?schema=support")
+        report = RedactionPresenter.build(repo: Repo, schema: "support")
+
+        assert Enum.map(report.tables, & &1.table) == ["support.tickets"]
+        assert report.summary.drift_detected == 1
+        assert report.summary.could_not_introspect == 0
+        assert report.summary.config_matches_deployed == 0
+
+        assert_empty_policy_section(
+          html,
+          "Config matches deployed (0)",
+          "No matching deployed policy rows yet."
+        )
+
+        assert html =~ "No deployed Threadline trigger found for configured table."
+        refute html =~ "No configured policy to compare"
       end
 
       test "unexpected list validation and report errors never render diagnostics or successful time",
@@ -681,6 +752,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       Regex.scan(~r/class="tl-policy__table">([^<]+)</, body, capture: :all_but_first)
       |> List.flatten()
+    end
+
+    defp assert_empty_policy_section(html, heading, explanation) do
+      section =
+        html
+        |> then(
+          &Regex.scan(~r/<section\b[^>]*data-testid="policy-section"[^>]*>.*?<\/section>/s, &1)
+        )
+        |> Enum.map(&List.first/1)
+        |> Enum.find(&String.contains?(&1, ~s(<h3 class="tl-section__title">#{heading}</h3>)))
+
+      assert section =~ ~s(<h3 class="tl-section__title">#{heading}</h3>)
+      assert section =~ ~s(<p class="tl-policy__empty">#{explanation}</p>)
     end
 
     defp row_html(html, table) do
