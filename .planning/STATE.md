@@ -2,11 +2,15 @@
 gsd_state_version: "1.0"
 milestone: v1.54
 milestone_name: Redaction inspection task craft
+current_phase: 266
+current_phase_name: Understand and Inspect Redaction Policy
 status: planning
-last_updated: "2026-11-20T17:52:57.989Z"
+stopped_at: v1.54 roadmap created; Phase 266 ready for planning; separate dependency execution stop preserved
+last_updated: "2026-11-20"
 last_activity: 2026-11-20
+last_activity_desc: Roadmap established with all five requirements assigned to Phase 266
 progress:
-  total_phases: 0
+  total_phases: 1
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,15 +24,16 @@ progress:
 See [PROJECT](PROJECT.md), [REQUIREMENTS](REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). v1.54 is active.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.54 is scoped to the existing Redaction inspection job. Requirements are defined; phase roadmap approval and execution remain.
+**Current focus:** Phase 266 — Understand and Inspect Redaction Policy. The approved v1.54 scope has one coherent phase covering all five requirements; no phase plans or implementation have started.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-11-20 — Milestone v1.54 started
+Phase: 266 (Understand and Inspect Redaction Policy; 1 of 1 in v1.54) — ready for planning
+Plan: Not started; plan count TBD
+Status: Ready to plan; separate dependency execution stop preserved
+Last activity: 2026-11-20 — Roadmap created; 5/5 requirements mapped exactly once
 
+Progress: [░░░░░░░░░░] 0% of v1.54 phases accepted (0/1 phases complete)
 
 ## Performance Metrics
 
@@ -38,9 +43,9 @@ v1.53 completed two phases, two plans, and three tasks. Total elapsed time and t
 
 ### Decisions
 
-- v1.53 covered only `job.operator-actor-inspection` at `/actors/:kind/:id`, as mapped in the [canonical journey inventory](../examples/threadline_phoenix/e2e/support/operator-journey-inventory.json).
-- Phase 264 owns actor identity/scope/window language, activity outcomes, transaction summaries, approved-brand presentation, native Storybook stories, fixtures, and inventory traceability. Phase 265 owns the mounted actor-to-transaction-to-Timeline task and changed-slice accessibility.
-- Preserve current public API, authorization, organization-scope, query, and route behavior unless executable evidence shows a concrete task blocker and the scope is recorded before changing it.
+- The maintainer selected v1.54 and authorized autonomous delivery through local milestone closeout. Phase 266 owns RED-01–05 for the existing `/audit/policy/redaction` inspection only; all prior phases through 265 are archived. The stale initializer history projection must not reset phase numbering.
+- Review existing zero-count copy before changing it. Add faithful native screen/state and flow stories plus direct mounted configured-schema zero-count assertions; preserve admin authorization, no-policy/unreadable/invalid distinctions and no-leak proof. Keep ordinary fixtures separate from canaries/stress data.
+- Preserve policy semantics/SQL, capture and public API/route contracts. Historical scrubbing, downstream-export/compliance claims, broad tenant renames, parallel registries and dependency/advisory work are outside v1.54.
 - PhoenixStorybook is the live visual iteration surface. Keep story metadata outside `.threadline-ui`, previews bound to shared production renderers, and mounted claims with mounted tests. Check the saved Storybook mode and live root class before diagnosing dark previews.
 - The UI program spans multiple milestones. Apply approved-brand and Impeccable judgment from component through complete flow; reuse shared components and meaningful variants; review task language, hierarchy, alignment, affordances, plausible data, and state-specific actions. Maintainer review is design steering, not manual behavior UAT.
 - Fablebook books are scenario inspiration, not a white-label target. Add or rename adopter examples only when a concrete job benefits; keep ordinary fictional data separate from sensitive-data stress cases and make no compliance claims. Custom SVG icons remain evidence-gated.
@@ -58,7 +63,7 @@ v1.53 completed two phases, two plans, and three tasks. Total elapsed time and t
 - Previously consumed full-root, default-browser, local-real-zoom, native-clipboard, foreground, and explicit no-retry/attempt stops remain consumed. Scoped checks may proceed only within their existing authority; no stop is renewed here.
 - Historical root-suite failures remain unresolved and the v1.51 full 144-case browser owner was not rerun. Do not claim a current full-suite pass.
 - The authorized Plug lock update removed the Plug advisory, but the required dependency audit still reports a blocking Phoenix LiveView advisory. A separate version-bump decision is pending; do not include dependency repair in v1.54 or claim the audit is clean.
-- v1.51's below-threshold security findings, visual recommendations, and medium `idna`/`plug` advisories remain as recorded in its archive. They do not automatically enter v1.53.
+- v1.51's below-threshold security findings, visual recommendations, and historical advisories remain as recorded in its archive. They do not automatically enter v1.54.
 
 ## Deferred Items
 
@@ -77,15 +82,14 @@ The v1.53 closeout scan found zero open items and retained 85 acknowledgments (t
 
 Last session: 2026-11-20
 
-Stopped at: v1.54 requirements are defined in the authoritative checkout; finish the roadmap, then continue through `$gsd-autonomous` once the separate dependency-audit decision is resolved. The live Storybook and isolated Postgres services remain running.
+Stopped at: v1.54 roadmap created; Phase 266 is ready for planning. The parent presents the concrete roadmap and continues the approved workflow. Preserve the separate dependency-audit stop before execution until its decision resolves. Live Storybook and isolated Postgres remain running.
 
 Resume file: None
 
 ## Next Actor
 
-The maintainer approved v1.54 scope and `$gsd-autonomous` in this authoritative checkout. Complete the milestone requirements and roadmap, then run autonomous discussion, planning, execution, verification, and reviews through closeout. A new blocking LiveView advisory surfaced in the separately authorized dependency audit; wait for the maintainer's answer before phase execution. Do not resume v1.51 from the stale checkout. Keep the port 4100 Storybook and isolated Postgres on port 5433 running. Do not use port 5432. Dependency findings stay outside v1.54. No tag, push, publication, package release, or unrelated service cleanup is authorized.
+The parent acts next: present the roadmap and continue approved autonomous discussion/planning for Phase 266. A blocking LiveView advisory has a separate pending decision; retain the recorded stop before phase execution until resolved. No routine selection question is needed. At local milestone closeout, provide the live PhoenixStorybook in Chrome for the requested maintainer review and stop; no next milestone, tag, push, publication, package release or unrelated service cleanup is authorized.
 
 ## Operator Next Steps
 
-
-- Resolve the separate LiveView version-bump decision, finish milestone roadmap setup, and run `$gsd-autonomous` for v1.54. Stop at the requested live PhoenixStorybook review; do not start another milestone.
+- Plan Phase 266 from the approved Redaction scope and existing source/proof owners; execute only after the separate advisory decision resolves the recorded stop. Keep the requested live Storybook review as the milestone boundary.

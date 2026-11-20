@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [ ] **v1.54 Redaction inspection task craft** — Approved bounded inspection job at `/audit/policy/redaction`; Phase 266 is ready for planning. No package release, tag, push, or publication.
 - [x] **v1.53 Actor History task craft** — Completed locally 2026-11-20; 2 phases, 2 plans, 3 tasks, 9/9 requirements. Audit `tech_debt`; no requirement, integration, or flow blockers. Two backlog seeds were acknowledged for carry-forward. No tag, package release, push, or publication. See [requirements](milestones/v1.53-REQUIREMENTS.md), [audit](milestones/v1.53-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.53-ROADMAP.md).
 - [x] **v1.52 Task-coherent UI craft: Export lifecycle** — Completed 2026-11-19; 2 phases, 2 plans, 5 tasks, 7/7 requirements. Audit `tech_debt`, with no requirement, integration, or flow blockers. Local planning milestone; no package release. [Roadmap](milestones/v1.52-ROADMAP.md), [requirements](milestones/v1.52-REQUIREMENTS.md), [audit](milestones/v1.52-MILESTONE-AUDIT.md).
 - [x] **v1.51 PhoenixStorybook Catalog Structure and Granularity** — Archived 2026-11-19; 3 phases, 22 plans, 32 tasks, 8/8 requirements. Audit `tech_debt`; closeout `verified_closeout`. [Roadmap](milestones/v1.51-ROADMAP.md), [requirements](milestones/v1.51-REQUIREMENTS.md), [audit](milestones/v1.51-MILESTONE-AUDIT.md).
@@ -11,13 +12,66 @@
 
 Earlier milestones are indexed in [MILESTONES](MILESTONES.md).
 
-## Current Direction
+## v1.54 — Redaction inspection task craft
 
-No milestone is active. v1.53 Actor History task craft is complete and archived as a local planning milestone; its scope, phase evidence, and limitations are in the [archive](milestones/v1.53-ROADMAP.md) and [audit](milestones/v1.53-MILESTONE-AUDIT.md). The recommended next candidate is a bounded Redaction inspection slice, pending fresh milestone scoping; see the [ranked milestone arc](MILESTONE-ARC.md).
+## Overview
 
-The canonical operator journey inventory remains the single source for routes, jobs, actors, states, fixtures, sources, and proof owners. Continue the UI program through bounded, task-first work from shared components through complete flows. PhoenixStorybook is the live visual surface; keep mounted behavior claims with their mounted proof owners. This roadmap records completed milestones; the arc holds ranked future candidates.
+Help an operator compare configured redaction policy with currently deployed database behavior at the existing `/audit/policy/redaction` route, understand the inspection result and its limits, and distinguish configured zero-count categories from unavailable or invalid outcomes. Current production copy already distinguishes empty categories; review its task clarity before changing labels. This is a catalog and direct-proof gap, not an established policy defect, data leak, or compliance gap.
+
+All five [requirements](REQUIREMENTS.md) form one complete read-only operator task, so one phase delivers the production presentation, faithful native screen/state and flow stories, and affected mounted proof together. The [canonical operator journey inventory](../examples/threadline_phoenix/e2e/support/operator-journey-inventory.json) remains the sole route/job/actor/state/fixture/source/proof ledger. Use the accepted [scoping synthesis](research/2026-11-20-next-milestone-scoping.md); this is one increment in the continuing UI program.
+
+## Phases
+
+- [ ] **Phase 266: Understand and Inspect Redaction Policy** — Make configured-versus-deployed results and their limits clear across the production screen, native Storybook states and task guide, with direct mounted state and affected-job accessibility proof.
+
+## Phase Details
+
+### Phase 266: Understand and Inspect Redaction Policy
+
+**Goal:** Operators can complete the existing Redaction inspection task, understand what the result establishes, and distinguish zero-count, absent, unreadable, and invalid outcomes. Maintainers can inspect the same production presentation in traceable, read-only PhoenixStorybook screen/state and flow stories.
+
+**Depends on:** Phase 265 (completed v1.53); established catalog structure from Phase 261. The separate dependency-advisory execution stop remains in force until its pending decision is resolved; it does not expand this phase.
+
+**Requirements:** RED-01, RED-02, RED-03, RED-04, RED-05.
+
+**Success Criteria** (what must be TRUE):
+
+1. On the mounted Redaction screen, an operator can understand the configured-versus-deployed result, configured zero-count categories and their exact explanations, and the limits of the inspection. The presentation makes clear that it does not establish historical-row scrubbing or downstream-export outcomes; existing labels change only when task review identifies concrete ambiguity.
+2. A maintainer can browse a native Redaction screen/state story rendered by the production presentation with ordinary deterministic policy data and separately named meaningful outcomes. Ordinary fixtures are distinct from sensitive-value canaries and stress data.
+3. A maintainer can follow a native Redaction user-flow guide connected to the existing canonical route/job/fixture/proof inventory. Storybook purpose, provenance and limitations remain outside `.threadline-ui`, and the static examples are explicitly read-only.
+4. The mounted job retains its existing admin authorization, no-policy, unreadable-deployment, invalid-schema and no-leak outcomes, while direct assertions establish configured-schema zero-count headings and exact explanatory copy. Real routing, data reads, refresh and focus claims remain with mounted owners.
+5. An operator can read and complete the affected inspection task using the keyboard and at supported narrow and wide widths in light and dark themes, with visible focus, understandable non-color status cues, accessible controls and approved brand hierarchy. Review covers the affected production components and complete screen/task without making whole-catalog or universal accessibility claims.
+
+**Plans:** TBD
+**UI hint:** yes
+
+**Delivery and evidence boundary:** Read the approved `brand/` sources and apply Impeccable judgment before visual edits. Start with `lib/threadline/operator_surface/live/policy_redaction_live.ex`, its mounted owner at `test/threadline/operator_surface/live/policy_redaction_live_test.exs`, the existing route-state journey and canonical inventory. Reuse or minimally extract production rendering; do not duplicate a screen or simulate live behavior in static stories. Use PhoenixStorybook's native levels and normal documentation presentation. Preserve the existing state distinctions and no-leak proof; fixture canaries establish non-disclosure, not ordinary task comprehension.
+
+## Verification and Scope Rules
+
+- Use cheap affected source/fixture/inventory parsing, formatting and exact test selection before longer checks. Reuse the existing mounted Redaction, route-state, story and accessibility owners at the boundary each can observe; no new recurring CI lane or dependency is justified by this roadmap.
+- Bind changed-slice visual evidence to current source/rendered assets, story or route, fixture/state, theme, viewport and zoom. Separate copy/design judgment, static rendering, mounted behavior and accessibility evidence. Establish the supported narrow/wide selections during phase planning; avoid a full-catalog screenshot sweep.
+- Keep the authoritative checkout's Storybook on port 4100 and isolated task database on port 5433. Do not duplicate or stop the active preview, use shared PostgreSQL port 5432, or renew consumed full-root/default-browser/local-real-zoom/native-clipboard/foreground/no-retry windows. If changed embedded CSS requires a preview restart, coordinate one bounded restart and verify the served source before handoff.
+- The separate dependency-advisory decision and its recorded execution stop remain outside v1.54. Preserve it until resolved; this roadmap does not authorize a dependency update or risk acceptance.
+- Exclude policy semantics/SQL, capture behavior, public API/route changes, historical scrubbing, downstream-export/compliance claims, broad Acme/Globex renames, React/Fablebook, speculative adapters, parallel registries, broad catalog work and dependency/advisory work.
+- Autonomous authorization covers this selected milestone's ordinary discussion, planning, implementation, focused tests, reviews, fixes and local closeout within existing limits. At completion, keep the correct live PhoenixStorybook preview available, open it in Chrome for the requested maintainer review, and stop. That review is design steering, not manual behavior UAT. Do not start another milestone, tag, push, publish or release.
+
+## Progress
+
+| Phase | Milestone | Plans Complete | Status | Completed |
+| --- | --- | --- | --- | --- |
+| 266. Understand and Inspect Redaction Policy | v1.54 | 0/TBD | Not started | - |
+
+**Coverage:** 5/5 v1 requirements map exactly once to Phase 266. No orphaned or duplicate ownership. No implementation or phase execution is claimed complete.
 
 ## Completed Phase Summary
+
+<details>
+<summary>✅ v1.53 Actor History task craft (Phases 264–265, completed 2026-11-20)</summary>
+
+Two phases, two plans, three tasks and 9/9 requirements completed locally. The audit records no requirement, integration or flow blockers and preserves narrow evidence debt and acknowledged backlog seeds. See the [archive](milestones/v1.53-ROADMAP.md) and [audit](milestones/v1.53-MILESTONE-AUDIT.md).
+
+</details>
 
 <details>
 <summary>✅ v1.52 Task-coherent UI craft: Export lifecycle (Phases 262–263, completed 2026-11-19)</summary>

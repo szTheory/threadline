@@ -41,8 +41,10 @@ This milestone closes a catalog and proof gap in an existing read-only operator 
 
 | Requirement | Phase | Verification |
 | --- | --- | --- |
-| RED-01 | TBD | TBD |
-| RED-02 | TBD | TBD |
-| RED-03 | TBD | TBD |
-| RED-04 | TBD | TBD |
-| RED-05 | TBD | TBD |
+| RED-01 | Phase 266 | Pending |
+| RED-02 | Phase 266 | Pending |
+| RED-03 | Phase 266 | Pending |
+| RED-04 | Phase 266 | Pending |
+| RED-05 | Phase 266 | Pending |
+
+Coverage: 5/5 v1 requirements map exactly once to Phase 266; no orphaned or duplicate ownership. Verification is pending phase planning and execution.
