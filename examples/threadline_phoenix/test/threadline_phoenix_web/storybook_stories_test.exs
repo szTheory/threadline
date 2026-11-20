@@ -3121,6 +3121,146 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute partial_html =~ "private function source sentinel"
   end
 
+  test "Phase266 Redaction no-policy, unavailable and invalid-schema stories stay distinct" do
+    stories = [
+      {
+        :no_policy,
+        ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory,
+        "screens/redaction/no_policy.story.exs",
+        "source-redaction-screen-no-policy",
+        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory"
+      },
+      {
+        :unavailable,
+        ThreadlinePhoenixWeb.Storybook.Screens.Redaction.UnavailableStory,
+        "screens/redaction/unavailable.story.exs",
+        "source-redaction-screen-unavailable",
+        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.UnavailableStory"
+      },
+      {
+        :invalid_schema,
+        ThreadlinePhoenixWeb.Storybook.Screens.Redaction.InvalidSchemaStory,
+        "screens/redaction/invalid_schema.story.exs",
+        "source-redaction-screen-invalid-schema",
+        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.InvalidSchemaStory"
+      }
+    ]
+
+    inventory = Jason.decode!(File.read!(@storybook_inventory_path))
+    route = Enum.find(inventory["surfaces"], &(&1["id"] == "route.redaction"))
+    catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
+    assert route
+    assert catalog
+
+    for {scene, story, story_path, source_id, locator} <- stories do
+      assert File.regular?(Path.join(@storybook_root, story_path)),
+             "expected the native Redaction #{scene} story at #{story_path}"
+
+      source = story_file!(story_path)
+      Code.ensure_loaded!(story)
+      fixture = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(scene)
+
+      assert fixture == ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(scene)
+
+      rendered = render_story(story)
+
+      assert rendered =~
+               Phoenix.LiveViewTest.render_component(
+                 fn assigns ->
+                   apply(Threadline.OperatorSurface.Live.PolicyRedactionLive, :inspection, [
+                     assigns
+                   ])
+                 end,
+                 fixture
+               )
+
+      route_ref = Enum.find(route["sourceRefs"], &(&1["id"] == source_id))
+      catalog_ref = Enum.find(catalog["sourceRefs"], &(&1["id"] == "catalog-#{source_id}"))
+      assert route_ref
+      assert catalog_ref
+      assert route_ref["path"] == "examples/threadline_phoenix/#{@storybook_root}/#{story_path}"
+      assert catalog_ref["path"] == route_ref["path"]
+      assert route_ref["locator"] == locator
+      assert catalog_ref["locator"] == locator
+      assert source =~ locator
+      assert source =~ "theme_mode=\"storybook\""
+      refute source =~ "Repo."
+      refute source =~ "phx-click"
+
+      doc = story |> apply(:doc, []) |> String.replace(~r/\s+/, " ")
+
+      for marker <- [
+            "route.redaction",
+            "job.operator-redaction-inspection",
+            "proof-redaction-1",
+            "proof-redaction-2",
+            "Fixture: `redaction_inspection(:#{scene})`",
+            "static"
+          ] do
+        assert doc =~ marker
+      end
+    end
+
+    no_policy = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(:no_policy)
+    assert no_policy.report.tables == []
+
+    no_policy_html = render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory)
+    assert no_policy_html =~ "No configured policy to compare"
+    assert no_policy_html =~ "No configured redaction policies were found for this inspection."
+    refute no_policy_html =~ "No matching deployed policy rows yet."
+    refute no_policy_html =~ "All configured tables introspected."
+    refute no_policy_html =~ "No redaction drift detected."
+    refute no_policy_html =~ "Configured policy matches deployed trigger policy"
+
+    unavailable = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(:unavailable)
+    assert unavailable.report == nil
+    assert unavailable.form_error == nil
+
+    unavailable_html =
+      render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.UnavailableStory)
+
+    assert unavailable_html =~ "role=\"alert\" aria-label=\"Policy inspection unavailable\""
+    assert unavailable_html =~ "Policy inspection unavailable"
+    assert unavailable_html =~ "Retry the inspection before treating policy as matched."
+    refute unavailable_html =~ "Configured policy matches deployed trigger policy"
+    assert unavailable_html =~ "Refresh policy inspection"
+
+    invalid = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(:invalid_schema)
+    assert invalid.report == nil
+    assert invalid.form_error == "Choose a schema from the list."
+
+    invalid_html =
+      render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.InvalidSchemaStory)
+
+    assert invalid_html =~
+             "Could not load redaction policy for missing: Choose a schema from the list."
+
+    assert invalid_html =~ "Choose a schema from the list or use public schema."
+    assert invalid_html =~ "Use public schema"
+    assert invalid_html =~ "aria-label=\"Redaction host schema\""
+    assert invalid_html =~ "Apply schema"
+    refute invalid_html =~ "Refresh policy inspection"
+
+    boundary_html =
+      Phoenix.LiveViewTest.render_component(
+        fn assigns ->
+          apply(Threadline.OperatorSurface.Live.PolicyRedactionLive, :inspection, [assigns])
+        end,
+        invalid
+        |> Map.put(:schema, "support_監査<schema>&")
+        |> Map.put(:form_error, "Choose a schema; <private diagnostic> & retain this text.")
+      )
+
+    assert boundary_html =~ "Could not load redaction policy for support_監査&lt;schema&gt;&amp;"
+    assert boundary_html =~ "&lt;private diagnostic&gt; &amp; retain this text."
+    refute boundary_html =~ "<private diagnostic>"
+
+    ordinary_html = render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory)
+    assert ordinary_html =~ "phx-disable-with=\"Inspecting policy…\""
+    assert ordinary_html =~ "Drift detected (0)"
+    assert ordinary_html =~ "Config matches deployed (2)"
+  end
+
   test "Phase266 Redaction boundary rendering keeps long Unicode and markup as escaped text" do
     schema = "support_監査<record>&" <> String.duplicate("_identifier", 14)
     error = "Choose a schema from the list; <private diagnostic> & keep this text."
