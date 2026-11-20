@@ -2884,6 +2884,114 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     )
   end
 
+  test "Phase266 Redaction ordinary story renders production inspection from a deterministic fixture" do
+    story_path = "screens/redaction/ordinary.story.exs"
+
+    assert File.regular?(Path.join(@storybook_root, story_path)),
+           "expected the curated ordinary Redaction story at #{story_path}"
+
+    story_source = story_file!(story_path)
+    story = ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory
+    Code.ensure_loaded!(story)
+
+    fixture = apply(ThreadlinePhoenixWeb.Storybook.Fixtures, :redaction_inspection, [:ordinary])
+    assert fixture == apply(ThreadlinePhoenixWeb.Storybook.Fixtures, :redaction_inspection, [:ordinary])
+
+    assert fixture.report.summary == %{
+             drift_detected: 0,
+             could_not_introspect: 0,
+             config_matches_deployed: 2
+           }
+
+    assert Enum.map(fixture.report.tables, &{&1.table, &1.status}) == [
+             {"delivery_attempts", :config_matches_deployed},
+             {"delivery_stops", :config_matches_deployed}
+           ]
+
+    inspection_html =
+      Phoenix.LiveViewTest.render_component(
+        fn assigns ->
+          apply(Threadline.OperatorSurface.Live.PolicyRedactionLive, :inspection, [assigns])
+        end,
+        fixture
+      )
+
+    html = render_story(story)
+    assert html =~ inspection_html
+    assert html =~ "Drift detected (0)"
+    assert html =~ "No redaction drift detected."
+    assert html =~ "Could not inspect (0)"
+    assert html =~ "All configured tables introspected."
+    assert html =~ "Config matches deployed (2)"
+    assert html =~ "Configured: host application policy. Deployed: current database trigger definition."
+
+    assert html =~
+             "This inspection compares current deployed trigger definitions only. It does not establish whether historical audit rows or downstream exports were redacted."
+
+    assert html =~ "delivery_attempts"
+    assert html =~ "delivery_stops"
+    assert html =~ "recipient_email"
+    assert html =~ "[REDACTED]"
+    assert length(Regex.scan(~r/data-testid="policy-section"/, html)) == 3
+    assert length(Regex.scan(~r/class="tl-policy__row/, html)) == 2
+    assert html =~ "inert"
+    refute html =~ "Storybook documentation only"
+
+    doc = apply(story, :doc, [])
+
+    for marker <- [
+          "route.redaction",
+          "job.operator-redaction-inspection",
+          "proof-redaction-1",
+          "proof-redaction-2",
+          "redaction_inspection(:ordinary)",
+          "does not establish authorization",
+          "does not query host data"
+        ] do
+      assert doc =~ marker
+    end
+
+    assert story_source =~ "PolicyRedactionLive.inspection"
+    assert story_source =~ "theme_mode=\"storybook\""
+    refute story_source =~ "Repo."
+    refute story_source =~ "handle_event("
+    refute story_source =~ "phx-click"
+
+    inventory = Jason.decode!(File.read!(@storybook_inventory_path))
+    route = Enum.find(inventory["surfaces"], &(&1["id"] == "route.redaction"))
+    catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
+    assert route
+    assert catalog
+
+    for {id, path, locator} <- [
+          {
+            "source-redaction-screen-ordinary",
+            "examples/threadline_phoenix/storybook/screens/redaction/ordinary.story.exs",
+            "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory"
+          },
+          {
+            "source-redaction-fixture-ordinary",
+            "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
+            "def redaction_inspection(:ordinary) do"
+          }
+        ] do
+      route_source = Enum.find(route["sourceRefs"], &(&1["id"] == id))
+      catalog_source = Enum.find(catalog["sourceRefs"], &(&1["id"] == "catalog-#{id}"))
+      assert route_source
+      assert catalog_source
+      assert route_source["path"] == path
+      assert route_source["locator"] == locator
+      assert catalog_source["path"] == path
+      assert catalog_source["locator"] == locator
+      source = File.read!(Path.expand("../../../../#{path}", __DIR__))
+      assert source =~ locator
+    end
+
+    assert Enum.any?(route["proofRefs"], &(&1["id"] == "proof-redaction-1"))
+    assert Enum.any?(route["proofRefs"], &(&1["id"] == "proof-redaction-2"))
+    assert Enum.any?(catalog["sourceRefs"], &(&1["id"] == "storybook-coverage-screen-owner"))
+  end
+
   defp render_story(module) do
     Phoenix.LiveViewTest.render_component(
       fn assigns -> apply(module, :render, [assigns]) end,
