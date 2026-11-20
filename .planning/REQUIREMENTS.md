@@ -19,7 +19,7 @@ This milestone closes a catalog and proof gap in an existing read-only operator 
 
 ### Mounted behavior and data boundaries
 
-- [ ] **RED-04**: The mounted Redaction owner asserts configured-schema zero-count headings and their exact explanatory copy while retaining distinct authorization, no-policy, unreadable-deployment, invalid-schema, and no-leak proof. Ordinary policy fixtures remain separate from sensitive-value canaries and stress data.
+- [x] **RED-04**: The mounted Redaction owner asserts configured-schema zero-count headings and their exact explanatory copy while retaining distinct authorization, no-policy, unreadable-deployment, invalid-schema, and no-leak proof. Ordinary policy fixtures remain separate from sensitive-value canaries and stress data.
 
 ### Affected-job presentation
 
@@ -44,7 +44,7 @@ This milestone closes a catalog and proof gap in an existing read-only operator 
 | RED-01 | Phase 266 | Pending |
 | RED-02 | Phase 266 | Pending |
 | RED-03 | Phase 266 | Pending |
-| RED-04 | Phase 266 | Pending |
+| RED-04 | Phase 266 | Plan 266-01 mounted owner — 20 tests, 0 failures |
 | RED-05 | Phase 266 | Pending |
 
-Coverage: 5/5 v1 requirements map exactly once to Phase 266; no orphaned or duplicate ownership. Verification is pending phase planning and execution.
+Coverage: 5/5 v1 requirements map exactly once to Phase 266; no orphaned or duplicate ownership. RED-04 is verified by Plan 266-01; the remaining phase requirements stay pending Plans 266-02/03 and phase-level review.

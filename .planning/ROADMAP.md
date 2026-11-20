@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- [ ] **v1.54 Redaction inspection task craft** — Approved bounded inspection job at `/audit/policy/redaction`; Phase 266 has three verified plans and is ready for execution. No package release, tag, push, or publication.
+- [ ] **v1.54 Redaction inspection task craft** — Approved bounded inspection job at `/audit/policy/redaction`; Plan 266-01 is complete and Plans 266-02/03 remain. No package release, tag, push, or publication.
 - [x] **v1.53 Actor History task craft** — Completed locally 2026-11-20; 2 phases, 2 plans, 3 tasks, 9/9 requirements. Audit `tech_debt`; no requirement, integration, or flow blockers. Two backlog seeds were acknowledged for carry-forward. No tag, package release, push, or publication. See [requirements](milestones/v1.53-REQUIREMENTS.md), [audit](milestones/v1.53-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.53-ROADMAP.md).
 - [x] **v1.52 Task-coherent UI craft: Export lifecycle** — Completed 2026-11-19; 2 phases, 2 plans, 5 tasks, 7/7 requirements. Audit `tech_debt`, with no requirement, integration, or flow blockers. Local planning milestone; no package release. [Roadmap](milestones/v1.52-ROADMAP.md), [requirements](milestones/v1.52-REQUIREMENTS.md), [audit](milestones/v1.52-MILESTONE-AUDIT.md).
 - [x] **v1.51 PhoenixStorybook Catalog Structure and Granularity** — Archived 2026-11-19; 3 phases, 22 plans, 32 tasks, 8/8 requirements. Audit `tech_debt`; closeout `verified_closeout`. [Roadmap](milestones/v1.51-ROADMAP.md), [requirements](milestones/v1.51-REQUIREMENTS.md), [audit](milestones/v1.51-MILESTONE-AUDIT.md).
@@ -43,6 +43,9 @@ All five [requirements](REQUIREMENTS.md) form one complete read-only operator ta
 5. An operator can read and complete the affected inspection task using the keyboard and at supported narrow and wide widths in light and dark themes, with visible focus, understandable non-color status cues, accessible controls and approved brand hierarchy. Review covers the affected production components and complete screen/task without making whole-catalog or universal accessibility claims.
 
 **Plans:**
+- [x] 266-01-PLAN.md
+- [ ] 266-02-PLAN.md
+- [ ] 266-03-PLAN.md
 
 - **Wave 1:** [266-01 — ordinary production screen and mounted zero-count proof](phases/266-understand-and-inspect-redaction-policy/266-01-PLAN.md)
 - **Wave 2** *(blocked on Wave 1)*: [266-02 — distinct Redaction outcome stories](phases/266-understand-and-inspect-redaction-policy/266-02-PLAN.md)
@@ -71,7 +74,7 @@ All five [requirements](REQUIREMENTS.md) form one complete read-only operator ta
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 | --- | --- | --- | --- | --- |
-| 266. Understand and Inspect Redaction Policy | v1.54 | 0/3 | Ready to execute | - |
+| 266. Understand and Inspect Redaction Policy | v1.54 | 1/3 | In Progress | - |
 
 **Coverage:** 5/5 v1 requirements map exactly once to Phase 266. No orphaned or duplicate ownership. No implementation or phase execution is claimed complete.
 
