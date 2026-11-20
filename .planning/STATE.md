@@ -1,40 +1,38 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.53
-status: Awaiting next milestone
-stopped_at: v1.53 archived; next milestone scoping pending
-last_updated: "2026-11-20T16:43:04Z"
+milestone: v1.54
+milestone_name: Redaction inspection task craft
+status: planning
+last_updated: "2026-11-20T17:52:57.989Z"
 last_activity: 2026-11-20
-last_activity_desc: v1.53 archive reconciled; next milestone remains unselected
-state_head: bd2ef7615a8e5c0958954c383a4826aedf5ee974
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-milestone_name: Actor History task craft
-current_phase: null
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Threadline
 
 ## Project Reference
 
-See [PROJECT](PROJECT.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). No milestone requirements are active.
+See [PROJECT](PROJECT.md), [REQUIREMENTS](REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). v1.54 is active.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.53 Actor History is archived. Select and scope the next bounded milestone from the ranked arc; continue in this checkout.
+**Current focus:** v1.54 is scoped to the existing Redaction inspection job. Requirements are defined; phase roadmap approval and execution remain.
 
 ## Current Position
 
-Phase: —
+Phase: Not started (defining requirements)
 Plan: —
-Status: No milestone active; v1.53 archived
-Last activity: 2026-11-20 — Milestone v1.53 completed and archived
+Status: Defining requirements
+Last activity: 2026-11-20 — Milestone v1.54 started
+
 
 ## Performance Metrics
 
-v1.53 completed two phases, two plans, and three tasks. Total elapsed time and token use were not measured; do not infer them from partial plan timings. Focused mounted-flow, accessibility, and Storybook checks and their limits are recorded in its archive. The full root suite and full 144-case browser owner were not rerun.
+v1.53 completed two phases, two plans, and three tasks. Total elapsed time and token use were not measured; do not infer them from partial plan timings. Focused mounted-flow, accessibility, and Storybook checks and their limits are recorded in its archive. The full root suite and full 144-case browser owner were not rerun. v1.54 has no executed phase checks yet.
 
 ## Accumulated Context
 
@@ -50,7 +48,7 @@ v1.53 completed two phases, two plans, and three tasks. Total elapsed time and t
 
 ### Pending Todos
 
-- Revalidate configured-schema zero-count Redaction states against current code, the mounted proof owner, and the canonical inventory during the next milestone's scope discussion; do not treat the historical copy note as a confirmed defect.
+- v1.54 is limited to Redaction inspection task craft and state proof. Existing empty-category copy is present; add direct configured-schema zero-count assertions and native screen/flow stories without claiming a policy defect or leak.
 - Keep domain-clear adopter scenarios as a later candidate. Do not rename Acme or Globex without mapping a concrete job and expected coverage benefit.
 
 ### Blockers and Concerns
@@ -59,6 +57,7 @@ v1.53 completed two phases, two plans, and three tasks. Total elapsed time and t
 - Keep the current PhoenixStorybook server on port 4100 and isolated Postgres service on port 5433 running; do not stop or duplicate the preview while continuing this work.
 - Previously consumed full-root, default-browser, local-real-zoom, native-clipboard, foreground, and explicit no-retry/attempt stops remain consumed. Scoped checks may proceed only within their existing authority; no stop is renewed here.
 - Historical root-suite failures remain unresolved and the v1.51 full 144-case browser owner was not rerun. Do not claim a current full-suite pass.
+- The authorized Plug lock update removed the Plug advisory, but the required dependency audit still reports a blocking Phoenix LiveView advisory. A separate version-bump decision is pending; do not include dependency repair in v1.54 or claim the audit is clean.
 - v1.51's below-threshold security findings, visual recommendations, and medium `idna`/`plug` advisories remain as recorded in its archive. They do not automatically enter v1.53.
 
 ## Deferred Items
@@ -78,15 +77,15 @@ The v1.53 closeout scan found zero open items and retained 85 acknowledgments (t
 
 Last session: 2026-11-20
 
-Stopped at: v1.53 locally archived; no milestone is active. The live Storybook and isolated Postgres services remain running for the maintainer.
+Stopped at: v1.54 requirements are defined in the authoritative checkout; finish the roadmap, then continue through `$gsd-autonomous` once the separate dependency-audit decision is resolved. The live Storybook and isolated Postgres services remain running.
 
 Resume file: None
 
 ## Next Actor
 
-After clearing context, the maintainer can start `$gsd-new-milestone`, using the Redaction inspection candidate in [MILESTONE-ARC](MILESTONE-ARC.md) as the recommendation to revalidate and scope. Once the next milestone is selected and ready for execution, use `$gsd-autonomous` in a fresh context. Continue in this checkout; no directory change or worktree switch is needed. Keep the port 4100 Storybook and port 5433 Postgres service running. Do not use port 5432. No tag, push, publication, package release, or unrelated service cleanup is authorized.
+The maintainer approved v1.54 scope and `$gsd-autonomous` in this authoritative checkout. Complete the milestone requirements and roadmap, then run autonomous discussion, planning, execution, verification, and reviews through closeout. A new blocking LiveView advisory surfaced in the separately authorized dependency audit; wait for the maintainer's answer before phase execution. Do not resume v1.51 from the stale checkout. Keep the port 4100 Storybook and isolated Postgres on port 5433 running. Do not use port 5432. Dependency findings stay outside v1.54. No tag, push, publication, package release, or unrelated service cleanup is authorized.
 
 ## Operator Next Steps
 
 
-- Start the next milestone with `$gsd-new-milestone` after context reset; revalidate the Redaction candidate during scope, then use `$gsd-autonomous` after the milestone is selected and ready.
+- Resolve the separate LiveView version-bump decision, finish milestone roadmap setup, and run `$gsd-autonomous` for v1.54. Stop at the requested live PhoenixStorybook review; do not start another milestone.
