@@ -123,95 +123,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         main_class="tl-page"
       >
           <%= if @threadline_policy_enabled do %>
-            <UI.Page.page_header title="Redaction policy">
-              <:lede>Compare the configured redaction policy with deployed database trigger policy before relying on sensitive Timeline captures.</:lede>
-            </UI.Page.page_header>
-
-            <.schema_form schema={@schema_param} available_schemas={@available_schemas} />
-            <.policy_refresh :if={is_nil(@form_error)} />
-
-            <%= if @form_error do %>
-              <.render_invalid_schema schema={@schema_param} form_error={@form_error} base_path={@base_path} />
-            <% else %>
-              <.redaction_policy_summary
-                report={@report}
-                schema={@schema_param}
-                inspected_at={@inspected_at}
-                base_path={@base_path}
-                coverage_enabled={@threadline_coverage_enabled}
-                evidence_enabled={@threadline_evidence_enabled}
-              />
-
-              <%= for section <- @sections do %>
-                <section class={["tl-section", "tl-policy__section", section_modifier(section.status)]} data-testid="policy-section">
-                  <div class="tl-section__header tl-policy__section-header">
-                    <h3 class="tl-section__title"><%= section.title %> (<%= length(section.rows) %>)</h3>
-                  </div>
-
-                  <%= if section.rows == [] do %>
-                    <p class="tl-policy__empty"><%= empty_section_label(section.status, @report.tables == []) %></p>
-                  <% else %>
-                    <div class="tl-policy__rows">
-                      <%= for row <- section.rows do %>
-                        <details class={["tl-policy__row", row_modifier(row.status)]}>
-                          <summary class="tl-policy__summary">
-                            <div class="tl-policy__row-main">
-                              <span class="tl-policy__table"><%= row.table %></span>
-                              <span class={["tl-chip", Presentation.status_modifier(row.status)]}><%= status_label(row.status) %></span>
-                            </div>
-                            <p class="tl-policy__hint"><%= row.hint %></p>
-                            <%= if row.warning do %>
-                              <p class="tl-policy__warning"><%= row.warning %></p>
-                            <% end %>
-                            <div class="tl-policy__summary-actions">
-                              <.link navigate={timeline_table_path(@base_path, row.table_name, row.table_schema)} class="tl-button tl-button--compact tl-button--secondary">
-                                <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
-                                View activity
-                              </.link>
-                              <.link :if={@threadline_coverage_enabled and @base_path} navigate={coverage_path(@base_path, @schema_param)} class="tl-button tl-button--compact tl-button--ghost">
-                                <Threadline.OperatorSurface.Components.Icon.icon name={:shield} class="tl-button__icon" />
-                                Check coverage
-                              </.link>
-                            </div>
-                          </summary>
-
-                          <div class="tl-policy__details">
-                            <div class="tl-table-wrap">
-                              <table class="tl-table tl-table--policy tl-table--responsive">
-                                <thead>
-                                  <tr>
-                                    <th></th>
-                                    <th>Configured</th>
-                                    <th>Deployed</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  <tr>
-                                    <th scope="row" data-label="Field">Left out</th>
-                                    <td data-label="Configured" class={diff_cell_class(row, :config, :exclude)}><%= columns_label(row.configured.exclude) %></td>
-                                    <td data-label="Deployed" class={diff_cell_class(row, :deployed, :exclude)}><%= deployed_columns_label(row.deployed, :exclude) %></td>
-                                  </tr>
-                                  <tr>
-                                    <th scope="row" data-label="Field">Redacted</th>
-                                    <td data-label="Configured" class={diff_cell_class(row, :config, :mask)}><%= columns_label(row.configured.mask) %></td>
-                                    <td data-label="Deployed" class={diff_cell_class(row, :deployed, :mask)}><%= deployed_columns_label(row.deployed, :mask) %></td>
-                                  </tr>
-                                  <tr>
-                                    <th scope="row" data-label="Field">Replacement</th>
-                                    <td data-label="Configured" class={diff_cell_class(row, :config, :placeholder)}><%= placeholder_label(row.configured.mask_placeholder, row.configured.mask) %></td>
-                                    <td data-label="Deployed" class={diff_cell_class(row, :deployed, :placeholder)}><%= deployed_placeholder_label(row.deployed) %></td>
-                                  </tr>
-                                </tbody>
-                              </table>
-                            </div>
-                          </div>
-                        </details>
-                      <% end %>
-                    </div>
-                  <% end %>
-                </section>
-              <% end %>
-            <% end %>
+            <.inspection
+              report={@report}
+              schema={@schema_param}
+              available_schemas={@available_schemas}
+              form_error={@form_error}
+              inspected_at={@inspected_at}
+              base_path={@base_path}
+              coverage_enabled={@threadline_coverage_enabled}
+              evidence_enabled={@threadline_evidence_enabled}
+            />
           <% else %>
             <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
               descriptor={Unsupported.descriptor(:policy_redaction_unavailable)}
@@ -219,6 +140,113 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             />
           <% end %>
       </UI.Page.shell>
+      """
+    end
+
+    @doc false
+    attr(:report, :map, default: nil)
+    attr(:schema, :string, default: "public")
+    attr(:available_schemas, :list, default: [])
+    attr(:form_error, :string, default: nil)
+    attr(:inspected_at, :any, default: nil)
+    attr(:base_path, :string, default: nil)
+    attr(:coverage_enabled, :boolean, default: false)
+    attr(:evidence_enabled, :boolean, default: false)
+
+    def inspection(assigns) do
+      sections = if assigns.report, do: build_sections(assigns.report), else: []
+      assigns = assign(assigns, :sections, sections)
+
+      ~H"""
+      <UI.Page.page_header title="Redaction policy">
+        <:lede>Compare the configured redaction policy with deployed database trigger policy before relying on sensitive Timeline captures.</:lede>
+      </UI.Page.page_header>
+
+      <.schema_form schema={@schema} available_schemas={@available_schemas} />
+      <.policy_refresh :if={is_nil(@form_error)} />
+
+      <%= if @form_error do %>
+        <.render_invalid_schema schema={@schema} form_error={@form_error} base_path={@base_path} />
+      <% else %>
+        <.redaction_policy_summary
+          report={@report}
+          schema={@schema}
+          inspected_at={@inspected_at}
+          base_path={@base_path}
+          coverage_enabled={@coverage_enabled}
+          evidence_enabled={@evidence_enabled}
+        />
+
+        <%= for section <- @sections do %>
+          <section class={["tl-section", "tl-policy__section", section_modifier(section.status)]} data-testid="policy-section">
+            <div class="tl-section__header tl-policy__section-header">
+              <h3 class="tl-section__title"><%= section.title %> (<%= length(section.rows) %>)</h3>
+            </div>
+
+            <%= if section.rows == [] do %>
+              <p class="tl-policy__empty"><%= empty_section_label(section.status, @report.tables == []) %></p>
+            <% else %>
+              <div class="tl-policy__rows">
+                <%= for row <- section.rows do %>
+                  <details class={["tl-policy__row", row_modifier(row.status)]}>
+                    <summary class="tl-policy__summary">
+                      <div class="tl-policy__row-main">
+                        <span class="tl-policy__table"><%= row.table %></span>
+                        <span class={["tl-chip", Presentation.status_modifier(row.status)]}><%= status_label(row.status) %></span>
+                      </div>
+                      <p class="tl-policy__hint"><%= row.hint %></p>
+                      <%= if row.warning do %>
+                        <p class="tl-policy__warning"><%= row.warning %></p>
+                      <% end %>
+                      <div class="tl-policy__summary-actions">
+                        <.link navigate={timeline_table_path(@base_path, row.table_name, row.table_schema)} class="tl-button tl-button--compact tl-button--secondary">
+                          <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
+                          View activity
+                        </.link>
+                        <.link :if={@coverage_enabled and @base_path} navigate={coverage_path(@base_path, @schema)} class="tl-button tl-button--compact tl-button--ghost">
+                          <Threadline.OperatorSurface.Components.Icon.icon name={:shield} class="tl-button__icon" />
+                          Check coverage
+                        </.link>
+                      </div>
+                    </summary>
+
+                    <div class="tl-policy__details">
+                      <div class="tl-table-wrap">
+                        <table class="tl-table tl-table--policy tl-table--responsive">
+                          <thead>
+                            <tr>
+                              <th></th>
+                              <th>Configured</th>
+                              <th>Deployed</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <th scope="row" data-label="Field">Left out</th>
+                              <td data-label="Configured" class={diff_cell_class(row, :config, :exclude)}><%= columns_label(row.configured.exclude) %></td>
+                              <td data-label="Deployed" class={diff_cell_class(row, :deployed, :exclude)}><%= deployed_columns_label(row.deployed, :exclude) %></td>
+                            </tr>
+                            <tr>
+                              <th scope="row" data-label="Field">Redacted</th>
+                              <td data-label="Configured" class={diff_cell_class(row, :config, :mask)}><%= columns_label(row.configured.mask) %></td>
+                              <td data-label="Deployed" class={diff_cell_class(row, :deployed, :mask)}><%= deployed_columns_label(row.deployed, :mask) %></td>
+                            </tr>
+                            <tr>
+                              <th scope="row" data-label="Field">Replacement</th>
+                              <td data-label="Configured" class={diff_cell_class(row, :config, :placeholder)}><%= placeholder_label(row.configured.mask_placeholder, row.configured.mask) %></td>
+                              <td data-label="Deployed" class={diff_cell_class(row, :deployed, :placeholder)}><%= deployed_placeholder_label(row.deployed) %></td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </details>
+                <% end %>
+              </div>
+            <% end %>
+          </section>
+        <% end %>
+      <% end %>
       """
     end
 

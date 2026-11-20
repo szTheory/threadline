@@ -1,0 +1,43 @@
+defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory do
+  use PhoenixStorybook.Story, :page
+
+  import ThreadlinePhoenixWeb.Storybook.Wrapper
+  alias ThreadlinePhoenixWeb.Storybook.Fixtures
+  alias Threadline.OperatorSurface.Live.PolicyRedactionLive
+
+  def doc do
+    """
+    Ordinary redaction policy comparison
+
+    Canonical route and job: `route.redaction` and
+    `job.operator-redaction-inspection`. Fixture: `redaction_inspection(:ordinary)`.
+    Mounted proof owners: `proof-redaction-1` and `proof-redaction-2`.
+
+    This deterministic comparison renders the production inspection component
+    with fictional configured policies and generated deployed trigger source.
+    It is static story data: it does not establish authorization; it does not
+    query host data, refresh an inspection, or represent current deployed
+    database state.
+    It makes no claim about historical audit rows or downstream exports.
+    """
+  end
+
+  def render(assigns) do
+    assigns = assign(assigns, :fixture, Fixtures.redaction_inspection(:ordinary))
+
+    ~H"""
+    <.threadline_preview theme_mode="storybook" surface="transparent" inert>
+      <PolicyRedactionLive.inspection
+        report={@fixture.report}
+        schema={@fixture.schema}
+        available_schemas={@fixture.available_schemas}
+        form_error={@fixture.form_error}
+        inspected_at={@fixture.inspected_at}
+        base_path={@fixture.base_path}
+        coverage_enabled={@fixture.coverage_enabled}
+        evidence_enabled={@fixture.evidence_enabled}
+      />
+    </.threadline_preview>
+    """
+  end
+end

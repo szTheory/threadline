@@ -488,7 +488,9 @@
         {"id":"source-redaction-6","path":"lib/threadline/operator_surface/live/policy_redaction_live.ex","locator":"handle_event(\"select-schema\", %{\"schema\" => schema}, socket) when is_binary(schema) do"},
         {"id":"source-redaction-7","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex","locator":"def my_policy_authorize_fn(%{assigns: assigns}) do"},
         {"id":"source-redaction-8","path":"examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts","locator":"test(\"Redaction policy comparison stays safe, keyboard-operable, and responsive\""},
-        {"id":"source-redaction-9","path":"examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts","locator":"test(\"Redaction inspection distinguishes a missing empty-policy trigger from unreadable deployment\""}
+        {"id":"source-redaction-9","path":"examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts","locator":"test(\"Redaction inspection distinguishes a missing empty-policy trigger from unreadable deployment\""},
+        {"id":"source-redaction-screen-ordinary","path":"examples/threadline_phoenix/storybook/screens/redaction/ordinary.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory"},
+        {"id":"source-redaction-fixture-ordinary","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def redaction_inspection(:ordinary) do"}
       ],
       "proofRefs": [
         {"id":"proof-redaction-1","kind":"scenario-owner","path":"examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts","locator":"test(\"Phase251 Redaction current-definition meaning\"","owner":"operator-route-states.spec.ts","limitation":"Mounted owner covers current source/time, configured/deployed field meaning, zero-policy correction and keyboard recovery; live/DB tests own unreadable/missing-trigger and injected read failures."},
@@ -771,6 +773,8 @@
         {"id":"storybook-overlay-drawer-owner","path":"examples/threadline_phoenix/storybook/components/overlays/drawer.story.exs","locator":"def function, do: &UI.Overlay.drawer/1"},
         {"id":"storybook-acme-display-value-rationale","path":"examples/threadline_phoenix/storybook/screens/transactions/acme_4521_excerpt.story.exs","locator":"<UI.Display.value"},
         {"id":"storybook-coverage-screen-owner","path":"examples/threadline_phoenix/storybook/screens/coverage/tracked_ready.story.exs","locator":"Components.coverage_verdict"},
+        {"id":"catalog-source-redaction-screen-ordinary","path":"examples/threadline_phoenix/storybook/screens/redaction/ordinary.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory"},
+        {"id":"catalog-source-redaction-fixture-ordinary","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def redaction_inspection(:ordinary) do"},
         {"id":"catalog-state-index","path":"examples/threadline_phoenix/storybook/states/_.index.exs","locator":"entry(\"permission\")"},
         {"id":"catalog-state-loading","path":"examples/threadline_phoenix/storybook/states/loading.story.exs","locator":"id: :loading"},
         {"id":"catalog-state-no-data","path":"examples/threadline_phoenix/storybook/states/no_data.story.exs","locator":"id: :filtered_results"},

@@ -2895,7 +2895,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     Code.ensure_loaded!(story)
 
     fixture = apply(ThreadlinePhoenixWeb.Storybook.Fixtures, :redaction_inspection, [:ordinary])
-    assert fixture == apply(ThreadlinePhoenixWeb.Storybook.Fixtures, :redaction_inspection, [:ordinary])
+
+    assert fixture ==
+             apply(ThreadlinePhoenixWeb.Storybook.Fixtures, :redaction_inspection, [:ordinary])
 
     assert fixture.report.summary == %{
              drift_detected: 0,
@@ -2923,7 +2925,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "Could not inspect (0)"
     assert html =~ "All configured tables introspected."
     assert html =~ "Config matches deployed (2)"
-    assert html =~ "Configured: host application policy. Deployed: current database trigger definition."
+    assert html =~
+             "Configured: host application policy. Deployed: current database trigger definition."
 
     assert html =~
              "This inspection compares current deployed trigger definitions only. It does not establish whether historical audit rows or downstream exports were redacted."
@@ -2933,11 +2936,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "recipient_email"
     assert html =~ "[REDACTED]"
     assert length(Regex.scan(~r/data-testid="policy-section"/, html)) == 3
-    assert length(Regex.scan(~r/class="tl-policy__row/, html)) == 2
+    assert length(Regex.scan(~r/class="tl-policy__row(?:\s|--)/, html)) == 2
     assert html =~ "inert"
     refute html =~ "Storybook documentation only"
 
-    doc = apply(story, :doc, [])
+    doc = story |> apply(:doc, []) |> String.replace(~r/\s+/, " ")
 
     for marker <- [
           "route.redaction",

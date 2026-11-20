@@ -228,6 +228,55 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   end
 
   @doc false
+  def redaction_inspection(:ordinary) do
+    configured_tables = %{
+      "delivery_attempts" => %{
+        exclude: ["debug_payload"],
+        mask: ["recipient_email"],
+        mask_placeholder: "[REDACTED]"
+      },
+      "delivery_stops" => %{
+        exclude: ["internal_note"],
+        mask: ["recipient_email"],
+        mask_placeholder: "[REDACTED]"
+      }
+    }
+
+    deployed_rows =
+      configured_tables
+      |> Enum.sort_by(&elem(&1, 0))
+      |> Enum.map(fn {table, policy} ->
+        %{
+          table: table,
+          trigger_name: "threadline_audit_#{table}",
+          function_name: "threadline_capture_changes_#{table}",
+          function_language: "plpgsql",
+          function_source:
+            Threadline.Capture.TriggerSQL.install_function_for_table(table,
+              exclude: policy.exclude,
+              mask: policy.mask,
+              mask_placeholder: policy.mask_placeholder
+            )
+        }
+      end)
+
+    report =
+      Threadline.Policy.RedactionPresenter.build_report(configured_tables, deployed_rows)
+      |> Map.put(:unconfigured_deployed_count, 0)
+
+    %{
+      report: report,
+      schema: "public",
+      available_schemas: ["public"],
+      form_error: nil,
+      inspected_at: ThreadlinePhoenix.Demo.Manifest.epoch(),
+      base_path: "/audit",
+      coverage_enabled: true,
+      evidence_enabled: true
+    }
+  end
+
+  @doc false
   def operations_exports(scene)
       when scene in [
              :ordinary,
