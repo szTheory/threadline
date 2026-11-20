@@ -277,6 +277,95 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   end
 
   @doc false
+  def redaction_inspection(scene)
+      when scene in [:drift, :partial, :no_policy, :unavailable, :invalid_schema] do
+    configured_tables =
+      case scene do
+        :drift ->
+          %{"delivery_stops" => redaction_fixture_policy("delivery_stops")}
+
+        :partial ->
+          %{
+            "delivery_attempts" => redaction_fixture_policy("delivery_attempts"),
+            "delivery_stops" => redaction_fixture_policy("delivery_stops")
+          }
+
+        _ ->
+          %{}
+      end
+
+    deployed_rows =
+      case scene do
+        :partial ->
+          [
+            redaction_fixture_deployed_row(
+              "delivery_attempts",
+              configured_tables["delivery_attempts"]
+            ),
+            %{
+              table: "delivery_stops",
+              trigger_name: "threadline_audit_delivery_stops",
+              function_name: "threadline_capture_changes_delivery_stops",
+              function_language: "sql",
+              function_source: "private function source sentinel"
+            }
+          ]
+
+        _ ->
+          []
+      end
+
+    report =
+      if scene in [:unavailable, :invalid_schema] do
+        nil
+      else
+        Threadline.Policy.RedactionPresenter.build_report(configured_tables, deployed_rows)
+        |> Map.put(:unconfigured_deployed_count, 0)
+      end
+
+    schema =
+      case scene do
+        :unavailable -> "support"
+        :invalid_schema -> "missing"
+        _ -> "public"
+      end
+
+    %{
+      report: report,
+      schema: schema,
+      available_schemas: ["public", "support"],
+      form_error: if(scene == :invalid_schema, do: "Choose a schema from the list.", else: nil),
+      inspected_at: if(report, do: ThreadlinePhoenix.Demo.Manifest.epoch(), else: nil),
+      base_path: "/audit",
+      coverage_enabled: true,
+      evidence_enabled: true
+    }
+  end
+
+  defp redaction_fixture_policy("delivery_attempts") do
+    %{exclude: ["debug_payload"], mask: ["recipient_email"], mask_placeholder: "[REDACTED]"}
+  end
+
+  defp redaction_fixture_policy("delivery_stops") do
+    %{exclude: ["internal_note"], mask: ["recipient_email"], mask_placeholder: "[REDACTED]"}
+  end
+
+  defp redaction_fixture_deployed_row(table, policy) do
+    %{
+      table: table,
+      trigger_name: "threadline_audit_#{table}",
+      function_name: "threadline_capture_changes_#{table}",
+      function_language: "plpgsql",
+      function_source:
+        Threadline.Capture.TriggerSQL.install_function_for_table(table,
+          exclude: policy.exclude,
+          mask: policy.mask,
+          mask_placeholder: policy.mask_placeholder
+        )
+    }
+  end
+
+  @doc false
   def operations_exports(scene)
       when scene in [
              :ordinary,

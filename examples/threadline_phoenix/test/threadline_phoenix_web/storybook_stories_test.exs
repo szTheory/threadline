@@ -3069,7 +3069,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
             "job.operator-redaction-inspection",
             "proof-redaction-1",
             "proof-redaction-2",
-            "fixture: redaction_inspection(:#{scene})",
+            "Fixture: `redaction_inspection(:#{scene})`",
             "static"
           ] do
         assert doc =~ marker

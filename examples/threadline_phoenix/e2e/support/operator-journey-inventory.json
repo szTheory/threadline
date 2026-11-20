@@ -490,7 +490,10 @@
         {"id":"source-redaction-8","path":"examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts","locator":"test(\"Redaction policy comparison stays safe, keyboard-operable, and responsive\""},
         {"id":"source-redaction-9","path":"examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts","locator":"test(\"Redaction inspection distinguishes a missing empty-policy trigger from unreadable deployment\""},
         {"id":"source-redaction-screen-ordinary","path":"examples/threadline_phoenix/storybook/screens/redaction/ordinary.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory"},
-        {"id":"source-redaction-fixture-ordinary","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def redaction_inspection(:ordinary) do"}
+        {"id":"source-redaction-screen-drift","path":"examples/threadline_phoenix/storybook/screens/redaction/drift.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.DriftStory"},
+        {"id":"source-redaction-screen-partial","path":"examples/threadline_phoenix/storybook/screens/redaction/partial.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.PartialStory"},
+        {"id":"source-redaction-fixture-ordinary","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def redaction_inspection(:ordinary) do"},
+        {"id":"source-redaction-fixture-outcomes","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def redaction_inspection(scene)"}
       ],
       "proofRefs": [
         {"id":"proof-redaction-1","kind":"scenario-owner","path":"examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts","locator":"test(\"Phase251 Redaction current-definition meaning\"","owner":"operator-route-states.spec.ts","limitation":"Mounted owner covers current source/time, configured/deployed field meaning, zero-policy correction and keyboard recovery; live/DB tests own unreadable/missing-trigger and injected read failures."},
@@ -498,17 +501,17 @@
       ],
       "access": {"authentication":"Host my_authorize_fn requires a current authenticated operator; absent or unmatched users are rejected.","capability":"Policy inspection has a dedicated admin-only host authorization callback.","organizationScope":"Policy introspection is not exposed to organization-scoped support readers by this host.","supportDisposition":"unavailable"},
       "actions": ["Select schema","Refresh policy inspection","Compare configured and deployed fields"],
-      "states": ["Policy matches deployed state","Redaction drift detected","No policy or empty policy trigger","Unreadable deployment","Invalid schema"],
+      "states": ["Configured policy matches deployed trigger","Configured table has no deployed trigger","Partial inspection with an unreadable table","No configured policy","Unavailable inspection","Invalid schema"],
       "surfaceType": "liveview",
       "routePattern": "/policy/redaction",
       "uiCoverage": {
         "empty": {"disposition":"mapped","description":"empty policy configuration","sourceRefIds":["source-redaction-6"],"proofRefIds":["proof-redaction-1"]},
         "loading": {"disposition":"mapped","description":"inspection refresh in flight","sourceRefIds":["source-redaction-6"],"proofRefIds":["proof-redaction-2"]},
-        "error": {"disposition":"mapped","description":"unreadable deployment, missing trigger, and retry state stay distinct","sourceRefIds":["source-redaction-6"],"proofRefIds":["proof-redaction-2"]},
+        "error": {"disposition":"mapped","description":"unavailable inspection, missing-trigger drift, and retry guidance stay distinct","sourceRefIds":["source-redaction-6","source-redaction-screen-drift"],"proofRefIds":["proof-redaction-2"]},
         "populated": {"disposition":"mapped","description":"ordinary configured and deployed fields","sourceRefIds":["source-redaction-6"],"proofRefIds":["proof-redaction-2"]},
-        "partial": {"disposition":"mapped","description":"partial introspection is not reported as a match","sourceRefIds":["source-redaction-6"],"proofRefIds":["proof-redaction-2"]},
+        "partial": {"disposition":"mapped","description":"one matching and one unreadable deployment row are not presented as a full match","sourceRefIds":["source-redaction-6","source-redaction-fixture-outcomes","source-redaction-screen-partial"],"proofRefIds":["proof-redaction-2"]},
         "overflow": {"disposition":"mapped","description":"many tables and long field lists remain identifiable","sourceRefIds":["source-redaction-6"],"proofRefIds":["proof-redaction-2"]},
-        "zero-one-many": {"disposition":"mapped","description":"zero, one and many policies or fields","sourceRefIds":["source-redaction-6"],"proofRefIds":["proof-redaction-2"]},
+        "zero-one-many": {"disposition":"mapped","description":"section counts reflect zero, one and multiple configured/deployed rows","sourceRefIds":["source-redaction-6","source-redaction-fixture-outcomes","source-redaction-screen-drift","source-redaction-screen-partial"],"proofRefIds":["proof-redaction-2"]},
         "long-text": {"disposition":"mapped","description":"long Unicode field names and repeated labels","sourceRefIds":["source-redaction-6"],"proofRefIds":["proof-redaction-2"]}
       }
     },
@@ -775,6 +778,9 @@
         {"id":"storybook-coverage-screen-owner","path":"examples/threadline_phoenix/storybook/screens/coverage/tracked_ready.story.exs","locator":"Components.coverage_verdict"},
         {"id":"catalog-source-redaction-screen-ordinary","path":"examples/threadline_phoenix/storybook/screens/redaction/ordinary.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory"},
         {"id":"catalog-source-redaction-fixture-ordinary","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def redaction_inspection(:ordinary) do"},
+        {"id":"catalog-source-redaction-screen-drift","path":"examples/threadline_phoenix/storybook/screens/redaction/drift.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.DriftStory"},
+        {"id":"catalog-source-redaction-screen-partial","path":"examples/threadline_phoenix/storybook/screens/redaction/partial.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.PartialStory"},
+        {"id":"catalog-source-redaction-fixture-outcomes","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def redaction_inspection(scene)","kind":"fixture-source"},
         {"id":"catalog-state-index","path":"examples/threadline_phoenix/storybook/states/_.index.exs","locator":"entry(\"permission\")"},
         {"id":"catalog-state-loading","path":"examples/threadline_phoenix/storybook/states/loading.story.exs","locator":"id: :loading"},
         {"id":"catalog-state-no-data","path":"examples/threadline_phoenix/storybook/states/no_data.story.exs","locator":"id: :filtered_results"},
