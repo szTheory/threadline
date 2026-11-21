@@ -2,7 +2,7 @@
 
 **Audited:** 2026-11-20
 **Baseline:** Approved 266-UI-SPEC.md and Threadline brand/design-system contract
-**Source baseline:** Product UI as of ecad6bb6 plus the current uncommitted Phase 266 Redaction story delta. Unrelated Phase 265 Actor History changes were excluded.
+**Source baseline:** Product UI as of ecad6bb6 plus the reviewed Phase 266 Redaction story delta in 630205b6. Unrelated Phase 265 Actor History changes were excluded.
 **Screenshots:** Not captured — code-only audit; browser/foreground limits are consumed and the live Chrome review is a separate handoff.
 **Interaction captures:** off (workflow.ui_interaction_capture is false)
 
@@ -36,13 +36,13 @@ Rendered color and typography, 390×844 / 1440×900 layout and the 1280px transi
 
 ### Pillar 2: Visuals (3/4)
 
-- **RESOLVED IN UNCOMMITTED DELTA — Screen stories use the app surface.** All six Redaction screen stories now pass surface="theme"; the wrapper's transparent override no longer applies. This addresses source-level surface selection, but the dark/light rendered appearance remains unverified.
-- **RESOLVED IN UNCOMMITTED DELTA — The expanded ordinary view is disclosed.** ordinary.story.exs documents that it opens table details to show field comparisons and that the mounted route starts collapsed. The curated story no longer implies that its expansion is the live initial state.
+- **RESOLVED — Screen stories use the app surface.** All six Redaction screen stories now pass surface="theme"; the wrapper's transparent override no longer applies. This addresses source-level surface selection, but the dark/light rendered appearance remains unverified.
+- **RESOLVED — The expanded ordinary view is disclosed.** ordinary.story.exs documents that it opens table details to show field comparisons and that the mounted route starts collapsed. The curated story no longer implies that its expansion is the live initial state.
 - Source hierarchy is sensible: title/lede, schema and refresh controls, posture summary, then status sections and native details. This is not a fresh rendered composition check.
 
 ### Pillar 3: Color (2/4)
 
-- **RESOLVED IN UNCOMMITTED DELTA — Screen stories select the themed surface.** Each Redaction screen now uses surface="theme" with theme_mode="storybook", leaving the selected dark/light Threadline background in place. This is source evidence only; the actual surface balance was not rendered or captured.
+- **RESOLVED — Screen stories select the themed surface.** Each Redaction screen now uses surface="theme" with theme_mode="storybook", leaving the selected dark/light Threadline background in place. This is source evidence only; the actual surface balance was not rendered or captured.
 - **WARNING — Signal Cyan is decorative.** The success message gets a ::after sweep in --tl-color-signal, described in CSS as a “trust restored” animation (lib/threadline/operator_surface/style/09_responsive.css:69, :85, :90). The brand reserves Signal Cyan for correlation and says accents mark their assigned meaning rather than decorate. Remove the sweep or use a labeled semantic success treatment.
 - Status words accompany the warning/success classes in the renderer (policy_redaction_live.ex:193, :210, :510, :515); color is not the only status cue.
 
@@ -59,7 +59,7 @@ Rendered color and typography, 390×844 / 1440×900 layout and the 1280px transi
 
 ### Pillar 6: Experience Design (3/4)
 
-- **RESOLVED IN UNCOMMITTED DELTA — Static outcome content remains accessible.** no-policy, unavailable, and invalid-schema stories no longer put inert on the whole preview; they pass static_preview=true to the production component, matching ordinary/drift/partial. The focused Storybook contract now checks for no inert ancestor plus inert forms/buttons/links and their expected counts. The tests were not run in this audit.
+- **RESOLVED — Static outcome content remains accessible.** no-policy, unavailable, and invalid-schema stories no longer put inert on the whole preview; they pass static_preview=true to the production component, matching ordinary/drift/partial. The focused Storybook contract now checks for no inert ancestor plus inert forms/buttons/links and their expected counts. The tests were not run in this audit.
 - **WARNING — Keyboard and browser accessibility are source-only here.** The live markup associates Host schema and the native select, uses native details/summary, and marks errors role="alert" (lib/threadline/operator_surface/live/policy_redaction_live.ex:203, :419, :450); shared styles define :focus-visible on controls and summaries (lib/threadline/operator_surface/style/02_base_shell.css:43). No keyboard/browser accessibility pass was run.
 - Refresh feedback, retry guidance, and schema recovery are represented in source and guide. This code-only review does not assert a mounted behavior defect.
 
@@ -73,3 +73,7 @@ Rendered color and typography, 390×844 / 1440×900 layout and the 1280px transi
 - examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs (Redaction delta only)
 - lib/threadline/operator_surface/style/01_tokens.css, 02_base_shell.css, 03_page_home.css, 05_feedback.css, 06_layout_primitives.css, 07_find_detail.css, 08_overlays_motion.css, 09_responsive.css
 - brand/BRAND.md; brand/brand.json; brand/assets/README.md; DESIGN-SYSTEM.md
+
+## Follow-up Verification
+
+The focused Redaction Storybook follow-up passed after this source review: 2 selected state/story tests passed, 45 were excluded. The independent code reviewer found no issues in the final Redaction-only delta. This does not establish rendered light/dark balance, typography, viewport wrapping, keyboard focus, or browser accessibility; those remain part of the maintainer's live Chrome review.
