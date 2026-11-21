@@ -7,4 +7,5 @@ defmodule ThreadlinePhoenixWeb.Storybook.ScreensIndex do
 
   def entry("coverage"), do: [name: "Coverage", index: 0]
   def entry("transactions"), do: [name: "Transactions", index: 1]
+  def entry("redaction"), do: [name: "Redaction", index: 3]
 end

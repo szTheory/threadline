@@ -496,7 +496,10 @@
         {"id":"source-redaction-screen-unavailable","path":"examples/threadline_phoenix/storybook/screens/redaction/unavailable.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.UnavailableStory"},
         {"id":"source-redaction-screen-invalid-schema","path":"examples/threadline_phoenix/storybook/screens/redaction/invalid_schema.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.InvalidSchemaStory"},
         {"id":"source-redaction-fixture-ordinary","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def redaction_inspection(:ordinary) do"},
-        {"id":"source-redaction-fixture-outcomes","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def redaction_inspection(scene)"}
+        {"id":"source-redaction-fixture-outcomes","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def redaction_inspection(scene)"},
+        {"id":"source-redaction-screen-index","path":"examples/threadline_phoenix/storybook/screens/_.index.exs","locator":"entry(\"redaction\")","kind":"storybook-index"},
+        {"id":"source-redaction-flow-index","path":"examples/threadline_phoenix/storybook/user_flows/_.index.exs","locator":"entry(\"operator_redaction_inspection\")","kind":"storybook-index"},
+        {"id":"source-redaction-flow-guide","path":"examples/threadline_phoenix/storybook/user_flows/operator_redaction_inspection.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorRedactionInspectionStory","kind":"storybook-user-flow"}
       ],
       "proofRefs": [
         {"id":"proof-redaction-1","kind":"scenario-owner","path":"examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts","locator":"test(\"Phase251 Redaction current-definition meaning\"","owner":"operator-route-states.spec.ts","limitation":"Mounted owner covers current source/time, configured/deployed field meaning, zero-policy correction and keyboard recovery; live/DB tests own unreadable/missing-trigger and injected read failures."},
@@ -786,6 +789,9 @@
         {"id":"catalog-source-redaction-screen-no-policy","path":"examples/threadline_phoenix/storybook/screens/redaction/no_policy.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory"},
         {"id":"catalog-source-redaction-screen-unavailable","path":"examples/threadline_phoenix/storybook/screens/redaction/unavailable.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.UnavailableStory"},
         {"id":"catalog-source-redaction-screen-invalid-schema","path":"examples/threadline_phoenix/storybook/screens/redaction/invalid_schema.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.InvalidSchemaStory"},
+        {"id":"catalog-source-redaction-screen-index","path":"examples/threadline_phoenix/storybook/screens/_.index.exs","locator":"entry(\"redaction\")","kind":"storybook-index"},
+        {"id":"catalog-source-redaction-flow-index","path":"examples/threadline_phoenix/storybook/user_flows/_.index.exs","locator":"entry(\"operator_redaction_inspection\")","kind":"storybook-index"},
+        {"id":"catalog-source-redaction-flow-guide","path":"examples/threadline_phoenix/storybook/user_flows/operator_redaction_inspection.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorRedactionInspectionStory","kind":"storybook-user-flow"},
         {"id":"catalog-source-redaction-fixture-outcomes","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def redaction_inspection(scene)","kind":"fixture-source"},
         {"id":"catalog-state-index","path":"examples/threadline_phoenix/storybook/states/_.index.exs","locator":"entry(\"permission\")"},
         {"id":"catalog-state-loading","path":"examples/threadline_phoenix/storybook/states/loading.story.exs","locator":"id: :loading"},
