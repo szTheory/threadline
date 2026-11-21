@@ -156,6 +156,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           assert presenter.summary.config_matches_deployed == 1
           {:ok, view, html} = live(conn, "/audit/policy/redaction?schema=support")
           assert html =~ "No configured policy to compare"
+          assert count_occurrences(html, "No configured policy to compare") == 1
+
+          assert count_occurrences(
+                   html,
+                   "No configured redaction policies were found for this inspection."
+                 ) == 1
+
+          assert count_occurrences(html, ~s(data-testid="policy-section")) == 0
           assert html =~ "1 deployed table has no configured policy to compare."
           refute html =~ "Configured policy matches deployed trigger policy"
           refute html =~ "Deployed matches config"
@@ -170,7 +178,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute configured_html =~ "No configured policy to compare"
       end
 
-      test "zero configured policy uses one honest meaning across all sections and records successful time",
+      test "zero configured policy uses one honest summary and records successful time",
            %{conn: conn} do
         Application.put_env(:threadline, :trigger_capture, tables: %{})
         {:ok, view, html} = live(conn, "/audit/policy/redaction?schema=threadline")
@@ -182,7 +190,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~
                  "Configured: host application policy. Deployed: current database trigger definition."
 
-        assert count_occurrences(html, "No configured policy to compare") == 4
+        assert count_occurrences(html, "No configured policy to compare") == 1
+
+        assert count_occurrences(
+                 html,
+                 "No configured redaction policies were found for this inspection."
+               ) == 1
+
+        assert count_occurrences(html, ~s(data-testid="policy-section")) == 0
         refute html =~ "No redaction drift detected."
         refute html =~ "All configured tables introspected."
         refute html =~ "No matching deployed policy rows yet."

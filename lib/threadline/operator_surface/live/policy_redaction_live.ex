@@ -184,7 +184,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             </div>
 
             <%= if section.rows == [] do %>
-              <p class="tl-policy__empty"><%= empty_section_label(section.status, @report.tables == []) %></p>
+              <p class="tl-policy__empty"><%= empty_section_label(section.status) %></p>
             <% else %>
               <div class="tl-policy__rows">
                 <%= for row <- section.rows do %>
@@ -202,10 +202,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                         <.link navigate={timeline_table_path(@base_path, row.table_name, row.table_schema)} class="tl-button tl-button--compact tl-button--secondary">
                           <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
                           View activity
-                        </.link>
-                        <.link :if={@coverage_enabled and @base_path} navigate={coverage_path(@base_path, @schema)} class="tl-button tl-button--compact tl-button--ghost">
-                          <Threadline.OperatorSurface.Components.Icon.icon name={:shield} class="tl-button__icon" />
-                          Check coverage
                         </.link>
                       </div>
                     </summary>
@@ -265,13 +261,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
+    defp build_sections(%{tables: []}), do: []
+
     defp build_sections(report) do
       grouped = Map.new(report.grouped)
 
       Enum.map(@section_defs, fn {status, title} ->
         %{
           status: status,
-          title: if(report.tables == [], do: "No configured policy to compare", else: title),
+          title: title,
           rows: Map.get(grouped, status, [])
         }
       end)
@@ -553,11 +551,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp status_label(:drift_detected), do: "Drift detected"
     defp status_label(:could_not_introspect), do: "Could not inspect"
     defp status_label(:config_matches_deployed), do: "Deployed matches config"
-
-    defp empty_section_label(_status, true),
-      do: "No configured redaction policies were found for this inspection."
-
-    defp empty_section_label(status, false), do: empty_section_label(status)
 
     defp empty_section_label(:drift_detected), do: "No redaction drift detected."
     defp empty_section_label(:could_not_introspect), do: "All configured tables introspected."

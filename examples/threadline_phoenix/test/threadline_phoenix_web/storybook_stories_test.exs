@@ -2945,6 +2945,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "[REDACTED]"
     assert length(Regex.scan(~r/data-testid="policy-section"/, html)) == 3
     assert length(Regex.scan(~r/class="tl-policy__row(?:\s|--)/, html)) == 2
+    assert length(Regex.scan(~r/Check coverage/, html)) == 1
+    assert length(Regex.scan(~r/View activity/, html)) == 2
     assert html =~ "inert"
     refute html =~ "Storybook documentation only"
 
@@ -3207,6 +3209,16 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     no_policy_html = render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory)
     assert no_policy_html =~ "No configured policy to compare"
     assert no_policy_html =~ "No configured redaction policies were found for this inspection."
+    assert length(Regex.scan(~r/No configured policy to compare/, no_policy_html)) == 1
+
+    assert length(
+             Regex.scan(
+               ~r/No configured redaction policies were found for this inspection\./,
+               no_policy_html
+             )
+           ) == 1
+
+    assert length(Regex.scan(~r/data-testid="policy-section"/, no_policy_html)) == 0
     refute no_policy_html =~ "No matching deployed policy rows yet."
     refute no_policy_html =~ "All configured tables introspected."
     refute no_policy_html =~ "No redaction drift detected."
