@@ -24,7 +24,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.DriftStory do
     assigns = assign(assigns, :fixture, Fixtures.redaction_inspection(:drift))
 
     ~H"""
-    <.threadline_preview theme_mode="storybook" surface="transparent">
+    <.threadline_preview theme_mode="storybook" surface="theme">
       <PolicyRedactionLive.inspection
         report={@fixture.report}
         schema={@fixture.schema}

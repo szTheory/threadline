@@ -3097,6 +3097,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert catalog_ref["locator"] == locator
       assert source =~ locator
       assert source =~ "theme_mode=\"storybook\""
+      assert source =~ "surface=\"theme\""
       assert source =~ "open_policy_details={true}"
       assert_policy_details_open!(rendered)
       assert_static_preview_controls_neutralized!(rendered, if(scene == :drift, do: 3, else: 4))
@@ -3169,21 +3170,27 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory,
         "screens/redaction/no_policy.story.exs",
         "source-redaction-screen-no-policy",
-        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory"
+        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory",
+        2,
+        1
       },
       {
         :unavailable,
         ThreadlinePhoenixWeb.Storybook.Screens.Redaction.UnavailableStory,
         "screens/redaction/unavailable.story.exs",
         "source-redaction-screen-unavailable",
-        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.UnavailableStory"
+        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.UnavailableStory",
+        0,
+        1
       },
       {
         :invalid_schema,
         ThreadlinePhoenixWeb.Storybook.Screens.Redaction.InvalidSchemaStory,
         "screens/redaction/invalid_schema.story.exs",
         "source-redaction-screen-invalid-schema",
-        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.InvalidSchemaStory"
+        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.InvalidSchemaStory",
+        1,
+        0
       }
     ]
 
@@ -3193,7 +3200,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert route
     assert catalog
 
-    for {scene, story, story_path, source_id, locator} <- stories do
+    for {scene, story, story_path, source_id, locator, inert_links, inert_buttons} <- stories do
       assert File.regular?(Path.join(@storybook_root, story_path)),
              "expected the native Redaction #{scene} story at #{story_path}"
 
@@ -3213,7 +3220,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                      assigns
                    ])
                  end,
-                 fixture
+                 fixture |> Map.put(:static_preview, true)
                )
 
       route_ref = Enum.find(route["sourceRefs"], &(&1["id"] == source_id))
@@ -3226,6 +3233,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert catalog_ref["locator"] == locator
       assert source =~ locator
       assert source =~ "theme_mode=\"storybook\""
+      assert source =~ "surface=\"theme\""
+      assert source =~ "static_preview={true}"
+      assert_static_preview_controls_neutralized!(rendered, inert_links, inert_buttons)
       refute source =~ "Repo."
       refute source =~ "phx-click"
 
@@ -3478,26 +3488,31 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     details
   end
 
-  defp assert_static_preview_controls_neutralized!(html, expected_inert_links) do
+  defp assert_static_preview_controls_neutralized!(
+         html,
+         expected_inert_links,
+         expected_inert_buttons \\ 1
+       ) do
     refute html =~ ~r/<(?:div|main|section)\b[^>]*\binert(?:\s|=|>)/i,
            "static stories must leave policy content in the accessibility tree"
 
     assert html =~ ~r/<form\b[^>]*\binert(?:\s|=|>)/i,
            "schema submission must stay inert in static stories"
 
-    assert html =~ ~r/<button\b[^>]*\binert(?:\s|=|>)/i,
-           "refresh must stay inert in static stories"
+    assert length(Regex.scan(~r/<button\b[^>]*\binert(?:\s|=|>)/i, html)) ==
+             expected_inert_buttons,
+           "only static refresh controls must stay inert"
 
     assert length(Regex.scan(~r/<a\b[^>]*\binert(?:\s|=|>)/i, html)) == expected_inert_links,
            "static story links must not navigate from the story"
   end
 
-  defp assert_storybook_root_theme!(html) do
+  defp assert_storybook_root_theme!(html, expected_surface \\ "theme") do
     normalized_html = Regex.replace(~r/\s+/, html, " ")
 
     assert html =~ ~s|data-tl-theme="storybook"|
     assert html =~ ~s|data-threadline-theme-mode="storybook"|
-    assert html =~ ~s|data-threadline-preview-surface="transparent"|
+    assert html =~ ~s|data-threadline-preview-surface="#{expected_surface}"|
 
     assert normalized_html =~
              ~S|html.psb:not(.psb\:dark) .threadline-ui[data-tl-theme="storybook"]|

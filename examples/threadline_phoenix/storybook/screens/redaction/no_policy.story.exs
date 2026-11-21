@@ -24,7 +24,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory do
     assigns = assign(assigns, :fixture, Fixtures.redaction_inspection(:no_policy))
 
     ~H"""
-    <.threadline_preview theme_mode="storybook" surface="transparent" inert>
+    <.threadline_preview theme_mode="storybook" surface="theme">
       <PolicyRedactionLive.inspection
         report={@fixture.report}
         schema={@fixture.schema}
@@ -34,6 +34,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory do
         base_path={@fixture.base_path}
         coverage_enabled={@fixture.coverage_enabled}
         evidence_enabled={@fixture.evidence_enabled}
+        static_preview={true}
       />
     </.threadline_preview>
     """

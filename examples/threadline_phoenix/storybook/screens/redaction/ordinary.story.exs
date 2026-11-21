@@ -17,8 +17,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory do
     with fictional configured policies and generated deployed trigger source.
     It is static story data: it does not establish authorization; it does not
     query host data, refresh an inspection, or represent current deployed
-    database state.
-    It makes no claim about historical audit rows or downstream exports.
+    database state. Its curated preview opens the table details to show the field
+    comparison; the mounted production route starts collapsed. It makes no claim
+    about historical audit rows or downstream exports.
     """
   end
 
@@ -26,7 +27,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory do
     assigns = assign(assigns, :fixture, Fixtures.redaction_inspection(:ordinary))
 
     ~H"""
-    <.threadline_preview theme_mode="storybook" surface="transparent">
+    <.threadline_preview theme_mode="storybook" surface="theme">
       <PolicyRedactionLive.inspection
         report={@fixture.report}
         schema={@fixture.schema}

@@ -25,7 +25,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.PartialStory do
     assigns = assign(assigns, :fixture, Fixtures.redaction_inspection(:partial))
 
     ~H"""
-    <.threadline_preview theme_mode="storybook" surface="transparent">
+    <.threadline_preview theme_mode="storybook" surface="theme">
       <PolicyRedactionLive.inspection
         report={@fixture.report}
         schema={@fixture.schema}

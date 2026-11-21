@@ -61,6 +61,14 @@ The ordinary, drift, and partial story contracts assert that no page-content con
 
 The same independent reviewer re-reviewed `e3846b34..ecad6bb6` and returned a clean delta verdict with no new findings. The review report preserves the initial concerns as resolved history.
 
+## Follow-up: outcome-story accessibility and theme surface
+
+The source UI audit found that the no-policy, unavailable, and invalid-schema stories still made their whole preview inert, and all six screen stories used the transparent canvas surface. The bounded follow-up removes wrapper-level inertness, opts those three outcomes into the production renderer's `static_preview` controls, and switches all six screen stories to the Threadline theme surface. The ordinary story now says that it expands table details for the preview while the mounted route starts collapsed.
+
+The code reviewer re-read this Redaction-only delta and found no issues. The UI auditor marked the accessible outcomes, themed screen surfaces, and disclosed expanded details resolved at source level; the score is 16/24. Its remaining recommendations concern small explanatory typography, the decorative Signal Cyan sweep, match-label consistency, and section spacing. These touch shared, byte-locked stylesheet artifacts that currently contain unrelated Phase 265 edits, so they remain visible in the source audit for the maintainer's live review rather than being mixed into this slice.
+
+Verification after the follow-up: the six Redaction story files and Storybook owner passed `mix format --check-formatted`; `git diff --check` passed. One focused Storybook invocation selected the drift/partial and no-policy/unavailable/invalid-schema contracts: 2 passed, 45 excluded (exit 0, about 1.5 seconds). It used `HEX_HOME=/private/tmp/threadline-v154-hex MIX_DEPS_PATH=/private/tmp/threadline-v154-example-deps MIX_BUILD_PATH=/private/tmp/threadline-v154-example-build DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline_phoenix_web/storybook_stories_test.exs:3258 test/threadline_phoenix_web/storybook_stories_test.exs:3383 --formatter ThreadlineTAPFormatter --no-color`. The runner reported two existing fixture-migration module-redefinition warnings after the passing results. The mounted support-schema owner and full Storybook owner were not rerun. No browser, screenshot, or UI interaction was performed; RED-05 remains pending the live Chrome review.
+
 ---
 
 _Fixed: 2026-11-21T01:40:08Z_
