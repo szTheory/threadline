@@ -50,20 +50,16 @@ The source patch was integrated as `d2dec429`; the whitespace correction discove
 - Focused `mix format --check-formatted` checks and `git diff --check` passed after formatting.
 - No app restart, browser automation, extra database query/mutation, or broad suite was run in the fixer pass. The existing PhoenixStorybook preview and isolated PostgreSQL service remain running.
 
-Independent re-review of the integrated committed range is pending.
-
-Auto re-review is pending in the parent workflow after source integration and the focused owner runs.
-
 ## Follow-up Review Findings
 
 The independent review of `87dda2e6..e3846b34` identified two warnings. The follow-up correction is limited to the affected contracts and static Redaction stories:
 
-- WR-01 now asserts the required Storybook variation IDs remain in curated relative order while still allowing only the known optional Actor History additions.
+- WR-03 now asserts the required Storybook variation IDs remain in curated relative order while still allowing only the known optional Actor History additions.
 - WR-02 replaces the whole-story `inert` wrapper with an opt-in `static_preview` presentation attr. Only the schema form, refresh control, and route links are inert in static stories; the Redaction comparison headings and tables remain outside inert subtrees. The production default stays interactive.
 
 The ordinary, drift, and partial story contracts assert that no page-content container is inert, the static controls are inert, and the expected links cannot navigate. Focused verification selected the two Redaction screen contracts: 2 tests passed, 45 were excluded. Root and example formatter checks and `git diff --check` passed. The full Storybook owner was not rerun; its earlier 46 passing tests and one repaired focused contract remain the composite receipt recorded above.
 
-Independent review of this follow-up source delta is pending.
+The same independent reviewer re-reviewed `e3846b34..ecad6bb6` and returned a clean delta verdict with no new findings. The review report preserves the initial concerns as resolved history.
 
 ---
 
