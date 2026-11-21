@@ -3348,6 +3348,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     actor_screen_entries =
       screens_index_source
       |> String.split("\n")
+      |> Enum.map(&String.trim/1)
       |> Enum.filter(&String.contains?(&1, ~s|def entry("actors")|))
 
     expected_actor_screen_entry = ~s|def entry("actors"), do: [name: "Actor History", index: 2]|
@@ -3363,6 +3364,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     actor_flow_entries =
       flows_index_source
       |> String.split("\n")
+      |> Enum.map(&String.trim/1)
       |> Enum.filter(&String.contains?(&1, ~s|def entry("operator_actor_inspection")|))
 
     expected_actor_flow_entry =
