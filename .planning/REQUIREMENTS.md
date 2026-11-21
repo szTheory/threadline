@@ -14,7 +14,7 @@ This milestone closes a catalog and proof gap in an existing read-only operator 
 
 ### Storybook task coverage
 
-- [ ] **RED-02**: PhoenixStorybook presents a native Redaction screen/state story using the production renderer and an ordinary deterministic policy fixture, with meaningful states separately named where their outcomes differ.
+- [x] **RED-02**: PhoenixStorybook presents a native Redaction screen/state story using the production renderer and an ordinary deterministic policy fixture, with meaningful states separately named where their outcomes differ.
 - [ ] **RED-03**: PhoenixStorybook presents a native Redaction user-flow guide linked to the canonical route/job/fixture/proof inventory; Storybook documentation stays outside `.threadline-ui`, and static examples are identified as read-only.
 
 ### Mounted behavior and data boundaries
@@ -42,9 +42,9 @@ This milestone closes a catalog and proof gap in an existing read-only operator 
 | Requirement | Phase | Verification |
 | --- | --- | --- |
 | RED-01 | Phase 266 | Pending |
-| RED-02 | Phase 266 | Pending |
+| RED-02 | Phase 266 | Plan 266-02 Storybook owner — 46 tests, 0 failures |
 | RED-03 | Phase 266 | Pending |
 | RED-04 | Phase 266 | Plan 266-01 mounted owner — 20 tests, 0 failures |
 | RED-05 | Phase 266 | Pending |
 
-Coverage: 5/5 v1 requirements map exactly once to Phase 266; no orphaned or duplicate ownership. RED-04 is verified by Plan 266-01; the remaining phase requirements stay pending Plans 266-02/03 and phase-level review.
+Coverage: 5/5 v1 requirements map exactly once to Phase 266; no orphaned or duplicate ownership. RED-02 is verified by Plan 266-02, and RED-04 by Plan 266-01. RED-01, RED-03, and RED-05 remain pending Plan 266-03 and phase-level review.

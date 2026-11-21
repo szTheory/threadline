@@ -44,7 +44,7 @@ All five [requirements](REQUIREMENTS.md) form one complete read-only operator ta
 
 **Plans:**
 - [x] 266-01-PLAN.md
-- [ ] 266-02-PLAN.md
+- [x] 266-02-PLAN.md
 - [ ] 266-03-PLAN.md
 
 - **Wave 1:** [266-01 — ordinary production screen and mounted zero-count proof](phases/266-understand-and-inspect-redaction-policy/266-01-PLAN.md)
@@ -74,7 +74,7 @@ All five [requirements](REQUIREMENTS.md) form one complete read-only operator ta
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 | --- | --- | --- | --- | --- |
-| 266. Understand and Inspect Redaction Policy | v1.54 | 1/3 | In Progress | - |
+| 266. Understand and Inspect Redaction Policy | v1.54 | 2/3 | In Progress | - |
 
 **Coverage:** 5/5 v1 requirements map exactly once to Phase 266. No orphaned or duplicate ownership. No implementation or phase execution is claimed complete.
 
