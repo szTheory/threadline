@@ -597,6 +597,10 @@
     gap: 0;
   }
 
+  .threadline-ui[data-threadline-preview-surface="transparent"] {
+    background: transparent;
+  }
+
   .threadline-ui[data-threadline-storybook-preview="true"] > :not(.tl-skip-link):not(.tl-topbar):not(.tl-shell-nav) {
     grid-column: auto;
     grid-row: auto;

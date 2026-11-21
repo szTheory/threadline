@@ -477,7 +477,10 @@
     color: var(--tl-color-signal-cyan);
   }
 
-  .threadline-ui[data-tl-theme="light"] .tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref {
+  .threadline-ui[data-tl-theme="light"] .tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref,
+  html.psb:not(.psb\:dark)
+    .threadline-ui[data-tl-theme="storybook"]
+    .tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref {
     color: #0B6F67;
   }
 

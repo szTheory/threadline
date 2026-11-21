@@ -171,11 +171,17 @@
     display: none;
   }
 
-  .threadline-ui[data-tl-theme="light"] .tl-topbar__brand-logo--dark {
+  .threadline-ui[data-tl-theme="light"] .tl-topbar__brand-logo--dark,
+  html.psb:not(.psb\:dark)
+    .threadline-ui[data-tl-theme="storybook"]
+    .tl-topbar__brand-logo--dark {
     display: none;
   }
 
-  .threadline-ui[data-tl-theme="light"] .tl-topbar__brand-logo--light {
+  .threadline-ui[data-tl-theme="light"] .tl-topbar__brand-logo--light,
+  html.psb:not(.psb\:dark)
+    .threadline-ui[data-tl-theme="storybook"]
+    .tl-topbar__brand-logo--light {
     display: block;
   }
 

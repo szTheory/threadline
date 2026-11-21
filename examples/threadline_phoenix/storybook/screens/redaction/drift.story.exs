@@ -34,6 +34,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.DriftStory do
         base_path={@fixture.base_path}
         coverage_enabled={@fixture.coverage_enabled}
         evidence_enabled={@fixture.evidence_enabled}
+        open_policy_details={true}
       />
     </.threadline_preview>
     """

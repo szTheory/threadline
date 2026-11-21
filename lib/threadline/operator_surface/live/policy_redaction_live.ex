@@ -152,6 +152,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:base_path, :string, default: nil)
     attr(:coverage_enabled, :boolean, default: false)
     attr(:evidence_enabled, :boolean, default: false)
+    attr(:open_policy_details, :boolean, default: false)
 
     def inspection(assigns) do
       sections = if assigns.report, do: build_sections(assigns.report), else: []
@@ -188,7 +189,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <% else %>
               <div class="tl-policy__rows">
                 <%= for row <- section.rows do %>
-                  <details class={["tl-policy__row", row_modifier(row.status)]}>
+                  <details
+                    open={@open_policy_details}
+                    class={["tl-policy__row", row_modifier(row.status)]}
+                  >
                     <summary class="tl-policy__summary">
                       <div class="tl-policy__row-main">
                         <span class="tl-policy__table"><%= row.table %></span>

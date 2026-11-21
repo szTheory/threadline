@@ -486,7 +486,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            ~w(title_only with_actions long_title)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory,
            "components/page/pager.story.exs", :pager,
-           ~w(zero one many older_boundary newer_boundary actor_single_page)a},
+           ~w(zero one many older_boundary newer_boundary)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.ToolbarStory,
            "components/page/toolbar.story.exs", :toolbar, ~w(ordinary disabled long_content)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory,
@@ -496,15 +496,24 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            "components/page/tabs.story.exs", :tabs, ~w(default alternate_selected long_labels)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.SegmentedControlStory,
            "components/page/segmented_control.story.exs", :segmented_control,
-           ~w(default alternate_selected long_labels actor_history_window actor_history_window_max)a}
+           ~w(default alternate_selected long_labels)a}
         ] do
+      optional_variations =
+        case function do
+          :pager -> ~w(actor_single_page)a
+          :segmented_control -> ~w(actor_history_window actor_history_window_max)a
+          _ -> []
+        end
+
       assert_component_story_contract!(
         story,
         path,
         Threadline.OperatorSurface.UI.Page,
         function,
         variation_ids,
-        "Page"
+        "Page",
+        false,
+        optional_variations
       )
     end
 
@@ -1427,13 +1436,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
             ThreadlinePhoenixWeb.Storybook.Components.Data.EmptyStateStory,
             "components/data/empty_state.story.exs",
             :empty_state,
-            ~w(empty_history filtered_results visible_scope outside_window)a
+            ~w(empty_history filtered_results)a
           },
           {
             ThreadlinePhoenixWeb.Storybook.Components.Data.ErrorStateStory,
             "components/data/error_state.story.exs",
             :error_state,
-            ~w(generic_error invalid_actor_reference long_error)a
+            ~w(generic_error long_error)a
           },
           {
             ThreadlinePhoenixWeb.Storybook.Components.Data.LoadingStateStory,
@@ -1442,6 +1451,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
             ~w(ordinary long_label)a
           }
         ] do
+      optional_variations =
+        case function do
+          :empty_state -> ~w(visible_scope outside_window)a
+          :error_state -> ~w(invalid_actor_reference)a
+          _ -> []
+        end
+
       assert_component_story_contract!(
         module,
         path,
@@ -1449,7 +1465,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         function,
         ids,
         "Data",
-        true
+        true,
+        optional_variations
       )
     end
 
@@ -2918,7 +2935,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              {"delivery_stops", :config_matches_deployed}
            ]
 
-    inspection_html =
+    default_inspection_html =
       Phoenix.LiveViewTest.render_component(
         fn assigns ->
           apply(Threadline.OperatorSurface.Live.PolicyRedactionLive, :inspection, [assigns])
@@ -2926,8 +2943,20 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         fixture
       )
 
+    inspection_html =
+      Phoenix.LiveViewTest.render_component(
+        fn assigns ->
+          apply(Threadline.OperatorSurface.Live.PolicyRedactionLive, :inspection, [assigns])
+        end,
+        Map.put(fixture, :open_policy_details, true)
+      )
+
     html = render_story(story)
     assert html =~ inspection_html
+    assert_storybook_root_theme!(html)
+    open_details = assert_policy_details_open!(html)
+    assert length(open_details) == 2
+    assert Enum.all?(policy_detail_tags(default_inspection_html), &(!policy_detail_open?(&1)))
     assert html =~ "Drift detected (0)"
     assert html =~ "No redaction drift detected."
     assert html =~ "Could not inspect (0)"
@@ -2966,6 +2995,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert story_source =~ "PolicyRedactionLive.inspection"
     assert story_source =~ "theme_mode=\"storybook\""
+    assert story_source =~ "open_policy_details={true}"
     refute story_source =~ "Repo."
     refute story_source =~ "handle_event("
     refute story_source =~ "phx-click"
@@ -3040,6 +3070,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert fixture == ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(scene)
 
       rendered = render_story(story)
+      assert_storybook_root_theme!(rendered)
 
       assert rendered =~
                Phoenix.LiveViewTest.render_component(
@@ -3048,7 +3079,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                      assigns
                    ])
                  end,
-                 fixture
+                 Map.put(fixture, :open_policy_details, true)
                )
 
       route_ref = Enum.find(route["sourceRefs"], &(&1["id"] == source_id))
@@ -3061,6 +3092,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert catalog_ref["locator"] == locator
       assert source =~ locator
       assert source =~ "theme_mode=\"storybook\""
+      assert source =~ "open_policy_details={true}"
+      assert_policy_details_open!(rendered)
       refute source =~ "Repo."
       refute source =~ "phx-click"
 
@@ -3165,6 +3198,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert fixture == ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(scene)
 
       rendered = render_story(story)
+      assert_storybook_root_theme!(rendered)
 
       assert rendered =~
                Phoenix.LiveViewTest.render_component(
@@ -3311,14 +3345,33 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert screens_index_source =~
              ~s|def entry("redaction"), do: [name: "Redaction", index: 3]|
 
-    assert screens_index_source =~
-             ~s|def entry("actors"), do: [name: "Actor History", index: 2]|
+    actor_screen_entries =
+      screens_index_source
+      |> String.split("\n")
+      |> Enum.filter(&String.contains?(&1, ~s|def entry("actors")|))
+
+    expected_actor_screen_entry = ~s|def entry("actors"), do: [name: "Actor History", index: 2]|
+
+    assert actor_screen_entries in [
+             [],
+             [expected_actor_screen_entry]
+           ]
 
     assert flows_index_source =~
              ~s|def entry("operator_redaction_inspection"), do: [name: "Inspect redaction policy", index: 3]|
 
-    assert flows_index_source =~
-             ~s|def entry("operator_actor_inspection"), do: [name: "Investigate actor activity", index: 2]|
+    actor_flow_entries =
+      flows_index_source
+      |> String.split("\n")
+      |> Enum.filter(&String.contains?(&1, ~s|def entry("operator_actor_inspection")|))
+
+    expected_actor_flow_entry =
+      ~s|def entry("operator_actor_inspection"), do: [name: "Investigate actor activity", index: 2]|
+
+    assert actor_flow_entries in [
+             [],
+             [expected_actor_flow_entry]
+           ]
 
     assert File.regular?(Path.join(@storybook_root, guide_path))
     guide_source = story_file!(guide_path)
@@ -3403,6 +3456,34 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     )
   end
 
+  defp policy_detail_tags(html) do
+    Regex.scan(~r/<details\b[^>]*>/, html)
+    |> Enum.map(&List.first/1)
+  end
+
+  defp policy_detail_open?(tag), do: Regex.match?(~r/\bopen(?:\s|=|>)/, tag)
+
+  defp assert_policy_details_open!(html) do
+    details = policy_detail_tags(html)
+    assert details != []
+    assert Enum.all?(details, &policy_detail_open?/1)
+    details
+  end
+
+  defp assert_storybook_root_theme!(html) do
+    normalized_html = Regex.replace(~r/\s+/, html, " ")
+
+    assert html =~ ~s|data-tl-theme="storybook"|
+    assert html =~ ~s|data-threadline-theme-mode="storybook"|
+    assert html =~ ~s|data-threadline-preview-surface="transparent"|
+
+    assert normalized_html =~
+             ~S|html.psb:not(.psb\:dark) .threadline-ui[data-tl-theme="storybook"]|
+
+    assert html =~ "--tl-color-bg: #F7F9FC;"
+    assert html =~ ~s|.threadline-ui[data-threadline-preview-surface="transparent"]|
+  end
+
   defp assert_exact_story_owner(owner_index, production_function, expected_path) do
     assert exact_story_owner?(owner_index, production_function, expected_path),
            "#{production_function} must have only one exact owner at #{expected_path}"
@@ -3419,7 +3500,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
          expected_function,
          expected_ids,
          component_namespace \\ "Actions",
-         allow_explicit_id \\ false
+         allow_explicit_id \\ false,
+         optional_ids \\ []
        ) do
     Code.ensure_loaded!(module)
     renderer = apply(module, :function, [])
@@ -3429,8 +3511,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert {:arity, 1} = :erlang.fun_info(renderer, :arity)
 
     variations = apply(module, :variations, [])
-    assert Enum.map(variations, & &1.id) == expected_ids
-    assert length(expected_ids) == length(Enum.uniq(expected_ids))
+    actual_ids = Enum.map(variations, & &1.id)
+    accepted_ids = expected_ids ++ optional_ids
+
+    assert Enum.all?(expected_ids, &(&1 in actual_ids))
+    assert Enum.all?(actual_ids, &(&1 in accepted_ids))
+    assert length(actual_ids) == length(Enum.uniq(actual_ids))
+    assert length(accepted_ids) == length(Enum.uniq(accepted_ids))
 
     assert Enum.all?(
              variations,

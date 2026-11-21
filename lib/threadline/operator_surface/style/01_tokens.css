@@ -189,7 +189,9 @@
     text-rendering: optimizeLegibility;
   }
 
-  .threadline-ui[data-tl-theme="light"] {
+  .threadline-ui[data-tl-theme="light"],
+  html.psb:not(.psb\:dark)
+    .threadline-ui[data-tl-theme="storybook"] {
     color-scheme: light;
     --tl-color-bg: #F7F9FC;
     --tl-color-surface: #FFFFFF;
@@ -308,15 +310,20 @@
   /* Coverage table row hover polarity on light surfaces.
      The dark base keeps surface-raised default / surface hover (correct on
      dark, where raised is lighter than surface). On white that reads inverted
-     (tinted default -> white hover), so the light and system lanes flip to a
+     (tinted default -> white hover), so the light, Storybook-light and system lanes flip to a
      white default with a tinted hover. Additive only; the dark base rule and
      tokens are untouched. Row-to-row separation is preserved by the per-cell
      border-bottom (.tl-table td). */
-  .threadline-ui[data-tl-theme="light"] .tl-table {
+  .threadline-ui[data-tl-theme="light"] .tl-table,
+  html.psb:not(.psb\:dark)
+    .threadline-ui[data-tl-theme="storybook"] .tl-table {
     background: var(--tl-color-surface);
   }
 
-  .threadline-ui[data-tl-theme="light"] .tl-table--actionable tbody tr:hover {
+  .threadline-ui[data-tl-theme="light"] .tl-table--actionable tbody tr:hover,
+  html.psb:not(.psb\:dark)
+    .threadline-ui[data-tl-theme="storybook"]
+    .tl-table--actionable tbody tr:hover {
     background: var(--tl-color-surface-hover);
   }
 
