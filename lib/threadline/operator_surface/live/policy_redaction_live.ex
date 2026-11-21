@@ -153,6 +153,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:coverage_enabled, :boolean, default: false)
     attr(:evidence_enabled, :boolean, default: false)
     attr(:open_policy_details, :boolean, default: false)
+    attr(:static_preview, :boolean, default: false)
 
     def inspection(assigns) do
       sections = if assigns.report, do: build_sections(assigns.report), else: []
@@ -163,11 +164,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <:lede>Compare the configured redaction policy with deployed database trigger policy before relying on sensitive Timeline captures.</:lede>
       </UI.Page.page_header>
 
-      <.schema_form schema={@schema} available_schemas={@available_schemas} />
-      <.policy_refresh :if={is_nil(@form_error)} />
+      <.schema_form
+        schema={@schema}
+        available_schemas={@available_schemas}
+        static_preview={@static_preview}
+      />
+      <.policy_refresh :if={is_nil(@form_error)} static_preview={@static_preview} />
 
       <%= if @form_error do %>
-        <.render_invalid_schema schema={@schema} form_error={@form_error} base_path={@base_path} />
+        <.render_invalid_schema
+          schema={@schema}
+          form_error={@form_error}
+          base_path={@base_path}
+          static_preview={@static_preview}
+        />
       <% else %>
         <.redaction_policy_summary
           report={@report}
@@ -176,6 +186,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           base_path={@base_path}
           coverage_enabled={@coverage_enabled}
           evidence_enabled={@evidence_enabled}
+          static_preview={@static_preview}
         />
 
         <%= for section <- @sections do %>
@@ -203,7 +214,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                         <p class="tl-policy__warning"><%= row.warning %></p>
                       <% end %>
                       <div class="tl-policy__summary-actions">
-                        <.link navigate={timeline_table_path(@base_path, row.table_name, row.table_schema)} class="tl-button tl-button--compact tl-button--secondary">
+                        <.link navigate={timeline_table_path(@base_path, row.table_name, row.table_schema)} inert={@static_preview} class="tl-button tl-button--compact tl-button--secondary">
                           <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
                           View activity
                         </.link>
@@ -250,6 +261,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
+    attr(:static_preview, :boolean, default: false)
+
     defp policy_refresh(assigns) do
       ~H"""
       <div class="tl-cluster tl-cluster--start tl-policy__refresh">
@@ -257,6 +270,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           type="button"
           phx-click="refresh-policy-inspection"
           phx-disable-with="Inspecting policy…"
+          inert={@static_preview}
           class="tl-button tl-button--primary"
         >
           Refresh policy inspection
@@ -398,10 +412,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:schema, :string, required: true)
     attr(:available_schemas, :list, default: [])
+    attr(:static_preview, :boolean, default: false)
 
     defp schema_form(assigns) do
       ~H"""
-      <form phx-submit="select-schema" class="tl-schema-picker" aria-label="Redaction host schema">
+      <form phx-submit="select-schema" inert={@static_preview} class="tl-schema-picker" aria-label="Redaction host schema">
         <label class="tl-schema-picker__label" for="policy-redaction-schema">Host schema</label>
         <select id="policy-redaction-schema" name="schema" class="tl-control tl-schema-picker__control">
           <option :for={option <- schema_options(@available_schemas, @schema)} value={option} selected={option == @schema}>
@@ -416,13 +431,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:schema, :string, required: true)
     attr(:form_error, :string, required: true)
     attr(:base_path, :string, required: true)
+    attr(:static_preview, :boolean, default: false)
 
     defp render_invalid_schema(assigns) do
       ~H"""
       <div class="tl-alert tl-alert--error" role="alert">
         <p>Could not load redaction policy for <%= @schema %>: <%= @form_error %></p>
         <p>Choose a schema from the list or use public schema.</p>
-        <.link navigate={policy_path(@base_path, "public")} class="tl-button tl-button--quiet-primary">
+        <.link navigate={policy_path(@base_path, "public")} inert={@static_preview} class="tl-button tl-button--quiet-primary">
           Use public schema
         </.link>
       </div>
@@ -509,6 +525,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <.link
             :for={action <- @actions}
             navigate={action.path}
+            inert={@static_preview}
             class="tl-button tl-button--compact tl-button--secondary"
           >
             <Threadline.OperatorSurface.Components.Icon.icon name={action.icon} class="tl-button__icon" />

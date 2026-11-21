@@ -2948,7 +2948,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         fn assigns ->
           apply(Threadline.OperatorSurface.Live.PolicyRedactionLive, :inspection, [assigns])
         end,
-        Map.put(fixture, :open_policy_details, true)
+        fixture
+        |> Map.put(:open_policy_details, true)
+        |> Map.put(:static_preview, true)
       )
 
     html = render_story(story)
@@ -2956,6 +2958,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert_storybook_root_theme!(html)
     open_details = assert_policy_details_open!(html)
     assert length(open_details) == 2
+    assert_static_preview_controls_neutralized!(html, 4)
+
     assert Enum.all?(policy_detail_tags(default_inspection_html), &(!policy_detail_open?(&1)))
     assert html =~ "Drift detected (0)"
     assert html =~ "No redaction drift detected."
@@ -2976,7 +2980,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert length(Regex.scan(~r/class="tl-policy__row(?:\s|--)/, html)) == 2
     assert length(Regex.scan(~r/Check coverage/, html)) == 1
     assert length(Regex.scan(~r/View activity/, html)) == 2
-    assert html =~ "inert"
     refute html =~ "Storybook documentation only"
 
     doc = story |> apply(:doc, []) |> String.replace(~r/\s+/, " ")
@@ -3079,7 +3082,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                      assigns
                    ])
                  end,
-                 Map.put(fixture, :open_policy_details, true)
+                 fixture
+                 |> Map.put(:open_policy_details, true)
+                 |> Map.put(:static_preview, true)
                )
 
       route_ref = Enum.find(route["sourceRefs"], &(&1["id"] == source_id))
@@ -3094,6 +3099,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert source =~ "theme_mode=\"storybook\""
       assert source =~ "open_policy_details={true}"
       assert_policy_details_open!(rendered)
+      assert_static_preview_controls_neutralized!(rendered, if(scene == :drift, do: 3, else: 4))
       refute source =~ "Repo."
       refute source =~ "phx-click"
 
@@ -3472,6 +3478,20 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     details
   end
 
+  defp assert_static_preview_controls_neutralized!(html, expected_inert_links) do
+    refute html =~ ~r/<(?:div|main|section)\b[^>]*\binert(?:\s|=|>)/i,
+           "static stories must leave policy content in the accessibility tree"
+
+    assert html =~ ~r/<form\b[^>]*\binert(?:\s|=|>)/i,
+           "schema submission must stay inert in static stories"
+
+    assert html =~ ~r/<button\b[^>]*\binert(?:\s|=|>)/i,
+           "refresh must stay inert in static stories"
+
+    assert length(Regex.scan(~r/<a\b[^>]*\binert(?:\s|=|>)/i, html)) == expected_inert_links,
+           "static story links must not navigate from the story"
+  end
+
   defp assert_storybook_root_theme!(html) do
     normalized_html = Regex.replace(~r/\s+/, html, " ")
 
@@ -3516,7 +3536,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     actual_ids = Enum.map(variations, & &1.id)
     accepted_ids = expected_ids ++ optional_ids
 
-    assert Enum.all?(expected_ids, &(&1 in actual_ids))
+    assert Enum.filter(actual_ids, &(&1 in expected_ids)) == expected_ids,
+           "required component variations must retain their curated order"
+
     assert Enum.all?(actual_ids, &(&1 in accepted_ids))
     assert length(actual_ids) == length(Enum.uniq(actual_ids))
     assert length(accepted_ids) == length(Enum.uniq(accepted_ids))

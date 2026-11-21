@@ -24,7 +24,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.DriftStory do
     assigns = assign(assigns, :fixture, Fixtures.redaction_inspection(:drift))
 
     ~H"""
-    <.threadline_preview theme_mode="storybook" surface="transparent" inert>
+    <.threadline_preview theme_mode="storybook" surface="transparent">
       <PolicyRedactionLive.inspection
         report={@fixture.report}
         schema={@fixture.schema}
@@ -35,6 +35,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.DriftStory do
         coverage_enabled={@fixture.coverage_enabled}
         evidence_enabled={@fixture.evidence_enabled}
         open_policy_details={true}
+        static_preview={true}
       />
     </.threadline_preview>
     """
