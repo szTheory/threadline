@@ -10,12 +10,12 @@ This milestone closes a catalog and proof gap in an existing read-only operator 
 
 ### Inspection clarity
 
-- [ ] **RED-01**: An operator can tell what the current configured-versus-deployed inspection establishes, distinguish configured zero-count categories from unavailable or invalid outcomes, and see that historical audit rows and downstream exports are outside the inspection's claim. Review current labels and hierarchy first; change copy only when the review identifies concrete ambiguity.
+- [x] **RED-01**: An operator can tell what the current configured-versus-deployed inspection establishes, distinguish configured zero-count categories from unavailable or invalid outcomes, and see that historical audit rows and downstream exports are outside the inspection's claim. Review current labels and hierarchy first; change copy only when the review identifies concrete ambiguity.
 
 ### Storybook task coverage
 
 - [x] **RED-02**: PhoenixStorybook presents a native Redaction screen/state story using the production renderer and an ordinary deterministic policy fixture, with meaningful states separately named where their outcomes differ.
-- [ ] **RED-03**: PhoenixStorybook presents a native Redaction user-flow guide linked to the canonical route/job/fixture/proof inventory; Storybook documentation stays outside `.threadline-ui`, and static examples are identified as read-only.
+- [x] **RED-03**: PhoenixStorybook presents a native Redaction user-flow guide linked to the canonical route/job/fixture/proof inventory; Storybook documentation stays outside `.threadline-ui`, and static examples are identified as read-only.
 
 ### Mounted behavior and data boundaries
 
@@ -41,10 +41,10 @@ This milestone closes a catalog and proof gap in an existing read-only operator 
 
 | Requirement | Phase | Verification |
 | --- | --- | --- |
-| RED-01 | Phase 266 | Pending |
+| RED-01 | Phase 266 | Plan 266-03 presentation review and flow guide; no-policy copy and task limits verified |
 | RED-02 | Phase 266 | Plan 266-02 Storybook owner — 46 tests, 0 failures |
-| RED-03 | Phase 266 | Pending |
+| RED-03 | Phase 266 | Plan 266-03 Storybook owner — 47 tests, 0 failures; canonical journey guide served with HTTP 200 |
 | RED-04 | Phase 266 | Plan 266-01 mounted owner — 20 tests, 0 failures |
 | RED-05 | Phase 266 | Pending |
 
-Coverage: 5/5 v1 requirements map exactly once to Phase 266; no orphaned or duplicate ownership. RED-02 is verified by Plan 266-02, and RED-04 by Plan 266-01. RED-01, RED-03, and RED-05 remain pending Plan 266-03 and phase-level review.
+Coverage: 5/5 v1 requirements map exactly once to Phase 266; no orphaned or duplicate ownership. RED-01 through RED-04 are complete with their plan-level evidence. RED-05 remains pending the explicitly requested live Chrome presentation review; no visual, theme, responsive, focus, or browser accessibility result is claimed before that review.

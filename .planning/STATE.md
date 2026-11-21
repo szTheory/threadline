@@ -4,17 +4,17 @@ milestone: v1.54
 milestone_name: Redaction inspection task craft
 current_phase: 266
 current_phase_name: Understand and Inspect Redaction Policy
-status: executing
-stopped_at: Completed 266-02-PLAN.md
-last_updated: "2026-11-21T00:05:54.587Z"
-last_activity: 2026-11-20
-last_activity_desc: Plan 266-01 completed with passing isolated-support mounted proof
-state_head: 115cf1b998584d35fd79fea3a84ff8b43d6c4437
+status: verifying
+stopped_at: Completed 266-03-PLAN.md; awaiting parent live Chrome review for RED-05
+last_updated: "2026-11-21T01:10:07.705Z"
+last_activity: 2026-11-21
+last_activity_desc: Plan 266-03 complete; focused owners passed and RED-05 awaits live Chrome presentation review
+state_head: ad2815d2f9436006d1cb288d2dcb5e5df9dd3c81
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 3
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -29,10 +29,10 @@ See [PROJECT](PROJECT.md), [REQUIREMENTS](REQUIREMENTS.md), [ROADMAP](ROADMAP.md
 
 ## Current Position
 
-Phase: 266 (Understand and Inspect Redaction Policy) — EXECUTING
-Plan: 3 of 3
-Status: Ready to execute
-Last activity: 2026-11-20 — Completed Plan 266-02; all six Redaction screen states are mapped and the Storybook owner passed (46 tests, 0 failures)
+Phase: 266 (Understand and Inspect Redaction Policy) — AWAITING PRESENTATION REVIEW
+Plan: 3 of 3; all plans executed
+Status: Implementation and focused checks complete; RED-05 awaits the requested live Chrome review
+Last activity: 2026-11-21 — Completed Plan 266-03; mounted and Storybook owners passed and the authoritative preview is serving on port 4100
 
 Progress: [░░░░░░░░░░] 0% of v1.54 phases accepted (0/1 phases complete)
 
@@ -45,6 +45,7 @@ v1.53 completed two phases, two plans, and three tasks. Total elapsed time and t
 |------|----------|-------|-------|
 | Phase 266 P01 | 121m | 2 tasks | 16 files |
 | Phase 266 P02 | 24m | 2 tasks | 10 files |
+| Phase 266 P03 | not fully measured; at least 34m from first preserved commit | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -61,6 +62,9 @@ v1.53 completed two phases, two plans, and three tasks. Total elapsed time and t
 - [Phase 266]: Isolate configured zero-count mounted cases in the existing support schema so unrelated public-schema triggers cannot affect counts.
 - [Phase 266]: Keep loading feedback on the existing refresh control; do not create a static pending-result story that implies a request.
 - [Phase 266]: Add distinct Redaction screen stories through the existing production inspection renderer, without policy or route changes.
+- [Phase 266]: No-policy results render once in the posture summary; configured zero-count category headings and explanations remain distinct.
+- [Phase 266]: The schema-level Check coverage action appears once in the summary; View activity remains per table.
+- [Phase 266]: RED-05 awaits the requested live Chrome review; static and mounted receipts do not establish rendered theme, viewport, focus, or browser accessibility.
 
 ### Pending Todos
 
@@ -91,19 +95,19 @@ The v1.53 closeout scan found zero open items and retained 85 acknowledgments (t
 
 ## Session Continuity
 
-Last session: 2026-11-21T00:05:54.572Z
+Last session: 2026-11-21T01:10:07.680Z
 
-Stopped at: Completed 266-02-PLAN.md
+Stopped at: Completed 266-03-PLAN.md; awaiting parent live Chrome review for RED-05
 
-Resume file: .planning/phases/266-understand-and-inspect-redaction-policy/266-03-PLAN.md
+Resume file: .planning/phases/266-understand-and-inspect-redaction-policy/266-PRESENTATION-REVIEW.md
 
 ## Next Actor
 
-The Phase 266 executor acts next: begin Plan 266-03, which depends on the completed Redaction state stories and canonical references. At local milestone closeout, provide the live PhoenixStorybook review in Chrome and stop; no next milestone, tag, push, publication, package release or unrelated service cleanup is authorized.
+The parent orchestrator acts next: open the already-running authoritative PhoenixStorybook on port 4100 in Chrome for the requested RED-05 presentation review. Keep RED-05 pending until that review is recorded. No next milestone, tag, push, publication, package release or unrelated service cleanup is authorized.
 
 ## Operator Next Steps
 
-- Continue Phase 266 with Plan 266-03's canonical task-flow guide and bounded affected-job review. The separate dependency decision is resolved; keep its lock patch outside the milestone and retain the requested live Storybook review as the milestone boundary.
+- Complete the requested live Chrome presentation review for RED-05, then reconcile any bounded design feedback. The separate dependency decision is resolved; its lock patch remains outside this milestone.
 
 ### Blockers
 
