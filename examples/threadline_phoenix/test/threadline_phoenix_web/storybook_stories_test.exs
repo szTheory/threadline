@@ -3288,6 +3288,102 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "id=\"policy-redaction-schema\""
   end
 
+  test "Phase266 Redaction task guide is discoverable, read-only, and canonically owned" do
+    screens_index_path = "screens/_.index.exs"
+    flows_index_path = "user_flows/_.index.exs"
+    guide_path = "user_flows/operator_redaction_inspection.story.exs"
+
+    screens_index_source = story_file!(screens_index_path)
+    flows_index_source = story_file!(flows_index_path)
+
+    assert screens_index_source =~
+             ~s|def entry("redaction"), do: [name: "Redaction", index: 3]|
+
+    assert screens_index_source =~
+             ~s|def entry("actors"), do: [name: "Actor History", index: 2]|
+
+    assert flows_index_source =~
+             ~s|def entry("operator_redaction_inspection"), do: [name: "Inspect redaction policy", index: 3]|
+
+    assert flows_index_source =~
+             ~s|def entry("operator_actor_inspection"), do: [name: "Investigate actor activity", index: 2]|
+
+    assert File.regular?(Path.join(@storybook_root, guide_path))
+    guide_source = story_file!(guide_path)
+    guide = ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorRedactionInspectionStory
+    Code.ensure_loaded!(guide)
+
+    html = render_story(guide)
+    assert String.trim(html) == "<div></div>"
+    refute html =~ "Refresh policy inspection"
+    assert guide_source =~ "def render(assigns)"
+    assert guide_source =~ "<div></div>"
+
+    doc = guide |> apply(:doc, []) |> String.replace(~r/\s+/, " ")
+    doc_lower = String.downcase(doc)
+
+    for marker <- [
+          "route.redaction",
+          "job.operator-redaction-inspection",
+          "proof-redaction-1",
+          "proof-redaction-2",
+          "authorized administrator",
+          "host schema",
+          "apply schema",
+          "refresh policy inspection",
+          "configured",
+          "deployed",
+          "could not inspect",
+          "unavailable",
+          "invalid",
+          "historical audit rows",
+          "downstream exports",
+          "static",
+          "does not"
+        ] do
+      assert doc_lower =~ marker, "Redaction task guide is missing #{inspect(marker)}"
+    end
+
+    for story_route <- [
+          "/dev/storybook/screens/redaction/ordinary",
+          "/dev/storybook/screens/redaction/drift",
+          "/dev/storybook/screens/redaction/partial",
+          "/dev/storybook/screens/redaction/no_policy",
+          "/dev/storybook/screens/redaction/unavailable",
+          "/dev/storybook/screens/redaction/invalid_schema"
+        ] do
+      assert doc =~ story_route
+    end
+
+    inventory = Jason.decode!(File.read!(@storybook_inventory_path))
+    route = Enum.find(inventory["surfaces"], &(&1["id"] == "route.redaction"))
+    catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
+    assert route
+    assert catalog
+
+    for {id, story_path, locator} <- [
+          {"source-redaction-screen-index", screens_index_path, ~s|entry("redaction")|},
+          {"source-redaction-flow-index", flows_index_path,
+           ~s|entry("operator_redaction_inspection")|},
+          {
+            "source-redaction-flow-guide",
+            guide_path,
+            "defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorRedactionInspectionStory"
+          }
+        ] do
+      path = "examples/threadline_phoenix/#{@storybook_root}/#{story_path}"
+      route_ref = Enum.find(route["sourceRefs"], &(&1["id"] == id))
+      catalog_ref = Enum.find(catalog["sourceRefs"], &(&1["id"] == "catalog-#{id}"))
+      assert route_ref
+      assert catalog_ref
+      assert route_ref["path"] == path
+      assert route_ref["locator"] == locator
+      assert catalog_ref["path"] == path
+      assert catalog_ref["locator"] == locator
+      assert story_file!(story_path) =~ locator
+    end
+  end
+
   defp render_story(module) do
     Phoenix.LiveViewTest.render_component(
       fn assigns -> apply(module, :render, [assigns]) end,
