@@ -4,7 +4,7 @@
 
 ## Milestone: v1.52 — Task-coherent UI craft: Export lifecycle
 
-**Completed:** 2026-11-19 (local planning milestone; audit `tech_debt`)  
+**Completed:** 2026-11-19 (local planning milestone; audit `tech_debt`)
 **Phases:** 2 | **Plans:** 2 | **Tasks:** 5 | **Requirements:** 7/7
 
 ### What was built
@@ -64,7 +64,7 @@
 
 ## Milestone: v1.0 — MVP
 
-**Shipped:** 2026-04-23  
+**Shipped:** 2026-04-23
 **Phases:** 4 | **Plans:** 10
 
 ### What was built
@@ -103,7 +103,7 @@
 
 ## Milestone: v1.1 — GitHub, CI, and Hex
 
-**Shipped:** 2026-04-23  
+**Shipped:** 2026-04-23
 **Phases:** 4 | **Plans:** 7
 
 ### What was built
@@ -142,7 +142,7 @@
 
 ## Milestone: v1.2 — Before-values & developer tooling
 
-**Shipped:** 2026-04-23  
+**Shipped:** 2026-04-23
 **Phases:** 3 | **Plans:** 6
 
 ### What was built
@@ -181,7 +181,7 @@
 
 ## Milestone: v1.3 — Production adoption (redaction, retention, export)
 
-**Shipped:** 2026-04-23  
+**Shipped:** 2026-04-23
 **Phases:** 3 | **Plans:** 6
 
 ### What was built
@@ -219,7 +219,7 @@
 
 ## Milestone: v1.5 — Adoption feedback loop
 
-**Shipped:** 2026-04-23  
+**Shipped:** 2026-04-23
 **Phases:** 2 | **Plans:** — (integrator-led; evidence in `PLAN.md` / `VERIFICATION.md`)
 
 ### What was built
@@ -258,7 +258,7 @@
 
 ## Milestone: v1.6 — Host staging / pooler parity
 
-**Shipped:** 2026-04-24  
+**Shipped:** 2026-04-24
 **Phases:** 1 | **Plans:** 2
 
 ### What was built
@@ -296,7 +296,7 @@
 
 ## Milestone: v1.7 — Reference integration for SaaS
 
-**Shipped:** 2026-04-24  
+**Shipped:** 2026-04-24
 **Phases:** 3 | **Plans:** 5
 
 ### What was built
@@ -323,7 +323,7 @@
 
 ## Milestone: v1.22 — Policy / Evidence Plane
 
-**Shipped:** 2026-05-27  
+**Shipped:** 2026-05-27
 **Phases:** 9 | **Plans:** 18
 
 ### What was built
@@ -372,7 +372,7 @@
 
 ## Milestone: v1.21 — Scoped Support / Operator Proof
 
-**Shipped:** 2026-05-25  
+**Shipped:** 2026-05-25
 **Phases:** 10 | **Plans:** 21
 
 ### What was built
@@ -423,7 +423,7 @@
 
 ## Milestone: v1.8 — Close the support loop
 
-**Shipped:** 2026-04-24  
+**Shipped:** 2026-04-24
 **Phases:** 3 | **Plans:** 5
 
 ### What was built
@@ -461,7 +461,7 @@
 
 ## Milestone: v1.9 — Production confidence at volume
 
-**Shipped:** 2026-04-24  
+**Shipped:** 2026-04-24
 **Phases:** 3 | **Plans:** 6
 
 ### What was built
@@ -498,7 +498,7 @@
 
 ## Milestone: v1.10 — Support-grade exploration primitives
 
-**Shipped:** 2026-04-24  
+**Shipped:** 2026-04-24
 **Phases:** 6 | **Plans (with SUMMARY):** 4
 
 ### What was built
@@ -534,6 +534,36 @@
 
 ---
 
+## Milestone: v1.54 — Redaction inspection task craft
+
+**Completed:** 2026-11-23 (local planning milestone; audit `tech_debt`)
+**Phases:** 1 | **Plans:** 4 | **Tasks:** 6 | **Requirements:** 5/5
+
+### What was built
+
+- Shaped the existing Redaction inspection task around current field-rule comparison, with distinct missing-trigger handoff and unreadable/invalid outcomes.
+- Added production-rendered PhoenixStorybook screens, component variations and a read-only task guide connected through the canonical journey inventory.
+- Closed with selected mounted schema/recheck, browser keyboard/theme/viewport, and final focused copy/style evidence at their recorded scopes.
+
+### What worked
+
+- Accepted presentation decisions, mounted behavior, static stories and browser observations remained separate evidence sources.
+- Independent source review found three cleanup issues; curated warning copy and safe fallback were retained while unused Redaction inputs, fixture values and selectors were removed. The final review was clean.
+- The bounded final selected mounted case and four CSS byte-lock checks passed after stale expectations were aligned with current copy and HTML escaping.
+
+### Key lessons
+
+1. Keep missing trigger installation separate from field-rule comparison. Route recording setup to the existing Coverage job and keep parser readability as its own state.
+2. Test rendered HTML using the current escaped output and scenario boundary. A no-trigger handoff assertion belongs to the no-trigger scenario, not every combined mismatch/unreadable state.
+3. Carry parser findings as explicit bounded seeds when the current phase is presentation and inspection; do not silently widen the parser's behavior or verification scope during closeout.
+
+### Limits
+
+- The audit remains `tech_debt`: Phase 266 verification is 9/9 with one retained presentation-acceptance override, Nyquist coverage is partial, and five descriptorless autonomous prohibition flags remain unresolved.
+- Focused run #104 passed five selected tests with 30 excluded. The later fixture-only cleanup received source-search, format and diff checks but no additional runtime receipt. No full mounted, Storybook, root-suite, broad browser, screenshot, 1440×900, zoom, clipboard or comprehensive accessibility pass is claimed.
+- Startup's export-cleanup UPDATE affected-row count remains unknown. The multiple-exclusion parser issue is carried in SEED-009 and was not reproduced or changed in this milestone.
+- Total session time and token use were not measured.
+
 ## Cross-milestone trends
 
 ### Process evolution
@@ -552,6 +582,7 @@
 | v1.9 | 3 | Ops-at-volume docs: telemetry + health narrative, audit indexing cookbook + doc contract, retention-at-scale + discovery hub |
 | v1.10 | 6 | Exploration primitives (`ChangeDiff`, txn-scoped listing, routing docs) + milestone-audit hygiene phases |
 | v1.24 | 3 | Audited write-path helper + reference adoption + 0.5.x adopter/doc truth |
+| v1.54 | 1 | Redaction inspection task, native production-rendered catalog, bounded mounted/browser evidence; parser issue carried as SEED-009 |
 
 ### Cumulative quality
 
@@ -569,6 +600,7 @@
 | v1.9 | + audit indexing doc contract | Doc-only milestone; default CI path unchanged; operator narrative locked to shipped **`Threadline.Telemetry`** names |
 | v1.10 | + composed query→`change_diff` test path | Exploration API surface + audit-unblock phases; **`FLOW-TEST-01`** locks JSON/API integrator path in CI |
 | v1.24 | + `audit_transaction_test.exs`, `audit_doc_contract_test.exs`, `evidence_cli_doc_contract_test.exs`, `adoption_pilot_doc_contract_test.exs` | Helper integration tests + doc contracts lock write path and 0.5.x evaluator truth |
+| v1.54 | Selected mounted, browser and CSS byte-lock checks | Full owners and broad accessibility remain unclaimed; phase verification keeps its presentation override and partial Nyquist status |
 
 ### Top lessons (verified across milestones)
 
@@ -583,12 +615,13 @@
 9. v1.9 — When **`milestone.complete` CLI** fails, still run **`git rm .planning/REQUIREMENTS.md`** at close so **`/gsd-new-milestone`** starts from a clean requirements slot.
 10. v1.10 — Run **`/gsd-audit-milestone`** before close when the milestone ships **library + doc + CI** evidence together; archive the audit file beside requirements.
 11. v1.24 — Split **library helper**, **reference adoption**, and **doc truth** into separate phases; closeout doc-contract gates catch evaluator-facing drift that code-only refactors miss.
+12. v1.54 — Keep missing-trigger setup separate from rule comparison, and preserve parser readability issues as explicit carried work rather than broadening closeout scope.
 
 ---
 
 ## Milestone: v1.23 — Realistic-Demo Walkthrough
 
-**Shipped:** 2026-05-27  
+**Shipped:** 2026-05-27
 **Phases:** 7 (104–110) | **Plans:** 24
 
 ### What was built
@@ -616,7 +649,7 @@
 
 ## Milestone: v1.24 — Audited Write Path & Adopter Truth
 
-**Shipped:** 2026-05-27  
+**Shipped:** 2026-05-27
 **Phases:** 3 (111–113) | **Plans:** 11
 
 ### What was built
@@ -655,7 +688,7 @@
 
 ## Milestone: v1.25 — Adopter-Ready Release & First-Hour Truth
 
-**Shipped:** 2026-05-28  
+**Shipped:** 2026-05-28
 **Phases:** 5 (114–118) | **Plans:** 11 | **Tasks:** 33
 
 ### What was built
@@ -696,7 +729,7 @@
 
 ## Milestone: v1.26 — Auth Lane Breadth
 
-**Shipped:** 2026-05-28  
+**Shipped:** 2026-05-28
 **Phases:** 3 (119–121) | **Plans:** 6 | **Tasks:** 11
 
 ### What was built
@@ -764,7 +797,7 @@
 
 ## Milestone: v1.27 — Distribution & First-Hour Finish
 
-**Shipped:** 2026-05-28  
+**Shipped:** 2026-05-28
 **Phases:** 6 (122–127) | **Plans:** 15 | **Tasks:** 44
 
 ### What was built
@@ -831,7 +864,7 @@
 
 ## Milestone: v1.29 — First-Hour Parity
 
-**Shipped:** 2026-05-29  
+**Shipped:** 2026-05-29
 **Phases:** 4 (128–130.1) | **Plans:** 8 | **Tasks:** 24
 
 ### What was built
@@ -872,7 +905,7 @@
 
 ## Milestone: v1.30 — Adoption Evidence Automation
 
-**Shipped:** 2026-05-29  
+**Shipped:** 2026-05-29
 **Phases:** 3 | **Plans:** -
 
 ### What was built
@@ -1194,7 +1227,7 @@ First-class light mode for the operator surface without disturbing the dark defa
 
 ## Milestone: v1.41 — Green, Clean, and Honest
 
-**Shipped:** 2026-09-24  
+**Shipped:** 2026-09-24
 **Phases:** 10 (198–207) | **Plans:** 153
 
 ### What was built
@@ -1230,7 +1263,7 @@ First-class light mode for the operator surface without disturbing the dark defa
 
 ## Milestone: v1.42 — Capture Correctness for Real Table Shapes
 
-**Shipped:** 2026-09-26 (released as 0.11.0)  
+**Shipped:** 2026-09-26 (released as 0.11.0)
 **Phases:** 6 (208–213) | **Plans:** 30
 
 ### What was built
@@ -1274,7 +1307,7 @@ First-class light mode for the operator surface without disturbing the dark defa
 
 ## Milestone: v1.43 — Supply Chain, CI Economy and Repo Hygiene
 
-**Shipped:** 2026-09-30 (released as 0.11.1 and 0.11.2)  
+**Shipped:** 2026-09-30 (released as 0.11.1 and 0.11.2)
 **Phases:** 10 (214–223) | **Plans:** 52
 
 ### What was built
@@ -1323,7 +1356,7 @@ First-class light mode for the operator surface without disturbing the dark defa
 
 ## Milestone: v1.47 — Release on autopilot
 
-**Shipped:** 2026-10-29 (no package release; Hex stays at 1.1.0)  
+**Shipped:** 2026-10-29 (no package release; Hex stays at 1.1.0)
 **Phases:** 5 (244–247, plus inserted gap phase 247.1) | **Plans:** 66
 
 ### What was built
