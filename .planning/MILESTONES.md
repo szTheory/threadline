@@ -1,5 +1,23 @@
 # Project milestones: Threadline
 
+## v1.54 Redaction inspection task craft (Completed: 2026-11-22; archived locally 2026-11-23)
+
+**Phases completed:** 1 phase, 4 plans, 6 tasks, 5/5 requirements
+
+**Key accomplishments:**
+- Clarified the existing Redaction comparison task, including distinct missing-trigger handoff and unreadable outcomes.
+- Added production-rendered native screen/state stories and a read-only task guide linked through the canonical journey inventory.
+- Verified selected mounted schema/recheck behavior and a selected desktop browser case for its asserted themes, viewports, accessible names/alert and keyboard flow.
+- Closed the scoped source review findings with curated warning copy, a safe fallback, retained active selectors, and removal of unused Redaction fields.
+
+**Audit:** `tech_debt`; 9/9 phase truths with one retained presentation-acceptance override, 10/10 integration connections and one connected task flow. No requirement, integration, or flow blockers. Nyquist remains partial; five descriptorless autonomous prohibition flags remain; full mounted, Storybook, root-suite, broad browser, screenshot, 1440×900, zoom, clipboard, and comprehensive accessibility results are not claimed. Export-cleanup affected-row counts remain unknown. The multiple-exclusion parser issue remains in [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md).
+
+**Closeout:** `override_closeout` because four artifacts were acknowledged for carry-forward; 85 acknowledgments from earlier closes remain carried forward. Original artifact statuses were preserved. **Known verification overrides:** 4 newly acknowledged, 85 carried forward (see [STATE.md](STATE.md) Deferred Items).
+
+**Boundary:** Local planning milestone only. No tag, package release, remote push, publication, or next milestone was started. See [audit](milestones/v1.54-MILESTONE-AUDIT.md), [roadmap](milestones/v1.54-ROADMAP.md), and [requirements](milestones/v1.54-REQUIREMENTS.md).
+
+---
+
 ## v1.53 Actor History task craft (Completed: 2026-11-20)
 
 **Phases completed:** 2 phases, 2 plans, 3 tasks

@@ -2,9 +2,9 @@
 schema_version: 1
 open_count: 0
 waived_count: 40
-fixed_count: 29
-total_count: 69
-last_updated: 2026-11-20T22:41:08Z
+fixed_count: 30
+total_count: 70
+last_updated: 2026-11-20T23:15:13.226Z
 ---
 
 # Broken Windows Ledger
@@ -84,6 +84,28 @@ last_updated: 2026-11-20T22:41:08Z
 | 67 | 243 | deviation | test/partition_weights.txt |  | Candidate identity now includes the required sorted CI partition-weight inventory. | fixed |  | 2026-10-11T03:34:47.219Z | 2026-10-11T03:35:02.350Z |
 | 68 | 259 | deviation | examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts |  | Fixed the undefined captureState browser-helper reference exposed by the overlay baseline before browser interaction. | fixed |  | 2026-11-17T18:52:39.215Z | 2026-11-17T18:52:55.276Z |
 | 69 | 266 | deviation | examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs | 1475 | The Storybook variation contract mismatch was cleared by ID-based Empty State and Error State assertions plus the complete expected-ID lists; the full owner passed (43 tests, 0 failures). | fixed | Quick 261120-o20, commit 9c316c0e | 2026-11-20T21:26:11.615Z | 2026-11-20T22:41:08Z |
+| 70 | 266 | deviation | test/threadline/operator_surface/live/policy_redaction_live_test.exs | 210 | The new configured zero-count cases selected `public`; existing deployed trigger rows from other fixtures invalidated two exact-table assertions before the zero-count copy checks ran (20 tests, 2 failures). The existing `support` schema helper provides an isolated test path; the maintainer authorized one final mounted owner run after this correction. | fixed | Final attempt authorized; do not retry on failure. | 2026-11-20T22:57:42Z | 2026-11-20T23:15:13.226Z |
+| 84 | 266 | test-run | test/threadline/operator_surface/fonts_test.exs; test/threadline/operator_surface/style_contract_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs; test/threadline/operator_surface/copy_contract_test.exs |  | One bounded focused root contract retest after updating the intentional CSS golden, type contracts, and obsolete Redaction copy assertion. Elixir/OTP and formatting checked; uses isolated DB_PORT=5433. | failed | The focused invocation ran 91 tests; 3 stale style selectors failed. The selected Storybook and Redaction copy contracts passed. Corrected the selector contracts and will run only the 3 affected tests. | 2026-11-22T18:07:49Z |  |
+| 85 | 266 | test-run | examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs | 3314 | One selected reusable Redaction table-list variation test after adding empty-rule unreadable and multiple-trigger cases; no full Storybook owner. Format, inventory JSON, and isolated DB_PORT=5433 checked before invocation. | fixed | `DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline_phoenix_web/storybook_stories_test.exs:3314` passed: 49 tests loaded, 1 selected test passed, 48 excluded. | 2026-11-22T18:07:49Z | 2026-11-22T18:08:11Z |
+| 86 | 266 | test-run | test/threadline/operator_surface/style_contract_test.exs | 315, 1171, 1812 | Selected retests for the three selector-contract failures from #84 after updating grouped-selector expectations. DB_PORT=5433, format and diff checked before invocation. | failed | Two selectors passed; the grouped selector still wasn't found because comments were included in the parsed selector list. The helper now strips CSS comments before parsing; one bounded targeted retest follows. | 2026-11-22T18:10:34Z |  |
+| 87 | 266 | test-run | test/threadline/operator_surface/style_contract_test.exs | 315, 1171, 1812 | Final targeted retest of the three selector contracts after teaching the grouped-selector parser to skip CSS comments; DB_PORT=5433, formatting and diff checked before invocation. | fixed | `DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_contract_test.exs:315 test/threadline/operator_surface/style_contract_test.exs:1171 test/threadline/operator_surface/style_contract_test.exs:1812` passed: 59 tests loaded, 3 selected passed, 56 excluded. | 2026-11-22T18:12:38Z | 2026-11-22T18:13:00Z |
+| 88 | 266 | test-run | examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs | 3314 | Selected retest of the Redaction table-list component after adding excluded-only and replacement-only mismatch variations; does not run the full Storybook owner. DB_PORT=5433, format, inventory JSON and diff checked before invocation. | fixed | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline_phoenix_web/storybook_stories_test.exs:3314` passed: 49 tests loaded, 1 selected test passed, 48 excluded. | 2026-11-22T18:14:43Z | 2026-11-22T18:15:21Z |
+| 89 | 266 | test-run | examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs | 3314 | One selected table-list retest after independent review found that unreadable rows with no configured rules needed to state the app's actual field handling. The assertion now requires that state and still excludes an empty comparison matrix. Format, inventory JSON, diff and DB_PORT=5433 checked before invocation. | fixed | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline_phoenix_web/storybook_stories_test.exs:3314` passed: 49 tests loaded, 1 selected test passed, 48 excluded. | 2026-11-22T18:20:14Z | 2026-11-22T18:20:55Z |
+| 90 | 266 | test-run | test/threadline/operator_surface/live/policy_redaction_live_test.exs | 313, 497 | Focused schema/recheck selection was first invoked with unsupported `--grep`; runtime rejected the option before any test started. Toolchain, formatting, and DB_PORT=5433 preflight had passed. | failed | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test ... --grep ...` exited before ExUnit: Mix 1.17.3 reports `--grep : Unknown option`; no tests ran. Corrected to the documented `file:line` selectors for #91. | 2026-11-22T22:23:06Z |  |
+| 91 | 266 | test-run | test/threadline/operator_surface/live/policy_redaction_live_test.exs | 313, 497 | One selected mounted run for changed recheck and immediate schema selection after correcting the unsupported selector. Uses isolated DB_PORT=5433; excludes the full mounted owner. | failed | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/live/policy_redaction_live_test.exs:313 test/threadline/operator_surface/live/policy_redaction_live_test.exs:497` ran 20 tests, 1 selected passed, 1 failed, 18 excluded. The failure was a stale expected unavailable-alert title; no LiveView form recovery ID was present. | 2026-11-22T22:23:06Z |  |
+| 92 | 266 | test-run | test/threadline/operator_surface/live/policy_redaction_live_test.exs | 313, 497 | Bounded retest after switching the unavailable-title assertion to its stable alert label and adding a form recovery ID. Uses isolated DB_PORT=5433; excludes the full mounted owner. | failed | The selected run loaded 20 tests; the retry case still failed because the stale expected paragraph flattened markup around the schema into one string. The schema picker case passed. Updated the check to assert the message and schema fragments independently before #93. | 2026-11-22T22:23:06Z |  |
+| 93 | 266 | test-run | test/threadline/operator_surface/live/policy_redaction_live_test.exs | 313, 497, 511 | Final targeted mounted run after updating the stale copy assertions; includes the actual “Check again” click case. | fixed | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/live/policy_redaction_live_test.exs:313 test/threadline/operator_surface/live/policy_redaction_live_test.exs:497 test/threadline/operator_surface/live/policy_redaction_live_test.exs:511` passed: 20 tests loaded, 3 selected passed, 17 excluded. | 2026-11-22T22:23:06Z | 2026-11-22T22:23:06Z |
+| 94 | 266 | test-run | test/threadline/operator_surface/live/policy_redaction_live_test.exs | 511 | Follow-up after review found the prior passing click case still asserted a removed phrase. Updated the contract to the current Recording setup result and reran only that mounted case. | fixed | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/live/policy_redaction_live_test.exs:511` passed: 20 tests loaded, 1 selected passed, 19 excluded. | 2026-11-22T22:28:22Z | 2026-11-22T22:28:22Z |
+| 95 | 266 | test-run | examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts | 252 | One authorized desktop Chromium invocation intended to observe both themes, 390×844 and 1280×900, accessible names, and keyboard-visible focus. Isolated test DB on PostgreSQL 16.14; retry disabled; no screenshot. | failed | `MIX_ENV=test MIX_TEST_PARTITION=2662201 DB_HOST=127.0.0.1 DB_PORT=5433 THREADLINE_E2E_PORT=4111 ... CI= mix verify.example_browser --project=desktop-chromium --grep 'Redaction policy comparison stays safe, keyboard-operable, and responsive' --output=.../playwright-results operator-route-states.spec.ts` compiled and seeded the isolated app, then stopped in the bundled E2E support gate before Playwright: 40/41 support tests passed; `semantic inventory additions preserve the established voting identities and reasons` rejected the current inventory digest (`expected 419c4f…`, `actual 4654fb…`). Zero browser cases ran. The runner shut down its server; its dedicated database was dropped and the pre-existing ignored export was restored byte-for-byte. A later source comparison found only the two required Redaction test titles changed, with voting and reasons unchanged; the pinned digest was updated to the current value but not rerun. No retry was started. | 2026-11-22T23:01:41Z |  |
+| 96 | 266 | test-run | examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts | 252 | Authorized bounded desktop Chromium follow-up after #95's reviewed inventory digest update. Fresh partition 2662202, DB_PORT=5433, free port 4111, retries disabled, no screenshot. | failed | E2E support tests passed 41/41. Playwright stopped before page load because Chromium headless shell SIGTRAP'd at MachPortRendezvousServer with Permission denied (1100) under the default sandbox; no browser assertions ran. This was a browser-launch restriction, not an application result. Runner stopped; its dedicated DB was removed, export checksum remained the original `00a9f93014f9f00dde8dc69eecd48b409251279c5fc84b0e070f6001bc9097ca`, and port 4111 was free. | 2026-11-22T23:23:00Z |  |
+| 97 | 266 | test-run | examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts | 252 | Authorized bounded desktop Chromium follow-up with sandbox escalation after #96 could not launch Chromium. Fresh partition 2662203, DB_PORT=5433, port 4111, retries disabled, no screenshot. | failed | Support tests passed 41/41 and the browser reached the Redaction page. The selected assertion failed because `public.posts` was expected to show exclusion/replacement copy, while `config/test.exs` intentionally configures `posts` with `mask: []` and the page correctly renders `No fields are excluded or replaced.` The stale test expectation was corrected; no product change was made for this failure. Runner stopped; its dedicated DB was removed, export checksum remained original, and port 4111 was free. | 2026-11-22T23:25:24Z |  |
+| 98 | 266 | test-run | examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts | 252 | Authorized bounded desktop Chromium run after correcting #97's stale assertion. Fresh partition 2662204, DB_PORT=5433, port 4111, retries disabled, no screenshot. | fixed | `MIX_ENV=test MIX_TEST_PARTITION=2662204 DB_HOST=127.0.0.1 DB_PORT=5433 THREADLINE_E2E_PORT=4111 TMPDIR=<isolated-temp-dir> CI= mix verify.example_browser --project=desktop-chromium --grep 'Redaction policy comparison stays safe, keyboard-operable, and responsive' --output=<isolated-temp-dir>/playwright-results operator-route-states.spec.ts` passed the support suite (41/41) and one selected Playwright case. It observed dark/light computed theme scheme/background, accessible names for the page heading/theme buttons/refresh, alert role and issue text, 390x844 and 1280x900 with no horizontal overflow, Tab focus on refresh with visible 2px outline/2px offset, and Enter activation. No screenshot or 1440x900 observation; this does not establish a full browser, accessibility, mounted, Storybook, root-suite, zoom or clipboard pass. The server stopped, dedicated DB is absent, port 4111 is free, and the ignored export retains its original SHA-256. | 2026-11-22T23:27:21Z |  |
+| 99 | 266 | test-run | test/threadline/operator_surface/live/policy_redaction_live_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs | 398; 66, 74, 90, 125 | Bounded combined test invocation for the comparison-warning assertion and CSS byte lock. The line selector excluded style-lock cases; the selected mounted case exposed a stale combined-result title assertion. | failed | MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs test/threadline/operator_surface/live/policy_redaction_live_test.exs:398 loaded 35 tests, failed one selected mounted case at the pre-existing expectation "Field rules differ", and excluded 34. The four style-lock tests did not run because the file:line selector applied to both files. No browser test ran. The title expectation was corrected to the current combined outcome, "Some field rules need review". | 2026-11-23T00:32:55.056Z |  |
+| 100 | 266 | test-run | test/threadline/operator_surface/live/policy_redaction_live_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs | 398; 66, 74, 90, 125 | Focused retry after correcting run 99 title expectation. Four selected style byte-lock checks passed; the selected mounted case exposed one more stale summary-copy assertion. | failed | MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs:66 test/threadline/operator_surface/style_byte_lock_test.exs:74 test/threadline/operator_surface/style_byte_lock_test.exs:90 test/threadline/operator_surface/style_byte_lock_test.exs:125 test/threadline/operator_surface/live/policy_redaction_live_test.exs:398 loaded 35 tests; four selected style byte-lock checks passed; the selected mounted test failed at the stale expectation "Couldn't compare field rules" and 30 tests were excluded. Updated the assertion to the current combined summary copy. No browser test ran. | 2026-11-23T00:33:59.247Z |  |
+| 101 | 266 | test-run | test/threadline/operator_surface/live/policy_redaction_live_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs | 398; 66, 74, 90, 125 | Four selected style byte-lock checks passed; the selected mounted case exposed HTML escaping in the updated copy assertion. | failed | MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs:66 test/threadline/operator_surface/style_byte_lock_test.exs:74 test/threadline/operator_surface/style_byte_lock_test.exs:90 test/threadline/operator_surface/style_byte_lock_test.exs:125 test/threadline/operator_surface/live/policy_redaction_live_test.exs:398 loaded 35 tests; four selected style byte-lock checks passed; the mounted test failed because the expected apostrophe was unescaped while LiveView HTML contains &#39;; 30 tests were excluded. Corrected the expected HTML entity. No browser test ran. | 2026-11-23T00:34:53Z |  |
+| 102 | 266 | test-run | test/threadline/operator_surface/live/policy_redaction_live_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs | 398; 66, 74, 90, 125 | The four selected style byte-lock checks passed; the selected mounted combined-state case exposed a link expectation belonging to the separate no-trigger scenario. | failed | MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs:66 test/threadline/operator_surface/style_byte_lock_test.exs:74 test/threadline/operator_surface/style_byte_lock_test.exs:90 test/threadline/operator_surface/style_byte_lock_test.exs:125 test/threadline/operator_surface/live/policy_redaction_live_test.exs:398 loaded 35 tests; the four selected CSS byte-lock checks passed; the mounted test failed because it expected the no-trigger coverage link in a schema where the unreadable table already has a trigger; 30 tests were excluded. The separate no-trigger case retains the link assertion. No browser test ran. | 2026-11-23T00:37:07Z |  |
+| 103 | 266 | test-run | test/threadline/operator_surface/live/policy_redaction_live_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs | 398; 66, 74, 90, 125 | The four selected style byte-lock checks passed; the selected mounted case exposed an unescaped apostrophe in a rendered warning label assertion. | failed | MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs:66 test/threadline/operator_surface/style_byte_lock_test.exs:74 test/threadline/operator_surface/style_byte_lock_test.exs:90 test/threadline/operator_surface/style_byte_lock_test.exs:125 test/threadline/operator_surface/live/policy_redaction_live_test.exs:398 loaded 35 tests; four selected style byte-lock checks passed; the mounted test failed because LiveView escaped the apostrophe in “Rules from your app’s configuration” as &#39;; 30 tests were excluded. Corrected the expected HTML. No browser test ran. | 2026-11-23T00:38:21Z |  |
+| 104 | 266 | test-run | test/threadline/operator_surface/live/policy_redaction_live_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs | 398; 66, 74, 90, 125 | Bounded final retest after correcting stale copy assertions; selected mounted Redaction case and four CSS byte-lock checks passed. | fixed | MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs:66 test/threadline/operator_surface/style_byte_lock_test.exs:74 test/threadline/operator_surface/style_byte_lock_test.exs:90 test/threadline/operator_surface/style_byte_lock_test.exs:125 test/threadline/operator_surface/live/policy_redaction_live_test.exs:398 passed: 35 tests loaded, 5 selected passed (the mounted case and four CSS byte-lock checks), 30 excluded. Preflight passed git diff --check, inventory JSON validation, focused format checks, and DB_PORT=5433 readiness. No browser test ran; #95–98 browser limits remain unchanged. | 2026-11-23T00:38:52Z | 2026-11-23T00:38:52Z |
 
 ````json
 [
@@ -951,12 +973,436 @@ last_updated: 2026-11-20T22:41:08Z
     "kind": "deviation",
     "phase": "266",
     "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
-    "line": null,
+    "line": 1475,
     "description": "The Storybook variation contract mismatch was cleared by ID-based Empty State and Error State assertions plus the complete expected-ID lists; the full owner passed (43 tests, 0 failures).",
     "status": "fixed",
     "reason": "Quick 261120-o20, commit 9c316c0e",
     "recorded_at": "2026-11-20T21:26:11.615Z",
     "resolved_at": "2026-11-20T22:41:08Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 70,
+    "kind": "deviation",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/live/policy_redaction_live_test.exs",
+    "line": 210,
+    "description": "The new configured zero-count cases selected `public`; existing deployed trigger rows from other fixtures invalidated two exact-table assertions before the zero-count copy checks ran (20 tests, 2 failures). The existing `support` schema helper provides an isolated test path; the maintainer authorized one final mounted owner run after this correction.",
+    "status": "fixed",
+    "reason": "Final attempt authorized; do not retry on failure.",
+    "recorded_at": "2026-11-20T22:57:42Z",
+    "resolved_at": "2026-11-20T23:15:13.226Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 71,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/style_byte_lock_test.exs",
+    "line": null,
+    "description": "One bounded run of the named stylesheet byte-lock owner, authorized by Plan 266-04 after the Redaction CSS change; DB_PORT=5433, runtime/toolchain and formatting checked before invocation.",
+    "status": "fixed",
+    "reason": "DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs passed: 15 tests, 0 failures.",
+    "recorded_at": "2026-11-21T21:25:15Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 72,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3278,
+    "description": "One selected Redaction stories contract covering trigger-missing handoff, actual field-rule mismatch and uncomparable rules; DB_PORT=5433, compile, formatting, and inventory syntax checked before invocation.",
+    "status": "failed",
+    "reason": "The product copy rendered; the assertion expected an escaped apostrophe inside static HEEx text. Corrected the assertion to match the literal HTML text; no product defect found.",
+    "recorded_at": "2026-11-21T21:26:18Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 73,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3278,
+    "description": "One bounded retest of the selected Redaction mismatch/missing-trigger/uncomparable-story contract after correcting an HTML-escaping assertion. The prior failed invocation is recorded at #72; this is not a rerun of the full Storybook owner.",
+    "status": "failed",
+    "reason": "A second stale assertion still expected the older handoff sentence without the word 'page'; the rendered source correctly says 'The Audit coverage page shows how to set up recording.' Correct the assertion to match the current sentence. No product defect found.",
+    "recorded_at": "2026-11-21T21:29:26Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 74,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3278,
+    "description": "Final targeted Redaction mismatch/missing-trigger/uncomparable-story contract check after aligning the remaining stale assertion with current handoff copy; DB_PORT=5433 and formatting checked before invocation. The previous two invocations are recorded at #72 and #73.",
+    "status": "fixed",
+    "reason": "DB_PORT=5433 mix test test/threadline_phoenix_web/storybook_stories_test.exs:3278 passed: 48 tests loaded, 1 selected test passed, 47 excluded.",
+    "recorded_at": "2026-11-21T21:30:23Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 75,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": null,
+    "description": "One selected invocation for the Redaction ordinary screen and Redaction task guide contracts at lines 3128 and 3691; DB_PORT=5433, compile, format, inventory syntax and diff checked before invocation. Does not run the full Storybook owner.",
+    "status": "failed",
+    "reason": "The ordinary story contract passed; the guide contract expected a generator command in the prose, but the guide intentionally describes the action in task language while table-specific live pages provide the exact command. Correct the assertion to the current action wording.",
+    "recorded_at": "2026-11-21T21:31:28Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 76,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3691,
+    "description": "Final selected Redaction task-guide contract check after replacing an obsolete command-string expectation with the guide's plain-language recovery action; DB_PORT=5433 and formatting checked before invocation. Prior selected run is recorded at #75.",
+    "status": "failed",
+    "reason": "The next assertion expected the migration command in the task guide. The guide intentionally describes the task in plain language; the exact command is in the production mismatch recovery. Removed the stale assertion.",
+    "recorded_at": "2026-11-21T21:31:51Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 77,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3691,
+    "description": "Final focused task-guide contract retest after removing the obsolete implementation-command assertion; user-facing migration steps remain expressed as an action. DB_PORT=5433 and formatting checked before invocation.",
+    "status": "failed",
+    "reason": "The next guide assertions still used prior wording for the schema and read-failure recovery. Updated them to the current 'selected schema' and 'check cannot read' phrasing.",
+    "recorded_at": "2026-11-21T21:32:32Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 78,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3691,
+    "description": "One bounded Redaction flow-guide check after aligning all remaining old copy assertions with the current recovery language; DB_PORT=5433 and formatting checked before invocation.",
+    "status": "fixed",
+    "reason": "DB_PORT=5433 mix test test/threadline_phoenix_web/storybook_stories_test.exs:3691 passed: 48 tests loaded, 1 selected test passed, 47 excluded.",
+    "recorded_at": "2026-11-21T21:33:08Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 79,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3314,
+    "description": "One selected table-list variation contract after the maintainer's final Redaction copy and timestamp feedback; Elixir/OTP, formatting, inventory JSON and isolated DB_PORT=5433 availability checked before invocation. Does not run the full Storybook owner.",
+    "status": "failed",
+    "reason": "Story compilation stopped before the selected ExUnit test because the nine-table fixture attempted to generate a trigger for a table with no explicit capture option. The fixture now enables store_changed_from for that table and passes the option to the trigger builder; no product behavior defect established. The bounded retest is recorded at #80.",
+    "recorded_at": "2026-11-22T17:44:07Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 80,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3314,
+    "description": "Bounded retest of the table-list variation contract after adding valid store_changed_from capture configuration to the no-field-rule fixture; example formatting, inventory JSON and diff check passed before invocation. DB_PORT=5433; no full owner.",
+    "status": "failed",
+    "reason": "The selected contract reached rendering but expected stale wording for an uncomparable trigger; production output correctly says 'This database trigger uses an unsupported language.' The stale assertion is aligned before the bounded final run at #81.",
+    "recorded_at": "2026-11-22T17:46:04Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 81,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3314,
+    "description": "Final selected table-list variation contract after matching its uncomparable-trigger expectation to production warning copy; example format, inventory JSON and diff check passed before invocation. DB_PORT=5433; no full owner.",
+    "status": "failed",
+    "reason": "The story rendered the mismatch at the reusable component boundary, but the contract still expected a page-level summary that is intentionally not rendered by that component. Updated it to assert the mismatch cell treatment; the bounded final run is recorded at #82.",
+    "recorded_at": "2026-11-22T17:46:37Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 82,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3314,
+    "description": "Final selected table-list variation contract after aligning mismatch proof to the reusable list's actual rendering boundary; formatting, inventory JSON and diff check passed before invocation. DB_PORT=5433; no full owner.",
+    "status": "fixed",
+    "reason": "DB_PORT=5433 mix test test/threadline_phoenix_web/storybook_stories_test.exs:3314 passed: 49 tests loaded, 1 selected test passed, 48 excluded.",
+    "recorded_at": "2026-11-22T17:47:11Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 83,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/fonts_test.exs; test/threadline/operator_surface/style_contract_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs; test/threadline/operator_surface/copy_contract_test.exs",
+    "line": null,
+    "description": "One focused root contract invocation for current type, CSS, stylesheet-byte-lock and operator-copy changes; Elixir/OTP, root formatting and isolated DB_PORT=5433 checked before invocation. Excludes mounted Redaction owner and full root suite.",
+    "status": "failed",
+    "reason": "The intentional Redaction CSS change made the checked-in rendered stylesheet golden and hash pins stale; other failures still expect the removed decorative success animation and the former comparison-result banner. Invocation ran 91 tests with 8 failures. Updating the golden and stale contracts before one bounded focused retest.",
+    "recorded_at": "2026-11-22T17:53:14Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 84,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/fonts_test.exs; test/threadline/operator_surface/style_contract_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs; test/threadline/operator_surface/copy_contract_test.exs",
+    "line": null,
+    "description": "One bounded focused root contract retest after updating the intentional CSS golden, type contracts, and obsolete Redaction copy assertion. Elixir/OTP and formatting checked; uses isolated DB_PORT=5433.",
+    "status": "failed",
+    "reason": "The focused invocation ran 91 tests; 3 stale style selectors failed. The selected Storybook and Redaction copy contracts passed. Corrected the selector contracts and will run only the 3 affected tests.",
+    "recorded_at": "2026-11-22T18:07:49Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 85,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3314,
+    "description": "One selected reusable Redaction table-list variation test after adding empty-rule unreadable and multiple-trigger cases; no full Storybook owner. Format, inventory JSON, and isolated DB_PORT=5433 checked before invocation.",
+    "status": "fixed",
+    "reason": "DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline_phoenix_web/storybook_stories_test.exs:3314 passed: 49 tests loaded, 1 selected test passed, 48 excluded.",
+    "recorded_at": "2026-11-22T18:07:49Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 86,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/style_contract_test.exs",
+    "line": "315, 1171, 1812",
+    "description": "Selected retests for the three selector-contract failures from #84 after updating grouped-selector expectations. DB_PORT=5433, format and diff checked before invocation.",
+    "status": "failed",
+    "reason": "Two selectors passed; the grouped selector still wasn't found because comments were included in the parsed selector list. The helper now strips CSS comments before parsing; one bounded targeted retest follows.",
+    "recorded_at": "2026-11-22T18:10:34Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 87,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/style_contract_test.exs",
+    "line": "315, 1171, 1812",
+    "description": "Final targeted retest of the three selector contracts after teaching the grouped-selector parser to skip CSS comments; DB_PORT=5433, formatting and diff checked before invocation.",
+    "status": "fixed",
+    "reason": "DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_contract_test.exs:315 test/threadline/operator_surface/style_contract_test.exs:1171 test/threadline/operator_surface/style_contract_test.exs:1812 passed: 59 tests loaded, 3 selected passed, 56 excluded.",
+    "recorded_at": "2026-11-22T18:12:38Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 88,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3314,
+    "description": "Selected retest of the Redaction table-list component after adding excluded-only and replacement-only mismatch variations; does not run the full Storybook owner. DB_PORT=5433, format, inventory JSON and diff checked before invocation.",
+    "status": "fixed",
+    "reason": "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline_phoenix_web/storybook_stories_test.exs:3314 passed: 49 tests loaded, 1 selected test passed, 48 excluded.",
+    "recorded_at": "2026-11-22T18:14:43Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 89,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+    "line": 3314,
+    "description": "One selected table-list retest after independent review found that unreadable rows with no configured rules needed to state the app's actual field handling. The assertion now requires that state and still excludes an empty comparison matrix. Format, inventory JSON, diff and DB_PORT=5433 checked before invocation.",
+    "status": "fixed",
+    "reason": "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline_phoenix_web/storybook_stories_test.exs:3314 passed: 49 tests loaded, 1 selected test passed, 48 excluded.",
+    "recorded_at": "2026-11-22T18:20:14Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 90,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/live/policy_redaction_live_test.exs",
+    "line": "313, 497",
+    "description": "Focused schema/recheck selection was first invoked with unsupported --grep; runtime rejected the option before any test started. Toolchain, formatting, and DB_PORT=5433 preflight had passed.",
+    "status": "failed",
+    "reason": "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test ... --grep ... exited before ExUnit: Mix 1.17.3 reports --grep : Unknown option; no tests ran. Corrected to documented file:line selectors for #91.",
+    "recorded_at": "2026-11-22T22:23:06Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 91,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/live/policy_redaction_live_test.exs",
+    "line": "313, 497",
+    "description": "One selected mounted run for changed recheck and immediate schema selection after correcting the unsupported selector. Uses isolated DB_PORT=5433; excludes the full mounted owner.",
+    "status": "failed",
+    "reason": "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/live/policy_redaction_live_test.exs:313 test/threadline/operator_surface/live/policy_redaction_live_test.exs:497 ran 20 tests, 1 selected passed, 1 failed, 18 excluded. Failure was a stale expected unavailable-alert title; the form also lacked a LiveView recovery ID.",
+    "recorded_at": "2026-11-22T22:23:06Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 92,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/live/policy_redaction_live_test.exs",
+    "line": "313, 497",
+    "description": "Bounded retest after switching the unavailable-title assertion to its stable alert label and adding a form recovery ID. Uses isolated DB_PORT=5433; excludes the full mounted owner.",
+    "status": "failed",
+    "reason": "The selected run loaded 20 tests; the retry case still failed because the stale expected paragraph flattened markup around the schema into one string. The schema picker case passed. Updated the check to assert the message and schema fragments independently before #93.",
+    "recorded_at": "2026-11-22T22:23:06Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 93,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/live/policy_redaction_live_test.exs",
+    "line": "313, 497, 511",
+    "description": "Final targeted mounted run after updating the stale copy assertions; includes the actual Check again click case.",
+    "status": "fixed",
+    "reason": "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/live/policy_redaction_live_test.exs:313 test/threadline/operator_surface/live/policy_redaction_live_test.exs:497 test/threadline/operator_surface/live/policy_redaction_live_test.exs:511 passed: 20 tests loaded, 3 selected passed, 17 excluded.",
+    "recorded_at": "2026-11-22T22:23:06Z",
+    "resolved_at": "2026-11-22T22:23:06Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 94,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/live/policy_redaction_live_test.exs",
+    "line": 511,
+    "description": "Follow-up after review found the prior passing click case still asserted a removed phrase. Updated the contract to the current Recording setup result and reran only that mounted case.",
+    "status": "fixed",
+    "reason": "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/live/policy_redaction_live_test.exs:511 passed: 20 tests loaded, 1 selected passed, 19 excluded.",
+    "recorded_at": "2026-11-22T22:28:22Z",
+    "resolved_at": "2026-11-22T22:28:22Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 95,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts",
+    "line": 252,
+    "description": "One authorized desktop Chromium invocation for current Redaction theme, viewport, accessible-name and keyboard-focus evidence. Uses fresh numeric test partition 2662201 on DB_PORT=5433, free port 4111, retry disabled and no screenshot; the focused Playwright case did not start.",
+    "status": "failed",
+    "reason": "MIX_ENV=test MIX_TEST_PARTITION=2662201 DB_HOST=127.0.0.1 DB_PORT=5433 THREADLINE_E2E_PORT=4111 TMPDIR=<isolated-temp-dir> CI= mix verify.example_browser --project=desktop-chromium --grep 'Redaction policy comparison stays safe, keyboard-operable, and responsive' --output=<isolated-temp-dir>/playwright-results operator-route-states.spec.ts compiled and seeded the isolated app, then failed in the required npm test:unit pre-gate before Playwright. Support tests: 40 passed, 1 failed; semantic inventory identity digest expected 419c4f6da386f15d0b65b3dae3ae109c59769c8ea0930e016c82357be75475d7, got 4654fbd7785d344952f801e08faa9373c731395c72a34499703081ab575d679b. Zero browser cases ran. Server stopped, dedicated database dropped with zero connections, and the ignored export was restored with its original SHA-256. Later source comparison found only the two required Redaction test titles changed, with voting/reasons unchanged; the pinned digest was updated but not rerun. Invocation limit consumed; no retry.",
+    "recorded_at": "2026-11-22T23:01:41Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 96,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts",
+    "line": "252",
+    "description": "Authorized bounded desktop Chromium follow-up after #95's reviewed inventory digest update. Fresh partition 2662202, DB_PORT=5433, free port 4111, retries disabled, no screenshot.",
+    "status": "failed",
+    "reason": "E2E support tests passed 41/41. Playwright stopped before page load because Chromium headless shell SIGTRAP'd at MachPortRendezvousServer with Permission denied (1100) under the default sandbox; no browser assertions ran. This was a browser-launch restriction, not an application result. Runner stopped; its dedicated DB was removed, export checksum remained the original 00a9f93014f9f00dde8dc69eecd48b409251279c5fc84b0e070f6001bc9097ca, and port 4111 was free.",
+    "recorded_at": "2026-11-22T23:23:00Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 97,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts",
+    "line": "252",
+    "description": "Authorized bounded desktop Chromium follow-up with sandbox escalation after #96 could not launch Chromium. Fresh partition 2662203, DB_PORT=5433, port 4111, retries disabled, no screenshot.",
+    "status": "failed",
+    "reason": "Support tests passed 41/41 and the browser reached the Redaction page. The selected assertion failed because public.posts was expected to show exclusion/replacement copy, while config/test.exs intentionally configures posts with mask: [] and the page correctly renders 'No fields are excluded or replaced.' The stale test expectation was corrected; no product change was made for this failure. Runner stopped; its dedicated DB was removed, export checksum remained original, and port 4111 was free.",
+    "recorded_at": "2026-11-22T23:25:24Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 98,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts",
+    "line": "252",
+    "description": "Authorized bounded desktop Chromium run after correcting #97's stale assertion. Fresh partition 2662204, DB_PORT=5433, port 4111, retries disabled, no screenshot.",
+    "status": "fixed",
+    "reason": "MIX_ENV=test MIX_TEST_PARTITION=2662204 DB_HOST=127.0.0.1 DB_PORT=5433 THREADLINE_E2E_PORT=4111 TMPDIR=<isolated-temp-dir> CI= mix verify.example_browser --project=desktop-chromium --grep 'Redaction policy comparison stays safe, keyboard-operable, and responsive' --output=<isolated-temp-dir>/playwright-results operator-route-states.spec.ts passed the support suite (41/41) and one selected Playwright case. It observed dark/light computed theme scheme/background, accessible names for the page heading/theme buttons/refresh, alert role and issue text, 390x844 and 1280x900 with no horizontal overflow, Tab focus on refresh with visible 2px outline/2px offset, and Enter activation. No screenshot or 1440x900 observation; this does not establish a full browser, accessibility, mounted, Storybook, root-suite, zoom or clipboard pass. The server stopped, dedicated DB is absent, port 4111 is free, and the ignored export retains its original SHA-256.",
+    "recorded_at": "2026-11-22T23:27:21Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 99,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/live/policy_redaction_live_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs",
+    "line": "398; 66, 74, 90, 125",
+    "description": "Bounded combined test invocation for the comparison-warning assertion and CSS byte lock. The line selector excluded style-lock cases; the selected mounted case exposed a stale combined-result title assertion.",
+    "status": "failed",
+    "reason": "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs test/threadline/operator_surface/live/policy_redaction_live_test.exs:398 loaded 35 tests, failed one selected mounted case at the pre-existing expectation \"Field rules differ\", and excluded 34. The four style-lock tests did not run because the file:line selector applied to both files. No browser test ran. The title expectation was corrected to the current combined outcome, \"Some field rules need review\".",
+    "recorded_at": "2026-11-23T00:32:55.056Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 100,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/live/policy_redaction_live_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs",
+    "line": "398; 66, 74, 90, 125",
+    "description": "Focused retry after correcting run 99 title expectation. Four selected style byte-lock checks passed; the selected mounted case exposed one more stale summary-copy assertion.",
+    "status": "failed",
+    "reason": "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs:66 test/threadline/operator_surface/style_byte_lock_test.exs:74 test/threadline/operator_surface/style_byte_lock_test.exs:90 test/threadline/operator_surface/style_byte_lock_test.exs:125 test/threadline/operator_surface/live/policy_redaction_live_test.exs:398 loaded 35 tests; four selected style byte-lock checks passed; the selected mounted test failed at the stale expectation \"Couldn't compare field rules\" and 30 tests were excluded. Updated the assertion to the current combined summary copy. No browser test ran.",
+    "recorded_at": "2026-11-23T00:33:59.247Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 101,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/live/policy_redaction_live_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs",
+    "line": "398; 66, 74, 90, 125",
+    "description": "Four selected style byte-lock checks passed; the selected mounted case exposed HTML escaping in the updated copy assertion.",
+    "status": "failed",
+    "reason": "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs:66 test/threadline/operator_surface/style_byte_lock_test.exs:74 test/threadline/operator_surface/style_byte_lock_test.exs:90 test/threadline/operator_surface/style_byte_lock_test.exs:125 test/threadline/operator_surface/live/policy_redaction_live_test.exs:398 loaded 35 tests; four selected style byte-lock checks passed; the mounted test failed because the expected apostrophe was unescaped while LiveView HTML contains &#39;; 30 tests were excluded. Corrected the expected HTML entity. No browser test ran.",
+    "recorded_at": "2026-11-23T00:34:53Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 102,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/live/policy_redaction_live_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs",
+    "line": "398; 66, 74, 90, 125",
+    "description": "The four selected style byte-lock checks passed; the selected mounted combined-state case exposed a link expectation belonging to the separate no-trigger scenario.",
+    "status": "failed",
+    "reason": "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs:66 test/threadline/operator_surface/style_byte_lock_test.exs:74 test/threadline/operator_surface/style_byte_lock_test.exs:90 test/threadline/operator_surface/style_byte_lock_test.exs:125 test/threadline/operator_surface/live/policy_redaction_live_test.exs:398 loaded 35 tests; the four selected CSS byte-lock checks passed; the mounted test failed because it expected the no-trigger coverage link in a schema where the unreadable table already has a trigger; 30 tests were excluded. The separate no-trigger case retains the link assertion. No browser test ran.",
+    "recorded_at": "2026-11-23T00:37:07Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 103,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/live/policy_redaction_live_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs",
+    "line": "398; 66, 74, 90, 125",
+    "description": "The four selected style byte-lock checks passed; the selected mounted case exposed an unescaped apostrophe in a rendered warning label assertion.",
+    "status": "failed",
+    "reason": "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs:66 test/threadline/operator_surface/style_byte_lock_test.exs:74 test/threadline/operator_surface/style_byte_lock_test.exs:90 test/threadline/operator_surface/style_byte_lock_test.exs:125 test/threadline/operator_surface/live/policy_redaction_live_test.exs:398 loaded 35 tests; four selected style byte-lock checks passed; the mounted test failed because LiveView escaped the apostrophe in “Rules from your app’s configuration” as &#39;; 30 tests were excluded. Corrected the expected HTML. No browser test ran.",
+    "recorded_at": "2026-11-23T00:38:21Z",
+    "milestone": "v1.54"
+  },
+  {
+    "id": 104,
+    "kind": "test-run",
+    "phase": "266",
+    "file": "test/threadline/operator_surface/live/policy_redaction_live_test.exs; test/threadline/operator_surface/style_byte_lock_test.exs",
+    "line": "398; 66, 74, 90, 125",
+    "description": "Bounded final retest after correcting stale copy assertions; selected mounted Redaction case and four CSS byte-lock checks passed.",
+    "status": "fixed",
+    "reason": "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 mix test test/threadline/operator_surface/style_byte_lock_test.exs:66 test/threadline/operator_surface/style_byte_lock_test.exs:74 test/threadline/operator_surface/style_byte_lock_test.exs:90 test/threadline/operator_surface/style_byte_lock_test.exs:125 test/threadline/operator_surface/live/policy_redaction_live_test.exs:398 passed: 35 tests loaded, 5 selected passed (the mounted case and four CSS byte-lock checks), 30 excluded. Preflight passed git diff --check, inventory JSON validation, focused format checks, and DB_PORT=5433 readiness. No browser test ran; #95–98 browser limits remain unchanged.",
+    "recorded_at": "2026-11-23T00:38:52Z",
+    "resolved_at": "2026-11-23T00:38:52Z",
     "milestone": "v1.54"
   }
 ]

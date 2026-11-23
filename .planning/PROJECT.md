@@ -10,7 +10,7 @@ Every row mutation that matters is captured durably and linked to who did it and
 
 ## Current State
 
-v1.53 Actor History task craft is complete as a local planning milestone: two phases, two plans, three tasks, and 9/9 requirements. Its audit is `tech_debt` with no requirement, integration, or flow blockers; it records 5/5 expected connections and one complete actor-to-transaction-to-Timeline flow, alongside narrow visual and assertion evidence limits. Two backlog seeds were acknowledged for carry-forward; their underlying statuses were not changed. v1.54 Redaction inspection task craft is now active as a bounded operator-UI milestone. The full root suite, full 144-case browser owner, exact new copy-announcement assertion, and maximum-window Storybook route receipt were not established for v1.53. v1.51–v1.54 are planning milestones, not package releases; no tag, push, or publication occurred. Current main remains `7ebb3149`; Threadline 1.2.0 remains the latest Hex release. See the [v1.53 audit](milestones/v1.53-MILESTONE-AUDIT.md), [requirements](milestones/v1.53-REQUIREMENTS.md), and [roadmap](milestones/v1.53-ROADMAP.md), plus the [v1.52 audit](milestones/v1.52-MILESTONE-AUDIT.md), [v1.51 audit](milestones/v1.51-MILESTONE-AUDIT.md), [v1.50 audit](milestones/v1.50-MILESTONE-AUDIT.md), [v1.49 audit](milestones/v1.49-MILESTONE-AUDIT.md), and [v1.48 closeout](milestones/v1.48-CLOSEOUT.md).
+v1.54 Redaction inspection task craft is complete and archived locally: one phase, four plans, and 5/5 requirements. Phase verification passed 9/9 truths with one retained presentation-acceptance override; the audit is `tech_debt`, with no requirement, integration, or flow blockers. Its selected desktop Chromium receipt covers the asserted themes, 390×844/1280×900 overflow, named controls/alert, keyboard focus and refresh activation. The final source review is clean; focused run #104 passed five selected checks with 30 excluded. The subsequent fixture-only dead-field cleanup received source-search, formatting and diff checks only. No screenshot, 1440×900, full owner/suite, zoom, clipboard, or comprehensive accessibility result is claimed. The multiple-exclusion parser finding remains in dormant SEED-009 for separate investigation. Four open artifacts were acknowledged for closeout; 89 total acknowledgments are now recorded, with no seed status changed. No tag, push, publication, package release, or next milestone occurred. Threadline 1.2.0 remains the latest Hex release. See the [v1.54 audit](milestones/v1.54-MILESTONE-AUDIT.md), [requirements](milestones/v1.54-REQUIREMENTS.md), and [roadmap](milestones/v1.54-ROADMAP.md), then the [v1.53 audit](milestones/v1.53-MILESTONE-AUDIT.md), [requirements](milestones/v1.53-REQUIREMENTS.md), and [roadmap](milestones/v1.53-ROADMAP.md).
 
 **Previous release history:**
 
@@ -21,9 +21,23 @@ Threadline **1.2.0** is the latest version published on Hex.pm with ExDoc (publi
 - v1.47: CI-02 browser split median 461 s over five main runs (limit 540 s); CI-03 slowest/fastest partition ratio at or below 1.15 on every lane; release-please ignores unshipped-only commits.
 - v1.46: 6/6 phases, 27/27 plans, 49 tasks, and 26/26 requirements (planning milestone; operator UI refinement).
 
-## Latest completed planning milestone: v1.53 Actor History task craft
+## Latest completed planning milestone: v1.54 Redaction inspection task craft
 
-The existing Actor History job now has linked component, screen-state, and user-flow stories using shared production presentation and deterministic fixtures. The mounted path to a transaction and back to filtered Timeline was verified. All nine requirements, both phase goals, five integration connections, and the selected flow are complete. The audit is `tech_debt` because two Nyquist records and narrow story/announcement execution receipts are missing; it has no product requirement, integration, or flow blocker. This is a local planning milestone, not a package release, tag, or push. See the [requirements](milestones/v1.53-REQUIREMENTS.md), [audit](milestones/v1.53-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.53-ROADMAP.md).
+The existing Redaction inspection task now explains configured rules against installed trigger rules, separates matching from actionable exceptional states, and limits claims to current policy. The production LiveView and eight deterministic PhoenixStorybook screen stories share the inspection renderer; the native guide and states connect through the canonical journey inventory. Selected mounted receipts cover schema selection and recheck recovery; a selected desktop Chromium case covers its asserted theme, viewport, accessible-name/alert, keyboard-focus and refresh behavior. Phase verification passed 9/9 truths with one retained presentation-acceptance override. The audit is `tech_debt`: Nyquist remains partial, five autonomous flags remain unresolved, broad suites/screenshots were not rerun, and export-cleanup affected-row counts remain unknown. The multiple-exclusion parser issue remains in [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md). This is a local planning milestone, not a package release, tag, or push. See the [requirements](milestones/v1.54-REQUIREMENTS.md), [audit](milestones/v1.54-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.54-ROADMAP.md). No next milestone has been selected.
+
+## Completed milestone scope: v1.54 Redaction inspection task craft
+
+**Goal:** Help an operator understand which configured field rules are compared with installed trigger rules, distinguish matching, differing, no-table, unreadable and invalid outcomes, and understand the current-rule limits of the read-only inspection.
+
+**Delivered:**
+- Refined the existing `/audit/policy/redaction` presentation around the inspection task. The healthy view focuses on configured rules; missing triggers hand off to Audit coverage; actual rule differences and uncomparable states remain distinct.
+- Added native PhoenixStorybook screen/state and user-flow entries over the shared production renderer and canonical journey inventory. Static previews are read-only and use deterministic ordinary fixtures separate from canaries and stress cases.
+- Preserved mounted authorization, no-policy, unavailable, invalid-schema, no-leak, schema-selection and recheck behavior with their mounted owners; selected current receipts do not claim a full-owner pass.
+- Accepted the presentation and ran one selected desktop Chromium case. It passed its explicit theme, 390×844/1280×900 overflow, accessible-name/alert, keyboard-focus and refresh-activation assertions.
+
+The audit supports local completion with `tech_debt` and no requirement, integration, or flow blockers. Nyquist remains partial; five descriptorless plan prohibitions remain flagged; full mounted, Storybook, root and broad browser owners, screenshots, 1440×900, zoom, clipboard and comprehensive accessibility were not claimed. A repeated export-cleanup `UPDATE` has an unknown affected-row count; no cleanup-table query was made. The multiple-exclusion presenter finding remains separate in SEED-009 and was not changed. This milestone establishes no policy defect, data leak, or compliance result. Threadline's operator UI remains a multi-milestone program; no next milestone was selected.
+
+## Previous completed planning milestone: v1.53 Actor History task craft
 
 ## Completed milestone scope: v1.53 Actor History task craft
 
@@ -69,18 +83,6 @@ All34 requirements and six independent phase goals are verified. Current require
 
 Scope was approved2026-11-10. The original grant covered the review branch/ordinary PR/existing CI and bounded fixes; merges, tags, version changes, publication and risk acceptance remained separate decisions. PR #107 and then release PR #106 were merged only after their respective maintainer authorizations. REL-01's natural-release trigger is observed; v1.2.0 is published to Hex. Brand sources remain authoritative; no React/Fablebook adapter, public Storybook distribution, new login API or runtime dependency was introduced.
 
-## Current Milestone: v1.54 Redaction inspection task craft
-
-**Goal:** Help an operator understand what Redaction inspection establishes for a configured schema, distinguish configured zero-count categories from unavailable or invalid states, and see the limits of the inspection.
-
-**Target features:**
-- Review current `/policy/redaction` labels, hierarchy, and stated inspection limits against Threadline's approved brand and operator vocabulary; change copy only where the task review finds concrete ambiguity.
-- Add native PhoenixStorybook screen/state and user-flow stories using the shared production renderer and canonical journey inventory. Keep story documentation outside `.threadline-ui`; mark static examples read-only.
-- Strengthen mounted proof for configured-schema zero-count headings and exact explanatory copy while preserving authorization, no-policy, unreadable, invalid-schema, and no-leak proof.
-- Keep ordinary deterministic policy fixtures separate from sensitive-value canaries and stress data; check the affected job's light/dark, keyboard, accessibility, responsive, and complete-task presentation.
-
-This is a task-craft and proof/catalog gap, not a confirmed policy defect, data leak, or compliance gap. Preserve existing policy semantics, SQL, route, and public API contracts unless new executable evidence identifies a concrete blocker. Keep PhoenixStorybook on port 4100 and the isolated task database on port 5433; never use shared PostgreSQL port 5432. The operator UI remains a multi-milestone program. Domain-clear adopter scenarios remain later work; do not rename Acme or Globex without a concrete job-level benefit.
-
 ## Latest Milestone Shipped: v1.47 Release on autopilot (2026-10-29)
 
 **Goal:** A release needs only the maintainer's prose and the Hex publish approval, and CI is faster and never red for reasons unrelated to the change.
@@ -113,6 +115,7 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ### Validated
 
+- [x] **RED-01–05 (v1.54)** — Completed the existing Redaction inspection task's production presentation, deterministic native screen/state and flow catalog, mounted schema/recheck proof, and selected browser evidence. All five requirements and the phase verification pass at their recorded scope; the audit is `tech_debt` with no requirement, integration, or flow blockers. Full suites, screenshots, 1440×900, and comprehensive accessibility are not claimed. The multiple-exclusion parser finding remains in [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md). See the [v1.54 archive](milestones/v1.54-REQUIREMENTS.md) and [audit](milestones/v1.54-MILESTONE-AUDIT.md).
 - [x] **ACT-01–04, BRAND-01, STORY-01, TRACE-01, FLOW-01, A11Y-01 (v1.53)** — Made Actor History legible across shared components, realistic states, Storybook, and the canonical inventory; verified the mounted actor-to-transaction-to-filtered-Timeline task. All nine requirements and both phase verifications pass. The audit is `tech_debt` with no requirement, integration, or flow blockers; missing Nyquist records and narrow browser/assertion receipt limits remain explicit. See the [v1.53 archive](milestones/v1.53-REQUIREMENTS.md) and [audit](milestones/v1.53-MILESTONE-AUDIT.md).
 - [x] **CAT-01/02/03, META-01, COVERAGE-01, TRACE-01, LIVE-01, VERIFY-01 (v1.51)** — Structured the PhoenixStorybook catalog from individual production components and variations through named groups, screens, and a documented user flow. All 86 story paths reconcile through the canonical journey inventory; Threadline previews remain distinct from Storybook notes and mounted behavior. Three phases verified; the audit records `tech_debt` with no requirement, integration, or flow blockers. See the [v1.51 archive](milestones/v1.51-REQUIREMENTS.md).
 - [x] **PREVIEW-01, BRAND-01, COVERAGE-01, BOUNDARY-01, EVIDENCE-01, VERIFY-01 (v1.50)** — Corrected served Storybook identity and added one static Coverage job that shares production presentation while preserving mounted behavior. All six requirements and both product goals are satisfied; the audit records `tech_debt` and `override_closeout` because six Phase 258 engine flags remain unverified and visible. See the [v1.50 archive](milestones/v1.50-REQUIREMENTS.md).
@@ -234,15 +237,10 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ### Active
 
-- [ ] **RED-01**: Review Redaction labels, hierarchy, and inspection limits against the existing operator job; change copy only where the review finds concrete ambiguity.
-- [ ] **RED-02**: Present the Redaction screen/state and complete user flow in native PhoenixStorybook stories using production rendering and the canonical journey inventory, with static/read-only limits clear in Storybook documentation.
-- [ ] **RED-03**: Keep normal deterministic policy examples separate from sensitive-value canaries and stress cases.
-- [ ] **RED-04**: Directly assert configured-schema zero-count headings and exact explanatory copy in the mounted owner while preserving authorization, no-policy, unreadable, invalid-schema, and no-leak proof.
-- [ ] **RED-05**: Review the affected Redaction task for approved-brand consistency, light/dark presentation, keyboard use, accessibility, responsive layout, and clear task completion.
 
 ### Current milestone requirements
 
-v1.54 is active. Its five requirements are scoped in [REQUIREMENTS](REQUIREMENTS.md) and will be mapped to phases in [ROADMAP](ROADMAP.md). v1.53 remains archived with its evidence limits unchanged.
+No next milestone is selected. The five v1.54 Redaction requirements moved to Validated at their recorded scope; see the [archived requirements](milestones/v1.54-REQUIREMENTS.md) and [v1.54 audit](milestones/v1.54-MILESTONE-AUDIT.md).
 
 ### Out of Scope
 
@@ -262,7 +260,7 @@ v1.54 is active. Its five requirements are scoped in [REQUIREMENTS](REQUIREMENTS
 
 ## Context
 
-**Current state (v1.54, 2026-11-20):** v1.53 Actor History is complete and archived locally with its `tech_debt` audit and narrow verification limits preserved. v1.54 scopes only the existing `/policy/redaction` operator job: clarify the task where evidence warrants, add native screen/state and flow stories, and assert configured-schema zero-count copy in the mounted owner. It does not claim a policy defect, leak, or compliance capability. Threadline's operator UI work remains a multi-milestone program. The full root suite and full 144-case browser owner remain historical limits, not fresh results. v1.54 is a planning milestone, not a package release, tag, or remote push.
+**Current state (v1.54, 2026-11-23):** v1.54 Redaction inspection task craft is complete and archived locally with 5/5 requirements and a 9/9 phase verifier result that retains one presentation-acceptance override. The selected browser case and its limits are captured in the archive; full suites, screenshots, 1440×900 and comprehensive accessibility remain unclaimed. The multiple-exclusion parser finding remains in dormant SEED-009. No next milestone is selected; v1.54 is a planning milestone, not a package release, tag, or remote push.
 
 **Admin delivery (v1.48,2026-11-13):** Phoenix LiveView/HEEx and example-only PhoenixStorybook now share production components/approved assets through complete existing jobs. Host authorizers and scope remain explicit; catalog projections are not credited as SQL/mutation proof. Actual required candidate CI and bounded source/pixel/goal reviews pass, with inherited quality notes retained. No captured-data model or trigger-backed boundary changed.
 
@@ -318,6 +316,9 @@ Standing research, verification, dependency and CI/CD policy: [Research and deli
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
+| Keep the Redaction healthy view focused on configured rules; show actionable exceptional states and route missing-trigger setup to Audit coverage | Empty groups and repeated match counts do not change the healthy task decision; rule comparison requires an installed trigger, while trigger setup belongs to Coverage | ✓ v1.54: accepted production presentation, eight native outcome examples, and selected mounted/browser receipts; parser question carried separately as SEED-009 |
+| Treat LiveView connection and explicit recheck as separate from automatic freshness | A WebSocket does not imply polling or a database read; a timestamp could promise freshness the page does not provide | ✓ v1.54: no background-refresh claim or “Last checked” label; recheck remains explicit |
+| Keep browser evidence claims bound to the selected case, theme and viewport | Presentation acceptance, mounted tests and browser assertions are separate evidence sources | ✓ v1.54: bounded light/dark and keyboard evidence recorded; no screenshot, 1440×900, or broad-suite claim |
 | Use PhoenixStorybook's native hierarchy for components, variations, named groups, screens, and flows; keep the journey inventory as the only traceability map | Native entries support focused browsing while preserving existing route/job/fixture/proof owners and the static-versus-mounted boundary | ✓ v1.51: 86 story paths across six levels; 8/8 requirements verified |
 | Apply approved-brand and Impeccable review from component through complete user flow; favor shared components and purposeful variants | Consistency compounds across levels; inspect task language, hierarchy, alignment, affordances, realistic states, and impossible actions together | ✓ v1.53: recorded as the standing review method in `AGENTS.md` and the milestone guide; used for the bounded Actor History work |
 | Use adopter scenarios only when they improve a supported job or proof | Clear industry data can stress ordinary, sensitive, error, and boundary cases; renaming tenant fixtures alone does not add coverage | ✓ v1.53 portfolio review: defer Acme/Globex rename; rank incremental scenario work later |
@@ -449,4 +450,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-20 after v1.54 selection.*
+*Last updated: 2026-11-23 after the v1.54 local archive.*
