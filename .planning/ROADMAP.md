@@ -63,7 +63,10 @@ v1.55 makes Export readiness and denial meaning consistent across the production
 4. A maintainer can find both stories through the existing Storybook indexes and trace each through the canonical journey inventory to its job, route, state, fixture, production source, and proof owner. (TRACE-02)
 5. A maintainer gets a failing current-source catalog check if either planned story is absent, including when its inventory row is also omitted, and a rendering check establishes that both present stories use current production sources. (VERIFY-02)
 
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 267-01-PLAN.md — Reconcile Export outcomes, restore the native component and flow catalog, and prove current source plus independent story omission detection.
 **UI hint**: yes
 
 **Delivery and proof boundaries**:
