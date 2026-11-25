@@ -1,37 +1,34 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.54
-milestone_name: Redaction inspection task craft
-status: Awaiting next milestone
-stopped_at: Phase 266 complete — all phases complete
-last_updated: "2026-11-25T18:00:00.000Z"
-last_activity: 2026-11-22
-last_activity_desc: Milestone v1.54 completed and archived
-state_head: adb2b370bbb8aa09428bd77a893a9bfd4f9873cd
+milestone: v1.55
+milestone_name: Export lifecycle source/catalog reconciliation
+status: planning
+last_updated: "2026-11-25T21:24:46.484Z"
+last_activity: 2026-11-25
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
-  percent: 100
-current_phase: null
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Threadline
 
 ## Project Reference
 
-See [PROJECT](PROJECT.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The [v1.54 requirements](milestones/v1.54-REQUIREMENTS.md) are archived; no next milestone is selected.
+See [PROJECT](PROJECT.md), the active [v1.55 requirements](REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). v1.52–v1.54 remain archived; their source gaps are being reconciled in the selected successor scope.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.54 archived locally; no milestone is active or selected
+**Current focus:** v1.55 Export lifecycle source/catalog reconciliation is selected; requirements and roadmap are being initialized. No phase is active. Actor History and Redaction remain carried forward.
 
 ## Current Position
 
-Phase: Milestone v1.54 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-22 — Milestone v1.54 completed and archived
+Status: Defining requirements
+Last activity: 2026-11-25 — Milestone v1.55 started
+
 
 ## Performance Metrics
 
@@ -48,6 +45,7 @@ v1.53 completed two phases, two plans, and three tasks. Total elapsed time and t
 
 ### Decisions
 
+- The maintainer selected v1.55 Export lifecycle source/catalog reconciliation on 2026-11-25. Keep v1.52–v1.54 archived; implement only the Export readiness/denial presentation and two planned stories with current inventory and source-bound proof. Actor History and Redaction remain later candidates. Preserve `backup/ui-stash-20261125`; never restore it wholesale, push it, or delete it. Continue phase numbering from 266 to 267; the GSD initializer's `latest_completed_milestone` projection is stale and reported v1.51.
 - The maintainer selected v1.54 and authorized autonomous delivery through local milestone closeout. Phase 266 owns RED-01–05 for the existing `/audit/policy/redaction` inspection only; all prior phases through 265 are archived. The stale initializer history projection must not reset phase numbering.
 - Review existing zero-count copy before changing it. Add faithful native screen/state and flow stories plus direct mounted configured-schema zero-count assertions; preserve admin authorization, no-policy/unreadable/invalid distinctions and no-leak proof. Keep ordinary fixtures separate from canaries/stress data.
 - Preserve policy semantics/SQL, capture and public API/route contracts. Historical scrubbing, downstream-export/compliance claims, broad tenant renames, parallel registries and dependency/advisory work are outside v1.54.
@@ -105,24 +103,26 @@ The v1.54 pre-close scan acknowledged four records: two halted predecessor quick
 
 ## Session Continuity
 
-Last session: 2026-11-23T00:52:00Z
+Last session: 2026-11-25T21:26:03Z
 
-Stopped at: v1.54 local archive complete; no next milestone started
+Stopped at: v1.55 Export reconciliation selected; creating requirements and roadmap
 
-Resume file: .planning/milestones/v1.54-MILESTONE-AUDIT.md
+Resume file: .planning/REQUIREMENTS.md
 
 ## Next Actor
 
-Phase 266 passed current verification at 9/9 with one retained presentation-acceptance override. The v1.54 audit supports local archival with explicit technical debt and verification limits; the archive is complete. The multiple-exclusion parser finding remains in SEED-009. No maintainer action is needed, and no next milestone is selected.
+v1.55 Export reconciliation is selected. Define its requirements, then have the roadmapper create Phase 267 with every requirement mapped once. Do not reopen or refresh the v1.52–v1.54 archives; treat their results as historical. Do not bulk-restore the backup branch. Keep Actor History, Redaction, and the separate SEED-009 parser investigation carried forward.
 
 ## Operator Next Steps
 
-No next milestone has been selected. See [MILESTONE-ARC](MILESTONE-ARC.md) for the ranked candidates when a future selection is requested.
+Continue v1.55 milestone initialization. After the roadmap is complete, plan and execute Phase 267 within the selected Export scope.
 
 
 ### Scope Limits and Carry-forwards
 
-- Phase 266 is complete with a scoped 9/9 verifier result and one retained maintainer-acceptance override. Attempt 98 covers only the selected desktop Chromium case at its asserted themes and 390×844/1280×900 checks. No 1440×900, screenshots, full browser, full mounted, full Storybook, root suite, comprehensive accessibility, zoom or clipboard result is claimed.
+- The two planned Export Storybook deliverables from v1.52 are absent from current `HEAD`. The v1.55 scope covers their supported presentation, inventory links, and fresh source/story proof. The Actor History and Redaction gaps remain carried forward. All three archives remain closed; no bulk restore was performed.
+
+- At v1.54 closeout, Phase 266 recorded a scoped 9/9 verifier result with one retained maintainer-acceptance override; the current verifier status is stale. Attempt 98 covers only the selected desktop Chromium case at its asserted themes and 390×844/1280×900 checks. No 1440×900, screenshots, full browser, full mounted, full Storybook, root suite, comprehensive accessibility, zoom or clipboard result is claimed.
 - SEED-009 tracks the separate generated-trigger multiple-exclusion parser issue. It was not reproduced, changed, or presented as fixed in v1.54.
 - Automatic export-cleanup UPDATE affected-row counts remain unknown; no cleanup-table query was made. The isolated browser database is gone and the ignored export checksum is unchanged.
 - Do not use shared PostgreSQL port 5432. The separate release-train dependency patch and all pre-existing security/verification debt remain as recorded elsewhere.
