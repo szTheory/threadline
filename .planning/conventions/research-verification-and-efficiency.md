@@ -31,6 +31,26 @@ Accrue and Fablebook are comparison inputs. Their unfinished work and local
 constraints do not become Threadline authority. Threadline's signed-off brand,
 actual product behavior and explicit host/compatibility policy remain decisive.
 
+## Reconcile the authoritative checkout before milestone setup
+
+After a context reset, do not assume the visible workspace root owns the newest
+planning state. Before any mutating GSD initialization or state command, compare
+the candidate checkout's STATE.md, ROADMAP.md, latest milestone archive, Git
+head/branch and dirty files. Resolve contradictory or stale worktrees first,
+confirm which checkout is authoritative, and preserve its unrelated in-progress
+edits and explicit safety stops. A newer completed archive plus a no-active-
+milestone state means selection should continue there; do not resume an already
+archived milestone from a stale root checkout.
+
+Keep the selection boundary clear: update the rolling arc with the researched
+proposal first. It is safe to refresh the no-active-milestone handoff in the
+current STATE.md, but do not mark a successor active. Only after the maintainer
+selects it should GSD create active PROJECT.md, REQUIREMENTS.md, ROADMAP.md,
+and STATE.md artifacts. Do not write phase plans during milestone selection.
+Hand-check the bespoke progress block after any state writer. Record the
+checkout reconciliation once in the dated scoping note so later milestones do
+not repeat the same investigation.
+
 ## Keep dependencies small and flat
 
 Prefer a small, straightforward local implementation or an appropriately licensed

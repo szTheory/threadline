@@ -61,6 +61,20 @@ exit status. Use foreground only when a specific check requires it; explain the
 need before activation and bound that interval. Diagnose background
 failures within existing limits. A timeout alone does not justify taking focus.
 
+Task-scoped local preview restarts are included in authorized UI work. The maintainer
+has a standing preference that agents restart the Threadline PhoenixStorybook as many
+times as needed to load and review approved changes; do not ask for per-restart approval
+or pause for routine restart ceremonies. This includes the known port-4100 startup
+export-cleanup update on the isolated port-5433 database; report its startup log and do
+not query the cleanup table just to count affected rows. Keep using the authoritative
+checkout and prescribed ports. Preserve explicit test-attempt, no-retry, resource,
+destructive-action, and scope limits; ask only when a materially new consequence falls
+outside the task authorization.
+
+Avoid microceremonies: do not interrupt the maintainer for routine acknowledgments,
+per-step confirmation, or repeated authorization of actions already covered by the
+approved task. Batch routine work and report meaningful decisions, blockers, and results.
+
 Before a run with explicit attempt or retry limits, verify its required environment,
 locked tools/cache access and formatting. Record every invocation, including
 failures before a suite starts, and consume the current orchestration stop/handoff
@@ -193,6 +207,26 @@ persistence/connection safety, measured performance, adopter-led integrations,
 and measured dependency work in the rolling horizon; promote safety ahead of UI
 only if a bounded check proves a material failure.
 
+When a UI milestone is closed and archived, proactively open the live PhoenixStorybook
+from the owning checkout in Chrome and hand the maintainer direct routes plus a short,
+milestone-specific list of screens, states, and design questions to review. Use the live
+Storybook as the feedback surface, not saved screenshots. This is a design-feedback
+handoff and does not change the automated verification limits or create a manual
+behavior-verification gate.
+
+Before presenting any operator UI, triangulate its domain terms, canonical job,
+authorized role, task flow, fixture, and proof against
+`.planning/conventions/operator-language-and-journey-curation.md`. Do a first-time
+operator pass over the whole task and the affected shared components, so the
+maintainer does not have to discover unclear scope, counts, status meaning, action
+value, or recovery one screen at a time. Treat observed feedback as product evidence:
+verify it against source, distinguish observation from inference, and propagate a
+shared correction to every affected representation. Keep Threadline's `ActorRef`
+distinct from the person using the operator UI. Curate route/job/actor/state/fixture/
+proof links in the existing journey inventory; do not build a parallel persona or
+JTBD registry. Use only roles supported by actual route authorization, and keep
+route-specific decisions in the route entry and phase artifacts.
+
 PhoenixStorybook and Phoenix LiveView/HEEx are the approved implementation for
 this milestone, not React. Revisit migration to Fablebook only when it is ready
 and a deliberate adoption decision is made; do not build a speculative adapter.
@@ -210,6 +244,16 @@ whole catalog with the existing route/job/state/fixture/proof inventory and
 continue the remaining work across milestones. Do not create a parallel catalog
 registry or use static stories to simulate mounted routing, authorization,
 database reads, refresh, downloads, focus or mutation behavior.
+
+For maintainer UI reviews during early iteration, open the live PhoenixStorybook
+from the working checkout in Chrome; do not use saved screenshots as the review
+surface. Use matched before/after screenshots only after the maintainer has
+established a good baseline and a concrete change is ready for comparison. Verify
+which checkout owns a local preview before opening it, and stop duplicate
+Threadline preview servers when they are no longer in use. For Docker cleanup,
+inspect project labels and volume mounts first; remove only resources that are
+clearly task-owned and disposable. Do not run a Docker-wide prune or remove
+shared images, persistent databases, or resources belonging to other projects.
 
 For each UI pass, apply the Impeccable design critique when available and check the
 shared production component both on its own and in the full screen. Use the approved
@@ -241,8 +285,9 @@ Threadline's operator CSS is embedded by `Threadline.OperatorSurface.Style` at
 compile time through `@external_resource` and `@stylesheet`. Running `mix compile`
 updates the compiled file but does not replace that module in an
 already-running Phoenix VM; a browser hard refresh cannot load it. After changes
-to these CSS segments, restart the Storybook app once, then check the requested
-live route and rendered stylesheet before reporting the fix.
+to these CSS segments, restart the Storybook app as needed, then check the requested
+live route and rendered stylesheet before reporting the fix. No per-restart approval is
+needed within an already-authorized task.
 
 PhoenixStorybook's `:page` story renderer does not apply its `color_mode_class`
 to the page sandbox. The color-mode hook toggles `psb:dark` on the document root,

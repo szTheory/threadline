@@ -35,6 +35,10 @@ status: halted
 commits: 1
 plan_head_before: 253142f7c2d5d7a15ececaee6b902c6540faf8d1
 plan_head_after: 85bfc44d02e55e2b9fa40eafd6d13d0770a073ed
+audit_acknowledged:
+  milestone: v1.54
+  at: 2026-11-22
+  status: halted
 ---
 
 # Quick 261120-n8n Plan 01: Storybook Variation Contract Summary

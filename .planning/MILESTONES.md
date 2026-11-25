@@ -671,6 +671,12 @@ CI-only landings were #60 `3c4ac9b1` (phases 217-220), #63, #64 and #65. There w
 
 ---
 
+## v1.30 Roadmap: v1.30 — Adoption Evidence Automation (Backfilled: 2026-11-25)
+
+**Note:** Synthesized from archive snapshot by `$gsd-health --backfill`. Original completion date unknown.
+
+---
+
 ## v1.29 First-Hour Parity (Shipped: 2026-05-29)
 
 **Delivered:** README Quick Start `ecto_repos` parity; scope-first phx-gen-auth mount with integration proof; WALKTHROUGH verify cwd and row-history URL truth; Nyquist 125 finalized; SUMMARY frontmatter SSOT; planning-metadata audit closeout via Phase 130.1.

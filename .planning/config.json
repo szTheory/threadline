@@ -52,7 +52,8 @@
     },
     "nyquist_validation": true,
     "use_worktrees": true,
-    "compact_content": true
+    "compact_content": true,
+    "ai_integration_phase": true
   },
   "granularity": "coarse",
   "model_profile": "adaptive",
