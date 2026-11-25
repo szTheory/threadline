@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- 🚧 **v1.55 Export lifecycle source/catalog reconciliation** — Phase 267; selected 2026-11-25, ready for phase planning. Five requirements, one Export job, fresh successor-scope proof.
+- 🚧 **v1.55 Export lifecycle source/catalog reconciliation** — Phase 267; selected and planned 2026-11-25. Five requirements, one Export job, fresh successor-scope proof.
 - ✅ **v1.54 Redaction inspection task craft** — Completed locally 2026-11-22 and archived 2026-11-23; 1 phase, 4 plans, 6 tasks, 5/5 requirements. Audit `tech_debt`, no requirement, integration, or flow blockers; final source review clean. Verification is 9/9 with one presentation-acceptance override. Selected checks and explicit evidence limits are in the [archive audit](milestones/v1.54-MILESTONE-AUDIT.md). The multiple-exclusion parser issue remains in [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md).
 - ✅ **v1.53 Actor History task craft** — Completed locally 2026-11-20; 2 phases, 2 plans, 3 tasks, 9/9 requirements. [Archive](milestones/v1.53-ROADMAP.md).
 - ✅ **v1.52 Task-coherent UI craft: Export lifecycle** — Completed locally 2026-11-19; 2 phases, 2 plans, 5 tasks, 7/7 requirements. [Archive](milestones/v1.52-ROADMAP.md).
@@ -82,8 +82,8 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 267. Reconcile Export Outcomes and Catalog | 0/TBD | Not started | - |
+| 267. Reconcile Export Outcomes and Catalog | 0/1 | Planned | - |
 
-**Coverage:** 5/5 v1.55 requirements mapped exactly once to Phase 267; none orphaned or duplicated. Implementation and verification have not started.
+**Coverage:** 5/5 v1.55 requirements mapped exactly once to Phase 267; none orphaned or duplicated. One approved plan covers the selected scope; implementation and fresh product verification have not started.
 
-**Next:** Plan Phase 267, then deliver and verify the selected Export scope. At milestone close, retain the requested live PhoenixStorybook design-feedback handoff and re-rank carried candidates before selecting another milestone.
+**Next:** Execute and verify Phase 267 within its approved limits. At milestone close, retain the requested live PhoenixStorybook design-feedback handoff and re-rank carried candidates before selecting another milestone.

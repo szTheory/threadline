@@ -1,7 +1,7 @@
 # Phase 267: Reconcile Export Outcomes and Catalog - Context
 
 **Gathered:** 2026-11-25
-**Status:** Ready for planning
+**Status:** Approved for execution
 **Source:** Selected v1.55 requirements and prior accepted Export decisions
 
 <domain>
@@ -22,8 +22,8 @@ This is a fresh successor scope. It does not reopen v1.52, v1.53, or v1.54, chan
 - Do not describe an export job as an `AuditTransaction` or `AuditAction`. Keep Threadline's `ActorRef` distinct from the person using the operator UI.
 
 ### Storybook catalog and traceability
-- **STORY-04:** Provide a distinct `export_job_history` PhoenixStorybook component story with meaningful supported job-history variations, including ready and unavailable, rendered through the current production component and deterministic fixtures. Do not invent a denied export-job row: the current source models denial as a separate unauthorized data-state with no jobs.
-- **STORY-05:** Provide a distinct `operator_export_status` flow story for the `/exports` job. Its native story documentation states that the preview is static and that its controls do not perform live navigation, authorization, refresh, or downloads. Link the existing production unauthorized state as the denied outcome, separately from job-history rows.
+- **STORY-04:** Provide a distinct `export_job_history` PhoenixStorybook component story with meaningful supported job-history variations, including ready and unavailable, rendered through the current production component and deterministic fixtures. Do not invent a denied export-job row: denial belongs to the host's export capability fallback, with no job rows.
+- **STORY-05:** Provide a distinct `operator_export_status` flow story for the `/exports` job. Its native story documentation states that the preview is static and that its controls do not perform live navigation, authorization, refresh, or downloads. Show the actual Export capability fallback through the existing denied screen story, separately from job-history rows.
 - **TRACE-02:** Register both stories in the existing Storybook indexes and extend the existing `operator-journey-inventory.json` Export entry with the canonical job, `/exports` route, relevant states and fixtures, production sources, story sources, and applicable proof owners. Do not create a parallel registry or imply a role beyond the route's host authorization.
 - Keep story documentation, fixture provenance, and operational caveats outside `.threadline-ui`; keep that wrapper limited to rendered Threadline UI.
 
@@ -32,7 +32,7 @@ This is a fresh successor scope. It does not reopen v1.52, v1.53, or v1.54, chan
 - Keep static composition proof distinct from mounted `/exports` behavior. Run the existing mounted Export owner only for production-visible behavior changed by this phase. Do not repeat broad historical suites or change archived verification receipts.
 
 ### Brand and operator craft
-- Use the approved Threadline brand, existing production variants, and the established operator-language and first-time operator review conventions. Keep routine healthy content quiet, outcome words explicit, useful recovery tied to the actual state, and color supplementary to text. The ready/unavailable/denied distinction spans the production status presentation and catalog; denial remains a route/capability state, not a job readiness value.
+- Use the approved Threadline brand, existing production variants, and the established operator-language and first-time operator review conventions. Keep routine healthy content quiet, outcome words explicit, useful recovery tied to the actual state, and color supplementary to text. The ready/unavailable/denied distinction spans the production status presentation and catalog; denial remains a route/capability fallback rendered by `UnsupportedView` with `Unsupported.export_denied_descriptor/1`, not a job readiness value. The generic `UI.Data.data_state(reason: :unauthorized)` story is not the mounted Export denial.
 - Use PhoenixStorybook for static component and flow inspection. Keep the existing preview on port 4100 and use the task-owned database on port 5433 only when a check needs it; preserve all existing consumed windows and safety stops.
 
 ### the agent's Discretion

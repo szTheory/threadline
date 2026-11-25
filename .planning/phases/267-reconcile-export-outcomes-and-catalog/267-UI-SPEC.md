@@ -23,7 +23,7 @@ created: "2026-11-25"
 | Icon library | Existing `Threadline.OperatorSurface.Components.Icon`; example app resolves Heroicons 0.5.7 |
 | Font | Geist for UI, Familjen Grotesk for headings, IBM Plex Mono for IDs and copied values |
 
-Phase scope is limited to `job.operator-export-status`: clarify ready and unavailable job-history outcomes, and show denied access through the existing unauthorized data-state. The `/exports` route, host authorization, refresh/download behavior, and public contracts remain authoritative. Do not redesign the lifecycle or add a job status.
+Phase scope is limited to `job.operator-export-status`: clarify ready and unavailable job-history outcomes, and show denied access through the Export-specific capability fallback. The `/exports` route, host authorization, refresh/download behavior, and public contracts remain authoritative. Do not redesign the lifecycle or add a job status.
 
 The `/exports` screen's primary visual anchor is its job history: show the page heading, then the readiness-grouped job list. Within each row, make the written status and only the permitted action easy to scan. Omit the job-derived success summary for ready history, the generic “No downloads ready” summary for empty or unavailable history, and any summary that only repeats group counts or row actions. Keep an exception/processing summary only when it adds a useful next step the affected row does not provide. The empty state stands alone; do not repeat its “No export jobs” meaning in a second summary. Preserve incoming Timeline or Evidence context guidance when it explains a distinct action.
 
@@ -36,7 +36,8 @@ Cross-check: `rg --files lib/threadline/operator_surface/ui | rg '\.ex$' | wc -l
 | Component | Import path | Notes |
 |-----------|-------------|-------|
 | Export job history | `Threadline.OperatorSurface.Live.ExportStatusLive.Components.job_history/1` | Shared production renderer; show supported `ready` and `unavailable` variations only. |
-| Unauthorized data state | `Threadline.OperatorSurface.UI.Data.data_state/1` | Existing `reason={:unauthorized}` screen state; separate from job readiness. |
+| Export capability fallback | `Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view/1` with `Threadline.OperatorSurface.Unsupported.export_denied_descriptor/1` | The mounted `/exports` denial uses this Export-specific copy and fallback. It has no job rows and is separate from job readiness. |
+| Generic unauthorized specimen | `Threadline.OperatorSurface.UI.Data.data_state/1` | Existing generic `reason={:unauthorized}` story uses audit-data capability copy; it is not the mounted Export denial. |
 | Empty state | `Threadline.OperatorSurface.UI.Data.empty_state/1` | Existing zero-job state; do not use it to represent denied access. |
 | Reference and key/value display | `Threadline.OperatorSurface.UI.Display.ref/1`, `kv/1` | Preserve existing actor and filter-value presentation. |
 
@@ -100,13 +101,14 @@ The component story uses the selected PhoenixStorybook mode (`html.psb` / `html.
 | Empty state heading | `No export jobs` |
 | Empty state body | `Start an export from Timeline to see its status here.` Keep the existing `Open timeline` route action. |
 | Error state | `Export history could not be loaded. Your saved jobs are unchanged; try refreshing this page.` Keep the existing `Refresh export history` recovery action. |
+| Export denial | Preserve the descriptor title `Export access needed` and body verbatim: ``You do not have access to exports. The export surface exists; your account needs `export_authorize_fn` approval.`` In this example, show the existing `Try instead` command (`mix threadline.export --dry-run`) and `Back to Timeline` action. These do not authorize a file download. |
 | Destructive confirmation | None — these stories add no destructive action. |
 
 Outcome wording and boundaries:
 
 - **Ready:** readiness group `Ready to hand off`; keep the lifecycle chip as `Completed`; show `Download export` only when `Presentation.export_downloadable?/1` is true.
 - **Unavailable:** readiness group `Unavailable`; for the existing completed-without-file fixture, show `File unavailable` and no download link. Preserve the literal job lifecycle label; it is not the readiness label.
-- **Denied:** use the existing unauthorized data-state copy (`You do not have access to this audit data`) and its capability explanation. It has no job rows and is not an `Unavailable` group, an empty-job state, or a job status.
+- **Denied:** use the mounted Export fallback (`Unsupported.export_denied_descriptor/1` through `UnsupportedView.unsupported_view/1`) with its full title/body and existing `Try instead` command and `Back to Timeline` action. Denial permits no export download, has no job rows, and is not an `Unavailable` group, empty-job state, or job status. The existing generic unauthorized specimen uses audit-data copy and is not this route fallback.
 - Keep `ActorRef` as the job's recorded actor reference; never conflate it with the person viewing the operator UI.
 
 ---
@@ -125,12 +127,12 @@ The UI consideration probe found 12 applicable cases across the job history, den
 | zero-one-many | `job_history` | ✅ explicit | Use actual rendered counts and existing singular/plural copy; zero uses the route empty state and one/many use grouped rows without a repeated empty outcome. |
 | overflow | `job_history` | ✅ backstop | At 375px and 1280px, long references and metadata wrap or use existing middle-shortening; readiness and lifecycle remain visible, permitted downloads stay reachable, and the component has no horizontal overflow. |
 | long-text | `job_history` | ✅ backstop | At 375px and 1280px, long row values wrap or use existing middle-shortening without hiding readiness, lifecycle, or an available download. |
-| overflow | `denied_state` | ✅ backstop | At 375px and 1280px, the unauthorized title and capability explanation stay within the Threadline surface; no job rows or controls appear. |
-| long-text | `denied_state` | ✅ backstop | At 375px and 1280px, unauthorized-state copy wraps within the Threadline surface without clipping. |
+| overflow | `denied_state` | ✅ backstop | At 375px and 1280px, the Export-specific title, complete capability explanation, CLI fallback command, and return action stay within the Threadline surface; no job rows or download action appear. |
+| long-text | `denied_state` | ✅ backstop | At 375px and 1280px, the complete Export denial copy and fallback command wrap within the Threadline surface without clipping. |
 | overflow | `flow_guide` | ✅ backstop | At 375px and 1280px, guide headings, prose, and links remain within the page surface; the preview adds no fake product controls. |
 | long-text | `flow_guide` | ✅ backstop | At 375px and 1280px, guide prose wraps within the page surface and its story links remain visible. |
 
-The flow is a native PhoenixStorybook `:page` documentation story for “Review export jobs, refresh status, download completed output, and return to its search.” Document the example `/exports` route as host-authorized and its export capability as admin-only in that host; do not generalize this host policy to adopters. Link the ready, unavailable, and existing unauthorized-state examples from the documentation.
+The flow is a native PhoenixStorybook `:page` documentation story for “Review export jobs, refresh status, download completed output, and return to its search.” Document the example `/exports` route as host-authorized and its export capability as admin-only in that host; do not generalize this host policy to adopters. Update the existing `screens/exports/denied.story.exs` in place to render the same Export-specific `UnsupportedView` and descriptor used by the mounted route, then link it alongside ready and unavailable. The generic audit-data unauthorized specimen is not a substitute for the Export denial.
 
 Create `storybook/components/data/export_job_history.story.exs` with `PhoenixStorybook.Story, :component`, bound to `ExportStatusLive.Components.job_history/1`. Give it two native variation anchors: `ready` from `Fixtures.operations_exports(:ordinary)` and `unavailable` from `Fixtures.operations_exports(:partial)`. Do not add a `denied` variation. Create `storybook/user_flows/operator_export_status.story.exs` with `PhoenixStorybook.Story, :page` and put the flow, source/fixture provenance, limitations, and links in its native documentation. Register the component in `Components.DataIndex`, the flow in `UserFlowsIndex`, and both in the existing Export entry of `operator-journey-inventory.json`.
 
@@ -156,4 +158,4 @@ Both stories are static. The flow page has no fake product controls and states t
 - [x] Dimension 6 Registry Safety: PASS
 - [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** approved by the UI checker after the focal-point revision; the required consideration probe is complete.
+**Approval:** approved by the UI checker after the Export-denial source and exact-copy deltas; the consideration probe covers 12 cases (6 explicit, 6 backstops, none unresolved).
