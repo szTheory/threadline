@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v1.55
 milestone_name: Export lifecycle source/catalog reconciliation
 status: planning
-last_updated: "2026-11-25T21:24:46.484Z"
+last_updated: "2026-11-25T21:30:37Z"
 last_activity: 2026-11-25
 progress:
-  total_phases: 0
+  total_phases: 1
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,19 +20,22 @@ progress:
 See [PROJECT](PROJECT.md), the active [v1.55 requirements](REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). v1.52–v1.54 remain archived; their source gaps are being reconciled in the selected successor scope.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.55 Export lifecycle source/catalog reconciliation is selected; requirements and roadmap are being initialized. No phase is active. Actor History and Redaction remain carried forward.
+**Current focus:** Phase 267 — Reconcile Export Outcomes and Catalog is ready for planning. All five v1.55 requirements map to this single Export task. Implementation and fresh product proof have not started; Actor History and Redaction remain carried forward.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-11-25 — Milestone v1.55 started
+Phase: 267 — Reconcile Export Outcomes and Catalog (1 of 1 in v1.55)
+Plan: Not started; plan count TBD
+Status: Ready to plan
+Last activity: 2026-11-25 — Created the v1.55 roadmap and mapped all five requirements to Phase 267
 
+Progress: [░░░░░░░░░░] 0% — 0/1 phases complete; 0 plans created or completed; plan total TBD
 
 ## Performance Metrics
 
-v1.53 completed two phases, two plans, and three tasks. Total elapsed time and token use were not measured; do not infer them from partial plan timings. Focused mounted-flow, accessibility, and Storybook checks and their limits are recorded in its archive. The full root suite and full 144-case browser owner were not rerun. In v1.54, Plan 266-01 completed its ordinary production-rendered Redaction story and mounted zero-count proof. The full Storybook owner passed with 43 tests and 0 failures; the final mounted owner passed with 20 tests and 0 failures. Its first attempt selected `public` and failed on unrelated deployed trigger rows; the cases were isolated in the existing `support` schema helper under one renewed run authorization. No product defect is established.
+v1.55: no plans executed, no product checks run, and no execution time or token-use measurement available. Plan totals remain TBD until phase planning.
+
+Historical context only: v1.53 completed two phases, two plans, and three tasks. Total elapsed time and token use were not measured; do not infer them from partial plan timings. Focused mounted-flow, accessibility, and Storybook checks and their limits are recorded in its archive. The full root suite and full 144-case browser owner were not rerun. In v1.54, Plan 266-01 completed its ordinary production-rendered Redaction story and mounted zero-count proof. The historical Storybook owner receipt recorded 43 tests and 0 failures; the mounted owner receipt recorded 20 tests and 0 failures. Its first attempt selected `public` and failed on unrelated deployed trigger rows; the cases were isolated in the existing `support` schema helper under one renewed run authorization. These receipts are not fresh v1.55 proof and do not establish that missing catalog files exist today. No product defect is established by that historical test setup failure.
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -45,6 +48,7 @@ v1.53 completed two phases, two plans, and three tasks. Total elapsed time and t
 
 ### Decisions
 
+- [Phase 267]: Keep EXP-05, STORY-04, STORY-05, TRACE-02, and VERIFY-02 together as one complete Export presentation/catalog capability. Use current production renderers and deterministic fixtures, the existing Storybook rendering owner, and the omission-sensitive source/catalog owner. Run affected mounted Export checks only when production-visible changes need them. Fresh proof belongs to v1.55 and does not refresh archived verdicts.
 - The maintainer selected v1.55 Export lifecycle source/catalog reconciliation on 2026-11-25. Keep v1.52–v1.54 archived; implement only the Export readiness/denial presentation and two planned stories with current inventory and source-bound proof. Actor History and Redaction remain later candidates. Preserve `backup/ui-stash-20261125`; never restore it wholesale, push it, or delete it. Continue phase numbering from 266 to 267; the GSD initializer's `latest_completed_milestone` projection is stale and reported v1.51.
 - The maintainer selected v1.54 and authorized autonomous delivery through local milestone closeout. Phase 266 owns RED-01–05 for the existing `/audit/policy/redaction` inspection only; all prior phases through 265 are archived. The stale initializer history projection must not reset phase numbering.
 - Review existing zero-count copy before changing it. Add faithful native screen/state and flow stories plus direct mounted configured-schema zero-count assertions; preserve admin authorization, no-policy/unreadable/invalid distinctions and no-leak proof. Keep ordinary fixtures separate from canaries/stress data.
@@ -68,6 +72,7 @@ v1.53 completed two phases, two plans, and three tasks. Total elapsed time and t
 
 ### Pending Todos
 
+- Plan Phase 267 against its five mapped requirements, then implement and verify only the selected Export task. Keep Actor History/Redaction catalog gaps and SEED-009 outside this scope.
 - v1.54 is complete at its recorded scope: configured-rule meaning, distinct production-rendered states, the native task guide, mounted schema/recheck receipts and selected browser evidence. No policy defect, leak or compliance outcome is claimed.
 - Keep domain-clear adopter scenarios as a later candidate. Do not rename Acme or Globex without mapping a concrete job and expected coverage benefit.
 
@@ -103,19 +108,19 @@ The v1.54 pre-close scan acknowledged four records: two halted predecessor quick
 
 ## Session Continuity
 
-Last session: 2026-11-25T21:26:03Z
+Last session: 2026-11-25T21:30:37Z
 
-Stopped at: v1.55 Export reconciliation selected; creating requirements and roadmap
+Stopped at: v1.55 roadmap created; Phase 267 ready for planning
 
-Resume file: .planning/REQUIREMENTS.md
+Resume file: .planning/ROADMAP.md
 
 ## Next Actor
 
-v1.55 Export reconciliation is selected. Define its requirements, then have the roadmapper create Phase 267 with every requirement mapped once. Do not reopen or refresh the v1.52–v1.54 archives; treat their results as historical. Do not bulk-restore the backup branch. Keep Actor History, Redaction, and the separate SEED-009 parser investigation carried forward.
+The orchestrator checks and commits the roadmap, then continues Phase 267 planning within the selected v1.55 Export scope. No maintainer input is needed for routine planning bookkeeping. Keep v1.52–v1.54 archived, their verdicts historical, the backup branch preserved, and Actor History/Redaction plus SEED-009 carried forward.
 
 ## Operator Next Steps
 
-Continue v1.55 milestone initialization. After the roadmap is complete, plan and execute Phase 267 within the selected Export scope.
+Next workflow: `$gsd-plan-phase 267` after the orchestrator's roadmap check. Deliver and verify within the selected phase; keep the existing safety stops and consumed verification windows in effect. Retain the live Storybook design-feedback handoff at milestone close before selecting another milestone.
 
 
 ### Scope Limits and Carry-forwards

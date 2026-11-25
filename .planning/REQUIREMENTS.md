@@ -35,13 +35,13 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| EXP-05 | Pending | Pending |
-| STORY-04 | Pending | Pending |
-| STORY-05 | Pending | Pending |
-| TRACE-02 | Pending | Pending |
-| VERIFY-02 | Pending | Pending |
+| EXP-05 | Phase 267 | Pending |
+| STORY-04 | Phase 267 | Pending |
+| STORY-05 | Phase 267 | Pending |
+| TRACE-02 | Phase 267 | Pending |
+| VERIFY-02 | Phase 267 | Pending |
 
-**Coverage:** 5 v1 requirements; phase mapping is pending roadmap creation.
+**Coverage:** 5/5 v1 requirements mapped exactly once to Phase 267; no orphaned or duplicated requirements. All remain pending implementation and verification.
 
 ---
 *Requirements defined: 2026-11-25*
