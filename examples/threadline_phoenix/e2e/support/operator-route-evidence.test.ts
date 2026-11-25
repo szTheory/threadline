@@ -25,6 +25,33 @@ function authoredStoryPaths(directory: string): string[] {
     return entry.isFile() && entry.name.endsWith(".story.exs") ? [relative(root, path).replaceAll("\\", "/")] : [];
   }).sort();
 }
+const requiredExportStoryPaths = [
+  "examples/threadline_phoenix/storybook/components/data/export_job_history.story.exs",
+] as const;
+type StoryCatalogInventory = {
+  surfaces?: Array<{ routeId?: string; sourceRefs?: SemanticReference[] }>;
+  resourceDispositions?: Array<{ id?: string; sourceRefs?: SemanticReference[] }>;
+};
+function exportStoryCatalogErrors(
+  authoredPaths: readonly string[],
+  inventory: StoryCatalogInventory,
+): string[] {
+  const errors: string[] = [];
+  const route = inventory.surfaces?.find((surface) => surface.routeId === "route.exports");
+  const catalog = inventory.resourceDispositions?.find((resource) => resource.id === "resource.storybook");
+
+  for (const path of requiredExportStoryPaths) {
+    if (!authoredPaths.includes(path)) errors.push(`missing required Export story ${path}`);
+    if (!route?.sourceRefs?.some((reference) => reference.path === path)) {
+      errors.push(`route.exports is missing Export story reference ${path}`);
+    }
+    if (!catalog?.sourceRefs?.some((reference) => reference.path === path)) {
+      errors.push(`resource.storybook is missing Export story reference ${path}`);
+    }
+  }
+
+  return errors;
+}
 const coverageStorySourcePath = resolve(root, storybookSourceRef("operations-coverage-readiness").path);
 const coverageLiveComponentsPath = resolve(root, "lib/threadline/operator_surface/live/coverage_live/components.ex");
 const coverageVerdictCss = readFileSync(coverageVerdictCssPath, "utf8");
@@ -1093,6 +1120,34 @@ test("Storybook native hierarchy covers every authored story and splits operatio
       );
     }
   }
+});
+
+test("Export component story requirement survives independent source and inventory omissions", () => {
+  const storybookRoot = resolve(root, "examples/threadline_phoenix/storybook");
+  const authored = authoredStoryPaths(storybookRoot);
+  const inventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
+  const componentPath = requiredExportStoryPaths[0];
+
+  assert.deepEqual(exportStoryCatalogErrors(authored, inventory), []);
+
+  assert.ok(
+    exportStoryCatalogErrors(authored.filter((path) => path !== componentPath), inventory)
+      .includes(`missing required Export story ${componentPath}`),
+    "authored-story omission must fail while the inventory remains intact",
+  );
+
+  const missingInventoryReference = structuredClone(inventory);
+  const exports = missingInventoryReference.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.exports");
+  const storybook = missingInventoryReference.resourceDispositions.find((resource: SemanticResource) => resource.id === "resource.storybook");
+  exports.sourceRefs = exports.sourceRefs.filter((reference: SemanticReference) => reference.path !== componentPath);
+  storybook.sourceRefs = storybook.sourceRefs.filter((reference: SemanticReference) => reference.path !== componentPath);
+  assert.notDeepEqual(exportStoryCatalogErrors(authored, missingInventoryReference), []);
+
+  assert.notDeepEqual(
+    exportStoryCatalogErrors(authored.filter((path) => path !== componentPath), missingInventoryReference),
+    [],
+    "joint source and inventory omission must fail even when their evidence disappears together",
+  );
 });
 
 test("Acme #4521 investigation links Home, Timeline, transaction, drawer, and direct row history", () => {

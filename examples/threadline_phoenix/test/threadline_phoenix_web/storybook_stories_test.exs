@@ -2966,6 +2966,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "Could not inspect (0)"
     assert html =~ "All configured tables introspected."
     assert html =~ "Config matches deployed (2)"
+
     assert html =~
              "Configured: host application policy. Deployed: current database trigger definition."
 
@@ -3467,6 +3468,42 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
+  @tag :phase267
+  test "Phase267 Export job history component story renders its production component" do
+    story = ThreadlinePhoenixWeb.Storybook.Components.Data.ExportJobHistoryStory
+
+    assert_component_story_contract!(
+      story,
+      "components/data/export_job_history.story.exs",
+      Threadline.OperatorSurface.Live.ExportStatusLive.Components,
+      :job_history,
+      ~w(ready)a,
+      "Live.ExportStatusLive.Components",
+      true
+    )
+
+    ready = Enum.find(story.variations(), &(&1.id == :ready))
+    assert ready
+
+    html = Phoenix.LiveViewTest.render_component(story.function(), ready.attributes)
+    assert html =~ "Completed"
+    assert html =~ "Ready to hand off"
+    assert html =~ "Download export"
+    refute html =~ "Fixture provenance"
+
+    doc = story.doc()
+    documentation = doc.body
+    assert documentation =~ "operations_exports(:ordinary)"
+    assert documentation =~ "readiness group"
+    assert documentation =~ "does not read"
+
+    source = story_file!("components/data/export_job_history.story.exs")
+    assert source =~ ~s|theme_mode="storybook" surface="transparent"|
+
+    assert ThreadlinePhoenixWeb.Storybook.Components.DataIndex.entry("export_job_history") ==
+             [name: "Export Job History", index: 7]
+  end
+
   defp render_story(module) do
     Phoenix.LiveViewTest.render_component(
       fn assigns -> apply(module, :render, [assigns]) end,
@@ -3584,7 +3621,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert source =~ "def imports do"
     assert source =~ "threadline_preview"
-    assert source =~ "theme=\"dark\""
+    assert source =~ "theme=\"dark\"" or source =~ "theme_mode=\"storybook\""
     refute source =~ "preview_section"
   end
 
