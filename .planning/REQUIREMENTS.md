@@ -1,6 +1,6 @@
 # Requirements: Threadline
 
-**Milestone:** v1.55 Export lifecycle source/catalog reconciliation
+**Milestone:** v1.55 Export lifecycle reconciliation and scoped-access safety
 **Defined:** 2026-11-25
 **Core Value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
 
@@ -13,6 +13,7 @@
 - [x] **STORY-05:** A maintainer can inspect export status as a distinct PhoenixStorybook flow story whose static-preview limits are clear and which does not simulate navigation or download behavior.
 - [x] **TRACE-02:** Both Export stories are registered in the existing Storybook indexes and linked through the canonical journey inventory to their job, route, state, fixture, source, and proof owner.
 - [x] **VERIFY-02:** Current-source contracts detect either planned story missing even if its inventory row is also absent, and the story owner verifies both stories render through production sources.
+- [ ] **EXP-06:** An operator with a non-nil host or export scope cannot list or download background export jobs; unscoped actor-owned behavior remains available.
 
 ## Future Requirements
 
@@ -26,7 +27,8 @@
 |---------|--------|
 | Reopening v1.52, v1.53, or v1.54 or changing their archived verdicts | Their closeout records remain historical; current proof belongs to a fresh successor scope. |
 | Restoring the backup branch wholesale | It mixes the planned Export stories with unrelated shared UI, CSS, fixtures, inventory, tests, and incomplete Actor History code. |
-| Changing export generation, persistence, authorization policy, route contracts, protected downloads, or public APIs | The selected task is outcome meaning and catalog fidelity; existing runtime contracts remain authoritative. |
+| Persisting tenant scope on background export jobs or enabling scoped asynchronous exports | Existing jobs have no scope identity and workers do not reapply host predicates; the bounded safety slice denies scoped history/download until a separate scope contract is designed. |
+| Changing export generation, persistence, public APIs, or route contracts | The selected task is outcome meaning/catalog fidelity plus a fail-closed access guard; no job schema, queue, worker, or public API change is needed. |
 | Actor History and Redaction implementation | Each requires separate production work and is carried forward as a task-coherent candidate. |
 | Broad design-system changes, full-catalog screenshot matrices, new dependencies, or a Fablebook/React migration | No evidence supports this additional scope. |
 | Package release, tag, push, or publication | This is a local planning and product-quality milestone. |
@@ -40,9 +42,10 @@
 | STORY-05 | Phase 267 | Complete |
 | TRACE-02 | Phase 267 | Complete |
 | VERIFY-02 | Phase 267 | Complete |
+| EXP-06 | Phase 268 | Planned |
 
-**Coverage:** 5/5 v1 requirements mapped exactly once to Phase 267; all five are complete and verified, with no orphaned or duplicated requirements.
+**Coverage:** 6/6 v1 requirements map exactly once to Phases 267–268. Phase 267's five requirements are complete and verified; EXP-06 is assigned to Phase 268.
 
 ---
 *Requirements defined: 2026-11-25*
-*Last updated: 2026-11-25 after selection of v1.55 Export lifecycle source/catalog reconciliation.*
+*Last updated: 2026-11-26 after the milestone integration audit identified a scoped background-export access gap.*

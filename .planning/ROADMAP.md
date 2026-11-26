@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- 🚧 **v1.55 Export lifecycle source/catalog reconciliation** — Phase 267; selected and planned 2026-11-25. Five requirements, one Export job, fresh successor-scope proof.
+- 🚧 **v1.55 Export lifecycle reconciliation and scoped-access safety** — Phases 267–268; selected 2026-11-25, with Phase 268 added after the integration audit. Six requirements, one Export job, fresh successor-scope proof.
 - ✅ **v1.54 Redaction inspection task craft** — Completed locally 2026-11-22 and archived 2026-11-23; 1 phase, 4 plans, 6 tasks, 5/5 requirements. Audit `tech_debt`, no requirement, integration, or flow blockers; final source review clean. Verification is 9/9 with one presentation-acceptance override. Selected checks and explicit evidence limits are in the [archive audit](milestones/v1.54-MILESTONE-AUDIT.md). The multiple-exclusion parser issue remains in [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md).
 - ✅ **v1.53 Actor History task craft** — Completed locally 2026-11-20; 2 phases, 2 plans, 3 tasks, 9/9 requirements. [Archive](milestones/v1.53-ROADMAP.md).
 - ✅ **v1.52 Task-coherent UI craft: Export lifecycle** — Completed locally 2026-11-19; 2 phases, 2 plans, 5 tasks, 7/7 requirements. [Archive](milestones/v1.52-ROADMAP.md).
@@ -42,11 +42,12 @@ The audit found 7/7 requirements, 8/8 expected connections and the complete expo
 
 ## Overview
 
-v1.55 makes Export readiness and denial meaning consistent across the production status presentation, two focused PhoenixStorybook entries, and the canonical journey inventory. The five [requirements](REQUIREMENTS.md) form one complete Export task, so coarse granularity produces one phase. The [selection research](research/2026-11-25-next-milestone-selection.md) supplies the current-source baseline; archived v1.52–v1.54 verdicts remain historical. Actor History and Redaction source/catalog gaps remain carried forward in [MILESTONE-ARC](MILESTONE-ARC.md).
+v1.55 makes Export readiness and denial meaning consistent across the production status presentation, two focused PhoenixStorybook entries, and the canonical journey inventory. A milestone integration audit then found that scoped sessions could read or download unscoped background jobs belonging to the same `ActorRef`; Phase 268 closes that access path without adding persisted scope or changing the queue contract. The six [requirements](REQUIREMENTS.md) form one Export task. The [selection research](research/2026-11-25-next-milestone-selection.md) supplies the source/catalog baseline; archived v1.52–v1.54 verdicts remain historical. Actor History and Redaction source/catalog gaps remain carried forward in [MILESTONE-ARC](MILESTONE-ARC.md).
 
 ## Phases
 
 - [x] **Phase 267: Reconcile Export Outcomes and Catalog** — Make ready, unavailable, and denied meanings clear in production and inspectable through source-linked component and flow stories. (completed 2026-11-25)
+- [ ] **Phase 268: Fail closed scoped background export history and downloads** — Deny job-history reads and protected downloads in scoped sessions while preserving unscoped actor-owned behavior. (EXP-06)
 
 ## Phase Details
 
@@ -83,7 +84,26 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 267. Reconcile Export Outcomes and Catalog | 1/1 | Complete    | 2026-11-25 |
+| 268. Fail closed scoped background export history and downloads | — | Planning | — |
 
-**Coverage:** 5/5 v1.55 requirements mapped exactly once to Phase 267; all five are complete with passed goal verification. The source-only visual review records unmeasured browser follow-ups outside the phase acceptance contract.
+**Coverage:** EXP-05, STORY-04, STORY-05, TRACE-02, and VERIFY-02 are complete with passed Phase 267 goal verification. EXP-06 is assigned to Phase 268. The Phase 267 source-only visual review records unmeasured browser follow-ups outside that phase's acceptance contract.
 
-**Next:** Complete the v1.55 milestone audit and the requested live PhoenixStorybook design-feedback handoff, then update the rolling arc before selecting another milestone.
+**Next:** Plan and execute Phase 268, then complete the v1.55 milestone audit and reconcile the requested live PhoenixStorybook design-feedback handoff.
+
+### Phase 268: Fail closed scoped background export history and downloads
+
+**Goal**: Scoped operator sessions cannot list or download actor-owned background exports that have no persisted scope identity, while unscoped actor-owned exports and scope-aware synchronous downloads retain their existing behavior.
+**Depends on**: Phase 267; existing Export authorization, ActorRef ownership, and scoped synchronous export behavior.
+**Requirements**: EXP-06
+**Success Criteria** (what must be TRUE):
+
+1. A LiveView session with a non-nil `threadline_scope` or `threadline_export_scope` does not query or render background job history and receives clear guidance to use a scoped synchronous download.
+2. The protected download route returns the existing not-found response for a matching-ActorRef job whenever the request has a non-nil `threadline_scope`.
+3. Unscoped users retain actor-owned history/download behavior; scoped synchronous CSV, JSON, and NDJSON paths remain scope-aware.
+4. Mounted tests prove the same-ActorRef cross-scope history and download cases fail closed, plus unscoped regression cases continue to pass.
+5. Documentation states that background job scope is not persisted and scoped sessions therefore cannot inspect/download these jobs; no DB migration, worker, queue, or public API change is introduced.
+
+**Plans**: 0 plans
+
+Plans:
+- [ ] TBD (run $gsd-plan-phase 268 to break down)

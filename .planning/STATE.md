@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.55
-milestone_name: Export lifecycle source/catalog reconciliation
-current_phase: 267
-status: completed
-stopped_at: Phase 267 complete — all phases complete
-last_updated: "2026-11-26T01:53:00.714Z"
-last_activity: 2026-11-25
-last_activity_desc: Phase 267 verification passed; v1.55 closeout audit pending
-state_head: 49294ab9f31a5340b345fce04245b03eae0b5759
+milestone_name: Export lifecycle reconciliation and scoped-access safety
+current_phase: 268
+status: planning
+stopped_at: Phase 268 added after milestone integration review; plan pending
+last_updated: "2026-11-26T02:20:00Z"
+last_activity: 2026-11-26
+last_activity_desc: Added a bounded fail-closed phase for scoped background export history and downloads
+state_head: e91db6fc
 progress:
-  total_phases: 1
+  total_phases: 2
   completed_phases: 1
   total_plans: 1
   completed_plans: 1
-  percent: 100
+  percent: 50
 ---
 
 # Project State: Threadline
@@ -24,20 +24,20 @@ progress:
 See [PROJECT](PROJECT.md), the active [v1.55 requirements](REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). v1.52–v1.54 remain archived; the Export gap is reconciled in v1.55, while Actor History and Redaction remain carried forward.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Phase 267 is verified complete; the v1.55 milestone audit and requested live Storybook design-feedback handoff remain before archival.
+**Current focus:** Phase 267 is verified complete. Phase 268 closes the integration finding that scoped sessions can read/download background jobs without a persisted scope identity.
 
 ## Current Position
 
-Phase: 267 — Reconcile Export Outcomes and Catalog (1 of 1; complete)
-Plan: 267-01 complete; 3/3 tasks complete
-Status: All phases complete; v1.55 audit and design-feedback handoff pending
-Last activity: 2026-11-25 — Phase 267 goal verification passed
+Phase: 268 — Fail closed scoped background export history and downloads (2 of 2; planning)
+Plan: Phase 267's 267-01 is complete; Phase 268 plan pending
+Status: Phase 267 verified; scoped-access closure pending before milestone audit and design-feedback handoff
+Last activity: 2026-11-26 — Phase 268 added from integration audit finding
 
-Progress: [██████████] 100% — 1/1 phases complete; 1 plan created, 1 completed; 3/3 tasks complete
+Progress: [█████░░░░░] 50% — 1/2 phases complete; Phase 268 has no plan yet
 
 ## Performance Metrics
 
-v1.55: 1 phase, 1 plan and 3 tasks complete. Plan 267-01 measured 112 minutes; total session/runtime and token-use metrics are not available. Focused owner receipts passed: mounted Export 32 tests, Storybook 47 tests, source/catalog 19 tests. No full-root suite, browser suite, screenshots or hosted CI result is claimed.
+v1.55: Phase 267 is complete (1 plan, 3 tasks); Phase 268 has been added and is not planned yet. Plan 267-01 measured 112 minutes; total session/runtime and token-use metrics are not available. Focused owner receipts passed: mounted Export 32 tests, Storybook 47 tests, source/catalog 19 tests. No full-root suite, browser suite, screenshots or hosted CI result is claimed.
 
 Historical context only: v1.53 completed two phases, two plans, and three tasks. Total elapsed time and token use were not measured; do not infer them from partial plan timings. Focused mounted-flow, accessibility, and Storybook checks and their limits are recorded in its archive. The full root suite and full 144-case browser owner were not rerun. In v1.54, Plan 266-01 completed its ordinary production-rendered Redaction story and mounted zero-count proof. The historical Storybook owner receipt recorded 43 tests and 0 failures; the mounted owner receipt recorded 20 tests and 0 failures. Its first attempt selected `public` and failed on unrelated deployed trigger rows; the cases were isolated in the existing `support` schema helper under one renewed run authorization. These receipts are not fresh v1.55 proof and do not establish that missing catalog files exist today. No product defect is established by that historical test setup failure.
 **Per-Plan Metrics:**
@@ -54,6 +54,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 ### Decisions
 
 - [Phase 267]: Keep EXP-05, STORY-04, STORY-05, TRACE-02, and VERIFY-02 together as one complete Export presentation/catalog capability. Use current production renderers and deterministic fixtures, the existing Storybook rendering owner, and the omission-sensitive source/catalog owner. Run affected mounted Export checks only when production-visible changes need them. Fresh proof belongs to v1.55 and does not refresh archived verdicts.
+- [Phase 268]: Until background jobs persist a host-verifiable scope and workers reapply scope predicates, scoped sessions fail closed for background history and downloads; unscoped actor-owned jobs and scoped synchronous exports retain their existing contract.
 - The maintainer selected v1.55 Export lifecycle source/catalog reconciliation on 2026-11-25. Keep v1.52–v1.54 archived; implement only the Export readiness/denial presentation and two planned stories with current inventory and source-bound proof. Actor History and Redaction remain later candidates. Preserve `backup/ui-stash-20261125`; never restore it wholesale, push it, or delete it. Continue phase numbering from 266 to 267; the GSD initializer's `latest_completed_milestone` projection is stale and reported v1.51.
 - The maintainer selected v1.54 and authorized autonomous delivery through local milestone closeout. Phase 266 owns RED-01–05 for the existing `/audit/policy/redaction` inspection only; all prior phases through 265 are archived. The stale initializer history projection must not reset phase numbering.
 - Review existing zero-count copy before changing it. Add faithful native screen/state and flow stories plus direct mounted configured-schema zero-count assertions; preserve admin authorization, no-policy/unreadable/invalid distinctions and no-leak proof. Keep ordinary fixtures separate from canaries/stress data.
@@ -77,12 +78,13 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 
 ### Pending Todos
 
-- Complete the v1.55 milestone audit and required design-feedback handoff before archival. Keep Actor History/Redaction catalog gaps and SEED-009 carried forward; do not open a successor milestone until the handoff is reconciled.
+- Plan and execute Phase 268, then complete the v1.55 milestone audit and required design-feedback handoff before archival. Keep Actor History/Redaction catalog gaps and SEED-009 carried forward; do not open a successor milestone until the handoff is reconciled.
 - v1.54 is complete at its recorded scope: configured-rule meaning, distinct production-rendered states, the native task guide, mounted schema/recheck receipts and selected browser evidence. No policy defect, leak or compliance outcome is claimed.
 - Keep domain-clear adopter scenarios as a later candidate. Do not rename Acme or Globex without mapping a concrete job and expected coverage benefit.
 
 ### Blockers and Concerns
 
+- During Phase 268 source research, a read-only agent accidentally invoked bare `pg_isready`, which defaults to the forbidden shared port 5432. The agent reported this was readiness-only; it ran no SQL queries or mutations. No further database probes are authorized. Preserve the existing 5432 stop; any later task checks must use the existing task-owned port 5433 only.
 - Do not probe or use shared PostgreSQL port 5432. A historical Phase 259 migration reached it with unknown effects; a later readiness probe made no mutation. Neither event authorizes inspection, rollback, or reuse. Use only the existing isolated task-owned database on port 5433 for database checks.
 - Keep the current PhoenixStorybook server on port 4100 and isolated Postgres service on port 5433 running; do not stop or duplicate the preview while continuing this work.
 - The current port-4100 process serves the latest Redaction stories. The ordinary route contains schema-qualified table names and omits the fixed schema block, all-clear alert, matching heading/count, and inert retry action. The maintainer's standing authorization covers further task-scoped preview restarts as needed; do not ask for per-restart approval. Startup logged the export-cleanup UPDATE with an unknown affected-row count. Do not query that table solely to count rows; keep Postgres on 5433 and never use 5432.
@@ -115,17 +117,17 @@ The v1.54 pre-close scan acknowledged four records: two halted predecessor quick
 
 Last session: 2026-11-26T01:53:00.714Z
 
-Stopped at: Phase 267 verification passed — v1.55 audit and design-feedback handoff pending
+Stopped at: Phase 268 added — planning pending
 
 Resume file: .planning/phases/267-reconcile-export-outcomes-and-catalog/267-VERIFICATION.md
 
 ## Next Actor
 
-The milestone orchestrator completes the v1.55 audit and prepares the required live Storybook design-feedback handoff. The explicit instruction to leave the port-4100 preview untouched remains in force. Keep v1.52–v1.54 archived, their verdicts historical, the backup branch preserved, and Actor History/Redaction plus SEED-009 carried forward.
+The phase planner plans Phase 268, followed by execution and the v1.55 audit. The explicit instruction to leave the port-4100 preview untouched remains in force, so the required live Storybook design-feedback handoff is still pending. Keep v1.52–v1.54 archived, their verdicts historical, the backup branch preserved, and Actor History/Redaction plus SEED-009 carried forward.
 
 ## Operator Next Steps
 
-Next workflow: `$gsd-audit-milestone 1.55`. Phase 267 is verified complete. The milestone cannot be archived until its required live Storybook design-feedback handoff is completed under the existing preview constraint; do not start another milestone before then.
+Next workflow: `$gsd-plan-phase 268`. The confirmed scoped background-job access gap is assigned to Phase 268; do not archive v1.55 or start another milestone until it is closed and the required live Storybook handoff is reconciled.
 
 
 ### Scope Limits and Carry-forwards
