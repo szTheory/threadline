@@ -69,6 +69,17 @@ The claim is mounted request behavior, so use the existing LiveView and controll
 
 The prior Phase 267 receipts are useful owner-path references, not fresh Phase 268 proof. No test, app, or database suite was run while producing this research.
 
+## Spec-less Edge Probe and Dispositions
+
+The phase has no `SPEC.md`, so the required spec-less edge probe ran against EXP-06 and returned four generic unresolved categories: adjacency, empty/null input, ordering, and concurrency. The planning output must retain these as explicit assumptions/dispositions rather than silently dropping them:
+
+- **Adjacency:** the requirement is a binary authorization decision; no adjacent/overlapping range semantics exist in this phase. Keep this as a flagged non-applicable assumption and do not invent one.
+- **Empty/null:** `scope: nil` stays explicitly unscoped per `integration-contracts.md:226-231`; an absent/non-identifiable ActorRef continues to make history unavailable and downloads not-found. Verify the existing actorless cases remain covered.
+- **Ordering:** preserve the existing `inserted_at DESC` query for unscoped history. Tie ordering is not strengthened by this phase; it cannot affect the pre-query scoped denial.
+- **Concurrency:** each HTTP request and LiveView mount uses the scope resolved for that authorization event. No cross-request mutable scope or worker guarantee is added; jobs created unscoped remain unavailable from scoped reads/downloads.
+
+The first edge-probe shell wrapper produced the complete report but then failed because zsh treats `status` as a read-only special variable. Its task-owned temporary input was removed; a corrected wrapper reran the same probe with exit code 0. No source or test files were touched by either invocation.
+
 ## Research Execution Note
 
 The first researcher attempt accidentally invoked bare `pg_isready`, which defaults to the prohibited shared port 5432. The agent reported it was a readiness-only probe and ran no SQL queries or mutations; it later reported 5433 accepting, but that check is not used as evidence here and was not repeated. The agent was stopped before completing a research artifact. This note was reconstructed from the completed independent security and compatibility reports plus direct source/test reads. Preserve the explicit 5432 stop.
