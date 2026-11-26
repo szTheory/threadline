@@ -9,7 +9,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       Threadline.OperatorSurface.Router.threadline_operator_surface("/audit",
         authorize_fn: &Auth.scope_authorize/1,
-        export_authorize_fn: &Auth.authorize/1
+        export_authorize_fn: &Auth.authorize/1,
+        scope_query_fn: &Auth.scope_operator_query/3
       )
     end
   end
@@ -19,6 +20,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def scope_authorize(_mirror) do
       Application.get_env(:threadline, :test_operator_scope, true)
+    end
+
+    def scope_operator_query(_query, _scope, _context) do
+      raise "scope_query_fn must not be called for nil-scope export history"
     end
   end
 
@@ -49,7 +54,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   end
 
   defmodule Threadline.OperatorSurface.ExportStatusLiveTest.FailingRepo do
-    def all(_query, _opts), do: raise("database unavailable")
+    def all(_query, _opts) do
+      if pid = Application.get_env(:threadline, :test_export_jobs_repo_notify_pid) do
+        send(pid, :phase268_export_jobs_read)
+      end
+
+      raise "database unavailable"
+    end
   end
 
   defmodule Threadline.OperatorSurface.ExportStatusLiveTest.Endpoint do
@@ -135,6 +146,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert {"must identify a non-anonymous actor", _metadata} = changeset.errors[:actor_ref]
       end
 
+      @tag :phase268
       test "mount, refresh, and termination keep exactly one owned timer", %{conn: conn} do
         {:ok, view, _html} = live(conn, "/audit/exports")
 
@@ -215,6 +227,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
 
       @tag :phase267
+      @tag :phase268
       test "empty history shows its guidance without a second job summary", %{conn: conn} do
         {:ok, _view, html} = live(conn, "/audit/exports")
         assert html =~ "Exports"
@@ -227,6 +240,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Open timeline"
       end
 
+      @tag :phase268
       test "a failed actor-owned history read is not presented as empty", %{conn: conn} do
         original_repos = Application.get_env(:threadline, :ecto_repos)
         Application.put_env(:threadline, :ecto_repos, [FailingRepo])
@@ -384,10 +398,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert Repo.all(ExportJob, repo_opts()) == []
       end
 
+      @tag :phase268
       test "actorless mounts hide and reject Timeline context queue actions" do
         conn = build_conn()
 
         {:ok, view, html} = live(conn, "/audit/exports?table=ticket_replies")
+
+        assert html =~
+                 "Export history is unavailable because this session has no identifiable actor."
 
         refute html =~ "Queue Timeline export"
 
@@ -396,6 +414,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert Repo.all(ExportJob, repo_opts()) == []
       end
 
+      @tag :phase268
       test "independent anonymous sessions cannot queue or list anonymous-owned jobs" do
         anonymous_actor = %ActorRef{type: :anonymous, id: nil}
         serialized_actor = Jason.encode!(ActorRef.to_map(anonymous_actor))
@@ -425,6 +444,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html_b =~ "Queue Timeline export"
         refute html_a =~ "private-anonymous-export"
         refute html_b =~ "private-anonymous-export"
+
+        assert html_a =~
+                 "Export history is unavailable because this session has no identifiable actor."
+
+        assert html_b =~
+                 "Export history is unavailable because this session has no identifiable actor."
 
         render_click(view_a, "queue_timeline_export_context", %{})
         render_click(view_b, "queue_timeline_export_context", %{})
@@ -570,6 +595,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                }
       end
 
+      @tag :phase268
       test "scoped carried Timeline context cannot create an unscoped background job", %{
         conn: conn
       } do
@@ -590,6 +616,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert Repo.all(ExportJob, repo_opts()) == []
       end
 
+      @tag :phase268
       test "export-specific scope cannot create an unscoped background job", %{conn: conn} do
         Application.put_env(
           :threadline,
@@ -608,6 +635,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert Repo.all(ExportJob, repo_opts()) == []
       end
 
+      @tag :phase268
       test "displays existing jobs for the actor", %{conn: conn, actor_ref: actor_ref} do
         now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -628,6 +656,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "Preparing download"
       end
 
+      @tag :phase268
       test "does not display jobs for other actors", %{conn: conn} do
         now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -645,6 +674,78 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live(conn, "/audit/exports")
 
         assert html =~ "No export jobs"
+      end
+
+      @tag :phase268
+      test "general scope blocks same-actor history before repository reads and refreshes", %{
+        conn: conn,
+        actor_ref: actor_ref
+      } do
+        %ExportJob{}
+        |> ExportJob.changeset(%{
+          status: "pending",
+          query_params: %{"table" => "phase268-private-general-scope"},
+          actor_ref: actor_ref
+        })
+        |> Repo.insert!(repo_opts())
+
+        with_test_env(:test_operator_scope, {:ok, false})
+        with_test_env(:ecto_repos, [FailingRepo])
+        with_test_env(:test_export_jobs_repo_notify_pid, self())
+
+        {:ok, view, html} = live(conn, "/audit/exports")
+
+        assert_scoped_history_unavailable(html)
+        refute_receive :phase268_export_jobs_read, 0
+        socket = :sys.get_state(view.pid).socket
+        refute is_reference(socket.assigns[:threadline_export_status_timer_ref])
+
+        render_click(view, "refresh_jobs", %{})
+        send(view.pid, :refresh)
+        _refreshed_state = :sys.get_state(view.pid)
+        assert_scoped_history_unavailable(render(view))
+        refute_receive :phase268_export_jobs_read, 0
+      end
+
+      @tag :phase268
+      test "export-specific false scope blocks same-actor history before repository reads", %{
+        conn: conn,
+        actor_ref: actor_ref
+      } do
+        %ExportJob{}
+        |> ExportJob.changeset(%{
+          status: "pending",
+          query_params: %{"table" => "phase268-private-export-scope"},
+          actor_ref: actor_ref
+        })
+        |> Repo.insert!(repo_opts())
+
+        with_test_env(:test_allow_exports, {:ok, false})
+        with_test_env(:ecto_repos, [FailingRepo])
+        with_test_env(:test_export_jobs_repo_notify_pid, self())
+
+        {:ok, _view, html} = live(conn, "/audit/exports")
+
+        assert_scoped_history_unavailable(html)
+        refute_receive :phase268_export_jobs_read, 0
+      end
+
+      @tag :phase268
+      test "source contract checks scope before repository resolution and history query" do
+        source = File.read!("lib/threadline/operator_surface/live/export_status_live.ex")
+
+        [_, tail] = String.split(source, "defp fetch_jobs(socket) do", parts: 2)
+        [fetch_jobs, _] = String.split(tail, "\n    defp schedule_refresh", parts: 2)
+
+        scope_position = source_position(fetch_jobs, "scoped_session?(socket)")
+        repo_position = source_position(fetch_jobs, "resolve_repo(socket)")
+        query_position = source_position(fetch_jobs, "repo.all(storage_opts(socket))")
+
+        assert is_integer(scope_position)
+        assert is_integer(repo_position)
+        assert is_integer(query_position)
+        assert scope_position < repo_position
+        assert scope_position < query_position
       end
 
       @tag :phase267
@@ -989,6 +1090,32 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       case Regex.run(~r/data-tl-mutation-revision="([^"]+)"/, html) do
         [_, revision] -> revision
         _ -> nil
+      end
+    end
+
+    defp with_test_env(key, value) do
+      previous = Application.get_env(:threadline, key)
+      Application.put_env(:threadline, key, value)
+      on_exit(fn -> restore_test_env(key, previous) end)
+    end
+
+    defp restore_test_env(key, nil), do: Application.delete_env(:threadline, key)
+    defp restore_test_env(key, value), do: Application.put_env(:threadline, key, value)
+
+    defp assert_scoped_history_unavailable(html) do
+      assert html =~ "Background export history is unavailable in scoped sessions."
+      assert html =~ "Return to Timeline"
+      assert html =~ "scoped CSV, JSON, or NDJSON download"
+      refute html =~ "No export jobs"
+      refute html =~ "Refresh export history"
+      refute html =~ "Export history could not be loaded"
+      refute html =~ "Export download"
+    end
+
+    defp source_position(source, needle) do
+      case :binary.match(source, needle) do
+        {position, _length} -> position
+        :nomatch -> nil
       end
     end
   end
