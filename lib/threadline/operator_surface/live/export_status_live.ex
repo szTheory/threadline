@@ -37,7 +37,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign_jobs(fetch_jobs(socket))
 
       socket =
-        if connected?(socket) and socket.assigns[:threadline_exports_enabled] do
+        if connected?(socket) and socket.assigns[:threadline_exports_enabled] and
+             not scoped_session?(socket) do
           schedule_refresh(socket)
         else
           socket
@@ -138,7 +139,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     def handle_info(:refresh, socket) do
-      if socket.assigns[:threadline_exports_enabled] do
+      if socket.assigns[:threadline_exports_enabled] and not scoped_session?(socket) do
         socket =
           socket
           |> schedule_refresh()
@@ -208,6 +209,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <%= if @jobs_state == :loading do %>
               <p class="tl-status" role="status" aria-live="polite">Loading export jobs…</p>
             <% else %>
+            <%= if @jobs_state == :scoped_unavailable do %>
+              <div class="tl-alert tl-alert--info" role="status">
+                Background export history is unavailable in scoped sessions.
+                <.link navigate={"#{@base_path}/timeline"} class="tl-button tl-button--secondary">
+                  Return to Timeline
+                </.link>
+                Use a scoped CSV, JSON, or NDJSON download there.
+              </div>
+            <% else %>
             <%= if @jobs_state == :error do %>
               <div class="tl-alert tl-alert--error" role="alert">
                 <%= if @jobs_error == :actor_unavailable do %>
@@ -238,6 +248,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 job_groups={@job_groups}
                 base_path={@base_path}
               />
+            <% end %>
             <% end %>
             <% end %>
             <% end %>
@@ -383,21 +394,25 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp fetch_jobs(socket) do
       if socket.assigns[:threadline_exports_enabled] do
-        repo = resolve_repo(socket)
-        actor_ref = socket.assigns[:threadline_actor_ref]
-
-        if ActorRef.identifiable?(actor_ref) do
-          jobs =
-            from(j in ExportJob,
-              where: j.actor_ref == ^actor_ref,
-              order_by: [desc: j.inserted_at],
-              limit: @default_limit
-            )
-            |> repo.all(storage_opts(socket))
-
-          {:ok, jobs}
+        if scoped_session?(socket) do
+          {:error, :scoped_unavailable}
         else
-          {:error, :actor_unavailable}
+          repo = resolve_repo(socket)
+          actor_ref = socket.assigns[:threadline_actor_ref]
+
+          if ActorRef.identifiable?(actor_ref) do
+            jobs =
+              from(j in ExportJob,
+                where: j.actor_ref == ^actor_ref,
+                order_by: [desc: j.inserted_at],
+                limit: @default_limit
+              )
+              |> repo.all(storage_opts(socket))
+
+            {:ok, jobs}
+          else
+            {:error, :actor_unavailable}
+          end
         end
       else
         {:ok, []}
@@ -434,6 +449,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         Application.get_env(:threadline, :ecto_repos, []) |> List.first() || Threadline.Repo
     end
 
+    defp scoped_session?(socket) do
+      not is_nil(socket.assigns[:threadline_scope]) or
+        not is_nil(socket.assigns[:threadline_export_scope])
+    end
+
     defp storage_opts(_socket), do: StorageSchema.repo_opts(storage_schema: StorageSchema.get())
 
     defp assign_jobs(socket, {:ok, jobs}) do
@@ -452,7 +472,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp assign_jobs(socket, {:error, reason}) do
       socket
-      |> assign(:jobs_state, :error)
+      |> assign(
+        :jobs_state,
+        if(reason == :scoped_unavailable, do: :scoped_unavailable, else: :error)
+      )
       |> assign(:jobs_error, reason)
       |> assign(:jobs, [])
       |> assign(:job_groups, [])
