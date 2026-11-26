@@ -38,8 +38,8 @@ created: "2026-11-25"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 267-01-01 | 01 | 1 | EXP-05 | — | Preserve host authorization; ready/unavailable/denied remain distinct | mounted | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26702 mix test test/threadline/operator_surface/live/export_status_live_test.exs` from repository root | ✅ | ✅ green (32 tests) |
-| 267-01-02 | 01 | 1 | STORY-04, STORY-05 | — | Static stories use deterministic fixtures and current production renderers; no fake live controls | render | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26703 mix test test/threadline_phoenix_web/storybook_stories_test.exs` from `examples/threadline_phoenix` | ✅ | ✅ green (47 tests) |
+| 267-01-01 | 01 | 1 | EXP-05 | — | Preserve host authorization; ready/unavailable/denied remain distinct | mounted | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26702 mix test test/threadline/operator_surface/live/export_status_live_test.exs` from repository root | ✅ | ✅ green (32 tests; rerun after review fixes 2026-11-26) |
+| 267-01-02 | 01 | 1 | STORY-04, STORY-05 | — | Static stories use deterministic fixtures and current production renderers; no fake live controls | render | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26703 mix test test/threadline_phoenix_web/storybook_stories_test.exs` from `examples/threadline_phoenix` | ✅ | ✅ green (47 tests; rerun after review fixes 2026-11-26) |
 | 267-01-03 | 01 | 1 | TRACE-02, VERIFY-02 | — | Literal required story paths remain independent of inventory and filesystem omissions | contract | `node --experimental-strip-types --test support/operator-route-evidence.test.ts` from `examples/threadline_phoenix/e2e` | ✅ | ✅ green (19 tests) |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
@@ -68,7 +68,7 @@ Existing ExUnit and Node.js test infrastructure covers all phase requirements. N
 - [x] No watch-mode flags.
 - [x] `nyquist_compliant: true` set in frontmatter after implementation evidence is recorded.
 
-**Approval:** pending implementation and fresh owner receipts
+**Approval:** approved 2026-11-26; the mounted Export owner (32 tests) and full Storybook owner (47 tests) passed after review fixes. The independent source/catalog owner (19 tests) remains current because its source and inventory inputs did not change.
 
 ## Validation Audit 2026-11-26
 
@@ -77,3 +77,10 @@ Existing ExUnit and Node.js test infrastructure covers all phase requirements. N
 | Gaps found | 0 |
 | Resolved | 0 |
 | Escalated | 0 |
+
+## Review-fix verification 2026-11-26
+
+- The mounted Export owner passed 32 tests after duplicate loading/read-error summaries were removed. The dedicated loading/error branches, refresh action, active mounted download, and Timeline/Evidence context guidance remain covered.
+- The complete Storybook rendering owner passed 47 tests after component-story links were made inert, the denied screen was switched to the selected Storybook theme, and catalog labels were changed to sentence case.
+- The 19-test source/catalog owner was not rerun because its required paths and inventory references did not change.
+- `mix format --check-formatted` passed for all changed Elixir files in both owning projects; `git diff --check` passed.

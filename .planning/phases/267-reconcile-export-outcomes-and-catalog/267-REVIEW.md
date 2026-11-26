@@ -1,10 +1,11 @@
 ---
 phase: 267-reconcile-export-outcomes-and-catalog
-reviewed: 2026-11-26T01:20:55Z
+reviewed: 2026-11-26T01:38:02Z
 depth: standard
-files_reviewed: 10
+files_reviewed: 11
 files_reviewed_list:
   - lib/threadline/operator_surface/live/export_status_live.ex
+  - lib/threadline/operator_surface/live/export_status_live/components.ex
   - test/threadline/operator_surface/live/export_status_live_test.exs
   - examples/threadline_phoenix/storybook/components/data/export_job_history.story.exs
   - examples/threadline_phoenix/storybook/screens/exports/denied.story.exs
@@ -16,44 +17,36 @@ files_reviewed_list:
   - examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs
 findings:
   critical: 0
-  warning: 1
+  warning: 0
   info: 0
-  total: 1
+  total: 0
   necessity: 0
-status: issues_found
+status: clean
 ---
 
 # Phase 267: Code Review Report
 
-**Reviewed:** 2026-11-26T01:20:55Z  
-**Depth:** standard  
-**Files Reviewed:** 10  
-**Status:** issues_found
+**Reviewed:** 2026-11-26T01:38:02Z
+**Depth:** standard
+**Files Reviewed:** 11
+**Status:** clean
 
 ## Summary
 
-Reviewed the changed Export presentation, native stories, indexes, inventory relationships and affected test contracts. Traced the shared job renderer, readiness predicates, fixture identities, Storybook wrapper, host capability gate and protected download controller. One robustness issue remains in the new component preview: its controls invoke real product routes despite the stated static-preview boundary. No authorization bypass or data-loss defect was identified in this scope.
+Reviewed the current working tree for the ten source/test files in the resolved Phase 267 evaluation scope, plus the shared history component changed by the follow-up fix. Examined Export summary and state branches, preview links, native stories and indexes, fixture/readiness behavior, canonical inventory relationships, omission controls and affected test contracts. No actionable correctness, security or robustness defect remains in this scope. All reviewed files meet quality standards. No issues found.
 
-This was a source-only review. No servers, browsers, database connections or runtime suites were started, and existing execution receipts were not treated as proof that unexamined behavior is correct. Test changes were assessed for reliability. Necessity review found no evidence-backed findings. The separate loading/error repetition and fixed-theme visual observations were not promoted to correctness findings: the former is preserved state presentation, and the latter belongs to the UI contract review.
+This was a source-only review; no servers, browsers, database connections or runtime suites were started. Test changes were assessed for reliability, not treated as evidence of unexamined behavior. Read-only checks parsed the complete inventory, checked its source/proof locators, confirmed no scoped file is ignored and passed `git diff --check`. The existing active-requirements locator is deliberately rebound to the versioned requirements archive by the source contract; it is not a Phase 267 regression. No evidence-backed necessity findings were identified. Browser layout, interaction and accessibility results remain outside this review's evidence.
 
 ## Narrative Findings (AI reviewer)
 
-## Warnings
+No surviving findings.
 
-### WR-01: Static Export component preview invokes real product navigation and downloads
+The previous WR-01 is resolved in the reviewed source. `static_preview` defaults to `false` in `lib/threadline/operator_surface/live/export_status_live/components.ex:19`; only the actor, eligible-download and source-search anchors receive `inert` at lines 58, 70 and 109. Both component variations explicitly enable this mode in `examples/threadline_phoenix/storybook/components/data/export_job_history.story.exs:58,72`. No surrounding content container becomes inert. The mounted invocation in `lib/threadline/operator_surface/live/export_status_live.ex:235-240` omits the preview option, so production links retain their active default. The focused story contract asserts three inert ready anchors and two inert unavailable anchors, while the mounted ready-history contract explicitly rejects `inert` on its download link (`examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs:3507,3521`; `test/threadline/operator_surface/live/export_status_live_test.exs:682-693`). This disposition follows the current implementation and assertions; it does not claim a fresh browser interaction result.
 
-**Classification:** WARNING  
-**File:** `examples/threadline_phoenix/storybook/components/data/export_job_history.story.exs:34-38`  
-**Related lines:** `examples/threadline_phoenix/storybook/components/data/export_job_history.story.exs:51-56,64-69`
-
-**Issue:** The new story says its preview does not navigate or download a file (lines 21–23), but its template renders the unmodified production component with the fixture's real `/audit` base path. The production renderer creates normal actor and source-search anchors and a `target="_blank"` download anchor (`lib/threadline/operator_surface/live/export_status_live/components.ex:57,67-74,107`). The shared wrapper only adds containers and styles; it does not neutralize these controls (`examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex:14-26`). PhoenixStorybook's installed component renderer defaults to an inline `:div` container and likewise does not suppress those anchors.
-
-Consequently, activating a preview link leaves the catalog or requests `/audit/exports/download/<job-id>`. This is not necessarily a harmless missing fixture URL: the ordinary fixture uses `operation_id("export/completed-downloadable")` (`examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex:436-447`), and the demo seed creates that same UUID with a real file (`examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/exports.ex:20-31,145-146`). An authorized demo administrator can therefore request the seeded export from this purportedly static component example. The download controller still checks ownership and availability; this finding is about the preview boundary, not an authorization bypass.
-
-**Fix:** Neutralize product links in the story while retaining the production component and readable preview content. Follow the existing Redaction `static_preview` convention: add an internal optional preview attribute to the shared history component, apply `inert` only to its product anchors in that mode, and enable it in both story variations. Keep ordinary mounted defaults unchanged. Do not make the entire history subtree inert, which would remove its explanatory content from accessibility inspection. Extend the focused render contract to assert that preview actor, source-search and download anchors cannot be activated, while the mounted ready-history owner still asserts a usable download link.
+The summary removal preserves dedicated empty/loading/read-error output and failed-row recovery guidance. Incoming Timeline/Evidence guidance remains separately rendered. The denied story uses the mounted Export descriptor and fallback, while the independent catalog validator requires both new story paths even when their inventory references are also removed.
 
 ---
 
-_Reviewed: 2026-11-26T01:20:55Z_  
-_Reviewer: the agent (gsd-code-reviewer)_  
+_Reviewed: 2026-11-26T01:38:02Z_
+_Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
