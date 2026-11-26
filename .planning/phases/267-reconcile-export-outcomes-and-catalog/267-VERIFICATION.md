@@ -1,14 +1,21 @@
 ---
 phase: 267-reconcile-export-outcomes-and-catalog
-verified: 2026-11-26T01:46:53Z
+verified: 2026-11-26T04:32:03Z
+source_refreshed: 2026-11-26T04:32:03Z
 records_refreshed: 2026-11-26T01:54:58Z
 status: passed
 score: 8/8 must-haves verified
 covered_files: [".planning/phases/267-reconcile-export-outcomes-and-catalog/267-01-PLAN.md",".planning/phases/267-reconcile-export-outcomes-and-catalog/267-01-SUMMARY.md","examples/threadline_phoenix/e2e/support/operator-journey-inventory.json","examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts","examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex","examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex","examples/threadline_phoenix/storybook/components/data/_.index.exs","examples/threadline_phoenix/storybook/components/data/export_job_history.story.exs","examples/threadline_phoenix/storybook/screens/exports/denied.story.exs","examples/threadline_phoenix/storybook/user_flows/_.index.exs","examples/threadline_phoenix/storybook/user_flows/operator_export_status.story.exs","examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs","lib/threadline/operator_surface/components/unsupported_view.ex","lib/threadline/operator_surface/live/export_status_live.ex","lib/threadline/operator_surface/live/export_status_live/components.ex","lib/threadline/operator_surface/presentation.ex","lib/threadline/operator_surface/router.ex","lib/threadline/operator_surface/unsupported.ex","test/threadline/operator_surface/live/export_status_live_test.exs"]
-covered_digest: "v4:sha256:40e2c7e727fad38d3cd58d7c5d275f447e5062d7e7fd05dd05b04385ace3384c"
+covered_digest: "v4:sha256:ca30125b0f434b6429c3be5213276e9540ac9daaac88ed44d1fdad19683cc777"
 behavior_unverified: 0
 overrides_applied: 0
 human_verification: []
+re_verification:
+  previous_status: passed
+  previous_score: 8/8
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 decision_coverage:
   honored: 0
   total: 0
@@ -20,11 +27,13 @@ decision_coverage:
 
 **Phase Goal:** Operators can understand whether an export can be downloaded, and maintainers can inspect the same outcome meaning through a faithful, traceable catalog backed by current-source proof.
 
-**Verified:** 2026-11-26T01:46:53Z  
+**Verified:** 2026-11-26T04:32:03Z
 **Status:** passed  
-**Re-verification:** No — initial verification; no previous verification report existed.
+**Re-verification:** Yes — bounded current-source refresh after Phase 268 changed the shared Export LiveView and its test owner. The prior passed verdict was 8/8.
 
 **Record-only refresh:** 2026-11-26T01:54:58Z — reviewed the summary correction committed as `8bd496e1` against this report. It replaces stale pending-execution text with the completed phase and preserves the same implementation, receipt results, proof limits and remaining milestone audit/design-feedback boundary. The original fingerprint quoted in the summary describes the prior verification snapshot; this report's refreshed fingerprint now includes the corrected summary. Completion writeback supersedes this initial report's references to pending requirement/roadmap checkboxes and orchestrator writeback. The verdict remains passed, 8/8; the original source/test evidence is retained. No tests, source audit, integration check, preview or browser operation was repeated.
+
+**Current-source refresh:** 2026-11-26T04:32:03Z — inspected the Phase 268 diff in the shared LiveView and mounted owner, the current production component/story contracts, and all three fresh regression logs. The scoped-unavailable guard, scoped polling/queue-summary suppression, and non-binary Evidence parameter validation preserve Phase 267's unscoped outcome presentation and catalog composition. The full mounted owner passed 35 tests, the Storybook owner 47, and the route/source owner 19. The scoped exception is established by Phase 268; the Phase 267 stories remain static ready/unavailable/denied specimens. No test or service was launched for this refresh. The CLI fingerprint was recomputed over the same covered set; no archived milestone verdict was changed.
 
 ## Goal Achievement
 
@@ -34,14 +43,14 @@ Roadmap success criteria are the first five truths. Plan details that restate th
 
 | # | Truth | Status | Evidence |
 |---|---|---|---|
-| 1 | An operator can distinguish ready, unavailable, and denied Export outcomes in the production status presentation and identify whether download is permitted. | VERIFIED | [Shared renderer](../../../lib/threadline/operator_surface/live/export_status_live/components.ex#L50) retains lifecycle independently of readiness and gates the real download through `Presentation.export_downloadable?/1`. [Mounted owner](../../../test/threadline/operator_surface/live/export_status_live_test.exs#L651) inserts ready/missing-file rows and asserts eligible links versus written unavailability; the [denied test](../../../test/threadline/operator_surface/live/export_status_live_test.exs#L177) asserts the separate capability fallback. Retained final mounted receipt passes. |
+| 1 | An operator can distinguish ready, unavailable, and denied Export outcomes in the production status presentation and identify whether download is permitted. | VERIFIED | [Shared renderer](../../../lib/threadline/operator_surface/live/export_status_live/components.ex#L50) retains lifecycle independently of readiness and gates the real download through `Presentation.export_downloadable?/1`. [Mounted owner](../../../test/threadline/operator_surface/live/export_status_live_test.exs#L769) inserts ready/missing-file rows and asserts eligible links versus written unavailability; the [denied test](../../../test/threadline/operator_surface/live/export_status_live_test.exs#L189) asserts the separate capability fallback. The fresh complete mounted receipt passes. |
 | 2 | A maintainer can inspect Export job history in its own PhoenixStorybook component story, with meaningful outcome variations rendered through current production components and deterministic fixtures. | VERIFIED | [Native component story](../../../examples/threadline_phoenix/storybook/components/data/export_job_history.story.exs#L29) captures the actual production function, supplies ordinary/partial fixture attributes and ready/unavailable variations, and enables inert preview links. [Render contract](../../../examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs#L3484) invokes that function and asserts Completed, readiness, file reason, eligible action, inert attributes and native documentation separation. Final Storybook receipt passes. |
 | 3 | A maintainer can inspect the Export status task in its own PhoenixStorybook flow story, read its static-preview limits, and distinguish the example from working navigation or download behavior. | VERIFIED | [Flow guide](../../../examples/threadline_phoenix/storybook/user_flows/operator_export_status.story.exs#L4) documents the current operator task, example-host capability, ActorRef distinction, outcomes, component variation anchors and denial screen. Its preview is deliberately an empty `div`; this is the approved documentation-only contract, not an incomplete product component. [Flow contract](../../../examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs#L3573) asserts actual rendered inert output, native docs, valid catalog links and all excluded behaviors. |
 | 4 | A maintainer can find both stories through the existing Storybook indexes and trace each through the canonical journey inventory to its job, route, state, fixture, production source, and proof owner. | VERIFIED | [Data index](../../../examples/threadline_phoenix/storybook/components/data/_.index.exs#L16) and [flow index](../../../examples/threadline_phoenix/storybook/user_flows/_.index.exs#L9) register the exact entries. Existing `route.exports` and `resource.storybook` records in the [canonical inventory](../../../examples/threadline_phoenix/e2e/support/operator-journey-inventory.json) carry both sources, fixture locators, denial descriptor/render source, and distinct mounted/render/source-contract proof owners. Storybook assertions check these locators against actual source; the independent source owner also passes. |
 | 5 | A maintainer gets a failing current-source catalog check if either planned story is absent, including when its inventory row is also omitted, and a rendering check establishes that both present stories use current production sources. | VERIFIED | [Literal required paths and pure validator](../../../examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts#L28) are independent of discovered paths and inventory. [Omission test](../../../examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts#L1129) establishes the intact premise then checks authored-only, references-only and joint omissions for each story using in-memory copies. Storybook tests additionally bind the function renderer, index, fixture, denial renderer and flow links to source, so an empty named file does not satisfy the combined contract. Retained source receipt passes with no relevant input changes. |
-| 6 | An operator sees a ready export's permitted download action and an unavailable export's written reason without a misleading or repeated global summary. | VERIFIED | [Optional summary call](../../../lib/threadline/operator_surface/live/export_status_live.ex#L189) and [context-only summary function](../../../lib/threadline/operator_surface/live/export_status_live.ex#L468) remove job-derived ready/empty/unavailable/loading/error summaries. Ready, missing-file, empty, mixed-readiness and failed-read mounted assertions exercise the actual outputs. Context tests preserve distinct Timeline/Evidence guidance; dedicated loading/error and failed-row recovery remain. |
-| 7 | Denied access remains the production Export-capability fallback with no export-job rows or download action. | VERIFIED | [Mounted capability branch](../../../lib/threadline/operator_surface/live/export_status_live.ex#L242) renders `UnsupportedView` with the Export descriptor; [fetch_jobs/1](../../../lib/threadline/operator_surface/live/export_status_live.ex#L384) does not query jobs when exports are disabled. The [denied story](../../../examples/threadline_phoenix/storybook/screens/exports/denied.story.exs#L24) uses the same descriptor/component rather than generic audit-data denial. Mounted and story assertions prove absence of rows/download; existing mounted tests reject forged queue events. |
-| 8 | Fresh story composition and changed mounted-output proof remain distinguishable from historical or browser evidence. | VERIFIED | Inspected raw final owner logs and exit receipts, corresponding active test assertions, and current source history. The inventory explicitly labels static render, source-contract, mounted denial and older browser-owner limitations separately. Production code/tests are unchanged since the final review-fix implementation; the source/catalog owner inputs are unchanged since its passing receipt. No browser, screenshot, protected-download response, full-root-suite or historical verification result is inferred. |
+| 6 | An operator sees a ready export's permitted download action and an unavailable export's written reason without a misleading or repeated global summary. | VERIFIED | [Optional summary call](../../../lib/threadline/operator_surface/live/export_status_live.ex#L190) and [context-only summary function](../../../lib/threadline/operator_surface/live/export_status_live.ex#L494) remove job-derived ready/empty/unavailable/loading/error summaries. Ready, missing-file, empty, mixed-readiness and failed-read mounted assertions exercise the actual outputs. Current scope guards intentionally suppress queue-ready summaries for scoped sessions; unscoped Timeline/Evidence guidance and dedicated loading/error and failed-row recovery remain. The fresh complete mounted owner passes. |
+| 7 | Denied access remains the production Export-capability fallback with no export-job rows or download action. | VERIFIED | [Mounted capability branch](../../../lib/threadline/operator_surface/live/export_status_live.ex#L256) renders `UnsupportedView` with the Export descriptor; [fetch_jobs/1](../../../lib/threadline/operator_surface/live/export_status_live.ex#L395) does not query jobs when exports are disabled. The [denied story](../../../examples/threadline_phoenix/storybook/screens/exports/denied.story.exs#L24) uses the same descriptor/component rather than generic audit-data denial. Mounted and story assertions prove absence of rows/download; existing mounted tests reject forged queue events. |
+| 8 | Fresh story composition and changed mounted-output proof remain distinguishable from historical or browser evidence. | VERIFIED | Inspected the three fresh Phase 268 regression logs, current active test assertions, and shared-source diff. The inventory labels static render, source-contract, mounted denial and older browser-owner limitations separately. Phase 268 changes only the shared mounted scope/validation paths among this report's covered files; the production history component and source/catalog inputs remain intact. No browser, screenshot, protected-download response, full-root-suite or archived verification result is inferred from these Phase 267 regressions. |
 
 **Score:** 8/8 truths verified; 0 present-but-behavior-unverified. No overrides, abstained backstop truths or coincidental-reliance items were identified. Runtime assertions use actual production renderers and persisted mounted inputs; fixture inputs are intentional static examples rather than assumed production state.
 
@@ -56,7 +65,7 @@ The GSD artifact query returned exit 0, `all_passed: true`, 6/6. Manual inspecti
 | `storybook/screens/exports/denied.story.exs` in example app | Production Export denial fallback | VERIFIED | Uses `Unsupported.export_denied_descriptor()` and `UnsupportedView.unsupported_view/1`; the zero-arity descriptor is its default-argument form. No invented denied job state. |
 | `examples/threadline_phoenix/e2e/support/operator-journey-inventory.json` | Existing canonical relationships | VERIFIED | Extends the existing route and Storybook resource rather than creating a parallel registry; links resolve to real source/proof declarations. |
 | `examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts` | Independent required story paths and negative controls | VERIFIED | Both exact paths are literal; validator checks authored presence plus both canonical reference sets; omissions mutate copies only. |
-| `lib/threadline/operator_surface/live/export_status_live.ex` | Quiet history while preserving useful context/recovery | VERIFIED | Context-only optional summary; real database read and assignments; unchanged enabled/denied branching and retained recovery markup. |
+| `lib/threadline/operator_surface/live/export_status_live.ex` | Quiet history while preserving useful context/recovery | VERIFIED | Optional context summary; real unscoped database read and assignments; retained enabled/denied and recovery markup. Phase 268 adds a distinct scoped-unavailable state before repo access and suppresses misleading queue-ready copy for scoped contexts. |
 | `lib/threadline/operator_surface/live/export_status_live/components.ex` | Review-follow-up static control boundary | VERIFIED | `static_preview` defaults false; only actor/download/search links become inert in component previews. Mounted ready test explicitly rejects inert/disabled download attributes. |
 
 ### Key Link Verification
@@ -84,16 +93,16 @@ The static fixtures and empty documentation preview are intentional catalog boun
 
 ### Behavioral Spot-Checks and Receipt Custody
 
-No product test, server, database connection, browser or probe was launched by this verifier. The explicit handoff and plan prohibit repeating unchanged passing owners for bookkeeping. The verifier read the actual retained logs and sibling exit files, not only the SUMMARY narrative.
+No product test, server, database connection, browser or probe was launched by this verifier. The explicit handoff and plan prohibit repeating unchanged passing owners for bookkeeping. For this refresh, the verifier directly read the three fresh saved regression logs supplied by the orchestrator, which also recorded each managed process's exit status as zero. The initial report's older logs and exit receipts remain historical evidence.
 
 | Behavior / owner | Actual retained invocation | Observed result | Status |
 |---|---|---|---|
-| Mounted Export output, denial, eligibility and preserved live contracts | Root: `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26702 mix test test/threadline/operator_surface/live/export_status_live_test.exs` | `review-fix-mounted.log`: 32 tests, 0 failures; `review-fix-mounted.exit`: 0 | PASS — retained final receipt |
-| Complete Storybook render/documentation owner | Example app: `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26703 mix test test/threadline_phoenix_web/storybook_stories_test.exs` | `review-fix-storybook.log`: 47 tests, 0 failures; sibling exit: 0; existing fixture-module redefinition warnings | PASS — retained final receipt |
-| Independent source/catalog owner | Example e2e: `node --experimental-strip-types --test support/operator-route-evidence.test.ts` | `task3-source-contract-final.log`: 19 tests passed, 0 failed/skipped; sibling exit: 0 | PASS — retained unchanged-input receipt |
-| Report-time hygiene and identity | `git diff --check`; implementation diffs from final implementation and catalog inputs from task commit | Clean whitespace; no later implementation changes; no later source-owner/inventory changes | PASS — run by verifier |
+| Mounted Export output, denial, eligibility and preserved live contracts | Root: `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26802 mix test test/threadline/operator_surface/live/export_status_live_test.exs` | `threadline-phase268-live-regression.log`: 35 tests, 0 failures; managed exit 0 recorded by orchestrator | PASS — fresh post-Phase-268 regression receipt |
+| Complete Storybook render/documentation owner | Example app: `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26703 mix test test/threadline_phoenix_web/storybook_stories_test.exs` | `threadline-phase268-storybook-regression.log`: 47 tests, 0 failures; managed exit 0; existing fixture-module redefinition warnings | PASS — fresh post-Phase-268 regression receipt |
+| Independent source/catalog owner | Example e2e: `node --experimental-strip-types --test support/operator-route-evidence.test.ts` | `threadline-phase268-route-evidence.log`: 19 passed, 0 failed/skipped; managed exit 0 | PASS — fresh regression receipt |
+| Report-time hygiene and identity | `git diff --check`; shared implementation/test diff from the Phase 267 final implementation | Clean whitespace; Phase 268 scope/validation changes inspected against the same current test contracts | PASS — read-only checks by verifier |
 
-Raw receipt custody is the temporary Phase 267 directory named in the orchestrator's handoff and its `invocation-ledger.md` (entries 54, 61 and 63). These logs were directly inspected during verification; they are local evidence, not committed artifacts or durable hosted CI records. Relevant source identity was checked with Git: final implementation `7a865f42`; report-time HEAD `49294ab9` changes only records thereafter. The source/catalog owner and inventory have no changes after `a3fd0981`. Fresh formatting success is recorded in the ledger; the verifier independently repeated only the read-only whitespace check.
+Fresh raw receipt custody is the three named regression logs supplied in the orchestrator's local handoff; their absolute local paths stay out of tracked records. These logs were directly inspected and contain the results shown above. They are local evidence, not committed artifacts or durable hosted CI records. Source identity was checked against report-time HEAD `2e9a9403`: shared implementation/test changes since `7a865f42` are Phase 268's scope and input-validation work. The source/catalog owner and inventory have no changes after `a3fd0981`. Canonical formatting success is recorded in Phase 268's evidence; this verifier repeated only read-only whitespace and source/contract checks. The initial Phase 267 receipt custody remains its prior local invocation ledger (entries 54, 61 and 63).
 
 ### Probe Execution
 
@@ -109,7 +118,7 @@ Not applicable. This UI/catalog phase declares no `probe-*.sh`, PASS-marker or m
 | TRACE-02 | 267-01 | Existing indexes and canonical route/job/state/fixture/source/proof links | SATISFIED | Truth 4; both index entries, route/resource records and source/proof locator assertions. |
 | VERIFY-02 | 267-01 | Independent omission detection and present-story production composition | SATISFIED | Truth 5; literal two-path set, intact premise and all omission combinations, plus renderer/documentation owner. |
 
-All five requirements mapped to Phase 267 are claimed by its sole plan; none is orphaned. Pending checkboxes in REQUIREMENTS and ROADMAP are completion writeback for the orchestrator, not absent implementation. Full milestone analysis contains no later phase; no gap was deferred.
+All five requirements mapped to Phase 267 are claimed by its sole plan, verified here and marked Complete in the current requirements/roadmap; none is orphaned. Phase 268 separately owns EXP-06 and its intentional scoped-access restriction. No Phase 267 gap was deferred.
 
 ### Decision Coverage
 
@@ -135,7 +144,7 @@ The scan's `xit(` substring matches inside Elixir `on_exit(fn ...)` are cleanup 
 | CLI decision parser cannot read requirement-keyed context decisions | WARNING — tooling | Manual source mapping above supplies the missing review; no acceptance truth is uncertain. |
 | UI review's visual/browser measurements remain outside this source-only phase | INFO — evidence limit | No product defect or acceptance gap established; no UAT action added. |
 
-No `must_haves.prohibitions` entries, `verification: backstop` truths, or deferred `<human-check>` blocks are declared. Narrative negative boundaries were checked against the actual phase diff: no export generation/persistence/presentation-predicate/auth/route/protected-download changes, shared CSS, dependency or lockfile changes. The follow-up component option is presentation-only and defaults to active mounted links.
+No `must_haves.prohibitions` entries, `verification: backstop` truths, or deferred `<human-check>` blocks are declared. Narrative negative boundaries were checked against the Phase 267 diff: no export generation/persistence/presentation-predicate/auth/route/protected-download changes, shared CSS, dependency or lockfile changes. Phase 268's separate approved scope restricts mounted history and protected downloads and adds input validation; this refresh does not misattribute those changes to Phase 267. The Phase 267 follow-up component option is presentation-only and defaults to active mounted links.
 
 Read-only history shows no changes under `.planning/milestones` since the plan baseline, and the preserved backup branch has only its original creation reflog entry. This verifier performed no branch mutation, archive action, push, release, publication, port-4100 operation or database query.
 
@@ -150,12 +159,16 @@ Read-only history shows no changes under `.planning/milestones` since the plan b
 
 None for this phase's acceptance contract. Browser/screenshot runs and preview changes were explicitly excluded; the source-only UI review found no remaining product defect. Its three measurement follow-ups remain future evidence opportunities, not required UAT. This verdict certifies the scoped source, rendering, omission and mounted-output contracts only.
 
+### Advisory (New Scope, Unevidenced)
+
+None. The bounded shared-source refresh found no new regression or unevidenced architectural concern requiring a changed verdict.
+
 ### Gaps Summary
 
 No blocking implementation or evidence gaps were found within the approved contract. The phase goal is achieved within its explicit proof boundaries. No archive, publication or next-phase action is authorized by this report.
 
 ---
 
-_Verified: 2026-11-26T01:46:53Z_  
+_Verified: 2026-11-26T04:32:03Z_
 _Verifier: gsd-verifier_
 
