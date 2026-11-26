@@ -3497,15 +3497,18 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     ready = Enum.find(story.variations(), &(&1.id == :ready))
     assert ready
+    assert ready.attributes.static_preview
 
     html = Phoenix.LiveViewTest.render_component(story.function(), ready.attributes)
     assert html =~ "Completed"
     assert html =~ "Ready to hand off"
     assert html =~ "Download export"
     refute html =~ "Fixture provenance"
+    assert length(Regex.scan(~r/<a\b[^>]*\binert(?:\s|=|>)/i, html)) == 3
 
     unavailable = Enum.find(story.variations(), &(&1.id == :unavailable))
     assert unavailable
+    assert unavailable.attributes.static_preview
 
     unavailable_html =
       Phoenix.LiveViewTest.render_component(story.function(), unavailable.attributes)
@@ -3515,6 +3518,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert unavailable_html =~ "File unavailable"
     refute unavailable_html =~ "Download export"
     refute unavailable_html =~ "Export workflow summary"
+    assert length(Regex.scan(~r/<a\b[^>]*\binert(?:\s|=|>)/i, unavailable_html)) == 2
 
     doc = story.doc()
     documentation = doc.body
@@ -3526,9 +3530,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     source = story_file!("components/data/export_job_history.story.exs")
     assert source =~ ~s|theme_mode="storybook" surface="transparent"|
+    assert source =~ "static_preview: true"
 
     assert ThreadlinePhoenixWeb.Storybook.Components.DataIndex.entry("export_job_history") ==
-             [name: "Export Job History", index: 7]
+             [name: "Export job history", index: 7]
   end
 
   @tag :phase267
@@ -3544,6 +3549,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "export_authorize_fn"
     assert html =~ descriptor.fallback_value
     assert html =~ "Back to Timeline"
+    assert_storybook_root_theme!(html)
     refute html =~ "You do not have access to this audit data"
     refute html =~ ~s|data-testid="export-job"|
     refute html =~ ~s|id="export-jobs"|
@@ -3551,6 +3557,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert doc =~ "UnsupportedView.unsupported_view/1"
     assert doc =~ "Unsupported.export_denied_descriptor/0"
     assert normalized_doc =~ "does not establish that a host request was authorized or denied"
+    source = story_file!("screens/exports/denied.story.exs")
+    assert source =~ ~s|theme_mode="storybook" surface="theme"|
   end
 
   @tag :phase267
@@ -3571,10 +3579,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert index_source =~ ~s|entry("operator_export_status")|
 
     assert ThreadlinePhoenixWeb.Storybook.UserFlowsIndex.entry("operator_export_status") ==
-             [name: "Review Export status", index: 4]
+             [name: "Review export status", index: 4]
 
     for marker <- [
-          "Review Export status",
+          "Review export status",
           "job.operator-export-status",
           "route.exports",
           "/audit/exports",

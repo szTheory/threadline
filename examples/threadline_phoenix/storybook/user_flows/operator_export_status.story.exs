@@ -3,7 +3,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorExportStatusStory do
 
   def doc do
     """
-    Review Export status
+    Review export status
 
     Job: `job.operator-export-status` — review the current operator's export jobs, refresh their
     status, download an eligible completed output, and return to the source search.

@@ -16,6 +16,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:default_limit, :integer, required: true)
     attr(:job_groups, :list, required: true)
     attr(:base_path, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
 
     def job_history(assigns) do
       ~H"""
@@ -54,7 +55,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                             <span>
                               requested by
                               <UI.Display.ref value={job.actor_ref} kind="actor" copy_label="Copy actor ref" />
-                              <a :if={path = actor_path(@base_path, job.actor_ref)} href={path} class="tl-link tl-link--deep" title="Open actor activity">
+                              <a :if={path = actor_path(@base_path, job.actor_ref)} href={path} inert={@static_preview} class="tl-link tl-link--deep" title="Open actor activity">
                                 <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
                                 Actor
                               </a>
@@ -66,6 +67,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                           <%= if Presentation.export_downloadable?(job) do %>
                             <.link
                               {download_link_attrs(%{base_path: @base_path, job: job})}
+                              inert={@static_preview}
                               target="_blank"
                               rel="noopener"
                             >
@@ -104,7 +106,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
                       <div class="tl-job__source">
                         <span class="tl-hint">Source Timeline search</span>
-                        <a href={timeline_search_path(@base_path, query_params)} class="tl-button tl-button--compact tl-button--secondary">
+                        <a href={timeline_search_path(@base_path, query_params)} inert={@static_preview} class="tl-button tl-button--compact tl-button--secondary">
                           <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
                           Reopen source search
                         </a>

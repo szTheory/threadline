@@ -20,7 +20,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.ExportJobHistoryStory d
 
         Fixture provenance: `Fixtures.operations_exports(:ordinary)` and
         `Fixtures.operations_exports(:partial)`. The preview does not read the host database,
-        authorize a viewer, refresh jobs, navigate, or download a file.
+        authorize a viewer, or refresh jobs. Its production actor, source-search, and eligible
+        download links remain visible but are inert in this static preview.
         """)
     }
   end
@@ -46,14 +47,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.ExportJobHistoryStory d
     [
       %Variation{
         id: :ready,
-        description: "Completed export with a permitted download action.",
-        note: "The readiness group and lifecycle label are shown separately.",
+        description: "Completed export whose production state permits a download.",
+        note: "The readiness group and lifecycle label are separate; preview links are inert.",
         attributes: %{
           id: "export-job-history-ready",
           jobs_count: ready.jobs_count,
           default_limit: ready.default_limit,
           job_groups: ready.job_groups,
-          base_path: ready.base_path
+          base_path: ready.base_path,
+          static_preview: true
         }
       },
       %Variation{
@@ -66,7 +68,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.ExportJobHistoryStory d
           jobs_count: unavailable.jobs_count,
           default_limit: unavailable.default_limit,
           job_groups: unavailable.job_groups,
-          base_path: unavailable.base_path
+          base_path: unavailable.base_path,
+          static_preview: true
         }
       }
     ]

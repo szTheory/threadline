@@ -241,13 +241,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, view, html} = live(conn, "/audit/exports")
 
-        assert html =~ "Export history is unavailable"
+        refute html =~ "Export history is unavailable"
         assert html =~ "Export history could not be loaded"
+        refute html =~ ~s|aria-label="Export workflow summary"|
         refute html =~ "No export jobs</h2>"
         assert has_element?(view, "button", "Refresh export history")
 
         render_click(view, "refresh_jobs", %{})
-        assert render(view) =~ "Export history could not be loaded"
+        refreshed_html = render(view)
+        assert refreshed_html =~ "Export history could not be loaded"
+        refute refreshed_html =~ "Export history is unavailable"
       end
 
       test "unfiltered jobs retain a local Timeline return and ignore forged saved fields", %{
@@ -684,6 +687,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert download_link =~ ~s|target="_blank"|
         assert download_link =~ ~s|rel="noopener"|
+        refute download_link =~ ~r/\binert(?:\s|=|>)/i
         refute download_link =~ "aria-disabled"
         refute download_link =~ ~s(tabindex="-1")
         refute download_link =~ "data-tl-mutating"

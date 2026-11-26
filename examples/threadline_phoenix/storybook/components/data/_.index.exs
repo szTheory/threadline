@@ -13,5 +13,5 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.DataIndex do
   def entry("empty_state"), do: [name: "Empty State", index: 4]
   def entry("error_state"), do: [name: "Error State", index: 5]
   def entry("loading_state"), do: [name: "Loading State", index: 6]
-  def entry("export_job_history"), do: [name: "Export Job History", index: 7]
+  def entry("export_job_history"), do: [name: "Export job history", index: 7]
 end

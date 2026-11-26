@@ -471,20 +471,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp context_workflow_summary(assigns) do
       cond do
-        assigns[:jobs_state] == :loading ->
-          %{
-            title: "Export history is loading",
-            body: "Your saved export jobs are being read for this actor.",
-            status: "Loading"
-          }
-
-        assigns[:jobs_state] == :error ->
-          %{
-            title: "Export history is unavailable",
-            body: "The saved export history could not be read. Try refreshing to check it again.",
-            status: "Read failed"
-          }
-
         match?(%{status: :invalid}, assigns[:timeline_export_context]) ->
           %{
             title: "Timeline context needs attention",

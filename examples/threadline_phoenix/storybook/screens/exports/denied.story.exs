@@ -28,7 +28,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Exports.DeniedStory do
       |> assign(:descriptor, Unsupported.export_denied_descriptor())
 
     ~H"""
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="theme">
       <UnsupportedView.unsupported_view
         :if={@scene.scene == :denied}
         descriptor={@descriptor}
