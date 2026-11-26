@@ -724,9 +724,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         with_test_env(:ecto_repos, [FailingRepo])
         with_test_env(:test_export_jobs_repo_notify_pid, self())
 
-        {:ok, _view, html} = live(conn, "/audit/exports")
+        {:ok, view, html} = live(conn, "/audit/exports")
 
         assert_scoped_history_unavailable(html)
+        refute_receive :phase268_export_jobs_read, 0
+
+        render_click(view, "refresh_jobs", %{})
+        send(view.pid, :refresh)
+        _refreshed_state = :sys.get_state(view.pid)
+        assert_scoped_history_unavailable(render(view))
         refute_receive :phase268_export_jobs_read, 0
       end
 
