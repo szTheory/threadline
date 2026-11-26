@@ -135,7 +135,10 @@ defmodule Threadline.IntegrationContractsDocContractTest do
   end
 
   test "integration-contracts guide explains the scoped background-export boundary" do
-    guide = File.read!("guides/integration-contracts.md")
+    guide =
+      "guides/integration-contracts.md"
+      |> File.read!()
+      |> String.replace(~r/\s+/, " ")
 
     assert String.contains?(guide, "Background export jobs do not persist a host scope identity.")
 
