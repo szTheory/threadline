@@ -119,7 +119,7 @@ status: complete
 2. **Task 2: Show unavailable history truthfully and remove repeated job summaries** — `6f74e5e7` (`test`, RED), then `510cd21b` (`fix`, GREEN).
 3. **Task 3: Complete the Export task guide and independent two-story omission proof** — `a3fd0981` (`feat`).
 
-Plan metadata commit is pending the orchestrator's verification and phase writeback.
+The four plan task commits are recorded above. The review-fix implementation is committed as `7a865f42`; phase evidence and review records are committed as `49294ab9`; goal verification passed 8/8 and its state writeback is committed as `11157537`.
 
 ## Files Created/Modified
 
@@ -199,11 +199,11 @@ None. The assigned example test partition was created and migrated locally on po
 
 ## Next Phase Readiness
 
-All three plan tasks and their scoped owners are complete. The mounted owner passed 32/32, the final Storybook owner passed 47/47, and the final source/catalog owner passed 19/19. The assigned test database remains on port 5433; the port-4100 preview was unavailable and was left untouched. No cleanup-table rows were queried. The orchestrator should run its phase verification/writeback next. No browser geometry, full-root suite, or browser-suite result is claimed.
+All three plan tasks and their scoped owners are complete. The mounted owner passed 32/32, the final Storybook owner passed 47/47, and the final source/catalog owner passed 19/19. Phase goal verification passed 8/8 must-haves with no UAT items. The assigned test database remains on port 5433; the port-4100 preview was left untouched. No cleanup-table rows were queried. The v1.55 milestone audit and required Storybook design-feedback handoff remain before archival. No browser geometry, full-root suite, or browser-suite result is claimed.
 
 ## Self-Check: PASSED
 
-The summary file exists, all four plan commits are ancestors of HEAD, and the measured plan commit count is 4. The baseline and final HEAD recorded above match the saved plan baseline and current commit.
+The summary file exists, all four plan commits are ancestors of HEAD, and the measured plan commit count is 4. Follow-up source fixes are committed in `7a865f42`; the code review and source-only UI follow-up are recorded in `.planning/phases/267-reconcile-export-outcomes-and-catalog/267-REVIEW.md` and `267-UI-REVIEW.md`. The phase verification passed against the implementation and records with fingerprint `v4:sha256:33e718b8cbd4f8b7a04ae95a1cf7f07e6fa268c9e87ee4173a3da303d974bb95`; later state/roadmap/requirements writeback did not change its covered inputs.
 
 ---
 *Phase: 267-reconcile-export-outcomes-and-catalog*
