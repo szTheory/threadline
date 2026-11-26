@@ -1,9 +1,9 @@
 ---
 phase: "267"
 slug: "reconcile-export-outcomes-and-catalog"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-11-25"
 ---
 
@@ -17,9 +17,9 @@ created: "2026-11-25"
 
 | Property | Value |
 |----------|-------|
-| **Framework** | ExUnit and Node.js `node:test` via `tsx` |
+| **Framework** | ExUnit and Node.js `node:test` via installed Node 26 `--experimental-strip-types` (the example's local `tsx` binary was absent) |
 | **Config file** | Root `mix.exs`; `examples/threadline_phoenix/mix.exs`; `examples/threadline_phoenix/e2e/package.json` |
-| **Quick run command** | `npm exec -- tsx --test support/operator-route-evidence.test.ts` from `examples/threadline_phoenix/e2e`; plus the story-render owner when Storybook source changes |
+| **Quick run command** | `node --experimental-strip-types --test support/operator-route-evidence.test.ts` from `examples/threadline_phoenix/e2e`; plus the story-render owner when Storybook source changes |
 | **Full suite command** | Focused Phase 267 owners only: source/catalog contract, Storybook story-render owner, and the mounted Export owner only if production-visible behavior changes |
 | **Estimated runtime** | Not measured for this phase; record the first scoped invocation receipt before estimating |
 
@@ -38,9 +38,9 @@ created: "2026-11-25"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 267-01-01 | 01 | 1 | EXP-05 | — | Preserve host authorization; ready/unavailable/denied remain distinct | mounted | `mix test test/threadline/operator_surface/live/export_status_live_test.exs` from repository root when production-visible output changes | ✅ | ⬜ pending |
-| 267-01-02 | 01 | 1 | STORY-04, STORY-05 | — | Static stories use deterministic fixtures and current production renderers; no fake live controls | render | `mix test test/threadline_phoenix_web/storybook_stories_test.exs` from `examples/threadline_phoenix` | ✅ | ⬜ pending |
-| 267-01-03 | 01 | 1 | TRACE-02, VERIFY-02 | — | Literal required story paths remain independent of inventory and filesystem omissions | contract | `npm exec -- tsx --test support/operator-route-evidence.test.ts` from `examples/threadline_phoenix/e2e` | ✅ | ⬜ pending |
+| 267-01-01 | 01 | 1 | EXP-05 | — | Preserve host authorization; ready/unavailable/denied remain distinct | mounted | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26702 mix test test/threadline/operator_surface/live/export_status_live_test.exs` from repository root | ✅ | ✅ green (32 tests) |
+| 267-01-02 | 01 | 1 | STORY-04, STORY-05 | — | Static stories use deterministic fixtures and current production renderers; no fake live controls | render | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26703 mix test test/threadline_phoenix_web/storybook_stories_test.exs` from `examples/threadline_phoenix` | ✅ | ✅ green (47 tests) |
+| 267-01-03 | 01 | 1 | TRACE-02, VERIFY-02 | — | Literal required story paths remain independent of inventory and filesystem omissions | contract | `node --experimental-strip-types --test support/operator-route-evidence.test.ts` from `examples/threadline_phoenix/e2e` | ✅ | ✅ green (19 tests) |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -66,6 +66,14 @@ Existing ExUnit and Node.js test infrastructure covers all phase requirements. N
 - [x] Sampling continuity is scoped to the owner affected by each task; final wave proof covers all changed owners.
 - [x] Wave 0 is unnecessary because all owner files and infrastructure already exist.
 - [x] No watch-mode flags.
-- [ ] `nyquist_compliant: true` set in frontmatter after implementation evidence is recorded.
+- [x] `nyquist_compliant: true` set in frontmatter after implementation evidence is recorded.
 
 **Approval:** pending implementation and fresh owner receipts
+
+## Validation Audit 2026-11-26
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
