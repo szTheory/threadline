@@ -46,7 +46,7 @@ v1.55 makes Export readiness and denial meaning consistent across the production
 
 ## Phases
 
-- [ ] **Phase 267: Reconcile Export Outcomes and Catalog** — Make ready, unavailable, and denied meanings clear in production and inspectable through source-linked component and flow stories.
+- [x] **Phase 267: Reconcile Export Outcomes and Catalog** — Make ready, unavailable, and denied meanings clear in production and inspectable through source-linked component and flow stories. (completed 2026-11-25)
 
 ## Phase Details
 
@@ -63,10 +63,10 @@ v1.55 makes Export readiness and denial meaning consistent across the production
 4. A maintainer can find both stories through the existing Storybook indexes and trace each through the canonical journey inventory to its job, route, state, fixture, production source, and proof owner. (TRACE-02)
 5. A maintainer gets a failing current-source catalog check if either planned story is absent, including when its inventory row is also omitted, and a rendering check establishes that both present stories use current production sources. (VERIFY-02)
 
-**Plans**: 1 plan
+**Plans**: 1/1 plans complete
 
 Plans:
-- [ ] 267-01-PLAN.md — Reconcile Export outcomes, restore the native component and flow catalog, and prove current source plus independent story omission detection.
+- [x] 267-01-PLAN.md — Reconcile Export outcomes, restore the native component and flow catalog, and prove current source plus independent story omission detection.
 **UI hint**: yes
 
 **Delivery and proof boundaries**:
@@ -82,8 +82,8 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 267. Reconcile Export Outcomes and Catalog | 0/1 | Planned | - |
+| 267. Reconcile Export Outcomes and Catalog | 1/1 | Complete    | 2026-11-25 |
 
-**Coverage:** 5/5 v1.55 requirements mapped exactly once to Phase 267; none orphaned or duplicated. One approved plan covers the selected scope; implementation and fresh product verification have not started.
+**Coverage:** 5/5 v1.55 requirements mapped exactly once to Phase 267; all five are complete with passed goal verification. The source-only visual review records unmeasured browser follow-ups outside the phase acceptance contract.
 
-**Next:** Execute and verify Phase 267 within its approved limits. At milestone close, retain the requested live PhoenixStorybook design-feedback handoff and re-rank carried candidates before selecting another milestone.
+**Next:** Complete the v1.55 milestone audit and the requested live PhoenixStorybook design-feedback handoff, then update the rolling arc before selecting another milestone.

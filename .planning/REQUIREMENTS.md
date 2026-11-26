@@ -8,11 +8,11 @@
 
 ### Export meaning and catalog
 
-- [ ] **EXP-05:** An operator can distinguish ready, unavailable, and denied export outcomes and tell whether download is permitted from the production status presentation.
-- [ ] **STORY-04:** A maintainer can inspect export job history as a distinct PhoenixStorybook component story rendered through current production components and deterministic fixtures.
-- [ ] **STORY-05:** A maintainer can inspect export status as a distinct PhoenixStorybook flow story whose static-preview limits are clear and which does not simulate navigation or download behavior.
-- [ ] **TRACE-02:** Both Export stories are registered in the existing Storybook indexes and linked through the canonical journey inventory to their job, route, state, fixture, source, and proof owner.
-- [ ] **VERIFY-02:** Current-source contracts detect either planned story missing even if its inventory row is also absent, and the story owner verifies both stories render through production sources.
+- [x] **EXP-05:** An operator can distinguish ready, unavailable, and denied export outcomes and tell whether download is permitted from the production status presentation.
+- [x] **STORY-04:** A maintainer can inspect export job history as a distinct PhoenixStorybook component story rendered through current production components and deterministic fixtures.
+- [x] **STORY-05:** A maintainer can inspect export status as a distinct PhoenixStorybook flow story whose static-preview limits are clear and which does not simulate navigation or download behavior.
+- [x] **TRACE-02:** Both Export stories are registered in the existing Storybook indexes and linked through the canonical journey inventory to their job, route, state, fixture, source, and proof owner.
+- [x] **VERIFY-02:** Current-source contracts detect either planned story missing even if its inventory row is also absent, and the story owner verifies both stories render through production sources.
 
 ## Future Requirements
 
@@ -35,13 +35,13 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| EXP-05 | Phase 267 | Pending |
-| STORY-04 | Phase 267 | Pending |
-| STORY-05 | Phase 267 | Pending |
-| TRACE-02 | Phase 267 | Pending |
-| VERIFY-02 | Phase 267 | Pending |
+| EXP-05 | Phase 267 | Complete |
+| STORY-04 | Phase 267 | Complete |
+| STORY-05 | Phase 267 | Complete |
+| TRACE-02 | Phase 267 | Complete |
+| VERIFY-02 | Phase 267 | Complete |
 
-**Coverage:** 5/5 v1 requirements mapped exactly once to Phase 267; no orphaned or duplicated requirements. All remain pending implementation and verification.
+**Coverage:** 5/5 v1 requirements mapped exactly once to Phase 267; all five are complete and verified, with no orphaned or duplicated requirements.
 
 ---
 *Requirements defined: 2026-11-25*
