@@ -1,10 +1,11 @@
 ---
 phase: 267-reconcile-export-outcomes-and-catalog
 verified: 2026-11-26T01:46:53Z
+records_refreshed: 2026-11-26T01:54:58Z
 status: passed
 score: 8/8 must-haves verified
 covered_files: [".planning/phases/267-reconcile-export-outcomes-and-catalog/267-01-PLAN.md",".planning/phases/267-reconcile-export-outcomes-and-catalog/267-01-SUMMARY.md","examples/threadline_phoenix/e2e/support/operator-journey-inventory.json","examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts","examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex","examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex","examples/threadline_phoenix/storybook/components/data/_.index.exs","examples/threadline_phoenix/storybook/components/data/export_job_history.story.exs","examples/threadline_phoenix/storybook/screens/exports/denied.story.exs","examples/threadline_phoenix/storybook/user_flows/_.index.exs","examples/threadline_phoenix/storybook/user_flows/operator_export_status.story.exs","examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs","lib/threadline/operator_surface/components/unsupported_view.ex","lib/threadline/operator_surface/live/export_status_live.ex","lib/threadline/operator_surface/live/export_status_live/components.ex","lib/threadline/operator_surface/presentation.ex","lib/threadline/operator_surface/router.ex","lib/threadline/operator_surface/unsupported.ex","test/threadline/operator_surface/live/export_status_live_test.exs"]
-covered_digest: "v4:sha256:33e718b8cbd4f8b7a04ae95a1cf7f07e6fa268c9e87ee4173a3da303d974bb95"
+covered_digest: "v4:sha256:40e2c7e727fad38d3cd58d7c5d275f447e5062d7e7fd05dd05b04385ace3384c"
 behavior_unverified: 0
 overrides_applied: 0
 human_verification: []
@@ -22,6 +23,8 @@ decision_coverage:
 **Verified:** 2026-11-26T01:46:53Z  
 **Status:** passed  
 **Re-verification:** No — initial verification; no previous verification report existed.
+
+**Record-only refresh:** 2026-11-26T01:54:58Z — reviewed the summary correction committed as `8bd496e1` against this report. It replaces stale pending-execution text with the completed phase and preserves the same implementation, receipt results, proof limits and remaining milestone audit/design-feedback boundary. The original fingerprint quoted in the summary describes the prior verification snapshot; this report's refreshed fingerprint now includes the corrected summary. Completion writeback supersedes this initial report's references to pending requirement/roadmap checkboxes and orchestrator writeback. The verdict remains passed, 8/8; the original source/test evidence is retained. No tests, source audit, integration check, preview or browser operation was repeated.
 
 ## Goal Achievement
 
