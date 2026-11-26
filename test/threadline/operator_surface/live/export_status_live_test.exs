@@ -1115,6 +1115,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ "No export jobs"
       refute html =~ "Refresh export history"
       refute html =~ "Export history could not be loaded"
+      refute html =~ "phase268-private"
       refute html =~ "Export download"
     end
 
