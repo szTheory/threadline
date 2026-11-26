@@ -173,7 +173,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         end)
       end
 
-      test "renders a generic denied fallback when the current state is not safely exportable", %{
+      @tag :phase267
+      test "denied exports show only the Export capability fallback", %{
         conn: conn
       } do
         Application.put_env(:threadline, :test_allow_exports, false)
@@ -188,6 +189,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "--table 'posts'"
         refute html =~ "--table posts"
         refute html =~ "No Export Jobs"
+        refute html =~ ~s|aria-label="Export workflow summary"|
+        refute html =~ "No downloads ready"
+        refute html =~ "Download export"
+        refute html =~ ~s|id="export-jobs"|
       end
 
       test "renders an exact denied fallback when table and range filters are safely representable",
@@ -209,11 +214,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "No Export Jobs"
       end
 
-      test "shows empty state when no jobs exist", %{conn: conn} do
+      @tag :phase267
+      test "empty history shows its guidance without a second job summary", %{conn: conn} do
         {:ok, _view, html} = live(conn, "/audit/exports")
         assert html =~ "Exports"
-        assert html =~ ~s|aria-label="Export workflow summary"|
-        assert html =~ "No downloads ready"
+        refute html =~ ~s|aria-label="Export workflow summary"|
+        refute html =~ "No downloads ready"
         refute html =~ "tl-trust-rail"
         refute html =~ "What&#39;s ready to hand off?"
         assert html =~ "No export jobs"
@@ -638,7 +644,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "No export jobs"
       end
 
-      test "shows download link when completed", %{conn: conn, actor_ref: actor_ref} do
+      @tag :phase267
+      test "ready history keeps its download without a repeated global summary", %{
+        conn: conn,
+        actor_ref: actor_ref
+      } do
         now = DateTime.utc_now() |> DateTime.truncate(:second)
 
         job =
@@ -659,6 +669,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Completed"
         assert html =~ "Ready to hand off"
         assert html =~ "Download export"
+        refute html =~ ~s|aria-label="Export workflow summary"|
+        refute html =~ "Completed exports are ready"
+        refute html =~ "No downloads ready"
         assert html =~ "Expires"
         assert html =~ "datetime="
         assert html =~ "/audit/exports/download/#{job.id}"
@@ -674,6 +687,33 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute download_link =~ "aria-disabled"
         refute download_link =~ ~s(tabindex="-1")
         refute download_link =~ "data-tl-mutating"
+      end
+
+      @tag :phase267
+      test "completed export without a file stays unavailable without a global summary", %{
+        conn: conn,
+        actor_ref: actor_ref
+      } do
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+        %ExportJob{}
+        |> ExportJob.changeset(%{
+          status: "completed",
+          query_params: %{"table" => "missing_file_users"},
+          actor_ref: actor_ref,
+          started_at: now,
+          completed_at: now
+        })
+        |> Repo.insert!(repo_opts())
+
+        {:ok, _view, html} = live(conn, "/audit/exports")
+
+        assert html =~ "Completed"
+        assert html =~ "Unavailable"
+        assert html =~ "File unavailable"
+        refute html =~ "Download export"
+        refute html =~ ~s|aria-label="Export workflow summary"|
+        refute html =~ "No downloads ready"
       end
 
       test "shows status text instead of fake download links for non-ready exports", %{
@@ -807,7 +847,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Reopen source search"
       end
 
-      test "groups exports by readiness in operator order with secondary refs", %{
+      @tag :phase267
+      test "groups readiness without repeating row recovery guidance in a global summary", %{
         conn: conn,
         actor_ref: actor_ref
       } do
@@ -865,6 +906,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Processing"
         assert html =~ "Export expired"
         assert html =~ "File unavailable"
+        refute html =~ ~s|aria-label="Export workflow summary"|
+        refute html =~ "Exports are processing"
+        assert html =~ "Reopen source search"
         assert html =~ "tl-secondary-ref"
         assert html =~ long_correlation
 
