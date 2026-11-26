@@ -109,6 +109,30 @@ approval gate. Do not dispatch extra CI merely to satisfy this policy when no
 useful measurement or regression proof is expected. Keep release/secret/spend
 authority and explicit resource/no-retry limits intact.
 
+Before a hosted CI or release gate, run the cheapest relevant consistency checks
+first, then the strongest practical local checks for the changed owners. This
+raises confidence before spending runner time; it does not claim a local run is
+identical to GitHub-hosted execution or replace required hosted checks. Preserve
+the exact command, selected scope and result so later CI failures can be compared
+against a known local baseline.
+
+Use GitHub `act` only when reproducing a concrete workflow question locally is
+useful. Prefer direct named Mix/script entrypoints for normal edit/verify loops.
+Before using `act`, identify the exact job and event and confirm its runner image,
+services, secrets, GitHub context, artifact fan-in and Docker requirements can be
+represented. Treat it as supplementary evidence when any hosted behavior differs;
+it is not a substitute for required GitHub checks, release authorization or live
+service validation. Record the local/hosted differences and stop any `act`-owned
+containers and networks after the run.
+
+Automated work must be resource-bounded and attributable. Name task-owned Docker
+projects/resources so they can be identified, inspect labels and mounts before
+cleanup, and remove only resources created for that task when they are no longer
+needed. Do not run global prune commands or delete shared images, volumes,
+databases or other projects' resources. Stop owned processes and database clients,
+and remove owned temporary artifacts, before a pause or handoff; verify the
+task-owned work has left no lingering CPU, memory, disk or connection consumers.
+
 
 ## Local verification preflight and one-shot limits
 

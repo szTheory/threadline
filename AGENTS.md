@@ -84,10 +84,23 @@ or window. This adds no approval gate to routine authorized checks.
 Before a long suite, app process or browser run, do cheap source-to-owner and fixture
 reference checks, formatting/whitespace and data-file parsing, then list the exact
 selected tests. Verify the intended database, port and capacity before booting an
-app. After a failure, preserve the receipt, identify and fix its cause, and rerun
-only the affected owner in fresh isolated state; keep already-passing cases when
-their relevant source did not change. Add a small source contract when it can move
-a recurring mismatch from a browser run into a cheap check.
+app. For long or concurrent work, also check available CPU, memory and disk for
+the selected workload. After a failure, preserve the receipt, identify and fix
+its cause, and rerun only the affected owner in fresh isolated state; keep
+already-passing cases when their relevant source did not change. Add a small
+source contract when it can move a recurring mismatch from a browser run into a
+cheap check.
+
+Give every task-owned app, test runner, database, temporary directory and Docker
+resource an identifiable task/project name and a bounded lifetime. Use managed
+background sessions with retained logs and exit status; when the work ends, stop
+owned processes, close owned database clients, and remove only owned temporary
+files and Docker containers, networks, images or volumes that are no longer needed.
+Preserve required logs and proof receipts outside disposable locations, plus any
+approved review preview. Before Docker cleanup, inspect project labels and volume
+mounts; never use a broad prune or remove shared/persistent resources. Before
+pausing or handing work back, check that no task-owned process or resource remains
+running.
 
 These come from the project's OSS DNA (`prompts/threadline-elixir-oss-dna.md`):
 

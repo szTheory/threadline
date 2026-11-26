@@ -427,6 +427,19 @@ list forward.
   proofs across lanes, and guard tests that no longer catch anything.
 - Shift-left onto CI only when a check has recurring value. One-shot probes
   run locally and are recorded as evidence.
+- Before a hosted run, perform cheap consistency checks and the strongest
+  practical local checks for the changed owners. Use `act` only for a concrete
+  reproducible workflow question; keep hosted checks authoritative where runner,
+  services, secrets, GitHub context, artifacts, browser or release behavior differ.
+- After CI or release/CD, inspect measured durations and the critical path for
+  low-risk duplicate work and bottlenecks. Preserve proof quality and record
+  before/after timings for any claimed improvement. Keep this policy and its
+  local `act` guidance discoverable in
+  `.planning/conventions/research-verification-and-efficiency.md` and
+  `CONTRIBUTING.md`.
+- Name and bound task-owned processes, temporary data and Docker resources;
+  clean them up after use. Inspect Docker labels and mounts, remove only resources
+  owned by the task, and leave shared databases/volumes and other projects alone.
 
 
 9a. PERFORMANCE AND ARCHITECTURE
@@ -459,6 +472,10 @@ decisions, batched once at the end of a step.
 
 11. RELEASE AND TIDY CLOSEOUT
 
+- Apply §9 and the standing verification/efficiency policy to release/CD too:
+  run cheap local checks before hosted publishing gates, keep required hosted
+  checks authoritative, inspect measured waits and setup after each release run,
+  and preserve explicit secret/spend/publish approval boundaries.
 - Release aggressively when it is warranted. Any releasable fix, feat, or
   perf commit landed on main should ship through release-please promptly.
   Do not force empty or cosmetic releases. Ideally every milestone ends with
