@@ -2013,7 +2013,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         ThreadlinePhoenixWeb.Storybook.Screens.Exports.DeniedStory,
         "UnsupportedView.unsupported_view",
         [
-          "Export-specific capability descriptor",
+          "Unsupported.export_denied_descriptor/0",
           "does not establish that a host request was authorized or denied"
         ],
         ["Export access needed", "export_authorize_fn"]
@@ -2537,16 +2537,26 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         assert surface_reference["locator"] == catalog_reference["locator"]
         assert source =~ route_id
         assert source =~ job_id
-        for proof <- surface["proofRefs"], do: assert(source =~ proof["id"])
+        # Each fixture screen documents the shared route scenarios. Route-specific
+        # owners (for example, the Export denial fallback) remain linked in the
+        # inventory and their owning story/test contracts, not in every scene doc.
+        for proof <- Enum.filter(surface["proofRefs"], &(&1["kind"] == "scenario-owner")) do
+          assert source =~ proof["id"]
+        end
       end
 
-      assert Enum.count(catalog["sourceRefs"], fn reference ->
-               String.starts_with?(
-                 reference["path"],
-                 "examples/threadline_phoenix/storybook/screens/#{screen_folder}/"
-               ) and
-                 String.ends_with?(reference["path"], ".story.exs")
-             end) == 9
+      screen_story_paths =
+        catalog["sourceRefs"]
+        |> Enum.filter(fn reference ->
+          String.starts_with?(
+            reference["path"],
+            "examples/threadline_phoenix/storybook/screens/#{screen_folder}/"
+          ) and String.ends_with?(reference["path"], ".story.exs")
+        end)
+        |> Enum.map(& &1["path"])
+        |> Enum.uniq()
+
+      assert length(screen_story_paths) == 9
     end
 
     refute Enum.any?(
@@ -3541,6 +3551,200 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert doc =~ "UnsupportedView.unsupported_view/1"
     assert doc =~ "Unsupported.export_denied_descriptor/0"
     assert normalized_doc =~ "does not establish that a host request was authorized or denied"
+  end
+
+  @tag :phase267
+  test "Phase267 Export task guide documents the current task without simulated controls" do
+    story_path = "user_flows/operator_export_status.story.exs"
+    story_source = story_file!(story_path)
+    index_source = story_file!("user_flows/_.index.exs")
+    story = ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorExportStatusStory
+    html = render_story(story)
+    doc = story.doc()
+    normalized_doc = Regex.replace(~r/\s+/, doc, " ")
+
+    assert String.trim(html) == "<div></div>"
+    refute html =~ "Refresh export history"
+    refute html =~ "Download export"
+    assert story_source =~ "def render(assigns)"
+    assert story_source =~ "<div></div>"
+    assert index_source =~ ~s|entry("operator_export_status")|
+
+    assert ThreadlinePhoenixWeb.Storybook.UserFlowsIndex.entry("operator_export_status") ==
+             [name: "Review Export status", index: 4]
+
+    for marker <- [
+          "Review Export status",
+          "job.operator-export-status",
+          "route.exports",
+          "/audit/exports",
+          "authenticated operator",
+          "admin-only",
+          "adopters define their own",
+          "ActorRef",
+          "not the operator using this page",
+          "reads the current operator's jobs on mount",
+          "five seconds by default",
+          "Refresh export history",
+          "Completed",
+          "records the job lifecycle",
+          "Ready to hand off",
+          "Download export",
+          "Unavailable",
+          "File unavailable",
+          "no download action",
+          "Reopen source search",
+          "start an export from Timeline",
+          "Open timeline",
+          "operations_exports(:ordinary)",
+          "operations_exports(:partial)",
+          "operations_exports(:denied)",
+          "Unsupported.export_denied_descriptor/0",
+          "UnsupportedView.unsupported_view/1",
+          "no job rows",
+          "not an unavailable job group",
+          "does not perform navigation"
+        ] do
+      assert normalized_doc =~ marker,
+             "Export task guide is missing #{inspect(marker)}"
+    end
+
+    static_limits =
+      normalized_doc
+      |> String.split("This page is documentation only. ")
+      |> List.last()
+
+    assert static_limits =~ "does not perform navigation"
+
+    for limitation <- [
+          "authorization",
+          "database reads",
+          "refresh",
+          "downloads",
+          "focus management",
+          "mutation"
+        ] do
+      assert static_limits =~ limitation
+    end
+
+    component_route = catalog_story_route!("catalog-exports-component-history")
+
+    for {label, variation} <- [
+          {"Ready export variation", "ready"},
+          {"Unavailable export variation", "unavailable"}
+        ] do
+      assert normalized_doc =~
+               "#{label}](#{component_route}##{variation})"
+    end
+
+    for {scene, reference_id} <- [
+          {"ordinary", "catalog-export-screen-ordinary"},
+          {"partial", "catalog-export-screen-partial"},
+          {"denied", "catalog-export-screen-denied"}
+        ] do
+      route = catalog_story_route!(reference_id)
+      assert normalized_doc =~ "](" <> route <> ")"
+      assert normalized_doc =~ "exports/#{scene}"
+    end
+
+    inventory = Jason.decode!(File.read!(@storybook_inventory_path))
+    route = Enum.find(inventory["surfaces"], &(&1["id"] == "route.exports"))
+    catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
+    assert route["jobId"] == "job.operator-export-status"
+
+    assert route["job"] ==
+             "Review export jobs, refresh status, download completed output, and return to its search"
+
+    assert route["access"]["authentication"] =~ "authenticated operator"
+    assert route["access"]["capability"] =~ "admin-only"
+    assert Enum.any?(route["states"], &(&1 =~ "Export capability denied"))
+
+    coverage = route["uiCoverage"]["error"]
+    assert coverage["description"] =~ "distinct from Export capability denial"
+
+    for reference_id <- [
+          "source-exports-denied-descriptor",
+          "source-exports-denied-renderer",
+          "source-exports-denied-screen-renderer",
+          "source-exports-flow-guide",
+          "source-exports-flow-index"
+        ] do
+      assert Enum.any?(route["sourceRefs"], &(&1["id"] == reference_id))
+    end
+
+    for {route_id, catalog_id, path, locator} <- [
+          {
+            "source-exports-flow-guide",
+            "catalog-exports-flow-guide",
+            "examples/threadline_phoenix/storybook/user_flows/operator_export_status.story.exs",
+            "defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorExportStatusStory do"
+          },
+          {
+            "source-exports-flow-index",
+            "catalog-exports-flow-index",
+            "examples/threadline_phoenix/storybook/user_flows/_.index.exs",
+            ~s|entry("operator_export_status")|
+          },
+          {
+            "source-exports-denied-screen-renderer",
+            "catalog-exports-denied-screen-renderer",
+            "examples/threadline_phoenix/storybook/screens/exports/denied.story.exs",
+            "UnsupportedView.unsupported_view"
+          },
+          {
+            "source-exports-denied-descriptor",
+            "catalog-exports-denied-descriptor",
+            "lib/threadline/operator_surface/unsupported.ex",
+            ~s|title: "Export access needed"|
+          },
+          {
+            "source-exports-denied-renderer",
+            "catalog-exports-denied-renderer",
+            "lib/threadline/operator_surface/components/unsupported_view.ex",
+            "def unsupported_view(assigns)"
+          }
+        ] do
+      route_reference = Enum.find(route["sourceRefs"], &(&1["id"] == route_id))
+      catalog_reference = Enum.find(catalog["sourceRefs"], &(&1["id"] == catalog_id))
+      assert route_reference["path"] == path
+      assert route_reference["locator"] == locator
+      assert catalog_reference["path"] == path
+      assert catalog_reference["locator"] == locator
+      assert File.read!(Path.expand("../../#{path}", File.cwd!())) =~ locator
+    end
+
+    for {proof_id, catalog_id, path, locator} <- [
+          {
+            "proof-exports-denied-mounted",
+            "catalog-exports-denied-mounted-owner",
+            "test/threadline/operator_surface/live/export_status_live_test.exs",
+            "test \"denied exports show only the Export capability fallback\""
+          },
+          {
+            "proof-exports-denied-story-render",
+            "catalog-exports-denied-story-render-owner",
+            "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+            "Phase267 denied Export screen uses the production capability fallback"
+          },
+          {
+            "proof-exports-flow-render",
+            "catalog-exports-flow-render-owner",
+            "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+            "Phase267 Export task guide documents the current task without simulated controls"
+          }
+        ] do
+      route_proof = Enum.find(route["proofRefs"], &(&1["id"] == proof_id))
+      catalog_proof = Enum.find(catalog["sourceRefs"], &(&1["id"] == catalog_id))
+      assert route_proof["path"] == path
+      assert route_proof["locator"] == locator
+      assert catalog_proof["path"] == path
+      assert catalog_proof["locator"] == locator
+      assert File.read!(Path.expand("../../#{path}", File.cwd!())) =~ locator
+    end
+
+    assert Enum.any?(coverage["sourceRefIds"], &(&1 == "source-exports-denied-screen-renderer"))
+    assert Enum.any?(coverage["proofRefIds"], &(&1 == "proof-exports-denied-mounted"))
+    assert Enum.any?(coverage["proofRefIds"], &(&1 == "proof-exports-denied-story-render"))
   end
 
   defp render_story(module) do

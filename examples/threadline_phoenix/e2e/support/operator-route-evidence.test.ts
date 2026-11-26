@@ -27,6 +27,7 @@ function authoredStoryPaths(directory: string): string[] {
 }
 const requiredExportStoryPaths = [
   "examples/threadline_phoenix/storybook/components/data/export_job_history.story.exs",
+  "examples/threadline_phoenix/storybook/user_flows/operator_export_status.story.exs",
 ] as const;
 type StoryCatalogInventory = {
   surfaces?: Array<{ routeId?: string; sourceRefs?: SemanticReference[] }>;
@@ -82,6 +83,8 @@ const semanticSourcePaths = [
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
   "lib/threadline/operator_surface/live/evidence_live.ex",
   "lib/threadline/operator_surface/live/export_status_live.ex",
+  "lib/threadline/operator_surface/unsupported.ex",
+  "lib/threadline/operator_surface/components/unsupported_view.ex",
   "lib/threadline/operator_surface/live/policy_redaction_live.ex",
   "lib/threadline/operator_surface/live/retention_history_live.ex",
   "lib/threadline/operator_surface/live/retention_history_live/components.ex",
@@ -105,6 +108,7 @@ const semanticSourcePaths = [
   "test/fixtures/operator_surface/route-inventory.json",
   "examples/threadline_phoenix/test/threadline_phoenix_web/operator_surface_test.exs",
   "test/threadline/operator_surface/controllers/export_controller_test.exs",
+  "test/threadline/operator_surface/live/export_status_live_test.exs",
   "test/threadline/operator_surface/transaction_live_test.exs",
   "test/threadline/operator_surface/live/row_history_live_test.exs",
   "test/threadline/operator_surface/row_history_component_test.exs",
@@ -1122,32 +1126,37 @@ test("Storybook native hierarchy covers every authored story and splits operatio
   }
 });
 
-test("Export component story requirement survives independent source and inventory omissions", () => {
+test("Export component and task guide survive independent source and inventory omissions", () => {
   const storybookRoot = resolve(root, "examples/threadline_phoenix/storybook");
   const authored = authoredStoryPaths(storybookRoot);
   const inventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
-  const componentPath = requiredExportStoryPaths[0];
 
   assert.deepEqual(exportStoryCatalogErrors(authored, inventory), []);
 
-  assert.ok(
-    exportStoryCatalogErrors(authored.filter((path) => path !== componentPath), inventory)
-      .includes(`missing required Export story ${componentPath}`),
-    "authored-story omission must fail while the inventory remains intact",
-  );
+  for (const requiredPath of requiredExportStoryPaths) {
+    assert.ok(
+      exportStoryCatalogErrors(authored.filter((path) => path !== requiredPath), inventory)
+        .includes(`missing required Export story ${requiredPath}`),
+      `authored-story omission must fail for ${requiredPath} while the inventory remains intact`,
+    );
 
-  const missingInventoryReference = structuredClone(inventory);
-  const exports = missingInventoryReference.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.exports");
-  const storybook = missingInventoryReference.resourceDispositions.find((resource: SemanticResource) => resource.id === "resource.storybook");
-  exports.sourceRefs = exports.sourceRefs.filter((reference: SemanticReference) => reference.path !== componentPath);
-  storybook.sourceRefs = storybook.sourceRefs.filter((reference: SemanticReference) => reference.path !== componentPath);
-  assert.notDeepEqual(exportStoryCatalogErrors(authored, missingInventoryReference), []);
+    const missingInventoryReference = structuredClone(inventory);
+    const exports = missingInventoryReference.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.exports");
+    const storybook = missingInventoryReference.resourceDispositions.find((resource: SemanticResource) => resource.id === "resource.storybook");
+    exports.sourceRefs = exports.sourceRefs.filter((reference: SemanticReference) => reference.path !== requiredPath);
+    storybook.sourceRefs = storybook.sourceRefs.filter((reference: SemanticReference) => reference.path !== requiredPath);
+    assert.notDeepEqual(
+      exportStoryCatalogErrors(authored, missingInventoryReference),
+      [],
+      `inventory-reference omission must fail for ${requiredPath}`,
+    );
 
-  assert.notDeepEqual(
-    exportStoryCatalogErrors(authored.filter((path) => path !== componentPath), missingInventoryReference),
-    [],
-    "joint source and inventory omission must fail even when their evidence disappears together",
-  );
+    assert.notDeepEqual(
+      exportStoryCatalogErrors(authored.filter((path) => path !== requiredPath), missingInventoryReference),
+      [],
+      `joint source and inventory omission must fail for ${requiredPath}`,
+    );
+  }
 });
 
 test("Acme #4521 investigation links Home, Timeline, transaction, drawer, and direct row history", () => {
