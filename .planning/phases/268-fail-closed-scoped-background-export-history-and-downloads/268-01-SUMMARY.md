@@ -52,7 +52,7 @@ coverage:
     requirement: EXP-06
     verification:
       - kind: integration
-        ref: "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26802 mix test test/threadline/operator_surface/live/export_status_live_test.exs --only phase268 — 35 tests, 0 failures"
+        ref: "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26802 mix test test/threadline/operator_surface/live/export_status_live_test.exs --only phase268 — 13 selected, 0 failures (35 discovered, 22 excluded)"
         status: pass
     human_judgment: false
   - id: D2
@@ -60,7 +60,7 @@ coverage:
     requirement: EXP-06
     verification:
       - kind: integration
-        ref: "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26803 mix test test/threadline/operator_surface/controllers/export_controller_test.exs --only phase268 — 32 tests, 0 failures"
+        ref: "MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26803 mix test test/threadline/operator_surface/controllers/export_controller_test.exs --only phase268 — 18 selected, 0 failures (32 discovered, 14 excluded)"
         status: pass
     human_judgment: false
   - id: D3
@@ -123,18 +123,18 @@ The measured nine plan commits span `plan_head_before` `7ffc51f3e5a5ae8e3f6bd71c
 
 ## Verification
 
-- Task 1 final selected owner: partition `26802`, **35 tests, 0 failures**. Covers both scope assigns on mount and refresh, same-ActorRef hiding, no repository query, no job metadata, no scoped polling, scoped queue denial, actorless and empty history, and unscoped actor-owned history.
-- Task 2 final selected owner: partition `26803`, **32 tests, 0 failures**. Covers an unscoped positive control followed by the same job under scope, no lookup or storage callback, opaque 404 for malformed scoped IDs, unscoped ownership/readiness/expiry/storage protections, and scoped CSV/JSON/NDJSON filtering.
+- Task 1 final selected owner: partition `26802`, **13 selected tests, 0 failures (35 discovered, 22 excluded)**. Covers both scope assigns on mount and refresh, same-ActorRef hiding, no repository query, no job metadata or queue-ready summary, no scoped polling, scoped queue denial, nested/list Evidence query rejection, actorless and empty history, and unscoped actor-owned history.
+- Task 2 final selected owner: partition `26803`, **18 selected tests, 0 failures (32 discovered, 14 excluded)**. Covers an unscoped positive control followed by the same job under scope, no lookup or storage callback, opaque 404 for malformed scoped IDs, unscoped ownership/readiness/expiry/storage protections, anonymous actor denial, and scoped CSV/JSON/NDJSON filtering.
 - Task 3 final documentation owner: partition `26804`, **9 tests, 0 failures**. Covers the persisted-scope limitation, nil-scope semantics, synchronous alternatives, and existing authorization fallback contracts.
 - `mix verify.format`: passed after the final planned source and test changes.
 - `git diff --check`: passed.
-- No full suite, browser, screenshot, hosted CI, Storybook, port-4100 preview, release, push, or publish was run. No direct connection or readiness probe targeted port 5432; selected test DB connections targeted `127.0.0.1:5433`.
+- No full root suite, browser, screenshot, hosted CI workflow, Storybook server/preview, port-4100 preview, release, push, or publish was run. The bounded Storybook contract test file is recorded separately below. No direct connection or readiness probe targeted port 5432; selected test DB connections targeted `127.0.0.1:5433`.
 - Read-only capacity checks on the selected database endpoint reported 94 free connections before the final owner runs. The test helper created and migrated task-owned partitions as needed.
 
 ### TDD evidence
 
-- **Task 1 RED:** the selected owner ran 35 tests; three assertions failed on the missing scoped history state and missing source-order guard. The expected scoped behavior assertions, not setup or collection, were the failures. **GREEN:** 35 tests passed; subsequent refresh and hidden-metadata refinements also passed 35 tests.
-- **Task 2 RED:** the selected owner ran 33 tests; three assertions failed on missing scoped denial, malformed-ID handling, and source order. **GREEN:** 33 tests passed; after pairing the nil-scope and scoped checks against the same job ID, the final 32-case selection passed.
+- **Task 1 RED:** the owner discovered 35 tests, excluded 23, and ran 12 selected tests; three scoped behavior assertions failed. **GREEN:** those 12 selected tests passed after the guard, then again after refresh, hidden-metadata, and scoped-context wording refinements. A review follow-up then reproduced the Evidence query crash in a 13-test selection (35 discovered, 22 excluded); the non-binary guard made all 13 pass.
+- **Task 2 RED:** the owner discovered 33 tests, excluded 15, and ran 18 selected tests; three assertions failed on scoped denial, malformed-ID handling, and source order. An earlier green receipt also selected 18 of 33. After pairing the nil-scope and scoped checks against the same job ID, 17 of 32 discovered tests were selected and passed. Code review then found the anonymous-actor regression was untagged; tagging it selected 18 tests, and the final owner passed with 32 discovered and 14 excluded.
 - **Task 3 RED:** the documentation owner ran 9 tests; the new assertion failed because the scope-identity guidance was absent. After adding the guide text, a first run exposed a line-wrap-sensitive test assertion; whitespace normalization fixed the assertion and the final 9-case owner passed.
 
 ## Files Created/Modified
@@ -167,6 +167,19 @@ The measured nine plan commits span `plan_head_before` `7ffc51f3e5a5ae8e3f6bd71c
 **Total deviations:** 1 auto-fixed (Rule 1).
 **Impact on plan:** The fix corrected a brittle assertion; product scope and implementation stayed as approved.
 
+## Review Follow-Up
+
+The independent source review identified two warnings and one pre-existing malformed-input crash, all fixed before final verification:
+
+- Tagged the anonymous-owned download denial regression so the `--only phase268` controller selection includes the non-identifiable ActorRef case.
+- Suppressed the queue-oriented workflow summary in scoped sessions, including when valid Timeline or Evidence context is carried to Export. Scoped Timeline links and the scoped-history guidance remain available.
+- Restricted Evidence `subject_ref_json` decoding to string values; nested-map and list-shaped values now render the existing invalid-context state. Added both malformed shapes to the mounted regression owner and recorded T-268-04 in the phase threat register.
+- Re-ran the LiveView owner: 13 selected tests passed (35 discovered, 22 excluded). Re-ran the controller owner: 18 selected tests passed (32 discovered, 14 excluded). `mix verify.format` and `git diff --check` passed after these changes.
+- Final bounded regression gates also passed: the complete LiveView test file (35 tests), the Phase 267 Storybook contract file (47 tests; existing fixture-module redefinition warnings), and the independent route/source inventory owner (19 tests). These were local file-level checks; no full root suite or browser run was started.
+- A fresh standard source review is clean. Its disposition ledger records all three earlier findings as fixed; the final verifier can use the receipts above without rerunning unchanged selected owners.
+
+These review follow-ups are separate from the nine plan commits recorded above. The final independent review and phase goal verification are recorded in their own artifacts.
+
 ## Issues Encountered
 
 - The first capacity query used the local OS role and failed because that role is absent in PostgreSQL; the follow-up used the test configuration's `postgres` role over `127.0.0.1:5433` and succeeded. The initial target partition database did not yet exist; the test helper created it during the selected owner run.
@@ -179,7 +192,7 @@ None — no external service configuration is required.
 
 ## Next Phase Readiness
 
-The EXP-06 implementation and focused evidence are complete. The orchestrator can perform the final independent phase/security verification and then continue the v1.55 audit and pending Storybook handoff. This execution did not start milestone closeout or touch the port-4100 preview.
+The EXP-06 implementation, focused evidence, cross-phase regression owners, and independent source/security review are complete. The remaining phase gate is the goal-backward verifier; after it passes, continue the v1.55 audit and keep the pending Storybook handoff visible as a milestone boundary. This execution did not start milestone closeout or touch the port-4100 preview.
 
 ## Self-Check: PASSED
 

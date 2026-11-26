@@ -504,6 +504,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ ~s|data-testid="timeline-export-context"|
       end
 
+      @tag :phase268
       test "rejects invalid Evidence context without creating ExportJobs", %{conn: conn} do
         for {query, message} <- [
               {"source=evidence&subject=not_supported", "Unsupported evidence subject"},
@@ -514,6 +515,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                "subject_ref_json requires a subject filter"},
               {"source=evidence&subject=export_delivery&mode=history",
                "History drill-down requires subject_ref_json"},
+              {"source=evidence&subject=export_delivery&subject_ref_json%5Bx%5D=y",
+               "subject_ref_json must be a JSON object encoded as a string"},
+              {"source=evidence&subject=export_delivery&subject_ref_json%5B%5D=y",
+               "subject_ref_json must be a JSON object encoded as a string"},
               {"source=evidence&subject=export_delivery&unexpected=param",
                "Unsupported Evidence context parameter"}
             ] do

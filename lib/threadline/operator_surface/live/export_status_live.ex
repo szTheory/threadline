@@ -629,13 +629,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp parse_evidence_subject_ref(nil), do: {:ok, nil}
     defp parse_evidence_subject_ref(""), do: {:ok, nil}
 
-    defp parse_evidence_subject_ref(payload) do
+    defp parse_evidence_subject_ref(payload) when is_binary(payload) do
       case Jason.decode(payload) do
         {:ok, value} when is_map(value) -> {:ok, value}
         {:ok, _other} -> {:error, "subject_ref_json must decode to a JSON object."}
         {:error, error} -> {:error, "Invalid subject_ref_json: #{Exception.message(error)}"}
       end
     end
+
+    defp parse_evidence_subject_ref(_payload),
+      do: {:error, "subject_ref_json must be a JSON object encoded as a string."}
 
     defp parse_evidence_mode("latest"), do: {:ok, :latest}
     defp parse_evidence_mode("history"), do: {:ok, :history}
