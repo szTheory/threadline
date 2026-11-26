@@ -192,7 +192,7 @@ None — no external service configuration is required.
 
 ## Next Phase Readiness
 
-The EXP-06 implementation, focused evidence, cross-phase regression owners, and independent source/security review are complete. The remaining phase gate is the goal-backward verifier; after it passes, continue the v1.55 audit and keep the pending Storybook handoff visible as a milestone boundary. This execution did not start milestone closeout or touch the port-4100 preview.
+The EXP-06 implementation, focused evidence, cross-phase regression owners, independent source/security review, and goal-backward verification are complete. Phase 268 passed all seven must-haves. Continue with the v1.55 audit and keep the pending Storybook handoff visible as a milestone boundary. This execution did not start milestone closeout or touch the port-4100 preview.
 
 ## Self-Check: PASSED
 

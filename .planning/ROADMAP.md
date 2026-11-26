@@ -47,7 +47,7 @@ v1.55 makes Export readiness and denial meaning consistent across the production
 ## Phases
 
 - [x] **Phase 267: Reconcile Export Outcomes and Catalog** — Make ready, unavailable, and denied meanings clear in production and inspectable through source-linked component and flow stories. (completed 2026-11-25)
-- [ ] **Phase 268: Fail closed scoped background export history and downloads** — Deny job-history reads and protected downloads in scoped sessions while preserving unscoped actor-owned behavior. (EXP-06)
+- [x] **Phase 268: Fail closed scoped background export history and downloads** — Deny job-history reads and protected downloads in scoped sessions while preserving unscoped actor-owned behavior. (EXP-06) (completed 2026-11-25)
 
 ## Phase Details
 
@@ -84,11 +84,11 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 267. Reconcile Export Outcomes and Catalog | 1/1 | Complete    | 2026-11-25 |
-| 268. Fail closed scoped background export history and downloads | 1/1 | Planned | — |
+| 268. Fail closed scoped background export history and downloads | 1/1 | Complete    | 2026-11-25 |
 
-**Coverage:** EXP-05, STORY-04, STORY-05, TRACE-02, and VERIFY-02 are complete with passed Phase 267 goal verification. EXP-06 is assigned to Phase 268. The Phase 267 source-only visual review records unmeasured browser follow-ups outside that phase's acceptance contract.
+**Coverage:** All six v1.55 requirements are complete with passed goal verification: Phase 267 verified its five presentation/catalog requirements, and Phase 268 verified EXP-06. The Phase 267 source-only visual review records unmeasured browser follow-ups outside that phase's acceptance contract.
 
-**Next:** Execute the approved Phase 268 plan, then complete the v1.55 milestone audit and reconcile the requested live PhoenixStorybook design-feedback handoff.
+**Next:** Complete the v1.55 milestone audit, then reconcile the requested live PhoenixStorybook design-feedback handoff. Keep the milestone open while the existing port-4100 preview stop remains in force.
 
 ### Phase 268: Fail closed scoped background export history and downloads
 
@@ -103,7 +103,9 @@ Plans:
 4. Mounted tests prove the same-ActorRef cross-scope history and download cases fail closed, plus unscoped regression cases continue to pass.
 5. Documentation states that background job scope is not persisted and scoped sessions therefore cannot inspect/download these jobs; no DB migration, worker, queue, or public API change is introduced.
 
-**Plans**: 1 plan
+**Plans**: 1/1 plans complete
 
 Plans:
-- [ ] 268-01-PLAN.md — Guard scoped background history and protected downloads, preserve unscoped/synchronous behavior, and lock the integration contract.
+- [x] 268-01-PLAN.md — Guard scoped background history and protected downloads, preserve unscoped/synchronous behavior, and lock the integration contract.
+
+**Verification:** Passed 7/7 must-haves, 6/6 artifacts, and 4/4 key links; EXP-06 is satisfied. See [Phase 268 verification](phases/268-fail-closed-scoped-background-export-history-and-downloads/268-VERIFICATION.md).

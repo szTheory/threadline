@@ -13,7 +13,7 @@
 - [x] **STORY-05:** A maintainer can inspect export status as a distinct PhoenixStorybook flow story whose static-preview limits are clear and which does not simulate navigation or download behavior.
 - [x] **TRACE-02:** Both Export stories are registered in the existing Storybook indexes and linked through the canonical journey inventory to their job, route, state, fixture, source, and proof owner.
 - [x] **VERIFY-02:** Current-source contracts detect either planned story missing even if its inventory row is also absent, and the story owner verifies both stories render through production sources.
-- [ ] **EXP-06:** An operator with a non-nil host or export scope cannot list or download background export jobs; unscoped actor-owned behavior remains available.
+- [x] **EXP-06:** An operator with a non-nil host or export scope cannot list or download background export jobs; unscoped actor-owned behavior remains available.
 
 ## Future Requirements
 
@@ -42,10 +42,10 @@
 | STORY-05 | Phase 267 | Complete |
 | TRACE-02 | Phase 267 | Complete |
 | VERIFY-02 | Phase 267 | Complete |
-| EXP-06 | Phase 268 | Planned |
+| EXP-06 | Phase 268 | Complete |
 
-**Coverage:** 6/6 v1 requirements map exactly once to Phases 267–268. Phase 267's five requirements are complete and verified; EXP-06 is assigned to Phase 268.
+**Coverage:** All 6/6 v1 requirements map exactly once to Phases 267–268 and are complete with passed phase verification.
 
 ---
 *Requirements defined: 2026-11-25*
-*Last updated: 2026-11-26 after the milestone integration audit identified a scoped background-export access gap.*
+*Last updated: 2026-11-26 after Phase 268 verification completed EXP-06.*
