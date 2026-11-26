@@ -103,7 +103,7 @@ Plans:
 4. Mounted tests prove the same-ActorRef cross-scope history and download cases fail closed, plus unscoped regression cases continue to pass.
 5. Documentation states that background job scope is not persisted and scoped sessions therefore cannot inspect/download these jobs; no DB migration, worker, queue, or public API change is introduced.
 
-**Plans**: 0 plans
+**Plans**: 1 plan
 
 Plans:
-- [ ] TBD (run $gsd-plan-phase 268 to break down)
+- [ ] 268-01-PLAN.md — Guard scoped background history and protected downloads, preserve unscoped/synchronous behavior, and lock the integration contract.
