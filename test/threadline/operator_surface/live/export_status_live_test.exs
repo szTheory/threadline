@@ -610,6 +610,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, view, html} = live(conn, "/audit/exports?table=tenant_rows")
 
         refute html =~ "Queue Timeline export"
+        refute html =~ "Timeline search ready to queue"
+        refute html =~ "Queue this Timeline search here"
+        refute html =~ "Ready to queue"
         assert html =~ "Use scoped download"
 
         render_click(view, "queue_timeline_export_context", %{})
@@ -629,6 +632,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, view, html} = live(conn, "/audit/exports?table=tenant_rows")
 
         refute html =~ "Queue Timeline export"
+        refute html =~ "Timeline search ready to queue"
+        refute html =~ "Queue this Timeline search here"
+        refute html =~ "Ready to queue"
         assert html =~ "Use scoped download"
 
         render_click(view, "queue_timeline_export_context", %{})

@@ -1323,6 +1323,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       assert missing_conn.status == 404
     end
 
+    @tag :phase268
     test "anonymous requests cannot download legacy anonymous-owned exports", %{conn: conn} do
       anonymous_actor = %ActorRef{type: :anonymous, id: nil}
       {:ok, file_id} = Local.put("anonymous-owned export")

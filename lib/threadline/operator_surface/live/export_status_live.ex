@@ -450,8 +450,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp scoped_session?(socket) do
-      not is_nil(socket.assigns[:threadline_scope]) or
-        not is_nil(socket.assigns[:threadline_export_scope])
+      scope_assigned?(socket.assigns)
+    end
+
+    defp scope_assigned?(assigns) do
+      not is_nil(assigns[:threadline_scope]) or not is_nil(assigns[:threadline_export_scope])
     end
 
     defp storage_opts(_socket), do: StorageSchema.repo_opts(storage_schema: StorageSchema.get())
@@ -489,7 +492,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp export_workflow_summary(assigns) do
-      context_workflow_summary(assigns)
+      if scope_assigned?(assigns) do
+        nil
+      else
+        context_workflow_summary(assigns)
+      end
     end
 
     defp context_workflow_summary(assigns) do
