@@ -1,6 +1,6 @@
 ---
 phase: 268-fail-closed-scoped-background-export-history-and-downloads
-verified: 2026-11-26T04:23:33Z
+verified: 2026-11-26T05:20:26Z
 status: passed
 score: 7/7 must-haves verified
 covered_files:
@@ -11,22 +11,37 @@ covered_files:
   - lib/threadline/operator_surface/controllers/export_controller.ex
   - lib/threadline/operator_surface/export_auth_plug.ex
   - lib/threadline/operator_surface/live/export_status_live.ex
+  - lib/threadline/operator_surface/live/export_status_live/components.ex
   - lib/threadline/query/export_reads.ex
   - test/threadline/integration_contracts_doc_contract_test.exs
   - test/threadline/operator_surface/controllers/export_controller_test.exs
   - test/threadline/operator_surface/live/export_status_live_test.exs
-covered_digest: "v4:sha256:d704adea9ccc28a53189669c2207673a0558ddd062996927f657f8a487b9826f"
+covered_digest: "v4:sha256:43623f5008dcae86a77c5e45e490158fbb295a6c0ad6e42b02e5fe33a91c0c4c"
 behavior_unverified: 0
 overrides_applied: 0
 human_verification: []
+re_verification:
+  previous_status: passed
+  previous_score: 7/7
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
+decision_coverage:
+  honored: 0
+  total: 0
+  not_honored: []
+  skipped: true
+  reason: no trackable decisions
 ---
 
 # Phase 268: Fail closed scoped background export history and downloads
 
 **Phase Goal:** Scoped operator sessions cannot list or download actor-owned background exports that have no persisted scope identity, while unscoped actor-owned exports and scope-aware synchronous downloads retain their existing behavior.
-**Verified:** 2026-11-26T04:23:33Z  
+**Verified:** 2026-11-26T05:20:26Z
 **Status:** passed  
-**Re-verification:** No — initial verification.
+**Re-verification:** Yes — bounded current-source refresh after extracting the scoped-history presentation into a shared production fragment.
+
+**Current-source refresh:** Inspected the working-tree diff against `6909e6bc`. The scoped branch now calls `Components.scoped_history_unavailable/1`; the component retains a status message, the mounted Timeline navigation and scoped CSV/JSON/NDJSON guidance. Its `static_preview` option defaults to false and is used only to make catalog links inert. The scope predicate, repository short-circuit, state clearing, polling suppression, queue denial and Evidence input validation are unchanged. The updated mounted assertions check the new copy and retain the no-job/no-refresh protections. The parent directly observed a fresh selected mounted run with 13 tests passing; raw task logs were removed during cleanup and were not independently reread by this verifier. The controller and integration-guide owners did not change, so their prior passing receipts remain applicable. No tests, services, browser or database operations were launched for this refresh. The canonical fingerprint now includes the shared component.
 
 ## Goal Achievement
 
@@ -37,7 +52,7 @@ The five roadmap success criteria and the plan's additional must-haves are cover
 | # | Truth | Status | Evidence |
 |---|---|---|---|
 | 1 | A non-nil host scope or export scope prevents mounted background-history reads before repo resolution/query and prevents job metadata from rendering, including for the same ActorRef. | ✓ VERIFIED | [fetch_jobs/1](../../../lib/threadline/operator_surface/live/export_status_live.ex#L395) checks both scope assigns through [scoped_session?/1](../../../lib/threadline/operator_surface/live/export_status_live.ex#L452) before repo resolution. The selected LiveView owner passed 13 tagged tests (35 discovered, 22 excluded); the complete LiveView file also passed 35 tests. |
-| 2 | Scoped history explains that background exports are unavailable, offers scoped synchronous CSV/JSON/NDJSON, and has no futile refresh control. | ✓ VERIFIED | Production guidance is rendered in the scoped state at [export_status_live.ex](../../../lib/threadline/operator_surface/live/export_status_live.ex#L86). The selected LiveView owner asserts scoped guidance, absence of refresh and queue-ready copy, and correct refresh-handler denial. |
+| 2 | Scoped history explains that background exports are unavailable, offers scoped synchronous CSV/JSON/NDJSON, and has no futile refresh control. | ✓ VERIFIED | The mounted scoped branch calls the shared [scoped_history_unavailable/1 fragment](../../../lib/threadline/operator_surface/live/export_status_live/components.ex#L17). The fresh selected LiveView receipt covers its updated scoped guidance, absence of job metadata, refresh and queue-ready copy, and correct refresh-handler denial. |
 | 3 | A scoped HTTP request receives the existing opaque 404 before a matching-ActorRef job lookup or storage delivery. | ✓ VERIFIED | [ExportController.download/2](../../../lib/threadline/operator_surface/controllers/export_controller.ex#L29) returns not-found on non-nil request scope before lookup. The selected controller owner passed 18 tagged tests (32 discovered, 14 excluded), including same-job positive/negative controls and lookup/storage tripwires. |
 | 4 | Non-string Evidence subject_ref_json query values render the existing invalid-context state instead of raising. | ✓ VERIFIED | [parse_evidence_subject_ref/1](../../../lib/threadline/operator_surface/live/export_status_live.ex#L629) sends only binaries to Jason and returns a validation error for other values. The selected LiveView owner covers both nested-map and list query forms; those cases were added after the review reproduced the prior crash. |
 | 5 | Nil scope remains explicitly unscoped with a configured callback; identifiable actors retain their own history/downloads, while other or absent actors retain denial behavior. | ✓ VERIFIED | Production scope predicates use non-nil checks. The selected LiveView and controller owners retain nil-scope tripwire/ownership controls, anonymous-actor denial, and unscoped download protections; both selections passed. |
@@ -61,6 +76,8 @@ The verify.artifacts check passed all six declared artifacts; each exists and is
 
 **Artifacts:** 6/6 verified.
 
+The added `live/export_status_live/components.ex` fragment is substantive and wired from the mounted scoped branch. It renders no job rows or actions, defaults to active mounted navigation, and does not own scope resolution or repository access. The new static screen and its catalog proof are covered separately by Phase 267.
+
 ### Key Link Verification
 
 The verify.key-links check passed all four declared links.
@@ -74,6 +91,16 @@ The verify.key-links check passed all four declared links.
 
 **Wiring:** 4/4 connections verified.
 
+The additional mounted-state → shared-fragment connection was directly inspected: `:scoped_unavailable` selects `Components.scoped_history_unavailable` with the resolved `base_path`.
+
+### Data-Flow Trace (Level 4)
+
+| Path | Source and boundary | Status |
+|---|---|---|
+| Scoped background history | Either non-nil scope → `fetch_jobs/1` returns scoped-unavailable before `resolve_repo/1` → `assign_jobs/2` clears jobs/groups/counts → shared status fragment | VERIFIED — intentional no-read path, covered by selected mounted scope and refresh assertions |
+| Unscoped identifiable-actor history | Resolved repo → actor-owned Ecto query → jobs/groups/counts → job history renderer | FLOWING — production query is unchanged; selected actor/nil-scope controls remain active |
+| Protected download and synchronous export | Request scope guard precedes job lookup/delivery; synchronous dispatcher retains host scope options | VERIFIED — source unchanged since prior controller receipts |
+
 ### Requirements Coverage
 
 | Requirement | Status | Blocking Issue |
@@ -84,14 +111,37 @@ The verify.key-links check passed all four declared links.
 
 ### Verification Evidence and Limits
 
-- Phase owners: LiveView 13 selected tests passed (35 discovered, 22 excluded); controller 18 selected tests passed (32 discovered, 14 excluded); integration-guide contract 9 tests passed. The non-empty counts and receipts are recorded in 268-01-SUMMARY.md.
-- Bounded regression owners: complete LiveView test file, 35 tests passed; Storybook contract test file, 47 tests passed with existing fixture-module redefinition warnings; route/source inventory owner, 19 tests passed. These checks are recorded as local file-level regressions, not a full suite or browser run.
-- mix verify.format and git diff --check passed. The independent standard source review is clean; its three prior findings are recorded as fixed in 268-REVIEW-DISPOSITION.md.
+- Current affected owner: root `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=261126wy7c mix test test/threadline/operator_surface/live/export_status_live_test.exs --only phase268` passed 13 selected tests (35 discovered, 22 excluded), as directly observed by the parent. The current assertions exercise the shared fragment through mounted scoped views. Raw task logs were removed during cleanup; this verifier received the exact invocation/result and inspected current source and tests, rather than independently inspecting raw output.
+- Unchanged phase owners retain their prior receipts: controller 18 selected tests passed (32 discovered, 14 excluded); integration-guide contract 9 tests passed. The initial non-empty selections and receipts are recorded in 268-01-SUMMARY.md; those sources and tests are unchanged by this extraction.
+- Historical bounded regression receipts: complete LiveView file 35 passed; Storybook owner 47 passed with existing fixture-module redefinition warnings; route/source owner 19 passed. They support unchanged contracts and do not claim to exercise the newly extracted fragment or new catalog state. Phase 267 records the current catalog/render receipts separately.
+- The parent observed `MIX_ENV=test mix verify.format` and `git diff --check` passing after the source edits. The earlier independent standard source review is recorded in 268-REVIEW-DISPOSITION.md; this refresh inspected the bounded extraction and updated assertions for regressions.
 - No full root suite, browser, screenshot, hosted CI workflow, Storybook server/preview, port-4100 preview, release, push, or publish was run. Test database access used only 127.0.0.1:5433; no connection or readiness probe targeted port 5432.
+
+### Decision Coverage
+
+The canonical decision-coverage query skipped with “No trackable decisions in CONTEXT.md.” Its automatic count is 0/0, not a claim that context was absent. The existing scope, ordering, nil-scope, opaque-404 and synchronous-compatibility decisions remain represented by the inspected unchanged guards and the active selected owners.
+
+### Test Quality Audit
+
+| Owner | Linked requirement | Strongest assertion | Verdict |
+|---|---|---|---|
+| Mounted Export owner | EXP-06 | Real same-ActorRef persisted rows, independent scope assignments, repo tripwire, repeated refresh and explicit forbidden output | SUFFICIENT — changed scoped helper still asserts concrete guidance and absence of private jobs/actions |
+| Controller owner | EXP-06 | Lookup/storage tripwires with positive controls, exact opaque response, ownership and scoped-format values | SUFFICIENT — unchanged owner retains prior passing receipt |
+| Integration-guide contract | EXP-06 | Specific integration limitation and supported alternatives | SUFFICIENT — unchanged documentation contract |
+
+No new disabled or circular requirement test was introduced. `xit(` matches inside Elixir `on_exit` calls are cleanup hooks. Expected scope/copy assertions are authored values; they are not generated from production output.
+
+### Probe Execution
+
+Not applicable: this phase declares no runnable probe script or PASS-marker contract. No probe was substituted for mounted or controller evidence.
 
 ### Anti-Patterns Found
 
-None. The fresh source review found no remaining correctness, security or maintainability findings.
+None in the bounded extraction and test diff. No unresolved TBD/FIXME/XXX marker, hollow production fragment or bypass of the scoped no-read branch was found. The prior review's fixed findings remain recorded in its disposition.
+
+### Advisory (New Scope, Unevidenced)
+
+None.
 
 ### Human Verification Required
 

@@ -3562,6 +3562,33 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   @tag :phase267
+  test "Phase267 scoped Export history state renders the shared production guidance" do
+    story_path = "screens/exports/scoped_unavailable.story.exs"
+    story_source = story_file!(story_path)
+    story = ThreadlinePhoenixWeb.Storybook.Screens.Exports.ScopedUnavailableStory
+    html = render_story(story)
+    doc = Regex.replace(~r/\s+/, story.doc(), " ")
+
+    assert html =~ "Export job history isn’t available for this scoped view."
+    assert html =~ "Download scoped data as CSV, JSON, or NDJSON from Timeline."
+    assert html =~ ~r/<a\b[^>]*href="\/audit\/timeline"[^>]*\binert(?:\s|=|>)/
+    assert html =~ ~s|role="status"|
+    assert_storybook_root_theme!(html)
+    refute html =~ "No export jobs"
+    refute html =~ "Refresh export history"
+    refute html =~ "Export access needed"
+    refute html =~ "Download export"
+    assert doc =~ "route.exports"
+    assert doc =~ "job.operator-export-status"
+    assert doc =~ "production `Components.scoped_history_unavailable/1` fragment"
+    assert doc =~ "does not resolve host scope"
+    assert doc =~ "proof-exports-scoped-general-mounted"
+    assert doc =~ "proof-exports-scoped-export-mounted"
+    assert story_source =~ "Components.scoped_history_unavailable"
+    assert story_source =~ "static_preview={true}"
+  end
+
+  @tag :phase267
   test "Phase267 Export task guide documents the current task without simulated controls" do
     story_path = "user_flows/operator_export_status.story.exs"
     story_source = story_file!(story_path)
@@ -3609,6 +3636,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "operations_exports(:denied)",
           "Unsupported.export_denied_descriptor/0",
           "UnsupportedView.unsupported_view/1",
+          "Scoped session without background job history",
+          "scoped session cannot inspect background job history",
+          "scope-aware CSV, JSON, or NDJSON downloads",
+          "neither an empty history nor Export capability denial",
           "no job rows",
           "not an unavailable job group",
           "does not perform navigation"
@@ -3648,6 +3679,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for {scene, reference_id} <- [
           {"ordinary", "catalog-export-screen-ordinary"},
           {"partial", "catalog-export-screen-partial"},
+          {"scoped_unavailable", "catalog-exports-screen-scoped-unavailable"},
           {"denied", "catalog-export-screen-denied"}
         ] do
       route = catalog_story_route!(reference_id)
@@ -3666,14 +3698,24 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert route["access"]["authentication"] =~ "authenticated operator"
     assert route["access"]["capability"] =~ "admin-only"
     assert Enum.any?(route["states"], &(&1 =~ "Export capability denied"))
+    assert Enum.any?(route["states"], &(&1 =~ "Scoped background history unavailable"))
 
     coverage = route["uiCoverage"]["error"]
     assert coverage["description"] =~ "distinct from Export capability denial"
+    scoped_coverage = route["uiCoverage"]["scoped-unavailable"]
+    assert scoped_coverage["description"] =~ "distinct from empty history and capability denial"
+    assert "source-exports-scoped-unavailable" in scoped_coverage["sourceRefIds"]
+    assert "source-exports-scoped-screen" in scoped_coverage["sourceRefIds"]
+    assert "proof-exports-scoped-general-mounted" in scoped_coverage["proofRefIds"]
+    assert "proof-exports-scoped-export-mounted" in scoped_coverage["proofRefIds"]
+    assert "proof-exports-scoped-story-render" in scoped_coverage["proofRefIds"]
 
     for reference_id <- [
           "source-exports-denied-descriptor",
           "source-exports-denied-renderer",
           "source-exports-denied-screen-renderer",
+          "source-exports-scoped-unavailable",
+          "source-exports-scoped-screen",
           "source-exports-flow-guide",
           "source-exports-flow-index"
         ] do
@@ -3698,6 +3740,18 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
             "catalog-exports-denied-screen-renderer",
             "examples/threadline_phoenix/storybook/screens/exports/denied.story.exs",
             "UnsupportedView.unsupported_view"
+          },
+          {
+            "source-exports-scoped-unavailable",
+            "catalog-exports-scoped-unavailable",
+            "lib/threadline/operator_surface/live/export_status_live/components.ex",
+            "def scoped_history_unavailable(assigns)"
+          },
+          {
+            "source-exports-scoped-screen",
+            "catalog-exports-screen-scoped-unavailable",
+            "examples/threadline_phoenix/storybook/screens/exports/scoped_unavailable.story.exs",
+            "Components.scoped_history_unavailable"
           },
           {
             "source-exports-denied-descriptor",
@@ -3727,6 +3781,24 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
             "catalog-exports-denied-mounted-owner",
             "test/threadline/operator_surface/live/export_status_live_test.exs",
             "test \"denied exports show only the Export capability fallback\""
+          },
+          {
+            "proof-exports-scoped-general-mounted",
+            "catalog-exports-scoped-general-mounted-owner",
+            "test/threadline/operator_surface/live/export_status_live_test.exs",
+            "test \"general scope blocks same-actor history before repository reads and refreshes\""
+          },
+          {
+            "proof-exports-scoped-export-mounted",
+            "catalog-exports-scoped-export-mounted-owner",
+            "test/threadline/operator_surface/live/export_status_live_test.exs",
+            "test \"export-specific false scope blocks same-actor history before repository reads\""
+          },
+          {
+            "proof-exports-scoped-story-render",
+            "catalog-exports-scoped-story-render-owner",
+            "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+            "Phase267 scoped Export history state renders the shared production guidance"
           },
           {
             "proof-exports-denied-story-render",

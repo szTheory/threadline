@@ -11,6 +11,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.UI
     alias Threadline.Query.FilterParams
 
+    attr(:base_path, :string, required: true)
+    attr(:static_preview, :boolean, default: false)
+
+    def scoped_history_unavailable(assigns) do
+      ~H"""
+      <div class="tl-alert tl-alert--info" role="status">
+        Export job history isn’t available for this scoped view.
+        <.link navigate={"#{@base_path}/timeline"} inert={@static_preview} class="tl-button tl-button--secondary">
+          Return to Timeline
+        </.link>
+        Download scoped data as CSV, JSON, or NDJSON from Timeline.
+      </div>
+      """
+    end
+
     attr(:id, :string, default: "export-jobs")
     attr(:jobs_count, :integer, required: true)
     attr(:default_limit, :integer, required: true)

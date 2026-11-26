@@ -27,6 +27,7 @@ function authoredStoryPaths(directory: string): string[] {
 }
 const requiredExportStoryPaths = [
   "examples/threadline_phoenix/storybook/components/data/export_job_history.story.exs",
+  "examples/threadline_phoenix/storybook/screens/exports/scoped_unavailable.story.exs",
   "examples/threadline_phoenix/storybook/user_flows/operator_export_status.story.exs",
 ] as const;
 type StoryCatalogInventory = {
@@ -280,6 +281,9 @@ type SemanticInventory = {
   carryDispositions?: CarryDisposition[];
 };
 const uiCriteria = ["empty", "loading", "error", "populated", "partial", "overflow", "zero-one-many", "long-text"];
+const routeSpecificUiCriteria: Record<string, string[]> = {
+  "route.exports": ["scoped-unavailable"],
+};
 const expectedSupportDisposition: Record<string, string> = {
   "route.home": "read_only_scoped",
   "route.timeline": "read_only_scoped",
@@ -513,7 +517,11 @@ function semanticInventoryErrors(
     if (uiCriteria.some((criterion) => !coverage[criterion])) {
       errors.push(`missing U1 state coverage for ${surface.routeId ?? "<missing>"}`);
     }
-    if (Object.keys(coverage).some((criterion) => !uiCriteria.includes(criterion))) {
+    const routeSpecificCriteria = routeSpecificUiCriteria[surface.routeId ?? ""] ?? [];
+    if (routeSpecificCriteria.some((criterion) => !coverage[criterion])) {
+      errors.push(`missing route-specific state coverage for ${surface.routeId ?? "<missing>"}`);
+    }
+    if (Object.keys(coverage).some((criterion) => !uiCriteria.includes(criterion) && !routeSpecificCriteria.includes(criterion))) {
       errors.push(`unknown U1 state coverage for ${surface.routeId ?? "<missing>"}`);
     }
     for (const [criterion, entry] of Object.entries(coverage)) {
@@ -1126,7 +1134,7 @@ test("Storybook native hierarchy covers every authored story and splits operatio
   }
 });
 
-test("Export component and task guide survive independent source and inventory omissions", () => {
+test("Export stories and task guide survive independent source and inventory omissions", () => {
   const storybookRoot = resolve(root, "examples/threadline_phoenix/storybook");
   const authored = authoredStoryPaths(storybookRoot);
   const inventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
@@ -1156,6 +1164,29 @@ test("Export component and task guide survive independent source and inventory o
       [],
       `joint source and inventory omission must fail for ${requiredPath}`,
     );
+  }
+});
+
+test("Export scoped-unavailable state stays distinct and source-linked", () => {
+  const route = semanticInventory.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.exports");
+  assert.ok(route);
+  assert.ok(route.states.some((state: string) => state.includes("Scoped background history unavailable")));
+
+  const coverage = route.uiCoverage["scoped-unavailable"];
+  assert.match(coverage.description, /distinct from empty history and capability denial/);
+  assert.deepEqual(coverage.sourceRefIds, [
+    "source-exports-scoped-unavailable",
+    "source-exports-scoped-screen",
+    "source-exports-flow-guide",
+  ]);
+  assert.deepEqual(coverage.proofRefIds, [
+    "proof-exports-scoped-general-mounted",
+    "proof-exports-scoped-export-mounted",
+    "proof-exports-scoped-story-render",
+  ]);
+
+  for (const proofId of coverage.proofRefIds) {
+    assert.ok(route.proofRefs.some((proof: SemanticReference) => proof.id === proofId));
   }
 });
 
@@ -1459,6 +1490,14 @@ test("semantic identities and source ownership survive reordered declarations; m
   const missingU1 = structuredClone(inventory);
   delete missingU1.surfaces[0].uiCoverage.populated;
   assert.ok(semanticInventoryErrors(missingU1, fixture, semanticSources).includes("missing U1 state coverage for route.home"));
+
+  const missingScopedExportState = structuredClone(inventory);
+  delete missingScopedExportState.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.exports")
+    .uiCoverage["scoped-unavailable"];
+  assert.ok(
+    semanticInventoryErrors(missingScopedExportState, fixture, semanticSources)
+      .includes("missing route-specific state coverage for route.exports"),
+  );
 
   const missingResourceOwner = structuredClone(inventory);
   missingResourceOwner.resourceDispositions[0].sourceRefs[0].locator = "missing brand asset owner";

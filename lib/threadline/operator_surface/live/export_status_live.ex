@@ -210,13 +210,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <p class="tl-status" role="status" aria-live="polite">Loading export jobs…</p>
             <% else %>
             <%= if @jobs_state == :scoped_unavailable do %>
-              <div class="tl-alert tl-alert--info" role="status">
-                Background export history is unavailable in scoped sessions.
-                <.link navigate={"#{@base_path}/timeline"} class="tl-button tl-button--secondary">
-                  Return to Timeline
-                </.link>
-                Use a scoped CSV, JSON, or NDJSON download there.
-              </div>
+              <Components.scoped_history_unavailable base_path={@base_path} />
             <% else %>
             <%= if @jobs_state == :error do %>
               <div class="tl-alert tl-alert--error" role="alert">

@@ -1120,12 +1120,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp restore_test_env(key, value), do: Application.put_env(:threadline, key, value)
 
     defp assert_scoped_history_unavailable(html) do
-      assert html =~ "Background export history is unavailable in scoped sessions."
+      assert html =~ "Export job history isn’t available for this scoped view."
       assert html =~ "Return to Timeline"
-      assert html =~ "scoped CSV, JSON, or NDJSON download"
+      assert html =~ "Download scoped data as CSV, JSON, or NDJSON from Timeline."
       refute html =~ "No export jobs"
       refute html =~ "Refresh export history"
       refute html =~ "Export history could not be loaded"
+      refute html =~ "Background export history is unavailable in scoped sessions."
       refute html =~ "phase268-private"
       refute html =~ "Export download"
     end

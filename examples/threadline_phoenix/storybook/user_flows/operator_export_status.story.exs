@@ -33,7 +33,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorExportStatusStory do
 
     - [Ready job history](/dev/storybook/screens/exports/ordinary)
     - [Completed job without an output file](/dev/storybook/screens/exports/partial)
+    - [Scoped session without background job history](/dev/storybook/screens/exports/scoped_unavailable)
     - [Export capability denied](/dev/storybook/screens/exports/denied)
+
+    A scoped session cannot inspect background job history because an export job does not persist
+    the host's scope. The operator can return to Timeline for the existing scope-aware CSV, JSON,
+    or NDJSON downloads. This state is neither an empty history nor Export capability denial; the
+    dedicated screen story reuses the production status fragment, while mounted tests prove the
+    scope guard and absence of job reads.
 
     The component fixtures are `Fixtures.operations_exports(:ordinary)` and
     `Fixtures.operations_exports(:partial)`. The denial uses
