@@ -973,7 +973,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
     end
 
     @tag :phase268
-    test "nil scope with a tripwire callback still looks up and delivers an actor-owned job", %{
+    test "lookup tripwire proves nil-scope delivery and scoped denial for the same job", %{
       conn: conn
     } do
       actor = %ActorRef{type: :user, id: "phase268-actor"}
@@ -994,25 +994,17 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       assert job_id == job.id
       assert_receive {:phase268_storage_path, "phase268-export.csv"}
       assert_receive {:phase268_storage_download_url, "phase268-export.csv"}
-    end
-
-    @tag :phase268
-    test "scoped matching-actor download returns opaque not-found before lookup or storage", %{
-      conn: conn
-    } do
-      actor = %ActorRef{type: :user, id: "phase268-actor"}
-      job = insert_export_job!(actor)
       Application.put_env(:threadline, :phase268_lookup_scope, {:ok, false})
 
-      conn =
-        conn
+      scoped_conn =
+        build_conn()
         |> assign(:threadline_actor_ref, actor)
         |> get("/audit_lookup_tripwire/exports/download/#{job.id}")
 
-      assert conn.status == 404
-      assert response(conn, 404) == "Export not found"
-      assert get_resp_header(conn, "content-disposition") == []
-      assert get_resp_header(conn, "location") == []
+      assert scoped_conn.status == 404
+      assert response(scoped_conn, 404) == "Export not found"
+      assert get_resp_header(scoped_conn, "content-disposition") == []
+      assert get_resp_header(scoped_conn, "location") == []
       refute_receive {:phase268_job_lookup, _job_id}, 0
       refute_receive {:phase268_storage_path, _file_path}, 0
       refute_receive {:phase268_storage_download_url, _file_path}, 0
