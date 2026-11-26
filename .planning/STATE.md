@@ -5,11 +5,11 @@ milestone_name: Export lifecycle reconciliation and scoped-access safety
 current_phase: 268
 current_phase_name: 2 of 2; complete
 status: completed
-stopped_at: "Phase 268 verified complete; v1.55 audit and live Storybook design-feedback handoff pending"
-last_updated: "2026-11-26T04:28:53Z"
+stopped_at: "v1.55 audit passed; required live Storybook design-feedback handoff remains pending under the explicit port-4100 stop"
+last_updated: "2026-11-26T05:25:33Z"
 last_activity: 2026-11-26
-last_activity_desc: Phase 268 complete
-state_head: "0bf0faa106b8a77cb242f8d4f9f1ea7ac142292f"
+last_activity_desc: v1.55 audit passed; design-feedback handoff pending
+state_head: "30404de5"
 progress:
   total_phases: 2
   completed_phases: 2
@@ -25,14 +25,14 @@ progress:
 See [PROJECT](PROJECT.md), the active [v1.55 requirements](REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). v1.52–v1.54 remain archived; the Export gap is reconciled in v1.55, while Actor History and Redaction remain carried forward.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Both v1.55 phases are verified complete. The remaining milestone work is the audit and the requested live PhoenixStorybook design-feedback handoff.
+**Current focus:** Both v1.55 phases are verified complete and the milestone audit passes. The milestone stays active until the required live PhoenixStorybook design-feedback handoff is completed.
 
 ## Current Position
 
 Phase: 268 — Fail closed scoped background export history and downloads (2 of 2; complete)
 Plan: 268-01 complete (1/1 plan, 3/3 tasks)
-Status: All phases complete; v1.55 audit and design-feedback handoff pending
-Last activity: 2026-11-25 — Phase 268 complete
+Status: Audit passed; milestone open pending live design-feedback handoff
+Last activity: 2026-11-26 — refreshed phase proofs and completed the v1.55 audit
 
 Progress: [██████████] 100% — 2/2 phases complete; 2/2 plans complete
 
@@ -117,19 +117,19 @@ The v1.54 pre-close scan acknowledged four records: two halted predecessor quick
 
 ## Session Continuity
 
-Last session: 2026-11-26T04:28:53Z
+Last session: 2026-11-26T05:25:33Z
 
-Stopped at: Phase 268 verification passed; continuing the v1.55 milestone audit. The existing port-4100 stop still blocks the live Storybook design-feedback handoff.
+Stopped at: v1.55 audit passed with 6/6 requirements, 16/16 integration connections, and 1/1 source-traced flow. The explicit port-4100 stop still blocks the required live Storybook design-feedback handoff.
 
 Resume file: .planning/ROADMAP.md
 
 ## Next Actor
 
-The orchestrator should complete the v1.55 milestone audit, then hand the remaining live Storybook design-feedback stop to the maintainer. Do not start or restart the port-4100 preview until that explicit stop is lifted, and do not archive v1.55 before the handoff is completed. Keep v1.52–v1.54 archived, their verdicts historical, the backup branch preserved, and Actor History/Redaction plus SEED-009 carried forward.
+The maintainer must explicitly lift the existing port-4100 stop before the orchestrator opens Storybook from its owning checkout and completes the required design-feedback handoff. Do not start or restart the preview before that stop is lifted, and do not archive v1.55 before the handoff is completed. Keep v1.52–v1.54 archived, their verdicts historical, the backup branch preserved, and Actor History/Redaction plus SEED-009 carried forward.
 
 ## Operator Next Steps
 
-Next workflow: run the v1.55 milestone audit. Phase 268 is verified complete; keep the milestone open until the required live Storybook design-feedback handoff can proceed under the existing preview stop.
+Next workflow: after the maintainer lifts the preview stop, open the live Storybook and hand off the Export routes, states, and design questions. Then record feedback and any bounded quick cleanup before milestone archival. Until then, keep v1.55 open; no phase or audit work is waiting.
 
 
 ### Scope Limits and Carry-forwards
@@ -146,3 +146,4 @@ Next workflow: run the v1.55 milestone audit. Phase 268 is verified complete; ke
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 261120-o20 | Retrieve Empty State and Error State variations by ID | 2026-11-20 | 9c316c0e | [261120-o20-retrieve-existing-empty-state-and-error-](./quick/261120-o20-retrieve-existing-empty-state-and-error-/) |
+| 261125-wy7 | Catalog scoped Export history unavailable state | 2026-11-26 | 30404de5 | [261125-wy7-add-scoped-unavailable-state-to-export-f](./quick/261125-wy7-add-scoped-unavailable-state-to-export-f/) |

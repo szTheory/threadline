@@ -88,7 +88,7 @@ Plans:
 
 **Coverage:** All six v1.55 requirements are complete with passed goal verification: Phase 267 verified its five presentation/catalog requirements, and Phase 268 verified EXP-06. The Phase 267 source-only visual review records unmeasured browser follow-ups outside that phase's acceptance contract.
 
-**Next:** Complete the v1.55 milestone audit, then reconcile the requested live PhoenixStorybook design-feedback handoff. Keep the milestone open while the existing port-4100 preview stop remains in force.
+**Next:** The v1.55 milestone audit passed. Keep the milestone open until the required live PhoenixStorybook design-feedback handoff is completed after the maintainer explicitly lifts the existing port-4100 stop. Then record feedback and any bounded cleanup before archival.
 
 ### Phase 268: Fail closed scoped background export history and downloads
 
