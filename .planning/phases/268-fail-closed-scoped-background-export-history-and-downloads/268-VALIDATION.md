@@ -1,7 +1,7 @@
 ---
 phase: "268"
 slug: "fail-closed-scoped-background-export-history-and-downloads"
-status: ready
+status: validated
 nyquist_compliant: true
 wave_0_complete: true
 created: "2026-11-26"
@@ -19,12 +19,13 @@ created: "2026-11-26"
 | **Config file** | `test/test_helper.exs` |
 | **Quick run command** | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26802 mix test test/threadline/operator_surface/live/export_status_live_test.exs --only phase268` |
 | **Full suite** | Not selected or authorized by this validation contract; preserve existing full-suite stops. |
-| **Estimated runtime** | Focused owners: seconds to low minutes; full suite is intentionally not required for this bounded phase. |
+| **Owner receipts** | LiveView: 35 tests, 0 failures (partition 26802); controller: 32 tests, 0 failures (partition 26803); guide contract: 9 tests, 0 failures (partition 26804); `mix verify.format`: passed. |
+| **Runtime note** | Exact durations were not captured in the execution summary; the full suite is intentionally not required for this bounded phase. |
 
 ## Sampling Rate
 
-- **Before each task commit:** Run its focused owner; the two mounted owners select `:phase268`, while the documentation owner runs in full.
-- **After the plan wave:** Reconcile both mounted owners, selected synchronous regressions and the docs/format receipts. Reuse passing unchanged-source proof; rerun affected owners after changes or failures.
+- **Before each task commit:** Each task ran its focused owner; the two mounted owners selected `:phase268`, while the documentation owner ran in full.
+- **After the plan wave:** Reconciled both mounted owners, scoped synchronous regressions, the documentation owner, and canonical formatting against the final task source. The SUMMARY records the final counts and receipts.
 - **Before phase verification:** Complete required bounded source/security review and reconcile named receipts; do not claim the full suite.
 - **Max feedback latency:** Keep each focused owner below the normal local test feedback window; investigate setup failures before rerunning.
 
@@ -32,13 +33,13 @@ created: "2026-11-26"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 268-01-01 | 01 | 1 | EXP-06 | T-268-01, T-268-03 | Either scope blocks history before repo resolution/query, including same-ActorRef jobs and refresh; nil-scope, actorless and scoped-enqueue contracts remain | mounted + bounded source order | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26802 mix test test/threadline/operator_surface/live/export_status_live_test.exs --only phase268` | ✅ owner; new cases pending | ⬜ pending |
-| 268-01-02 | 01 | 1 | EXP-06 | T-268-02, T-268-03 | Scoped same-ActorRef download returns 404 before lookup/delivery; nil-scope and unscoped protections plus scoped synchronous CSV/JSON/NDJSON remain | mounted + recording storage + bounded source order | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26803 mix test test/threadline/operator_surface/controllers/export_controller_test.exs --only phase268` | ✅ owner; new cases pending | ⬜ pending |
-| 268-01-03 | 01 | 1 | EXP-06 | T-268-03 | Guide explains absent job scope identity, scoped denial, nil-scope compatibility and synchronous alternative | docs contract + format | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26804 mix test test/threadline/integration_contracts_doc_contract_test.exs`; `mix verify.format` | ✅ | ⬜ pending |
+| 268-01-01 | 01 | 1 | EXP-06 | T-268-01, T-268-03 | Either scope blocks history before repo resolution/query, including same-ActorRef jobs and refresh; nil-scope, actorless and scoped-enqueue contracts remain | mounted + bounded source order | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26802 mix test test/threadline/operator_surface/live/export_status_live_test.exs --only phase268` | ✅ `test/threadline/operator_surface/live/export_status_live_test.exs` — 35 tests, 0 failures | green |
+| 268-01-02 | 01 | 1 | EXP-06 | T-268-02, T-268-03 | Scoped same-ActorRef download returns 404 before lookup/delivery; nil-scope and unscoped protections plus scoped synchronous CSV/JSON/NDJSON remain | mounted + recording storage + bounded source order | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26803 mix test test/threadline/operator_surface/controllers/export_controller_test.exs --only phase268` | ✅ `test/threadline/operator_surface/controllers/export_controller_test.exs` — 32 tests, 0 failures | green |
+| 268-01-03 | 01 | 1 | EXP-06 | T-268-03 | Guide explains absent job scope identity, scoped denial, nil-scope compatibility and synchronous alternative | docs contract + format | `MIX_ENV=test DB_HOST=127.0.0.1 DB_PORT=5433 MIX_TEST_PARTITION=26804 mix test test/threadline/integration_contracts_doc_contract_test.exs`; `mix verify.format` | ✅ `test/threadline/integration_contracts_doc_contract_test.exs` — 9 tests, 0 failures; `mix verify.format` passed | green |
 
-The tagged selection must explicitly include unscoped same-ActorRef history/download success, other/missing/non-identifiable actor denial, nil scope with a configured uncalled callback, scoped enqueue denial, retained readiness/expiry/storage protections, and the synchronous scope-filtering cases for all three formats. Add the tags to the relevant existing cases and new cases; record exact executed names and nonzero selection. The prior Phase 267 mounted command supplies the established owner/env; partition 26802 and `--only phase268` separate current evidence from the older receipt. Run only against the task-owned 5433 database; never use a bare PostgreSQL readiness command or port 5432. No test/app/browser/preview or DB probe ran during planning.
+The selected owners were nonempty. The LiveView selection covers same-ActorRef denial under general and Export-specific scope on mount/refresh, pre-repository denial, hidden job metadata, polling suppression, actorless and empty-history behavior, unscoped actor-owned history, and scoped enqueue denial. The controller selection covers the same-job nil-scope positive control, scoped 404 before lookup/storage callbacks (including malformed IDs), retained ownership/readiness/expiry/storage protections, and scope-filtered CSV, JSON, and NDJSON. The full documentation owner covers persisted-scope limitations, nil-scope behavior, and synchronous alternatives. Exact commands, test counts, and pass receipts are recorded in `268-01-SUMMARY.md`; no new test was needed. Existing selected runs used the task-owned `127.0.0.1:5433` partitions; this audit did not run tests or probe a database.
 
-Each runnable PLAN verify command pairs `<automated>` with an immediately following `<fails_when>`. No new infrastructure is required. Existing source owners will receive the missing behavior tests in the same task before implementation. The flags above describe plan coverage, not a passing execution result.
+Each runnable PLAN verify command pairs `<automated>` with an immediately following `<fails_when>`. No new infrastructure was required. The final selected-owner and formatting receipts are recorded above and in `268-01-SUMMARY.md`.
 
 ## Wave 0 Requirements
 
@@ -46,7 +47,7 @@ Existing ExUnit, test router, storage adapter stubs, and task-owned database par
 
 ## Manual-Only Verifications
 
-All behavior claims have automated mounted coverage. The visual preview is not part of this backend access-control phase.
+No behavior claim is manual-only. The visual preview and browser are outside this backend access-control phase and are not represented as completed verification.
 
 ## Validation Sign-Off
 
@@ -54,7 +55,15 @@ All behavior claims have automated mounted coverage. The visual preview is not p
 - [x] Sampling continuity: no 3 consecutive tasks without automated verify
 - [x] Wave 0 covers all MISSING references (existing infrastructure; same-task cases written first)
 - [x] No watch-mode flags
-- [ ] Feedback latency recorded from managed test receipts
+- [ ] Feedback latency recorded — execution durations were not captured in the summary.
 - [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** plan contract ready; all execution receipts and latency evidence pending
+**Approval:** validation complete from the final task-owner receipts. Behavior coverage is green; execution latency remains unmeasured.
+
+## Validation Audit 2026-11-26
+
+| Metric | Count |
+|---|---|
+| Gaps found | 3 |
+| Resolved | 3 |
+| Escalated | 0 |
