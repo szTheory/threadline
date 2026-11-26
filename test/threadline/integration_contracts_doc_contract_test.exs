@@ -134,6 +134,32 @@ defmodule Threadline.IntegrationContractsDocContractTest do
     assert String.contains?(guide, "session actor wins")
   end
 
+  test "integration-contracts guide explains the scoped background-export boundary" do
+    guide = File.read!("guides/integration-contracts.md")
+
+    assert String.contains?(guide, "Background export jobs do not persist a host scope identity.")
+
+    assert String.contains?(
+             guide,
+             "Scoped sessions cannot inspect background export history or download generated files, even when the job ActorRef matches."
+           )
+
+    assert String.contains?(
+             guide,
+             "Unscoped requests retain the actor-owned download route and its existing ownership, readiness, expiry, and storage checks."
+           )
+
+    assert String.contains?(
+             guide,
+             "Scoped synchronous CSV, JSON, and NDJSON downloads continue applying the host's `scope_query_fn`."
+           )
+
+    assert String.contains?(
+             guide,
+             "`:scope` set to `nil` with a `scope_query_fn` configured still stays"
+           )
+  end
+
   test "integration-contracts guide locks audited write path section" do
     guide = File.read!("guides/integration-contracts.md")
 
