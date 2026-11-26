@@ -186,7 +186,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <%= Phoenix.Flash.get(@flash, :error) %>
             </div>
 
-            <.workflow_summary workflow_summary={@workflow_summary} />
+            <.workflow_summary
+              :if={@workflow_summary}
+              workflow_summary={@workflow_summary}
+            />
 
             <%= if @timeline_export_context do %>
               <.timeline_context
@@ -463,7 +466,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp export_workflow_summary(assigns) do
-      context_workflow_summary(assigns) || jobs_workflow_summary(Map.get(assigns, :jobs, []))
+      context_workflow_summary(assigns)
     end
 
     defp context_workflow_summary(assigns) do
@@ -507,48 +510,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           nil
       end
     end
-
-    defp jobs_workflow_summary(jobs) do
-      ready_count = Enum.count(jobs, &Presentation.export_downloadable?/1)
-      processing_count = Enum.count(jobs, &(Presentation.export_readiness(&1) == :preparing))
-      attention_count = Enum.count(jobs, &(Presentation.export_readiness(&1) == :needs_attention))
-
-      cond do
-        ready_count > 0 ->
-          %{
-            title: "Completed exports are ready",
-            body: "#{ready_count} #{export_job_noun(ready_count)} can be downloaded now.",
-            status: "Download ready"
-          }
-
-        processing_count > 0 ->
-          %{
-            title: "Exports are processing",
-            body:
-              "#{processing_count} #{export_job_noun(processing_count)} queued or running. Reopen the source search from each job if filters need another pass.",
-            status: "Processing"
-          }
-
-        attention_count > 0 ->
-          %{
-            title: "Exports need attention",
-            body:
-              "#{attention_count} #{export_job_noun(attention_count)} failed. Reopen the source search, adjust filters, and queue a new export.",
-            status: "Review failed jobs"
-          }
-
-        true ->
-          %{
-            title: "No downloads ready",
-            body:
-              "Queue an export from Timeline, then return here to download the completed packet.",
-            status: "No export jobs"
-          }
-      end
-    end
-
-    defp export_job_noun(1), do: "export job"
-    defp export_job_noun(_count), do: "export jobs"
 
     defp group_jobs(jobs) do
       jobs

@@ -13,12 +13,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.ExportJobHistoryStory d
       body:
         MarkdownRenderer.markdown_to_html("""
         This component renders the shared production `ExportStatusLive.Components.job_history/1`
-        with the deterministic ordinary export fixture. The completed lifecycle label is distinct
-        from the readiness group: a completed job is downloadable only when the production
-        readiness predicate permits it.
+        with deterministic ordinary and partial export fixtures. The completed lifecycle label is
+        distinct from the readiness group: a completed job is downloadable only when the production
+        readiness predicate permits it. The unavailable variation has no output file, so it keeps
+        its completed lifecycle while showing `File unavailable` and no download action.
 
-        Fixture provenance: `Fixtures.operations_exports(:ordinary)`. The preview does not read
-        the host database, authorize a viewer, refresh jobs, navigate, or download the file.
+        Fixture provenance: `Fixtures.operations_exports(:ordinary)` and
+        `Fixtures.operations_exports(:partial)`. The preview does not read the host database,
+        authorize a viewer, refresh jobs, navigate, or download a file.
         """)
     }
   end
@@ -39,6 +41,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.ExportJobHistoryStory d
 
   def variations do
     ready = Fixtures.operations_exports(:ordinary)
+    unavailable = Fixtures.operations_exports(:partial)
 
     [
       %Variation{
@@ -51,6 +54,19 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.ExportJobHistoryStory d
           default_limit: ready.default_limit,
           job_groups: ready.job_groups,
           base_path: ready.base_path
+        }
+      },
+      %Variation{
+        id: :unavailable,
+        description: "Completed export without an available output file.",
+        note:
+          "The lifecycle remains Completed while the row explains that its file is unavailable.",
+        attributes: %{
+          id: "export-job-history-unavailable",
+          jobs_count: unavailable.jobs_count,
+          default_limit: unavailable.default_limit,
+          job_groups: unavailable.job_groups,
+          base_path: unavailable.base_path
         }
       }
     ]

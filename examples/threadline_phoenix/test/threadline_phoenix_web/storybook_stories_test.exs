@@ -2011,9 +2011,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "denied",
         ThreadlinePhoenixWeb.Storybook.Screens.Exports.DeniedStory,
-        "UI.Data.data_state",
-        ["does not establish that a host request was authorized or denied"],
-        ["permission"]
+        "UnsupportedView.unsupported_view",
+        [
+          "Export-specific capability descriptor",
+          "does not establish that a host request was authorized or denied"
+        ],
+        ["Export access needed", "export_authorize_fn"]
       },
       {
         "partial",
@@ -3477,7 +3480,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/data/export_job_history.story.exs",
       Threadline.OperatorSurface.Live.ExportStatusLive.Components,
       :job_history,
-      ~w(ready)a,
+      ~w(ready unavailable)a,
       "Live.ExportStatusLive.Components",
       true
     )
@@ -3491,10 +3494,24 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "Download export"
     refute html =~ "Fixture provenance"
 
+    unavailable = Enum.find(story.variations(), &(&1.id == :unavailable))
+    assert unavailable
+
+    unavailable_html =
+      Phoenix.LiveViewTest.render_component(story.function(), unavailable.attributes)
+
+    assert unavailable_html =~ "Completed"
+    assert unavailable_html =~ "Unavailable"
+    assert unavailable_html =~ "File unavailable"
+    refute unavailable_html =~ "Download export"
+    refute unavailable_html =~ "Export workflow summary"
+
     doc = story.doc()
     documentation = doc.body
     assert documentation =~ "operations_exports(:ordinary)"
+    assert documentation =~ "operations_exports(:partial)"
     assert documentation =~ "readiness group"
+    assert documentation =~ "File unavailable"
     assert documentation =~ "does not read"
 
     source = story_file!("components/data/export_job_history.story.exs")
@@ -3502,6 +3519,28 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert ThreadlinePhoenixWeb.Storybook.Components.DataIndex.entry("export_job_history") ==
              [name: "Export Job History", index: 7]
+  end
+
+  @tag :phase267
+  test "Phase267 denied Export screen uses the production capability fallback" do
+    story = ThreadlinePhoenixWeb.Storybook.Screens.Exports.DeniedStory
+    html = render_story(story)
+    descriptor = Threadline.OperatorSurface.Unsupported.export_denied_descriptor()
+    doc = story.doc()
+    normalized_doc = Regex.replace(~r/\s+/, doc, " ")
+
+    assert html =~ "Export access needed"
+    assert html =~ "You do not have access to exports."
+    assert html =~ "export_authorize_fn"
+    assert html =~ descriptor.fallback_value
+    assert html =~ "Back to Timeline"
+    refute html =~ "You do not have access to this audit data"
+    refute html =~ ~s|data-testid="export-job"|
+    refute html =~ ~s|id="export-jobs"|
+    refute html =~ "Download export"
+    assert doc =~ "UnsupportedView.unsupported_view/1"
+    assert doc =~ "Unsupported.export_denied_descriptor/0"
+    assert normalized_doc =~ "does not establish that a host request was authorized or denied"
   end
 
   defp render_story(module) do

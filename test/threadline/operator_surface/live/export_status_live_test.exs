@@ -819,6 +819,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Needs attention"
         assert html =~ "Export failed."
         assert html =~ "Reopen source search"
+        assert html =~ "adjust filters if needed, and queue a new export."
         refute html =~ "built-in export runtime is unavailable"
       end
 
