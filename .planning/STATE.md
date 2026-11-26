@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 milestone: v1.55
 milestone_name: Export lifecycle reconciliation and scoped-access safety
 current_phase: 268
-status: planning
-stopped_at: Phase 268 added after milestone integration review; plan pending
-last_updated: "2026-11-26T02:20:00Z"
+status: executing
+stopped_at: Phase 268 plan approved; scoped-access implementation in progress
+last_updated: "2026-11-26T03:00:28Z"
 last_activity: 2026-11-26
 last_activity_desc: Added a bounded fail-closed phase for scoped background export history and downloads
-state_head: e91db6fc
+state_head: 24c64cbc
 progress:
   total_phases: 2
   completed_phases: 1
-  total_plans: 1
+  total_plans: 2
   completed_plans: 1
   percent: 50
 ---
@@ -28,16 +28,16 @@ See [PROJECT](PROJECT.md), the active [v1.55 requirements](REQUIREMENTS.md), [RO
 
 ## Current Position
 
-Phase: 268 — Fail closed scoped background export history and downloads (2 of 2; planning)
-Plan: Phase 267's 267-01 is complete; Phase 268 plan pending
-Status: Phase 267 verified; scoped-access closure pending before milestone audit and design-feedback handoff
+Phase: 268 — Fail closed scoped background export history and downloads (2 of 2; executing)
+Plan: 267-01 is complete; 268-01 is approved and executing (0 of 3 tasks complete)
+Status: Phase 267 verified; scoped-access closure is in progress before milestone audit and design-feedback handoff
 Last activity: 2026-11-26 — Phase 268 added from integration audit finding
 
-Progress: [█████░░░░░] 50% — 1/2 phases complete; Phase 268 has no plan yet
+Progress: [█████░░░░░] 50% — 1/2 phases complete; Phase 268 has one approved plan in execution
 
 ## Performance Metrics
 
-v1.55: Phase 267 is complete (1 plan, 3 tasks); Phase 268 has been added and is not planned yet. Plan 267-01 measured 112 minutes; total session/runtime and token-use metrics are not available. Focused owner receipts passed: mounted Export 32 tests, Storybook 47 tests, source/catalog 19 tests. No full-root suite, browser suite, screenshots or hosted CI result is claimed.
+v1.55: Phase 267 is complete (1 plan, 3 tasks); Phase 268 has one approved plan with execution in progress. Plan 267-01 measured 112 minutes; total session/runtime and token-use metrics are not available. Focused owner receipts passed: mounted Export 32 tests, Storybook 47 tests, source/catalog 19 tests. No full-root suite, browser suite, screenshots or hosted CI result is claimed.
 
 Historical context only: v1.53 completed two phases, two plans, and three tasks. Total elapsed time and token use were not measured; do not infer them from partial plan timings. Focused mounted-flow, accessibility, and Storybook checks and their limits are recorded in its archive. The full root suite and full 144-case browser owner were not rerun. In v1.54, Plan 266-01 completed its ordinary production-rendered Redaction story and mounted zero-count proof. The historical Storybook owner receipt recorded 43 tests and 0 failures; the mounted owner receipt recorded 20 tests and 0 failures. Its first attempt selected `public` and failed on unrelated deployed trigger rows; the cases were isolated in the existing `support` schema helper under one renewed run authorization. These receipts are not fresh v1.55 proof and do not establish that missing catalog files exist today. No product defect is established by that historical test setup failure.
 **Per-Plan Metrics:**
@@ -115,19 +115,19 @@ The v1.54 pre-close scan acknowledged four records: two halted predecessor quick
 
 ## Session Continuity
 
-Last session: 2026-11-26T01:53:00.714Z
+Last session: 2026-11-26T03:00:28Z
 
-Stopped at: Phase 268 added — planning pending
+Stopped at: Phase 268-01 approved — execution in progress
 
-Resume file: .planning/phases/267-reconcile-export-outcomes-and-catalog/267-VERIFICATION.md
+Resume file: .planning/phases/268-fail-closed-scoped-background-export-history-and-downloads/268-01-PLAN.md
 
 ## Next Actor
 
-The phase planner plans Phase 268, followed by execution and the v1.55 audit. The explicit instruction to leave the port-4100 preview untouched remains in force, so the required live Storybook design-feedback handoff is still pending. Keep v1.52–v1.54 archived, their verdicts historical, the backup branch preserved, and Actor History/Redaction plus SEED-009 carried forward.
+The phase executor is running the approved Phase 268 plan. After execution, verify the goal and security boundary, then complete the v1.55 audit and required design-feedback handoff. The explicit instruction to leave the port-4100 preview untouched remains in force, so that handoff is still pending. Keep v1.52–v1.54 archived, their verdicts historical, the backup branch preserved, and Actor History/Redaction plus SEED-009 carried forward.
 
 ## Operator Next Steps
 
-Next workflow: `$gsd-plan-phase 268`. The confirmed scoped background-job access gap is assigned to Phase 268; do not archive v1.55 or start another milestone until it is closed and the required live Storybook handoff is reconciled.
+Next workflow: Phase 268 execution is underway. Do not archive v1.55 or start another milestone until the scoped-access gap is closed and the required live Storybook handoff is reconciled.
 
 
 ### Scope Limits and Carry-forwards

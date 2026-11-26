@@ -84,11 +84,11 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 267. Reconcile Export Outcomes and Catalog | 1/1 | Complete    | 2026-11-25 |
-| 268. Fail closed scoped background export history and downloads | — | Planning | — |
+| 268. Fail closed scoped background export history and downloads | 1/1 | Planned | — |
 
 **Coverage:** EXP-05, STORY-04, STORY-05, TRACE-02, and VERIFY-02 are complete with passed Phase 267 goal verification. EXP-06 is assigned to Phase 268. The Phase 267 source-only visual review records unmeasured browser follow-ups outside that phase's acceptance contract.
 
-**Next:** Plan and execute Phase 268, then complete the v1.55 milestone audit and reconcile the requested live PhoenixStorybook design-feedback handoff.
+**Next:** Execute the approved Phase 268 plan, then complete the v1.55 milestone audit and reconcile the requested live PhoenixStorybook design-feedback handoff.
 
 ### Phase 268: Fail closed scoped background export history and downloads
 
