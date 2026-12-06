@@ -5,8 +5,83 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
 
+    attr(:preview, :map, default: nil)
+    attr(:preview_state, :atom, required: true)
+    attr(:runs_state, :atom, required: true)
     attr(:retention_summary, :map, required: true)
     attr(:retention_actions, :map, required: true)
+    attr(:runs, :any, required: true)
+    attr(:runs_count, :integer, required: true)
+    attr(:default_limit, :integer, required: true)
+    attr(:streamed, :boolean, default: true)
+    attr(:table_id, :string, default: "retention-runs")
+    slot(:notice)
+    slot(:preview_action)
+    slot(:review_action)
+    slot(:refresh_action)
+
+    def retention_page(assigns) do
+      ~H"""
+      <div class="tl-retention-page">
+        <UI.Page.page_header title="Retention window">
+          <:lede>Check recent runs and estimate what the retention policy would delete.</:lede>
+        </UI.Page.page_header>
+
+        <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
+
+        <section class="tl-retention-section" aria-labelledby={"#{@table_id}-prune-title"}>
+          <div class="tl-retention-section__header">
+            <div>
+              <h2 id={"#{@table_id}-prune-title"} class="tl-retention-section__title">Preview deletions</h2>
+              <p class="tl-retention-section__description" data-testid="retention-scope">
+                The estimate covers the whole configured audit store across tenants.
+              </p>
+            </div>
+            <div :if={@preview_action != []} class="tl-page__actions">{render_slot(@preview_action)}</div>
+          </div>
+          <.retention_preview preview={@preview} state={@preview_state} />
+          <div :if={@preview_state == :ready and @review_action != []} class="tl-page__actions">
+            {render_slot(@review_action)}
+          </div>
+        </section>
+
+        <section class="tl-retention-section" aria-labelledby={"#{@table_id}-history-title"}>
+          <div class="tl-retention-section__header">
+            <h2 id={"#{@table_id}-history-title"} class="tl-retention-section__title">Recent runs</h2>
+            <UI.Actions.link :if={@retention_actions.evidence_path} navigate={@retention_actions.evidence_path}>
+              Review evidence
+            </UI.Actions.link>
+          </div>
+          <%= case @runs_state do %>
+            <% :loading -> %>
+              <UI.Data.loading_state>Loading retention runs…</UI.Data.loading_state>
+            <% :error -> %>
+              <UI.Data.error_state>
+                <:title>Retention history could not be loaded</:title>
+                Refresh to check the saved runs.
+                <:actions :if={@refresh_action != []}>{render_slot(@refresh_action)}</:actions>
+              </UI.Data.error_state>
+            <% :empty -> %>
+              <UI.Data.empty_state variant="never" role="status">
+                <:title>No retention runs</:title>
+                Scheduled runs and confirmed prunes will appear here.
+              </UI.Data.empty_state>
+            <% :loaded -> %>
+              <.run_history
+                retention_summary={@retention_summary}
+                runs={@runs}
+                runs_count={@runs_count}
+                default_limit={@default_limit}
+                streamed={@streamed}
+                table_id={@table_id}
+              />
+          <% end %>
+        </section>
+      </div>
+      """
+    end
+
+    attr(:retention_summary, :map, required: true)
     attr(:runs, :any, required: true)
     attr(:runs_count, :integer, required: true)
     attr(:default_limit, :integer, required: true)
@@ -16,51 +91,35 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def run_history(assigns) do
       ~H"""
-              <section class="tl-summary-grid" aria-label="Retention window health">
-                <div class="tl-card--metric">
-                  <span class="tl-card__metric-label">Latest run</span>
-                  <strong class="tl-card__metric"><%= @retention_summary.latest_status %></strong>
-                </div>
-                <div class="tl-card--metric">
-                  <span class="tl-card__metric-label">Latest completed run</span>
-                  <strong class="tl-card__metric"><%= @retention_summary.latest_completed %></strong>
-                </div>
-                <div class="tl-card--metric">
-                  <span class="tl-card__metric-label">Recorded rows deleted in finished runs</span>
-                  <strong class="tl-card__metric"><%= if is_nil(@retention_summary.total_deleted), do: "Not recorded", else: @retention_summary.total_deleted %></strong>
-                  <p class="tl-hint">Active runs are excluded. Failed-run counts are last recorded checkpoints and may be incomplete.</p>
-                  <p :if={@retention_summary.missing_deletion_counts > 0 and not is_nil(@retention_summary.total_deleted)} class="tl-hint" data-testid="retention-missing-count-note">
-                    Known recorded counts only; <%= @retention_summary.missing_deletion_counts %> <%= if @retention_summary.missing_deletion_counts == 1, do: "run has", else: "runs have" %> no deletion count.
-                  </p>
-                </div>
-                <div class="tl-card--metric" data-status={if @retention_summary.failure_count > 0, do: "danger"}>
-                  <span class="tl-card__metric-label">Failures</span>
-                  <strong class="tl-card__metric">
+              <section class="tl-retention-run-summary" aria-label="Retention window health">
+                <UI.Display.stat_tile label="Latest run" value={@retention_summary.latest_status} />
+                <UI.Display.stat_tile label="Latest completed run" value={@retention_summary.latest_completed} />
+                <UI.Display.stat_tile
+                  label="Recorded rows deleted in finished runs"
+                  value={@retention_summary.total_deleted || "Not recorded"}
+                />
+                <UI.Display.stat_tile label="Failures" numeric status={if @retention_summary.failure_count > 0, do: "danger"}>
+                  <:value_content>
                     <%= if @retention_summary.first_failed_dom_id do %>
-                      <a href={"##{@retention_summary.first_failed_dom_id}"} class="tl-link tl-link--deep"><%= @retention_summary.failure_count %></a>
+                      <UI.Actions.link href={"##{@retention_summary.first_failed_dom_id}"}><%= @retention_summary.failure_count %></UI.Actions.link>
                     <% else %>
                       <%= @retention_summary.failure_count %>
                     <% end %>
-                  </strong>
-                </div>
+                  </:value_content>
+                </UI.Display.stat_tile>
               </section>
 
-              <%!-- Signal-to-chrome rule: no status alert and no
-              "destructive action" self-label here. The stat cards above already carry
-              latest status + failure count (with a danger state and a deep link), and
-              the type-to-confirm prune modal delivers the destructive warning at the
-              point of action — restating either as banner prose is chrome. --%>
-
-
-              <%!-- Retention is a recent-only, low-volume view, not a keyset pager.
-                    Report the actual rendered count
-                    (never over-claim against a short table) and, when the cap is hit,
-                    interpolate the real @default_limit rather than a hardcoded literal. --%>
-              <p class="tl-status" role="status" aria-live="polite">
+              <p class="tl-hint tl-retention-run-note">
+                Deletion totals exclude active runs. Counts from failed runs may be incomplete.
+                <span :if={@retention_summary.missing_deletion_counts > 0 and not is_nil(@retention_summary.total_deleted)} data-testid="retention-missing-count-note">
+                  Recorded counts are incomplete. <%=  @retention_summary.missing_deletion_counts %> <%= if @retention_summary.missing_deletion_counts == 1, do: "run has", else: "runs have" %> no deletion count.
+                </span>
+              </p>
+              <p class="tl-status tl-retention-run-count" role="status">
                 <%= if @runs_count >= @default_limit do %>
-                  Showing the most recent <%= @default_limit %> retention runs (newest first).
+                  Latest <%= @default_limit %> runs, newest first
                 <% else %>
-                  Showing the most recent <%= @runs_count %> <%= if @runs_count == 1, do: "retention run", else: "retention runs" %> (newest first).
+                  <%= @runs_count %> <%= if @runs_count == 1, do: "run", else: "runs" %><%= if @runs_count > 1, do: ", newest first" %>
                 <% end %>
               </p>
               <div class="tl-table-wrap" data-testid="retention-runs-table">
@@ -74,7 +133,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   data-testid="retention-runs-table-el"
                 >
                   <:col :let={{_dom_id, run}} label="Run">
-                    <UI.Display.ref value={"retention_run/#{run.id}"} kind="actor" copy_label="Copy retention run id" />
+                    <UI.Display.ref
+                      value={"retention_run/#{run.id}"}
+                      display_value={Presentation.truncate_middle(run.id, 24)}
+                      inline
+                      copy_label="Copy retention run id"
+                    />
                   </:col>
                   <:col :let={{_dom_id, run}} label="Status">
                     <span class={["tl-chip", Presentation.status_modifier(run.status)]}><%= Presentation.status_label(run.status) %></span>
@@ -87,7 +151,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                         <%= failure_summary(run) %>
                       </span>
                     <% else %>
-                      <span class="tl-muted">No additional outcome details</span>
+                      <span class="tl-muted" aria-hidden="true">—</span>
+                      <span class="tl-sr-only">No additional outcome details</span>
                     <% end %>
                   </:col>
                   <:col :let={{_dom_id, run}} label="Date">
@@ -99,12 +164,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       <span class="tl-muted">No start time recorded</span>
                     <% end %>
                   </:col>
-                  <:action :let={{_dom_id, _run}}>
-                    <.link :if={@retention_actions.evidence_path} navigate={@retention_actions.evidence_path} class="tl-button tl-button--compact tl-button--secondary">
-                      <Threadline.OperatorSurface.Components.Icon.icon name={:evidence} class="tl-button__icon" />
-                      Review evidence
-                    </.link>
-                  </:action>
                 </UI.Data.data_table>
               </div>
       """
@@ -115,20 +174,28 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def retention_preview(assigns) do
       ~H"""
-      <p :if={@state == :loading} role="status">Previewing retention estimates…</p>
-      <p :if={@state == :error} class="tl-alert tl-alert--error" role="alert">Retention preview is unavailable. No counts are shown and a prune cannot be started from this view. Refresh the history and try the preview again; if it keeps failing, contact your administrator.</p>
-      <section :if={@state == :ready and @preview} class="tl-card" data-testid="retention-preview" aria-label="Retention preview">
-        <h2 class="tl-card__title">Retention preview</h2>
-        <dl>
-          <dt>Estimated AuditChange candidates</dt><dd><%= @preview.result.deleted_changes %></dd>
-          <dt>Estimated empty AuditTransaction candidates</dt>
-          <dd :if={@preview.policy.delete_empty_transactions}><%= @preview.result.deleted_transactions %></dd>
-          <dd :if={not @preview.policy.delete_empty_transactions}>Empty-transaction cleanup is disabled, so empty AuditTransaction candidates are not included in this estimate.</dd>
+      <p :if={@state == :loading} class="tl-hint" role="status">Calculating the retention estimate…</p>
+      <UI.Display.alert :if={@state == :error} variant="error">
+        Retention preview is unavailable. Try the preview again or contact your administrator if it keeps failing.
+      </UI.Display.alert>
+      <div :if={@state == :ready and @preview} class="tl-retention-estimate" data-testid="retention-preview" role="group" aria-label="Retention preview">
+        <h3 class="tl-retention-estimate__title">Estimated removals</h3>
+        <dl class="tl-retention-estimate__counts">
+          <div>
+            <dt>Audit changes</dt>
+            <dd>{@preview.result.deleted_changes}</dd>
+          </div>
+          <div>
+            <dt>Empty transactions</dt>
+            <dd :if={@preview.policy.delete_empty_transactions}>{@preview.result.deleted_transactions}</dd>
+            <dd :if={not @preview.policy.delete_empty_transactions} class="tl-retention-estimate__disabled">Cleanup disabled</dd>
+          </div>
         </dl>
-        <p>Preview generated at <time datetime={DateTime.to_iso8601(@preview.generated_at)}><%= Calendar.strftime(@preview.generated_at, "%Y-%m-%d %H:%M:%S.%f") %> UTC</time>.</p>
-        <p>All eligible history in the worker's configured Threadline audit store is included. The current user or tenant scope does not narrow this estimate.</p>
-        <p>These counts are sequential estimates, not a snapshot. History and settings may change before the run. The worker recomputes its cutoff later; batch limits apply to the run, not these counts. Actual removals may differ.</p>
-      </section>
+        <p class="tl-hint tl-retention-estimate__note">
+          Estimated <time datetime={DateTime.to_iso8601(@preview.generated_at)} title={Presentation.exact_time(@preview.generated_at)}>{Presentation.human_time(@preview.generated_at)}</time>.
+          The run recalculates the cutoff and applies batch limits. Actual removals may differ from this estimate.
+        </p>
+      </div>
       """
     end
 

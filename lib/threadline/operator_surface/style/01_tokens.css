@@ -167,6 +167,7 @@
     --tl-motion-fast: 120ms;
     --tl-motion-base: 180ms;
     --tl-motion-slow: 240ms;
+    --tl-motion-spin: 850ms;
     --tl-motion-distance-sm: 8px;
     --tl-motion-distance-md: 16px;
     --tl-motion-stagger: 40ms;

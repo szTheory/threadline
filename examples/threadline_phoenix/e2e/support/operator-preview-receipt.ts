@@ -246,7 +246,8 @@ async function provePreview(url: string, browser: Browser): Promise<OperatorPrev
       await page.goto(route, { waitUntil: "domcontentloaded" });
       await expect(page.locator(".threadline-ui")).toBeVisible();
       await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-      if (new URL(page.url()).pathname !== new URL(route, url).pathname) throw new Error(`Authenticated route did not stay on its deep link: ${route}`);
+      const destination = route === "/audit" ? "/audit/timeline" : route;
+      if (new URL(page.url()).pathname !== destination) throw new Error(`Authenticated route did not reach its destination: ${route}`);
     }
     await Promise.all(pending);
     if (assetErrors.length) throw new Error(`Preview asset capture failed: ${assetErrors.join("; ")}`);

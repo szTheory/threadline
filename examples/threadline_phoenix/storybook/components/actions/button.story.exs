@@ -8,6 +8,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.ButtonStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Button component variations"),
       body:
@@ -30,7 +34,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.ButtonStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent">
       <.psb-variation />
     </.threadline_preview>
     """
@@ -38,78 +42,55 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.ButtonStory do
 
   def variations do
     button = Fixtures.component_assigns("primitives").button
-    long_label = Fixtures.sample("long_string")
 
     [
       %Variation{
         id: :primary,
-        description: "Primary button for opening an audit transaction.",
-        note:
-          "Uses the existing primary_label fixture. The preview has no host mutation attached.",
+        description: "Primary action",
         attributes: %{variant: "primary"},
-        slots: [button.primary_label]
+        slots: ["Apply"]
+      },
+      %Variation{
+        id: :primary_with_icon,
+        description: "Primary action with an icon",
+        attributes: %{variant: "primary", icon: :search},
+        slots: ["Apply filters"]
       },
       %Variation{
         id: :secondary,
-        description: "Secondary button for refreshing a timeline.",
-        note:
-          "Uses a stable operator-facing label; no refresh request is issued from this preview.",
+        description: "Secondary action",
         attributes: %{variant: "secondary"},
-        slots: ["Refresh Timeline"]
+        slots: ["Use public schema"]
       },
       %Variation{
-        id: :quiet_primary,
-        description: "Quiet primary action for reviewing an audit action.",
-        note: "Uses the production quiet-primary variant without adding a host action.",
-        attributes: %{variant: "quiet-primary"},
-        slots: ["Review Audit Action"]
-      },
-      %Variation{
-        id: :danger,
-        description: "Danger action shown beside a destructive operation.",
-        note: "The preview button is inert and does not invoke retention or deletion.",
-        attributes: %{variant: "danger"},
-        slots: ["Prune old Audit Changes"]
+        id: :retry_row_history,
+        description: "Secondary action with an icon",
+        attributes: %{variant: "secondary", icon: :refresh},
+        slots: ["Retry row history"]
       },
       %Variation{
         id: :ghost,
-        description: "Low-emphasis ghost action for dismissing a local choice.",
-        note: "The label is illustrative; this static button does not dismiss a host workflow.",
+        description: "Ghost action",
         attributes: %{variant: "ghost"},
         slots: ["Cancel"]
       },
       %Variation{
-        id: :icon,
-        description: "Compact icon action with an explicit accessible name.",
-        note:
-          "The icon is decorative; the accessible name is supplied by the host as More actions.",
-        attributes: %{variant: "icon", "aria-label": "More actions"},
-        slots: [
-          ~s|<svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>|
-        ]
+        id: :ghost_with_icon,
+        description: "Ghost action with an icon",
+        attributes: %{variant: "ghost", icon: :search},
+        slots: ["View activity"]
       },
       %Variation{
-        id: :compact,
-        description: "Compact-spacing button that retains the standard hit area.",
-        note: "Uses the production compact modifier without changing the component contract.",
-        attributes: %{compact: true},
-        slots: ["Quick filters"]
+        id: :danger,
+        description: "Destructive action",
+        attributes: %{variant: "danger"},
+        slots: ["Prune now"]
       },
       %Variation{
         id: :disabled,
-        description: "Disabled refresh button while its source is unavailable.",
-        note:
-          "Uses the existing disabled_label fixture; disabled state is a real native attribute, not a simulated request failure.",
+        description: "Export history refresh unavailable",
         attributes: %{variant: "secondary", disabled: true},
         slots: [button.disabled_label]
-      },
-      %Variation{
-        id: :long_label,
-        description: "Primary button with a long audit transaction label.",
-        note:
-          "Uses the long_string fixture to check wrapping at narrow widths; it remains an inert static preview.",
-        attributes: %{variant: "primary"},
-        slots: [long_label]
       }
     ]
   end

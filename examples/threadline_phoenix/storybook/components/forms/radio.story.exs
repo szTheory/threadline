@@ -8,6 +8,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.RadioStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Radio component variations"),
       body:
@@ -17,8 +21,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.RadioStory do
         The static examples do not submit an export request.
 
         Fixture provenance: the ordinary export choices come from
-        `Fixtures.component_assigns("forms").radio`; long labels use
-        `Fixtures.sample("long_string")` and `Fixtures.sample("non_ascii")`.
+        `Fixtures.component_assigns("forms").radio`; the longer choices describe realistic export scopes.
         """)
     }
   end
@@ -31,7 +34,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.RadioStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent">
       <.psb-variation />
     </.threadline_preview>
     """
@@ -41,15 +44,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.RadioStory do
     options = Enum.map(Fixtures.component_assigns("forms").radio.options, &{&1, &1})
 
     long_options = [
-      {"Audit: #{Fixtures.sample("long_string")}", "long-audit-context"},
-      {"Subject: #{Fixtures.sample("non_ascii")}", "unicode-subject"}
+      {"Ticket history and internal notes for compliance review", "long-audit-context"},
+      {"Retours et remboursements · équipe de Montréal", "unicode-subject"}
     ]
 
     [
       %Variation{
         id: :selected,
         description: "CSV selected from the ordinary export format choices.",
-        note: "The shared radio fixture supplies both CSV and NDJSON choices.",
         attributes: %{
           "aria-label": "Export format",
           name: "export_format_selected",
@@ -60,7 +62,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.RadioStory do
       %Variation{
         id: :unselected,
         description: "No export format selected yet.",
-        note: "The supported nil value leaves both native radio options unchecked.",
         attributes: %{
           "aria-label": "Export format",
           name: "export_format_unselected",
@@ -71,7 +72,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.RadioStory do
       %Variation{
         id: :disabled,
         description: "Selected export format with both radio options disabled.",
-        note: "The disabled state is applied to each native radio input.",
         attributes: %{
           "aria-label": "Export format",
           name: "export_format_disabled",
@@ -83,7 +83,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.RadioStory do
       %Variation{
         id: :long_labels,
         description: "Long and non-ASCII labels wrap without losing option names.",
-        note: "Uses the shared long_string and non_ascii samples as radio labels.",
         attributes: %{
           "aria-label": "Audit context",
           name: "audit_context_long_labels",

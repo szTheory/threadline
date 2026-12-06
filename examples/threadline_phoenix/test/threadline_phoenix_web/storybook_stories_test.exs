@@ -10,10 +10,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   @wrapper_glob "lib/threadline_phoenix_web/storybook/**/*.{ex,exs}"
 
   @categories [
-    {"Foundations", "foundations"},
-    {"Components", "components"},
-    {"States", "states"},
-    {"Groups", "groups"},
+    {"Primitives", "components"},
+    {"Patterns", "groups"},
+    {"Sections", "sections"},
     {"Screens", "screens"},
     {"User Flows", "user_flows"}
   ]
@@ -60,26 +59,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
      "pagination_boundary"}
   ]
 
-  @group_story_ids [
-    "group.toolbar.current",
-    "group.data-panel.current",
-    "group.detail-header.current",
-    "group.modal-destructive.current",
-    "group.offline.current",
-    "group.permission-denied.current"
-  ]
+  @group_story_ids ["group.detail-header.current"]
 
   @focused_group_contracts [
-    {
-      "toolbar",
-      "group.toolbar.current",
-      "group.toolbar.current",
-      "groups/toolbar.story.exs",
-      "/dev/storybook/groups/toolbar",
-      ThreadlinePhoenixWeb.Storybook.Groups.ToolbarStory,
-      "UI.Page.toolbar",
-      "Apply filters"
-    },
     {
       "detail_header",
       "group.detail-header.current",
@@ -88,47 +70,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "/dev/storybook/groups/detail_header",
       ThreadlinePhoenixWeb.Storybook.Groups.DetailHeaderStory,
       "UI.Page.detail_header",
-      "Transaction detail group"
-    },
-    {
-      "data_panel",
-      "group.data-panel.current",
-      "group.data_panel.current",
-      "groups/data_panel.story.exs",
-      "/dev/storybook/groups/data_panel",
-      ThreadlinePhoenixWeb.Storybook.Groups.DataPanelStory,
-      "UI.Data.data_panel",
-      "ticket:4521"
-    },
-    {
-      "modal_destructive",
-      "group.modal-destructive.current",
-      "group.modal_destructive.current",
-      "groups/modal_destructive.story.exs",
-      "/dev/storybook/groups/modal_destructive",
-      ThreadlinePhoenixWeb.Storybook.Groups.ModalDestructiveStory,
-      "UI.Overlay.modal",
-      "Prune records permanently"
-    },
-    {
-      "offline",
-      "group.offline.current",
-      "group.offline.current",
-      "groups/offline.story.exs",
-      "/dev/storybook/groups/offline",
-      ThreadlinePhoenixWeb.Storybook.Groups.OfflineStory,
-      "UI.Overlay.reconnect_banner",
-      "Retry while reconnecting"
-    },
-    {
-      "permission_denied",
-      "group.permission-denied.current",
-      "group.permission_denied.current",
-      "groups/permission_denied.story.exs",
-      "/dev/storybook/groups/permission_denied",
-      ThreadlinePhoenixWeb.Storybook.Groups.PermissionDeniedStory,
-      "UI.Data.data_state",
-      "You do not have access to this audit data"
+      "Reply added"
     }
   ]
 
@@ -161,7 +103,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     for path <- story_paths do
       source = File.read!(path)
-      assert source =~ "def doc do", "#{path} must keep native Storybook documentation"
+
+      assert source =~ ~r/^\s*def doc(?: do|,)/m,
+             "#{path} must keep native Storybook documentation"
 
       refute source =~ "preview_section",
              "#{path} must not render story annotations in product UI"
@@ -185,13 +129,40 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert story_paths != [], "the pinned scanner must discover at least one story"
     assert "/components/actions/button" in story_paths
 
+    backend = ThreadlinePhoenixWeb.Storybook
+    refute Enum.any?(backend.flat_list(), &String.starts_with?(&1.path, "/components/guides"))
+
+    archived_paths = ~w(
+      /components/data/data_panel /components/data/stale_banner /components/forms/combobox
+      /components/forms/field /components/forms/label
+      /components/forms/error_summary /components/forms/radio /components/forms/switch
+      /components/page/tabs
+    )
+
+    assert Enum.map(backend.leaves(), & &1.path) ==
+             Enum.reject(
+               story_paths,
+               &(&1 in archived_paths or String.starts_with?(&1, "/components/guides/"))
+             )
+
+    for path <- archived_paths do
+      assert {:ok, _story} = backend.load_story(String.trim_leading(path, "/"))
+    end
+
+    assert {:ok, _guide} = backend.load_story("components/guides/actions_display_page")
+
+    for category <- ~w(actions display forms data page overlays) do
+      path = "components/#{category}"
+      assert {:ok, directory} = backend.load_story(path)
+      assert backend.storybook_path(directory) == "/#{path}"
+    end
+
     assert Enum.map(Enum.sort_by(root.entries, & &1.index), &{&1.name, &1.path, &1.index}) == [
-             {"Foundations", "/foundations", 0},
-             {"Components", "/components", 1},
-             {"States", "/states", 2},
-             {"Groups", "/groups", 3},
-             {"Screens", "/screens", 4},
-             {"User Flows", "/user_flows", 5}
+             {"User Flows", "/user_flows", 0},
+             {"Screens", "/screens", 1},
+             {"Sections", "/sections", 2},
+             {"Patterns", "/groups", 3},
+             {"Primitives", "/components", 4}
            ]
 
     assert Path.wildcard(Path.join(content_path, "**/index.exs")) == [],
@@ -212,16 +183,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert components, "the current scanner tree must retain the Components folder"
 
     for {relative_index, folder_path, expected_name, expected_index} <- [
-          {"components/_.index.exs", "/components", "Components", 1},
+          {"components/_.index.exs", "/components", "Primitives", 4},
           {"components/actions/_.index.exs", "/components/actions", "Actions", 0},
           {"components/display/_.index.exs", "/components/display", "Display", 1},
           {"components/forms/_.index.exs", "/components/forms", "Forms", 2},
           {"components/data/_.index.exs", "/components/data", "Data", 3},
           {"components/page/_.index.exs", "/components/page", "Page", 4},
           {"components/overlays/_.index.exs", "/components/overlays", "Overlays", 5},
-          {"groups/_.index.exs", "/groups", "Groups", 3},
-          {"foundations/_.index.exs", "/foundations", "Foundations", 0},
-          {"states/_.index.exs", "/states", "States", 2}
+          {"groups/_.index.exs", "/groups", "Patterns", 3}
         ] do
       folder = Enum.find(PhoenixStorybook.Entries.flat_list(tree), &(&1.path == folder_path))
 
@@ -277,6 +246,32 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert catalog_story_routes == discovered_story_routes,
            "every inventory story source must resolve to one scanner-discovered route"
+
+    for path <- story_paths do
+      assert {:ok, story} =
+               ThreadlinePhoenixWeb.Storybook.load_story(String.trim_leading(path, "/"))
+
+      case story.doc() do
+        nil ->
+          :ok
+
+        %PhoenixStorybook.Stories.Doc{body: nil} ->
+          :ok
+
+        caption when is_binary(caption) ->
+          refute String.contains?(String.trim(caption), "\n\n"), path
+
+        %PhoenixStorybook.Stories.Doc{body: body} when path == "/sections/coverage_verdict" ->
+          assert body =~ "/dev/storybook/sections/coverage_table"
+
+        _ ->
+          flunk("#{path} puts source notes in the visible story documentation")
+      end
+
+      if story.storybook_type() == :component do
+        assert Enum.all?(story.variations(), &is_nil(&1.note)), path
+      end
+    end
   end
 
   test "Phase260 Button story owns its production renderer and linkable variations" do
@@ -285,7 +280,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/actions/button.story.exs",
       Threadline.OperatorSurface.UI.Actions,
       :button,
-      ~w(primary secondary quiet_primary danger ghost icon compact disabled long_label)a
+      ~w(primary primary_with_icon secondary retry_row_history ghost ghost_with_icon danger disabled)a
     )
 
     assert_component_story_contract!(
@@ -293,7 +288,15 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/actions/icon_button.story.exs",
       Threadline.OperatorSurface.UI.Actions,
       :icon_button,
-      ~w(default disabled long_label)a
+      ~w(default disabled)a
+    )
+
+    assert_component_story_contract!(
+      ThreadlinePhoenixWeb.Storybook.Components.Actions.DisclosureButtonStory,
+      "components/actions/disclosure_button.story.exs",
+      Threadline.OperatorSurface.UI.Actions,
+      :disclosure_button,
+      ~w(collapsed expanded dialog disabled narrow)a
     )
 
     link_story = ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory
@@ -307,14 +310,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert {:arity, 1} = :erlang.fun_info(link_renderer, :arity)
 
     link_variations = apply(link_story, :variations, [])
-    assert Enum.map(link_variations, & &1.id) == ~w(deep back long_reference)a
+    assert Enum.map(link_variations, & &1.id) == [:retention_runs]
 
     assert Enum.all?(
              link_variations,
              &(is_binary(&1.description) and String.trim(&1.description) != "")
            )
 
-    assert Enum.all?(link_variations, &(is_binary(&1.note) and String.trim(&1.note) != ""))
+    assert Enum.all?(link_variations, &is_nil(&1.note))
 
     link_source = story_file!("components/actions/link.story.exs")
     assert link_source =~ "def function, do: &LinkAdapter.threadline_link/1"
@@ -332,7 +335,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
 
     components_index = catalog_source_file!("storybook-components-branch")
-    assert root_index =~ ~s|entry("components"), do: [name: "Components"|
+    assert root_index =~ ~s|entry("components"), do: [name: "Primitives"|
     assert actions_index =~ ~s|entry("button"), do: [name: "Button"|
     assert actions_index =~ ~s|entry("icon_button"), do: [name: "Icon Button"|
     assert actions_index =~ ~s|entry("link"), do: [name: "Link"|
@@ -353,7 +356,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for {story, path, function, variation_ids} <- [
           {ThreadlinePhoenixWeb.Storybook.Components.Display.BadgeStory,
            "components/display/badge.story.exs", :badge,
-           ~w(info warning danger success accent muted neutral long_text)a},
+           ~w(info warning danger success accent muted)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.AlertStory,
            "components/display/alert.story.exs", :alert,
            ~w(info warning success error long_text)a},
@@ -362,18 +365,20 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           {ThreadlinePhoenixWeb.Storybook.Components.Display.SpinnerStory,
            "components/display/spinner.story.exs", :spinner, ~w(default status_context)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.AvatarStory,
-           "components/display/avatar.story.exs", :avatar, ~w(default descriptive_alt)a},
+           "components/display/avatar.story.exs", :avatar, ~w(default descriptive_alt slate)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.CardStory,
-           "components/display/card.story.exs", :card, ~w(title_body with_actions warning)a},
+           "components/display/card.story.exs", :card, ~w(title_body with_actions)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.StackStory,
            "components/display/stack.story.exs", :stack, ~w(stack section inline tight)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.ClusterStory,
-           "components/display/cluster.story.exs", :cluster,
-           ~w(start between end wrapping_long_content)a},
+           "components/display/cluster.story.exs", :cluster, ~w(start end)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.StatTileStory,
            "components/display/stat_tile.story.exs", :stat_tile, ~w(zero one many long_label)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.RefStory,
            "components/display/ref.story.exs", :ref, ~w(ordinary long_id non_ascii null_value)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Display.FullValueStory,
+           "components/display/full_value.story.exs", :full_value,
+           ~w(correlation_id request_context)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.KvStory,
            "components/display/kv.story.exs", :kv,
            ~w(populated null_fields timezone_boundary long_values)a},
@@ -404,25 +409,25 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           {"cluster", "Cluster", 7},
           {"stat_tile", "Stat Tile", 8},
           {"ref", "Reference", 9},
-          {"kv", "Key Value", 10},
-          {"code_block", "Code Block", 11}
+          {"full_value", "Full Value", 10},
+          {"kv", "Key Value", 11},
+          {"code_block", "Code Block", 12}
         ] do
       assert display_index =~ "entry(\"#{slug}\"), do: [name: \"#{label}\", index: #{index}]"
     end
 
     badge_source = story_file!("components/display/badge.story.exs")
-    assert badge_source =~ "Fixtures.sample(\"long_string\")"
-    assert badge_source =~ "Fixtures.sample(\"non_ascii\")"
+
+    assert badge_source =~
+             ~s({:warning, "Deployed redaction policy unavailable", "Could not inspect"})
+
+    refute badge_source =~ ":long_text"
 
     alert_source = story_file!("components/display/alert.story.exs")
     assert alert_source =~ "role=alert"
-    assert alert_source =~ "Fixtures.sample(\"long_string\")"
-    assert alert_source =~ "Fixtures.sample(\"non_ascii\")"
 
-    display_component_source =
-      File.read!("../../lib/threadline/operator_surface/ui/display.ex")
-
-    assert display_component_source =~ ~s|role="alert"|
+    assert alert_source =~
+             "Helpers.unknown_table_message(\"東京_support_ticket_delivery_attempts_archive\""
 
     spinner_source = story_file!("components/display/spinner.story.exs")
     assert spinner_source =~ ~s|role="status" aria-live="polite"|
@@ -430,37 +435,37 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert spinner_source =~ ~s|"aria-hidden": "true"|
 
     avatar_source = story_file!("components/display/avatar.story.exs")
-    assert avatar_source =~ "data:image/svg+xml,%3Csvg"
-    assert avatar_source =~ "Support operator avatar placeholder"
+    assert avatar_source =~ "data:image/svg+xml,"
+    assert avatar_source =~ ~s(alt: "Maya Chen")
+    assert avatar_source =~ ~s(tooltip_id: "avatar-maya-chen-name")
 
     display_styles =
       File.read!("../../lib/threadline/operator_surface/style/06_layout_primitives.css")
 
     assert display_styles =~ ".tl-spinner"
-    assert display_styles =~ "width: var(--tl-space-4)"
+    assert display_styles =~ "animation: tl-spin var(--tl-motion-spin) linear infinite"
     assert display_styles =~ ".tl-avatar"
     assert display_styles =~ "width: var(--tl-space-10)"
 
     card_source = story_file!("components/display/card.story.exs")
 
-    for slot <- ~w(title meta actions) do
+    for slot <- ~w(title actions) do
       assert card_source =~ "<:#{slot}>"
     end
 
     assert card_source =~ "Threadline.OperatorSurface.UI.Actions.button"
 
     stat_tile_source = story_file!("components/display/stat_tile.story.exs")
-    assert stat_tile_source =~ "Fixtures.sample(\"zero_count\").count"
-    assert stat_tile_source =~ "Fixtures.operations_exports(:ordinary).jobs_count"
-    assert stat_tile_source =~ "Fixtures.operations_exports(:many).jobs_count"
-    assert stat_tile_source =~ "Fixtures.sample(\"long_string\")"
-    assert stat_tile_source =~ "they do not read the host database"
+    assert stat_tile_source =~ "Fixtures.operations_retention(:ordinary).retention_summary"
+    assert stat_tile_source =~ "Fixtures.operations_retention(:many).retention_summary"
+    assert stat_tile_source =~ "Fixtures.operations_retention(:long_text).retention_summary"
+    assert stat_tile_source =~ "Recorded rows deleted in finished runs"
 
     ref_source = story_file!("components/display/ref.story.exs")
-    assert ref_source =~ "Fixtures.sample(\"long_id\")"
-    assert ref_source =~ "Fixtures.sample(\"non_ascii\")"
+    assert ref_source =~ "Fixtures.replydock_correlation_refs()"
     assert ref_source =~ "null_fields.previous"
-    assert ref_source =~ "Copy long Audit Change reference"
+    assert ref_source =~ "inline: true"
+    assert ref_source =~ "Copy correlation ID"
 
     kv_source = story_file!("components/display/kv.story.exs")
     assert kv_source =~ "null_fields.current"
@@ -468,22 +473,26 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert kv_source =~ "timezone.local"
     assert kv_source =~ "Fixtures.sample(\"long_string\")"
     assert kv_source =~ "Fixtures.sample(\"non_ascii\")"
-    assert kv_source =~ "they do not read host records"
+    assert kv_source =~ "Fixtures.acme_4521_transaction()"
 
     code_block_source = story_file!("components/display/code_block.story.exs")
     assert code_block_source =~ "Fixtures.sample(\"long_string\")"
     assert code_block_source =~ "Fixtures.sample(\"non_ascii\")"
     assert code_block_source =~ "null_fields.current"
-    assert code_block_source =~ "&#123;\\\"audit_action\\\""
-    assert code_block_source =~ "&#123;\\\"previous\\\":null"
+
+    [ordinary, _, _, null_value] =
+      ThreadlinePhoenixWeb.Storybook.Components.Display.CodeBlockStory.variations()
+
+    assert String.starts_with?(ordinary.attributes.text, "{\n  ")
+    assert Jason.decode!(ordinary.attributes.text)["audit_action"] == "ticket.reopened"
+    assert %{"previous" => nil} = Jason.decode!(null_value.attributes.text)
     assert code_block_source =~ "It does not execute or fetch the represented data"
   end
 
   test "Phase260 Page component stories own their production renderers and variations" do
     for {story, path, function, variation_ids} <- [
           {ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory,
-           "components/page/page_header.story.exs", :page_header,
-           ~w(title_only with_actions long_title)a},
+           "components/page/page_header.story.exs", :page_header, ~w(title_only with_actions)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory,
            "components/page/pager.story.exs", :pager,
            ~w(zero one many older_boundary newer_boundary)a},
@@ -553,7 +562,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     page_header_source = story_file!("components/page/page_header.story.exs")
-    assert page_header_source =~ "Fixtures.sample(\"long_string\")"
+    assert page_header_source =~ "Refresh coverage"
     assert page_header_source =~ "Threadline.OperatorSurface.UI.Actions.button"
 
     pager_source = story_file!("components/page/pager.story.exs")
@@ -563,20 +572,20 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert pager_source =~ "older_boundary"
     assert pager_source =~ "newer_boundary"
     normalized_pager_source = Regex.replace(~r/\s+/, pager_source, " ")
-    assert normalized_pager_source =~ "do not update a mounted query"
+    assert normalized_pager_source =~ "the available directions in time"
 
     toolbar_source = story_file!("components/page/toolbar.story.exs")
     assert toolbar_source =~ "Fixtures.sample(\"disabled\")"
-    assert toolbar_source =~ "Fixtures.sample(\"long_string\")"
+    assert toolbar_source =~ "Use the full dot-separated action name."
     assert toolbar_source =~ "disabled>Apply filters"
-    assert toolbar_source =~ "static toolbar does not submit filters or query host records"
+    assert toolbar_source =~ "<:actions>"
 
     detail_header_source = story_file!("components/page/detail_header.story.exs")
-    assert detail_header_source =~ "Fixtures.sample(\"long_id\")"
-    assert detail_header_source =~ "Copy Audit Transaction reference"
+    assert detail_header_source =~ "Fixtures.replydock_correlation_refs().long"
+    assert detail_header_source =~ "Copy correlation ID"
     assert detail_header_source =~ "metadata"
     normalized_detail_header_source = Regex.replace(~r/\s+/, detail_header_source, " ")
-    assert normalized_detail_header_source =~ "clipboard content from a mounted record"
+    assert normalized_detail_header_source =~ "Click a correlation ID to copy its complete value."
 
     tabs_source = story_file!("components/page/tabs.story.exs")
     assert tabs_source =~ "def function, do: &UI.Page.tabs/1"
@@ -595,17 +604,17 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     segmented_source = story_file!("components/page/segmented_control.story.exs")
     assert segmented_source =~ "def function, do: &UI.Page.segmented_control/1"
-    assert segmented_source =~ "Dark"
-    assert segmented_source =~ "Light"
-    assert segmented_source =~ "System"
-    assert segmented_source =~ "Follow the system setting"
-    refute segmented_source =~ "phx-click=\""
+    assert segmented_source =~ "Actor activity window"
+    assert segmented_source =~ "segment(\"1h\", \"1\")"
+    assert segmented_source =~ "segment(\"24h\", \"24\", true)"
+    assert segmented_source =~ "segment(\"7d\", \"168\", true)"
+    assert segmented_source =~ "segment(\"30d\", \"720\")"
+    assert segmented_source =~ "phx-click={select_segment(@psb_variation_attrs[0][:id])}"
 
     for {source, expected_ids} <- [
           {tabs_source,
            ~w(storybook-tab-action storybook-tab-change storybook-tab-actor storybook-tab-action-alternate storybook-tab-change-alternate storybook-tab-actor-alternate storybook-tab-action-long storybook-tab-change-long storybook-tab-actor-long)},
-          {segmented_source,
-           ~w(Theme support Use a dark theme Use a light theme Follow the system setting)}
+          {segmented_source, ["Past 1 hour", "Past 24 hours", "Past 7 days", "Past 30 days"]}
         ] do
       assert Enum.all?(expected_ids, &String.contains?(source, &1))
     end
@@ -614,9 +623,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "Phase260 Form Label and Help stories own their renderers and native relationships" do
     for {story, path, function, variation_ids} <- [
           {ThreadlinePhoenixWeb.Storybook.Components.Forms.LabelStory,
-           "components/forms/label.story.exs", :label, ~w(ordinary long_text non_ascii)a},
+           "components/forms/label.story.exs", :label, [:ordinary]},
           {ThreadlinePhoenixWeb.Storybook.Components.Forms.HelpStory,
-           "components/forms/help.story.exs", :help, ~w(ordinary long_text non_ascii)a}
+           "components/forms/help.story.exs", :help, ~w(ordinary date_window)a}
         ] do
       assert_component_story_contract!(
         story,
@@ -635,14 +644,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     label_source = story_file!("components/forms/label.story.exs")
     assert label_source =~ "for: \"storybook-label-target-ordinary\""
-    assert label_source =~ "Fixtures.sample(\"long_string\")"
-    assert label_source =~ "Fixtures.sample(\"non_ascii\")"
+    assert label_source =~ "(/dev/storybook/components/forms/field)"
 
     help_source = story_file!("components/forms/help.story.exs")
     assert help_source =~ "aria-describedby="
-    assert help_source =~ "help-story-single-ordinary"
-    assert help_source =~ "Fixtures.sample(\"long_string\")"
-    assert help_source =~ "Fixtures.sample(\"non_ascii\")"
+    assert help_source =~ "help-story-single-"
+    assert help_source =~ "Times are in UTC."
+    assert help_source =~ "Fixtures.replydock_correlation_refs().ordinary"
 
     browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
 
@@ -667,13 +675,24 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "Phase260 Form Error, Input and Field stories own production controls and states" do
     for {story, path, function, variation_ids} <- [
           {ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorStory,
-           "components/forms/error.story.exs", :error, ~w(ordinary long_error)a},
+           "components/forms/error.story.exs", :error, ~w(ordinary required)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Forms.InputStory,
-           "components/forms/input.story.exs", :input,
-           ~w(text checkbox select textarea disabled long_value)a},
+           "components/forms/input.story.exs", :field,
+           ~w(text empty invalid long_value disabled suggestions)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Forms.CheckboxStory,
+           "components/forms/checkbox.story.exs", :field,
+           ~w(unchecked checked invalid long_label disabled)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Forms.TextareaStory,
+           "components/forms/textarea.story.exs", :field,
+           ~w(filled empty invalid multiline read_only)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Forms.SelectStory,
+           "components/forms/select.story.exs", :field,
+           ~w(unselected selected invalid unavailable long_option disabled)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Forms.DateTimeStory,
+           "components/forms/date_time.story.exs", :field,
+           ~w(selected open_ended at_minimum before_minimum disabled)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Forms.FieldStory,
-           "components/forms/field.story.exs", :field,
-           ~w(ordinary with_help invalid disabled empty_value)a}
+           "components/forms/field.story.exs", :field, [:ordinary]}
         ] do
       assert_component_story_contract!(
         story,
@@ -687,24 +706,28 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     forms_index = story_file!("components/forms/_.index.exs")
     assert forms_index =~ "entry(\"error\"), do: [name: \"Error\", index: 2]"
-    assert forms_index =~ "entry(\"input\"), do: [name: \"Input\", index: 3]"
+    assert forms_index =~ "entry(\"input\"), do: [name: \"Text input\", index: 3]"
     assert forms_index =~ "entry(\"field\"), do: [name: \"Field\", index: 4]"
 
     error_source = story_file!("components/forms/error.story.exs")
-    assert error_source =~ "Fixtures.component_assigns(\"forms\").error"
-    assert error_source =~ "Fixtures.sample(\"long_string\")"
+    assert error_source =~ ~s(aria-invalid="true")
+    assert error_source =~ "Choose an end time on or after the start time."
+    assert error_source =~ "Enter a name for this saved search."
 
     input_source = story_file!("components/forms/input.story.exs")
 
-    for fixture <- ~w(field checkbox select textarea disabled long_string) do
+    for fixture <- ~w(field correlation_id disabled long_value) do
       assert input_source =~ fixture
     end
 
+    refute input_source =~ ~s(type: "checkbox")
+    refute input_source =~ ~s(type: "select")
+    refute input_source =~ ~s(type: "textarea")
+
     field_source = story_file!("components/forms/field.story.exs")
 
-    for fixture <- ~w(field help error disabled empty_value aria-describedby) do
-      assert field_source =~ fixture
-    end
+    assert field_source =~ "(/dev/storybook/components/forms)"
+    assert input_source =~ "input-story-audited-tables"
 
     browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
 
@@ -755,15 +778,16 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     error_summary = story_file!("components/forms/error_summary.story.exs")
     assert error_summary =~ "mounted focus lifecycle"
     assert error_summary =~ "Fixture provenance"
-    assert error_summary =~ "Fixtures.sample(\"long_string\")"
+    assert error_summary =~ "support-history-90d"
 
     field_group = story_file!("components/forms/field_group.story.exs")
-    assert field_group =~ "Fixtures.component_assigns(\"forms\").checkbox"
-    assert field_group =~ "Fixtures.sample(\"long_string\")"
+    assert field_group =~ "Fixtures.replydock_correlation_refs().ordinary"
+    assert field_group =~ "Fixtures.acme_4521_transaction().changes"
+    assert field_group =~ "Search changes for a support incident (UTC)"
 
     radio = story_file!("components/forms/radio.story.exs")
     assert radio =~ "disabled: true"
-    assert radio =~ "Fixtures.sample(\"non_ascii\")"
+    assert radio =~ "équipe de Montréal"
 
     form_owner =
       File.read!(Path.expand("../../../../lib/threadline/operator_surface/ui/form.ex", __DIR__))
@@ -793,10 +817,17 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
   test "Actions, Display and Page guide is native documentation for every focused owner" do
     source = story_file!("components/guides/actions_display_page.story.exs")
-    [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""/s, source, capture: :all_but_first)
+
+    [doc] =
+      Regex.run(~r/(?:def source_doc do|def doc do)\s+"""(.*?)"""/s, source,
+        capture: :all_but_first
+      )
 
     links =
-      Regex.scan(~r/\]\((\/dev\/storybook\/components\/(?:actions|display|page)\/[^)]+)\)/, doc)
+      Regex.scan(
+        ~r/href="(\/dev\/storybook\/components\/(?:actions|display|page)\/[^"]+)"/,
+        source
+      )
       |> Enum.map(&List.last/1)
       |> Enum.sort()
 
@@ -810,7 +841,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       |> Enum.sort()
 
     assert links == expected_links
-    assert length(links) == 21
     assert doc =~ "Storybook documentation only."
     refute source =~ "threadline_preview"
     refute source =~ "<UI."
@@ -850,11 +880,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for term <- [
           "def doc do",
           "fixture provenance",
-          "accessibility",
-          "theme support",
           "Threadline.OperatorSurface.StressFixtures",
           "threadline_preview",
-          ".threadline-ui",
+          ~s(class="threadline-ui"),
           "data-tl-theme"
         ] do
       assert source =~ term, "expected story metadata or helper source to mention #{term}"
@@ -865,36 +893,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
-  test "Foundation and form stories keep notes in native docs and real samples in previews" do
-    stories = [
-      {"foundations/index.story.exs", "Foundation rules",
-       ["<UI.Page.page_header", "<UI.Display.alert"]}
-    ]
-
-    for {path, purpose, samples} <- stories do
-      source = story_file!(path)
-      [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
-      [template] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
-
-      assert doc =~ purpose,
-             "#{path} must place its section purpose in native Storybook documentation"
-
-      assert doc =~ "fixture provenance"
-      assert doc =~ "static examples"
-      assert source =~ "threadline_preview"
-
-      refute template =~ "preview_section",
-             "#{path} must not render Storybook notes as product UI"
-
-      for sample <- samples do
-        assert template =~ sample, "#{path} must retain the actual production sample #{sample}"
-      end
-    end
-
+  test "Form stories keep notes in native documentation" do
     form_guide = story_file!("components/guides/forms.story.exs")
 
     [form_doc] =
-      Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, form_guide, capture: :all_but_first)
+      Regex.run(~r/(?:def source_doc do|def doc do)\s+"""(.*?)"""\s+end/s, form_guide,
+        capture: :all_but_first
+      )
 
     assert form_doc =~ "Form component guide"
     assert form_doc =~ "Storybook documentation only."
@@ -906,49 +911,22 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert form_doc =~ "/dev/storybook/components/forms/#{component}"
     end
 
-    assert form_guide =~ ~s|~H"<div></div>"|
+    assert form_guide =~ "data-storybook-guide"
     refute form_guide =~ "threadline_preview"
     refute form_guide =~ "<UI.Form."
     refute form_guide =~ "preview_section"
   end
 
-  test "Foundations links focused owners and explains internal helpers in native documentation" do
-    source = story_file!("foundations/index.story.exs")
-    [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
-    [template] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
-
-    for href <- [
-          "/dev/storybook/components/display/badge",
-          "/dev/storybook/components/display/alert",
-          "/dev/storybook/components/display/ref",
-          "/dev/storybook/components/display/kv",
-          "/dev/storybook/components/display/code_block"
-        ] do
-      assert doc =~ href, "Foundation guidance must link directly to #{href}"
-    end
-
-    assert doc =~ "UI.Display.full_value/1"
-    assert doc =~ "UI.Display.value/1"
-    assert doc =~ "UI.Page.shell/1"
-    assert doc =~ "does not read active host settings"
-    assert template =~ "theme=\"dark\""
-    assert template =~ "theme=\"light\""
-    assert template =~ "foundation-body-sample"
-    assert template =~ "Threadline.OperatorSurface.UI.Display.badge/1"
-    refute template =~ "UI.Display.full_value"
-    refute template =~ "UI.Display.value"
-  end
-
   test "Disclosures is native overlay guidance with one focused owner per link" do
     source = story_file!("components/guides/overlays.story.exs")
-    doc = ThreadlinePhoenixWeb.Storybook.Components.Guides.OverlaysStory.doc()
+    doc = source_doc(ThreadlinePhoenixWeb.Storybook.Components.Guides.OverlaysStory)
     [template] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
 
     assert doc =~ "Overlay component directory"
     assert doc =~ "Storybook documentation only."
     assert doc =~ "deterministic Storybook content"
     assert doc =~ "do not establish"
-    assert template =~ "<div></div>"
+    assert template =~ "data-storybook-guide"
     refute source =~ "threadline_preview"
     refute source =~ "UI.Overlay."
     refute source =~ "UI.Display."
@@ -996,29 +974,37 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         Regex.scan(~r/def function,\s*do:\s*&([A-Za-z0-9_.]+)\/1/, source,
           capture: :all_but_first
         )
-        |> Enum.map(fn [function] -> {function <> "/1", path} end)
+        |> Enum.map(fn
+          ["LinkAdapter.threadline_link"] -> {"UI.Actions.link/1", path}
+          [function] -> {function <> "/1", path}
+        end)
       end)
       |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
 
     for {function, caller} <- calls do
       case function do
+        "UI.Form.field/1" ->
+          owners = Map.fetch!(owner_index, function)
+          inputs = ~w(checkbox date_time field input select textarea)
+
+          assert Enum.sort(owners) ==
+                   Enum.map(inputs, &"storybook/components/forms/#{&1}.story.exs")
+
         "UI.Display.value/1" ->
           assert caller == "storybook/screens/transactions/acme_4521_excerpt.story.exs"
           assert story_sources[caller] =~ "<UI.Display.value"
 
+        "UI.Data.empty_state/1" ->
+          flunk("Use an existing empty state owner for #{caller}")
+
+        "UI.Data.data_state/1" ->
+          flunk("Use the production loading renderer for #{caller}")
+
         _ ->
           owners = Map.get(owner_index, function, [])
 
-          assert owners != [],
-                 "#{function} rendered by #{caller} needs a focused component story owner"
-
-          if function == "UI.Data.data_state/1" do
-            assert length(owners) == 7,
-                   "each production reason for #{function} must have its own state story"
-          else
-            assert length(owners) == 1,
-                   "#{function} must have exactly one focused component owner, got #{inspect(owners)}"
-          end
+          assert length(owners) == 1,
+                 "#{function} rendered by #{caller} needs one focused component owner"
       end
     end
 
@@ -1051,100 +1037,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            )
   end
 
-  test "Phase260 semantic state entries are independent and the state page is native guidance" do
-    for {story, path, ids} <- [
-          {ThreadlinePhoenixWeb.Storybook.States.LoadingStory, "states/loading.story.exs",
-           ~w(loading)a},
-          {ThreadlinePhoenixWeb.Storybook.States.FallbackStory, "states/fallback.story.exs",
-           ~w(unknown_reason)a}
-        ] do
-      assert_component_story_contract!(
-        story,
-        path,
-        Threadline.OperatorSurface.UI.Data,
-        :data_state,
-        ids,
-        "Data",
-        true
-      )
-    end
-
-    states_index = story_file!("states/_.index.exs")
-
-    for {slug, label} <- [
-          {"loading", "Loading"},
-          {"no_data", "No Data"},
-          {"permission", "Permission"},
-          {"unavailable", "Unavailable"},
-          {"redacted", "Redacted"},
-          {"pruned", "Pruned"},
-          {"fallback", "Fallback Error"}
-        ] do
-      assert states_index =~ "entry(\"#{slug}\"), do: [name: \"#{label}\""
-    end
-
-    guide = story_file!("states/data_state.story.exs")
-    refute guide =~ "threadline_preview"
-    refute guide =~ "<UI."
-    assert guide =~ "UI.Data.data_state/1"
-
-    for owner <- [
-          "/dev/storybook/states/loading",
-          "/dev/storybook/states/no_data",
-          "/dev/storybook/states/permission",
-          "/dev/storybook/states/unavailable",
-          "/dev/storybook/states/redacted",
-          "/dev/storybook/states/pruned",
-          "/dev/storybook/states/fallback",
-          "/dev/storybook/components/data/empty_state",
-          "/dev/storybook/components/data/error_state",
-          "/dev/storybook/components/data/stale_banner",
-          "/dev/storybook/components/display/kv",
-          "/dev/storybook/components/page/pager",
-          "/dev/storybook/components/data/data_table"
-        ] do
-      assert guide =~ owner, "state guide must link the independent owner #{owner}"
-    end
-
-    loading = apply(ThreadlinePhoenixWeb.Storybook.States.LoadingStory, :variations, [])
-    assert hd(loading).attributes.id == "loading-story-single-loading"
-    assert hd(loading).attributes.reason == :loading
-
-    fallback = apply(ThreadlinePhoenixWeb.Storybook.States.FallbackStory, :variations, [])
-    assert hd(fallback).attributes.id == "fallback-story-single-unknown-reason"
-    assert hd(fallback).attributes.reason == :unknown
-
-    browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
-    assert browser_owner =~ "/dev/storybook/states/loading"
-    assert browser_owner =~ "/dev/storybook/states/fallback"
-    assert browser_owner =~ "loading-story-single-loading"
-    assert browser_owner =~ "fallback-story-single-unknown-reason"
-
-    focused_paths = browser_owner
-
-    [receipt_sources] =
-      Regex.run(~r/const phase260SourcePaths = \[(.*?)\];/s, browser_owner,
-        capture: :all_but_first
-      )
-
-    for route <- [
-          "/dev/storybook/states/data_state",
-          "/dev/storybook/states/loading",
-          "/dev/storybook/states/fallback"
-        ] do
-      assert focused_paths =~ route
-    end
-
-    assert receipt_sources =~ "storybookContentSourcePaths"
-  end
-
   test "Phase260 Toast and Reconnect Banner stories own their production renderers" do
     assert_component_story_contract!(
       ThreadlinePhoenixWeb.Storybook.Components.Overlays.ToastStory,
       "components/overlays/toast.story.exs",
       Threadline.OperatorSurface.UI.Overlay,
       :toast,
-      ~w(info warning error long_message)a,
+      ~w(info success warning error long_message)a,
       "Overlay",
       true
     )
@@ -1169,18 +1068,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert toast =~ "Fixtures.sample(\"stale\")"
     assert toast =~ "Fixtures.sample(\"long_string\")"
 
-    assert toast =~
-             "transform: translateZ(0); min-height: 20rem; width: min(360px, calc(100vw - var(--tl-space-8)));"
-
-    assert toast =~ "max-width: min(360px, calc(100% - var(--tl-space-8)));"
-    assert toast =~ "production viewport rule intact"
-    assert toast =~ "local preview"
+    assert toast =~ ~s|theme_mode="storybook"|
+    assert toast =~ ~s|kind: "success"|
 
     reconnect = story_file!("components/overlays/reconnect_banner.story.exs")
     assert reconnect =~ "data-phx-main"
     assert reconnect =~ "phx-error"
     assert reconnect =~ "phx-loading"
-    assert reconnect =~ "represent a LiveView socket state"
+    assert reconnect =~ ~s|theme_mode="storybook"|
 
     browser_owner = File.read!(Path.expand("../../e2e/tests/operator-storybook.spec.ts", __DIR__))
 
@@ -1211,10 +1106,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            ~w(closed open_preview long_content)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Overlays.DropdownStory,
            "components/overlays/dropdown.story.exs", :dropdown,
-           ~w(closed open_preview long_content)a},
+           ~w(closed open_preview long_content disabled)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Overlays.AccordionStory,
            "components/overlays/accordion.story.exs", :accordion,
-           ~w(collapsed expanded long_title)a}
+           ~w(multiple_sections collapsed expanded long_title)a}
         ] do
       assert_component_story_contract!(
         story,
@@ -1229,12 +1124,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     tooltip = story_file!("components/overlays/tooltip.story.exs")
     assert tooltip =~ "aria-describedby"
-    assert tooltip =~ "always emits its tooltip node"
+    assert tooltip =~ "aria-describedby={description_id}"
     assert tooltip =~ "Fixtures.sample(\"long_string\")"
     assert tooltip =~ "Fixtures.sample(\"non_ascii\")"
 
     popover = story_file!("components/overlays/popover.story.exs")
-    assert popover =~ "starts closed"
     assert popover =~ "Fixtures.sample(\"long_string\")"
     assert popover =~ "Fixtures.sample(\"non_ascii\")"
 
@@ -1247,8 +1141,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert overlay_renderer =~ "aria-haspopup=\"dialog\""
 
     dropdown = story_file!("components/overlays/dropdown.story.exs")
-    assert dropdown =~ "mounted Timeline"
-    assert dropdown =~ ~s|role=\\"menuitem\\" aria-disabled=\\"true\\"|
+    assert dropdown =~ ~s|JS.exec("data-tl-close"|
+    assert dropdown =~ ~s|role="menuitem" aria-disabled="true"|
     refute dropdown =~ "href=\\\"/audit/exports"
 
     overlays_index = story_file!("components/overlays/_.index.exs")
@@ -1318,7 +1212,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/data/data_table.story.exs",
       Threadline.OperatorSurface.UI.Data,
       :data_table,
-      ~w(zero one many repeated_labels long_values mixed_severity)a,
+      ~w(one many zero repeated_labels long_values mixed_severity)a,
       "Data",
       true
     )
@@ -1328,7 +1222,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/data/data_panel.story.exs",
       Threadline.OperatorSurface.UI.Data,
       :data_panel,
-      ~w(populated loading empty error stale)a,
+      ~w(populated loading empty error stale no_data permission unavailable)a,
       "Data",
       true
     )
@@ -1344,8 +1238,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     table = story_file!("components/data/data_table.story.exs")
 
-    assert table =~ ~s|def container, do: {:div, class: "tl-table-wrap"}|
-    assert table =~ ~r/<.threadline_preview theme="dark">\s*<.psb-variation/
+    assert table =~
+             ~r/<.threadline_preview theme_mode="storybook"[^>]*>\s*<div class="tl-table-wrap">\s*<.psb-variation/
 
     assert table =~ "Fixtures.sample(\"long_id\")"
     assert table =~ "Fixtures.sample(\"non_ascii\")"
@@ -1361,13 +1255,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert repeated_labels
     repeated_rows = repeated_labels.attributes.rows
     assert length(repeated_rows) == 25
-    assert Enum.map(repeated_rows, & &1.action) == List.duplicate("insert", 25)
+    assert Enum.map(repeated_rows, & &1.operation) == List.duplicate("insert", 25)
     assert repeated_rows |> Enum.map(& &1.id) |> Enum.uniq() |> length() == 25
 
-    assert Enum.all?(
-             repeated_rows,
-             &(&1.previous == "not supplied" and &1.current == "not supplied")
-           )
+    assert Enum.all?(repeated_rows, &(&1.record != "" and &1.captured_at != ""))
 
     panel = story_file!("components/data/data_panel.story.exs")
     assert panel =~ "state: :loading"
@@ -1391,10 +1282,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     stale_banner = story_file!("components/data/stale_banner.story.exs")
     assert stale_banner =~ "Fixtures.sample(\"stale\")"
-    assert stale_banner =~ "Fixtures.sample(\"long_string\")"
+    assert stale_banner =~ "ticket replies from the North America support inbox"
     assert stale_banner =~ "stale-banner-story-single-long-object-label"
 
-    coverage_module = ThreadlinePhoenixWeb.Storybook.Components.Data.CoverageVerdictStory
+    coverage_module = ThreadlinePhoenixWeb.Storybook.Sections.CoverageVerdictStory
     Code.ensure_loaded!(coverage_module)
     renderer = apply(coverage_module, :function, [])
 
@@ -1404,22 +1295,21 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert {:name, :coverage_verdict} = :erlang.fun_info(renderer, :name)
     assert {:arity, 1} = :erlang.fun_info(renderer, :arity)
 
-    [variation] = apply(coverage_module, :variations, [])
+    [variation | boundaries] = apply(coverage_module, :variations, [])
+    assert Enum.map(boundaries, & &1.id) == [:ready, :not_ready, :empty]
     assert variation.id == :tracked_ready
     assert variation.description != ""
-    assert variation.note != ""
+    assert is_nil(variation.note)
     assert variation.attributes.schema == "public"
     assert variation.attributes.snapshot.covered_count == 3
     assert variation.attributes.snapshot.uncovered_count == 0
     assert variation.attributes.snapshot.expected_uncovered_count == 1
 
-    coverage_verdict = story_file!("components/data/coverage_verdict.story.exs")
+    coverage_verdict = story_file!("sections/coverage_verdict.story.exs")
     assert coverage_verdict =~ "def function, do: &Components.coverage_verdict/1"
     assert coverage_verdict =~ "fixture.coverage-readiness-ordinary"
-    assert coverage_verdict =~ "3 covered tables, 0 needing capture, and 1 expected gap"
-    assert coverage_verdict =~ "threadline_preview theme=\"dark\""
+    assert coverage_verdict =~ ~s|threadline_preview theme_mode="storybook"|
     assert coverage_verdict =~ "PhoenixStorybook provides the"
-    refute coverage_verdict =~ "route.coverage"
 
     data_index =
       catalog_source_file!(
@@ -1427,205 +1317,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
 
     assert data_index =~ ~s|entry("stale_banner"), do: [name: "Stale Banner"|
-    assert data_index =~ ~s|entry("coverage_verdict"), do: [name: "Coverage Verdict"|
-  end
+    refute data_index =~ ~s|entry("coverage_verdict")|
 
-  test "Empty, Error, and Loading State own direct Data component stories" do
-    for {module, path, function, ids} <- [
-          {
-            ThreadlinePhoenixWeb.Storybook.Components.Data.EmptyStateStory,
-            "components/data/empty_state.story.exs",
-            :empty_state,
-            ~w(empty_history filtered_results)a
-          },
-          {
-            ThreadlinePhoenixWeb.Storybook.Components.Data.ErrorStateStory,
-            "components/data/error_state.story.exs",
-            :error_state,
-            ~w(generic_error long_error)a
-          },
-          {
-            ThreadlinePhoenixWeb.Storybook.Components.Data.LoadingStateStory,
-            "components/data/loading_state.story.exs",
-            :loading_state,
-            ~w(ordinary long_label)a
-          }
-        ] do
-      optional_variations =
-        case function do
-          :empty_state -> ~w(visible_scope outside_window)a
-          :error_state -> ~w(invalid_actor_reference)a
-          _ -> []
-        end
-
-      assert_component_story_contract!(
-        module,
-        path,
-        Threadline.OperatorSurface.UI.Data,
-        function,
-        ids,
-        "Data",
-        true,
-        optional_variations
-      )
-    end
-
-    empty_state_variations =
-      ThreadlinePhoenixWeb.Storybook.Components.Data.EmptyStateStory.variations()
-      |> Map.new(&{&1.id, &1})
-
-    empty_history = Map.fetch!(empty_state_variations, :empty_history)
-    filtered_results = Map.fetch!(empty_state_variations, :filtered_results)
-
-    assert empty_history.attributes.role == "status"
-    assert Enum.any?(empty_history.slots, &String.contains?(&1, "No audit changes yet"))
-
-    assert Enum.any?(
-             filtered_results.slots,
-             &String.contains?(&1, "No changes match these filters")
-           )
-
-    error_state_variations =
-      ThreadlinePhoenixWeb.Storybook.Components.Data.ErrorStateStory.variations()
-      |> Map.new(&{&1.id, &1})
-
-    generic_error = Map.fetch!(error_state_variations, :generic_error)
-    long_error = Map.fetch!(error_state_variations, :long_error)
-
-    assert generic_error.slots |> Enum.join(" ") =~ "operator logs"
-
-    assert long_error.slots |> Enum.join(" ") =~
-             ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_string")
-
-    [ordinary_loading, long_loading] =
-      ThreadlinePhoenixWeb.Storybook.Components.Data.LoadingStateStory.variations()
-
-    assert ordinary_loading.slots == []
-
-    assert long_loading.slots |> Enum.join(" ") =~
-             ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_string")
-
-    data_index =
-      catalog_source_file!(
-        "catalog-path-examples-threadline-phoenix-storybook-components-data-index-exs"
-      )
-
-    assert data_index =~ ~s|entry("empty_state"), do: [name: "Empty State"|
-    assert data_index =~ ~s|entry("error_state"), do: [name: "Error State"|
-    assert data_index =~ ~s|entry("loading_state"), do: [name: "Loading State"|
-  end
-
-  test "No Data and Permission own focused typed-reason state stories" do
-    assert_component_story_contract!(
-      ThreadlinePhoenixWeb.Storybook.States.NoDataStory,
-      "states/no_data.story.exs",
-      Threadline.OperatorSurface.UI.Data,
-      :data_state,
-      ~w(filtered_results)a,
-      "Data",
-      true
-    )
-
-    [no_data] = ThreadlinePhoenixWeb.Storybook.States.NoDataStory.variations()
-    assert no_data.attributes.reason == :no_data
-
-    no_data_source = story_file!("states/no_data.story.exs")
-    assert no_data_source =~ "reason: :no_data"
-    assert no_data_source =~ "fixed no-data copy"
-    refute no_data_source =~ "attributes: %{text:"
-
-    assert_component_story_contract!(
-      ThreadlinePhoenixWeb.Storybook.States.PermissionStory,
-      "states/permission.story.exs",
-      Threadline.OperatorSurface.UI.Data,
-      :data_state,
-      ~w(audit_read_required long_capability)a,
-      "Data",
-      true
-    )
-
-    [audit_read_required, long_capability] =
-      ThreadlinePhoenixWeb.Storybook.States.PermissionStory.variations()
-
-    assert audit_read_required.attributes.reason == :unauthorized
-    assert audit_read_required.attributes.capability == "audit:read"
-    assert long_capability.attributes.reason == :unauthorized
-    assert String.length(long_capability.attributes.capability) > 24
-
-    states_index = story_file!("states/_.index.exs")
-    assert states_index =~ ~s|entry("no_data"), do: [name: "No Data"|
-    assert states_index =~ ~s|entry("permission"), do: [name: "Permission"|
-  end
-
-  test "Unavailable, Redacted, and Pruned own distinct typed-reason stories" do
-    for {module, path, ids} <- [
-          {
-            ThreadlinePhoenixWeb.Storybook.States.UnavailableStory,
-            "states/unavailable.story.exs",
-            ~w(source_down long_logs_label)a
-          },
-          {
-            ThreadlinePhoenixWeb.Storybook.States.RedactedStory,
-            "states/redacted.story.exs",
-            ~w(redacted)a
-          },
-          {
-            ThreadlinePhoenixWeb.Storybook.States.PrunedStory,
-            "states/pruned.story.exs",
-            ~w(pruned as_of_boundary)a
-          }
-        ] do
-      assert_component_story_contract!(
-        module,
-        path,
-        Threadline.OperatorSurface.UI.Data,
-        :data_state,
-        ids,
-        "Data",
-        true
-      )
-    end
-
-    [source_down, long_logs_label] =
-      ThreadlinePhoenixWeb.Storybook.States.UnavailableStory.variations()
-
-    assert source_down.attributes.reason == :source_down
-    assert source_down.attributes.logs_label == "operator logs"
-    assert long_logs_label.attributes.reason == :source_down
-
-    assert long_logs_label.attributes.logs_label =~
-             ThreadlinePhoenixWeb.Storybook.Fixtures.sample("long_string")
-
-    [redacted] = ThreadlinePhoenixWeb.Storybook.States.RedactedStory.variations()
-    assert redacted.attributes.reason == :redacted
-
-    [pruned, as_of_boundary] = ThreadlinePhoenixWeb.Storybook.States.PrunedStory.variations()
-    assert pruned.attributes.reason == :pruned
-    refute Map.has_key?(pruned.attributes, :as_of)
-    assert as_of_boundary.attributes.as_of == "2026-06-01"
-
-    production_data =
-      File.read!(Path.expand("../../lib/threadline/operator_surface/ui/data.ex", File.cwd!()))
-
-    for production_contract <- [
-          "def data_state(%{reason: :no_data} = assigns)",
-          "icon={:funnel}",
-          "def data_state(%{reason: :unauthorized} = assigns)",
-          "icon={:lock}",
-          "def data_state(%{reason: :source_down} = assigns)",
-          "icon={:cloud_off}",
-          "def data_state(%{reason: :redacted} = assigns)",
-          "icon={:eye_off}",
-          "def data_state(%{reason: :pruned} = assigns)",
-          "icon={:archive}"
-        ] do
-      assert production_data =~ production_contract
-    end
-
-    states_index = story_file!("states/_.index.exs")
-    assert states_index =~ ~s|entry("unavailable"), do: [name: "Unavailable"|
-    assert states_index =~ ~s|entry("redacted"), do: [name: "Redacted"|
-    assert states_index =~ ~s|entry("pruned"), do: [name: "Pruned"|
+    assert story_file!("sections/_.index.exs") =~
+             ~s|entry("coverage_verdict"), do: [name: "Coverage readiness"|
   end
 
   test "Modal and Drawer keep Storybook documentation outside product compositions" do
@@ -1643,7 +1338,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            "Permanently remove audit records older than the configured retention window."},
           {:long_content, "modal-story-single-long-content-title",
            "modal-story-single-long-content-description", "storybook-prune-confirm-long",
-           "Audit Transaction retained 147 Audit Changes"}
+           "The first return label expired"}
         ],
         "Prune records permanently"
       },
@@ -1660,7 +1355,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            "Filter the activity list to matching audit actions."},
           {:long_content, "drawer-story-single-long-content-title",
            "drawer-story-single-long-content-description", "drawer-action-long",
-           "Audit Transaction retained 147 Audit Changes"}
+           "The first return label expired"}
         ],
         "Apply filters"
       }
@@ -1690,7 +1385,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                {ThreadlinePhoenixWeb.Storybook.Wrapper, [threadline_preview: 1]}
              ]
 
-      doc = apply(module, :doc, [])
+      doc = source_doc(module)
       assert %PhoenixStorybook.Stories.Doc{} = doc
       assert doc.header =~ purpose
       assert doc.body =~ provenance
@@ -1699,8 +1394,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       template = apply(module, :template, [])
       assert template =~ "threadline_preview"
       assert template =~ trigger
+      assert template =~ "tl-storybook-contained-dialog"
+      assert template =~ "JS.push_focus()"
       refute template =~ "preview_section"
-      refute template =~ "focus"
 
       variations = apply(module, :variations, [])
       assert Enum.map(variations, & &1.id) == [:default, :long_content]
@@ -1711,8 +1407,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
             into: [] do
           assert variation.id == variation_id
           assert variation.description =~ if(variation_id == :default, do: "Open", else: "long")
-          assert variation.note =~ "preview"
-          assert variation.note =~ "mounted"
+          assert is_nil(variation.note)
           assert variation.attributes.show == false
           assert Map.has_key?(variation.attributes, :on_cancel)
           assert variation.template =~ "threadline_preview"
@@ -1753,7 +1448,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     assert modal_source =~ "focus"
-    assert modal_source =~ "keyboard"
     assert modal_source =~ "inert destructive"
     refute modal_source =~ "phx-submit"
 
@@ -1810,7 +1504,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
   test "Data Display guide links to native component owners outside product previews" do
     source = story_file!("components/guides/data_display.story.exs")
-    [doc] = Regex.run(~r/def doc do\s+"""(.*?)"""\s+end/s, source, capture: :all_but_first)
+
+    [doc] =
+      Regex.run(~r/(?:def source_doc do|def doc do)\s+"""(.*?)"""\s+end/s, source,
+        capture: :all_but_first
+      )
+
     [render] = Regex.run(~r/~H"""(.*?)"""/s, source, capture: :all_but_first)
 
     assert doc =~ "Data Display component guide"
@@ -1820,8 +1519,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert doc =~ "Storybook documentation only."
     refute render =~ "threadline_preview"
-    assert String.trim(render) == "<div></div>"
-    refute render =~ "href=\"/dev/storybook/components/"
+    assert render =~ "data-storybook-guide"
     refute render =~ "threadline-ui"
 
     for href <- [
@@ -1872,7 +1570,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           reference["path"],
           "examples/threadline_phoenix/#{@storybook_root}/groups/"
         ) and
-          String.ends_with?(reference["path"], ".story.exs")
+          String.ends_with?(reference["path"], ".story.exs") and
+          reference["fixtureId"] in @group_story_ids
       end)
 
     assert Enum.map(focused_references, & &1["path"]) |> Enum.sort() == focused_paths
@@ -1885,9 +1584,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       |> Enum.sort()
 
     assert registered_group_stories ==
-             Enum.map(@focused_group_contracts, fn {_, _, _, path, _, _, _, _} ->
-               Path.join(@storybook_root, path)
-             end)
+             [
+               Path.join(@storybook_root, "groups/app_shell.story.exs"),
+               Path.join(@storybook_root, "groups/timeline_filters.story.exs")
+               | Enum.map(@focused_group_contracts, fn {_, _, _, path, _, _, _, _} ->
+                   Path.join(@storybook_root, path)
+                 end)
+             ]
              |> Enum.sort()
 
     refute File.exists?(Path.join(@storybook_root, "groups/operator_groups.story.exs"))
@@ -1919,14 +1622,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert catalog_story_route!(reference["id"]) == route
 
       Code.ensure_loaded!(module)
-      doc = apply(module, :doc, [])
+      doc = source_doc(module)
       html = render_story(module)
-      normalized_doc = Regex.replace(~r/\s+/, doc, " ")
 
       assert doc =~ "Fixture identity: `#{story_id}`"
       assert doc =~ "fixture key: `#{fixture_key}`"
-      assert normalized_doc =~ "previously shown in both the Groups and Patterns"
-      assert doc =~ "No mounted product route or operator job is claimed."
+      assert doc =~ "does not read a mounted record"
       assert html =~ preview_marker
       assert html =~ ~s|class="threadline-ui"|
       refute html =~ story_id
@@ -1939,10 +1640,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory,
         "screens/transactions/acme_4521_excerpt.story.exs",
-        "Acme #4521 transaction excerpt",
-        ["route.transaction", "job.acme-4521-investigation", "fixture-manifest-ticket"],
-        ["Transaction · populated ordinary fixture", "route.transaction", "proof-4521-db"],
-        ["Acme #4521 Support investigation", "Audit Transaction", "walk-acme-4521-close"],
+        "ReplyDock ticket #4521",
+        ["saved reply", "ticket closure"],
+        ["route.transaction", "proof-4521-db"],
+        ["Transaction", "ReplyDock ticket #4521", "req_4521_reply_and_close"],
         []
       }
     ]
@@ -1951,7 +1652,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
          forbidden_preview_copy} <-
           stories do
       Code.ensure_loaded!(module)
-      doc = apply(module, :doc, [])
+      doc = source_doc(module)
       html = render_story(module)
 
       assert doc =~ purpose, "#{path} must identify its purpose in native Storybook documentation"
@@ -1989,28 +1690,28 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       },
       {
         "empty",
-        ThreadlinePhoenixWeb.Storybook.Screens.Exports.EmptyStory,
-        "UI.Data.empty_state",
+        ThreadlinePhoenixWeb.Storybook.Sections.Exports.EmptyStory,
+        "Components.history_empty",
         ["production empty-state renderer", "does not read host data"],
         ["No export jobs", "Start an export from Timeline"]
       },
       {
         "loading",
-        ThreadlinePhoenixWeb.Storybook.Screens.Exports.LoadingStory,
-        "UI.Data.data_state",
+        ThreadlinePhoenixWeb.Storybook.Sections.Exports.LoadingStory,
+        "Components.history_loading",
         ["production loading renderer", "does not issue a live query"],
         ["role=\"status\"", "Loading"]
       },
       {
         "error",
-        ThreadlinePhoenixWeb.Storybook.Screens.Exports.ErrorStory,
-        "UI.Data.error_state",
-        ["does not indicate a live retry", "seeded failed-job record"],
-        ["role=\"alert\"", "Export history could not be loaded"]
+        ThreadlinePhoenixWeb.Storybook.Sections.Exports.ErrorStory,
+        "Components.history_error",
+        ["retry button is inert", "seeded failed-job record"],
+        ["role=\"alert\"", "Export history could not be loaded", "Refresh export history"]
       },
       {
         "denied",
-        ThreadlinePhoenixWeb.Storybook.Screens.Exports.DeniedStory,
+        ThreadlinePhoenixWeb.Storybook.Sections.Exports.DeniedStory,
         "UnsupportedView.unsupported_view",
         [
           "Unsupported.export_denied_descriptor/0",
@@ -2019,32 +1720,18 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         ["Export access needed", "export_authorize_fn"]
       },
       {
-        "partial",
-        ThreadlinePhoenixWeb.Storybook.Screens.Exports.PartialStory,
-        "ExportStatusLive.Components.job_history",
-        ["file path and start time absent", "does not claim file availability"],
-        ["data-testid=\"export-jobs\"", "Completed"]
-      },
-      {
-        "zero",
-        ThreadlinePhoenixWeb.Storybook.Screens.Exports.ZeroStory,
-        "UI.Data.empty_state",
-        ["separate zero-count review route", "production empty state"],
-        ["No export jobs", "Start an export from Timeline"]
-      },
-      {
         "many",
-        ThreadlinePhoenixWeb.Storybook.Screens.Exports.ManyStory,
+        ThreadlinePhoenixWeb.Storybook.Sections.Exports.ManyStory,
         "ExportStatusLive.Components.job_history",
         ["five jobs across its existing readiness groups", "does not create export jobs"],
-        ["Showing the most recent 5 export jobs", "Completed", "Queued", "Running", "Failed"]
+        ["Completed", "Queued", "Processing", "Failed"]
       },
       {
         "long_text",
-        ThreadlinePhoenixWeb.Storybook.Screens.Exports.LongTextStory,
+        ThreadlinePhoenixWeb.Storybook.Sections.Exports.LongTextStory,
         "ExportStatusLive.Components.job_history",
         ["shared `long_id` and `long_string` samples", "complete fixture values"],
-        ["second reviewer."]
+        ["return label"]
       }
     ]
 
@@ -2053,17 +1740,21 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     operation_cases =
       Enum.map(ThreadlinePhoenixWeb.Storybook.Fixtures.operation_cases(), &Atom.to_string/1)
 
-    assert scenes == operation_cases, "Exports must own every operation scene exactly once"
+    assert scenes == operation_cases -- ~w(zero partial)
+
+    assert story_file!("sections/export_job_history.story.exs") =~
+             "Fixtures.operations_exports(:partial)"
 
     for {scene, module, renderer, documentation_markers, content_markers} <- stories do
-      source = story_file!("screens/exports/#{scene}.story.exs")
+      story_level = if scene == "ordinary", do: "screens", else: "sections"
+      source = story_file!("#{story_level}/exports/#{scene}.story.exs")
       assert source =~ "Fixtures.operations_exports(:#{scene})"
       assert source =~ renderer
       refute source =~ "Demo.Seed"
       refute source =~ "Repo."
 
       Code.ensure_loaded!(module)
-      doc = apply(module, :doc, [])
+      doc = source_doc(module)
       normalized_doc = Regex.replace(~r/\s+/, doc, " ")
 
       html =
@@ -2103,7 +1794,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         [job] = Enum.flat_map(fixture.job_groups, & &1.jobs)
         assert fixture.jobs_count == 1
         assert is_nil(job.file_path)
-        assert is_nil(job.started_at)
+        assert %DateTime{} = job.started_at
       end
 
       if scene == "zero" do
@@ -2145,8 +1836,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "ordinary",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.OrdinaryStory,
-        ["Retention preview", "Estimated AuditChange candidates", "Completed"],
-        ["completed-small14-row record", "14-AuditChange preview projection"]
+        ["Retention preview", "Estimated removals", "Completed"],
+        ["completed run that deleted 14 audit changes", "separate estimate for the next run"]
       },
       {
         "empty",
@@ -2157,7 +1848,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "loading",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.LoadingStory,
-        ["Previewing retention estimates…", "role=\"status\""],
+        ["Calculating the retention estimate…", "role=\"status\""],
         ["loading state", "not a live request"]
       },
       {
@@ -2175,7 +1866,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "denied",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.DeniedStory,
-        ["You do not have access to this audit data"],
+        ["Retention history is unavailable in this support lane"],
         [
           "illustration",
           "not an authorization decision",
@@ -2193,7 +1884,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "No additional outcome details",
           "No completed run yet",
           "Not recorded",
-          "Empty-transaction cleanup is disabled"
+          "Cleanup disabled"
         ],
         [
           "one pending row",
@@ -2209,19 +1900,19 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "zero",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.ZeroStory,
-        ["Retention preview", "Estimated AuditChange candidates", "0", "No retention runs"],
+        ["Retention preview", "Estimated removals", "0", "No retention runs"],
         ["separate review route", "zero-count fixture", "zero preview candidates"]
       },
       {
         "many",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.ManyStory,
-        ["Completed", "Failed", "18356", "1 run has no deletion count"],
+        ["Completed", "Failed", "18,356", "1 run has no deletion count"],
         ["three history rows", "two completed runs", "one failed run"]
       },
       {
         "long_text",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.LongTextStory,
-        ["Retention preview", "Estimated AuditChange candidates", "9999999999", long_id],
+        ["Retention preview", "Estimated removals", "9999999999", long_id],
         ["complete", "long_id", "without abbreviation"]
       }
     ]
@@ -2236,20 +1927,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for {scene, module, content_markers, documentation_markers} <- stories do
       source = story_file!("screens/retention/#{scene}.story.exs")
       assert source =~ "Fixtures.operations_retention(:#{scene})"
-      assert source =~ "Components.retention_preview"
-      assert source =~ "Components.run_history"
-
-      for field <-
-            ~w(preview preview_state runs runs_count default_limit retention_summary retention_actions streamed table_id) do
-        assert source =~ "@scene.#{field}"
-      end
+      assert source =~ "<RetentionPreview.screen scene={@scene} />"
 
       refute source =~ "Repo."
       refute source =~ "Demo.Seed"
       refute source =~ "Pruner.trigger_if_target"
 
       Code.ensure_loaded!(module)
-      doc = apply(module, :doc, [])
+      doc = source_doc(module)
       normalized_doc = Regex.replace(~r/\s+/, doc, " ")
 
       for marker <-
@@ -2275,7 +1960,16 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           %{}
         )
 
-      assert html =~ ~s|class="threadline-ui"|
+      assert html =~ ~s|data-threadline-screen-preview="true"|
+      assert html =~ ~s|data-tl-theme="storybook"|
+      assert html =~ ~s|class="tl-page"|
+
+      if scene != "denied" do
+        assert html =~ "Retention window"
+        assert html =~ "Preview deletions"
+        assert html =~ "Recent runs"
+      end
+
       for marker <- content_markers, do: assert(html =~ marker)
       refute Regex.match?(~r/<[^>]*\sphx-(?:submit|click)=/, html)
 
@@ -2353,14 +2047,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert long_text.preview.result.deleted_changes == 14
   end
 
-  test "Phase261 Acme #4521 transaction excerpt preserves its seeded fixture and shared renderers" do
+  test "Phase261 Acme #4521 transaction excerpt renders its deterministic scenario and shared renderers" do
     fixture = ThreadlinePhoenixWeb.Storybook.Fixtures.acme_4521_transaction()
 
     assert fixture == %{
-             ticket: "Acme #4521",
+             ticket: "ReplyDock ticket #4521",
              audit_action: "ticket_replied_and_closed",
-             actor: "closer@acme.example.com",
-             correlation: "walk-acme-4521-close",
+             actor: "maya.chen@replydock.example",
+             correlation: "req_4521_reply_and_close",
              changes: [
                %{
                  table: "ticket_replies",
@@ -2369,7 +2063,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                    %{
                      name: "body",
                      before_value: "(absent)",
-                     after_value: "Thanks — we're closing this out."
+                     after_value: "I've sent a new return label. Give it a few minutes to arrive."
                    },
                    %{
                      name: "internal_note_body",
@@ -2391,106 +2085,48 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert Enum.map(fixture.changes, & &1.operation) == [:insert, :update]
     assert Enum.flat_map(fixture.changes, & &1.fields) |> length() == 3
 
-    default_theme_html = render_acme_4521_story(nil)
-    assert default_theme_html =~ ~s|data-tl-theme="dark"|
+    html = render_acme_4521_story(nil)
+    assert html =~ ~s|data-tl-theme="storybook"|
+    assert html =~ "Transaction"
+    assert html =~ fixture.ticket
+    assert html =~ fixture.audit_action
+    assert html =~ fixture.actor
+    assert html =~ fixture.correlation
+    assert html =~ "tl-change__op--insert"
+    assert html =~ "tl-change__op--update"
+    assert html =~ "tl-value--redacted"
 
-    for theme <- ~w(dark light) do
-      html = render_acme_4521_story(theme)
-      assert html =~ ~s|data-tl-theme="#{theme}"|
-      assert html =~ "Acme #4521 Support investigation"
-
-      assert ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory.doc() =~
-               "Fixture state: one populated ordinary excerpt"
-
-      refute html =~ "populated ordinary fixture"
-      assert html =~ "Audit Transaction"
-      assert html =~ "Ticket"
-      assert html =~ "Acme #4521"
-      assert html =~ "Audit Action"
-      assert html =~ "ticket_replied_and_closed"
-      assert html =~ "Actor"
-      assert html =~ "closer@acme.example.com"
-      assert html =~ "Correlation"
-      assert html =~ "walk-acme-4521-close"
-      assert html =~ "Audit Changes"
-      assert html =~ "INSERT"
-      assert html =~ "UPDATE"
-      assert html =~ "ticket_replies"
-      assert html =~ "tickets"
-
-      for value <- [
-            "body",
-            "internal_note_body",
-            "status",
-            "(absent)",
-            "[REDACTED]",
-            "open",
-            "closed"
-          ] do
-        assert html =~ value, "missing selected ordinary value #{value} in #{theme} theme"
-      end
-
-      reply =
-        Phoenix.HTML.safe_to_string(Phoenix.HTML.html_escape("Thanks — we're closing this out."))
-
-      assert html =~ reply
-
-      assert length(Regex.scan(~r/>Before</, html)) == 3
-      assert length(Regex.scan(~r/>After</, html)) == 3
-      assert html =~ "tl-change__op--insert"
-      assert html =~ "tl-change__op--update"
-      assert html =~ "tl-value--redacted"
-
-      redacted_token =
-        Regex.run(~r/<span class="tl-value tl-value--redacted"([^>]*)>\[REDACTED\]<\/span>/, html)
-
-      assert redacted_token
-      refute Enum.at(redacted_token, 1) =~ "title="
-      refute html =~ "<details"
-
-      ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
-
-      assert length(ids) == length(Enum.uniq(ids)),
-             "static compositions must retain unique document IDs"
-
-      refute Regex.match?(~r/<form\b/i, html)
-      refute Regex.match?(~r/<[^>]*\sphx-(?:submit|click)=/i, html)
-      refute Regex.match?(~r/<a\b[^>]*\s(?:href|navigate|patch)=/i, html)
-      refute html =~ "Copied"
-
-      copy_values =
-        Regex.scan(~r/\bdata-tl-copy="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
-
-      assert copy_values != []
-      assert Enum.all?(copy_values, &(&1 == "walk-acme-4521-close"))
+    for value <- [
+          "ticket_replies",
+          "tickets",
+          "body",
+          "internal_note_body",
+          "status",
+          "[REDACTED]",
+          "open",
+          "closed"
+        ] do
+      assert html =~ value
     end
+
+    [reply | _] = hd(fixture.changes).fields
+    assert html =~ Phoenix.HTML.safe_to_string(Phoenix.HTML.html_escape(reply.after_value))
+    assert length(Regex.scan(~r/>Before</, html)) == 1
+    assert length(Regex.scan(~r/>After</, html)) == 3
+
+    redacted_token =
+      Regex.run(~r/<span class="tl-value tl-value--redacted"([^>]*)>\[REDACTED\]<\/span>/, html)
+
+    assert redacted_token
+    refute Enum.at(redacted_token, 1) =~ "title="
+
+    ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
+    assert length(ids) == length(Enum.uniq(ids))
+    refute Regex.match?(~r/<form\b/i, html)
+    assert html =~ ~s|data-tl-copy="#{fixture.correlation}"|
 
     story_source = story_file!("screens/transactions/acme_4521_excerpt.story.exs")
-    assert story_source =~ ~s|copy_label="Copy correlation id"|
-
-    for marker <- [
-          "job.acme-4521-investigation",
-          "scenario.acme-4521-investigation",
-          "route.transaction",
-          "fixture-manifest-ticket",
-          "fixture-manifest-correlation",
-          "fixture-seed-action",
-          "proof-4521-db",
-          "proof-4521-action",
-          "source-transaction-4",
-          "source-txn-state-populated",
-          "proof-txn-state-populated",
-          "source-txn-state-identity",
-          "proof-txn-state-identity",
-          "Transaction and reply IDs are resolved at runtime and are omitted here; the canonical correlation is the stable reference shown.",
-          "no route, authorization, query, database, clipboard,",
-          "focus or mutation behavior, and no human comprehension",
-          "Audience:",
-          "authenticated, read-only, organization-scoped support"
-        ] do
-      assert story_source =~ marker,
-             "missing required static Storybook documentation marker #{marker}"
-    end
+    assert story_source =~ "InvestigationPreview.transaction"
 
     refute story_source =~ "Demo.Seed"
     refute story_source =~ "Repo."
@@ -2513,14 +2149,28 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert surface, "#{route_id} must keep its mounted route and proof owners"
 
       scene_names =
-        Enum.map(ThreadlinePhoenixWeb.Storybook.Fixtures.operation_cases(), &Atom.to_string/1)
+        ThreadlinePhoenixWeb.Storybook.Fixtures.operation_cases()
+        |> Enum.map(&Atom.to_string/1)
+        |> Enum.reject(&(screen_folder == "exports" and &1 == "zero"))
 
-      assert length(scene_names) == 9
+      assert length(scene_names) == if(screen_folder == "exports", do: 8, else: 9)
 
       for scene <- scene_names do
         scene_key = String.replace(scene, "_", "-")
-        story_path = "screens/#{screen_folder}/#{scene}.story.exs"
-        expected_locator = "Fixtures.#{fixture_function}(:#{scene})"
+
+        level =
+          if screen_folder == "exports" and scene != "ordinary", do: "sections", else: "screens"
+
+        story_path =
+          if screen_folder == "exports" and scene == "partial",
+            do: "sections/export_job_history.story.exs",
+            else: "#{level}/#{screen_folder}/#{scene}.story.exs"
+
+        expected_locator =
+          if catalog_key == "export" and scene == "error",
+            do: "Components.history_error",
+            else: "Fixtures.#{fixture_function}(:#{scene})"
+
         source = story_file!(story_path)
         catalog_id = "catalog-#{catalog_key}-screen-#{scene_key}"
         surface_id = "source-#{screen_folder}-screen-#{scene_key}"
@@ -2548,15 +2198,33 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       screen_story_paths =
         catalog["sourceRefs"]
         |> Enum.filter(fn reference ->
-          String.starts_with?(
-            reference["path"],
-            "examples/threadline_phoenix/storybook/screens/#{screen_folder}/"
-          ) and String.ends_with?(reference["path"], ".story.exs")
+          Enum.any?(~w(screens sections), fn level ->
+            String.starts_with?(
+              reference["path"],
+              "examples/threadline_phoenix/storybook/#{level}/#{screen_folder}/"
+            )
+          end) and String.ends_with?(reference["path"], ".story.exs")
         end)
         |> Enum.map(& &1["path"])
         |> Enum.uniq()
 
-      assert length(screen_story_paths) == 9
+      expected_story_paths =
+        Enum.map(scene_names, fn scene ->
+          level =
+            if screen_folder == "exports" and scene != "ordinary", do: "sections", else: "screens"
+
+          "examples/threadline_phoenix/storybook/#{level}/#{screen_folder}/#{scene}.story.exs"
+        end)
+
+      expected_story_paths =
+        if screen_folder == "exports",
+          do: [
+            "examples/threadline_phoenix/storybook/sections/exports/scoped_unavailable.story.exs"
+            | Enum.reject(expected_story_paths, &String.ends_with?(&1, "/partial.story.exs"))
+          ],
+          else: expected_story_paths
+
+      assert Enum.sort(screen_story_paths) == Enum.sort(expected_story_paths)
     end
 
     refute Enum.any?(
@@ -2592,8 +2260,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert route_reference, "route.transaction must point to the same selected static story"
     assert route_reference["path"] == resource_reference["path"]
     assert route_reference["locator"] == resource_reference["locator"]
-    assert story_source =~ surface["routeId"]
-    assert story_source =~ surface["jobId"]
     assert surface["jobId"] == "job.acme-4521-investigation"
     assert surface["journeyOrder"] == 2
     assert Enum.any?(surface["sourceRefs"], &(&1["path"] == resource_reference["path"]))
@@ -2603,7 +2269,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert scenario["jobId"] == surface["jobId"]
     assert scenario["selection"]["routeIds"] |> Enum.at(2) == surface["routeId"]
-    assert story_source =~ scenario["id"]
 
     scenario_story_reference =
       Enum.find(scenario["sourceRefs"], &(&1["id"] == "scenario-4521-story-excerpt"))
@@ -2611,91 +2276,27 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert scenario_story_reference["path"] == resource_reference["path"]
     assert scenario_story_reference["locator"] == resource_reference["locator"]
 
+    proof_refs = MapSet.new(surface["proofRefs"], & &1["id"])
+
     for proof <- surface["uiCoverage"]["populated"]["proofRefIds"],
-        do: assert(story_source =~ proof)
+        do: assert(MapSet.member?(proof_refs, proof))
   end
 
-  test "Phase261 Coverage tracked-ready screen keeps notes native and the preview product-only" do
-    story_path = "screens/coverage/tracked_ready.story.exs"
+  test "Coverage keeps the tracked-ready verdict in its shared section" do
+    story_path = "sections/coverage_verdict.story.exs"
     story_source = story_file!(story_path)
-    fixture_source = File.read!("lib/threadline_phoenix_web/storybook/fixtures.ex")
-
-    component_source =
-      File.read!("../../lib/threadline/operator_surface/live/coverage_live/components.ex")
+    refute File.exists?(Path.join(@storybook_root, "screens/coverage/tracked_ready.story.exs"))
 
     live_source = File.read!("../../lib/threadline/operator_surface/live/coverage_live.ex")
-
-    assert story_source =~ "Components.coverage_verdict"
+    assert story_source =~ "def function, do: &Components.coverage_verdict/1"
     assert live_source =~ "Components.coverage_verdict"
-    assert live_source =~ "Components.empty_snapshot?"
-    assert component_source =~ "def coverage_verdict(assigns)"
-    assert component_source =~ "def empty_snapshot?(%Snapshot{"
-    assert fixture_source =~ "def operations_coverage_readiness do"
-    assert fixture_source =~ "fixture.coverage-readiness-ordinary"
-    assert fixture_source =~ "represented_state: \"tracked-ready\""
+    refute story_source =~ "operator_screen"
 
-    for marker <- [
-          "route.coverage",
-          "job.operator-coverage-readiness",
-          "tl-coverage-readiness-story",
-          "schema selection",
-          "authorization",
-          "database reads",
-          "refresh",
-          "remediation",
-          "schema_migrations",
-          "database migration history"
-        ] do
-      assert story_source =~ marker,
-             "missing Coverage story boundary or identity marker #{marker}"
-    end
-
-    refute story_source =~ "Repo."
-    refute story_source =~ "Threadline.Health.trigger_coverage"
-
-    module = ThreadlinePhoenixWeb.Storybook.Screens.Coverage.TrackedReadyStory
-    Code.ensure_loaded!(module)
-
-    doc = apply(module, :doc, []) |> String.trim()
-
-    summary =
-      "Review audit readiness for `/coverage` (`route.coverage`) / `job.operator-coverage-readiness` with `fixture.coverage-readiness-ordinary`; this is static, not a host DB read."
-
-    assert String.starts_with?(doc, summary)
-
-    for marker <- [
-          "tracked-ready",
-          "three covered tables",
-          "schema_migrations",
-          "database migration history",
-          "The mounted `/coverage` route owns schema selection, authorization, database reads, refresh and remediation."
-        ] do
-      assert doc =~ marker, "missing native Coverage documentation marker #{marker}"
-    end
-
-    html =
-      Phoenix.LiveViewTest.render_component(
-        fn assigns -> apply(module, :render, [assigns]) end,
-        %{}
-      )
-
-    refute html =~ summary
-    refute html =~ "Static table audit readiness example"
-    refute html =~ "Audit readiness for public tables"
-    refute html =~ "See which tables record changes and what needs attention."
-    refute html =~ "Route and job references"
-    refute html =~ "Example fixture and state"
-    refute html =~ "The one expected gap here is"
-    refute html =~ "This supplied static fixture is not evidence that the reviewed host is ready."
-    assert html =~ "mix threadline.verify_coverage"
-
-    story_markup = Regex.replace(~r/<style\b[^>]*>.*?<\/style>/s, html, "")
-    assert length(Regex.scan(~r/<h2\b/, story_markup)) == 1
-
-    refute Regex.match?(
-             ~r/<(?:form|button|a|input|select|textarea)\b|\sphx-(?:submit|click|change|blur|focus|hook)=/i,
-             story_markup
-           )
+    story = ThreadlinePhoenixWeb.Storybook.Sections.CoverageVerdictStory
+    assert story.source_doc().body =~ "job.operator-coverage-readiness"
+    assert story.source_doc().body =~ "fixture.coverage-readiness-ordinary"
+    tracked = Enum.find(story.variations(), &(&1.id == :tracked_ready))
+    html = Phoenix.LiveViewTest.render_component(story.function(), tracked.attributes)
 
     verdict_regex =
       ~r/<section\b(?=[^>]*class="[^"]*tl-coverage-verdict)(?=[^>]*aria-label="Selected schema readiness")[^>]*>.*?<\/section>/s
@@ -2703,7 +2304,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert length(Regex.scan(verdict_regex, html)) == 1
     [verdict] = Regex.run(verdict_regex, html)
     assert verdict =~ "tl-coverage-verdict--tracked-ready"
-    assert verdict =~ "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded."
+    assert verdict =~ "Coverage for public"
 
     for {label, count} <- [{"Covered", 3}, {"Needs capture", 0}, {"Expected gaps", 1}] do
       assert verdict =~ "<dt>#{label}</dt>"
@@ -2718,7 +2319,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     static_verdict_is_valid? = fn content ->
       String.contains?(
         content,
-        "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded."
+        "Coverage for public"
       ) and
         String.contains?(content, "<dt>Covered</dt>") and
         String.contains?(content, "<dd>3</dd>") and
@@ -2808,31 +2409,87 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            |> Enum.member?("proof-coverage-story-static")
   end
 
-  test "Phase261 Acme investigation flow documents canonical owners without simulating mounted behavior" do
+  test "Coverage by table previews the production table without a repeated verdict" do
+    story = ThreadlinePhoenixWeb.Storybook.Sections.CoverageTableStory
+    html = render_story(story)
+
+    assert html =~ ~s|data-testid="coverage-table"|
+    assert html =~ "ticket_replies"
+    assert html =~ "Not audited"
+    assert html =~ "Expected gap"
+    assert html =~ "Covered"
+    assert html =~ "Add capture"
+    refute html =~ ~s|aria-label="Selected schema readiness"|
+    refute html =~ ~s|data-threadline-screen-preview="true"|
+  end
+
+  test "Timeline screen preview renders the ordinary ReplyDock investigation" do
+    story_path = "screens/timeline.story.exs"
+    story_source = story_file!(story_path)
+    story = ThreadlinePhoenixWeb.Storybook.Screens.TimelineStory
+    html = render_story(story)
+    doc = source_doc(story)
+    inventory = Jason.decode!(File.read!(@storybook_inventory_path))
+    route = Enum.find(inventory["surfaces"], &(&1["routeId"] == "route.timeline"))
+
+    source_reference =
+      Enum.find(route["sourceRefs"], &(&1["id"] == "source-timeline-story-screen"))
+
+    assert source_reference["path"] == "examples/threadline_phoenix/storybook/#{story_path}"
+    assert source_reference["locator"] == "InvestigationPreview.timeline"
+    assert story_source =~ source_reference["locator"]
+    assert doc =~ "static Timeline preview"
+    assert doc =~ "req_4521_reply_and_close"
+    assert doc =~ "walk-acme-4521-close"
+    assert doc =~ "perform no database query"
+    assert html =~ "Look up a record"
+    assert html =~ ~s|id="timeline-screen-lookup"|
+    assert html =~ "ticket_replies"
+
+    [record_lookup_details] =
+      Regex.scan(~r/<details\b[^>]*class="[^"]*tl-timeline-record-lookup[^"]*"[^>]*>/, html)
+      |> List.flatten()
+
+    refute Regex.match?(~r/\bopen(?:\s|=|>)/, record_lookup_details)
+    refute Regex.match?(~r/<[^>]+\sdata-phx-main(?:\s|=|>)/, html)
+  end
+
+  test "Timeline results focus on matched changes and leave validation to the filter pattern" do
+    results = render_story(ThreadlinePhoenixWeb.Storybook.Sections.TimelineResultsStory)
+    filters = render_story(ThreadlinePhoenixWeb.Storybook.Patterns.TimelineFiltersStory)
+
+    assert length(Regex.scan(~r/data-testid="timeline-row"/, results)) == 2
+    refute results =~ "No matching changes"
+    refute results =~ "Retry search"
+    assert filters =~ ~s(id="filters-need-correction")
+    assert filters =~ "Actor ID required"
+  end
+
+  test "Timeline record lookup section renders editable normal and validation examples together" do
+    source = story_file!("sections/timeline_record_lookup.story.exs")
+    html = render_story(ThreadlinePhoenixWeb.Storybook.Sections.TimelineRecordLookupStory)
+
+    assert source =~ "<RecordLookup.lookup"
+    assert source =~ "editable_preview"
+    assert html =~ ~s(id="record-lookup-story-lookup")
+    assert html =~ ~s(id="record-lookup-story-validation")
+    assert html =~ "Choose a table to open record history."
+    assert html =~ "be1762ea-4371-406c-af82-cbbe4dd27126"
+    assert html =~ "ticket_replies"
+    refute html =~ "open-row-history"
+    refute html =~ ~r/<[^>]+\sinert(?:\s|=|>)/
+  end
+
+  test "Phase261 Acme investigation flow shows each core step with a production screen" do
     story_path = "user_flows/acme_4521_investigation.story.exs"
     story_source = story_file!(story_path)
     browser_source = File.read!("e2e/tests/operator-storybook.spec.ts")
     story = ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory
-    doc = story.doc()
+    doc = source_doc(story)
 
-    assert doc =~ "Storybook documentation only."
-
-    assert doc =~
-             "Audience: authenticated, read-only, organization-scoped Acme support investigator"
-
-    assert doc =~ "closer@acme.example.com"
-    assert doc =~ "walk-acme-4521-close"
-    assert doc =~ "/dev/storybook/screens/transactions/acme_4521_excerpt"
-
-    [transaction_link_target] =
-      Regex.run(
-        ~r/\[Acme #4521 transaction\s+excerpt\]\(([^)]+)\)/,
-        doc,
-        capture: :all_but_first
-      )
-
-    assert transaction_link_target ==
-             catalog_story_route!("catalog-transaction-screen-acme-4521-excerpt")
+    assert doc =~ "ReplyDock"
+    assert doc =~ "ticket #4521"
+    assert doc =~ "return label"
 
     route_order = [
       "route.home",
@@ -2841,9 +2498,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "route.drawer",
       "route.row"
     ]
-
-    assert Enum.map(route_order, &(:binary.match(doc, &1) |> elem(0))) ==
-             Enum.sort(Enum.map(route_order, &(:binary.match(doc, &1) |> elem(0))))
 
     inventory = Jason.decode!(File.read!("e2e/support/operator-journey-inventory.json"))
 
@@ -2862,7 +2516,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "fixture-seed-action"
         ] do
       assert Enum.any?(scenario["fixtureRefs"], &(&1["id"] == fixture_id))
-      assert doc =~ fixture_id
     end
 
     for proof_id <- [
@@ -2872,7 +2525,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "proof-4521-correlation"
         ] do
       assert Enum.any?(scenario["proofRefs"], &(&1["id"] == proof_id))
-      assert doc =~ proof_id
     end
 
     resource_reference =
@@ -2885,31 +2537,50 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert scenario_reference["path"] == resource_reference["path"]
     assert scenario_reference["locator"] == resource_reference["locator"]
     assert story_source =~ resource_reference["locator"]
-    assert doc =~ "Home, Timeline, the History drawer, and Row history are mounted-only"
-    assert doc =~ "not new test or capture receipts"
 
     assert browser_source =~
              ~s|[storybookRouteForSourceRef("catalog-acme-4521-investigation-flow")]: {|
 
     for marker <- [
-          "purpose: \"Acme #4521 Support Investigation\"",
+          "purpose: \"Investigate a missing return label\"",
           "provenance: \"scenario.acme-4521-investigation\"",
-          "limitation: \"This static story performs no navigation, authorization, database read, refresh, download, focus management, or mutation.\""
+          "limitation: \"Static screens use deterministic fixtures; they do not exercise mounted navigation, authorization, or database reads.\""
         ] do
       assert browser_source =~ marker
     end
 
     html = render_story(story)
-    refute html =~ "threadline-preview"
-    refute html =~ "tl-"
+    assert html =~ "req_4521_reply_and_close"
+    assert html =~ "maya.chen@replydock.example"
+    assert html =~ "[REDACTED]"
+    assert length(Regex.scan(~r/data-threadline-screen-preview=\"true\"/, html)) == 3
+
+    assert story_source =~
+             "Search Timeline using the ticket’s correlation ID. The reply and ticket update were recorded together."
+
+    assert story_source =~ ~s|<li><a href="#investigation-step-timeline">Search Timeline</a></li>|
+    assert story_source =~ ~s|<h2 class="psb-user-flow__step-title">Search Timeline</h2>|
+    refute story_source =~ "InvestigationPreview.home"
+    refute story_source =~ "investigation-step-home"
+    refute Regex.match?(~r/<[^>]+\sdata-phx-main(?:\s|=|>)/, html)
 
     screens_index = ThreadlinePhoenixWeb.Storybook.ScreensIndex
     flows_index = ThreadlinePhoenixWeb.Storybook.UserFlowsIndex
     assert screens_index.folder_name() == "Screens"
-    assert screens_index.folder_index() == 4
+    assert screens_index.folder_index() == 1
+
+    assert ThreadlinePhoenixWeb.Storybook.ScreensIndex.entry("timeline") ==
+             [name: "Timeline", index: 0]
+
+    refute File.regular?(Path.join(@storybook_root, "screens/home/ordinary.story.exs"))
+    refute File.regular?(Path.join(@storybook_root, "screens/home/lookup_error.story.exs"))
+    refute File.regular?(Path.join(@storybook_root, "screens/home/no_tables.story.exs"))
     assert flows_index.folder_name() == "User Flows"
-    assert flows_index.folder_index() == 5
+    assert flows_index.folder_index() == 0
     assert flows_index.folder_open?()
+
+    assert ThreadlinePhoenixWeb.Storybook.UserFlowsIndex.entry("acme_4521_investigation") ==
+             [name: "Investigate a missing return label", index: 0]
   end
 
   defp render_acme_4521_story(theme) do
@@ -2968,20 +2639,16 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     html = render_story(story)
     assert html =~ inspection_html
-    assert_storybook_root_theme!(html)
+    assert html =~ ~s|data-threadline-screen-preview="true"|
+    assert html =~ ~s|data-tl-theme="storybook"|
     open_details = assert_policy_details_open!(html)
     assert length(open_details) == 2
-    assert_static_preview_controls_neutralized!(html, 4)
+    assert html =~ ~r/<button\b[^>]*disabled[^>]*>\s*Apply schema/
+    assert html =~ ~r/<select\b[^>]*id="policy-redaction-schema"/
+    refute html =~ ~s|phx-submit="select-schema"|
 
     assert Enum.all?(policy_detail_tags(default_inspection_html), &(!policy_detail_open?(&1)))
-    assert html =~ "Drift detected (0)"
-    assert html =~ "No redaction drift detected."
-    assert html =~ "Could not inspect (0)"
-    assert html =~ "All configured tables introspected."
     assert html =~ "Config matches deployed (2)"
-
-    assert html =~
-             "Configured: host application policy. Deployed: current database trigger definition."
 
     assert html =~
              "This inspection compares current deployed trigger definitions only. It does not establish whether historical audit rows or downstream exports were redacted."
@@ -2990,13 +2657,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "delivery_stops"
     assert html =~ "recipient_email"
     assert html =~ "[REDACTED]"
-    assert length(Regex.scan(~r/data-testid="policy-section"/, html)) == 3
+    assert length(Regex.scan(~r/data-testid="policy-section"/, html)) == 1
     assert length(Regex.scan(~r/class="tl-policy__row(?:\s|--)/, html)) == 2
     assert length(Regex.scan(~r/Check coverage/, html)) == 1
     assert length(Regex.scan(~r/View activity/, html)) == 2
     refute html =~ "Storybook documentation only"
 
-    doc = story |> apply(:doc, []) |> String.replace(~r/\s+/, " ")
+    doc = story |> source_doc() |> String.replace(~r/\s+/, " ")
 
     for marker <- [
           "route.redaction",
@@ -3011,7 +2678,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     assert story_source =~ "PolicyRedactionLive.inspection"
-    assert story_source =~ "theme_mode=\"storybook\""
+    assert story_source =~ "<.operator_screen"
     assert story_source =~ "open_policy_details={true}"
     refute story_source =~ "Repo."
     refute story_source =~ "handle_event("
@@ -3049,292 +2716,39 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert Enum.any?(route["proofRefs"], &(&1["id"] == "proof-redaction-1"))
     assert Enum.any?(route["proofRefs"], &(&1["id"] == "proof-redaction-2"))
-    assert Enum.any?(catalog["sourceRefs"], &(&1["id"] == "storybook-coverage-screen-owner"))
+    assert Enum.any?(catalog["sourceRefs"], &(&1["id"] == "storybook-coverage-section-owner"))
   end
 
-  test "Phase266 Redaction drift and partial stories keep their meanings distinct" do
-    stories = [
-      {
-        :drift,
-        ThreadlinePhoenixWeb.Storybook.Screens.Redaction.DriftStory,
-        "screens/redaction/drift.story.exs",
-        "source-redaction-screen-drift",
-        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.DriftStory"
-      },
-      {
-        :partial,
-        ThreadlinePhoenixWeb.Storybook.Screens.Redaction.PartialStory,
-        "screens/redaction/partial.story.exs",
-        "source-redaction-screen-partial",
-        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.PartialStory"
-      }
-    ]
+  test "Redaction inspection groups all comparison outcomes under one section" do
+    story = ThreadlinePhoenixWeb.Storybook.Sections.RedactionInspectionStory
+    html = render_story(story)
+    assert_storybook_root_theme!(html)
 
-    inventory = Jason.decode!(File.read!(@storybook_inventory_path))
-    route = Enum.find(inventory["surfaces"], &(&1["id"] == "route.redaction"))
-    catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
-    assert route
-    assert catalog
+    assert html =~ "Configured policy matches deployed trigger policy"
+    assert html =~ "Redaction drift detected"
+    assert html =~ "Deployed policy could not be inspected"
+    assert html =~ "No configured policy to compare"
+    assert html =~ "Policy inspection unavailable"
+    assert html =~ "Use public schema"
+    refute html =~ "Config matches deployed (0)"
+    refute html =~ "Could not inspect (0)"
+    refute html =~ "Drift detected (0)"
+    refute html =~ "Apply schema"
+    refute html =~ "Refresh policy inspection"
 
-    for {scene, story, story_path, source_id, locator} <- stories do
-      assert File.regular?(Path.join(@storybook_root, story_path)),
-             "expected the native Redaction #{scene} story at #{story_path}"
-
-      source = story_file!(story_path)
-      Code.ensure_loaded!(story)
-      fixture = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(scene)
-
-      assert fixture == ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(scene)
-
-      rendered = render_story(story)
-      assert_storybook_root_theme!(rendered)
-
-      assert rendered =~
-               Phoenix.LiveViewTest.render_component(
-                 fn assigns ->
-                   apply(Threadline.OperatorSurface.Live.PolicyRedactionLive, :inspection, [
-                     assigns
-                   ])
-                 end,
-                 fixture
-                 |> Map.put(:open_policy_details, true)
-                 |> Map.put(:static_preview, true)
-               )
-
-      route_ref = Enum.find(route["sourceRefs"], &(&1["id"] == source_id))
-      catalog_ref = Enum.find(catalog["sourceRefs"], &(&1["id"] == "catalog-#{source_id}"))
-      assert route_ref
-      assert catalog_ref
-      assert route_ref["path"] == "examples/threadline_phoenix/#{@storybook_root}/#{story_path}"
-      assert catalog_ref["path"] == route_ref["path"]
-      assert route_ref["locator"] == locator
-      assert catalog_ref["locator"] == locator
-      assert source =~ locator
-      assert source =~ "theme_mode=\"storybook\""
-      assert source =~ "surface=\"theme\""
-      assert source =~ "open_policy_details={true}"
-      assert_policy_details_open!(rendered)
-      assert_static_preview_controls_neutralized!(rendered, if(scene == :drift, do: 3, else: 4))
-      refute source =~ "Repo."
-      refute source =~ "phx-click"
-
-      doc = story |> apply(:doc, []) |> String.replace(~r/\s+/, " ")
-
-      for marker <- [
-            "route.redaction",
-            "job.operator-redaction-inspection",
-            "proof-redaction-1",
-            "proof-redaction-2",
-            "Fixture: `redaction_inspection(:#{scene})`",
-            "static"
-          ] do
-        assert doc =~ marker
-      end
+    for scene <- ~w(ordinary drift partial no_policy unavailable invalid_schema) do
+      assert html =~ ~s|id="#{scene}"|
     end
 
-    drift = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(:drift)
+    fixture = ThreadlinePhoenixWeb.Storybook.Fixtures
+    assert fixture.redaction_inspection(:ordinary).report.summary.config_matches_deployed == 2
+    assert fixture.redaction_inspection(:drift).report.summary.drift_detected == 1
+    assert fixture.redaction_inspection(:partial).report.summary.could_not_introspect == 1
+    assert fixture.redaction_inspection(:no_policy).report.tables == []
+    assert fixture.redaction_inspection(:unavailable).report == nil
 
-    assert drift.report.summary == %{
-             drift_detected: 1,
-             could_not_introspect: 0,
-             config_matches_deployed: 0
-           }
-
-    drift_html = render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.DriftStory)
-    assert drift_html =~ "Redaction drift detected"
-    assert drift_html =~ "No deployed Threadline trigger found for configured table."
-    assert drift_html =~ "No matching deployed policy rows yet."
-
-    drift_sections =
-      Regex.scan(
-        ~r/<section\b(?=[^>]*data-testid=\"policy-section\")[^>]*>.*?<\/section>/s,
-        drift_html
-      )
-
-    assert Enum.any?(drift_sections, fn [section] ->
-             section =~ "Drift detected (1)" and
-               section =~ "No deployed Threadline trigger found for configured table."
-           end)
-
-    assert Enum.any?(drift_sections, fn [section] ->
-             section =~ "Config matches deployed (0)" and
-               section =~ "No matching deployed policy rows yet."
-           end)
-
-    partial = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(:partial)
-
-    assert partial.report.summary == %{
-             drift_detected: 0,
-             could_not_introspect: 1,
-             config_matches_deployed: 1
-           }
-
-    partial_html = render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.PartialStory)
-    assert partial_html =~ "Deployed policy could not be inspected"
-    assert partial_html =~ "Could not inspect (1)"
-    assert partial_html =~ "Config matches deployed (1)"
-    refute partial_html =~ "Configured policy matches deployed trigger policy"
-    refute partial_html =~ "private function source sentinel"
-  end
-
-  test "Phase266 Redaction no-policy, unavailable and invalid-schema stories stay distinct" do
-    stories = [
-      {
-        :no_policy,
-        ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory,
-        "screens/redaction/no_policy.story.exs",
-        "source-redaction-screen-no-policy",
-        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory",
-        2,
-        1
-      },
-      {
-        :unavailable,
-        ThreadlinePhoenixWeb.Storybook.Screens.Redaction.UnavailableStory,
-        "screens/redaction/unavailable.story.exs",
-        "source-redaction-screen-unavailable",
-        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.UnavailableStory",
-        0,
-        1
-      },
-      {
-        :invalid_schema,
-        ThreadlinePhoenixWeb.Storybook.Screens.Redaction.InvalidSchemaStory,
-        "screens/redaction/invalid_schema.story.exs",
-        "source-redaction-screen-invalid-schema",
-        "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.InvalidSchemaStory",
-        1,
-        0
-      }
-    ]
-
-    inventory = Jason.decode!(File.read!(@storybook_inventory_path))
-    route = Enum.find(inventory["surfaces"], &(&1["id"] == "route.redaction"))
-    catalog = Enum.find(inventory["resourceDispositions"], &(&1["id"] == "resource.storybook"))
-    assert route
-    assert catalog
-
-    for {scene, story, story_path, source_id, locator, inert_links, inert_buttons} <- stories do
-      assert File.regular?(Path.join(@storybook_root, story_path)),
-             "expected the native Redaction #{scene} story at #{story_path}"
-
-      source = story_file!(story_path)
-      Code.ensure_loaded!(story)
-      fixture = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(scene)
-
-      assert fixture == ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(scene)
-
-      rendered = render_story(story)
-      assert_storybook_root_theme!(rendered)
-
-      assert rendered =~
-               Phoenix.LiveViewTest.render_component(
-                 fn assigns ->
-                   apply(Threadline.OperatorSurface.Live.PolicyRedactionLive, :inspection, [
-                     assigns
-                   ])
-                 end,
-                 fixture |> Map.put(:static_preview, true)
-               )
-
-      route_ref = Enum.find(route["sourceRefs"], &(&1["id"] == source_id))
-      catalog_ref = Enum.find(catalog["sourceRefs"], &(&1["id"] == "catalog-#{source_id}"))
-      assert route_ref
-      assert catalog_ref
-      assert route_ref["path"] == "examples/threadline_phoenix/#{@storybook_root}/#{story_path}"
-      assert catalog_ref["path"] == route_ref["path"]
-      assert route_ref["locator"] == locator
-      assert catalog_ref["locator"] == locator
-      assert source =~ locator
-      assert source =~ "theme_mode=\"storybook\""
-      assert source =~ "surface=\"theme\""
-      assert source =~ "static_preview={true}"
-      assert_static_preview_controls_neutralized!(rendered, inert_links, inert_buttons)
-      refute source =~ "Repo."
-      refute source =~ "phx-click"
-
-      doc = story |> apply(:doc, []) |> String.replace(~r/\s+/, " ")
-
-      for marker <- [
-            "route.redaction",
-            "job.operator-redaction-inspection",
-            "proof-redaction-1",
-            "proof-redaction-2",
-            "Fixture: `redaction_inspection(:#{scene})`",
-            "static"
-          ] do
-        assert doc =~ marker
-      end
-    end
-
-    no_policy = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(:no_policy)
-    assert no_policy.report.tables == []
-
-    no_policy_html = render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NoPolicyStory)
-    assert no_policy_html =~ "No configured policy to compare"
-    assert no_policy_html =~ "No configured redaction policies were found for this inspection."
-    assert length(Regex.scan(~r/No configured policy to compare/, no_policy_html)) == 1
-
-    assert length(
-             Regex.scan(
-               ~r/No configured redaction policies were found for this inspection\./,
-               no_policy_html
-             )
-           ) == 1
-
-    assert length(Regex.scan(~r/data-testid="policy-section"/, no_policy_html)) == 0
-    refute no_policy_html =~ "No matching deployed policy rows yet."
-    refute no_policy_html =~ "All configured tables introspected."
-    refute no_policy_html =~ "No redaction drift detected."
-    refute no_policy_html =~ "Configured policy matches deployed trigger policy"
-
-    unavailable = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(:unavailable)
-    assert unavailable.report == nil
-    assert unavailable.form_error == nil
-
-    unavailable_html =
-      render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.UnavailableStory)
-
-    assert unavailable_html =~ "role=\"alert\" aria-label=\"Policy inspection unavailable\""
-    assert unavailable_html =~ "Policy inspection unavailable"
-    assert unavailable_html =~ "Retry the inspection before treating policy as matched."
-    refute unavailable_html =~ "Configured policy matches deployed trigger policy"
-    assert unavailable_html =~ "Refresh policy inspection"
-
-    invalid = ThreadlinePhoenixWeb.Storybook.Fixtures.redaction_inspection(:invalid_schema)
-    assert invalid.report == nil
-    assert invalid.form_error == "Choose a schema from the list."
-
-    invalid_html =
-      render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.InvalidSchemaStory)
-
-    assert invalid_html =~
-             "Could not load redaction policy for missing: Choose a schema from the list."
-
-    assert invalid_html =~ "Choose a schema from the list or use public schema."
-    assert invalid_html =~ "Use public schema"
-    assert invalid_html =~ "aria-label=\"Redaction host schema\""
-    assert invalid_html =~ "Apply schema"
-    refute invalid_html =~ "Refresh policy inspection"
-
-    boundary_html =
-      Phoenix.LiveViewTest.render_component(
-        fn assigns ->
-          apply(Threadline.OperatorSurface.Live.PolicyRedactionLive, :inspection, [assigns])
-        end,
-        invalid
-        |> Map.put(:schema, "support_監査<schema>&")
-        |> Map.put(:form_error, "Choose a schema; <private diagnostic> & retain this text.")
-      )
-
-    assert boundary_html =~ "Could not load redaction policy for support_監査&lt;schema&gt;&amp;"
-    assert boundary_html =~ "&lt;private diagnostic&gt; &amp; retain this text."
-    refute boundary_html =~ "<private diagnostic>"
-
-    ordinary_html = render_story(ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory)
-    assert ordinary_html =~ "phx-disable-with=\"Inspecting policy…\""
-    assert ordinary_html =~ "Drift detected (0)"
-    assert ordinary_html =~ "Config matches deployed (2)"
+    assert fixture.redaction_inspection(:invalid_schema).form_error ==
+             "Choose a schema from the list."
   end
 
   test "Phase266 Redaction boundary rendering keeps long Unicode and markup as escaped text" do
@@ -3373,7 +2787,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     flows_index_source = story_file!(flows_index_path)
 
     assert screens_index_source =~
-             ~s|def entry("redaction"), do: [name: "Redaction", index: 3]|
+             ~s|def entry("redaction"), do: [name: "Redaction", index: 4]|
 
     actor_screen_entries =
       screens_index_source
@@ -3389,7 +2803,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            ]
 
     assert flows_index_source =~
-             ~s|def entry("operator_redaction_inspection"), do: [name: "Inspect redaction policy", index: 3]|
+             ~s|def entry("operator_redaction_inspection"), do: [name: "Inspect redaction policy", index: 1]|
 
     actor_flow_entries =
       flows_index_source
@@ -3411,12 +2825,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     Code.ensure_loaded!(guide)
 
     html = render_story(guide)
-    assert String.trim(html) == "<div></div>"
-    refute html =~ "Refresh policy inspection"
+    assert html =~ "data-storybook-guide"
+    assert html =~ "Refresh policy inspection"
+    refute html =~ ~s|phx-click="refresh-policy-inspection"|
     assert guide_source =~ "def render(assigns)"
-    assert guide_source =~ "<div></div>"
+    assert guide_source =~ "data-storybook-guide"
 
-    doc = guide |> apply(:doc, []) |> String.replace(~r/\s+/, " ")
+    doc = guide |> source_doc() |> String.replace(~r/\s+/, " ")
     doc_lower = String.downcase(doc)
 
     for marker <- [
@@ -3443,11 +2858,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     for story_route <- [
           "/dev/storybook/screens/redaction/ordinary",
-          "/dev/storybook/screens/redaction/drift",
-          "/dev/storybook/screens/redaction/partial",
-          "/dev/storybook/screens/redaction/no_policy",
-          "/dev/storybook/screens/redaction/unavailable",
-          "/dev/storybook/screens/redaction/invalid_schema"
+          "/dev/storybook/sections/redaction_inspection#drift",
+          "/dev/storybook/sections/redaction_inspection#partial",
+          "/dev/storybook/sections/redaction_inspection#no_policy",
+          "/dev/storybook/sections/redaction_inspection#unavailable",
+          "/dev/storybook/sections/redaction_inspection#invalid_schema"
         ] do
       assert doc =~ story_route
     end
@@ -3482,66 +2897,38 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   @tag :phase267
-  test "Phase267 Export job history component story renders its production component" do
-    story = ThreadlinePhoenixWeb.Storybook.Components.Data.ExportJobHistoryStory
-
-    assert_component_story_contract!(
-      story,
-      "components/data/export_job_history.story.exs",
-      Threadline.OperatorSurface.Live.ExportStatusLive.Components,
-      :job_history,
-      ~w(ready unavailable)a,
-      "Live.ExportStatusLive.Components",
-      true
-    )
-
-    ready = Enum.find(story.variations(), &(&1.id == :ready))
-    assert ready
-    assert ready.attributes.static_preview
-
-    html = Phoenix.LiveViewTest.render_component(story.function(), ready.attributes)
-    assert html =~ "Completed"
+  test "Export job history uses the production section for ready, running, failed, and unavailable jobs" do
+    story = ThreadlinePhoenixWeb.Storybook.Sections.ExportJobHistoryStory
+    html = render_story(story)
     assert html =~ "Ready to hand off"
-    assert html =~ "Download export"
+    assert html =~ "Processing"
+    assert html =~ "Export failed."
+    assert html =~ "Completed"
+    assert html =~ "File unavailable"
+    assert html =~ "Reopen the source search"
+    assert length(Regex.scan(~r/>\s*Download export\s*</, html)) == 1
+    assert html =~ ~r/<a\b[^>]*href="\/audit\/exports\/download\/[^"]+"[^>]*\binert\b/
+    assert html =~ ~s(data-tl-copy-toast)
+    refute html =~ "Show full actor ref"
+    refute html =~ ~s(class="tl-copy tl-button)
     refute html =~ "Fixture provenance"
-    assert length(Regex.scan(~r/<a\b[^>]*\binert(?:\s|=|>)/i, html)) == 3
 
-    unavailable = Enum.find(story.variations(), &(&1.id == :unavailable))
-    assert unavailable
-    assert unavailable.attributes.static_preview
+    source = story_file!("sections/export_job_history.story.exs")
+    assert source =~ "use PhoenixStorybook.Story, :page"
+    assert source =~ "<Components.job_history"
+    assert source =~ ~s|theme_mode="storybook" inset|
+    assert source =~ "static_preview"
 
-    unavailable_html =
-      Phoenix.LiveViewTest.render_component(story.function(), unavailable.attributes)
-
-    assert unavailable_html =~ "Completed"
-    assert unavailable_html =~ "Unavailable"
-    assert unavailable_html =~ "File unavailable"
-    refute unavailable_html =~ "Download export"
-    refute unavailable_html =~ "Export workflow summary"
-    assert length(Regex.scan(~r/<a\b[^>]*\binert(?:\s|=|>)/i, unavailable_html)) == 2
-
-    doc = story.doc()
-    documentation = doc.body
-    assert documentation =~ "operations_exports(:ordinary)"
-    assert documentation =~ "operations_exports(:partial)"
-    assert documentation =~ "readiness group"
-    assert documentation =~ "File unavailable"
-    assert documentation =~ "does not read"
-
-    source = story_file!("components/data/export_job_history.story.exs")
-    assert source =~ ~s|theme_mode="storybook" surface="transparent"|
-    assert source =~ "static_preview: true"
-
-    assert ThreadlinePhoenixWeb.Storybook.Components.DataIndex.entry("export_job_history") ==
-             [name: "Export job history", index: 7]
+    assert ThreadlinePhoenixWeb.Storybook.SectionsIndex.entry("export_job_history") ==
+             [name: "Export job history", index: 2]
   end
 
   @tag :phase267
   test "Phase267 denied Export screen uses the production capability fallback" do
-    story = ThreadlinePhoenixWeb.Storybook.Screens.Exports.DeniedStory
+    story = ThreadlinePhoenixWeb.Storybook.Sections.Exports.DeniedStory
     html = render_story(story)
     descriptor = Threadline.OperatorSurface.Unsupported.export_denied_descriptor()
-    doc = story.doc()
+    doc = source_doc(story)
     normalized_doc = Regex.replace(~r/\s+/, doc, " ")
 
     assert html =~ "Export access needed"
@@ -3549,6 +2936,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "export_authorize_fn"
     assert html =~ descriptor.fallback_value
     assert html =~ "Back to Timeline"
+    assert html =~ ~r/<a\b[^>]*href="\/audit"[^>]*\binert(?:\s|=|>)/
     assert_storybook_root_theme!(html)
     refute html =~ "You do not have access to this audit data"
     refute html =~ ~s|data-testid="export-job"|
@@ -3557,17 +2945,17 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert doc =~ "UnsupportedView.unsupported_view/1"
     assert doc =~ "Unsupported.export_denied_descriptor/0"
     assert normalized_doc =~ "does not establish that a host request was authorized or denied"
-    source = story_file!("screens/exports/denied.story.exs")
+    source = story_file!("sections/exports/denied.story.exs")
     assert source =~ ~s|theme_mode="storybook" surface="theme"|
   end
 
   @tag :phase267
   test "Phase267 scoped Export history state renders the shared production guidance" do
-    story_path = "screens/exports/scoped_unavailable.story.exs"
+    story_path = "sections/exports/scoped_unavailable.story.exs"
     story_source = story_file!(story_path)
-    story = ThreadlinePhoenixWeb.Storybook.Screens.Exports.ScopedUnavailableStory
+    story = ThreadlinePhoenixWeb.Storybook.Sections.Exports.ScopedUnavailableStory
     html = render_story(story)
-    doc = Regex.replace(~r/\s+/, story.doc(), " ")
+    doc = Regex.replace(~r/\s+/, source_doc(story), " ")
 
     assert html =~ "Export job history isn’t available for this scoped view."
     assert html =~ "Download scoped data as CSV, JSON, or NDJSON from Timeline."
@@ -3589,103 +2977,63 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   @tag :phase267
-  test "Phase267 Export task guide documents the current task without simulated controls" do
+  test "Phase267 Export task guide renders a step-by-step walkthrough with production screens" do
     story_path = "user_flows/operator_export_status.story.exs"
     story_source = story_file!(story_path)
     index_source = story_file!("user_flows/_.index.exs")
     story = ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorExportStatusStory
     html = render_story(story)
-    doc = story.doc()
+    doc = source_doc(story)
     normalized_doc = Regex.replace(~r/\s+/, doc, " ")
 
-    assert String.trim(html) == "<div></div>"
-    refute html =~ "Refresh export history"
-    refute html =~ "Download export"
+    assert html =~ "id=\"export-flow-step-review\""
+    assert html =~ "id=\"export-flow-step-action\""
+    refute html =~ "export-flow-alternatives"
+    refute html =~ "export-flow-history-error"
+    assert html =~ "data-threadline-screen-preview=\"true\""
+    assert html =~ "data-tl-theme=\"storybook\""
+    assert html =~ "data-testid=\"operator-header\""
+    assert html =~ "aria-label=\"Audit navigation\""
+    assert html =~ "class=\"psb-user-flow__step-title\""
+    assert html =~ "class=\"psb-user-flow__description\""
+    assert html =~ "Download export"
+    assert html =~ "Reopen source search"
+    assert html =~ "inactive download and navigation controls"
+    assert html =~ ~r/<a\b[^>]*href="\/audit\/exports\/download\/[^"]+"[^>]*\binert\b/
+    assert html =~ "up to five recent jobs, newest first"
+
+    first_title = :binary.match(html, "Review recent jobs</h2>") |> elem(0)
+    first_description = :binary.match(html, "up to five recent jobs") |> elem(0)
+    first_screen = :binary.match(html, "data-threadline-screen-preview=\"true\"") |> elem(0)
+    second_title = :binary.match(html, "Choose a next action</h2>") |> elem(0)
+    second_description = :binary.match(html, "Completed describes the job.") |> elem(0)
+
+    second_screen =
+      :binary.match(html, "data-threadline-storybook-preview=\"true\"",
+        scope: {second_description, byte_size(html) - second_description}
+      )
+      |> elem(0)
+
+    assert first_title < first_description
+    assert first_description < first_screen
+    assert first_screen < second_title
+    assert second_title < second_description
+    assert second_description < second_screen
+    assert length(Regex.scan(~r/data-threadline-screen-preview="true"/, html)) == 1
+
     assert story_source =~ "def render(assigns)"
-    assert story_source =~ "<div></div>"
+    assert story_source =~ "Components.job_history"
+    assert story_source =~ ".operator_screen"
+    assert story_source =~ "UI.Page.page_header"
+    assert story_source =~ "static_preview={true}"
+    refute story_source =~ "<div></div>"
     assert index_source =~ ~s|entry("operator_export_status")|
 
     assert ThreadlinePhoenixWeb.Storybook.UserFlowsIndex.entry("operator_export_status") ==
-             [name: "Review export status", index: 4]
+             [name: "Review export status", index: 2]
 
-    for marker <- [
-          "Review export status",
-          "job.operator-export-status",
-          "route.exports",
-          "/audit/exports",
-          "authenticated operator",
-          "admin-only",
-          "adopters define their own",
-          "ActorRef",
-          "not the operator using this page",
-          "reads the current operator's jobs on mount",
-          "five seconds by default",
-          "Refresh export history",
-          "Completed",
-          "records the job lifecycle",
-          "Ready to hand off",
-          "Download export",
-          "Unavailable",
-          "File unavailable",
-          "no download action",
-          "Reopen source search",
-          "start an export from Timeline",
-          "Open timeline",
-          "operations_exports(:ordinary)",
-          "operations_exports(:partial)",
-          "operations_exports(:denied)",
-          "Unsupported.export_denied_descriptor/0",
-          "UnsupportedView.unsupported_view/1",
-          "Scoped session without background job history",
-          "scoped session cannot inspect background job history",
-          "scope-aware CSV, JSON, or NDJSON downloads",
-          "neither an empty history nor Export capability denial",
-          "no job rows",
-          "not an unavailable job group",
-          "does not perform navigation"
-        ] do
-      assert normalized_doc =~ marker,
-             "Export task guide is missing #{inspect(marker)}"
-    end
-
-    static_limits =
-      normalized_doc
-      |> String.split("This page is documentation only. ")
-      |> List.last()
-
-    assert static_limits =~ "does not perform navigation"
-
-    for limitation <- [
-          "authorization",
-          "database reads",
-          "refresh",
-          "downloads",
-          "focus management",
-          "mutation"
-        ] do
-      assert static_limits =~ limitation
-    end
-
-    component_route = catalog_story_route!("catalog-exports-component-history")
-
-    for {label, variation} <- [
-          {"Ready export variation", "ready"},
-          {"Unavailable export variation", "unavailable"}
-        ] do
-      assert normalized_doc =~
-               "#{label}](#{component_route}##{variation})"
-    end
-
-    for {scene, reference_id} <- [
-          {"ordinary", "catalog-export-screen-ordinary"},
-          {"partial", "catalog-export-screen-partial"},
-          {"scoped_unavailable", "catalog-exports-screen-scoped-unavailable"},
-          {"denied", "catalog-export-screen-denied"}
-        ] do
-      route = catalog_story_route!(reference_id)
-      assert normalized_doc =~ "](" <> route <> ")"
-      assert normalized_doc =~ "exports/#{scene}"
-    end
+    assert normalized_doc =~ "Find a ticket closure export"
+    assert byte_size(normalized_doc) < 140
 
     inventory = Jason.decode!(File.read!(@storybook_inventory_path))
     route = Enum.find(inventory["surfaces"], &(&1["id"] == "route.exports"))
@@ -3738,7 +3086,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           {
             "source-exports-denied-screen-renderer",
             "catalog-exports-denied-screen-renderer",
-            "examples/threadline_phoenix/storybook/screens/exports/denied.story.exs",
+            "examples/threadline_phoenix/storybook/sections/exports/denied.story.exs",
             "UnsupportedView.unsupported_view"
           },
           {
@@ -3750,7 +3098,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           {
             "source-exports-scoped-screen",
             "catalog-exports-screen-scoped-unavailable",
-            "examples/threadline_phoenix/storybook/screens/exports/scoped_unavailable.story.exs",
+            "examples/threadline_phoenix/storybook/sections/exports/scoped_unavailable.story.exs",
             "Components.scoped_history_unavailable"
           },
           {
@@ -3810,7 +3158,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
             "proof-exports-flow-render",
             "catalog-exports-flow-render-owner",
             "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
-            "Phase267 Export task guide documents the current task without simulated controls"
+            "Phase267 Export task guide renders a step-by-step walkthrough with production screens"
           }
         ] do
       route_proof = Enum.find(route["proofRefs"], &(&1["id"] == proof_id))
@@ -3827,6 +3175,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert Enum.any?(coverage["proofRefIds"], &(&1 == "proof-exports-denied-story-render"))
   end
 
+  defp source_doc(module) do
+    Code.ensure_loaded!(module)
+
+    if function_exported?(module, :source_doc, 0),
+      do: apply(module, :source_doc, []),
+      else: apply(module, :doc, [])
+  end
+
   defp render_story(module) do
     Phoenix.LiveViewTest.render_component(
       fn assigns -> apply(module, :render, [assigns]) end,
@@ -3835,7 +3191,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   defp policy_detail_tags(html) do
-    Regex.scan(~r/<details\b[^>]*>/, html)
+    Regex.scan(~r/<details\b(?=[^>]*tl-policy__row)[^>]*>/, html)
     |> Enum.map(&List.first/1)
   end
 
@@ -3846,25 +3202,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert details != []
     assert Enum.all?(details, &policy_detail_open?/1)
     details
-  end
-
-  defp assert_static_preview_controls_neutralized!(
-         html,
-         expected_inert_links,
-         expected_inert_buttons \\ 1
-       ) do
-    refute html =~ ~r/<(?:div|main|section)\b[^>]*\binert(?:\s|=|>)/i,
-           "static stories must leave policy content in the accessibility tree"
-
-    assert html =~ ~r/<form\b[^>]*\binert(?:\s|=|>)/i,
-           "schema submission must stay inert in static stories"
-
-    assert length(Regex.scan(~r/<button\b[^>]*\binert(?:\s|=|>)/i, html)) ==
-             expected_inert_buttons,
-           "only static refresh controls must stay inert"
-
-    assert length(Regex.scan(~r/<a\b[^>]*\binert(?:\s|=|>)/i, html)) == expected_inert_links,
-           "static story links must not navigate from the story"
   end
 
   defp assert_storybook_root_theme!(html, expected_surface \\ "theme") do
@@ -3923,7 +3260,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              &(is_binary(&1.description) and String.trim(&1.description) != "")
            )
 
-    assert Enum.all?(variations, &(is_binary(&1.note) and String.trim(&1.note) != ""))
+    assert Enum.all?(variations, &is_nil(&1.note))
 
     if allow_explicit_id do
       explicit_ids = Enum.map(variations, &Map.get(&1.attributes, :id))

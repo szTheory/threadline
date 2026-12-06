@@ -2,6 +2,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
   use PhoenixStorybook.Story, :page
 
   def doc do
+    "Browse actions, display primitives, and page controls."
+  end
+
+  def source_doc do
     """
     Actions, Display and Page component guide
 
@@ -19,5 +23,35 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
     """
   end
 
-  def render(assigns), do: ~H"<div></div>"
+  def render(assigns) do
+    ~H"""
+    <nav aria-label="Related stories" class="psb psb-doc" data-storybook-guide>
+      <ul>
+        <li><a href="/dev/storybook/components/actions/button">Button</a></li>
+        <li><a href="/dev/storybook/components/actions/disclosure_button">Disclosure Button</a></li>
+        <li><a href="/dev/storybook/components/actions/icon_button">Icon Button</a></li>
+        <li><a href="/dev/storybook/components/actions/link">Link</a></li>
+        <li><a href="/dev/storybook/components/display/badge">Badge</a></li>
+        <li><a href="/dev/storybook/components/display/alert">Alert</a></li>
+        <li><a href="/dev/storybook/components/display/divider">Divider</a></li>
+        <li><a href="/dev/storybook/components/display/spinner">Spinner</a></li>
+        <li><a href="/dev/storybook/components/display/avatar">Avatar</a></li>
+        <li><a href="/dev/storybook/components/display/card">Card</a></li>
+        <li><a href="/dev/storybook/components/display/stack">Stack</a></li>
+        <li><a href="/dev/storybook/components/display/cluster">Cluster</a></li>
+        <li><a href="/dev/storybook/components/display/stat_tile">Stat Tile</a></li>
+        <li><a href="/dev/storybook/components/display/ref">Reference</a></li>
+        <li><a href="/dev/storybook/components/display/full_value">Full Value</a></li>
+        <li><a href="/dev/storybook/components/display/kv">Key Value</a></li>
+        <li><a href="/dev/storybook/components/display/code_block">Code Block</a></li>
+        <li><a href="/dev/storybook/components/page/page_header">Page Header</a></li>
+        <li><a href="/dev/storybook/components/page/pager">Pager</a></li>
+        <li><a href="/dev/storybook/components/page/toolbar">Toolbar</a></li>
+        <li><a href="/dev/storybook/components/page/detail_header">Detail Header</a></li>
+        <li><a href="/dev/storybook/components/page/tabs">Tabs</a></li>
+        <li><a href="/dev/storybook/components/page/segmented_control">Segmented Control</a></li>
+      </ul>
+    </nav>
+    """
+  end
 end

@@ -7,12 +7,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.DividerStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Divider component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
         These variations render the production `Threadline.OperatorSurface.UI.Display.divider/1`
-        element. The labeled example places the separator between two small product-shaped labels.
+        element. The contextual example uses labels from the Retention window screen.
 
         The divider is decorative; adjacent content supplies the meaning.
         """)
@@ -27,8 +31,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.DividerStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
-      <.psb-variation />
+    <.threadline_preview theme_mode="storybook" surface="transparent">
+      <div style="inline-size: min(22rem, calc(100vw - 4rem)); max-inline-size: 100%;">
+        <.psb-variation />
+      </div>
     </.threadline_preview>
     """
   end
@@ -37,27 +43,19 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.DividerStory do
     [
       %Variation{
         id: :default,
-        description: "Default horizontal separator.",
-        note: "Renders the shared divider without adding labels or host behavior.",
-        attributes: %{},
-        template: """
-        <.threadline_preview theme="dark">
-          <.psb-variation />
-        </.threadline_preview>
-        """
+        description: "Horizontal divider",
+        attributes: %{}
       },
       %Variation{
         id: :labeled_context,
-        description: "Horizontal separator between two nearby content labels.",
-        note:
-          "Adjacent content demonstrates reading order; the line does not add a section heading.",
+        description: "Between retention sections",
         attributes: %{},
         template: """
-        <.threadline_preview theme="dark">
-          <div class="tl-stack tl-stack--tight">
-            <span>Current retention policy</span>
+        <.threadline_preview theme_mode="storybook" surface="transparent">
+          <div class="tl-stack" style="inline-size: min(22rem, calc(100vw - 4rem)); max-inline-size: 100%;">
+            <span>Retention window</span>
             <.psb-variation />
-            <span>Next scheduled review</span>
+            <span>Retention preview</span>
           </div>
         </.threadline_preview>
         """

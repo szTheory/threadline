@@ -5,59 +5,48 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.DetailHeaderStory do
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias Threadline.OperatorSurface.UI
 
-  def doc do
+  def doc, do: "Review the transaction and the reply it captured."
+
+  def source_doc do
     sample = Fixtures.group_sample("detail_header")
 
     """
     Detail Header group
 
-    Two production detail headers retain the transaction and ticket-reply examples
-    previously shown in both the Groups and Patterns galleries. Both keep their long
-    correlation reference visible through the shared reference renderer.
+    The transaction header and the changed reply share the ReplyDock ticket #4521 fixture.
+    Click the correlation ID to copy it. Its full value is available on hover.
 
     Fixture identity: `#{sample.story_id}`; fixture key: `#{sample.fixture_key}`.
-    No mounted product route or operator job is claimed. This static Storybook page
-    does not load transaction data, navigate, or perform copy behavior.
-    Accessibility: metadata keys remain paired with their values and actions are
-    named buttons. Theme support: Threadline's light and dark previews.
+    The example uses local fixture values and does not read a mounted record.
+    Theme support: Threadline's light and dark previews.
     """
   end
 
   def render(assigns) do
-    assigns = assign(assigns, :long_id, Fixtures.sample("long_id"))
+    transaction = Fixtures.acme_4521_transaction()
+    [reply | _] = transaction.changes
+    [body | _] = reply.fields
+
+    assigns =
+      assign(assigns,
+        transaction: transaction,
+        body: body,
+        correlation: Fixtures.replydock_correlation_refs().long
+      )
 
     ~H"""
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" class="tl-storybook-detail-header" inset>
       <UI.Display.stack gap="section">
+        <UI.Page.detail_header title={@transaction.ticket}>
+          <:metadata key="Actor">{@transaction.actor}</:metadata>
+          <:metadata key="Action"><code>{@transaction.audit_action}</code></:metadata>
+          <:metadata key="Correlation ID">
+            <UI.Display.ref value={@correlation} kind="correlation" copy_label="Copy correlation ID" inline />
+          </:metadata>
+        </UI.Page.detail_header>
         <UI.Display.card>
-          <UI.Page.detail_header title="Transaction detail group">
-            <:metadata key="Audit Transaction">
-              <UI.Display.ref
-                value={@long_id}
-                kind="correlation"
-                copy_label="Copy grouped detail reference"
-              />
-            </:metadata>
-            <:metadata key="Actor">support.operator@example.invalid</:metadata>
-            <:actions>
-              <UI.Actions.button type="button" variant="secondary">Compare changes</UI.Actions.button>
-            </:actions>
-          </UI.Page.detail_header>
-        </UI.Display.card>
-
-        <UI.Display.card>
-          <UI.Page.detail_header title="Ticket reply changed">
-            <:metadata key="Audit Transaction">
-              <UI.Display.ref
-                value={@long_id}
-                kind="correlation"
-                copy_label="Copy pattern Audit Transaction reference"
-              />
-            </:metadata>
-            <:actions>
-              <UI.Actions.button type="button" variant="secondary">Return</UI.Actions.button>
-            </:actions>
-          </UI.Page.detail_header>
+          <:title>Reply added</:title>
+          {@body.after_value}
         </UI.Display.card>
       </UI.Display.stack>
     </.threadline_preview>

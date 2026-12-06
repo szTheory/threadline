@@ -15,19 +15,27 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
 
   def doc do
     %Doc{
+      header:
+        MarkdownRenderer.markdown_to_html("Open the confirmation to review a retention action.")
+    }
+  end
+
+  def source_doc do
+    %Doc{
       header: MarkdownRenderer.markdown_to_html("Destructive retention confirmation"),
       body:
         MarkdownRenderer.markdown_to_html("""
         This example uses the long_id audit reference from the Threadline sample fixtures.
 
         The mounted retention route owns authorization and deletion. The destructive button is
-        intentionally unbound. Local open and close controls do not establish mounted focus or
-        retention behavior.
+        intentionally unbound. The production dialog manages focus while open; these local controls
+        do not invoke the mounted retention action.
         """)
     }
   end
 
   def function, do: &UI.Overlay.modal/1
+  def layout, do: :one_column
 
   def aliases, do: [Threadline.OperatorSurface.UI]
 
@@ -46,9 +54,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
     [
       %Variation{
         id: :default,
-        description: "Open the modal to inspect the production confirmation and local controls.",
-        note:
-          "The destructive button is intentionally unbound. Escape, Cancel, and backdrop click are local preview controls; they do not establish mounted keyboard focus or retention behavior.",
+        description: "Open the retention confirmation",
         attributes: %{
           show: false,
           on_cancel: JS.push("psb-assign", value: %{variation_id: :default, show: false})
@@ -57,7 +63,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
           modal_slots(
             "default",
             long_id,
-            "Permanently remove audit records older than the configured retention window.",
+            "This action cannot be undone.",
             "default"
           )
         ],
@@ -67,8 +73,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
         id: :long_content,
         description:
           "Open the destructive confirmation with a complete long audit context example.",
-        note:
-          "The action remains inert. Escape, Cancel, and backdrop click stay local preview controls; mounted focus behavior is not represented.",
         attributes: %{
           show: false,
           on_cancel: JS.push("psb-assign", value: %{variation_id: :long_content, show: false})
@@ -80,12 +84,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
   end
 
   defp modal_template(variation_id, trigger_label) do
+    slug = variation_id |> to_string() |> String.replace("_", "-")
+
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" class="tl-storybook-contained-dialog">
       <button
         type="button"
         class="tl-button tl-button--primary"
-        phx-click={JS.push("psb-assign", value: %{variation_id: :#{variation_id}, show: true})}
+        aria-haspopup="dialog"
+        aria-controls="modal-story-single-#{slug}"
+        phx-click={JS.push_focus() |> JS.push("psb-assign", value: %{variation_id: :#{variation_id}, show: true})}
       >
         #{trigger_label}
       </button>
@@ -109,26 +117,41 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
 
     """
     <UI.Display.stack>
-      <h2 id="modal-story-single-#{prefix}-title" class="tl-detail-header__title">
+      <h2
+        id="modal-story-single-#{prefix}-title"
+        class="tl-detail-header__title"
+        tabindex="-1"
+        data-tl-initial-focus
+      >
         #{title}
       </h2>
       <p id="modal-story-single-#{prefix}-description" class="tl-page__lede">
         Permanently remove audit records older than the configured retention window.
       </p>
-      <UI.Display.kv>
-        <:item key="Audit Transaction">
-          <UI.Display.ref value="#{long_id}" kind="correlation" copy_label="Copy audit transaction reference" />
-        </:item>
-        <:item key="Consequence">#{consequence}</:item>
-      </UI.Display.kv>
-      <label class="tl-label" for="#{confirm_id}">Confirmation text</label>
-      <input id="#{confirm_id}" name="#{confirm_id}" value="default" class="tl-control" data-tl-initial-focus />
+      #{modal_context(variation_id, long_id, consequence)}
+      <label class="tl-label" for="#{confirm_id}">Type default to confirm</label>
+      <input id="#{confirm_id}" name="#{confirm_id}" type="text" placeholder="default" autocomplete="off" class="tl-control" />
       <UI.Display.cluster justify="end">
         <button type="button" class="tl-button tl-button--secondary" phx-click={JS.push("psb-assign", value: %{variation_id: :#{variation_id}, show: false})}>
           Cancel
         </button>
         <button type="button" class="tl-button tl-button--danger">Prune records permanently</button>
       </UI.Display.cluster>
+    </UI.Display.stack>
+    """
+  end
+
+  defp modal_context("default", _reference, consequence) do
+    """
+    <p class="tl-page__lede">#{consequence}</p>
+    """
+  end
+
+  defp modal_context(_variation, reference, consequence) do
+    """
+    <UI.Display.stack>
+      <UI.Display.ref value="#{reference}" kind="correlation" copy_label="Copy audit transaction reference" />
+      <p class="tl-page__lede">#{consequence}</p>
     </UI.Display.stack>
     """
   end

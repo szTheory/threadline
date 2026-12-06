@@ -6,20 +6,18 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.AvatarStory do
   alias Threadline.OperatorSurface.UI
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
-  @embedded_avatar "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2248%22%20height%3D%2248%22%20viewBox%3D%220%200%2048%2048%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2224%22%20fill%3D%22%234781E6%22%2F%3E%3C%2Fsvg%3E"
-
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Avatar component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
         These variations render the production `Threadline.OperatorSurface.UI.Display.avatar/1`
-        with a deterministic, single-color embedded SVG placeholder.
-
-        The default empty alt is decorative. The named variation uses descriptive alt text; no
-        remote image request is made.
-
-        The examples render a local fixture image and do not load host profile data.
+        with local initials artwork. Named avatars show the same name on hover and focus.
+        Decorative avatars may use empty alternative text when a name is visible nearby.
         """)
     }
   end
@@ -32,7 +30,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.AvatarStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent">
       <.psb-variation />
     </.threadline_preview>
     """
@@ -42,18 +40,40 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.AvatarStory do
     [
       %Variation{
         id: :default,
-        description: "Decorative avatar with an empty alt attribute.",
-        note:
-          "Reuses the embedded circular placeholder; empty alt keeps this decorative image out of the accessibility tree.",
-        attributes: %{src: @embedded_avatar, alt: ""}
+        description: "Decorative initials",
+        attributes: %{src: initials("MC", "#E7ECF4", "#0F1728"), alt: ""}
       },
       %Variation{
         id: :descriptive_alt,
-        description: "Avatar with descriptive alternative text.",
-        note:
-          "Reuses the embedded circular placeholder; the alternative text identifies it as a placeholder.",
-        attributes: %{src: @embedded_avatar, alt: "Support operator avatar placeholder"}
+        description: "Maya Chen",
+        attributes: %{
+          src: initials("MC", "#1557C0", "#FFFFFF"),
+          alt: "Maya Chen",
+          tooltip_id: "avatar-maya-chen-name"
+        }
+      },
+      %Variation{
+        id: :slate,
+        description: "Zoe Nunez",
+        attributes: %{
+          src: initials("ZN", "#23304A", "#D7DEEA"),
+          alt: "Zoe Nunez",
+          tooltip_id: "avatar-zoe-nunez-name"
+        }
       }
     ]
+  end
+
+  defp initials(label, background, foreground) do
+    svg = """
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+      <rect width="40" height="40" fill="#{background}"/>
+      <text x="20" y="20" text-anchor="middle" dominant-baseline="central"
+            font-family="system-ui, sans-serif" font-size="13" font-weight="600"
+            fill="#{foreground}">#{label}</text>
+    </svg>
+    """
+
+    "data:image/svg+xml," <> URI.encode(svg, &URI.char_unreserved?/1)
   end
 end

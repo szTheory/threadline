@@ -2,6 +2,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.FormsStory do
   use PhoenixStorybook.Story, :page
 
   def doc do
+    "Browse form controls and validation states."
+  end
+
+  def source_doc do
     """
     Form component guide
 
@@ -12,6 +16,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.FormsStory do
     - [Help](/dev/storybook/components/forms/help)
     - [Error](/dev/storybook/components/forms/error)
     - [Input](/dev/storybook/components/forms/input)
+    - [Date and time](/dev/storybook/components/forms/date_time)
     - [Field](/dev/storybook/components/forms/field)
     - [Error Summary](/dev/storybook/components/forms/error_summary)
     - [Field Group](/dev/storybook/components/forms/field_group)
@@ -24,5 +29,23 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.FormsStory do
     """
   end
 
-  def render(assigns), do: ~H"<div></div>"
+  def render(assigns) do
+    ~H"""
+    <nav aria-label="Related stories" class="psb psb-doc" data-storybook-guide>
+      <ul>
+        <li><a href="/dev/storybook/components/forms/label">Label</a></li>
+        <li><a href="/dev/storybook/components/forms/help">Help</a></li>
+        <li><a href="/dev/storybook/components/forms/error">Error</a></li>
+        <li><a href="/dev/storybook/components/forms/input">Input</a></li>
+        <li><a href="/dev/storybook/components/forms/date_time">Date and time</a></li>
+        <li><a href="/dev/storybook/components/forms/field">Field</a></li>
+        <li><a href="/dev/storybook/components/forms/error_summary">Error Summary</a></li>
+        <li><a href="/dev/storybook/components/forms/field_group">Field Group</a></li>
+        <li><a href="/dev/storybook/components/forms/radio">Radio</a></li>
+        <li><a href="/dev/storybook/components/forms/switch">Switch</a></li>
+        <li><a href="/dev/storybook/components/forms/combobox">Combobox</a></li>
+      </ul>
+    </nav>
+    """
+  end
 end

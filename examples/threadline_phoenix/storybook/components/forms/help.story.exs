@@ -7,18 +7,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.HelpStory do
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
-  def doc do
+  def doc, do: nil
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Help component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These examples render the production `UI.Form.help/1` function with a local textbox whose
-        `aria-describedby` points to the rendered help text. This static example does not validate
-        or submit host form data.
-
-        Fixture provenance: the ordinary guidance comes from `component_assigns("forms")`; long
-        and non-ASCII examples use `Fixtures.sample("long_string")` and
-        `Fixtures.sample("non_ascii")`.
+        Use help text below an input to tell the operator what to enter or how the field works.
+        Both Timeline fields connect to the help text through `aria-describedby`.
         """)
     }
   end
@@ -30,43 +27,40 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.HelpStory do
   end
 
   def template do
-    help_template("storybook-help-target-ordinary", "help-story-single-ordinary")
+    help_template(
+      :ordinary,
+      "Correlation ID",
+      "correlation_id",
+      "text",
+      Fixtures.replydock_correlation_refs().ordinary
+    )
   end
 
   def variations do
-    forms = Fixtures.component_assigns("forms")
-
     [
       %Variation{
         id: :ordinary,
-        description: "Help text for the ordinary Audit Action field.",
-        note: "The field's `aria-describedby` references this help component's ID.",
-        slots: [forms.help],
-        template: help_template("storybook-help-target-ordinary", "help-story-single-ordinary")
+        description: "Where to find a Correlation ID",
+        slots: ["Use the ID from the request, job, or integration you want to trace."]
       },
       %Variation{
-        id: :long_text,
-        description: "Long guidance associated with a text field.",
-        note: "Uses the shared `long_string` sample to inspect wrapping at narrow widths.",
-        slots: [Fixtures.sample("long_string")],
-        template: help_template("storybook-help-target-long", "help-story-single-long-text")
-      },
-      %Variation{
-        id: :non_ascii,
-        description: "Guidance containing names and non-ASCII text.",
-        note: "Uses the shared `non_ascii` sample; the paired textbox remains an inert example.",
-        slots: [Fixtures.sample("non_ascii")],
-        template: help_template("storybook-help-target-non-ascii", "help-story-single-non-ascii")
+        id: :date_window,
+        description: "Which time zone the end time uses",
+        slots: ["Times are in UTC. Choose an end time on or after the start time."],
+        template: help_template("date-window", "To", "to", "datetime-local", "2026-05-28T00:00")
       }
     ]
   end
 
-  defp help_template(input_id, help_id) do
+  defp help_template(variation, label, name, type, value) do
+    input_id = "storybook-help-target-#{variation}"
+    help_id = "help-story-single-#{variation}"
+
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent" class="tl-storybook-field-message">
       <div class="tl-field">
-        <label class="tl-label" for="#{input_id}">Audit Action</label>
-        <input id="#{input_id}" name="audit_action" type="text" value="ticket.reopened" aria-describedby="#{help_id}" class="tl-control" />
+        <label class="tl-label" for="#{input_id}">#{label}</label>
+        <input id="#{input_id}" name="filter[#{name}]" type="#{type}" value="#{value}" aria-describedby="#{help_id}" class="tl-control" />
         <.psb-variation />
       </div>
     </.threadline_preview>

@@ -33,25 +33,35 @@ test("isolated Chromium tab reports real 200% zoom on the operator investigation
     expect(zoom.tabId).toBeGreaterThan(0);
 
     const observations: PageObservation[] = [];
-    await expect(page.getByRole("heading", { name: "Follow what happened." })).toBeVisible();
-    const homeObservation: PageObservation = await observePage(page, "Home", [
-      ["Open the timeline", page.getByRole("link", { name: "Open the timeline" })],
-      ["Row history table", page.locator('select[name="record_lookup[table]"]')],
-      ["Row history record ID", page.locator('input[name="record_lookup[record_id]"]')],
-      ["Correlation lookup", page.locator('input[name="correlation[correlation_id]"]')],
+    await expect(page).toHaveURL(/\/audit\/timeline\?/);
+    await expect(page.getByRole("heading", { name: "Timeline" })).toBeVisible();
+    const landingFilters = page.locator("#timeline-filters");
+    const recordLookup = page.locator(".tl-timeline-record-lookup");
+    await recordLookup.locator("summary").click();
+    const recordForm = page.locator("#tl-record-lookup");
+    const landingObservation: PageObservation = await observePage(page, "Timeline landing", [
+      ["From date", landingFilters.getByLabel("From", { exact: true })],
+      ["To date", landingFilters.getByLabel("To", { exact: true })],
+      ["Table filter", landingFilters.getByLabel("Table", { exact: true })],
+      ["Correlation filter", landingFilters.getByLabel("Correlation ID", { exact: true })],
+      ["Record history disclosure", recordLookup.locator("summary")],
+      ["Record history table", recordForm.getByLabel("Table", { exact: true })],
+      ["Record history ID", recordForm.getByLabel("Record id", { exact: true })],
+      ["Open record history", recordForm.getByRole("button", { name: "Open record history", exact: true })],
+      ["Apply query", landingFilters.getByRole("button", { name: "Apply", exact: true })],
     ], acceptMode);
-    homeObservation.tabZoom = { tabId: zoom.tabId, zoomFactor: zoom.zoomFactor };
-    observations.push(homeObservation);
+    landingObservation.tabZoom = { tabId: zoom.tabId, zoomFactor: zoom.zoomFactor };
+    observations.push(landingObservation);
 
     await page.goto(new URL("/audit/timeline?table=ticket_replies&from=2020-01-01T00%3A00&to=2099-01-01T00%3A00", String(baseURL)).toString());
     await expect(page.locator("[data-phx-main].phx-connected")).toBeVisible();
     const timelineZoom = await setAndReadTabZoom(context, page);
     expect(timelineZoom.tabId).toBe(zoom.tabId);
     expect(timelineZoom.zoomFactor).toBe(2);
-    await expect(page.getByRole("heading", { name: "Investigate audit activity" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Timeline" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Apply", exact: true })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "Correlation id" })).toBeVisible();
-    const filtersButton = page.getByRole("button", { name: "Filters", exact: true });
+    await expect(page.getByRole("textbox", { name: "Correlation ID" })).toBeVisible();
+    const filtersButton = page.getByRole("button", { name: /^More filters(?: \d+)?$/i, exact: true });
     let overlay = { openerVisible: false, opened: false, dismissed: false, focusReturned: false };
     overlay.openerVisible = await filtersButton.isVisible();
     if (overlay.openerVisible) {
@@ -77,7 +87,7 @@ test("isolated Chromium tab reports real 200% zoom on the operator investigation
       ["From date", page.getByLabel("From", { exact: true })],
       ["To date", page.getByLabel("To", { exact: true })],
       ["Table filter", page.getByLabel("Table", { exact: true })],
-      ["Correlation filter", page.getByLabel("Correlation id", { exact: true })],
+      ["Correlation filter", page.getByLabel("Correlation ID", { exact: true })],
       ["Filters disclosure", filtersButton],
       ["Apply query", page.getByRole("button", { name: "Apply", exact: true })],
     ], acceptMode);
@@ -131,7 +141,7 @@ test("isolated Chromium tab reports real 200% zoom on the operator investigation
     const afterBox = (await cells.nth(1).boundingBox())!;
     expect(afterBox.y, "Before/After stack at actual 200% zoom").toBeGreaterThanOrEqual(beforeBox.y + beforeBox.height);
     const transactionControls: [string, import("@playwright/test").Locator][] = [
-      ["Transaction ID full value disclosure", page.getByText("Show full transaction id", { exact: true })],
+      ["Transaction ID copy", page.getByRole("button", { name: "Copy transaction id", exact: true })],
       ["Native full-value disclosure", disclosures.first()],
       ["Transaction row history", firstChange.getByTestId("row-history-link")],
     ];

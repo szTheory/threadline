@@ -4,25 +4,25 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.ClusterStory do
 
   alias PhoenixStorybook.Rendering.MarkdownRenderer
   alias Threadline.OperatorSurface.UI
-  alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Cluster component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These examples render the production `Threadline.OperatorSurface.UI.Display.cluster/1` with
-        its `start`, `between`, and `end` alignment options, plus long content that can wrap.
-
-        The long variation uses deterministic shared fixtures from
-        `ThreadlinePhoenixWeb.Storybook.Fixtures`; it does not read host records.
-        The previews show static layout behavior; they do not read host records.
+        Cluster aligns related actions in a row and wraps them when space runs out.
         """)
     }
   end
 
   def function, do: &UI.Display.cluster/1
+
+  def aliases, do: [Threadline.OperatorSurface.UI]
 
   def imports do
     [{Wrapper, [threadline_preview: 1]}]
@@ -30,47 +30,33 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.ClusterStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent" class="tl-storybook-layout-row">
       <.psb-variation />
     </.threadline_preview>
     """
   end
 
   def variations do
-    long_text = Enum.join([Fixtures.sample("long_string"), Fixtures.sample("non_ascii")], " · ")
+    evidence_actions = [
+      ~S'<UI.Actions.button compact icon={:arrow_left}>Back to latest for Ticket #4521</UI.Actions.button>',
+      ~S'<UI.Actions.button compact icon={:arrow_right}>Carry to Exports</UI.Actions.button>'
+    ]
 
     [
       %Variation{
         id: :start,
-        description: "Cluster items aligned at the start.",
-        note:
-          "The same compact items keep this preview focused on the production alignment value.",
+        description: "Evidence history actions",
         attributes: %{justify: "start"},
-        slots: ["<span>Audit Transaction</span>", "<span>ticket.reopened</span>"]
-      },
-      %Variation{
-        id: :between,
-        description: "Cluster items spaced between the available edges.",
-        note:
-          "The same compact items keep this preview focused on the production alignment value.",
-        attributes: %{justify: "between"},
-        slots: ["<span>Audit Transaction</span>", "<span>ticket.reopened</span>"]
+        slots: evidence_actions
       },
       %Variation{
         id: :end,
-        description: "Cluster items aligned at the end.",
-        note:
-          "The same compact items keep this preview focused on the production alignment value.",
+        description: "Filter drawer actions",
         attributes: %{justify: "end"},
-        slots: ["<span>Audit Transaction</span>", "<span>ticket.reopened</span>"]
-      },
-      %Variation{
-        id: :wrapping_long_content,
-        description: "Long audit text reflows across narrow available widths.",
-        note:
-          "Combines the existing long_string and non_ascii fixtures so the full meaning stays visible.",
-        attributes: %{justify: "between"},
-        slots: ["<span>Ticket #4521</span>", "<span>#{long_text}</span>"]
+        slots: [
+          "<UI.Actions.button>Cancel</UI.Actions.button>",
+          ~s'<UI.Actions.button variant="primary">Apply filters</UI.Actions.button>'
+        ]
       }
     ]
   end

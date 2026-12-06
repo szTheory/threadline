@@ -8,6 +8,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.CodeBlockStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Code Block component variations"),
       body:
@@ -31,7 +35,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.CodeBlockStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent">
       <.psb-variation />
     </.threadline_preview>
     """
@@ -44,30 +48,32 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.CodeBlockStory do
     [
       %Variation{
         id: :ordinary,
-        description: "Ordinary audit summary encoded as a short JSON object.",
-        note: "Uses the existing ticket.reopened example and UTC fixture value.",
-        slots: [
-          "&#123;\"audit_action\":\"ticket.reopened\",\"captured_at\":\"#{timezone.utc}\"&#125;"
-        ]
+        description: "Audit action in JSON",
+        attributes: %{
+          text:
+            "{\n  \"audit_action\": \"ticket.reopened\",\n  \"captured_at\": \"#{timezone.utc}\"\n}"
+        }
       },
       %Variation{
         id: :long_content,
         description: "Long audit summary content stays available without truncation.",
-        note: "Uses the complete long_string fixture as code text.",
-        slots: [Fixtures.sample("long_string")]
+        attributes: %{
+          text: Jason.encode!(%{audit_note: Fixtures.sample("long_string")}, pretty: true)
+        }
       },
       %Variation{
         id: :non_ascii,
         description: "Non-ASCII sample text keeps its original characters.",
-        note: "Uses the exact non_ascii fixture without transliteration.",
-        slots: [Fixtures.sample("non_ascii")]
+        attributes: %{
+          text: Jason.encode!(%{reply_body: Fixtures.sample("non_ascii")}, pretty: true)
+        }
       },
       %Variation{
         id: :null_value,
         description: "JSON null remains distinct from a quoted string value.",
-        note:
-          "The previous field is nil in null_fields; the code sample renders that state as JSON null.",
-        slots: ["&#123;\"previous\":null,\"current\":\"#{null_fields.current}\"&#125;"]
+        attributes: %{
+          text: "{\n  \"previous\": null,\n  \"current\": \"#{null_fields.current}\"\n}"
+        }
       }
     ]
   end

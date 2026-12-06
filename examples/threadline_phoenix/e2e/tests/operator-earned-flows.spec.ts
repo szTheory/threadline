@@ -527,18 +527,11 @@ test.describe("operator earned-flow browser UAT", () => {
     const timelineUrl = investigationSearch();
     if (currentJourney) {
       await page.goto("/audit");
-      await expectPath(page, "/audit");
-      await expectLiveViewConnected(page);
-      if (pairHalf) await captureInvestigationCheckpoint(page, browser, info, "home", "home-start");
-
-      const openTimelineFromHome = page
-        .locator(".tl-home__cards")
-        .getByRole("link", { name: "Open the timeline", exact: true });
-      await expect(openTimelineFromHome).toBeVisible();
-      await expect(openTimelineFromHome).toHaveAttribute("href", "/audit/timeline");
-      await openTimelineFromHome.click();
+      // The compatibility root now lands directly on the Timeline query.
+      // Keep the historical `home` checkpoint name so paired evidence remains comparable.
       await expectPath(page, "/audit/timeline");
       await expectLiveViewConnected(page);
+      if (pairHalf) await captureInvestigationCheckpoint(page, browser, info, "home", "home-start");
 
       const filters = page.locator("#timeline-filters");
       await expect(filters).toBeVisible();
@@ -960,14 +953,17 @@ test.describe("operator earned-flow browser UAT", () => {
     }
   });
 
-  test("Home record lookup reaches first-class row history", async ({
+  test("Timeline record lookup reaches row history and returns to its query", async ({
     page,
   }) => {
     const ticketReplyRecordId = await discoverTicketReplyRecordId(page);
 
     await page.goto("/audit");
+    await expectPath(page, "/audit/timeline");
     await expectLiveViewConnected(page);
 
+    const lookup = page.locator(".tl-timeline-record-lookup");
+    await lookup.locator("summary").click();
     const form = page.locator("#tl-record-lookup");
     await expect(form).toBeVisible();
     await expect(form.getByLabel("Table")).toBeVisible();
@@ -978,13 +974,26 @@ test.describe("operator earned-flow browser UAT", () => {
     await form
       .locator('input[name="record_lookup[record_id]"]')
       .fill(ticketReplyRecordId);
-    await form.getByRole("button", { name: "Open row history" }).click();
+    await form.getByRole("button", { name: "Open record history" }).click();
 
     await expectPath(page, `/audit/rows/${rowTable}/${ticketReplyRecordId}`);
+    const rowHistoryUrl = new URL(page.url());
+    expect(rowHistoryUrl.searchParams.get("origin")).toBe("timeline");
+    const committedFrom = rowHistoryUrl.searchParams.get("from");
+    const committedTo = rowHistoryUrl.searchParams.get("to");
+    expect(committedFrom).toBeTruthy();
+    expect(committedTo).toBeTruthy();
     const drawer = page.getByTestId("row-history-drawer");
     await expect(drawer).toBeVisible();
     await expect(drawer.getByText("Row history:")).toBeVisible();
     await expectNoHorizontalOverflow(page);
+
+    await drawer.getByRole("link", { name: "Close", exact: true }).click();
+    await expectPath(page, "/audit/timeline");
+    const returnUrl = new URL(page.url());
+    expect(returnUrl.searchParams.get("from")).toBe(committedFrom);
+    expect(returnUrl.searchParams.get("to")).toBe(committedTo);
+    expect(returnUrl.searchParams.has("origin")).toBe(false);
   });
 
   test("direct first-class row-history route opens without a transaction first", async ({
@@ -1153,27 +1162,53 @@ test.describe("operator earned-flow browser UAT", () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test("Home correlation lookup lands on Timeline correlation filter", async ({
+  test("Timeline correlation filter applies within the selected time window", async ({
     page,
   }) => {
     await page.goto("/audit");
+    await expectPath(page, "/audit/timeline");
     await expectLiveViewConnected(page);
 
-    const form = page.locator("#tl-correlation-lookup");
-    await expect(form).toBeVisible();
-    await expect(form.getByLabel("Correlation id")).toBeVisible();
-    await form
-      .locator('input[name="correlation[correlation_id]"]')
-      .fill(closeCorrelation);
-    await form.getByRole("button", { name: "Open the timeline" }).click();
+    const form = page.locator("#timeline-filters");
+    await form.getByLabel("From", { exact: true }).fill("2020-01-01T00:00");
+    await form.getByLabel("To", { exact: true }).fill("2099-01-01T00:00");
+    await form.getByLabel("Correlation ID", { exact: true }).fill(closeCorrelation);
+    await form.getByRole("button", { name: "Apply", exact: true }).click();
 
-    await expectPath(page, "/audit/timeline");
-    expect(new URL(page.url()).searchParams.get("correlation_id")).toBe(
-      closeCorrelation,
-    );
-    await expect(page.locator("#filter-correlation-id")).toHaveValue(
-      closeCorrelation,
-    );
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("from"))
+      .toBe("2020-01-01T00:00");
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("to"))
+      .toBe("2099-01-01T00:00");
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("correlation_id"))
+      .toBe(closeCorrelation);
+    await expect(form.getByLabel("Correlation ID", { exact: true })).toHaveValue(closeCorrelation);
+    await expect(
+      page
+        .getByTestId("timeline-row")
+        .filter({ has: page.locator(`[data-tl-copy="${closeCorrelation}"]`) })
+        .first(),
+    ).toBeVisible();
+
+    // Correlation-only URLs span all dates, which matters when a request and
+    // its async work are separated in time. Keep that distinct from the
+    // explicit date window applied above.
+    await page.goto(`/audit?correlation_id=${encodeURIComponent(closeCorrelation)}`);
+    await expect(page).toHaveURL(/\/audit\/timeline\?correlation_id=/);
+    await expectLiveViewConnected(page);
+    const allDatesUrl = new URL(page.url());
+    expect(allDatesUrl.searchParams.get("correlation_id")).toBe(closeCorrelation);
+    expect(allDatesUrl.searchParams.has("from")).toBe(false);
+    expect(allDatesUrl.searchParams.has("to")).toBe(false);
+    await expect(page.locator(".tl-filter-summary")).toContainText("All dates");
+    await expect(
+      page
+        .getByTestId("timeline-row")
+        .filter({ has: page.locator(`[data-tl-copy="${closeCorrelation}"]`) })
+        .first(),
+    ).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
 
@@ -1191,7 +1226,7 @@ test.describe("operator earned-flow browser UAT", () => {
       closeCorrelation,
     );
 
-    await page.getByRole("button", { name: "Filters" }).click();
+    await page.getByRole("button", { name: /^More filters(?: \d+)?$/i }).click();
     const filterDrawer = page.getByRole("dialog", { name: "Filters and handoff" });
     await expect(filterDrawer).toBeVisible();
 

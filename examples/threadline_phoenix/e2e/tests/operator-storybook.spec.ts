@@ -11,60 +11,42 @@ test.beforeEach(async ({ page }) => {
 });
 
 const storybookIndexPath = "/dev/storybook";
-const dataTableLongId = `chg_00000000-0000-4000-8000-182182182182/correlation/${"threadline-".repeat(8)}`;
+const dataTableLongId = "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113";
 const dataTableHeaders = [
-  "Audit Change",
-  "Subject",
-  "Audit Action",
-  "Actor",
-  "Severity",
-  "Previous value",
-  "Current value",
-  "Captured at",
+  "Operation", "Record", "Actor", "Captured at", "Before", "After",
 ];
 const dataTableRows = [
   {
-    key: "row-1",
-    status: "warning",
+    key: "replydock-1",
+    status: "neutral",
     cells: [
-      dataTableLongId,
-      "ticket:4521",
-      "ticket.reopened",
-      "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
-      "warning",
-      "null",
-      "open",
-      "2026-06-27T01:12:00Z",
+      "Insert", "ticket_replies · ticket:4521",
+      "maya.chen@replydock.example", "Jun 27, 1:12 AM UTC",
+      "No prior row",
+      "body: I've sent a new return label. Give it a few minutes to arrive. internal_note_body: [REDACTED]",
     ],
   },
   {
-    key: "row-2",
-    status: "danger",
+    key: "replydock-2",
+    status: "neutral",
     cells: [
-      "chg_00000000-0000-4000-8000-182-data-display-2",
-      "ticket_reply:991",
-      "reply.redacted",
-      "system:policy",
-      "danger",
-      "visible",
-      "null",
-      "2026-06-26 21:12 America/New_York",
+      "Update", "tickets · ticket:4521",
+      "maya.chen@replydock.example", "Jun 27, 1:12 AM UTC",
+      "status: open", "status: closed",
     ],
   },
-  {
-    key: "row-3",
-    status: "success",
-    cells: [
-      "chg_00000000-0000-4000-8000-182-data-display-3",
-      "audit_export:ndjson",
-      "export.downloaded",
-      "support.operator@example.invalid",
-      "success",
-      "queued",
-      "downloaded",
-      "2026-06-27T01:18:30Z",
-    ],
-  },
+];
+const longDataTableRow = {
+  ...dataTableRows[0],
+  cells: [
+    ...dataTableRows[0].cells.slice(0, 2), dataTableLongId, ...dataTableRows[0].cells.slice(2, -1),
+    "body: Le transporteur a confirmé le retour de la commande 東京-42 à 09:45.",
+  ],
+};
+const statusTableRows = [
+  { key: "status-1", status: "success", cells: ["Coverage", "Passed", "18"] },
+  { key: "status-2", status: "warning", cells: ["Retention", "Review", "2"] },
+  { key: "status-3", status: "danger", cells: ["Redaction", "Failed", "1"] },
 ];
 const captureState =
   process.env.THREADLINE_PHASE260_CAPTURE_STATE ??
@@ -116,14 +98,12 @@ const coverageStoryPath = `/dev/storybook/${storybookRouteForSourcePath(
 )}`;
 
 const representativeStories = [
-  { category: "foundation", path: "/dev/storybook/foundations/index", marker: "Follow what happened" },
-  { category: "button", path: "/dev/storybook/components/actions/button", marker: "Open Audit Transaction" },
+  { category: "button", path: "/dev/storybook/components/actions/button", marker: "Apply filters" },
   { category: "form", path: "/dev/storybook/components/guides/forms", marker: "Form component guide" },
-  { category: "state", path: "/dev/storybook/states/data_state", marker: "Browse each production state separately." },
   { category: "overlay", path: "/dev/storybook/components/overlays/modal", marker: "Review prune confirmation" },
   { category: "drawer", path: "/dev/storybook/components/overlays/drawer", marker: "Open audit filters" },
   { category: "data display", path: "/dev/storybook/components/guides/data_display", marker: "Data Display component guide" },
-  { category: "data table", path: "/dev/storybook/components/data/data_table", marker: "ticket.reopened" },
+  { category: "data table", path: "/dev/storybook/components/data/data_table", marker: "status: closed" },
   { category: "data panel", path: "/dev/storybook/components/data/data_panel", marker: "No audit changes yet" },
   { category: "disclosures", path: "/dev/storybook/components/guides/overlays", marker: "Overlay component directory" },
   {
@@ -139,7 +119,7 @@ const representativeStories = [
   {
     category: "Retention screen ordinary state",
     path: storybookRouteForSourceRef("catalog-retention-screen-ordinary"),
-    marker: "Estimated AuditChange candidates",
+    marker: "Estimated removals",
   },
   {
     category: "Acme investigation flow",
@@ -147,9 +127,9 @@ const representativeStories = [
     marker: "Storybook documentation only.",
   },
   {
-    category: "screen coverage tracked-ready",
-    path: "/dev/storybook/screens/coverage/tracked_ready",
-    marker: "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+    category: "Coverage readiness",
+    path: coverageStoryPath,
+    marker: "Coverage for public",
   },
 ];
 const documentationOnlyStoryPaths = new Set([
@@ -157,7 +137,6 @@ const documentationOnlyStoryPaths = new Set([
   "/dev/storybook/components/guides/forms",
   "/dev/storybook/components/guides/data_display",
   "/dev/storybook/components/guides/overlays",
-  "/dev/storybook/states/data_state",
   storybookRouteForSourceRef("catalog-acme-4521-investigation-flow"),
 ]);
 
@@ -171,15 +150,15 @@ let phase260FocusedStories = [
     routeKey: "components/display/stat_tile",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.stat_tile/1",
-    purpose: "Stat Tile component variations",
+    purpose: "Retention History metrics",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    fixtureDetails: "zero_count and operations_exports(:ordinary/:many) fixture counts",
-    limitation: "These counts describe static fixture records; they do not read the host database.",
+    fixtureDetails: "Ordinary, multiple, and large Retention runs",
+    limitation: "The values are deterministic Retention fixture counts.",
     variations: [
-      { id: "zero", componentId: "stat-tile-story-single-zero", role: "generic", name: "", text: "Audit Changes 0", state: "zero fixture count", fixture: "Fixtures.sample(\"zero_count\").count", modifierClass: "tl-card--metric", elementTag: "DIV" },
-      { id: "one", componentId: "stat-tile-story-single-one", role: "generic", name: "", text: "Export jobs 1", state: "one ordinary Export job", fixture: "Fixtures.operations_exports(:ordinary).jobs_count", modifierClass: "tl-card--metric", elementTag: "DIV" },
-      { id: "many", componentId: "stat-tile-story-single-many", role: "generic", name: "", text: "Export jobs 5", state: "five Export jobs", fixture: "Fixtures.operations_exports(:many).jobs_count", modifierClass: "tl-card--metric", elementTag: "DIV" },
-      { id: "long_label", componentId: "stat-tile-story-single-long-label", role: "generic", name: "", text: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. 10,000+", state: "long audit summary label", fixture: "Fixtures.sample(\"long_string\") and component_assigns(\"primitives\").stat_tile.value", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "zero", componentId: "stat-tile-story-single-zero", role: "generic", name: "", text: "Failures 0", state: "ordinary successful run", fixture: "ordinary retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "one", componentId: "stat-tile-story-single-one", role: "generic", name: "", text: "Failures 1", state: "one failed run", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "many", componentId: "stat-tile-story-single-many", role: "generic", name: "", text: "Recorded rows deleted in finished runs 18,356", state: "sum of available deletion counts", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "long_label", componentId: "stat-tile-story-single-long-label", role: "generic", name: "", text: "Recorded rows deleted in finished runs 9,999,999,999", state: "large count with long label", fixture: "long Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
     ],
   },
   {
@@ -188,15 +167,30 @@ let phase260FocusedStories = [
     routeKey: "components/display/ref",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.ref/1",
-    purpose: "Reference component variations",
+    purpose: "Copy a correlation ID",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    fixtureDetails: "ordinary Data Display reference and long_id, non_ascii, and null_fields samples",
-    limitation: "The static preview exposes the component's copy affordance and full-value fallback; it does not verify clipboard delivery.",
+    fixtureDetails: "ReplyDock correlation IDs and the null input",
+    limitation: "Clipboard delivery uses fixture values in the preview.",
     variations: [
-      { id: "ordinary", componentId: "ref-story-single-ordinary", role: "generic", name: "", textIncludes: ["Copy"], referenceValue: "chg_00000000-0000-4000-8000-182-data-display-2", copyLabel: "Copy ordinary Audit Change reference", state: "ordinary complete reference", fixture: "existing Data Display fixture identifier", modifierClass: "tl-ref", elementTag: "SPAN" },
-      { id: "long_id", componentId: "ref-story-single-long-id", role: "generic", name: "", textIncludes: ["Copy"], referenceValue: "chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", copyLabel: "Copy long Audit Change reference", fullValue: "chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", state: "truncated long reference with full-value fallback", fixture: "Fixtures.sample(\"long_id\")", modifierClass: "tl-ref", elementTag: "SPAN" },
-      { id: "non_ascii", componentId: "ref-story-single-non-ascii", role: "generic", name: "", textIncludes: ["Copy"], referenceValue: "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", copyLabel: "Copy non-ASCII Audit Change reference", state: "non-ASCII reference text", fixture: "Fixtures.sample(\"non_ascii\")", modifierClass: "tl-ref", elementTag: "SPAN" },
-      { id: "null_value", componentId: "ref-story-single-null-value", role: "generic", name: "", textIncludes: ["Copy"], referenceValue: "", copyLabel: "Copy previous Audit Change value", state: "null input renders as an empty reference value", fixture: "Fixtures.sample(\"null_fields\").previous is nil", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "ordinary", componentId: "ref-story-single-ordinary", role: "button", name: "Copy correlation ID", text: "req_4521_reply_and_close", inlineReferenceValue: "req_4521_reply_and_close", state: "ordinary complete reference", fixture: "ReplyDock ticket fixture", modifierClass: "tl-ref__inline", elementTag: "BUTTON" },
+      { id: "long_id", componentId: "ref-story-single-long-id", role: "button", name: "Copy correlation ID", textIncludes: ["req_4521", "114c90f8"], inlineReferenceValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8", state: "truncated display copies the complete ID", fixture: "long ReplyDock request identifier", modifierClass: "tl-ref__inline", elementTag: "BUTTON" },
+      { id: "non_ascii", componentId: "ref-story-single-non-ascii", role: "button", name: "Copy correlation ID", text: "req_東京_42_再開", inlineReferenceValue: "req_東京_42_再開", state: "non-ASCII reference", fixture: "Unicode ReplyDock request identifier", modifierClass: "tl-ref__inline", elementTag: "BUTTON" },
+      { id: "null_value", componentId: "ref-story-single-null-value", role: "generic", name: "", text: "null", state: "null has no copy action", fixture: "previous value in the null-field fixture", modifierClass: "tl-secondary-ref", elementTag: "CODE" },
+    ],
+  },
+  {
+    name: "Full Value",
+    path: "/dev/storybook/components/display/full_value",
+    routeKey: "components/display/full_value",
+    productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
+    productionFunction: "Threadline.OperatorSurface.UI.Display.full_value/1",
+    purpose: "Inspect a complete value",
+    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
+    fixtureDetails: "Long ReplyDock correlation ID and Unicode request context",
+    limitation: "The disclosure reveals the supplied fixture text.",
+    variations: [
+      { id: "correlation_id", componentId: "full-value-story-single-correlation-id", role: "generic", name: "", textIncludes: ["Show full correlation ID"], disclosedValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8", state: "long ID disclosure", fixture: "long ReplyDock request identifier", modifierClass: "tl-full-value", elementTag: "DETAILS" },
+      { id: "request_context", componentId: "full-value-story-single-request-context", role: "generic", name: "", textIncludes: ["Show full request context"], disclosedValue: "Le transporteur a confirmé le retour de la commande 東京-42 à 09:45.", state: "Unicode context disclosure", fixture: "non-ASCII audit context", modifierClass: "tl-full-value", elementTag: "DETAILS" },
     ],
   },
   {
@@ -210,10 +204,10 @@ let phase260FocusedStories = [
     fixtureDetails: "null_fields, timezone_boundary, long_string and non_ascii samples",
     limitation: "The static values illustrate formatting only; they do not read host records.",
     variations: [
-      { id: "populated", componentId: "kv-story-single-populated", role: "generic", name: "", textIncludes: ["ticket.reopened", "support.operator@example.invalid", "ticket:4521"], state: "ordinary populated metadata", fixture: "fixed ticket.reopened audit example", modifierClass: "tl-kv", elementTag: "DL" },
+      { id: "populated", componentId: "kv-story-single-populated", role: "generic", name: "", textIncludes: ["ticket_replied_and_closed", "maya.chen@replydock.example", "ticket:4521"], state: "ordinary populated metadata", fixture: "fixed ticket.reopened audit example", modifierClass: "tl-kv", elementTag: "DL" },
       { id: "null_fields", componentId: "kv-story-single-null-fields", role: "generic", name: "", textIncludes: ["null", "policy.retention_window_days", "Empty string"], state: "null and empty string remain distinct", fixture: "Fixtures.sample(\"null_fields\")", modifierClass: "tl-kv", elementTag: "DL" },
       { id: "timezone_boundary", componentId: "kv-story-single-timezone-boundary", role: "generic", name: "", textIncludes: ["2026-06-27T01:12:00Z", "2026-06-26 21:12 America/New_York"], state: "UTC and local timezone values", fixture: "Fixtures.sample(\"timezone_boundary\")", modifierClass: "tl-kv", elementTag: "DL" },
-      { id: "long_values", componentId: "kv-story-single-long-values", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes", "東京-42", "Revision reçue à 09:45"], state: "long and non-ASCII metadata", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-kv", elementTag: "DL" },
+      { id: "long_values", componentId: "kv-story-single-long-values", role: "generic", name: "", textIncludes: ["The first return label expired", "東京-42", "à 09:45"], state: "long and non-ASCII metadata", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-kv", elementTag: "DL" },
     ],
   },
   {
@@ -227,10 +221,10 @@ let phase260FocusedStories = [
     fixtureDetails: "ticket.reopened, timezone_boundary, long_string, non_ascii and null_fields values",
     limitation: "The block preserves the supplied code as text. It does not execute or fetch the represented data.",
     variations: [
-      { id: "ordinary", componentId: "code-block-story-single-ordinary", role: "generic", name: "", codeText: "{\"audit_action\":\"ticket.reopened\",\"captured_at\":\"2026-06-27T01:12:00Z\"}", state: "ordinary JSON sample", fixture: "ticket.reopened and timezone_boundary", modifierClass: "tl-code", elementTag: "PRE" },
-      { id: "long_content", componentId: "code-block-story-single-long-content", role: "generic", name: "", codeText: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", state: "complete long audit summary", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-code", elementTag: "PRE" },
-      { id: "non_ascii", componentId: "code-block-story-single-non-ascii", role: "generic", name: "", codeText: "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", state: "non-ASCII code text", fixture: "Fixtures.sample(\"non_ascii\")", modifierClass: "tl-code", elementTag: "PRE" },
-      { id: "null_value", componentId: "code-block-story-single-null-value", role: "generic", name: "", codeText: "{\"previous\":null,\"current\":\"policy.retention_window_days\"}", state: "JSON null field", fixture: "Fixtures.sample(\"null_fields\")", modifierClass: "tl-code", elementTag: "PRE" },
+      { id: "ordinary", componentId: "code-block-story-single-ordinary", role: "generic", name: "", codeText: "{\n  \"audit_action\": \"ticket.reopened\",\n  \"captured_at\": \"2026-06-27T01:12:00Z\"\n}", state: "ordinary JSON sample", fixture: "ticket.reopened and timezone_boundary", modifierClass: "tl-code", elementTag: "PRE" },
+      { id: "long_content", componentId: "code-block-story-single-long-content", role: "generic", name: "", codeText: JSON.stringify({audit_note: "The first return label expired before the customer could print it. Maya Chen reopened ticket #4521 and requested a replacement from the carrier."}, null, 2), state: "complete long audit summary", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-code", elementTag: "PRE" },
+      { id: "non_ascii", componentId: "code-block-story-single-non-ascii", role: "generic", name: "", codeText: JSON.stringify({reply_body: "Le transporteur a confirmé le retour de la commande 東京-42 à 09:45."}, null, 2), state: "non-ASCII code text", fixture: "Fixtures.sample(\"non_ascii\")", modifierClass: "tl-code", elementTag: "PRE" },
+      { id: "null_value", componentId: "code-block-story-single-null-value", role: "generic", name: "", codeText: "{\n  \"previous\": null,\n  \"current\": \"policy.retention_window_days\"\n}", state: "JSON null field", fixture: "Fixtures.sample(\"null_fields\")", modifierClass: "tl-code", elementTag: "PRE" },
     ],
   },
   {
@@ -241,18 +235,17 @@ let phase260FocusedStories = [
     productionFunction: "Threadline.OperatorSurface.UI.Actions.button/1",
     purpose: "Button component variations",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    fixtureDetails: "component_assigns(\"primitives\").button and Fixtures.sample(\"long_string\")",
+    fixtureDetails: "Production action labels and component_assigns(\"primitives\").button",
     limitation: "Static buttons are unbound previews. Host authorization, submissions, route transitions, and mutations remain owned by mounted application screens.",
     variations: [
-      { id: "primary", componentId: "button-story-single-primary", role: "button", name: "Open Audit Transaction", text: "Open Audit Transaction", state: "enabled primary action", fixture: "button.primary_label" },
-      { id: "secondary", componentId: "button-story-single-secondary", role: "button", name: "Refresh Timeline", text: "Refresh Timeline", state: "enabled secondary action", fixture: "stable operator label" },
-      { id: "quiet_primary", componentId: "button-story-single-quiet-primary", role: "button", name: "Review Audit Action", text: "Review Audit Action", state: "quiet primary action", fixture: "stable operator label" },
-      { id: "danger", componentId: "button-story-single-danger", role: "button", name: "Prune old Audit Changes", text: "Prune old Audit Changes", state: "inert danger action", fixture: "stable operator label" },
-      { id: "ghost", componentId: "button-story-single-ghost", role: "button", name: "Cancel", text: "Cancel", state: "inert ghost action", fixture: "stable operator label" },
-      { id: "icon", componentId: "button-story-single-icon", role: "button", name: "More actions", text: "", state: "decorative icon with accessible name", fixture: "local decorative SVG" },
-      { id: "compact", componentId: "button-story-single-compact", role: "button", name: "Quick filters", text: "Quick filters", state: "compact spacing modifier", fixture: "stable operator label" },
-      { id: "disabled", componentId: "button-story-single-disabled", role: "button", name: "Refresh disabled", text: "Refresh disabled", state: "disabled source-unavailable control", fixture: "button.disabled_label", disabled: true },
-      { id: "long_label", componentId: "button-story-single-long-label", role: "button", name: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", text: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", state: "long primary label", fixture: "Fixtures.sample(\"long_string\")" },
+      { id: "primary", componentId: "button-story-single-primary", role: "button", name: "Apply", text: "Apply", state: "primary action", fixture: "Timeline filter form", modifierClass: "tl-button--primary" },
+      { id: "primary_with_icon", componentId: "button-story-single-primary-with-icon", role: "button", name: "Apply filters", text: "Apply filters", state: "primary action", fixture: "Timeline filter drawer", modifierClass: "tl-button--primary", buttonIcon: true },
+      { id: "secondary", componentId: "button-story-single-secondary", role: "button", name: "Use public schema", text: "Use public schema", state: "secondary action", fixture: "Coverage and Redaction error recovery", modifierClass: "tl-button--secondary" },
+      { id: "retry_row_history", componentId: "button-story-single-retry-row-history", role: "button", name: "Retry row history", text: "Retry row history", state: "secondary action", fixture: "Row history retry", modifierClass: "tl-button--secondary", buttonIcon: true },
+      { id: "ghost", componentId: "button-story-single-ghost", role: "button", name: "Cancel", text: "Cancel", state: "ghost action", fixture: "Dismiss a local choice", modifierClass: "tl-button--ghost" },
+      { id: "ghost_with_icon", componentId: "button-story-single-ghost-with-icon", role: "button", name: "View activity", text: "View activity", state: "ghost action", fixture: "Coverage results", modifierClass: "tl-button--ghost", buttonIcon: true },
+      { id: "danger", componentId: "button-story-single-danger", role: "button", name: "Prune now", text: "Prune now", state: "danger action", fixture: "Retention action", modifierClass: "tl-button--danger" },
+      { id: "disabled", componentId: "button-story-single-disabled", role: "button", name: "Refresh export history", text: "Refresh export history", state: "disabled", fixture: "button.disabled_label", modifierClass: "tl-button--secondary", disabled: true },
     ],
   },
   {
@@ -262,13 +255,12 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/actions.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Actions.icon_button/1",
     purpose: "Icon Button component variations",
-    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    fixtureDetails: "component_assigns(\"primitives\").icon_button and Fixtures.sample(\"long_string\")",
-    limitation: "Static icon buttons are unbound; mounted screens own authorization and host actions.",
+    fixture: "ReplyDock saved Timeline search",
+    fixtureDetails: "a saved Timeline search with enabled and disabled deletion controls",
+    limitation: "Deletion and restore affect the preview only.",
     variations: [
-      { id: "default", componentId: "icon-button-story-single-default", role: "button", name: "Copy Audit Change reference", text: "", state: "enabled icon-only action", fixture: "component_assigns(\"primitives\").icon_button.label" },
-      { id: "disabled", componentId: "icon-button-story-single-disabled", role: "button", name: "Refresh unavailable", text: "", state: "native disabled state", fixture: "disabled fixture state", disabled: true },
-      { id: "long_label", componentId: "icon-button-story-single-long-label", role: "button", name: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", text: "", state: "long accessible name", fixture: "Fixtures.sample(\"long_string\")" },
+      { id: "default", componentId: "icon-button-story-single-default", role: "button", name: "Delete ReplyDock follow-up", text: "", state: "enabled icon-only action", fixture: "saved search deletion control" },
+      { id: "disabled", componentId: "icon-button-story-single-disabled", role: "button", name: "Delete ReplyDock follow-up", text: "", state: "native disabled state", fixture: "disabled fixture state", disabled: true },
     ],
   },
   {
@@ -278,13 +270,11 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/actions.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Actions.link/1",
     purpose: "Link component variations",
-    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    fixtureDetails: "component_assigns(\"primitives\").link and Fixtures.sample(\"long_id\")",
-    limitation: "The fragments keep this static preview local. Mounted navigation and authorization remain owned by the host application.",
+    fixture: "Retention run history",
+    fixtureDetails: "a link to the Storybook Retention screen with a failed run",
+    limitation: "The link stays within Storybook.",
     variations: [
-      { id: "deep", componentId: "link-story-single-deep", role: "link", name: "Open audit transaction", text: "Open audit transaction", href: "#transaction-detail", state: "local deep-link example", fixture: "stable operator label" },
-      { id: "back", componentId: "link-story-single-back", role: "link", name: "Return to Timeline", text: "Return to Timeline", href: "#timeline", state: "local back-link example", fixture: "component_assigns(\"primitives\").link.label" },
-      { id: "long_reference", componentId: "link-story-single-long-reference", role: "link", name: "Open Audit Change chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", text: "Open Audit Change chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", href: "#audit-change", state: "long local reference", fixture: "Fixtures.sample(\"long_id\")" },
+      { id: "retention_runs", componentId: "link-story-single-retention-runs", role: "link", name: "Review retention runs", text: "Review retention runs", href: "/dev/storybook/screens/retention/many", state: "links to recorded Retention outcomes", fixture: "Retention fixture with a failed run" },
     ],
   },
   {
@@ -294,18 +284,16 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.badge/1",
     purpose: "Badge component variations",
-    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    fixtureDetails: "component_assigns(\"primitives\").badge.variants and the long_string/non_ascii samples",
+    fixture: "Production status labels",
+    fixtureDetails: "short retention, coverage, correlation, and redaction labels",
     limitation: "Static badges show fixed labels. Host state and authorization remain owned by mounted screens.",
     variations: [
-      { id: "info", componentId: "badge-story-single-info", role: "generic", name: "", text: "info", state: "info status label", fixture: "component_assigns(\"primitives\").badge.variants", modifierClass: "tl-chip--info", elementTag: "SPAN" },
-      { id: "warning", componentId: "badge-story-single-warning", role: "generic", name: "", text: "warning", state: "warning status label", fixture: "component_assigns(\"primitives\").badge.variants", modifierClass: "tl-chip--warning", elementTag: "SPAN" },
-      { id: "danger", componentId: "badge-story-single-danger", role: "generic", name: "", text: "danger", state: "danger status label", fixture: "component_assigns(\"primitives\").badge.variants", modifierClass: "tl-chip--danger", elementTag: "SPAN" },
-      { id: "success", componentId: "badge-story-single-success", role: "generic", name: "", text: "success", state: "success status label", fixture: "component_assigns(\"primitives\").badge.variants", modifierClass: "tl-chip--success", elementTag: "SPAN" },
-      { id: "accent", componentId: "badge-story-single-accent", role: "generic", name: "", text: "accent", state: "accent label", fixture: "production-supported accent variant", modifierClass: "tl-chip--accent", elementTag: "SPAN" },
-      { id: "muted", componentId: "badge-story-single-muted", role: "generic", name: "", text: "muted", state: "muted label", fixture: "production-supported muted variant", modifierClass: "tl-chip--muted", elementTag: "SPAN" },
-      { id: "neutral", componentId: "badge-story-single-neutral", role: "generic", name: "", text: "neutral", state: "neutral label", fixture: "component_assigns(\"primitives\").badge.variants", modifierClass: "tl-chip--neutral", elementTag: "SPAN" },
-      { id: "long_text", componentId: "badge-story-single-long-text", role: "generic", name: "", text: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. · Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", state: "long Unicode status label", fixture: "Fixtures.sample(\"long_string\") + Fixtures.sample(\"non_ascii\")", modifierClass: "tl-chip--warning", elementTag: "SPAN" },
+      { id: "info", componentId: "badge-story-single-info", role: "generic", name: "", text: "Running", state: "retention run in progress", fixture: "Presentation.status_label(:running)", modifierClass: "tl-chip--info", elementTag: "SPAN" },
+      { id: "warning", componentId: "badge-story-single-warning", role: "generic", name: "", text: "Could not inspect", state: "redaction inspection unavailable", fixture: "Policy redaction status label", modifierClass: "tl-chip--warning", elementTag: "SPAN" },
+      { id: "danger", componentId: "badge-story-single-danger", role: "generic", name: "", text: "Needs capture", state: "table missing audit capture", fixture: "Presentation.status_label(:uncovered)", modifierClass: "tl-chip--danger", elementTag: "SPAN" },
+      { id: "success", componentId: "badge-story-single-success", role: "generic", name: "", text: "Completed", state: "retention run completed", fixture: "Presentation.status_label(:completed)", modifierClass: "tl-chip--success", elementTag: "SPAN" },
+      { id: "accent", componentId: "badge-story-single-accent", role: "generic", name: "", text: "Correlated", state: "correlation label", fixture: "production-supported accent variant", modifierClass: "tl-chip--accent", elementTag: "SPAN" },
+      { id: "muted", componentId: "badge-story-single-muted", role: "generic", name: "", text: "public: 3 audited", state: "coverage summary", fixture: "selected-schema coverage count", modifierClass: "tl-chip--muted", elementTag: "SPAN" },
     ],
   },
   {
@@ -316,14 +304,14 @@ let phase260FocusedStories = [
     productionFunction: "Threadline.OperatorSurface.UI.Display.alert/1",
     purpose: "Alert component variations",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    fixtureDetails: "component_assigns(\"primitives\").alert and Fixtures.sample(\"non_ascii\")",
+    fixtureDetails: "Production export messages and a long Unicode table name",
     limitation: "Static alerts do not report a live host request or database result.",
     variations: [
-      { id: "info", componentId: "alert-story-single-info", role: "alert", name: "", text: "Info: The audit transaction is ready to review.", state: "info alert with role=alert", fixture: "stable operator label", modifierClass: "tl-alert--info", elementTag: "DIV" },
-      { id: "warning", componentId: "alert-story-single-warning", role: "alert", name: "", text: "Warning: The source is reconnecting; the last known timeline remains visible.", state: "warning alert with role=alert", fixture: "stable operator label", modifierClass: "tl-alert--warning", elementTag: "DIV" },
-      { id: "success", componentId: "alert-story-single-success", role: "alert", name: "", text: "Success: The Evidence export is ready for review.", state: "success alert with role=alert", fixture: "stable operator label", modifierClass: "tl-alert--success", elementTag: "DIV" },
-      { id: "error", componentId: "alert-story-single-error", role: "alert", name: "", text: "Error: The audit record could not be loaded. Retry from the mounted screen.", state: "error alert with role=alert", fixture: "stable operator label", modifierClass: "tl-alert--error", elementTag: "DIV" },
-      { id: "long_text", componentId: "alert-story-single-long-text", role: "alert", name: "", text: "Warning: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. — Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", state: "long Unicode warning message", fixture: "Fixtures.sample(\"long_string\") + Fixtures.sample(\"non_ascii\")", modifierClass: "tl-alert--warning", elementTag: "DIV" },
+      { id: "info", componentId: "alert-story-single-info", role: "status", name: "", text: "Large export — will stream in chunks.", state: "info alert with role=status", fixture: "stable operator label", modifierClass: "tl-alert--info", elementTag: "DIV" },
+      { id: "warning", componentId: "alert-story-single-warning", role: "status", name: "", text: "Truncated to first 10,000 rows. Use mix threadline.export --max-rows N for the full window.", state: "warning alert with role=status", fixture: "stable operator label", modifierClass: "tl-alert--warning", elementTag: "DIV" },
+      { id: "success", componentId: "alert-story-single-success", role: "status", name: "", text: "Export queued. You can follow its status here.", state: "success alert with role=status", fixture: "stable operator label", modifierClass: "tl-alert--success", elementTag: "DIV" },
+      { id: "error", componentId: "alert-story-single-error", role: "alert", name: "", text: "Export history could not be loaded. Your saved jobs are unchanged; try refreshing this page.", state: "error alert with role=alert", fixture: "stable operator label", modifierClass: "tl-alert--error", elementTag: "DIV" },
+      { id: "long_text", componentId: "alert-story-single-long-text", role: "status", name: "", text: "Table filter `東京_support_ticket_delivery_attempts_archive` is not audited. Select an audited table or clear the table filter. Audited tables: ticket_replies, tickets", state: "long Unicode table name", fixture: "Timeline unknown-table message", modifierClass: "tl-alert--info", elementTag: "DIV" },
     ],
   },
   {
@@ -338,7 +326,7 @@ let phase260FocusedStories = [
     limitation: "The divider is decorative; adjacent content supplies the meaning.",
     variations: [
       { id: "default", componentId: "divider-story-single-default", role: "separator", name: "", text: "", state: "default horizontal separator", fixture: "no data required", modifierClass: "tl-divider", elementTag: "HR" },
-      { id: "labeled_context", componentId: "divider-story-single-labeled-context", role: "separator", name: "", text: "", state: "separator with adjacent labels", fixture: "Current retention policy and Next scheduled review", modifierClass: "tl-divider", elementTag: "HR", contextText: "Current retention policy Next scheduled review" },
+      { id: "labeled_context", componentId: "divider-story-single-labeled-context", role: "separator", name: "", text: "", state: "separator with adjacent labels", fixture: "Retention window and Retention preview", modifierClass: "tl-divider", elementTag: "HR", contextText: "Retention window Retention preview" },
     ],
   },
   {
@@ -368,7 +356,8 @@ let phase260FocusedStories = [
     limitation: "The examples render a local fixture image and do not load host profile data.",
     variations: [
       { id: "default", componentId: "avatar-story-single-default", role: "generic", name: "", text: "", state: "decorative image with empty alt", fixture: "embedded circular SVG placeholder", modifierClass: "tl-avatar", elementTag: "IMG", imageAlt: "" },
-      { id: "descriptive_alt", componentId: "avatar-story-single-descriptive-alt", role: "img", name: "Support operator avatar placeholder", text: "", state: "named placeholder image", fixture: "embedded circular SVG placeholder", modifierClass: "tl-avatar", elementTag: "IMG", imageAlt: "Support operator avatar placeholder" },
+      { id: "descriptive_alt", componentId: "avatar-story-single-descriptive-alt", role: "img", name: "Maya Chen", text: "", state: "named avatar with a tooltip", fixture: "embedded circular SVG placeholder", modifierClass: "tl-avatar", elementTag: "IMG", imageAlt: "Maya Chen" },
+      { id: "slate", componentId: "avatar-story-single-slate", role: "img", name: "Zoe Nunez", text: "", state: "named slate avatar", fixture: "embedded initials", modifierClass: "tl-avatar", elementTag: "IMG", imageAlt: "Zoe Nunez" },
     ],
   },
   {
@@ -382,9 +371,8 @@ let phase260FocusedStories = [
     fixtureDetails: "Minimal audit transaction, retention review and coverage examples",
     limitation: "The nested button is a static production component preview and does not trigger host behavior.",
     variations: [
-      { id: "title_body", componentId: "card-story-single-title-body", role: "generic", name: "", text: "Audit Transaction #4521 ticket.reopened changed the reply status.", state: "title and body slots", fixture: "ticket.reopened example", modifierClass: "tl-card", elementTag: "DIV" },
-      { id: "with_actions", componentId: "card-story-single-with-actions", role: "generic", name: "", text: "Retention review Updated 2 hours ago Two Audit Transactions are ready for review. Review retention", state: "title meta body and actions slots", fixture: "fixed retention review example", modifierClass: "tl-card", elementTag: "DIV", nestedButton: "Review retention" },
-      { id: "warning", componentId: "card-story-single-warning", role: "generic", name: "", text: "Coverage needs review One expected table is excluded from readiness.", state: "warning card variant", fixture: "fixed Coverage example", modifierClass: "tl-card--warning", elementTag: "DIV" },
+      { id: "title_body", componentId: "card-story-single-title-body", role: "generic", name: "", text: "ReplyDock ticket #4521 I've sent a new return label. Give it a few minutes to arrive.", state: "title and body slots", fixture: "ReplyDock ticket #4521", modifierClass: "tl-card", elementTag: "DIV" },
+      { id: "with_actions", componentId: "card-story-single-with-actions", role: "generic", name: "", text: "Retention window Review retention window pruning runs, failures, and evidence before triggering another destructive retention pass. Review evidence", state: "title, body and action slots", fixture: "Retention window copy", modifierClass: "tl-card", elementTag: "DIV", nestedButton: "Review evidence" },
     ],
   },
   {
@@ -395,13 +383,13 @@ let phase260FocusedStories = [
     productionFunction: "Threadline.OperatorSurface.UI.Display.stack/1",
     purpose: "Stack component variations",
     fixture: "product labels",
-    fixtureDetails: "The same Audit Transaction and ticket.reopened labels in each variation",
+    fixtureDetails: "Retention layout and Timeline filter examples",
     limitation: "The component story compares static spacing; it does not model page routing or host data.",
     variations: [
-      { id: "stack", componentId: "stack-story-single-stack", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "stack spacing", fixture: "stable product labels", modifierClass: "tl-stack--stack", elementTag: "DIV" },
-      { id: "section", componentId: "stack-story-single-section", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "section spacing", fixture: "stable product labels", modifierClass: "tl-stack--section", elementTag: "DIV" },
-      { id: "inline", componentId: "stack-story-single-inline", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "inline spacing", fixture: "stable product labels", modifierClass: "tl-stack--inline", elementTag: "DIV" },
-      { id: "tight", componentId: "stack-story-single-tight", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "tight spacing", fixture: "stable product labels", modifierClass: "tl-stack--tight", elementTag: "DIV" },
+      { id: "stack", componentId: "stack-story-single-stack", role: "generic", name: "", textIncludes: ["Retention preview", "Preview retention"], state: "stack spacing", fixture: "stable product labels", modifierClass: "tl-stack--stack", elementTag: "DIV" },
+      { id: "section", componentId: "stack-story-single-section", role: "generic", name: "", textIncludes: ["Retention preview", "No retention runs"], state: "section spacing", fixture: "stable product labels", modifierClass: "tl-stack--section", elementTag: "DIV" },
+      { id: "inline", componentId: "stack-story-single-inline", role: "generic", name: "", textIncludes: ["Correlation ID", "Table"], state: "inline spacing", fixture: "stable product labels", modifierClass: "tl-stack--inline", elementTag: "DIV" },
+      { id: "tight", componentId: "stack-story-single-tight", role: "generic", name: "", textIncludes: ["Correlation ID", "req_4521_reply_and_close"], state: "tight spacing", fixture: "stable product labels", modifierClass: "tl-stack--tight", elementTag: "DIV" },
     ],
   },
   {
@@ -410,15 +398,13 @@ let phase260FocusedStories = [
     routeKey: "components/display/cluster",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.cluster/1",
-    purpose: "Cluster component variations",
-    fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    fixtureDetails: "component_assigns(\"primitives\") labels and long_string/non_ascii samples",
-    limitation: "The previews show static layout behavior; they do not read host records.",
+    purpose: "Align and wrap related actions",
+    fixture: "Threadline production action labels",
+    fixtureDetails: "Evidence history and drawer footer actions",
+    limitation: "The preview shows the layout of fixture actions.",
     variations: [
-      { id: "start", componentId: "cluster-story-single-start", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "start alignment", fixture: "stable product labels", modifierClass: "tl-cluster--start", elementTag: "DIV" },
-      { id: "between", componentId: "cluster-story-single-between", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "between alignment", fixture: "stable product labels", modifierClass: "tl-cluster--between", elementTag: "DIV" },
-      { id: "end", componentId: "cluster-story-single-end", role: "generic", name: "", text: "Audit Transaction ticket.reopened", textParts: ["Audit Transaction", "ticket.reopened"], state: "end alignment", fixture: "stable product labels", modifierClass: "tl-cluster--end", elementTag: "DIV" },
-      { id: "wrapping_long_content", componentId: "cluster-story-single-wrapping-long-content", role: "generic", name: "", text: "Ticket #4521 Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. · Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", textParts: ["Ticket #4521", "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer. · Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "long wrapping content", fixture: "Fixtures.sample(\"long_string\") + Fixtures.sample(\"non_ascii\")", modifierClass: "tl-cluster--between", elementTag: "DIV" },
+      { id: "start", componentId: "cluster-story-single-start", role: "generic", name: "", textParts: ["Back to latest for Ticket #4521", "Carry to Exports"], textIncludes: ["Back to latest for Ticket #4521", "Carry to Exports"], state: "start alignment", fixture: "ReplyDock evidence actions", modifierClass: "tl-cluster--start", elementTag: "DIV" },
+      { id: "end", componentId: "cluster-story-single-end", role: "generic", name: "", textParts: ["Cancel", "Apply filters"], textIncludes: ["Cancel", "Apply filters"], state: "end alignment", fixture: "filter drawer actions", modifierClass: "tl-cluster--end", elementTag: "DIV" },
     ],
   },
   {
@@ -428,13 +414,12 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.page_header/1",
     purpose: "Page Header component variations",
-    fixture: "shared long_string sample",
-    fixtureDetails: "stable Audit Transaction title and sample(\"long_string\")",
-    limitation: "The static heading and action do not establish mounted navigation or authorization.",
+    fixture: "Evidence and Coverage page labels",
+    fixtureDetails: "Short page names and a Coverage refresh action",
+    limitation: "The example shows the layout of the refresh action.",
     variations: [
-      { id: "title_only", componentId: "page-header-story-single-title-only", role: "generic", name: "", text: "Audit Transaction #4521", state: "page title only", fixture: "stable Audit Transaction title", elementTag: "H1" },
-      { id: "with_actions", componentId: "page-header-story-single-with-actions", role: "generic", name: "", text: "Audit Transaction #4521", state: "page title with an unbound primary action", fixture: "stable Audit Transaction title", elementTag: "H1", nestedButton: "Open Audit Transaction" },
-      { id: "long_title", componentId: "page-header-story-single-long-title", role: "generic", name: "", text: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", state: "long page title", fixture: "Fixtures.sample(\"long_string\")", elementTag: "H1" },
+      { id: "title_only", componentId: "page-header-story-single-title-only", role: "generic", name: "", text: "Evidence", state: "page title only", fixture: "Evidence page title", elementTag: "H1" },
+      { id: "with_actions", componentId: "page-header-story-single-with-actions", role: "generic", name: "", text: "Audit coverage", state: "page title with a refresh action below it", fixture: "Coverage page title", elementTag: "H1", nestedButton: "Refresh coverage" },
     ],
   },
   {
@@ -463,12 +448,12 @@ let phase260FocusedStories = [
     productionFunction: "Threadline.OperatorSurface.UI.Page.toolbar/1",
     purpose: "Toolbar component variations",
     fixture: "shared disabled and long_string samples",
-    fixtureDetails: "disabled and long_string samples plus the fixed ticket.reopened filter label",
+    fixtureDetails: "Audit action filter, reconnect state, and narrow layout",
     limitation: "The static toolbar does not submit filters or query host records.",
     variations: [
       { id: "ordinary", componentId: "toolbar-story-single-ordinary", role: "search", name: "", textIncludes: ["Audit Action", "Apply filters"], state: "ordinary filter and apply controls", fixture: "fixed ticket.reopened label", modifierClass: "tl-toolbar", elementTag: "DIV", fieldLabel: "Audit Action", fieldValue: "ticket.reopened", nestedButton: "Apply filters" },
       { id: "disabled", componentId: "toolbar-story-single-disabled", role: "search", name: "", textIncludes: ["Audit Action", "Apply filters"], state: "toolbar with disabled child controls", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-toolbar", elementTag: "DIV", ariaDisabled: true, fieldLabel: "Audit Action", fieldValue: "ticket.reopened", disabledChildren: [{ role: "textbox", name: "Audit Action" }, { role: "button", name: "Apply filters" }] },
-      { id: "long_content", componentId: "toolbar-story-single-long-content", role: "search", name: "", textIncludes: ["Audit Action", "Apply filters"], state: "long field guidance wraps without losing its fixture text", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-toolbar", elementTag: "DIV", fieldLabel: "Audit Action", fieldValue: "ticket.reopened", contextText: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer." },
+      { id: "long_content", componentId: "toolbar-story-single-long-content", role: "search", name: "", textIncludes: ["Audit Action", "Apply filters"], state: "long field guidance wraps without losing its fixture text", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-toolbar", elementTag: "DIV", fieldLabel: "Audit Action", fieldValue: "ticket.reopened", contextText: "Use the full dot-separated action name." },
     ],
   },
   {
@@ -478,14 +463,14 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.detail_header/1",
     purpose: "Detail Header component variations",
-    fixture: "shared long_id sample",
-    fixtureDetails: "the fixed Audit Transaction title, actor/action metadata, and long_id sample",
-    limitation: "they do not navigate or deliver clipboard content from a mounted record.",
+    fixture: "ReplyDock transaction and correlation IDs",
+    fixtureDetails: "a short transaction title, actor and action metadata, and a long correlation ID",
+    limitation: "The Timeline link points to a local preview anchor.",
     variations: [
-      { id: "ordinary", componentId: "detail-header-story-single-ordinary", role: "generic", name: "", text: "Audit Transaction #4521", state: "required detail title only", fixture: "fixed Audit Transaction title", modifierClass: "tl-detail-header", elementTag: "HEADER" },
-      { id: "metadata", componentId: "detail-header-story-single-metadata", role: "generic", name: "", textIncludes: ["Actor", "support.operator@example.invalid", "Audit Action", "ticket.reopened"], state: "actor and Audit Action metadata", fixture: "fixed product-shaped metadata", modifierClass: "tl-detail-header", elementTag: "HEADER" },
-      { id: "with_actions", componentId: "detail-header-story-single-with-actions", role: "generic", name: "", text: "Audit Transaction #4521 Compare changes", state: "detail title with an unbound action", fixture: "fixed Audit Transaction title", modifierClass: "tl-detail-header", elementTag: "HEADER", nestedButton: "Compare changes" },
-      { id: "long_reference", componentId: "detail-header-story-single-long-reference", role: "generic", name: "", textIncludes: ["Audit Transaction #4521", "Copy"], state: "complete long Audit Transaction reference in metadata", fixture: "Fixtures.sample(\"long_id\")", modifierClass: "tl-detail-header", elementTag: "HEADER", referenceValue: "chg_00000000-0000-4000-8000-182182182182/correlation/threadline-threadline-threadline-threadline-threadline-threadline-threadline-threadline-", copyLabel: "Copy Audit Transaction reference" },
+      { id: "ordinary", componentId: "detail-header-story-single-ordinary", role: "generic", name: "", text: "Transaction", state: "required detail title only", fixture: "transaction page title", modifierClass: "tl-detail-header", elementTag: "HEADER" },
+      { id: "metadata", componentId: "detail-header-story-single-metadata", role: "generic", name: "", textIncludes: ["Actor", "maya.chen@replydock.example", "Action", "Correlation ID", "req_4521_reply_and_close"], state: "actor, action and correlation metadata", fixture: "ReplyDock transaction", modifierClass: "tl-detail-header", elementTag: "HEADER", copyLabel: "Copy correlation ID", inlineReferenceValue: "req_4521_reply_and_close" },
+      { id: "with_actions", componentId: "detail-header-story-single-with-actions", role: "generic", name: "", text: "Transaction Open timeline", state: "detail title with a Timeline link", fixture: "transaction page copy", modifierClass: "tl-detail-header", elementTag: "HEADER" },
+      { id: "long_reference", componentId: "detail-header-story-single-long-reference", role: "generic", name: "", textIncludes: ["Transaction", "Correlation ID"], state: "copy a long correlation ID", fixture: "ReplyDock correlation", modifierClass: "tl-detail-header", elementTag: "HEADER", copyLabel: "Copy correlation ID", inlineReferenceValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8" },
     ],
   },
   {
@@ -495,13 +480,11 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.label/1",
     purpose: "Label component variations",
-    fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")",
-    fixtureDetails: "the existing Audit Action field label plus long_string and non_ascii samples",
+    fixture: "ReplyDock Correlation ID",
+    fixtureDetails: "Timeline Correlation ID label and its associated text input",
     limitation: "The controls do not submit to the host app.",
     variations: [
-      { id: "ordinary", componentId: "label-story-single-ordinary", role: "generic", name: "", text: "Audit Action", state: "ordinary form label", fixture: "component_assigns(\"forms\").field.label", modifierClass: "tl-label", elementTag: "LABEL", labelTarget: "storybook-label-target-ordinary" },
-      { id: "long_text", componentId: "label-story-single-long-text", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."], state: "long form label wraps without losing context", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-label", elementTag: "LABEL", labelTarget: "storybook-label-target-long" },
-      { id: "non_ascii", componentId: "label-story-single-non-ascii", role: "generic", name: "", textIncludes: ["Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "non-ASCII form label", fixture: "Fixtures.sample(\"non_ascii\")", modifierClass: "tl-label", elementTag: "LABEL", labelTarget: "storybook-label-target-non-ascii" },
+      { id: "ordinary", componentId: "label-story-single-ordinary", role: "generic", name: "", text: "Correlation ID", state: "ordinary form label", fixture: "Timeline Correlation ID filter", modifierClass: "tl-label", elementTag: "LABEL", labelTarget: "storybook-label-target-ordinary" },
     ],
   },
   {
@@ -511,13 +494,12 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.help/1",
     purpose: "Help component variations",
-    fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")",
-    fixtureDetails: "the existing Audit Action help plus long_string and non_ascii samples",
-    limitation: "This static example does not validate or submit host form data.",
+    fixture: "Timeline query fields",
+    fixtureDetails: "guidance for Timeline’s Correlation ID and UTC end time",
+    limitation: "This preview does not submit or query form data.",
     variations: [
-      { id: "ordinary", componentId: "help-story-single-ordinary", role: "generic", name: "", text: "Use the exact Audit Action name when filtering.", state: "ordinary field guidance", fixture: "component_assigns(\"forms\").help", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-ordinary" },
-      { id: "long_text", componentId: "help-story-single-long-text", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."], state: "long field guidance wraps without losing context", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-long" },
-      { id: "non_ascii", componentId: "help-story-single-non-ascii", role: "generic", name: "", textIncludes: ["Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "non-ASCII field guidance", fixture: "Fixtures.sample(\"non_ascii\")", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-non-ascii" },
+      { id: "ordinary", componentId: "help-story-single-ordinary", role: "generic", name: "", text: "Use the ID from the request, job, or integration you want to trace.", state: "Correlation ID guidance", fixture: "ReplyDock Correlation ID", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-ordinary" },
+      { id: "date_window", componentId: "help-story-single-date-window", role: "generic", name: "", text: "Times are in UTC. Choose an end time on or after the start time.", state: "end time guidance", fixture: "ReplyDock investigation window", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-date-window" },
     ],
   },
   {
@@ -527,31 +509,31 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.error/1",
     purpose: "Error component variations",
-    fixture: "Fixtures.component_assigns(\"forms\").error",
-    fixtureDetails: "the ordinary retention policy error and long audit context sample",
-    limitation: "The static messages do not represent a host validation request.",
+    fixture: "Timeline validation",
+    fixtureDetails: "end-time validation and missing saved search name",
+    limitation: "The examples show validation states without submitting data.",
     variations: [
-      { id: "ordinary", componentId: "error-story-single-ordinary", role: "generic", name: "", text: "Choose a valid retention policy before confirming.", state: "ordinary validation error", fixture: "Fixtures.component_assigns(\"forms\").error", modifierClass: "tl-error", elementTag: "P" },
-      { id: "long_error", componentId: "error-story-single-long-error", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."], state: "long error content wraps at narrow widths", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-error", elementTag: "P" },
+      { id: "ordinary", componentId: "error-story-single-ordinary", role: "generic", name: "", text: "Choose an end time on or after the start time.", state: "invalid end time with corrective guidance", fixture: "Timeline date-range validation", modifierClass: "tl-error", elementTag: "P", describedControl: "storybook-error-target-ordinary" },
+      { id: "required", componentId: "error-story-single-required", role: "generic", name: "", text: "Enter a name for this saved search.", state: "a required name is missing", fixture: "Timeline saved search validation", modifierClass: "tl-error", elementTag: "P", describedControl: "storybook-error-target-required" },
     ],
   },
   {
-    name: "Input",
+    name: "Text input",
     path: "/dev/storybook/components/forms/input",
     routeKey: "components/forms/input",
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
-    productionFunction: "Threadline.OperatorSurface.UI.Form.input/1",
-    purpose: "Input component variations",
-    fixture: "Fixtures.component_assigns(\"forms\")",
-    fixtureDetails: "current form values, checkbox, severity choices, reason, and disabled fixture with a long value boundary",
-    limitation: "These static controls do not submit host form data.",
+    productionFunction: "Threadline.OperatorSurface.UI.Form.field/1",
+    purpose: "Text input component variations",
+    fixture: "ReplyDock Correlation IDs and Timeline saved search validation",
+    fixtureDetails: "populated and empty fields, validation, a long value and a disabled field",
+    limitation: "These fields do not submit host form data.",
     variations: [
-      { id: "text", componentId: "input-story-single-text", role: "textbox", name: "Audit Action", state: "ordinary text input", fixture: "Fixtures.component_assigns(\"forms\").field", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened" } },
-      { id: "checkbox", componentId: "input-story-single-checkbox", role: "checkbox", name: "Include redacted values", state: "unchecked checkbox", fixture: "Fixtures.component_assigns(\"forms\").checkbox", modifierClass: "tl-checkbox", elementTag: "INPUT", formControl: { role: "checkbox", label: "Include redacted values", type: "checkbox", value: "true", checked: false } },
-      { id: "select", componentId: "input-story-single-select", role: "combobox", name: "Severity", state: "Warning selected from the supported severity options", fixture: "Fixtures.component_assigns(\"forms\").select", modifierClass: "tl-control", elementTag: "SELECT", formControl: { role: "combobox", label: "Severity", value: "warning" } },
-      { id: "textarea", componentId: "input-story-single-textarea", role: "textbox", name: "Reason", state: "textarea with the existing Unicode reason", fixture: "Fixtures.component_assigns(\"forms\").textarea", modifierClass: "tl-control", elementTag: "TEXTAREA", formControl: { role: "textbox", label: "Reason", value: "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45." } },
-      { id: "disabled", componentId: "input-story-single-disabled", role: "textbox", name: "Audit Action", state: "disabled text input during source reconnection", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", disabled: true } },
-      { id: "long_value", componentId: "input-story-single-long-value", role: "textbox", name: "Audit Action", state: "complete long audit context in a text input", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer." } },
+      { id: "text", componentId: "input-story-single-text", role: "textbox", name: "Correlation ID", state: "ordinary text input", fixture: "Fixtures.replydock_correlation_refs().ordinary", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Correlation ID", type: "text", value: "req_4521_reply_and_close" } },
+      { id: "empty", componentId: "input-story-single-empty", role: "textbox", name: "Correlation ID", state: "empty search field", fixture: "blank Correlation ID", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Correlation ID", type: "text", value: "" } },
+      { id: "invalid", componentId: "input-story-single-invalid", role: "textbox", name: "Saved search name", state: "missing required search name", fixture: "Timeline saved search validation", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Saved search name", type: "text", value: "", describedBy: "input-story-single-invalid-error", errorText: "Enter a name for this saved search." } },
+      { id: "long_value", componentId: "input-story-single-long-value", role: "textbox", name: "Correlation ID", state: "complete long Correlation ID", fixture: "Fixtures.replydock_correlation_refs().long", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Correlation ID", type: "text", value: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8" } },
+      { id: "disabled", componentId: "input-story-single-disabled", role: "textbox", name: "Correlation ID", state: "disabled input during reconnection", fixture: "ReplyDock request ID", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Correlation ID", type: "text", value: "req_4521_reply_and_close", disabled: true } },
+      { id: "suggestions", componentId: "input-story-single-suggestions", role: "combobox", name: "Table", state: "native table suggestions for a text input", fixture: "ReplyDock audited tables", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Table", type: "text", value: "ticket_replies", datalist: { id: "input-story-audited-tables", options: ["ticket_replies", "tickets"] } } },
     ],
   },
   {
@@ -562,14 +544,10 @@ let phase260FocusedStories = [
     productionFunction: "Threadline.OperatorSurface.UI.Form.field/1",
     purpose: "Field component variations",
     fixture: "Fixtures.component_assigns(\"forms\")",
-    fixtureDetails: "the existing Audit Action field, its help and error messages, and the disabled reconnecting state",
+    fixtureDetails: "the label and control for Timeline’s Correlation ID filter",
     limitation: "These static fields do not submit or validate host form data.",
     variations: [
-      { id: "ordinary", componentId: "field-story-single-ordinary", role: "textbox", name: "Audit Action", state: "enabled text field without a message", fixture: "Fixtures.component_assigns(\"forms\").field", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", describedBy: null } },
-      { id: "with_help", componentId: "field-story-single-with-help", role: "textbox", name: "Audit Action", state: "help text associated with the control", fixture: "Fixtures.component_assigns(\"forms\").help", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", describedBy: "field-story-single-with-help-help", helpText: "Use the exact Audit Action name when filtering." } },
-      { id: "invalid", componentId: "field-story-single-invalid", role: "textbox", name: "Retention policy", state: "invalid retention policy with its associated message", fixture: "Fixtures.component_assigns(\"forms\").error", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Retention policy", type: "text", value: "policy.unknown", describedBy: "field-story-single-invalid-error", errorText: "Choose a valid retention policy before confirming." } },
-      { id: "disabled", componentId: "field-story-single-disabled", role: "textbox", name: "Audit Action", state: "disabled field while the source is reconnecting", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "ticket.reopened", disabled: true, describedBy: null } },
-      { id: "empty_value", componentId: "field-story-single-empty-value", role: "textbox", name: "Audit Action", state: "enabled empty value without an error", fixture: "supported empty text value", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Audit Action", type: "text", value: "", describedBy: null } },
+      { id: "ordinary", componentId: "field-story-single-ordinary", role: "textbox", name: "Correlation ID", state: "enabled text field without a message", fixture: "Fixtures.replydock_correlation_refs().ordinary", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Correlation ID", type: "text", value: "req_4521_reply_and_close", describedBy: null } },
     ],
   },
   {
@@ -585,7 +563,7 @@ let phase260FocusedStories = [
     variations: [
       { id: "one_error", componentId: "error-summary-story-single-one-error", role: "alert", name: "", state: "one error linked to Audit Action", fixture: "fixed Audit Action validation message", modifierClass: "tl-error-summary", elementTag: "DIV", errorSummary: { title: "There is a problem", errors: [{ target: "error-summary-story-single-one-error-audit-action", message: "Choose an Audit Action before continuing." }] } },
       { id: "multiple_errors", componentId: "error-summary-story-single-multiple-errors", role: "alert", name: "", state: "two field errors with a custom summary title", fixture: "Fixtures.component_assigns(\"forms\").error", modifierClass: "tl-error-summary", elementTag: "DIV", errorSummary: { title: "There is a problem with this filter", errors: [{ target: "error-summary-story-single-multiple-errors-audit-action", message: "Choose an Audit Action before continuing." }, { target: "error-summary-story-single-multiple-errors-retention-policy", message: "Choose a valid retention policy before confirming." }] } },
-      { id: "long_error", componentId: "error-summary-story-single-long-error", role: "alert", name: "", state: "long retention error linked to its field", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-error-summary", elementTag: "DIV", errorSummary: { title: "Review the retention policy value", errors: [{ target: "error-summary-story-single-long-error-retention-policy", message: "Retention policy review: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer." }] } },
+      { id: "long_error", componentId: "error-summary-story-single-long-error", role: "alert", name: "", state: "long retention error linked to its field", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-error-summary", elementTag: "DIV", errorSummary: { title: "Review the retention policy value", errors: [{ target: "error-summary-story-single-long-error-retention-policy", message: "Enter the policy name configured by your host. For the standard 90-day policy, enter support-history-90d." }] } },
     ],
   },
   {
@@ -595,12 +573,12 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.field_group/1",
     purpose: "Field Group component variations",
-    fixture: "Fixtures.component_assigns(\"forms\").checkbox",
-    fixtureDetails: "the Include redacted values control with an ordinary or long legend",
-    limitation: "The examples are static and do not submit form data.",
+    fixture: "ReplyDock investigation fixture",
+    fixtureDetails: "the Timeline search fields with the ReplyDock Correlation ID, Table and date range",
+    limitation: "The preview fields can be edited locally and do not submit form data.",
     variations: [
-      { id: "ordinary", componentId: "field-group-story-single-ordinary", role: "generic", name: "", state: "checkbox inside the Export options fieldset", fixture: "Export options and Include redacted values", modifierClass: "tl-filter-group", elementTag: "FIELDSET", groupSemantics: { legend: "Export options", checkbox: "Include redacted values" } },
-      { id: "long_legend", componentId: "field-group-story-single-long-legend", role: "generic", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."], state: "long legend with a related checkbox", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-filter-group", elementTag: "FIELDSET", groupSemantics: { legend: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", checkbox: "Include redacted values" } },
+      { id: "ordinary", componentId: "field-group-story-single-ordinary", role: "generic", name: "", state: "Timeline search fields grouped under their shared date context", fixture: "ReplyDock investigation fixture", modifierClass: "tl-filter-group", elementTag: "FIELDSET", fieldGroupLegend: "Search Timeline (dates in UTC)" },
+      { id: "long_legend", componentId: "field-group-story-single-long-legend", role: "generic", name: "", state: "support incident search group label", fixture: "ReplyDock investigation fixture", modifierClass: "tl-filter-group", elementTag: "FIELDSET", fieldGroupLegend: "Search changes for a support incident (UTC)" },
     ],
   },
   {
@@ -617,7 +595,7 @@ let phase260FocusedStories = [
       { id: "selected", componentId: "radio-story-single-selected", role: "group", name: "Export format", state: "CSV selected", fixture: "CSV and NDJSON export options", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "export_format_selected", radioOptions: [{ label: "CSV", value: "CSV", id: "export_format_selected-CSV", checked: true }, { label: "NDJSON", value: "NDJSON", id: "export_format_selected-NDJSON", checked: false }] },
       { id: "unselected", componentId: "radio-story-single-unselected", role: "group", name: "Export format", state: "no export format selected", fixture: "CSV and NDJSON export options", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "export_format_unselected", radioOptions: [{ label: "CSV", value: "CSV", id: "export_format_unselected-CSV", checked: false }, { label: "NDJSON", value: "NDJSON", id: "export_format_unselected-NDJSON", checked: false }] },
       { id: "disabled", componentId: "radio-story-single-disabled", role: "group", name: "Export format", state: "selected export format with disabled options", fixture: "CSV and NDJSON export options", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "export_format_disabled", radioOptions: [{ label: "CSV", value: "CSV", id: "export_format_disabled-CSV", checked: true, disabled: true }, { label: "NDJSON", value: "NDJSON", id: "export_format_disabled-NDJSON", checked: false, disabled: true }] },
-      { id: "long_labels", componentId: "radio-story-single-long-labels", role: "group", name: "Audit context", textIncludes: ["Audit: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", "Subject: Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45."], state: "long and non-ASCII radio labels", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "audit_context_long_labels", radioOptions: [{ label: "Audit: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", value: "long-audit-context", id: "audit_context_long_labels-long-audit-context", checked: false }, { label: "Subject: Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", value: "unicode-subject", id: "audit_context_long_labels-unicode-subject", checked: true }] },
+      { id: "long_labels", componentId: "radio-story-single-long-labels", role: "group", name: "Audit context", textIncludes: ["Ticket history and internal notes for compliance review", "Retours et remboursements · équipe de Montréal"], state: "long and non-ASCII radio labels", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "audit_context_long_labels", radioOptions: [{ label: "Ticket history and internal notes for compliance review", value: "long-audit-context", id: "audit_context_long_labels-long-audit-context", checked: false }, { label: "Retours et remboursements · équipe de Montréal", value: "unicode-subject", id: "audit_context_long_labels-unicode-subject", checked: true }] },
     ],
   },
   {
@@ -647,9 +625,9 @@ let phase260FocusedStories = [
     fixtureDetails: "the current support operator value, an empty text value, and long/non-ASCII option labels",
     limitation: "These static examples do not select an option or read host data.",
     variations: [
-      { id: "populated", componentId: "combobox-story-single-populated", role: "combobox", name: "Actor", state: "support operator value with two closed-list options", fixture: "component_assigns(\"forms\").combobox and existing actor options", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "support.operator@example.invalid" }, comboboxOptions: { listboxId: "combobox-story-single-populated-listbox", name: "actor", options: [{ label: "Support operator", value: "support.operator@example.invalid" }, { label: "System actor", value: "system:retention" }] } },
-      { id: "empty_value", componentId: "combobox-story-single-empty-value", role: "combobox", name: "Actor", state: "empty text value with the same closed list", fixture: "supported empty string plus existing actor options", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "" }, comboboxOptions: { listboxId: "combobox-story-single-empty-value-listbox", name: "actor", options: [{ label: "Support operator", value: "support.operator@example.invalid" }, { label: "System actor", value: "system:retention" }] } },
-      { id: "long_options", componentId: "combobox-story-single-long-options", role: "combobox", name: "Actor", state: "closed list with long and non-ASCII option labels", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "" }, comboboxOptions: { listboxId: "combobox-story-single-long-options-listbox", name: "actor", options: [{ label: "Audit: Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", value: "audit-long-context" }, { label: "Subject: Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.", value: "unicode-subject" }] } },
+      { id: "populated", componentId: "combobox-story-single-populated", role: "combobox", name: "Actor", state: "support operator value with two closed-list options", fixture: "component_assigns(\"forms\").combobox and existing actor options", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "maya.chen@replydock.example" }, comboboxOptions: { listboxId: "combobox-story-single-populated-listbox", name: "actor", options: [{ label: "Maya Chen", value: "maya.chen@replydock.example" }, { label: "Retention worker", value: "system:retention" }] } },
+      { id: "empty_value", componentId: "combobox-story-single-empty-value", role: "combobox", name: "Actor", state: "empty text value with the same closed list", fixture: "supported empty string plus existing actor options", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "" }, comboboxOptions: { listboxId: "combobox-story-single-empty-value-listbox", name: "actor", options: [{ label: "Maya Chen", value: "maya.chen@replydock.example" }, { label: "Retention worker", value: "system:retention" }] } },
+      { id: "long_options", componentId: "combobox-story-single-long-options", role: "combobox", name: "Actor", state: "closed list with long and non-ASCII option labels", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "" }, comboboxOptions: { listboxId: "combobox-story-single-long-options-listbox", name: "actor", options: [{ label: "Maya Chen · North America support and carrier escalations", value: "maya.chen@replydock.example" }, { label: "Élodie Martin · Retours et remboursements", value: "elodie.martin@replydock.example" }] } },
     ],
   },
   {
@@ -663,12 +641,12 @@ let phase260FocusedStories = [
     fixtureDetails: "the same three ticket, reply, and export rows used by the former Data Display story",
     limitation: "These static rows do not query host data or establish mounted permissions.",
     variations: [
+      { id: "one", componentId: "data-table-story-single-one", role: "table", name: "Audit Change records: one", state: "one recorded ticket update", fixture: "ReplyDock ticket #4521", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [dataTableRows[1]] } },
+      { id: "many", componentId: "data-table-story-single-many", role: "table", name: "Audit Change records: many", state: "reply insert and ticket update", fixture: "ReplyDock ticket #4521", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: dataTableRows } },
       { id: "zero", componentId: "data-table-story-single-zero", role: "table", name: "Audit Change records: zero", state: "zero rows", fixture: "empty list, no fabricated row", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [] } },
-      { id: "one", componentId: "data-table-story-single-one", role: "table", name: "Audit Change records: one", state: "one existing system-actor row", fixture: "existing row-2", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [dataTableRows[1]] } },
-      { id: "many", componentId: "data-table-story-single-many", role: "table", name: "Audit Change records: many", state: "all three existing rows", fixture: "ticket, reply, and export rows", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: dataTableRows } },
-      { id: "repeated_labels", componentId: "data-table-story-single-repeated-labels", role: "table", name: "Audit Change records: repeated labels", state: "25 synthetic rows with the same operation label and distinct IDs", fixture: "Threadline.OperatorSurface.StressFixtures.by_id(\"state.many\")", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [] }, repeatedLabels: { count: 25, operation: "insert", firstIdentity: "chg_00000000-0000-4000-8000-000000000001", lastIdentity: "chg_00000000-0000-4000-8000-000000000025" } },
-      { id: "long_values", componentId: "data-table-story-single-long-values", role: "table", name: "Audit Change records: long values", state: "long reference and non-ASCII actor", fixture: "existing row-1 with long_id and non_ascii", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [dataTableRows[0]] } },
-      { id: "mixed_severity", componentId: "data-table-story-single-mixed-severity", role: "table", name: "Audit Change records: mixed severity", state: "warning, danger, and success stripes", fixture: "existing row severity values", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: dataTableRows } },
+      { id: "repeated_labels", componentId: "data-table-story-single-repeated-labels", role: "table", name: "Audit Change records: repeated labels", state: "25 imported replies with the same operation and distinct IDs", fixture: "Threadline.OperatorSurface.StressFixtures.by_id(\"state.many\")", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: ["Audit Change", "Operation", "Table", "Actor", "Captured at"], rows: [] }, repeatedLabels: { count: 25, operation: "Insert", firstIdentity: "766bbf9e-91c7-4850-bb31-d76231e247fe", lastIdentity: "7d9f6c72-df75-420f-934c-e2f357a0a61f" } },
+      { id: "long_values", componentId: "data-table-story-single-long-values", role: "table", name: "Audit Change records: long values", state: "long reference and non-ASCII value", fixture: "ReplyDock reply with long and Unicode values", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: [...dataTableHeaders.slice(0, 2), "Correlation ID", ...dataTableHeaders.slice(2)], rows: [longDataTableRow] } },
+      { id: "mixed_severity", componentId: "data-table-story-single-mixed-severity", role: "table", name: "Illustrative system checks by status", state: "different check statuses", fixture: "mixed_severity checks", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: ["Check", "Status", "Count"], rows: statusTableRows } },
     ],
   },
   {
@@ -682,11 +660,14 @@ let phase260FocusedStories = [
     fixtureDetails: "the fixed pager range and stale timestamp shown with separately rendered data states",
     limitation: "does not issue a database read, refresh a source, or establish mounted authorization.",
     variations: [
-      { id: "populated", componentId: "data-panel-story-single-populated-region-ok", role: "generic", name: "", state: "populated region and pager", fixture: "fixed key/value data and pagination_boundary", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["ticket.reopened", "support.operator@example.invalid"], dataPanel: { state: "ok", hasData: true, hasPager: true } },
+      { id: "populated", componentId: "data-panel-story-single-populated-region-ok", role: "generic", name: "", state: "populated region and pager", fixture: "fixed key/value data and pagination_boundary", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["ticket.reopened", "maya.chen@replydock.example"], dataPanel: { state: "ok", hasData: true, hasPager: true } },
       { id: "loading", componentId: "data-panel-story-single-loading-region-loading", role: "generic", name: "", state: "loading with status and busy semantics", fixture: "loading state with a supplied but hidden data slot", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["Loading audit changes…"], dataPanel: { state: "loading", hasData: false, hasPager: false, busy: true } },
       { id: "empty", componentId: "data-panel-story-single-empty-region-empty", role: "generic", name: "", state: "first-run empty state", fixture: "empty state with a supplied but hidden data slot", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["No audit changes yet", "Audit changes appear after captured database transactions."], dataPanel: { state: "empty", hasData: false, hasPager: false } },
       { id: "error", componentId: "data-panel-story-single-error-region-error", role: "generic", name: "", state: "failed load alert", fixture: "error state with a supplied but hidden data slot", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["Could not load audit data", "Retry, then check logs."], dataPanel: { state: "error", hasData: false, hasPager: false, alert: true } },
-      { id: "stale", componentId: "data-panel-story-single-stale-region-ok", role: "generic", name: "", state: "stale timestamp with last-known data still visible", fixture: "stale.as_of plus fixed data and pagination boundary", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["ticket.reopened", "support.operator@example.invalid"], dataPanel: { state: "ok", hasData: true, hasPager: true, stale: "Could not refresh - showing last known audit data from 2026-06-27 01:12:00Z. Retry." } },
+      { id: "stale", componentId: "data-panel-story-single-stale-region-ok", role: "generic", name: "", state: "stale timestamp with last-known data still visible", fixture: "stale.as_of plus fixed data and pagination boundary", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["ticket.reopened", "maya.chen@replydock.example"], dataPanel: { state: "ok", hasData: true, hasPager: true, stale: "Could not refresh - showing last known audit data from 2026-06-27 01:12:00Z. Retry." } },
+      { id: "no_data", componentId: "data-panel-story-single-no-data-region-no_data", role: "generic", name: "", state: "no matching changes", fixture: "filtered result set", modifierClass: "tl-data-panel__region", elementTag: "DIV", dataPanel: { state: "no_data", hasData: false, hasPager: false } },
+      { id: "permission", componentId: "data-panel-story-single-permission-region-permission", role: "generic", name: "", state: "permission denied", fixture: "unauthorized data", modifierClass: "tl-data-panel__region", elementTag: "DIV", dataPanel: { state: "permission", hasData: false, hasPager: false } },
+      { id: "unavailable", componentId: "data-panel-story-single-unavailable-region-unavailable", role: "generic", name: "", state: "source unavailable", fixture: "source down", modifierClass: "tl-data-panel__region", elementTag: "DIV", dataPanel: { state: "unavailable", hasData: false, hasPager: false } },
     ],
   },
   {
@@ -701,167 +682,24 @@ let phase260FocusedStories = [
     limitation: "This static warning does not report a live refresh or establish source freshness.",
     variations: [
       { id: "ordinary", componentId: "stale-banner-story-single-ordinary", role: "status", name: "", state: "last-known Timeline data with the fixed stale timestamp", fixture: "Fixtures.sample(\"stale\")", modifierClass: "tl-alert--warning", elementTag: "DIV", textIncludes: ["Could not refresh - showing last known Timeline entries", "2026-06-27 01:12:00Z", "Retry."] },
-      { id: "long_object_label", componentId: "stale-banner-story-single-long-object-label", role: "status", name: "", state: "warning with the complete long object label", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-alert--warning", elementTag: "DIV", textIncludes: ["Could not refresh - showing last known Audit Transaction retained 147 Audit Changes", "second reviewer.", "2026-06-27 01:12:00Z"] },
+      { id: "long_object_label", componentId: "stale-banner-story-single-long-object-label", role: "status", name: "", state: "warning with the complete long object label", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-alert--warning", elementTag: "DIV", textIncludes: ["Could not refresh - showing last known ticket replies from the North America support inbox", "2026-06-27 01:12:00Z"] },
     ],
   },
   {
-    name: "Coverage Verdict",
-    path: "/dev/storybook/components/data/coverage_verdict",
-    routeKey: "components/data/coverage_verdict",
+    name: "Coverage readiness",
+    path: "/dev/storybook/sections/coverage_verdict",
+    routeKey: "sections/coverage_verdict",
     productionSourcePath: "lib/threadline/operator_surface/live/coverage_live/components.ex",
     productionFunction: "Threadline.OperatorSurface.Live.CoverageLive.Components.coverage_verdict/1",
-    purpose: "Coverage Verdict component variation",
+    purpose: "Coverage readiness section",
     fixture: "fixture.coverage-readiness-ordinary",
     fixtureDetails: "the fixed public schema snapshot with 3 covered, 0 needing capture, and 1 expected gap",
     limitation: "The preview does not inspect the host database or perform authorization, schema selection, refresh, or remediation.",
     variations: [
-      { id: "tracked_ready", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "tracked-ready verdict with exact table counts", fixture: "Fixtures.operations_coverage_readiness()", modifierClass: "tl-coverage-verdict--tracked-ready", elementTag: "SECTION", textIncludes: ["Ready for tracked tables", "3 covered", "0", "1 expected gap"], coverageHeading: "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.", coverageCounts: [{ label: "Covered", value: "3" }, { label: "Needs capture", value: "0" }, { label: "Expected gaps", value: "1" }] },
-    ],
-  },
-  {
-    name: "Empty State",
-    path: "/dev/storybook/components/data/empty_state",
-    routeKey: "components/data/empty_state",
-    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
-    productionFunction: "Threadline.OperatorSurface.UI.Data.empty_state/1",
-    purpose: "Empty State component variations",
-    fixture: "Fixtures.sample(\"empty\")",
-    fixtureDetails: "the ordinary first-run title and a separate no-matching-filter message",
-    limitation: "Neither preview queries the host database.",
-    variations: [
-      { id: "empty_history", componentId: "empty-state-story-single-empty-history", role: "status", name: "", state: "first-run empty history", fixture: "Fixtures.sample(\"empty\")", modifierClass: "tl-empty", elementTag: "DIV", textIncludes: ["No audit changes yet", "Audit Changes appear after captured database transactions."] },
-      { id: "filtered_results", componentId: "empty-state-story-single-filtered-results", role: "status", name: "", state: "filters match no rows", fixture: "fixed filtered-results message", modifierClass: "tl-empty", elementTag: "DIV", textIncludes: ["No changes match these filters", "Clear a filter or widen the time range."] },
-    ],
-  },
-  {
-    name: "Error State",
-    path: "/dev/storybook/components/data/error_state",
-    routeKey: "components/data/error_state",
-    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
-    productionFunction: "Threadline.OperatorSurface.UI.Data.error_state/1",
-    purpose: "Error State component variations",
-    fixture: "Fixtures.sample(\"error\") and Fixtures.sample(\"long_string\")",
-    fixtureDetails: "the operator log next step and full long audit summary boundary",
-    limitation: "The preview does not run a request, retry a source, or move mounted focus.",
-    variations: [
-      { id: "generic_error", componentId: "error-state-story-single-generic-error", role: "alert", name: "", state: "ordinary load failure alert", fixture: "Fixtures.sample(\"error\")", modifierClass: "tl-empty--error", elementTag: "DIV", textIncludes: ["Could not load audit data", "Retry, then check operator logs."] },
-      { id: "long_error", componentId: "error-state-story-single-long-error", role: "alert", name: "", state: "long audit summary in the error alert", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-empty--error", elementTag: "DIV", textIncludes: ["Could not load audit data", "Retry, then check operator logs.", "Audit Transaction retained 147 Audit Changes", "second reviewer."] },
-    ],
-  },
-  {
-    name: "Loading State",
-    path: "/dev/storybook/components/data/loading_state",
-    routeKey: "components/data/loading_state",
-    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
-    productionFunction: "Threadline.OperatorSurface.UI.Data.loading_state/1",
-    purpose: "Loading State component variations",
-    fixture: "ordinary production default and Fixtures.sample(\"long_string\")",
-    fixtureDetails: "the default loading copy and a long caller-supplied context label",
-    limitation: "These static previews do not start or measure a request.",
-    variations: [
-      { id: "ordinary", componentId: "loading-state-story-single-ordinary", role: "status", name: "", state: "ordinary loading status", fixture: "production default loading copy", modifierClass: "tl-empty--loading", elementTag: "DIV", textIncludes: ["Loading audit changes…"], busy: true },
-      { id: "long_label", componentId: "loading-state-story-single-long-label", role: "status", name: "", state: "long caller-supplied loading context", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-empty--loading", elementTag: "DIV", textIncludes: ["Loading audit changes for", "Audit Transaction retained 147 Audit Changes", "second reviewer."], busy: true },
-    ],
-  },
-  {
-    name: "Loading",
-    path: "/dev/storybook/states/loading",
-    routeKey: "states/loading",
-    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
-    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
-    purpose: "Loading semantic state",
-    fixture: "production renderer's fixed copy",
-    fixtureDetails: "the loading dispatch retains role=status and aria-busy=true",
-    limitation: "This static preview does not start or measure an asynchronous request.",
-    variations: [
-      { id: "loading", componentId: "loading-story-single-loading", role: "status", name: "", state: "loading dispatch", fixture: "production reason :loading", modifierClass: "tl-empty--loading", elementTag: "DIV", textIncludes: ["Loading audit changes…"], busy: true },
-    ],
-  },
-  {
-    name: "Fallback Error",
-    path: "/dev/storybook/states/fallback",
-    routeKey: "states/fallback",
-    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
-    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
-    purpose: "Fallback error state",
-    fixture: "production renderer's fixed error copy",
-    fixtureDetails: "unknown reason dispatch uses the distinct alert and retry/log guidance",
-    limitation: "This static preview does not simulate a failed host request or retry.",
-    variations: [
-      { id: "unknown_reason", componentId: "fallback-story-single-unknown-reason", role: "alert", name: "", state: "generic fallback clause", fixture: "production fallback for reason :unknown", modifierClass: "tl-empty--error", elementTag: "DIV", textIncludes: ["Could not load audit data", "Retry, then check logs."] },
-    ],
-  },
-  {
-    name: "No Data",
-    path: "/dev/storybook/states/no_data",
-    routeKey: "states/no_data",
-    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
-    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
-    purpose: "No Data semantic state",
-    fixture: "fixed no-data copy",
-    fixtureDetails: "the production renderer owns the filtered-results message and status role",
-    limitation: "The preview does not execute filters or query host rows.",
-    variations: [
-      { id: "filtered_results", componentId: "no-data-story-single-filtered-results", role: "status", name: "", state: "no rows match filters", fixture: "production reason :no_data", modifierClass: "tl-empty--no_data", elementTag: "DIV", textIncludes: ["No changes match these filters", "Clear a filter or widen the time range."], decorativeIcon: true },
-    ],
-  },
-  {
-    name: "Permission",
-    path: "/dev/storybook/states/permission",
-    routeKey: "states/permission",
-    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
-    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
-    purpose: "Permission semantic state",
-    fixture: "Fixtures.sample(\"permission_denied\").capability",
-    fixtureDetails: "the standard audit:read capability and a longer value derived from it",
-    limitation: "This static example does not simulate an authorization decision.",
-    variations: [
-      { id: "audit_read_required", componentId: "permission-story-single-audit-read-required", role: "alert", name: "", state: "audit:read capability required", fixture: "Fixtures.sample(\"permission_denied\")", modifierClass: "tl-empty--permission", elementTag: "DIV", textIncludes: ["You do not have access to this audit data", "The audit data exists; your account needs", "audit:read"], focusableHeading: true, capabilityText: "audit:read", decorativeIcon: true },
-      { id: "long_capability", componentId: "permission-story-single-long-capability", role: "alert", name: "", state: "long capability remains visible", fixture: "permission fixture capability extended with bounded segments", modifierClass: "tl-empty--permission", elementTag: "DIV", textIncludes: ["You do not have access to this audit data", "The audit data exists; your account needs"], focusableHeading: true, capabilityText: "audit:read:organization:ticket-history:evidence-export", decorativeIcon: true },
-    ],
-  },
-  {
-    name: "Unavailable",
-    path: "/dev/storybook/states/unavailable",
-    routeKey: "states/unavailable",
-    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
-    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
-    purpose: "Unavailable semantic state",
-    fixture: "Fixtures.component_assigns(\"states\").source_down",
-    fixtureDetails: "the ordinary operator-log label and a long audit-context boundary",
-    limitation: "The preview does not check source availability or auth.",
-    variations: [
-      { id: "source_down", componentId: "unavailable-story-single-source-down", role: "alert", name: "", state: "source-down alert with operator next step", fixture: "existing source-down state fixture", modifierClass: "tl-empty--unavailable", elementTag: "DIV", textIncludes: ["Audit data is temporarily unavailable", "This is not a permissions issue.", "Retry, then check operator logs."], decorativeIcon: true },
-      { id: "long_logs_label", componentId: "unavailable-story-single-long-logs-label", role: "alert", name: "", state: "long source-down logs label", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-empty--unavailable", elementTag: "DIV", textIncludes: ["Audit data is temporarily unavailable", "This is not a permissions issue.", "Audit Transaction retained 147 Audit Changes", "operator logs"], decorativeIcon: true },
-    ],
-  },
-  {
-    name: "Redacted",
-    path: "/dev/storybook/states/redacted",
-    routeKey: "states/redacted",
-    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
-    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
-    purpose: "Redacted semantic state",
-    fixture: "fixed redaction copy",
-    fixtureDetails: "the production distinction between withheld, unauthorized and empty data",
-    limitation: "This static example does not read a value or make a redaction-policy decision.",
-    variations: [
-      { id: "redacted", componentId: "redacted-story-single-redacted", role: "status", name: "", state: "existing value withheld by policy", fixture: "production reason :redacted", modifierClass: "tl-empty--unavailable", elementTag: "DIV", textIncludes: ["Value redacted by policy", "This value exists but is withheld.", "This is not a permissions issue.", "Check the redaction policy before relying on this view."], decorativeIcon: true },
-    ],
-  },
-  {
-    name: "Pruned",
-    path: "/dev/storybook/states/pruned",
-    routeKey: "states/pruned",
-    productionSourcePath: "lib/threadline/operator_surface/ui/data.ex",
-    productionFunction: "Threadline.OperatorSurface.UI.Data.data_state/1",
-    purpose: "Pruned semantic state",
-    fixture: "Fixtures.component_assigns(\"states\").pruned.as_of",
-    fixtureDetails: "permanent retention deletion with and without the existing as-of date",
-    limitation: "The preview does not read retention policy or establish a deletion decision.",
-    variations: [
-      { id: "pruned", componentId: "pruned-story-single-pruned", role: "status", name: "", state: "retention removed the audit data", fixture: "production reason :pruned", modifierClass: "tl-empty--unavailable", elementTag: "DIV", textIncludes: ["Audit data pruned under retention", "This audit data was permanently deleted under retention.", "This is not a permissions issue."], decorativeIcon: true },
-      { id: "as_of_boundary", componentId: "pruned-story-single-as-of-boundary", role: "status", name: "", state: "retention removal with fixture as-of timestamp", fixture: "2026-06-01", modifierClass: "tl-empty--unavailable", elementTag: "DIV", textIncludes: ["Audit data pruned under retention on 2026-06-01", "This audit data was permanently deleted under retention."], decorativeIcon: true },
+      { id: "tracked_ready", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "tracked-ready verdict with exact table counts", fixture: "Fixtures.operations_coverage_readiness()", modifierClass: "tl-coverage-verdict--tracked-ready", elementTag: "SECTION", textIncludes: ["Ready for tracked tables", "Coverage for public", "Expected gaps"], coverageHeading: "Coverage for public", coverageCounts: [{ label: "Covered", value: "3" }, { label: "Needs capture", value: "0" }, { label: "Expected gaps", value: "1" }] },
+      { id: "ready", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "complete coverage", fixture: "deterministic inspected schema", modifierClass: "tl-coverage-verdict--ready", elementTag: "SECTION", textIncludes: ["Ready", "Coverage for support"], coverageHeading: "Coverage for support", coverageCounts: [{ label: "Covered", value: "2" }, { label: "Needs capture", value: "0" }, { label: "Expected gaps", value: "0" }] },
+      { id: "not_ready", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "missing capture trigger", fixture: "deterministic inspected schema", modifierClass: "tl-coverage-verdict--not-ready", elementTag: "SECTION", textIncludes: ["Not ready", "Coverage for public"], coverageHeading: "Coverage for public", coverageCounts: [{ label: "Covered", value: "1" }, { label: "Needs capture", value: "1" }, { label: "Expected gaps", value: "0" }] },
+      { id: "empty", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "inspected empty schema", fixture: "deterministic inspected schema", modifierClass: "tl-coverage-verdict--empty", elementTag: "SECTION", textIncludes: ["No audited tables", "Coverage for support_archive"], coverageHeading: "Coverage for support_archive", coverageCounts: [{ label: "Covered", value: "0" }, { label: "Needs capture", value: "0" }, { label: "Expected gaps", value: "0" }] },
     ],
   },
   {
@@ -875,7 +713,7 @@ let phase260FocusedStories = [
     fixtureDetails: "existing Audit Action, Audit Change, and Actor tabs with a matching panel for each control",
     limitation: "Selection is a rendered state; these static examples do not establish mounted navigation or keyboard focus.",
     variations: [
-      { id: "default", componentId: "tabs-story-single-default", role: "tablist", name: "Audit navigation", textIncludes: ["Audit Action", "Audit Change", "Actor"], state: "Audit Action selected", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-tabs", elementTag: "DIV", tabSemantics: [{ label: "Audit Action", id: "storybook-tab-action", controls: "storybook-panel-action", selected: true, panelText: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer." }, { label: "Audit Change", id: "storybook-tab-change", controls: "storybook-panel-change", selected: false, panelText: "The recorded row changes belong to this Audit Transaction." }, { label: "Actor", id: "storybook-tab-actor", controls: "storybook-panel-actor", selected: false, panelText: "The support operator initiated this action." }] },
+      { id: "default", componentId: "tabs-story-single-default", role: "tablist", name: "Audit navigation", textIncludes: ["Audit Action", "Audit Change", "Actor"], state: "Audit Action selected", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-tabs", elementTag: "DIV", tabSemantics: [{ label: "Audit Action", id: "storybook-tab-action", controls: "storybook-panel-action", selected: true, panelText: "The first return label expired before the customer could print it. Maya Chen reopened ticket #4521 and requested a replacement from the carrier." }, { label: "Audit Change", id: "storybook-tab-change", controls: "storybook-panel-change", selected: false, panelText: "The recorded row changes belong to this Audit Transaction." }, { label: "Actor", id: "storybook-tab-actor", controls: "storybook-panel-actor", selected: false, panelText: "The support operator initiated this action." }] },
       { id: "alternate_selected", componentId: "tabs-story-single-alternate-selected", role: "tablist", name: "Audit navigation", textIncludes: ["Audit Action", "Audit Change", "Actor"], state: "Audit Change selected", fixture: "fixed audit change panel context", modifierClass: "tl-tabs", elementTag: "DIV", tabSemantics: [{ label: "Audit Action", id: "storybook-tab-action-alternate", controls: "storybook-panel-action-alternate", selected: false, panelText: "Audit Action details." }, { label: "Audit Change", id: "storybook-tab-change-alternate", controls: "storybook-panel-change-alternate", selected: true, panelText: "The selected panel shows recorded row changes." }, { label: "Actor", id: "storybook-tab-actor-alternate", controls: "storybook-panel-actor-alternate", selected: false, panelText: "The support operator initiated this action." }] },
       { id: "long_labels", componentId: "tabs-story-single-long-labels", role: "tablist", name: "Audit navigation", textIncludes: ["Audit Action context", "Audit Change history", "Actor and request context"], state: "long actor and request tab selected", fixture: "fixed long labels with matching panel context", modifierClass: "tl-tabs", elementTag: "DIV", tabSemantics: [{ label: "Audit Action context", id: "storybook-tab-action-long", controls: "storybook-panel-action-long", selected: false, panelText: "Audit Action context." }, { label: "Audit Change history", id: "storybook-tab-change-long", controls: "storybook-panel-change-long", selected: false, panelText: "Audit Change history." }, { label: "Actor and request context", id: "storybook-tab-actor-long", controls: "storybook-panel-actor-long", selected: true, panelText: "The selected panel shows the actor and request context." }] },
     ],
@@ -887,13 +725,13 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.segmented_control/1",
     purpose: "Segmented Control component variations",
-    fixture: "The default labels are Dark, Light, and System.",
-    fixtureDetails: "current theme choices plus authored alternate selection and long-label states",
-    limitation: "aria-pressed exposes the rendered selection; the controls have no click handler and do not change application settings.",
+    fixture: "Actor activity windows",
+    fixtureDetails: "1h, 24h, 7d and 30d window options",
+    limitation: "Selections are local to each preview and do not change application settings.",
     variations: [
-      { id: "default", componentId: "segmented-control-story-single-default", role: "group", name: "Theme support", textIncludes: ["Dark", "Light", "System"], state: "Dark selected", fixture: "current Dark/Light/System labels", modifierClass: "tl-segmented-control", elementTag: "DIV", segmentStates: [{ label: "Dark", pressed: true }, { label: "Light", pressed: false }, { label: "System", pressed: false }] },
-      { id: "alternate_selected", componentId: "segmented-control-story-single-alternate-selected", role: "group", name: "Theme support", textIncludes: ["Dark", "Light", "System"], state: "Light selected", fixture: "current Dark/Light/System labels", modifierClass: "tl-segmented-control", elementTag: "DIV", segmentStates: [{ label: "Dark", pressed: false }, { label: "Light", pressed: true }, { label: "System", pressed: false }] },
-      { id: "long_labels", componentId: "segmented-control-story-single-long-labels", role: "group", name: "Theme support", textIncludes: ["Use a dark theme", "Use a light theme", "Follow the system setting"], state: "system setting selected with long labels", fixture: "authored long theme labels", modifierClass: "tl-segmented-control", elementTag: "DIV", segmentStates: [{ label: "Use a dark theme", pressed: false }, { label: "Use a light theme", pressed: false }, { label: "Follow the system setting", pressed: true }] },
+      { id: "default", componentId: "segmented-control-story-single-default", role: "group", name: "Actor activity window", textIncludes: ["1h", "24h", "7d", "30d"], state: "24h selected", fixture: "Actor activity windows", modifierClass: "tl-segmented-control", elementTag: "DIV", segmentStates: [{ label: "1h", pressed: false }, { label: "24h", pressed: true }, { label: "7d", pressed: false }, { label: "30d", pressed: false }] },
+      { id: "alternate_selected", componentId: "segmented-control-story-single-alternate-selected", role: "group", name: "Actor activity window", textIncludes: ["1h", "24h", "7d", "30d"], state: "7d selected", fixture: "Actor activity windows", modifierClass: "tl-segmented-control", elementTag: "DIV", segmentStates: [{ label: "1h", pressed: false }, { label: "24h", pressed: false }, { label: "7d", pressed: true }, { label: "30d", pressed: false }] },
+      { id: "long_labels", componentId: "segmented-control-story-single-long-labels", role: "group", name: "Actor activity window", textIncludes: ["Past 1 hour", "Past 24 hours", "Past 7 days", "Past 30 days"], state: "Past 24 hours selected", fixture: "Actor activity windows", modifierClass: "tl-segmented-control", elementTag: "DIV", segmentStates: [{ label: "Past 1 hour", pressed: false }, { label: "Past 24 hours", pressed: true }, { label: "Past 7 days", pressed: false }, { label: "Past 30 days", pressed: false }] },
     ],
   },
   {
@@ -907,10 +745,11 @@ let phase260FocusedStories = [
     fixtureDetails: "the exact stale timestamp, warning text, and complete long audit summary",
     limitation: "The Close control dismisses only the local preview; it does not establish a host notification or lifecycle.",
     variations: [
-      { id: "info", componentId: "toast-story-single-info", role: "alert", name: "", state: "informational toast", fixture: "fixed action-ready copy", modifierClass: "tl-toast--info", elementTag: "DIV", textIncludes: ["Audit action ready", "The audit transaction is ready to review."] },
-      { id: "warning", componentId: "toast-story-single-warning", role: "alert", name: "", state: "stale Timeline warning", fixture: "Fixtures.sample(\"stale\").as_of", modifierClass: "tl-toast--warning", elementTag: "DIV", textIncludes: ["Timeline stale", "Could not refresh - showing last known Timeline entries from 2026-06-27 01:12:00Z. Retry."] },
-      { id: "error", componentId: "toast-story-single-error", role: "alert", name: "", state: "export error toast", fixture: "fixed retry and operator-log guidance", modifierClass: "tl-toast--error", elementTag: "DIV", textIncludes: ["Export failed", "The Evidence export could not be prepared.", "Retry, then check operator logs."] },
-      { id: "long_message", componentId: "toast-story-single-long-message", role: "alert", name: "", state: "long audit summary toast", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-toast--info", elementTag: "DIV", textIncludes: ["Audit context", "Audit Transaction retained 147 Audit Changes", "second reviewer."] },
+      { id: "info", componentId: "toast-story-single-info", role: "status", name: "", state: "informational toast", fixture: "fixed action-ready copy", modifierClass: "tl-toast--info", elementTag: "DIV", textIncludes: ["Audit transaction ready", "Open the transaction to review its row changes."] },
+      { id: "success", componentId: "toast-story-single-success", role: "status", name: "", state: "success toast", fixture: "completed export", modifierClass: "tl-toast--success", elementTag: "DIV", textIncludes: ["Export ready", "Download the file from Exports."] },
+      { id: "warning", componentId: "toast-story-single-warning", role: "alert", name: "", state: "stale Timeline warning", fixture: "Fixtures.sample(\"stale\").as_of", modifierClass: "tl-toast--warning", elementTag: "DIV", textIncludes: ["Timeline couldn’t refresh", "Showing changes as of 2026-06-27 01:12:00Z."] },
+      { id: "error", componentId: "toast-story-single-error", role: "alert", name: "", state: "export error toast", fixture: "reopen source search guidance", modifierClass: "tl-toast--error", elementTag: "DIV", textIncludes: ["Export failed", "Reopen the source search and try the export again."] },
+      { id: "long_message", componentId: "toast-story-single-long-message", role: "status", name: "", state: "long audit summary toast", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-toast--info", elementTag: "DIV", textIncludes: ["Audit context", "The first return label expired", "replacement from the carrier."] },
     ],
   },
   {
@@ -924,8 +763,8 @@ let phase260FocusedStories = [
     fixtureDetails: "the actual disconnected and reconnecting copy from the production renderer",
     limitation: "The enclosing data-phx-main classes are static selector samples only. They do not represent a LiveView socket state, mounted host connection, or disabled host action.",
     variations: [
-      { id: "disconnected", componentId: "reconnect-banner-story-single-disconnected", role: "status", name: "", state: "connection lost", fixture: "phx-error lifecycle selector", modifierClass: "tl-reconnect-banner", elementTag: "DIV", textIncludes: ["Connection lost.", "Read-only information may be stale; actions are paused"], lifecycleClass: "phx-error", visibleMessage: ".tl-reconnect-banner__lost", hiddenMessage: ".tl-reconnect-banner__reconnecting" },
-      { id: "reconnecting", componentId: "reconnect-banner-story-single-reconnecting", role: "status", name: "", state: "reconnecting", fixture: "phx-loading lifecycle selector", modifierClass: "tl-reconnect-banner", elementTag: "DIV", textIncludes: ["Reconnecting.", "Actions will remain unavailable until current status is refreshed."], lifecycleClass: "phx-loading", visibleMessage: ".tl-reconnect-banner__reconnecting", hiddenMessage: ".tl-reconnect-banner__lost" },
+      { id: "disconnected", componentId: "reconnect-banner-story-single-disconnected", role: "status", name: "", state: "connection lost", fixture: "phx-error lifecycle selector", modifierClass: "tl-reconnect-banner", elementTag: "DIV", textIncludes: ["Connection lost.", "Data may be out of date. Actions are paused."], lifecycleClass: "phx-error", visibleMessage: ".tl-reconnect-banner__lost", hiddenMessage: ".tl-reconnect-banner__reconnecting" },
+      { id: "reconnecting", componentId: "reconnect-banner-story-single-reconnecting", role: "status", name: "", state: "reconnecting", fixture: "phx-loading lifecycle selector", modifierClass: "tl-reconnect-banner", elementTag: "DIV", textIncludes: ["Reconnecting.", "Actions resume after the data refreshes."], lifecycleClass: "phx-loading", visibleMessage: ".tl-reconnect-banner__reconnecting", hiddenMessage: ".tl-reconnect-banner__lost" },
     ],
   },
   {
@@ -937,11 +776,11 @@ let phase260FocusedStories = [
     purpose: "Tooltip component variations",
     fixture: "a reconnecting-source explanation and the shared long_string and non_ascii samples",
     fixtureDetails: "trigger association plus short, long and Unicode tooltip copy",
-    limitation: "renderer always emits its tooltip node",
+    limitation: "Help opens on hover or keyboard focus",
     variations: [
-      { id: "closed", componentId: "tooltip-story-single-closed", role: "tooltip", name: "", textIncludes: ["Refresh is disabled while the source is reconnecting."], state: "short help content rendered with its trigger association", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Why disabled?", describedBy: "tooltip-story-single-closed" } },
-      { id: "open_preview", componentId: "tooltip-story-single-open-preview", role: "tooltip", name: "", textIncludes: ["The source is reconnecting", "refresh is unavailable"], state: "static content inspection; renderer exposes no open state", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Inspect refresh status", describedBy: "tooltip-story-single-open-preview" } },
-      { id: "long_content", componentId: "tooltip-story-single-long-content", role: "tooltip", name: "", textIncludes: ["Audit Transaction retained 147 Audit Changes", "東京-42", "Revision reçue à 09:45"], state: "long and non-ASCII content rendered with the trigger association", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Audit context", describedBy: "tooltip-story-single-long-content" } },
+      { id: "closed", componentId: "tooltip-story-single-closed", role: "tooltip", name: "", textIncludes: ["Refresh is paused while the connection recovers."], state: "short help content rendered with its trigger association", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Refresh status", describedBy: "tooltip-story-single-closed" } },
+      { id: "open_preview", componentId: "tooltip-story-single-open-preview", role: "tooltip", name: "", textIncludes: ["Open Timeline with the filters used for this export."], state: "hover help about the source search", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Reopen source search", describedBy: "tooltip-story-single-open-preview" } },
+      { id: "long_content", componentId: "tooltip-story-single-long-content", role: "tooltip", name: "", textIncludes: ["The first return label expired", "東京-42", "à 09:45"], state: "long and non-ASCII content rendered with the trigger association", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Audit context", describedBy: "tooltip-story-single-long-content" } },
     ],
   },
   {
@@ -956,8 +795,8 @@ let phase260FocusedStories = [
     limitation: "These local examples do not establish mounted authorization",
     variations: [
       { id: "closed", componentId: "popover-story-single-closed", componentSelector: "#popover-story-single-closed", role: "dialog", name: "Inspect policy", state: "policy dialog starts closed", fixture: "retention.default", elementTag: "DIV", overlayInteraction: { kind: "popover", triggerName: "Inspect policy", expanded: false, open: false } },
-      { id: "open_preview", componentId: "popover-story-single-open-preview", componentSelector: "#popover-story-single-open-preview", role: "dialog", name: "Open policy preview", state: "policy details opened by the production trigger", fixture: "retention.default", elementTag: "DIV", textIncludes: ["Review the retention window"], overlayInteraction: { kind: "popover", triggerName: "Open policy preview", expanded: true, open: true } },
-      { id: "long_content", componentId: "popover-story-single-long-content", componentSelector: "#popover-story-single-long-content", role: "dialog", name: "Inspect long policy context", state: "long and non-ASCII content in the opened policy dialog", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "東京-42", "Revision reçue à 09:45"], overlayInteraction: { kind: "popover", triggerName: "Inspect long policy context", expanded: true, open: true } },
+      { id: "open_preview", componentId: "popover-story-single-open-preview", componentSelector: "#popover-story-single-open-preview", role: "dialog", name: "Retention details", state: "policy details opened by the production trigger", fixture: "retention.default", elementTag: "DIV", textIncludes: ["Audit records are eligible for pruning after 90 days."], overlayInteraction: { kind: "popover", triggerName: "Retention details", expanded: true, open: true } },
+      { id: "long_content", componentId: "popover-story-single-long-content", componentSelector: "#popover-story-single-long-content", role: "dialog", name: "Inspect long policy context", state: "long and non-ASCII content in the opened policy dialog", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", elementTag: "DIV", textIncludes: ["The first return label expired", "東京-42", "à 09:45"], overlayInteraction: { kind: "popover", triggerName: "Inspect long policy context", expanded: true, open: true } },
     ],
   },
   {
@@ -967,13 +806,14 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.dropdown/1",
     purpose: "Dropdown component variations",
-    fixture: "shared long_string sample",
-    fixtureDetails: "each menu has disabled items without href destinations",
-    limitation: "CSV and NDJSON entries are disabled samples without destinations.",
+    fixture: "export format choices and a long Timeline action",
+    fixtureDetails: "enabled choices and unavailable choices",
+    limitation: "Choosing a format dismisses the preview menu.",
     variations: [
-      { id: "closed", componentId: "dropdown-story-single-closed-menu", componentSelector: "#dropdown-story-single-closed-menu", role: "menu", name: "Export actions", state: "export menu starts closed", fixture: "disabled CSV and NDJSON export samples", elementTag: "DIV", overlayInteraction: { kind: "dropdown", triggerName: "Export actions", expanded: false, open: false }, menuItems: ["Download CSV", "Download NDJSON"] },
-      { id: "open_preview", componentId: "dropdown-story-single-open-preview-menu", componentSelector: "#dropdown-story-single-open-preview-menu", role: "menu", name: "Open export menu", state: "open menu with both export samples disabled", fixture: "disabled CSV and NDJSON export samples", elementTag: "DIV", overlayInteraction: { kind: "dropdown", triggerName: "Open export menu", expanded: true, open: true }, menuItems: ["Download CSV", "Download NDJSON"] },
-      { id: "long_content", componentId: "dropdown-story-single-long-content-menu", componentSelector: "#dropdown-story-single-long-content-menu", role: "menu", name: "Inspect export context", state: "open disabled menu item with complete long audit context", fixture: "Fixtures.sample(\"long_string\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "second reviewer."], overlayInteraction: { kind: "dropdown", triggerName: "Inspect export context", expanded: true, open: true }, menuItems: ["Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer."] },
+      { id: "closed", componentId: "dropdown-story-single-closed-menu", componentSelector: "#dropdown-story-single-closed-menu", role: "menu", name: "Export actions", state: "unavailable export formats", fixture: "disabled CSV and NDJSON export samples", elementTag: "DIV", overlayInteraction: { kind: "dropdown", triggerName: "Export actions", expanded: true, open: true }, menuItems: ["Download CSV", "Download NDJSON"] },
+      { id: "open_preview", componentId: "dropdown-story-single-open-preview-menu", componentSelector: "#dropdown-story-single-open-preview-menu", role: "menu", name: "Export", state: "open menu with both export choices", fixture: "CSV and NDJSON export samples", elementTag: "DIV", overlayInteraction: { kind: "dropdown", triggerName: "Export", expanded: true, open: true }, menuItems: ["Download CSV", "Download NDJSON"] },
+      { id: "long_content", componentId: "dropdown-story-single-long-content-menu", componentSelector: "#dropdown-story-single-long-content-menu", role: "menu", name: "Export actions", state: "open menu with a wrapping action label", fixture: "long Timeline action", elementTag: "DIV", overlayInteraction: { kind: "dropdown", triggerName: "Export actions", expanded: true, open: true }, menuItems: ["Reopen the Timeline search used for this export"] },
+      { id: "disabled", componentId: "dropdown-story-single-disabled-button", role: "button", name: "Export actions", state: "reconnecting stops the trigger from opening", fixture: "disabled export menu trigger", elementTag: "BUTTON", disabled: true },
     ],
   },
   {
@@ -987,9 +827,10 @@ let phase260FocusedStories = [
     fixtureDetails: "collapsed and expanded detail regions plus a long trigger title",
     limitation: "The local preview shows the component's disclosure behavior; it does not establish persisted host state or mounted navigation.",
     variations: [
-      { id: "collapsed", componentId: "accordion-story-single-collapsed-content", componentSelector: "#accordion-story-single-collapsed-content", role: "region", name: "Show Audit Action details", state: "detail region starts collapsed", fixture: "fixed Audit Action context", elementTag: "DIV", overlayInteraction: { kind: "accordion", triggerName: "Show Audit Action details", expanded: false, open: false } },
-      { id: "expanded", componentId: "accordion-story-single-expanded-content", componentSelector: "#accordion-story-single-expanded-content", role: "region", name: "Show Audit Action details", state: "detail region is expanded", fixture: "fixed Audit Action context", elementTag: "DIV", textIncludes: ["support.operator@example.invalid", "ticket.reopened", "ticket:4521"], overlayInteraction: { kind: "accordion", triggerName: "Show Audit Action details", expanded: true, open: true } },
-      { id: "long_title", componentId: "accordion-story-single-long-title-content", componentSelector: "#accordion-story-single-long-title-content", role: "region", name: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", state: "expanded region with a long trigger title", fixture: "Fixtures.sample(\"long_string\")", elementTag: "DIV", textIncludes: ["complete long Audit Action context"], overlayInteraction: { kind: "accordion", triggerName: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", expanded: true, open: true } },
+      { id: "multiple_sections", componentId: "accordion-story-stack", componentSelector: "#accordion-story-stack", role: "group", name: "Audit event details", state: "three independently expandable sections", fixture: "ReplyDock ticket reopened", elementTag: "DIV", accordionSections: ["Action", "Request", "Changes"] },
+      { id: "collapsed", componentId: "accordion-story-single-collapsed-content", componentSelector: "#accordion-story-single-collapsed-content", role: "region", name: "Action details", state: "detail region starts collapsed", fixture: "fixed Audit Action context", elementTag: "DIV", overlayInteraction: { kind: "accordion", triggerName: "Action details", expanded: false, open: false } },
+      { id: "expanded", componentId: "accordion-story-single-expanded-content", componentSelector: "#accordion-story-single-expanded-content", role: "region", name: "Request details", state: "detail region is expanded", fixture: "fixed Audit Action context", elementTag: "DIV", textIncludes: ["Maya Chen reopened ticket #4521 in ReplyDock."], overlayInteraction: { kind: "accordion", triggerName: "Request details", expanded: true, open: true } },
+      { id: "long_title", componentId: "accordion-story-single-long-title-content", componentSelector: "#accordion-story-single-long-title-content", role: "region", name: "The first return label expired before the customer could print it. Maya Chen reopened ticket #4521 and requested a replacement from the carrier.", state: "expanded region with a long trigger title", fixture: "Fixtures.sample(\"long_string\")", elementTag: "DIV", textIncludes: ["complete long Audit Action context"], overlayInteraction: { kind: "accordion", triggerName: "The first return label expired before the customer could print it. Maya Chen reopened ticket #4521 and requested a replacement from the carrier.", expanded: true, open: true } },
     ],
   },
   {
@@ -1003,8 +844,8 @@ let phase260FocusedStories = [
     fixtureDetails: "a unique confirmation form and exact long audit context in each variation",
     limitation: "The mounted retention route owns authorization and deletion.",
     variations: [
-      { id: "default", componentSelector: ".tl-modal-container", role: "dialog", name: "Prune retention window permanently?", state: "default destructive confirmation opened by its local preview trigger", fixture: "Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["Permanently remove audit records older than the configured retention window.", "Prune records permanently"], formControl: { role: "textbox", label: "Confirmation text", value: "default" }, overlayInteraction: { kind: "modal", triggerName: "Review prune confirmation", open: true } },
-      { id: "long_content", componentSelector: ".tl-modal-container", role: "dialog", name: "Review long audit context before pruning", state: "open confirmation with complete long audit context", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "second reviewer."], formControl: { role: "textbox", label: "Confirmation text", value: "default" }, overlayInteraction: { kind: "modal", triggerName: "Review long prune confirmation", open: true } },
+      { id: "default", componentSelector: ".tl-modal-container", role: "dialog", name: "Prune retention window permanently?", state: "default destructive confirmation opened by its local preview trigger", fixture: "Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["Permanently remove audit records older than the configured retention window.", "Prune records permanently"], formControl: { role: "textbox", label: "Type default to confirm", value: "" }, overlayInteraction: { kind: "modal", triggerName: "Review prune confirmation", open: true } },
+      { id: "long_content", componentSelector: ".tl-modal-container", role: "dialog", name: "Review long audit context before pruning", state: "open confirmation with complete long audit context", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["The first return label expired", "replacement from the carrier."], formControl: { role: "textbox", label: "Type default to confirm", value: "" }, overlayInteraction: { kind: "modal", triggerName: "Review long prune confirmation", open: true } },
     ],
   },
   {
@@ -1018,8 +859,8 @@ let phase260FocusedStories = [
     fixtureDetails: "default filter and long shared audit-context help text",
     limitation: "Mounted route filtering remains with the host activity screen.",
     variations: [
-      { id: "default", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "default filter drawer opened by its local preview trigger", fixture: "ticket.reopened", elementTag: "DIV", textIncludes: ["Filter the activity list to matching audit actions."], formControl: { role: "textbox", label: "Audit Action", value: "ticket.reopened", helpText: "Filter the activity list to matching audit actions.", helpId: "drawer-action-help" }, overlayInteraction: { kind: "drawer", triggerName: "Open audit filters", open: true } },
-      { id: "long_content", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "open drawer with complete long filter guidance", fixture: "Fixtures.sample(\"long_string\")", elementTag: "DIV", textIncludes: ["Audit Transaction retained 147 Audit Changes", "second reviewer."], formControl: { role: "textbox", label: "Audit Action", value: "ticket.reopened", helpText: "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.", helpId: "drawer-action-long-help" }, overlayInteraction: { kind: "drawer", triggerName: "Open long audit filters", open: true } },
+      { id: "default", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "default filter drawer opened by its local preview trigger", fixture: "ticket.reopened", elementTag: "DIV", textIncludes: ["Filter the activity list to matching audit actions."], formControl: { role: "textbox", label: "Audit Action", value: "ticket.reopened", helpText: "Use the full dot-separated action name.", helpId: "drawer-action-help" }, overlayInteraction: { kind: "drawer", triggerName: "Open audit filters", open: true } },
+      { id: "long_content", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "open drawer with complete long filter guidance", fixture: "Fixtures.sample(\"long_string\")", elementTag: "DIV", textIncludes: ["The first return label expired", "replacement from the carrier."], formControl: { role: "textbox", label: "Audit Action", value: "ticket.reopened", helpText: "The first return label expired before the customer could print it. Maya Chen reopened ticket #4521 and requested a replacement from the carrier.", helpId: "drawer-action-long-help" }, overlayInteraction: { kind: "drawer", triggerName: "Open long audit filters", open: true } },
     ],
   },
 ] as const;
@@ -1028,23 +869,18 @@ const overlayNativeDocumentation = {
     purpose: "Destructive retention confirmation",
     provenance: "This example uses the long_id audit reference from the Threadline sample fixtures.",
     limitation: "The mounted retention route owns authorization and deletion.",
-    variation: "Open the modal to inspect the production confirmation and local controls.",
-    note: "The destructive button is intentionally unbound. Escape, Cancel, and backdrop click are local preview controls; they do not establish mounted keyboard focus or retention behavior.",
+    variation: "Open the retention confirmation",
+    note: "The destructive button is intentionally unbound. The production dialog manages focus while open; these local controls do not invoke the mounted retention action.",
   },
   "/dev/storybook/components/overlays/drawer": {
     purpose: "Audit action filter drawer",
     provenance: "This example uses the representative audit action value ticket.reopened.",
     limitation: "Mounted route filtering remains with the host activity screen.",
     variation: "Open the drawer to inspect the production filter field and local close controls.",
-    note: "Apply filters and Cancel only close this preview; they do not filter host data or establish mounted focus behavior.",
+    note: "Apply filters and Cancel only close this preview; they do not filter host activity data.",
   },
 } as const;
 const pageStoryDocumentation = {
-  "/dev/storybook/foundations/index": {
-    purpose: "Foundation rules",
-    provenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    limitation: "These static examples document visual contracts. The page does not read active host settings.",
-  },
   "/dev/storybook/components/guides/actions_display_page": {
     purpose: "Actions, Display and Page component guide",
     provenance: "Each link opens its own focused production component story.",
@@ -1054,11 +890,6 @@ const pageStoryDocumentation = {
     purpose: "Form component guide",
     provenance: "Each linked entry identifies its exact production form renderer and fixture.",
     limitation: "Storybook documentation only. The guide is documentation only; static component examples do not submit or validate host form data.",
-  },
-  "/dev/storybook/states/data_state": {
-    purpose: "State renderer guide",
-    provenance: "static production-renderer examples",
-    limitation: "they do not exercise mounted authorization, database reads, refresh, or host state.",
   },
   "/dev/storybook/components/guides/data_display": {
     purpose: "Data Display component guide",
@@ -1076,9 +907,9 @@ const pageStoryDocumentation = {
     limitation: "Static composition establishes no route, authorization, query, database, clipboard, focus or mutation behavior, and no human comprehension.",
   },
   [storybookRouteForSourceRef("catalog-acme-4521-investigation-flow")]: {
-    purpose: "Acme #4521 Support Investigation",
+    purpose: "Investigate a missing return label",
     provenance: "scenario.acme-4521-investigation",
-    limitation: "This static story performs no navigation, authorization, database read, refresh, download, focus management, or mutation.",
+    limitation: "Static screens use deterministic fixtures; they do not exercise mounted navigation, authorization, or database reads.",
   },
   [storybookRouteForSourceRef("catalog-export-screen-ordinary")]: {
     purpose: "Ordinary Export history",
@@ -1124,23 +955,16 @@ async function expectThreadlinePreview(page: Page, marker: string) {
   const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
 
   await expect(preview).toBeVisible();
-  await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system)$/);
+  await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system|storybook)$/);
   await expect(preview).toContainText(marker);
   await expectNoHorizontalOverflow(page);
 }
 
 async function expectNativeStorybookDocumentation(page: Page, marker: string) {
-  const readMore = page.locator("#psb-read-more");
-  if (await readMore.isVisible()) await readMore.click();
-
-  const documentation = page.locator("#psb-doc-next");
-  await expect(documentation).toBeVisible();
-  const purpose = page.getByText(marker, { exact: false }).first();
-  await expect(purpose).toBeVisible();
-  expect(
-    await purpose.evaluate((element) => element.closest(".threadline-ui") === null),
-    "native Storybook documentation stays outside the Threadline preview",
-  ).toBe(true);
+  const guide = page.locator("[data-storybook-guide]");
+  await expect(guide, marker).toBeVisible();
+  await expect(guide.getByRole("link").first()).toBeVisible();
+  await expect(page.locator("#psb-read-more")).toHaveCount(0);
   await expect(page.locator(".threadline-ui")).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 }
@@ -1175,93 +999,36 @@ async function expectResponsiveRepresentativeStory(
 }
 
 async function inspectOverlayNativeDocumentation(page: Page, storyPath: keyof typeof overlayNativeDocumentation, requireBoundary: boolean) {
-  const copy = overlayNativeDocumentation[storyPath];
-  const purpose = page.getByText(copy.purpose, { exact: true });
-  const docBody = page.locator("#psb-doc-next .psb-doc").first();
   const variationBlock = page.locator(".psb-variation-block").first();
   const variation = variationBlock.locator(".psb-variation-anchor-link");
-  const note = variationBlock.locator(".psb-doc");
-  const outsideThreadlineTheme = async (locator: Locator) =>
-    (await locator.count()) === 1 && locator.evaluate((element) => element.closest(".threadline-ui") === null);
-
   if (requireBoundary) {
-    const readMore = page.locator("#psb-read-more");
-    await expect(readMore, "native component docs keep their expandable body in Storybook chrome").toBeVisible();
-    await readMore.click();
-    await expect(page.locator("#psb-doc-next")).toBeVisible();
-    await expect(purpose).toHaveCount(1);
-    await expect(purpose).toBeVisible();
-    await expect(docBody).toContainText(copy.provenance);
-    await expect(docBody).toContainText(copy.limitation);
-    await expect(variation).toContainText(copy.variation);
-    await expect(note).toContainText(copy.note);
-
-    for (const { label, locator } of [
-      { label: "component purpose", locator: purpose },
-      { label: "component provenance and limitations", locator: docBody },
-      { label: "variation description", locator: variation },
-      { label: "variation note", locator: note },
-    ]) {
-      expect(await outsideThreadlineTheme(locator), `${label} must remain outside .threadline-ui`).toBe(true);
-    }
+    await expect(variation, storyPath).toBeVisible();
+    await expect(variationBlock.locator(".psb-doc")).toHaveCount(0);
+    await expect(page.locator("#psb-read-more")).toHaveCount(0);
   }
-
+  const count = await variation.count();
   return {
-    purpose: {
-      text: (await purpose.count()) === 1 ? await purpose.innerText() : null,
-      count: await purpose.count(),
-      outsideThreadlineTheme: await outsideThreadlineTheme(purpose),
-    },
-    docBody: {
-      text: (await docBody.count()) === 1 ? await docBody.innerText() : null,
-      count: await docBody.count(),
-      outsideThreadlineTheme: await outsideThreadlineTheme(docBody),
-    },
     variation: {
-      text: (await variation.count()) === 1 ? await variation.innerText() : null,
-      count: await variation.count(),
-      outsideThreadlineTheme: await outsideThreadlineTheme(variation),
-    },
-    note: {
-      text: (await note.count()) === 1 ? await note.innerText() : null,
-      count: await note.count(),
-      outsideThreadlineTheme: await outsideThreadlineTheme(note),
+      text: count === 1 ? await variation.innerText() : null,
+      count,
+      outsideThreadlineTheme: count === 1 && await variation.evaluate((element) => element.closest(".threadline-ui") === null),
     },
   };
 }
 
 async function inspectPageStoryDocumentation(page: Page, storyPath: keyof typeof pageStoryDocumentation) {
-  const copy = pageStoryDocumentation[storyPath];
   const openPreviewModal = page.locator(".threadline-ui .tl-modal-container.tl-overlay-visible");
   if (await openPreviewModal.count()) {
     await page.keyboard.press("Escape");
-    await expect(openPreviewModal, "close the static preview overlay before reading Storybook chrome").toBeHidden();
+    await expect(openPreviewModal).toBeHidden();
   }
 
-  const readMore = page.locator("#psb-read-more");
-  if (await readMore.isVisible()) await readMore.click();
-
-  const docBody = page.locator("#psb-doc-next").first();
-  const purpose = page.getByText(copy.purpose, { exact: true });
-  const outsideThreadlineTheme = async (locator: Locator) =>
-    (await locator.count()) === 1 && locator.evaluate((element) => element.closest(".threadline-ui") === null);
-
-  await expect(docBody).toContainText(copy.provenance);
-  await expect(docBody).toContainText(copy.limitation);
-  await expect(purpose).toBeVisible();
-  expect(await outsideThreadlineTheme(purpose), "story purpose must remain in Storybook documentation").toBe(true);
-  expect(await outsideThreadlineTheme(docBody), "Storybook documentation must remain outside .threadline-ui").toBe(true);
-  await expect(page.locator(".threadline-ui").getByText(copy.purpose, { exact: true })).toHaveCount(0);
-
-  return {
-    purpose: { text: await purpose.innerText(), outsideThreadlineTheme: await outsideThreadlineTheme(purpose) },
-    docBody: {
-      text: await docBody.innerText(),
-      provenance: copy.provenance,
-      limitation: copy.limitation,
-      outsideThreadlineTheme: await outsideThreadlineTheme(docBody),
-    },
-  };
+  const caption = page.locator("#psb-story-live > div:first-child > div:nth-child(2)");
+  await expect(caption, storyPath).toBeVisible();
+  await expect(page.locator("#psb-read-more")).toHaveCount(0);
+  const outsideThreadlineTheme = await caption.evaluate(element => element.closest(".threadline-ui") === null);
+  expect(outsideThreadlineTheme).toBe(true);
+  return { purpose: { text: await caption.innerText(), outsideThreadlineTheme } };
 }
 
 async function isNativeStoryDocumentation(locator: Locator) {
@@ -1395,17 +1162,11 @@ const phase260Directory = ".planning/phases/260-browse-individual-components-and
 const phase261Directory = ".planning/phases/261-navigate-named-groups-screens-and-user-flows";
 const phase260FocusedStoryPaths = new Set([
   ...phase260FocusedStories.map((story) => story.path),
-  "/dev/storybook/foundations/index",
 ]);
 const phase258NewSourcePaths = [
   "lib/threadline/operator_surface/live/coverage_live/components.ex",
   storybookSourceRef("operations-coverage-readiness").path,
-  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-toolbar-story-exs").path,
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-detail-header-story-exs").path,
-  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-data-panel-story-exs").path,
-  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-modal-destructive-story-exs").path,
-  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-offline-story-exs").path,
-  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-groups-permission-denied-story-exs").path,
   storybookSourceRef("catalog-transaction-screen-acme-4521-excerpt").path,
   storybookSourceRef("catalog-export-screen-ordinary").path,
   storybookSourceRef("catalog-retention-screen-ordinary").path,
@@ -1426,7 +1187,6 @@ const phase258SourceReceiptPaths = [
   storybookSourceRef("storybook-wrapper").path,
 ];
 const phase259SourceReceiptPaths = [
-  storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs").path,
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-components-guides-actions-display-page-story-exs").path,
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-components-guides-forms-story-exs").path,
   storybookSourceRef("catalog-path-examples-threadline-phoenix-storybook-components-guides-data-display-story-exs").path,
@@ -1566,15 +1326,8 @@ const reportedStorySourceIds = [
   "catalog-path-examples-threadline-phoenix-storybook-components-guides-data-display-story-exs",
   "catalog-data-panel",
   "catalog-path-examples-threadline-phoenix-storybook-components-guides-forms-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-states-data-state-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-components-guides-actions-display-page-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-groups-toolbar-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-groups-detail-header-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-groups-data-panel-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-groups-modal-destructive-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-groups-offline-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-groups-permission-denied-story-exs",
   "catalog-export-screen-ordinary",
   "storybook-overlay-modal-owner",
   "storybook-overlay-drawer-owner",
@@ -1589,19 +1342,12 @@ const reportedStoryPaths = new Set([
   coverageStoryPath,
 ]);
 const phase259PageStorySourceIds = [
-  "catalog-path-examples-threadline-phoenix-storybook-foundations-index-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-components-guides-actions-display-page-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-components-guides-forms-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-components-guides-data-display-story-exs",
   "catalog-data-panel",
-  "catalog-path-examples-threadline-phoenix-storybook-states-data-state-story-exs",
   "storybook-overlay-directory",
-  "catalog-path-examples-threadline-phoenix-storybook-groups-toolbar-story-exs",
   "catalog-path-examples-threadline-phoenix-storybook-groups-detail-header-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-groups-data-panel-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-groups-modal-destructive-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-groups-offline-story-exs",
-  "catalog-path-examples-threadline-phoenix-storybook-groups-permission-denied-story-exs",
   "catalog-transaction-screen-acme-4521-excerpt",
   "catalog-export-screen-ordinary",
   "catalog-retention-screen-ordinary",
@@ -2050,27 +1796,16 @@ function assertServedInlineAssets(assets: Awaited<ReturnType<typeof collectServe
 
 async function inspectPhase260VariationDocumentation(page: Page, story: (typeof phase260FocusedStories)[number]) {
   const readMore = page.locator("#psb-read-more");
-  if (await readMore.isVisible()) await readMore.click();
-
-  const purpose = page.getByText(story.purpose, { exact: true });
-  const docBody = page.locator("#psb-doc-next .psb-doc").first();
+  if (story.path === coverageStoryPath) {
+    await expect(readMore).toBeVisible();
+    expect(await readMore.evaluate((element) => element.closest(".threadline-ui"))).toBeNull();
+  } else {
+    await expect(readMore).toHaveCount(0);
+  }
   const anchors = page.locator(".psb-variation-anchor-link");
   const outsideThreadlineTheme = (locator: Locator) =>
     locator.evaluate((element) => element.closest(".threadline-ui") === null);
-
-  await expect(purpose).toBeVisible();
-  await expect(docBody).toContainText(story.fixture);
-  await expect(docBody).toContainText(story.limitation);
-  const documentationCode = docBody.locator("code");
-  if (await documentationCode.count()) {
-    await expect(documentationCode.first(), "long identifiers stay readable in Storybook documentation").toHaveCSS(
-      "overflow-wrap",
-      "anywhere",
-    );
-  }
   await expect(anchors).toHaveCount(story.variations.length);
-  expect(await outsideThreadlineTheme(purpose), "component purpose stays in PhoenixStorybook documentation").toBe(true);
-  expect(await outsideThreadlineTheme(docBody), "component provenance and limits stay outside .threadline-ui").toBe(true);
 
   const variationAnchors = [];
   for (const [index, variation] of story.variations.entries()) {
@@ -2090,16 +1825,13 @@ async function inspectPhase260VariationDocumentation(page: Page, story: (typeof 
       "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' psb-variation-block ')][1]",
     );
     await expect(block, `variation ${variation.id} is a separate native block`).toHaveCount(1);
-    const note = block.locator(".psb-doc");
-    await expect(note, `variation ${variation.id} has a native note`).toBeVisible();
-    expect((await note.innerText()).trim()).not.toBe("");
+    await expect(block.locator(".psb-doc")).toHaveCount(0);
     expect(await outsideThreadlineTheme(anchor), `variation ${variation.id} description stays in Storybook chrome`).toBe(true);
-    expect(await outsideThreadlineTheme(note), `variation ${variation.id} note stays outside .threadline-ui`).toBe(true);
-    variationAnchors.push({ id: variation.id, description, href, targetId, note: (await note.innerText()).trim() });
+    variationAnchors.push({ id: variation.id, description, href, targetId });
   }
 
   return {
-    purpose: await purpose.innerText(),
+    purpose: story.purpose,
     fixtureProvenance: story.fixture,
     operationalLimit: story.limitation,
     nativeDocumentationOutsideProductPreview: true,
@@ -2109,6 +1841,8 @@ async function inspectPhase260VariationDocumentation(page: Page, story: (typeof 
 
 async function inspectPhase260Viewport(page: Page, story: (typeof phase260FocusedStories)[number], width: number) {
   await page.setViewportSize({ width, height: 900 });
+  const viewportBounds = await page.locator("#psb-live-container").boundingBox();
+  expect(viewportBounds!.x + viewportBounds!.width, "the Storybook workspace reaches the viewport edge").toBeCloseTo(width, 0);
 
   const componentProofs = [];
   for (const [variationIndex, variation] of story.variations.entries()) {
@@ -2117,16 +1851,29 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' psb-variation-block ')][1]",
     );
 
+    if (story.routeKey === "components/display/badge") {
+      const [preview, source] = await Promise.all([
+        variationBlock.locator('[id$="-component"]').boundingBox(),
+        variationBlock.locator('[id$="-code"]').boundingBox(),
+      ]);
+      if (width >= 1280) {
+        expect(preview!.width / source!.width, "the badge canvas fills its share of the row").toBeCloseTo(2, 1);
+      } else {
+        expect(preview!.width, "the badge canvas fills the stacked row").toBeCloseTo(source!.width, 0);
+      }
+    }
+
     if ("overlayInteraction" in variation) {
       const interaction = variation.overlayInteraction;
       const trigger = variationBlock.getByRole("button", { name: interaction.triggerName, exact: true });
       await expect(trigger, `${variation.id} has its own production trigger`).toBeVisible();
 
       if (interaction.kind === "tooltip") {
-        const relationship = trigger.locator(
-          "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' tl-tooltip-trigger ')][1]",
-        );
-        await expect(relationship).toHaveAttribute("aria-describedby", interaction.describedBy);
+        const tooltip = variationBlock.locator(`#${interaction.describedBy}`);
+        await expect(trigger).toHaveAttribute("aria-describedby", interaction.describedBy);
+        await expect(tooltip).toBeHidden();
+        await trigger.hover();
+        await expect(tooltip).toBeVisible();
       } else if (interaction.kind === "modal" || interaction.kind === "drawer") {
         const layer = variationBlock.locator(
           interaction.kind === "modal" ? ".tl-modal-container" : ".tl-drawer-container",
@@ -2152,8 +1899,13 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
 
         const initiallyExpanded = (await trigger.getAttribute("aria-expanded")) === "true";
         if (interaction.open && !initiallyExpanded) {
+          const position = (element: HTMLElement) => [element.offsetLeft, element.offsetTop];
+          const before = await trigger.evaluate(position);
           await trigger.click();
           await expect(trigger).toHaveAttribute("aria-expanded", "true");
+          if (interaction.kind === "popover" || interaction.kind === "dropdown") {
+            expect(await trigger.evaluate(position)).toEqual(before);
+          }
         } else if (!interaction.open && initiallyExpanded) {
           await trigger.click();
           await expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -2193,7 +1945,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       variation.role === "link" ||
       (variation.role === "img" && variation.name !== "")
     ) {
-      semantic = page.getByRole(variation.role, { name: variation.name, exact: true });
+      semantic = variationBlock.getByRole(variation.role, { name: variation.name, exact: true });
     }
     const closedModalOrDrawer =
       "overlayInteraction" in variation &&
@@ -2232,6 +1984,21 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     if (emptyResponsiveTable || !overlayVisible) await expect(component).toBeAttached();
     else await expect(semantic).toBeVisible();
     if ("componentId" in variation) await expect(component).toHaveAttribute("id", variation.componentId);
+    if ("accordionSections" in variation) {
+      const triggers = component.getByRole("button");
+      await expect(triggers).toHaveText(variation.accordionSections);
+      const action = triggers.nth(0);
+      const request = triggers.nth(1);
+      await action.click();
+      await request.press("Enter");
+      await expect(component.getByRole("region", { name: "Action" })).toBeVisible();
+      await expect(component.getByRole("region", { name: "Request" })).toBeVisible();
+      await expect(triggers.nth(2)).toHaveAttribute("aria-expanded", "false");
+      await action.click();
+      await expect(component.getByRole("region", { name: "Action" })).toHaveCount(0);
+      await expect(component.getByRole("region", { name: "Request" })).toBeVisible();
+      await request.click();
+    }
     if ("textParts" in variation) {
       const children = component.locator(":scope > *");
       await expect(children).toHaveCount(variation.textParts.length);
@@ -2267,7 +2034,11 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         await expect(menuItems).toHaveCount(variation.menuItems.length);
         for (const [index, text] of variation.menuItems.entries()) {
           await expect(menuItems.nth(index)).toHaveText(text);
-          await expect(menuItems.nth(index)).toHaveAttribute("aria-disabled", "true");
+          if (variation.id === "closed") {
+            await expect(menuItems.nth(index)).toHaveAttribute("aria-disabled", "true");
+          } else {
+            await expect(menuItems.nth(index)).toBeEnabled();
+          }
           await expect(menuItems.nth(index)).not.toHaveAttribute("href");
         }
       }
@@ -2293,6 +2064,13 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       const dialog = component.locator('[role="dialog"]');
       await expect(dialog).toHaveAttribute("aria-modal", "true");
       await expect(dialog.getByRole("heading", { name: variation.name, exact: true })).toBeVisible();
+      const canvas = variationBlock.locator(".tl-storybook-contained-dialog");
+      const canvasBox = (await canvas.boundingBox())!;
+      const dialogBox = (await dialog.boundingBox())!;
+      expect(dialogBox.x).toBeGreaterThanOrEqual(canvasBox.x - 1);
+      expect(dialogBox.y).toBeGreaterThanOrEqual(canvasBox.y - 1);
+      expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(canvasBox.x + canvasBox.width + 1);
+      expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(canvasBox.y + canvasBox.height + 1);
     }
     if ("overlayInteraction" in variation && variation.overlayInteraction.kind !== "tooltip") {
       let panelBox = await component.boundingBox();
@@ -2337,11 +2115,39 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         expect(panelOverflow.scrollWidth, `${variation.id} content fits its panel at ${width}px: ${JSON.stringify(panelOverflow)}`).toBeLessThanOrEqual(panelOverflow.clientWidth + 1);
       }
     }
-    if ("codeText" in variation) await expect(component.locator("code")).toHaveText(variation.codeText);
-    if ("referenceValue" in variation) {
-      const reference = component.locator(".tl-secondary-ref");
-      await expect(reference).toHaveAttribute("title", variation.referenceValue);
-      await expect(reference).toHaveAttribute("data-tl-copy", variation.referenceValue);
+    if ("codeText" in variation) {
+      expect(await component.locator("code").textContent()).toBe(variation.codeText);
+    }
+    if ("inlineReferenceValue" in variation) {
+      const copy = "copyLabel" in variation
+        ? component.getByRole("button", { name: variation.copyLabel, exact: true })
+        : component;
+      await expect(copy).toHaveClass(/tl-ref__inline/);
+      await expect(copy).toHaveAttribute("data-tl-copy", variation.inlineReferenceValue);
+      await expect(variationBlock.locator(".tl-copy")).toHaveCount(0);
+      await expect(variationBlock.locator(".tl-full-value")).toHaveCount("disclosedValue" in variation ? 1 : 0);
+      await copy.press("Enter");
+      const toast = variationBlock.locator(".tl-copy-toast.tl-toast--success");
+      await expect(toast.getByRole("status").locator(".tl-toast__body")).toHaveText("Copied to clipboard");
+      await expect(toast.locator(".tl-toast__icon")).toBeVisible();
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(variation.inlineReferenceValue);
+      const canvas = variationBlock.locator('[id$="-component"]').first();
+      const [toastBox, canvasBox] = await Promise.all([toast.boundingBox(), canvas.boundingBox()]);
+      expect(toastBox!.x).toBeGreaterThanOrEqual(canvasBox!.x);
+      expect(toastBox!.y).toBeGreaterThanOrEqual(canvasBox!.y);
+      expect(toastBox!.x + toastBox!.width).toBeLessThanOrEqual(canvasBox!.x + canvasBox!.width + 1);
+      expect(toastBox!.y + toastBox!.height).toBeLessThanOrEqual(canvasBox!.y + canvasBox!.height + 1);
+    }
+    if ("disclosedValue" in variation) {
+      const details = variationBlock.locator(".tl-full-value");
+      const summary = details.locator("summary");
+      const code = details.locator("code");
+      await expect(code).toBeHidden();
+      await summary.press("Enter");
+      await expect(code).toBeVisible();
+      await expect(code).toHaveText(variation.disclosedValue);
+      await summary.press("Space");
+      await expect(code).toBeHidden();
     }
     if ("copyLabel" in variation) {
       await expect(component.getByRole("button", { name: variation.copyLabel, exact: true })).toBeVisible();
@@ -2368,14 +2174,21 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       await expect(control).toHaveAttribute("aria-describedby", variation.componentId);
     }
     if ("formControl" in variation) {
-      const control = variationBlock.getByRole(variation.formControl.role, {
-        name: variation.formControl.label,
-        exact: true,
-      });
+      const { formControl } = variation;
+      const control = "role" in formControl
+        ? variationBlock.getByRole(formControl.role, { name: formControl.label, exact: true })
+        : variationBlock.getByLabel(formControl.label, { exact: true });
       if ("type" in variation.formControl) {
         await expect(control).toHaveAttribute("type", variation.formControl.type);
       }
       await expect(control).toHaveValue(variation.formControl.value);
+      if ("datalist" in variation.formControl) {
+        const { id, options } = variation.formControl.datalist;
+        await expect(control).toHaveAttribute("list", id);
+        expect(await variationBlock.locator(`datalist[id="${id}"] option`).evaluateAll((items) =>
+          items.map((item) => (item as HTMLOptionElement).value),
+        )).toEqual(options);
+      }
       if ("checked" in variation.formControl) {
         if (variation.formControl.checked) await expect(control).toBeChecked();
         else await expect(control).not.toBeChecked();
@@ -2425,8 +2238,22 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         await expect(options.nth(index)).toHaveText(option.label);
         await expect(options.nth(index)).toHaveAttribute("data-value", option.value);
       }
+      if (variation.id === "empty_value") {
+        const choice = variation.comboboxOptions.options.at(-1)!;
+        await component.fill(choice.label);
+        await expect(listbox).toBeVisible();
+        await expect(listbox.getByRole("option")).toHaveText([choice.label]);
+        await component.press("ArrowDown");
+        await expect(listbox.getByRole("option")).toHaveAttribute("aria-selected", "true");
+        await component.press("Enter");
+        await expect(component).toHaveValue(choice.value);
+        await expect(listbox).toBeHidden();
+        await component.fill("");
+        await component.press("Escape");
+      }
     }
     if ("dataTable" in variation) {
+      await expect(component.locator("xpath=..")).toHaveClass(/tl-table-wrap/);
       await expect(component).toHaveAttribute("aria-label", variation.name);
       await expect(component.locator("tbody")).toHaveAttribute("id", `${variation.componentId}-body`);
       const headers = component.locator("thead th");
@@ -2434,8 +2261,8 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       const rows = component.locator("tbody > tr");
       if ("repeatedLabels" in variation) {
         await expect(rows, "the canonical dense fixture keeps its 25 rows").toHaveCount(variation.repeatedLabels.count);
-        const identities = await rows.locator("td:nth-child(1)").allTextContents();
-        const operations = await rows.locator("td:nth-child(3)").allTextContents();
+        const identities = await rows.locator('td[data-label="Audit Change"]').allTextContents();
+        const operations = (await rows.locator('td[data-label="Operation"]').allTextContents()).map((operation) => operation.trim());
         expect(new Set(identities).size, "repeated operation labels retain row identity").toBe(variation.repeatedLabels.count);
         expect(identities[0]).toBe(variation.repeatedLabels.firstIdentity);
         expect(identities.at(-1)).toBe(variation.repeatedLabels.lastIdentity);
@@ -2503,16 +2330,28 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         await expect(variationBlock.locator(`#${expected.target}`)).toHaveCount(1);
       }
     }
-    if ("groupSemantics" in variation) {
+    if ("fieldGroupLegend" in variation) {
       const group = variationBlock.getByRole("group", {
-        name: variation.groupSemantics.legend,
+        name: variation.fieldGroupLegend,
         exact: true,
       });
       await expect(group).toHaveAttribute("id", variation.componentId);
-      await expect(group.locator("legend")).toHaveText(variation.groupSemantics.legend);
-      await expect(
-        group.getByRole("checkbox", { name: variation.groupSemantics.checkbox, exact: true }),
-      ).toBeVisible();
+      await expect(group.locator("legend")).toHaveText(variation.fieldGroupLegend);
+      await expect(group.getByLabel("Correlation ID", { exact: true })).toHaveValue("req_4521_reply_and_close");
+      const table = group.getByRole("combobox", { name: "Table", exact: true });
+      const listId = `${variation.componentId}-audited-tables`;
+      await expect(table).toHaveValue("ticket_replies");
+      await expect(table).toHaveAttribute("list", listId);
+      const options = await group.locator(`#${listId} option`).evaluateAll((items) =>
+        items.map((item) => (item as HTMLOptionElement).value),
+      );
+      expect(options).toEqual(["ticket_replies", "tickets"]);
+      const from = group.getByLabel("From", { exact: true });
+      const to = group.getByLabel("To", { exact: true });
+      await expect(from).toHaveValue("2026-05-26T00:00");
+      await expect(from).toHaveAttribute("max", "2026-05-28T00:00");
+      await expect(to).toHaveValue("2026-05-28T00:00");
+      await expect(to).toHaveAttribute("min", "2026-05-26T00:00");
     }
     if ("radioOptions" in variation) {
       await expect(component).toHaveAttribute("aria-label", variation.name);
@@ -2550,7 +2389,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         const toastRect = element.getBoundingClientRect();
         const previewRect = preview?.getBoundingClientRect();
         return {
-          transform: preview ? getComputedStyle(preview).transform : "none",
+          position: getComputedStyle(element).position,
           toast: {
             left: toastRect.left,
             right: toastRect.right,
@@ -2569,7 +2408,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
             : null,
         };
       });
-      expect(containment.transform, "the fixed toast is contained by its own preview wrapper").not.toBe("none");
+      expect(containment.position, "the toast uses its local Storybook preview").toBe("relative");
       expect(containment.preview).not.toBeNull();
       const bounds = JSON.stringify(containment);
       expect(containment.preview!.width, `Storybook preview has an available column width: ${bounds}`).toBeGreaterThan(0);
@@ -2597,7 +2436,8 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       await expect(component.locator(variation.hiddenMessage)).toBeHidden();
     }
     if (["alert", "search", "tablist", "group", "status"].includes(variation.role)) {
-      await expect(component).toHaveAttribute("role", variation.role);
+      const announcer = story.name === "Toast" ? component.locator(".tl-toast__message") : component;
+      await expect(announcer).toHaveAttribute("role", variation.role);
     }
     if ("busy" in variation) {
       await expect(component).toHaveAttribute("aria-busy", "true");
@@ -2610,6 +2450,11 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     }
     if ("capabilityText" in variation) {
       await expect(component.locator(".tl-empty__body code")).toHaveText(variation.capabilityText);
+    }
+    if ("buttonIcon" in variation && variation.buttonIcon) {
+      const icon = component.locator(":scope > .tl-button__icon");
+      await expect(icon).toHaveCount(1);
+      await expect(icon).toHaveAttribute("aria-hidden", "true");
     }
     if ("decorativeIcon" in variation && variation.decorativeIcon) {
       const icon = component.locator(":scope > .tl-empty__icon");
@@ -2636,6 +2481,13 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         if (expected.selected) await expect(panel).toBeVisible();
         else await expect(panel).toBeHidden();
       }
+      const selectedIndex = variation.tabSemantics.findIndex((tab) => tab.selected);
+      const nextIndex = (selectedIndex + 1) % variation.tabSemantics.length;
+      await tabs.nth(selectedIndex).press("ArrowRight");
+      await expect(tabs.nth(nextIndex)).toBeFocused();
+      await expect(tabs.nth(nextIndex)).toHaveAttribute("aria-selected", "true");
+      await expect(page.locator(`#${variation.tabSemantics[nextIndex].controls}`)).toBeVisible();
+      await tabs.nth(selectedIndex).click();
     }
     if ("ariaDisabled" in variation) {
       await expect(component).toHaveAttribute("aria-disabled", String(variation.ariaDisabled));
@@ -2652,13 +2504,30 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     }
     if ("segmentStates" in variation) {
       const buttons = component.getByRole("button");
+      const allPressed = page.locator('.tl-segmented-control button[aria-pressed="true"]');
+      const initialPressed = await allPressed.allTextContents();
       await expect(buttons).toHaveCount(variation.segmentStates.length);
       for (const expected of variation.segmentStates) {
         const button = component.getByRole("button", { name: expected.label, exact: true });
         await expect(button).toHaveAttribute("type", "button");
         await expect(button).toHaveAttribute("aria-pressed", String(expected.pressed));
-        await expect(button).not.toHaveAttribute("phx-click");
       }
+      const pressed = component.getByRole("button", { pressed: true });
+      const selected = variation.segmentStates.findIndex((segment) => segment.pressed);
+      const next = (selected + 1) % variation.segmentStates.length;
+      const last = (selected + 2) % variation.segmentStates.length;
+
+      await buttons.nth(next).click();
+      await expect(pressed).toHaveText(variation.segmentStates[next].label);
+      await expect(pressed).toHaveClass(/tl-segment--active/);
+      const expectedPressed = [...initialPressed];
+      expectedPressed[variationIndex] = variation.segmentStates[next].label;
+      await expect(allPressed).toHaveText(expectedPressed);
+
+      await buttons.nth(last).press("Space");
+      await expect(pressed).toHaveText(variation.segmentStates[last].label);
+      await buttons.nth(selected).press("Enter");
+      await expect(pressed).toHaveText(variation.segmentStates[selected].label);
     }
     if (variation.role === "img") await expect(component).toHaveAttribute("alt", variation.name);
     if ("imageAlt" in variation) await expect(component).toHaveAttribute("alt", variation.imageAlt);
@@ -2789,7 +2658,9 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       .map((element) => element.dataset.tlTheme),
   }));
   expect(viewport.productThemes.length, "each native variation renders one product preview").toBe(story.variations.length);
-  expect(viewport.productThemes.every((theme) => theme === "dark"), "the authored product theme stays independent from Storybook shell mode").toBe(true);
+  const expectedProductTheme = readFileSync(resolve(repositoryRoot, story.sourcePath), "utf8")
+    .includes('theme_mode="storybook"') ? "storybook" : "dark";
+  expect(viewport.productThemes.every((theme) => theme === expectedProductTheme)).toBe(true);
 
   return { viewport, components: componentProofs };
 }
@@ -3057,24 +2928,26 @@ async function collectOrdinaryCoverageStoryEvidence(
   story: { category: string; path: string; marker: string },
   target: EvidenceTarget,
 ) {
-  const preview = page.locator(".threadline-ui[data-tl-theme]").filter({ hasText: story.marker });
-  const storyContent = preview.locator(".tl-coverage-readiness-story");
+  const preview = page.locator(".threadline-ui[data-tl-theme]").filter({
+    has: page.locator(".tl-coverage-verdict--tracked-ready"),
+  });
+  const storyContent = preview.locator(".tl-storybook-preview");
   const region = storyContent.getByRole("region", { name: "Selected schema readiness", exact: true });
   const status = region.locator(".tl-coverage-verdict__status");
   const heading = region.locator(".tl-coverage-verdict__title");
   const countRows = region.locator(".tl-coverage-verdict__count");
   const nextStep = region.locator(".tl-coverage-verdict__next-step");
-  const expectedHeading = "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.";
+  const expectedHeading = "Coverage for public";
   const expectedCounts = [
     { label: "Covered", value: "3" },
     { label: "Needs capture", value: "0" },
     { label: "Expected gaps", value: "1" },
   ];
-  const expectedNextStep = "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.";
+  const expectedNextStep = "Run mix threadline.verify_coverage, then refresh.";
 
   await expectThreadlinePreview(page, story.marker);
   await expect(preview).toHaveCount(1);
-  await expect(preview).toHaveAttribute("data-tl-theme", "dark");
+  await expect(preview).toHaveAttribute("data-tl-theme", "storybook");
   await expect(storyContent).toHaveCount(1);
   await expect(storyContent).not.toHaveAttribute("aria-label");
   await expect(region).toHaveCount(1);
@@ -3136,6 +3009,7 @@ async function collectOrdinaryCoverageStoryEvidence(
     expect(productText, `Storybook-authored annotation stays outside the themed preview: ${annotation}`).not.toContain(annotation);
   }
 
+  await page.locator("#psb-read-more").click();
   const documentation = page.getByText(/Review audit readiness for/);
   await expect(documentation, "Storybook's native documentation summary is visible").toHaveCount(1);
   await expect(documentation).toBeVisible();
@@ -3176,13 +3050,13 @@ async function collectHistoricalCoverageStoryEvidence(
   const disclaimerText =
     "The suggested verification command and refresh guidance above are prose only. Real selection, reads, refresh and remediation stay with the mounted Coverage route.";
   const disclaimer = storyContent.getByText(disclaimerText, { exact: true });
-  const expectedHeading = "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.";
+  const expectedHeading = "Coverage for public";
   const expectedCounts = [
     { label: "Covered", value: "3" },
     { label: "Needs capture", value: "0" },
     { label: "Expected gaps", value: "1" },
   ];
-  const expectedNextStep = "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.";
+  const expectedNextStep = "Run mix threadline.verify_coverage, then refresh.";
 
   await expectThreadlinePreview(page, story.marker);
   await expect(preview).toHaveCount(1);
@@ -3440,8 +3314,8 @@ async function collectPhase259CoverageStoryEvidence(
   const heading = region.locator(".tl-coverage-verdict__title");
   const countRows = region.locator(".tl-coverage-verdict__count");
   const nextStep = region.locator(".tl-coverage-verdict__next-step");
-  const expectedHeading = "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.";
-  const expectedNextStep = "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.";
+  const expectedHeading = "Coverage for public";
+  const expectedNextStep = "Run mix threadline.verify_coverage, then refresh.";
   const expectedCounts = [
     { label: "Covered", value: "3" },
     { label: "Needs capture", value: "0" },
@@ -3668,26 +3542,10 @@ async function collectPhase259CoverageStoryEvidence(
 
   let expandedDocumentation = null;
   if (target.state === "after") {
-    const readMore = page.locator("#psb-read-more");
-    if (await readMore.isVisible()) await readMore.click();
-    const body = page.locator("#psb-doc-next");
-    await expect(body).toBeVisible();
-    expandedDocumentation = (await body.innerText()).replace(/\s+/g, " ").trim();
-    for (const marker of [
-      "tracked-ready",
-      "three covered tables",
-      "schema_migrations",
-      "database migration history",
-      "schema selection",
-      "authorization",
-      "database reads",
-      "refresh",
-      "remediation",
-    ]) {
-      expect(expandedDocumentation, `expanded native documentation must include ${marker}`).toContain(marker);
-    }
-    const bodyOutsideTheme = await body.evaluate((element) => element.closest(".threadline-ui") === null);
-    expect(bodyOutsideTheme).toBe(true);
+    await expect(page.locator("#psb-read-more")).toHaveCount(0);
+    const caption = page.getByText("Check which tables are audited in the selected schema.", { exact: true });
+    await expect(caption).toBeVisible();
+    expandedDocumentation = await caption.innerText();
   }
 
   const artifact = await retainEvidence(
@@ -3806,7 +3664,6 @@ async function collectReportedStoryLayout(
   const measurements = [];
   let viewportScreenshot: string | null = null;
   let narrowScreenshot: string | null = null;
-  let bodySampleScreenshot: string | null = null;
 
   for (const width of reportedViewportWidths) {
     await page.setViewportSize({ width, height: 900 });
@@ -3891,17 +3748,6 @@ async function collectReportedStoryLayout(
         evidenceTarget,
       );
 
-      if (story.category === "foundation") {
-        const bodyCard = page.locator(".tl-card").filter({ has: page.getByTestId("foundation-body-sample") }).first();
-        expect.soft(await bodyCard.count(), "Foundation must retain the real body-text sample").toBe(1);
-        bodySampleScreenshot = await retainEvidence(
-          testInfo,
-          `foundation-body-role-${captureState}.png`,
-          await bodyCard.screenshot({ animations: "disabled" }),
-          "image/png",
-          evidenceTarget,
-        );
-      }
     }
   }
 
@@ -3945,7 +3791,6 @@ async function collectReportedStoryLayout(
     screenshots: {
       viewport: viewportScreenshot,
       narrow: narrowScreenshot,
-      foundationBodySample: bodySampleScreenshot,
       lowerContent: lowerScreenshot,
     },
     limitations: [
@@ -3974,290 +3819,6 @@ async function collectReportedStoryLayout(
   return { ...receipt, receiptArtifact };
 }
 
-function colorHex(value: string) {
-  const trimmed = value.trim().toLowerCase();
-  if (/^#[0-9a-f]{6}$/.test(trimmed)) return trimmed;
-  const rgb = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
-  if (!rgb) return trimmed;
-  return `#${rgb.slice(1, 4).map((channel) => Number(channel).toString(16).padStart(2, "0")).join("")}`;
-}
-
-function browserWeightMatches(descriptor: string, requested: number) {
-  const weights = descriptor.match(/\d+(?:\.\d+)?/g)?.map(Number) ?? [];
-  if (weights.length >= 2) return requested >= weights[0] && requested <= weights[1];
-  return weights[0] === requested;
-}
-
-async function collectFoundationProof(page: Page, route: string, resources: Record<string, unknown>[]) {
-  const localCss = orderedStyleSegments
-    .map((file) => readFileSync(resolve(repositoryRoot, `lib/threadline/operator_surface/style/${file}`), "utf8"))
-    .join("");
-  const renderedPreviews = await page.locator(".threadline-ui[data-tl-theme]").evaluateAll((roots) =>
-    roots.map((root) => ({
-      theme: root.getAttribute("data-tl-theme"),
-      styles: Array.from(root.querySelectorAll(":scope > style")).map((style) => style.textContent ?? ""),
-    })),
-  );
-  const cssCopies = renderedPreviews.flatMap((preview) =>
-    preview.styles
-      .filter((css) => css.includes("--tl-color-bg"))
-      .map((css) => ({ theme: preview.theme, sha256: sha256(css), exactLocalMatch: css === localCss })),
-  );
-  const fontCss = renderedPreviews
-    .flatMap((preview) => preview.styles)
-    .find((css) => css.includes("@font-face")) ?? "";
-  const faceBlocks = [...fontCss.matchAll(/@font-face\s*\{([^}]*)\}/gs)].map(([, block]) => {
-    const family = block.match(/font-family:\s*"([^"]+)"/)?.[1] ?? "";
-    const weight = block.match(/font-weight:\s*([^;]+);/)?.[1]?.trim() ?? "";
-    const encoded = block.match(/url\("data:font\/woff2;base64,([^"]+)"\)/)?.[1] ?? "";
-    const asset = approvedFontAssets.find((font) => font.family === family && font.weight === weight);
-    const servedBytes = encoded ? Buffer.from(encoded, "base64") : Buffer.alloc(0);
-    const localBytes = asset
-      ? readFileSync(resolve(repositoryRoot, `brand/assets/fonts/web/${asset.file}`))
-      : Buffer.alloc(0);
-
-    return {
-      family,
-      weight,
-      style: block.match(/font-style:\s*([^;]+);/)?.[1]?.trim() ?? "",
-      display: block.match(/font-display:\s*([^;]+);/)?.[1]?.trim() ?? "",
-      formatWoff2: block.includes('format("woff2")'),
-      asset: asset?.file ?? null,
-      servedSha256: sha256(servedBytes),
-      localSha256: asset ? sha256(localBytes) : null,
-      bytesMatch: Boolean(asset && servedBytes.equals(localBytes)),
-    };
-  });
-  const brand = JSON.parse(readFileSync(resolve(repositoryRoot, "brand/brand.json"), "utf8"));
-  const namedColor = (colors: Array<{ name: string; hex: string }>, name: string) =>
-    colors.find((color) => color.name === name)?.hex ?? null;
-  const deletedOperation = brand.color.operations.find((operation: { name: string }) => operation.name === "Delete");
-  const expectedThemeColors = {
-    dark: {
-      "--tl-color-bg": namedColor(brand.color.dark, "Threadline Black"),
-      "--tl-color-surface": namedColor(brand.color.dark, "Graphite"),
-      "--tl-color-text": namedColor(brand.color.dark, "Fog"),
-      "--tl-color-accent": namedColor(brand.color.dark, "Thread Blue"),
-      "--tl-color-danger": deletedOperation?.textDark ?? null,
-    },
-    light: {
-      "--tl-color-bg": namedColor(brand.color.light, "Paper"),
-      "--tl-color-surface": namedColor(brand.color.light, "Card White"),
-      "--tl-color-text": namedColor(brand.color.light, "Ink"),
-      "--tl-color-accent": namedColor(brand.color.light, "Thread Blue Deep"),
-      "--tl-color-danger": deletedOperation?.textLight ?? null,
-    },
-  };
-  const rendered = await page.evaluate(async () => {
-    const dark = document.querySelector<HTMLElement>('.threadline-ui[data-tl-theme="dark"]');
-    const light = document.querySelector<HTMLElement>('.threadline-ui[data-tl-theme="light"]');
-    const leafText = (root: HTMLElement | null, text: string) =>
-      root
-        ? Array.from(root.querySelectorAll<HTMLElement>("*"))
-            .find((element) => !element.children.length && element.textContent?.trim() === text) ?? null
-        : null;
-    const heading = dark?.querySelector<HTMLElement>(".tl-page__title") ?? null;
-    const body = dark?.querySelector<HTMLElement>("[data-testid='foundation-body-sample']") ?? null;
-    const label = leafText(dark, "Recorded");
-    const identifier = dark?.querySelector<HTMLElement>("code") ?? null;
-    const requested = [
-      { family: "Threadline Familjen Grotesk", weight: 600, size: 28, element: heading },
-      { family: "Threadline Geist", weight: 400, size: 16, element: body },
-      { family: "Threadline Geist", weight: 600, size: 12, element: label },
-      { family: "Threadline IBM Plex Mono", weight: 400, size: 13, element: identifier },
-    ];
-    const fontRequests = [];
-
-    for (const request of requested) {
-      const sample = request.element?.textContent?.trim() || "Threadline";
-      const loaded = await document.fonts.load(
-        `${request.weight} ${request.size}px "${request.family}"`,
-        sample,
-      );
-      fontRequests.push({
-        family: request.family,
-        weight: request.weight,
-        loaded: loaded.map((face) => ({
-          family: face.family,
-          weight: face.weight,
-          status: face.status,
-        })),
-      });
-    }
-
-    await document.fonts.ready;
-    const role = (element: HTMLElement | null) => {
-      if (!element) return null;
-      const style = getComputedStyle(element);
-      return {
-        text: element.textContent?.trim() ?? "",
-        className: typeof element.className === "string" ? element.className : "",
-        fontFamily: style.fontFamily,
-        fontSize: style.fontSize,
-        fontWeight: style.fontWeight,
-        lineHeight: style.lineHeight,
-        fontVariantNumeric: style.fontVariantNumeric,
-      };
-    };
-    const resolveColor = (root: HTMLElement | null, token: string) => {
-      if (!root) return null;
-      const style = getComputedStyle(root);
-      let value = style.getPropertyValue(token).trim();
-
-      for (let depth = 0; depth < 4; depth += 1) {
-        const variable = value.match(/^var\(\s*(--[a-zA-Z0-9_-]+)\s*\)$/);
-        if (!variable) break;
-        value = style.getPropertyValue(variable[1]).trim();
-      }
-
-      const rgb = value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
-      if (!rgb) return value.toLowerCase();
-      return `#${rgb.slice(1, 4).map((channel) => Number(channel).toString(16).padStart(2, "0")).join("")}`;
-    };
-    const themeColors = (root: HTMLElement | null) =>
-      Object.fromEntries(
-        ["--tl-color-bg", "--tl-color-surface", "--tl-color-text", "--tl-color-accent", "--tl-color-danger"].map(
-          (token) => [token, resolveColor(root, token)],
-        ),
-      );
-    const viewport = {
-      width: window.innerWidth,
-      height: window.innerHeight,
-      deviceScaleFactor: window.devicePixelRatio,
-      visualViewportScale: window.visualViewport?.scale ?? null,
-      cssZoom: getComputedStyle(document.documentElement).zoom,
-      browserChromeZoom: "not observable in the managed headless browser; not inferred from device scale",
-    };
-
-    return {
-      viewport,
-      threadlineThemes: Array.from(document.querySelectorAll(".threadline-ui[data-tl-theme]")).map((root) =>
-        root.getAttribute("data-tl-theme"),
-      ),
-      systemScheme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
-      storybook: {
-        colorModeEnabled: document.querySelector("[data-psb-color-mode]")?.getAttribute("data-psb-color-mode") ?? null,
-        selectedColorMode: document.querySelector("#psb-colormode-dropdown")?.getAttribute("data-psb-selected-mode") ?? null,
-      },
-      themeColors: {
-        dark: themeColors(dark),
-        light: themeColors(light),
-      },
-      roles: {
-        heading: role(heading),
-        body: role(body),
-        label: role(label),
-        identifier: role(identifier),
-        tabularRefs: Array.from(document.querySelectorAll<HTMLElement>(".threadline-ui[data-tl-theme=dark] .tl-secondary-ref")).map(role),
-      },
-      fontRequests,
-      loadedFaces: Array.from(document.fonts).map((face) => ({
-        family: face.family,
-        weight: face.weight,
-        status: face.status,
-      })),
-      content: Array.from(document.querySelectorAll<HTMLElement>(".threadline-ui[data-tl-theme] .tl-storybook-preview")).map(
-        (preview) => ({
-          theme: preview.closest<HTMLElement>(".threadline-ui")?.getAttribute("data-tl-theme") ?? null,
-          text: (preview.innerText || "").trim().slice(0, 3000),
-        }),
-      ),
-    };
-  });
-  const layout = await measureVisibleStoryContent(page);
-  const expectedLocalStylesheet = sha256(localCss);
-  const fontCssSha256 = fontCss ? sha256(fontCss) : null;
-
-  return {
-    route,
-    renderedPreviews: renderedPreviews.map((preview) => ({
-      theme: preview.theme,
-      inlineStyleCount: preview.styles.length,
-    })),
-    css: {
-      declaredCascadeOrder: orderedStyleSegments,
-      localSha256: expectedLocalStylesheet,
-      servedCopies: cssCopies,
-      exactMatch: cssCopies.length > 0 && cssCopies.every((copy) => copy.exactLocalMatch),
-      matchingCopies: cssCopies.filter((copy) => copy.exactLocalMatch).length,
-    },
-    fonts: {
-      localCssSha256: fontCssSha256,
-      faceCount: faceBlocks.length,
-      faces: faceBlocks,
-    },
-    expectedThemeColors,
-    rendered,
-    externalResources: resources,
-    layout,
-    limitations: [
-      "Managed headless browser chrome zoom is not observable; only CSS zoom and visualViewport scale are recorded.",
-      "Embedded font byte equality does not establish glyph coverage outside the approved Latin subset.",
-    ],
-  };
-}
-
-function assertFoundationProof(proof: Awaited<ReturnType<typeof collectFoundationProof>>) {
-  expect.soft(proof.css.exactMatch, "served Threadline CSS must match the declared local cascade").toBe(true);
-  expect.soft(proof.fonts.faceCount, "the served stylesheet must carry all four approved font faces").toBe(4);
-
-  for (const face of proof.fonts.faces) {
-    expect.soft(face.bytesMatch, `${face.family} ${face.weight} bytes must match the approved WOFF2`).toBe(true);
-    expect.soft(face.style).toBe("normal");
-    expect.soft(face.display).toBe("swap");
-    expect.soft(face.formatWoff2).toBe(true);
-  }
-
-  for (const [theme, expectedColors] of Object.entries(proof.expectedThemeColors)) {
-    const actual = proof.rendered.themeColors[theme as "dark" | "light"];
-    expect.soft(actual, `${theme} Threadline theme must be present`).not.toBeNull();
-
-    for (const [token, expected] of Object.entries(expectedColors)) {
-      expect.soft(actual?.[token], `${theme} ${token} must match brand/brand.json`).toBe(colorHex(expected ?? ""));
-    }
-  }
-
-  const expectedRoles = {
-    heading: {
-      family: "Threadline Familjen Grotesk",
-      size: "28px",
-      weight: "600",
-      lineHeight: "33.6px",
-    },
-    body: { family: "Threadline Geist", size: "16px", weight: "400", lineHeight: "24.8px" },
-    label: { family: "Threadline Geist", size: "12px", weight: "600", lineHeight: "14.4px" },
-    identifier: {
-      family: "Threadline IBM Plex Mono",
-      size: "13px",
-      weight: "400",
-      lineHeight: "19.5px",
-    },
-  };
-
-  for (const [name, expected] of Object.entries(expectedRoles)) {
-    const actual = proof.rendered.roles[name as keyof typeof expectedRoles];
-    expect.soft(actual, `${name} sample must exist in the real Foundation story`).not.toBeNull();
-    expect.soft(actual?.fontFamily.toLowerCase(), `${name} must use the approved family`).toContain(expected.family.toLowerCase());
-    expect.soft(actual?.fontSize, `${name} must use the approved size`).toBe(expected.size);
-    expect.soft(actual?.fontWeight, `${name} must use the approved weight`).toBe(expected.weight);
-    expect.soft(actual?.lineHeight, `${name} must use the approved line height`).toBe(expected.lineHeight);
-  }
-
-  for (const request of proof.rendered.fontRequests) {
-    const matches = request.loaded.filter(
-      (face) =>
-        face.family.replaceAll('"', "").toLowerCase() === request.family.toLowerCase() &&
-        browserWeightMatches(face.weight, request.weight),
-    );
-    expect.soft(matches.length, `${request.family} ${request.weight} must resolve to a FontFace`).toBeGreaterThan(0);
-    expect.soft(matches.every((face) => face.status === "loaded"), `${request.family} ${request.weight} must be loaded`).toBe(true);
-  }
-
-  for (const reference of proof.rendered.roles.tabularRefs) {
-    expect.soft(reference.fontVariantNumeric, "identifier references must retain tabular numerals").toContain("tabular-nums");
-  }
-}
-
 async function collectReportedStoryScenario(
   page: Page,
   story: { category: string; path: string; marker: string },
@@ -4267,38 +3828,9 @@ async function collectReportedStoryScenario(
   let scenario: Record<string, unknown>;
 
   switch (story.path) {
-    case "/dev/storybook/states/data_state": {
-      const guide = page.locator("main");
-      const ownerLinks = await guide.locator('a[href^="/dev/storybook/"]').evaluateAll((links) =>
-        links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
-      );
-      await expect(guide).toContainText("Browse each production state separately.");
-      await expect(page.locator(".threadline-ui")).toHaveCount(0);
-      expect(ownerLinks).toEqual([
-        "/dev/storybook/states/loading",
-        "/dev/storybook/states/no_data",
-        "/dev/storybook/states/permission",
-        "/dev/storybook/states/unavailable",
-        "/dev/storybook/states/redacted",
-        "/dev/storybook/states/pruned",
-        "/dev/storybook/states/fallback",
-        "/dev/storybook/components/data/empty_state",
-        "/dev/storybook/components/data/error_state",
-        "/dev/storybook/components/data/stale_banner",
-        "/dev/storybook/components/display/kv",
-        "/dev/storybook/components/page/pager",
-        "/dev/storybook/components/data/data_table",
-      ]);
-      scenario = {
-        ownerLinks,
-        productPreviewCount: 0,
-        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
-      };
-      break;
-    }
     case "/dev/storybook/components/guides/data_display": {
       const nativeDocumentation = await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
-      const docBody = page.locator("#psb-doc-next").first();
+      const docBody = page.locator("[data-storybook-guide]").first();
       const ownerLinks = await docBody.locator('a[href^="/dev/storybook/components/"]').evaluateAll((links) =>
         links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
       );
@@ -4330,7 +3862,7 @@ async function collectReportedStoryScenario(
     }
     case "/dev/storybook/components/guides/overlays": {
       const nativeDocumentation = await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
-      const docBody = page.locator("#psb-doc-next").first();
+      const docBody = page.locator("[data-storybook-guide]").first();
       const ownerLinks = await docBody.locator('a[href^="/dev/storybook/"]').evaluateAll((links) =>
         links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
       );
@@ -4352,7 +3884,7 @@ async function collectReportedStoryScenario(
       break;
     }
     case "/dev/storybook/components/guides/forms": {
-      const docBody = page.locator("#psb-doc-next").first();
+      const docBody = page.locator("[data-storybook-guide]").first();
       const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/forms/"]');
       await expect(page.locator(".threadline-ui"), "native form guide has no Threadline product preview").toHaveCount(0);
       await expect(ownerLinks, "form guide links directly to each focused form component").toHaveCount(10);
@@ -4368,9 +3900,9 @@ async function collectReportedStoryScenario(
     case "/dev/storybook/components/guides/actions_display_page": {
       const preview = page.locator(".threadline-ui[data-tl-theme]");
       await expect(preview, "component guide prose stays in Storybook chrome").toHaveCount(0);
-      const docBody = page.locator("#psb-doc-next").first();
+      const docBody = page.locator("[data-storybook-guide]").first();
       const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/"]');
-      await expect(ownerLinks, "guide links directly to the focused component stories").toHaveCount(21);
+      await expect(ownerLinks, "guide links directly to the focused component stories").toHaveCount(23);
       const hrefs = await ownerLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
       expect(new Set(hrefs).size, "component guide links must resolve to unique story owners").toBe(hrefs.length);
       for (const href of hrefs) expect(href).toMatch(/^\/dev\/storybook\/components\/(actions|display|page)\//);
@@ -4380,24 +3912,12 @@ async function collectReportedStoryScenario(
       };
       break;
     }
-    case "/dev/storybook/foundations/index": {
-      const darkPreview = page.locator(".threadline-ui[data-tl-theme='dark']").first();
-      scenario = {
-        foundationText: await darkPreview.innerText(),
-        typographySample: await darkPreview
-          .locator(".tl-card")
-          .filter({ has: page.getByTestId("foundation-body-sample") })
-          .first()
-          .innerText(),
-        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
-      };
-      break;
-    }
     case "/dev/storybook/screens/transactions/acme_4521_excerpt": {
-      const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
-      await expect(preview.locator(".tl-page__title")).toHaveText("Acme #4521 Support investigation");
-      await expect(preview.locator(".tl-page__lede")).toHaveCount(0);
-      await expect(preview.getByRole("heading", { name: "Audit Transaction", exact: true })).toBeVisible();
+      const preview = page.locator('[data-threadline-screen-preview="true"] .threadline-ui').first();
+      await expect(preview.locator(".tl-page__title")).toHaveText("Transaction");
+      await expect(preview.locator(".tl-page__lede")).toHaveText("Changes captured together in one database transaction.");
+      await expect(preview.locator(".tl-detail-header__title")).toHaveText("ReplyDock ticket #4521");
+      await expect(preview.getByTestId("operator-nav-shell")).toBeVisible();
       await expect(preview.locator(".tl-change")).toHaveCount(2);
       scenario = {
         productContent: await preview.innerText(),
@@ -4416,7 +3936,7 @@ async function collectReportedStoryScenario(
     }
     case storybookRouteForSourceRef("catalog-retention-screen-ordinary"): {
       const preview = page.locator(".threadline-ui[data-tl-theme]").first();
-      await expect(preview).toContainText("Estimated AuditChange candidates");
+      await expect(preview).toContainText("Estimated removals");
       await expect(preview).toContainText("Completed");
       scenario = {
         productContent: await preview.innerText(),
@@ -4425,19 +3945,27 @@ async function collectReportedStoryScenario(
       break;
     }
     case storybookRouteForSourceRef("catalog-acme-4521-investigation-flow"): {
-      const docBody = page.locator("#psb-doc-next").first();
+      const flow = page.locator(".psb-investigation-flow");
       const nativeDocumentation = await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
-      const ownerLinks = await docBody.locator('a[href^="/dev/storybook/"]').evaluateAll((links) =>
-        links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
-      );
-      const transactionRoute = storybookRouteForSourceRef("catalog-transaction-screen-acme-4521-excerpt");
-      expect(ownerLinks, "the flow links to its represented Transaction screen").toEqual([transactionRoute]);
-      const transactionLink = docBody.getByRole("link", { name: /Acme #4521 transaction\s+excerpt/ });
-      await expect(transactionLink).toHaveAttribute("href", transactionRoute);
-      await transactionLink.focus();
-      await expect(transactionLink, "the flow's screen link must be keyboard reachable").toBeFocused();
-      await expect(page.locator(".threadline-ui"), "flow documentation stays outside the product preview").toHaveCount(0);
-      scenario = { ownerLinks, nativeDocumentation, productPreviewCount: 0 };
+      await expect(flow).toBeVisible();
+      await expect(flow.getByRole("heading", { level: 2 })).toHaveText([
+        "Start from the ticket",
+        "Find its changes",
+        "Inspect the transaction",
+        "Check the reply history",
+      ]);
+      const screens = flow.locator('[data-threadline-screen-preview="true"]');
+      await expect(screens).toHaveCount(4);
+      await expect(screens.nth(0)).toContainText("walk-acme-4521-close");
+      await expect(screens.nth(1)).toContainText("ticket_replies");
+      await expect(screens.nth(2)).toContainText("ticket_replied_and_closed");
+      await expect(screens.nth(3)).toContainText("[REDACTED]");
+      await expect(flow.locator("[data-phx-main]")).toHaveCount(0);
+      scenario = {
+        nativeDocumentation,
+        productPreviewCount: await screens.count(),
+        stepHeadings: await flow.getByRole("heading", { level: 2 }).allTextContents(),
+      };
       break;
     }
     case "/dev/storybook/components/overlays/modal": {
@@ -4679,6 +4207,61 @@ async function collectReportedStoryScenario(
 }
 
 test.describe("operator Storybook maintainer lane", () => {
+  test("date and time picker applies a keyboard-selected draft and respects the date range", async ({ page }) => {
+    await page.goto(`${storybookIndexPath}/components/forms/date_time`);
+    await page.locator("[data-phx-main].phx-connected").first().waitFor({ state: "attached" });
+
+    const preview = page.locator("#selected-component");
+    const field = preview.locator('input[type="datetime-local"]');
+    const trigger = preview.getByRole("button", { name: "Open calendar" });
+    const picker = preview.getByRole("dialog", { name: "Choose date and time" });
+
+    await trigger.press("Enter");
+    const selected = picker.locator('[data-calendar-day="2026-05-28"]');
+    await expect(selected).toBeFocused();
+    await expect(picker.locator('[data-calendar-day="2026-05-25"]')).toBeDisabled();
+    await selected.press("ArrowRight");
+    const next = picker.locator('[data-calendar-day="2026-05-29"]');
+    await expect(next).toBeFocused();
+    await next.press("Space");
+    const time = picker.getByRole("group", { name: "Time (24-hour)", exact: true });
+    const hours = time.getByRole("spinbutton", { name: "Hours" });
+    const minutes = time.getByRole("spinbutton", { name: "Minutes" });
+    const apply = picker.getByRole("button", { name: "Apply" });
+    await hours.fill("12");
+    await hours.press("ArrowUp");
+    await minutes.fill("60");
+    await expect(apply).toBeDisabled();
+    await minutes.fill("45");
+    await expect(field).toHaveValue("2026-05-28T00:00");
+    await minutes.press("Enter");
+    await expect(field).toHaveValue("2026-05-29T13:45");
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await picker.locator('[data-calendar-action="choose-month"]').click();
+    await expect(picker.getByRole("group", { name: "Choose a month" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await expect(field).toHaveValue("2026-05-29T13:45");
+
+    await field.evaluate((element: HTMLInputElement) => {
+      element.step = "0.125";
+      element.min = "2026-05-29T13:45:15.5";
+    });
+    await trigger.click();
+    const seconds = time.getByRole("textbox", { name: "Seconds" });
+    await expect(seconds).toHaveValue("00");
+    await seconds.fill("15.25");
+    await expect(apply).toBeDisabled();
+    await seconds.fill("15.6");
+    await expect(apply).toBeDisabled();
+    await seconds.fill("15,625");
+    await apply.click();
+    await expect(field).toHaveValue("2026-05-29T13:45:15.625");
+    await expect(trigger).toBeFocused();
+  });
+
   test("light/system Playwright lane includes only the bounded Storybook smoke", () => {
     const config = readFileSync(resolve(process.cwd(), "playwright.config.ts"), "utf8");
 
@@ -4758,11 +4341,24 @@ async function exercisePhase261CatalogRoute(
   ]);
   const currentBeforeGuideCapture =
     process.env.THREADLINE_PHASE261_CAPTURE_STATE === "before" && legacyGuideRoutes.has(story.path);
+  const archivedExample = story.routeKey.startsWith("components/guides/") || [
+    "components/data/data_panel",
+    "components/data/stale_banner",
+    "components/forms/combobox",
+    "components/forms/label",
+    "components/forms/field",
+    "components/forms/error_summary",
+    "components/forms/radio",
+    "components/forms/switch",
+    "components/page/tabs",
+  ].includes(story.routeKey);
 
-  // The old guide routes have no visible native sidebar owner before their move.
-  // Capture those pages by URL; the after-state still requires keyboard discovery.
-  await page.goto(currentBeforeGuideCapture ? story.path : storybookIndexPath);
-  if (!currentBeforeGuideCapture) {
+  await page.goto(currentBeforeGuideCapture || archivedExample ? story.path : storybookIndexPath);
+  if (archivedExample) {
+    const sidebar = page.locator("#psb-sidebar");
+    await expect(sidebar.locator('[phx-value-path$="/components/guides"]')).toHaveCount(0);
+    await expect(sidebar.locator(`a[href="${story.path}"]`)).toHaveCount(0);
+  } else if (!currentBeforeGuideCapture) {
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const routeLink = page.locator(`a[href="${story.path}"]`).first();
     const sidebar = page.locator("#psb-sidebar nav");
@@ -4775,9 +4371,6 @@ async function exercisePhase261CatalogRoute(
         await expect.poll(folderAction, { timeout: 15_000 }).toBe("close-folder");
       }
     };
-    if (story.path.startsWith("/dev/storybook/components/guides/") && !(await routeLink.isVisible())) {
-      await ensureFolderOpen("Guides", "Components/Guides");
-    }
     if (story.path.startsWith("/dev/storybook/groups/") && !(await routeLink.isVisible())) {
       await ensureFolderOpen("Groups", "Groups");
     }
@@ -4807,100 +4400,47 @@ async function exercisePhase261CatalogRoute(
     if (story.routeKey.startsWith("groups/")) {
       const preview = page.locator(".threadline-ui[data-tl-theme]:visible").first();
       switch (story.routeKey) {
-        case "groups/toolbar": {
-          const toolbars = preview.getByRole("search");
-          await expect(toolbars).toHaveCount(2);
-          await expect(toolbars.nth(0)).toBeVisible();
-          await expect(toolbars.nth(0)).toHaveAttribute("aria-disabled", "false");
-          await expect(toolbars.nth(1)).toHaveAttribute("aria-disabled", "true");
-          const applyButtons = preview.getByRole("button", { name: "Apply filters", exact: true });
-          await expect(applyButtons).toHaveCount(2);
-          await expect(applyButtons.nth(0)).toBeEnabled();
-          await expect(applyButtons.nth(1)).toBeDisabled();
-          break;
-        }
         case "groups/detail_header": {
-          await expect(preview.getByRole("heading", { name: "Transaction detail group", exact: true })).toBeVisible();
-          await expect(preview.getByRole("heading", { name: "Ticket reply changed", exact: true })).toBeVisible();
-          const references = preview.locator(".tl-secondary-ref");
-          await expect(references).toHaveCount(2);
-          await expect(references.first()).toHaveAttribute("title", /correlation\/threadline/);
-          break;
-        }
-        case "groups/data_panel": {
-          const regions = preview.locator(".tl-data-panel__region");
-          await expect(regions).toHaveCount(2);
-          await expect(regions.nth(0)).toHaveAttribute("data-state", "ok");
-          await expect(regions.nth(0).getByRole("table")).toBeVisible();
-          await expect(regions.nth(1)).toHaveAttribute("data-state", "empty");
-          await expect(regions.nth(1)).toContainText("No audit changes yet");
-          break;
-        }
-        case "groups/modal_destructive": {
-          const dialog = preview.getByRole("dialog");
-          await expect(dialog).toBeVisible();
-          await expect(dialog.getByRole("heading", { name: "Prune retention window permanently?", exact: true })).toBeVisible();
-          const destructiveButton = dialog.getByRole("button", { name: "Prune records permanently", exact: true });
-          await expect(destructiveButton).toBeVisible();
-          expect(await destructiveButton.evaluate((element) =>
-            element.hasAttribute("phx-click") || element.hasAttribute("data-confirm"),
-          )).toBe(false);
-          break;
-        }
-        case "groups/offline": {
-          const reconnectStatus = preview.locator(".tl-reconnect-banner");
-          await expect(reconnectStatus).toHaveCount(1);
-          await expect(reconnectStatus).toHaveAttribute("role", "status");
-          await expect(reconnectStatus).toBeHidden();
-          await expect(preview.getByRole("alert")).toContainText("Timeline data is stale while the source reconnects.");
-          await expect(preview.getByRole("button", { name: "Retry while reconnecting", exact: true })).toBeDisabled();
-          break;
-        }
-        case "groups/permission_denied": {
-          const alert = preview.getByRole("alert");
-          await expect(alert).toContainText("You do not have access to this audit data");
-          await expect(alert).toContainText("audit:read");
+          await expect(preview.getByRole("heading", { name: "ReplyDock ticket #4521", exact: true })).toBeVisible();
+          await expect(preview.getByRole("heading", { name: "Reply added", exact: true })).toBeVisible();
+          const reference = preview.getByRole("button", { name: "Copy correlation ID" });
+          await expect(reference).toHaveAttribute("title", /req_4521_reply_and_close/);
+          await expect(preview.locator("details")).toHaveCount(0);
           break;
         }
       }
-      if (story.routeKey.startsWith("screens/exports/")) {
+      if ((story.routeKey.startsWith("sections/exports/") || story.routeKey === "screens/exports/ordinary")) {
         const exportJobs = preview.locator('[data-testid="export-job"]');
         switch (story.routeKey) {
           case "screens/exports/ordinary":
             await expect(exportJobs).toHaveCount(1);
-            await expect(preview.locator("#operation-exports-ordinary")).toContainText(
-              "Showing the most recent 1 export job",
-            );
             await expect(exportJobs.first()).toContainText("Completed");
             break;
-          case "screens/exports/empty":
-          case "screens/exports/zero":
+          case "sections/exports/empty":
+          case "sections/exports/zero":
             await expect(exportJobs).toHaveCount(0);
             await expect(preview.getByRole("heading", { name: "No export jobs", exact: true })).toBeVisible();
             break;
-          case "screens/exports/loading":
+          case "sections/exports/loading":
             await expect(preview.getByRole("status")).toContainText("Loading");
             break;
-          case "screens/exports/error":
+          case "sections/exports/error":
             await expect(preview.getByRole("alert")).toContainText("Export history could not be loaded");
             break;
-          case "screens/exports/denied":
+          case "sections/exports/denied":
             await expect(preview.getByRole("alert")).toContainText("You do not have access to this audit data");
             break;
-          case "screens/exports/partial":
+          case "sections/exports/partial":
             await expect(exportJobs).toHaveCount(1);
-            await expect(exportJobs.first()).toContainText("Not started");
+            await expect(exportJobs.first()).toContainText("File unavailable");
             break;
-          case "screens/exports/many":
+          case "sections/exports/many":
             await expect(exportJobs).toHaveCount(5);
-            await expect(preview.locator("#operation-exports-many")).toContainText(
-              "Showing the most recent 5 export jobs",
-            );
             break;
-          case "screens/exports/long_text": {
-            const longId = `chg_00000000-0000-4000-8000-182182182182/correlation/${"threadline-".repeat(8)}`;
+          case "sections/exports/long_text": {
+            const longId = "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113";
             const longCorrelation =
-              "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.";
+              "The first return label expired before the customer could print it. Maya Chen reopened ticket #4521 and requested a replacement from the carrier.";
             await expect(exportJobs).toHaveCount(1);
             await expect(exportJobs.first()).toHaveAttribute(
               "id",
@@ -4915,23 +4455,28 @@ async function exercisePhase261CatalogRoute(
         }
       }
       if (story.routeKey.startsWith("screens/retention/")) {
-        const retentionPreview = page.locator(".threadline-ui[data-tl-theme]:visible").first();
+        const retentionPreview = page.locator("[data-threadline-screen-preview] .threadline-ui");
+        await expect(retentionPreview).toHaveAttribute("data-tl-theme", "storybook");
+        if (story.routeKey !== "screens/retention/denied") {
+          await expect(retentionPreview.getByRole("heading", { name: "Retention window" })).toBeVisible();
+          await expect(retentionPreview.getByRole("heading", { name: "Recent runs" })).toBeVisible();
+        }
         switch (story.routeKey) {
           case "screens/retention/ordinary":
-            await expect(retentionPreview).toContainText("Estimated AuditChange candidates");
+            await expect(retentionPreview).toContainText("Estimated removals");
             await expect(retentionPreview).toContainText("Completed");
             break;
           case "screens/retention/empty":
             await expect(retentionPreview.getByRole("heading", { name: "No retention runs", exact: true })).toBeVisible();
             break;
           case "screens/retention/loading":
-            await expect(retentionPreview.getByRole("status")).toContainText("Previewing retention estimates");
+            await expect(retentionPreview.getByRole("status").filter({ hasText: "Calculating the retention estimate" })).toBeVisible();
             break;
           case "screens/retention/error":
-            await expect(retentionPreview.getByRole("alert")).toContainText("Retention history could not be loaded");
+            await expect(retentionPreview.getByRole("alert").filter({ hasText: "Retention history could not be loaded" })).toBeVisible();
             break;
           case "screens/retention/denied":
-            await expect(retentionPreview).toContainText("You do not have access to this audit data");
+            await expect(retentionPreview).toContainText("Retention history is unavailable in this support lane");
             break;
           case "screens/retention/partial":
             await expect(retentionPreview).toContainText("Not started");
@@ -4939,17 +4484,20 @@ async function exercisePhase261CatalogRoute(
             break;
           case "screens/retention/zero":
             await expect(retentionPreview.getByRole("heading", { name: "No retention runs", exact: true })).toBeVisible();
-            await expect(retentionPreview).toContainText("Estimated AuditChange candidates");
+            await expect(retentionPreview).toContainText("Estimated removals");
             break;
           case "screens/retention/many":
-            await expect(retentionPreview).toContainText("18356");
+            await expect(retentionPreview).toContainText("18,356");
             await expect(retentionPreview).toContainText("Failed");
             await expect(retentionPreview).toContainText("1 run has no deletion count");
             break;
           case "screens/retention/long_text": {
-            const longId = `chg_00000000-0000-4000-8000-182182182182/correlation/${"threadline-".repeat(8)}`;
+            const longId = "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113";
             await expect(retentionPreview).toContainText("9999999999");
-            await expect(retentionPreview).toContainText(longId);
+            await expect(retentionPreview.locator('button[data-tl-copy]').first()).toHaveAttribute(
+              "data-tl-copy",
+              `retention_run/${longId}`,
+            );
             break;
           }
         }
@@ -4958,7 +4506,7 @@ async function exercisePhase261CatalogRoute(
   } else {
     expect(storySource).toContain("Storybook documentation only.");
     await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
-    await expect(page.locator("#psb-doc-next").first()).toBeVisible();
+    await expect(page.locator("[data-storybook-guide]").first()).toBeVisible();
     await expect(page.locator(".threadline-ui[data-tl-theme]")).toHaveCount(0);
   }
   if (expectedContent) {
@@ -4991,29 +4539,8 @@ async function exercisePhase261CatalogRoute(
   const screenshots = [];
   for (const width of [320, 375, 1280]) {
     for (const shellMode of ["light", "dark"] as const) {
-      if (story.routeKey === "groups/modal_destructive") {
-        // The already-visible modal covers Storybook chrome. Set shell mode
-        // on the native index, then reach the static story through its link.
-        await page.setViewportSize({ width: 1280, height: 900 });
-        await page.goto(storybookIndexPath);
-        const routeLink = page.locator(`a[href="${story.path}"]`).first();
-        if (!(await routeLink.isVisible())) {
-          const groupFolder = page.locator("#psb-sidebar nav").getByText("Groups", { exact: true });
-          await expect(groupFolder, "Groups must be discoverable in the native Storybook sidebar").toBeVisible();
-          await groupFolder.click();
-        }
-        await setStorybookColorMode(page, shellMode);
-        await expect(routeLink, `${story.path} must be a native Storybook link`).toBeVisible();
-        await routeLink.focus();
-        await expect(routeLink, "native Storybook links must be keyboard reachable").toBeFocused();
-        await routeLink.press("Enter");
-        await page.waitForURL((url) => url.pathname === story.path);
-        await expect(page.locator(".threadline-ui[data-tl-theme]:visible").first().getByRole("dialog")).toBeVisible();
-        await page.setViewportSize({ width, height: 900 });
-      } else {
-        await page.setViewportSize({ width, height: 900 });
-        await setStorybookColorMode(page, shellMode);
-      }
+      await page.setViewportSize({ width, height: 900 });
+      await setStorybookColorMode(page, shellMode);
       const layout = await page.evaluate(() => {
         const documentWidth = document.documentElement.clientWidth;
         const visiblePreviews = Array.from(
@@ -5105,7 +4632,7 @@ test("Phase261 native discovery", async ({ page }, testInfo) => {
     page,
     testInfo,
     buttonStory,
-    "Open Audit Transaction",
+    "Apply filters",
   );
 });
 
@@ -5115,8 +4642,46 @@ for (const story of phase261CatalogStories) {
   });
 }
 
+test("primitive folder names open their component directories", async ({ page }) => {
+  await page.goto("/dev/storybook/components/actions/button");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+  const sidebar = page.locator("#psb-sidebar nav");
+  await expect(sidebar.getByText("Guides", { exact: true })).toHaveCount(0);
+
+  for (const folder of ["Actions", "Display", "Forms", "Data", "Page", "Overlays"]) {
+    const path = `/dev/storybook/components/${folder.toLowerCase()}`;
+    const link = sidebar.getByRole("link", { name: folder, exact: true });
+    await expect(link).toHaveAttribute("href", path);
+    await link.press("Enter");
+    await page.waitForURL((url) => url.pathname === path);
+    const directory = page.getByRole("navigation", { name: `${folder} components`, exact: true });
+    await expect(directory.getByRole("link").first()).toBeVisible();
+    const hrefs = await directory.getByRole("link").evaluateAll((links) =>
+      links.map((link) => link.getAttribute("href")),
+    );
+    expect(hrefs.every((href) => href?.startsWith(`${path}/`))).toBe(true);
+    const archivedNames = ["data_panel", "stale_banner", "combobox", "error_summary", "radio", "switch", "tabs"];
+    expect(hrefs.some((href) => archivedNames.some((name) => href?.endsWith(`/${name}`)))).toBe(false);
+    await expect(directory.locator(".threadline-ui")).toHaveCount(0);
+  }
+
+  const tooltipPath = "/dev/storybook/components/overlays/tooltip";
+  await page.getByRole("navigation", { name: "Overlays components" })
+    .getByRole("link", { name: "Tooltip", exact: true }).click();
+  await page.waitForURL((url) => url.pathname === tooltipPath);
+  await expect(page.getByRole("heading", { name: "Tooltip", exact: true })).toBeVisible();
+
+  const tabsPath = "/dev/storybook/components/page/tabs";
+  await page.goto(tabsPath);
+  await expect(page.getByRole("heading", { name: "Tabs", exact: true })).toBeVisible();
+  await expect(sidebar.locator(`a[href="${tabsPath}"]`)).toHaveCount(0);
+});
+
 for (const story of phase260FocusedStories) {
   test(`Phase260 focused component ${story.name} (${story.routeKey})`, async ({ page }, testInfo) => {
+    if (story.variations.some((variation) => "inlineReferenceValue" in variation)) {
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    }
     const evidenceTarget = evidenceTargetForStory(testInfo, story.path);
     const route = `${story.path}`;
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -5125,7 +4690,7 @@ for (const story of phase260FocusedStories) {
     const resources = await finishResourceCapture();
     const servingIdentity = collectServingIdentity(page, story.path, resources);
     assertServingIdentity(servingIdentity);
-    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+    await expect(page.locator("[data-phx-main][data-phx-root-id]")).toHaveClass(/phx-connected/);
 
     if (evidenceTarget.phase === "260") {
       expect(evidenceTarget.state).toBe("after");
@@ -5185,7 +4750,7 @@ for (const story of phase260FocusedStories) {
       productionFunction: story.productionFunction,
       fixtureProvenance: story.fixture,
       fixtureDetails: story.fixtureDetails,
-      authoredProductTheme: "dark",
+      authoredProductThemes: [...new Set(observations.flatMap(({ viewport }) => viewport.productThemes))],
       nativeDocumentation: documentation,
       servingAppIdentity: servingIdentity,
       observations,
@@ -5208,130 +4773,6 @@ for (const story of phase260FocusedStories) {
     console.info(`[phase-260 focused component] route=${story.path} identity=${servingIdentityArtifact} receipt=${receiptArtifact}`);
   });
 }
-
-test("Phase260 focused foundation page (foundations/index)", async ({ page }, testInfo) => {
-  const storyPath = "/dev/storybook/foundations/index";
-  const evidenceTarget = evidenceTargetForStory(testInfo, storyPath);
-  await page.setViewportSize({ width: 1280, height: 900 });
-  const finishResourceCapture = beginResourceCapture(page);
-  await page.goto(storyPath);
-  const resources = await finishResourceCapture();
-  const servingIdentity = collectServingIdentity(page, storyPath, resources);
-  assertServingIdentity(servingIdentity);
-
-  if (evidenceTarget.phase === "260") {
-    expect(evidenceTarget.state).toBe("after");
-    expect(servingIdentity.candidate.dirtyPaths, "Phase260 captures must identify a committed clean source revision").toEqual([]);
-    expect(servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/foundations/index.story.exs"]).toMatch(/^[a-f0-9]{64}$/);
-    expect(servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/components/display/code_block.story.exs"]).toMatch(/^[a-f0-9]{64}$/);
-  }
-
-  const identityArtifact = await retainEvidence(
-    testInfo,
-    "foundation-page-serving-identity.json",
-    `${JSON.stringify(servingIdentity, null, 2)}\n`,
-    "application/json",
-    evidenceTarget,
-  );
-  const documentation = await inspectPageStoryDocumentation(page, storyPath);
-  const docBody = page.locator("#psb-doc-next").first();
-  for (const href of [
-    "/dev/storybook/components/display/badge",
-    "/dev/storybook/components/display/alert",
-    "/dev/storybook/components/display/ref",
-    "/dev/storybook/components/display/kv",
-    "/dev/storybook/components/display/code_block",
-  ]) {
-    const link = docBody.locator(`a[href="${href}"]`);
-    await expect(link, `foundation guidance links directly to ${href}`).toHaveCount(1);
-    expect(await link.evaluate((element) => element.closest(".threadline-ui") === null)).toBe(true);
-  }
-
-  const foundationProof = await collectFoundationProof(page, storyPath, resources);
-  assertFoundationProof(foundationProof);
-  const foundationProofArtifact = await retainEvidence(
-    testInfo,
-    "foundation-page-render-and-brand.json",
-    `${JSON.stringify(foundationProof, null, 2)}\n`,
-    "application/json",
-    evidenceTarget,
-  );
-  const screenshots = [];
-  const observations = [];
-
-  for (const width of [320, 375, 1280]) {
-    for (const shellMode of ["light", "dark"] as const) {
-      await page.setViewportSize({ width, height: 900 });
-      await setStorybookColorMode(page, shellMode);
-      const darkPreview = page.locator('.threadline-ui[data-tl-theme="dark"]');
-      const lightPreview = page.locator('.threadline-ui[data-tl-theme="light"]');
-      await expect(darkPreview).toHaveCount(1);
-      await expect(lightPreview).toHaveCount(1);
-      await expect(darkPreview.locator(".tl-page__title")).toHaveText("Follow what happened");
-      await expect(darkPreview.getByTestId("foundation-body-sample")).toHaveText(
-        "A support operator reopened ticket:4521 after reviewing the history.",
-      );
-      await expect(darkPreview.getByText("Recorded", { exact: true })).toBeVisible();
-      await expect(darkPreview.locator(".tl-code code")).toHaveText(
-        "Threadline.OperatorSurface.UI.Display.badge/1",
-      );
-      await expect(lightPreview.getByRole("alert")).toContainText(
-        "Audit history is available for this workspace.",
-      );
-      await expectNoHorizontalOverflow(page);
-      const screenshot = await retainEvidence(
-        testInfo,
-        `foundation-page-${width}-${shellMode}.png`,
-        await page.screenshot({ animations: "disabled", fullPage: true }),
-        "image/png",
-        evidenceTarget,
-      );
-      screenshots.push({ viewport: width, shellMode, path: screenshot });
-      observations.push({
-        viewport: width,
-        shellMode,
-        productThemes: ["dark", "light"],
-        noHorizontalOverflow: true,
-      });
-    }
-  }
-
-  const receipt = {
-    phase: 260,
-    captureState: evidenceTarget.state,
-    captureId: evidenceTarget.runId,
-    route: storyPath,
-    productionSamples: [
-      "Threadline.OperatorSurface.UI.Page.page_header/1",
-      "Threadline.OperatorSurface.UI.Display.badge/1",
-      "Threadline.OperatorSurface.UI.Display.alert/1",
-      "Threadline.OperatorSurface.UI.Display.kv/1",
-      "Threadline.OperatorSurface.UI.Display.code_block/1",
-    ],
-    fixtureProvenance: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    nativeDocumentation: documentation,
-    foundationProof: foundationProofArtifact,
-    servingAppIdentity: servingIdentity,
-    observations,
-    screenshots,
-    comparisonLimits: [
-      "This is an after capture for the focused Foundations page; no matched before image is claimed.",
-      "PhoenixStorybook shell mode is recorded separately from the two authored Threadline theme previews.",
-      "Managed browser chrome zoom is not observable; device scale, visualViewport scale, and CSS zoom are recorded.",
-      "The page documents product styling and fixture examples; it does not read active host settings.",
-    ],
-  };
-  const receiptArtifact = await retainEvidence(
-    testInfo,
-    "foundation-page-responsive-samples.json",
-    `${JSON.stringify(receipt, null, 2)}\n`,
-    "application/json",
-    evidenceTarget,
-  );
-  expect(receiptArtifact.startsWith(`${evidenceTarget.artifactPrefix}/${evidenceTarget.runId}-`)).toBe(true);
-  await expect(docBody).toContainText("UI.Display.full_value/1");
-  console.info(`[phase-260 focused foundations] identity=${identityArtifact} proof=${foundationProofArtifact} receipt=${receiptArtifact}`);
-});
 
 test("Phase261 focused component guide (components/guides/actions_display_page)", async ({ page }, testInfo) => {
   const storyPath = "/dev/storybook/components/guides/actions_display_page";
@@ -5358,11 +4799,11 @@ test("Phase261 focused component guide (components/guides/actions_display_page)"
     evidenceTarget,
   );
   const documentation = await inspectPageStoryDocumentation(page, storyPath);
-  const docBody = page.locator("#psb-doc-next").first();
+  const docBody = page.locator("[data-storybook-guide]").first();
   const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/"]');
-  await expect(ownerLinks).toHaveCount(21);
+  await expect(ownerLinks).toHaveCount(23);
   const hrefs = await ownerLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
-  expect(new Set(hrefs).size, "component guide links must be unique").toBe(21);
+  expect(new Set(hrefs).size, "component guide links must be unique").toBe(hrefs.length);
   for (const href of hrefs) {
     expect(href).toMatch(/^\/dev\/storybook\/components\/(actions|display|page)\//);
     const response = await page.request.get(new URL(href ?? "", page.url()).toString());
@@ -5403,87 +4844,6 @@ test("Phase261 focused component guide (components/guides/actions_display_page)"
   console.info(`[phase-261 Actions/Display/Page guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
 });
 
-test("Phase260 focused component guide (states/data_state)", async ({ page }, testInfo) => {
-  const storyPath = "/dev/storybook/states/data_state";
-  const captureTarget = phase260EvidenceTarget();
-  const evidenceTarget = captureTarget ?? localEvidenceTarget(testInfo);
-
-  await page.setViewportSize({ width: 1280, height: 900 });
-  const finishResourceCapture = beginResourceCapture(page);
-  await page.goto(storyPath);
-  const resources = await finishResourceCapture();
-  const servingIdentity = collectServingIdentity(page, storyPath, resources);
-  assertServingIdentity(servingIdentity);
-  if (captureTarget) {
-    expect(captureTarget.state).toBe("after");
-    expect(servingIdentity.candidate.dirtyPaths, "guide capture uses a committed clean source revision").toEqual([]);
-    expect(
-      servingIdentity.candidate.sourceDigests["examples/threadline_phoenix/storybook/states/data_state.story.exs"],
-    ).toMatch(/^[a-f0-9]{64}$/);
-  }
-
-  const identityArtifact = await retainEvidence(
-    testInfo,
-    "semantic-state-guide-serving-identity.json",
-    `${JSON.stringify(servingIdentity, null, 2)}\n`,
-    "application/json",
-    evidenceTarget,
-  );
-  const documentation = await inspectPageStoryDocumentation(page, storyPath);
-  const guide = page.locator("main");
-  const ownerLinks = await guide.locator('a[href^="/dev/storybook/"]').evaluateAll((links) =>
-    links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
-  );
-  expect(ownerLinks).toEqual([
-    "/dev/storybook/states/loading",
-    "/dev/storybook/states/no_data",
-    "/dev/storybook/states/permission",
-    "/dev/storybook/states/unavailable",
-    "/dev/storybook/states/redacted",
-    "/dev/storybook/states/pruned",
-    "/dev/storybook/states/fallback",
-    "/dev/storybook/components/data/empty_state",
-    "/dev/storybook/components/data/error_state",
-    "/dev/storybook/components/data/stale_banner",
-    "/dev/storybook/components/display/kv",
-    "/dev/storybook/components/page/pager",
-    "/dev/storybook/components/data/data_table",
-  ]);
-  await expect(page.locator(".threadline-ui"), "the guide is Storybook documentation, not product UI").toHaveCount(0);
-
-  const viewports = [];
-  for (const width of [320, 375, 1280]) {
-    for (const shellMode of ["light", "dark"] as const) {
-      await page.setViewportSize({ width, height: 900 });
-      await setStorybookColorMode(page, shellMode);
-      await page.evaluate(() => window.scrollTo(0, 0));
-      const layout = await page.evaluate(() => ({
-        documentWidth: document.documentElement.clientWidth,
-        documentScrollWidth: document.documentElement.scrollWidth,
-        horizontalOverflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
-      }));
-      expect(layout.horizontalOverflow, `the state guide stays contained at ${width}px`).toBe(0);
-      const screenshotPath = await retainEvidence(
-        testInfo,
-        `semantic-state-guide-${width}-${shellMode}.png`,
-        await page.screenshot({ animations: "disabled", fullPage: true }),
-        "image/png",
-        evidenceTarget,
-      );
-      viewports.push({ width, shellMode, ...layout, screenshotPath });
-    }
-  }
-
-  const receiptArtifact = await retainEvidence(
-    testInfo,
-    "semantic-state-guide-responsive-links.json",
-    `${JSON.stringify({ route: storyPath, documentation, ownerLinks, viewports }, null, 2)}\n`,
-    "application/json",
-    evidenceTarget,
-  );
-  console.info(`[phase-260 state guide] identity=${identityArtifact} receipt=${receiptArtifact}`);
-});
-
 test("Phase261 focused component guide (components/guides/overlays)", async ({ page }, testInfo) => {
   const storyPath = "/dev/storybook/components/guides/overlays";
   const captureTarget = phase261EvidenceTarget();
@@ -5511,7 +4871,7 @@ test("Phase261 focused component guide (components/guides/overlays)", async ({ p
     evidenceTarget,
   );
   const documentation = await inspectPageStoryDocumentation(page, storyPath);
-  const docBody = page.locator("#psb-doc-next").first();
+  const docBody = page.locator("[data-storybook-guide]").first();
   const ownerLinks = await docBody.locator('a[href^="/dev/storybook/"]').evaluateAll((links) =>
     links.map((link) => (link as HTMLAnchorElement).getAttribute("href")),
   );
@@ -5593,7 +4953,7 @@ test("Phase261 focused component guide (components/guides/data_display)", async 
     evidenceTarget,
   );
   const documentation = await inspectPageStoryDocumentation(page, storyPath);
-  const docBody = page.locator("#psb-doc-next").first();
+  const docBody = page.locator("[data-storybook-guide]").first();
   const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/"]');
   const expectedHrefs = [
     "/dev/storybook/components/display/ref",
@@ -5713,7 +5073,7 @@ for (const story of representativeStories) {
         } else {
           const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
           await preview.waitFor({ state: "visible" });
-          await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system)$/);
+          await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system|storybook)$/);
           await expect(preview).toContainText(story.marker);
         }
         let contentArtifact: string;
@@ -5721,7 +5081,7 @@ for (const story of representativeStories) {
           const documentationEvidence = {
             route: story.path,
             purpose: story.marker,
-            text: await page.locator("#psb-doc-next").innerText(),
+            text: await page.locator("[data-storybook-guide]").innerText(),
             threadlinePreviewCount: await page.locator(".threadline-ui").count(),
           };
           contentArtifact = await retainEvidence(
@@ -5749,27 +5109,10 @@ for (const story of representativeStories) {
           return;
         }
 
-        let foundationProofArtifact: string | null = null;
-        if (story.path === "/dev/storybook/foundations/index") {
-          const foundationProof = await collectFoundationProof(page, story.path, resources);
-          foundationProofArtifact = await retainEvidence(
-            testInfo,
-            "foundation-render-and-brand.json",
-            `${JSON.stringify(foundationProof, null, 2)}\n`,
-            "application/json",
-            evidenceTarget,
-          );
-          expect(
-            foundationProofArtifact.startsWith(`${evidenceTarget.artifactPrefix}/${evidenceTarget.runId}-`),
-            "Foundation proof uses the selected capture destination and ID",
-          ).toBe(true);
-          assertFoundationProof(foundationProof);
-        }
-
         const layout = await collectReportedStoryLayout(page, story, testInfo, evidenceTarget);
         const scenario = await collectReportedStoryScenario(page, story, testInfo, evidenceTarget);
         console.info(
-          `[phase-257 rendered] route=${story.path} identity=${identityArtifact} content=${contentArtifact} layout=${layout.receiptArtifact} scenario=${scenario.artifact} foundation=${foundationProofArtifact ?? "not-applicable"}`,
+          `[phase-257 rendered] route=${story.path} identity=${identityArtifact} content=${contentArtifact} layout=${layout.receiptArtifact} scenario=${scenario.artifact}`,
         );
         return;
       }
@@ -5796,14 +5139,14 @@ for (const story of representativeStories) {
     page,
   }, testInfo) => {
     const storyPath = "/dev/storybook/screens/transactions/acme_4521_excerpt";
-    const preview = page.locator('[data-threadline-storybook-preview="true"]');
+    const preview = page.locator('[data-threadline-screen-preview="true"] .threadline-ui');
     const responsiveContentSelectors = [
       ".tl-page__title",
       ".tl-detail-header__title",
       ".tl-detail-header__meta .tl-kv__row",
       ".tl-change__op",
       ".tl-change__table",
-      ".tl-kv__key",
+      ".tl-change__field-name",
       ".tl-diff__axis-label",
       ".tl-value",
       ".tl-secondary-ref",
@@ -5812,23 +5155,18 @@ for (const story of representativeStories) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(storyPath);
     await expect(preview).toBeVisible();
-    await expect(preview.locator(".tl-page__title")).toHaveText("Acme #4521 Support investigation");
-    await expect(preview.locator(".tl-page__lede")).toHaveCount(0);
-    await expect(preview.getByRole("heading", { name: "Audit Transaction", exact: true })).toHaveText("Audit Transaction");
+    await expect(preview.locator(".tl-page__title")).toHaveText("Transaction");
+    await expect(preview.locator(".tl-detail-header__title")).toHaveText("ReplyDock ticket #4521");
     const metadata = preview.locator(".tl-detail-header__meta .tl-kv__row");
-    await expect(metadata).toHaveCount(4);
     for (const [label, value] of [
-      ["Ticket", "Acme #4521"],
-      ["Audit Action", "ticket_replied_and_closed"],
-      ["Actor", "closer@acme.example.com"],
-      ["Correlation", "walk-acme-4521-close"],
+      ["Audit action"],
+      ["Actor", "maya.chen@replydock.example"],
+      ["Correlation", "req_4521_reply_and_close"],
+      ["Changes", "2"],
     ] as const) {
       const term = metadata.locator("dt").filter({ hasText: new RegExp(`^${label}$`) });
       await expect(term).toHaveCount(1);
-      const row = term.locator("xpath=..");
-      await expect(row).toHaveCount(1);
-      await expect(row.locator("dt")).toHaveText(label);
-      await expect(row.locator("dd")).toContainText(value);
+      await expect(term.locator("xpath=../dd")).toContainText(value);
     }
     const replyChange = preview.locator(".tl-change").filter({ hasText: "ticket_replies" });
     const ticketChange = preview.locator(".tl-change").filter({ hasText: "tickets" });
@@ -5836,15 +5174,15 @@ for (const story of representativeStories) {
     await expect(replyChange.locator(".tl-change__op")).toHaveText("INSERT");
     await expect(ticketChange.locator(".tl-change__op")).toHaveText("UPDATE");
     for (const field of ["body", "internal_note_body"]) {
-      const key = replyChange.locator(".tl-kv__row dt").filter({ hasText: new RegExp(`^${field}$`) });
+      const key = replyChange.locator(".tl-change__field-name").filter({ hasText: new RegExp(`^${field}$`) });
       const row = key.locator("xpath=..");
       await expect(row).toHaveCount(1);
       await expect(row).toContainText("Before");
       await expect(row).toContainText("After");
     }
-    await expect(replyChange).toContainText("Thanks — we're closing this out.");
+    await expect(replyChange).toContainText("I've sent a new return label. Give it a few minutes to arrive.");
     await expect(replyChange).toContainText("[REDACTED]");
-    const statusKey = ticketChange.locator(".tl-kv__row dt").filter({ hasText: /^status$/ });
+    const statusKey = ticketChange.locator(".tl-change__field-name").filter({ hasText: /^status$/ });
     const statusRow = statusKey.locator("xpath=..");
     await expect(statusRow).toContainText("Before");
     await expect(statusRow).toContainText("After");

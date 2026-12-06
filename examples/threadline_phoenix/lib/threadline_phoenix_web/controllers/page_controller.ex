@@ -8,6 +8,18 @@ defmodule ThreadlinePhoenixWeb.PageController do
   alias ThreadlinePhoenixWeb.OperatorUser
   alias ThreadlinePhoenix.Repo
 
+  def storybook_timeline(conn, _params),
+    do: redirect(conn, to: "/dev/storybook/screens/timeline")
+
+  def storybook_export_history(conn, _params),
+    do: redirect(conn, to: "/dev/storybook/sections/export_job_history")
+
+  def storybook_coverage_readiness(conn, _params),
+    do: redirect(conn, to: "/dev/storybook/sections/coverage_verdict")
+
+  def storybook_retired(conn, _params),
+    do: redirect(conn, to: conn.assigns.storybook_destination)
+
   def home(conn, _params) do
     operator_user = OperatorUser.build_operator_user(conn.assigns[:current_scope], conn)
 

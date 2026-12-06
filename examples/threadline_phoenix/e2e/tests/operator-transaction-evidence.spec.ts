@@ -128,7 +128,7 @@ test("opens an authorized transaction with separate action and row evidence", as
 });
 
 for (const viewport of responsiveCases) {
-  test(`reflows Home and complete transaction evidence at ${viewport.name}`, async ({ page }) => {
+  test(`reflows the Timeline landing and complete transaction evidence at ${viewport.name}`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await login(page);
 
@@ -160,24 +160,14 @@ for (const viewport of responsiveCases) {
     expect(control.status()).toBe(201);
 
     await page.goto("/audit");
-    const primaryCard = page.locator(".tl-home__card--primary");
-    const earnedLookups = page.locator(".tl-home__earned-flow");
-    await expect(primaryCard).toBeVisible();
-    await expect
-      .poll(() => page.locator(".tl-home__headline").evaluate((heading) => getComputedStyle(heading).fontSize))
-      .toBe("28px");
-    await expect(primaryCard.getByRole("heading", { name: "Find what changed", exact: true })).toBeVisible();
-    await expect(primaryCard.getByRole("link", { name: "Open the timeline", exact: true })).toBeVisible();
-    const primaryPrecedesLookups = await page.locator(".tl-home").evaluate((home) => {
-      const primary = home.querySelector(".tl-home__card--primary");
-      const lookups = home.querySelector(".tl-home__earned-flow");
-      return Boolean(
-        primary &&
-          lookups &&
-          (primary.compareDocumentPosition(lookups) & Node.DOCUMENT_POSITION_FOLLOWING),
-      );
-    });
-    expect(primaryPrecedesLookups).toBe(true);
+    await expect(page.getByRole("heading", { name: "Timeline", exact: true })).toBeVisible();
+    const timelineFilters = page.locator("#timeline-filters");
+    const applyButton = timelineFilters.getByRole("button", { name: "Apply", exact: true });
+    const recordLookup = page.locator(".tl-timeline-record-lookup");
+    const recordLookupSummary = recordLookup.locator("summary");
+    await expect(timelineFilters).toBeVisible();
+    await expect(recordLookupSummary).toHaveText("Look up a record");
+    await expect(recordLookup).toBeVisible();
 
     const paperAndInk = await page.locator(".threadline-ui").evaluate((shell) => {
       const styles = getComputedStyle(shell);
@@ -188,25 +178,26 @@ for (const viewport of responsiveCases) {
     });
     expect(paperAndInk.paper).toMatch(/^#[0-9a-f]{6}$/i);
     expect(paperAndInk.ink).toMatch(/^#[0-9a-f]{6}$/i);
-    const homeButtonStyle = await primaryCard
-      .getByRole("link", { name: "Open the timeline", exact: true })
-      .evaluate((button) => {
-        const styles = getComputedStyle(button);
-        return { fontSize: parseFloat(styles.fontSize), minHeight: parseFloat(styles.minHeight) };
-      });
-    expect(homeButtonStyle.fontSize).toBeGreaterThanOrEqual(14);
-    expect(homeButtonStyle.minHeight).toBeGreaterThanOrEqual(40);
+    const applyButtonStyle = await applyButton.evaluate((button) => {
+      const styles = getComputedStyle(button);
+      return { fontSize: parseFloat(styles.fontSize), minHeight: parseFloat(styles.minHeight) };
+    });
+    expect(applyButtonStyle.fontSize).toBeGreaterThanOrEqual(14);
+    expect(applyButtonStyle.minHeight).toBeGreaterThanOrEqual(40);
     await expectNoHorizontalOverflow(page);
-    await expectInsideViewport(primaryCard.getByRole("link", { name: "Open the timeline", exact: true }), viewport.width);
+    await expectInsideViewport(applyButton, viewport.width);
     if (viewport.height === 420) {
-      const homeControls = [
-        page.getByLabel("Table", { exact: true }),
-        page.getByLabel("Record id", { exact: true }),
-        page.getByRole("button", { name: "Open row history", exact: true }),
-        page.getByLabel("Correlation id", { exact: true }),
-        page.getByRole("button", { name: "Open the timeline", exact: true }),
+      await recordLookupSummary.click();
+      const recordForm = page.locator("#tl-record-lookup");
+      const timelineControls = [
+        timelineFilters.getByLabel("Table", { exact: true }),
+        timelineFilters.getByLabel("Correlation ID", { exact: true }),
+        applyButton,
+        recordForm.getByLabel("Table", { exact: true }),
+        recordForm.getByLabel("Record id", { exact: true }),
+        recordForm.getByRole("button", { name: "Open record history", exact: true }),
       ];
-      for (const controlLocator of homeControls) {
+      for (const controlLocator of timelineControls) {
         await controlLocator.focus();
         await expect(controlLocator).toBeInViewport();
       }

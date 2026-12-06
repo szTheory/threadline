@@ -40,7 +40,8 @@ defmodule Threadline.OperatorSurface.Presentation do
       seconds < 5 -> "Checked just now"
       seconds < 60 -> "Checked #{seconds}s ago"
       seconds < 3_600 -> "Checked #{div(seconds, 60)}m ago"
-      true -> "Checked #{div(seconds, 3_600)}h ago"
+      seconds < 86_400 -> "Checked #{div(seconds, 3_600)}h ago"
+      true -> "Checked #{human_time(ts)}"
     end
   end
 
@@ -80,10 +81,19 @@ defmodule Threadline.OperatorSurface.Presentation do
   # interned at compile time — UI.Display.ref/1 resolves a kind STRING against this list
   # instead of String.to_existing_atom/1, which would raise for a kind whose atom
   # had not yet been referenced at runtime (e.g. :correlation, :arn, :actor, :email).
-  @ref_kinds [:uuid, :correlation, :arn, :actor, :hash, :path, :email, :url, :timestamp]
+  @ref_kinds [:uuid, :correlation, :arn, :actor, :hash, :path, :email, :url, :timestamp, :table]
 
   @type ref_kind ::
-          :uuid | :correlation | :arn | :actor | :hash | :path | :email | :url | :timestamp
+          :uuid
+          | :correlation
+          | :arn
+          | :actor
+          | :hash
+          | :path
+          | :email
+          | :url
+          | :timestamp
+          | :table
 
   @spec kinds() :: nonempty_list(ref_kind())
   def kinds, do: @ref_kinds
@@ -115,6 +125,9 @@ defmodule Threadline.OperatorSurface.Presentation do
 
       :hash ->
         truncate_middle(full, 24, tail_min: 8)
+
+      :table ->
+        truncate_middle(full, 30)
 
       :path ->
         truncate_tail(full, 42)

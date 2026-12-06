@@ -60,6 +60,39 @@ query, permission check, refresh, or result.
 
 ## First-time operator review
 
+Timeline is the operator landing screen. Keep the mount URL as an authorized
+redirect to Timeline, including any supplied filters. Use the Timeline form
+for correlation searches and its saved-search controls for repeated searches.
+Use **Record history** for a known table and record id, and keep the applied
+Timeline filters on return. Let Coverage, Exports, and Retention report the
+status each screen can establish and help resolve. Let Storybook describe the
+fixture's starting situation. Use the brand tagline in brand material and a
+task or destination name as the screen heading.
+
+Keep Timeline’s first view search-first. Order the fields Correlation ID,
+Table, From, To. Give the count to the results and use whitespace to separate
+Record history. Put the actor ID and type in readable text while preserving
+the full ActorRef for copying. Explain limited record access in plain text.
+In filter pattern stories, allow native input and date-picker interactions
+with fixture data and keep Apply on the same page.
+Reuse production labels and validation for those examples. Keep the More
+filters control free of counts. Constrain each date picker with the other
+date and check pasted search URLs at the server. Use a known actor type as
+the row label and keep the identifier free of redundant type text.
+Show search validation with Timeline results. Keep the filter pattern focused
+on the controls, and reuse the Button primitive's inset for icon and label
+actions, including the More filters disclosure.
+Use a short correction message with a small error icon on the results surface.
+In isolated recovery examples, use enabled preview controls so hover, press,
+and keyboard focus are available with fixture data.
+Let segmented controls change selection in each component preview independently.
+
+Use filled Primary for the main action, outlined Secondary for a supporting
+action, and borderless Ghost for a quiet action. Keep button labels short
+and put explanations next to the control. Add an icon when it makes the
+action easier to scan. Show inline disclosure state with a right/down
+chevron and keep the surface borderless on hover.
+
 Before presenting a screen or flow for review, read it as someone unfamiliar with
 Threadline and ask:
 
@@ -101,7 +134,28 @@ as no tables configured, a warning when the operator should review setup, and an
 when the check itself failed. The panel's shared spacing and type should stay stable
 across those variants.
 
+Use the shared alert for semantic notices. Let a distinct icon and restrained
+brand color convey severity alongside the message. Keep cards neutral and use a
+badge or alert within the content when a status matters.
+
+Use a neutral pill for a status without a semantic color. Keep muted badges at
+secondary-text weight with no visible fill or border. Underline muted badges that
+act as links. Keep badge labels short, including narrow-width examples. Use a
+real status for the main neutral example and put explanations next to the badge.
+
 ## Storybook preview surface
+
+Give isolated primitives, patterns, and sections a responsive inset inside
+the themed canvas. Center primitives at a width that suits their content.
+Use the normal app layout for full screens and the screens embedded in flows.
+Keep story headings and descriptions in the surrounding Storybook surface.
+Show Retention as a full Admin screen. Keep the scope, estimate and confirmation
+entry together, then give recent run results their own heading and table. Use the
+production content layout for the mounted page and the fixture screens.
+When a component preview shares a row with source code, give the preview about
+two-thirds of the available width. Stack source below the preview on narrow canvases.
+Let Storybook's header and scrolling area reach the viewport edge with responsive
+content gutters. Keep the badge itself compact inside a canvas that fills its column.
 
 Render Threadline stories on the Threadline app surface for the selected light or
 dark mode. Paint both the production preview wrapper and PhoenixStorybook's outer
@@ -118,7 +172,9 @@ for source notes and trade-offs.
 PhoenixStorybook page stories sit in a fixed-height flex column. Let the rendered
 sandbox fill spare preview height without shrinking below its content (`flex: 1 0
 auto`) so long stories do not paint their lower sections over the Storybook canvas.
-Verify a long page after scrolling, not just the first viewport.
+On long stories, the catalog owns scrolling. The embedded Threadline top bar and
+sidebar should scroll with their preview and stay clear of the catalog header.
+Verify both the top and the scrolled view.
 
 Before asking the maintainer to recheck a preview, verify the active port belongs to
 the authoritative checkout and that its response contains the changed source. That
@@ -129,12 +185,51 @@ to keep refreshing to resolve source uncertainty.
 
 ## Keep Storybook taxonomy close to the thing being shown
 
-- A component owns its meaningful scenarios and variations. A screen's ordinary,
-  error, empty, and boundary outcomes stay as separate screen stories when they change
-  the operator's decision or recovery.
+Keep the browsable primitive catalog tied to operator screens and the elements
+they compose. Preserve direct review links for retired examples and keep harness
+fixtures available for regression coverage. Layout primitives earn a story when
+they demonstrate a recurring job, such as stacking related fields or wrapping
+an action row.
+
+Open each primitive folder's directory from its name in the sidebar. Use the
+folder's indexed child stories as the directory so it stays current as the
+catalog changes. Keep separate component guides out of sidebar and search.
+
+Order the catalog from the operator's whole job to the smallest building block:
+**User Flows → Screens → Sections → Patterns → Primitives**. A flow connects
+screens; a screen can contain several screen-specific sections; patterns are
+reusable across screens or sections; primitives are the smallest production UI
+units. Begin visual review with the core investigation jobs in the canonical
+journey inventory, one full flow at a time. Use maintainer feedback on that flow
+to refine the screens and extract shared sections, patterns, and primitives
+before expanding into secondary operations workflows such as export history.
+
+Place screen-specific compositions such as Export job history, Coverage readiness,
+and Coverage by table under Sections. An app shell around a subset of a view
+does not earn that subset a second entry under Screens. Build them from the shared controls, status treatments,
+and data layouts. Keep Data Table under Primitives. Show loading, empty, denied, and failure states in their owning screen or
+section, where the operator can see the cause and next step. Keep the Spinner,
+Modal, Reconnect Banner, and Toolbar in their focused primitive stories. Keep
+brand rules in the brand book and preserve links when moving a story.
+
+- A component owns its meaningful scenarios and variations. Use Screens for examples
+  that render the real app shell and a full task view. Keep alternate outcomes that
+  replace only one part with the owning Section, and group variations that use the
+  same section. The shared App shell pattern covers the top bar and sidebar with
+  full and limited record access.
 - Give a composition its own catalog entry only when it is a cohesive group of
   production components worth reusing or reviewing together. Do not split labels,
   counts, and layout fragments into components just to fill a taxonomy.
+- Give text input, checkbox, textarea, select, and date and time their own
+  component stories. Name the control by its type. Use the field label to name
+  what the example edits. Show a normal state, a useful validation message, and
+  the boundaries that change how the control works. Place help and inline errors
+  next to the input they describe. Keep navigation link labels short and show
+  copyable IDs as references alongside them.
+- Show the shared date and time calendar open in both themes during review.
+  Keep time editing inline in the calendar so the day grid stays visible.
+  Preserve manual entry, scope-specific date bounds, and the native field
+  fallback. Size checkbox targets and multiline examples for their real content.
 - Keep complete jobs under User Flows. When several peer outcomes belong to one screen
   family and reviewers lose time returning to the sidebar, add compact links among those
   screens near the top of each story description. Keep that navigation local to the
@@ -148,9 +243,23 @@ to keep refreshing to resolve source uncertainty.
   may remain a single focused variation.
 - Keep foundations only when they offer concrete, reusable design guidance. Do not
   add placeholder token pages to make the catalog look complete.
-- Put fixture provenance, static-preview limits, and Storybook-only guidance in native
-  story documentation. Do not render phrases such as “in the live page” inside the
-  production component just because a story uses it.
+- Keep visible descriptions focused on the scenario, what to inspect, and which
+  controls can be tried. Link directly to reviewable examples. Keep source paths,
+  fixture provenance, and mounted proof limits in the journey inventory or story
+  source. Begin with one ordinary example per primitive state, adding variations
+  when the layout, interaction, or meaning changes.
+- Review overlays on the branded canvas in both themes. Use different glyphs and
+  plain language for notification severity and connection state. Keep tooltip
+  help available on hover and keyboard focus, with a small pointer aligned to
+  its trigger and a continuous hover path. Open popovers beside their trigger
+  and dock dropdown menus flush beneath theirs without shifting either control.
+  Keep accordion content in the page flow and give each expanded panel space
+  below its trigger. Contain Storybook dialogs and their scrims inside each
+  preview. Dock drawer panels flush to the top, bottom, and docking edge of the
+  preview. Keep hover, focus, and dismissal usable in examples with fixture data.
+- Load shared interaction code from the Storybook document head. Story changes
+  made through the LiveView sidebar do not execute script tags inserted inside
+  a new preview. Verify keyboard behavior after sidebar navigation.
 - Verify the actual brand assets, fonts, and tokens before calling a screen generic.
   Also check whether the preview includes the production shell and wordmark; correct
   tokens alone do not make an isolated page body read as a fully branded screen.
@@ -160,6 +269,44 @@ to keep refreshing to resolve source uncertainty.
   mounted page where they can perform their actual action.
 
 ## Handle feedback as evidence
+
+Start fictional examples with the host product, the operator's question, and
+the event they can verify. Use realistic names, records, and action sequences. Give boundary cases the
+same treatment. A burst of imported replies can exercise repeated operations
+and distinct IDs. A carrier request can supply a long ID and a localized note.
+ReplyDock is a fictional support inbox. Its Storybook ticket closure is
+adapted from the existing Acme demo capture, with separate illustrative actor,
+request, and reply values. Use the mounted scenario in the journey inventory
+for proof of the actual Acme seed. A saved reply establishes what the agent
+recorded. Email delivery requires separate evidence.
+
+The 2026-12-05 catalog review drew on Fablebook's `docs/research/TWINS.md`
+and `hosts/operator/storybook/operator_book.ex` for industry-specific roles
+and event sequences. Accrue's `storybook/groups/collection_controls.story.exs`
+and `storybook/groups/audit_event_filters.story.exs` show how to review
+search, optional filters, applied combinations, and no-match outcomes together.
+Use these examples as scenario and catalog references. Keep Threadline's
+approved brand and the route, state, fixture, and proof links in its existing
+journey inventory.
+
+Use typography, alignment, and separators to establish the Timeline hierarchy.
+Operation labels carry change type. Reserve Signal Cyan for correlation and
+avoid decorative stripes on result rows. Keep the select caret inset from the
+control border, and make copyable identifiers themselves the keyboard-accessible
+control. Announce the clipboard result once without shifting the result rows.
+Keep clipboard toasts inside their Storybook preview. Show the full-value
+disclosure in its own story so copying and inspecting identifiers can be reviewed
+independently. Keep key/value text at body size and pair each label closely with
+its value. In detail headers, copy by activating the identifier and provide a
+full-value disclosure when it is truncated. Give detail-header previews enough
+width to show metadata in rows. Use a flat metric layout and reserve failure color
+for the actual failure count.
+Use realistic short labels in the primary badge examples. Use nearby text for
+explanations and recovery instead of adding badge stories that repeat a treatment.
+Keep page titles short. Put explanatory context in the description and page
+actions below that text.
+Put the pager's result count before its grouped time directions. Keep toolbar
+fields and actions on the page surface, with help alongside the field it describes.
 
 Record feedback by the confusion it reveals, not as a pile of isolated copy edits.
 For each observation, distinguish:

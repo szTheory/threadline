@@ -289,7 +289,10 @@ Auth and authorization are unaffected; add the missing map entry on `threadline_
 After mounting `/audit`, verify the boundary before you treat the surface as
 ready:
 
-1. Visit `/audit` as an allowed admin and confirm the timeline loads.
+1. Visit `/audit` as an allowed admin and confirm it redirects to `/audit/timeline`.
+   Timeline opens with the last 24 hours when the URL has no filters. Clear
+   both date fields to search across all dates. Use **Record history** to
+   look up a known record by table and id when the host configures table mappings.
 2. Hit an export URL without the required host auth and confirm you get `403`
    rather than a redirect loop.
 3. Run `mix threadline.health.coverage` and compare it with `/audit/coverage`.

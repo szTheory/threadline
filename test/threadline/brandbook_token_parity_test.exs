@@ -149,7 +149,11 @@ defmodule Threadline.BrandbookTokenParityTest do
   end
 
   defp selector_block!(source, selector) do
-    pattern = Regex.compile!(Regex.escape(selector) <> "\\s*\\{([^}]*)\\}", "s")
+    pattern =
+      Regex.compile!(
+        "(?:^|,)\\s*" <> Regex.escape(selector) <> "\\s*(?:,[^{}]+)?\\{([^}]*)\\}",
+        "m"
+      )
 
     case Regex.run(pattern, source) do
       [_, body] -> body

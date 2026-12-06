@@ -36,23 +36,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     "zero_count" => "state.empty"
   }
 
-  @group_story_allowlist %{
-    "data_panel" => "group.data-panel.current",
-    "detail_header" => "group.detail-header.current",
-    "modal_destructive" => "group.modal-destructive.current",
-    "offline" => "group.offline.current",
-    "permission_denied" => "group.permission-denied.current",
-    "toolbar" => "group.toolbar.current"
-  }
+  @group_story_allowlist %{"detail_header" => "group.detail-header.current"}
 
   @samples %{
     "long_id" =>
-      "chg_00000000-0000-4000-8000-182182182182/correlation/" <>
-        String.duplicate("threadline-", 8),
+      "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113",
     "long_string" =>
-      "Audit Transaction retained 147 Audit Changes after a support operator reopened " <>
-        "the incident and requested an Evidence export for a second reviewer.",
-    "non_ascii" => "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
+      "The first return label expired before the customer could print it. " <>
+        "Maya Chen reopened ticket #4521 and requested a replacement from the carrier.",
+    "non_ascii" => "Le transporteur a confirmé le retour de la commande 東京-42 à 09:45.",
     "null_fields" => %{previous: nil, current: "policy.retention_window_days", rendered: "null"},
     "mixed_severity" => [
       %{label: "Coverage", severity: "success", count: 18},
@@ -89,12 +81,21 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   def sample(case_name) when is_binary(case_name), do: Map.fetch!(@samples, case_name)
 
   @doc false
+  def replydock_correlation_refs do
+    %{
+      ordinary: acme_4521_transaction().correlation,
+      long: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8",
+      non_ascii: "req_東京_42_再開"
+    }
+  end
+
+  @doc false
   def acme_4521_transaction do
     %{
-      ticket: "Acme #4521",
+      ticket: "ReplyDock ticket #4521",
       audit_action: "ticket_replied_and_closed",
-      actor: "closer@acme.example.com",
-      correlation: "walk-acme-4521-close",
+      actor: "maya.chen@replydock.example",
+      correlation: "req_4521_reply_and_close",
       changes: [
         %{
           table: "ticket_replies",
@@ -103,7 +104,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
             %{
               name: "body",
               before_value: "(absent)",
-              after_value: "Thanks — we're closing this out."
+              after_value: "I've sent a new return label. Give it a few minutes to arrive."
             },
             %{name: "internal_note_body", before_value: "(absent)", after_value: "[REDACTED]"}
           ]
@@ -139,7 +140,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   @doc false
   def component_assigns("primitives") do
     %{
-      button: %{primary_label: "Open Audit Transaction", disabled_label: "Refresh disabled"},
+      button: %{disabled_label: "Refresh export history"},
       icon_button: %{label: "Copy Audit Change reference"},
       link: %{href: "/audit", label: "Return to Timeline"},
       badge: %{variants: ~w(info warning danger success neutral)},
@@ -161,7 +162,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       switch: %{name: "show_stale", label: "Show stale Timeline entries", checked: true},
       select: %{name: "severity", options: ["info", "warning", "danger"]},
       textarea: %{name: "reason", value: sample("non_ascii")},
-      combobox: %{name: "actor", value: "support.operator@example.invalid"},
+      combobox: %{name: "actor", value: "maya.chen@replydock.example"},
       disabled: sample("disabled"),
       stress: stress_assigns("error")
     }
@@ -186,21 +187,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
-  def component_assigns("foundations") do
-    %{
-      themes: theme_modes(),
-      density: ~w(compact default spacious),
-      radius: ~w(3px 4px 6px 8px),
-      motion: ~w(120ms 180ms 240ms),
-      typography_sample: sample("non_ascii"),
-      long_string: sample("long_string")
-    }
-  end
-
   def component_assigns(:primitives), do: component_assigns("primitives")
   def component_assigns(:forms), do: component_assigns("forms")
   def component_assigns(:states), do: component_assigns("states")
-  def component_assigns(:foundations), do: component_assigns("foundations")
 
   @doc false
   def operation_cases,
@@ -384,11 +373,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           [operation_export(scene, "completed")]
 
         :partial ->
-          [
-            operation_export(scene, "completed")
-            |> Map.put(:file_path, nil)
-            |> Map.put(:started_at, nil)
-          ]
+          [Map.put(operation_export(scene, "completed"), :file_path, nil)]
 
         :many ->
           Enum.map(

@@ -6,7 +6,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Phoenix.LiveView.JS
     alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
-    alias Threadline.OperatorSurface.UI
+    alias Threadline.OperatorSurface.{Script, UI}
     alias Threadline.Semantics.ActorRef
 
     attr(:form_error, :any, required: true)
@@ -19,51 +19,104 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:audited_tables, :list, required: true)
     attr(:match_count, :any, required: true)
 
-    def query_feedback(assigns) do
+    def results_feedback(assigns) do
       ~H"""
-      <%= if @form_error do %>
-        <div class="tl-alert tl-alert--error" role="alert">
-          <%= Helpers.invalid_filter_message(@form_error) %>
-        </div>
-      <% end %>
+      <.results_validation :if={@form_error} error={@form_error} />
 
-      <UI.Data.error_state :if={@query_error}>
-        <:title>Timeline could not be loaded</:title>
-        Timeline could not be loaded. Check the applied filters and try again.
-        <:actions>
-          <a href={"#{@timeline_path}?#{@filter_query}"} class="tl-button tl-button--secondary">
-            Retry applied filters
-          </a>
-        </:actions>
-      </UI.Data.error_state>
+      <.results_error :if={@query_error} timeline_path={@timeline_path} filter_query={@filter_query} />
 
       <%= if @empty_changes and @unknown_table_attempted do %>
-        <div class="tl-alert tl-alert--info" role="status">
+        <UI.Display.alert variant="info">
           <%= Helpers.unknown_table_message(@filters_raw["table"], @audited_tables) %>
-        </div>
+        </UI.Display.alert>
       <% end %>
 
       <%= if not is_nil(@match_count) and @match_count > 5_000 and @match_count < 10_001 do %>
-        <div class="tl-alert tl-alert--info" role="status">
+        <UI.Display.alert variant="info">
           Large export — will stream in chunks.
-        </div>
+        </UI.Display.alert>
       <% end %>
 
       <%= if not is_nil(@match_count) and @match_count >= 10_001 do %>
-        <div class="tl-alert tl-alert--warning" role="alert">
+        <UI.Display.alert variant="warning" role="alert">
           Truncated to first 10,000 rows. Use `mix threadline.export --max-rows N` for the full window.
-        </div>
+        </UI.Display.alert>
       <% end %>
+      """
+    end
+
+    attr(:error, :string, required: true)
+
+    def results_validation(assigns) do
+      ~H"""
+      <UI.Form.error id="timeline-filter-error" class="tl-timeline-filter-error" role="alert">
+        {Helpers.invalid_filter_message(@error)}
+      </UI.Form.error>
+      """
+    end
+
+    attr(:timeline_path, :string, required: true)
+    attr(:filter_query, :string, default: "")
+    attr(:static_preview, :boolean, default: false)
+
+    def results_error(assigns) do
+      assigns = assign(assigns, :action_label, "Retry search")
+
+      ~H"""
+      <UI.Data.empty_state role="alert" icon={:warning} focus_heading={!@static_preview} class="tl-timeline-results-error">
+        <:title>Couldn’t load changes</:title>
+        Your filters are still applied.
+        <:actions>
+          <UI.Actions.button :if={@static_preview} compact>{@action_label}</UI.Actions.button>
+          <a :if={!@static_preview} href={"#{@timeline_path}?#{@filter_query}"} class="tl-button tl-button--secondary tl-button--compact">
+            {@action_label}
+          </a>
+        </:actions>
+      </UI.Data.empty_state>
+      """
+    end
+
+    attr(:timeline_path, :string, required: true)
+    attr(:filters_raw, :map, required: true)
+    attr(:future_window_empty, :boolean, default: false)
+    attr(:static_preview, :boolean, default: false)
+
+    def results_empty(assigns) do
+      assigns =
+        assign(
+          assigns,
+          :action_label,
+          Helpers.timeline_empty_action_label(assigns.filters_raw, assigns.future_window_empty)
+        )
+
+      ~H"""
+      <UI.Data.empty_state
+        variant={Helpers.timeline_empty_variant(@filters_raw, @future_window_empty)}
+        role="status"
+        icon={Helpers.timeline_empty_icon(@filters_raw, @future_window_empty)}
+      >
+        <:title>{Helpers.timeline_empty_title(@filters_raw, @future_window_empty)}</:title>
+        {Helpers.timeline_empty_body(@filters_raw, @future_window_empty)}
+        <:actions>
+          <UI.Actions.button :if={@static_preview}>{@action_label}</UI.Actions.button>
+          <.link :if={!@static_preview} patch={@timeline_path} class="tl-button tl-button--secondary">
+            {@action_label}
+          </.link>
+        </:actions>
+      </UI.Data.empty_state>
       """
     end
 
     attr(:filters_raw, :map, required: true)
     attr(:audited_tables, :list, required: true)
-    attr(:match_count, :any, required: true)
-    attr(:coverage, :map, default: nil)
+    attr(:static_preview, :boolean, default: false)
     attr(:timeline_path, :string, required: true)
 
     attr(:form_error, :any, default: nil)
+
+    attr(:preview_prefix, :string, default: nil)
+
+    slot(:lookup)
 
     def timeline_command(assigns) do
       assigns =
@@ -81,100 +134,143 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           end
         )
         |> assign(:active_filters, Helpers.active_filter_pairs(assigns.filters_raw))
-        |> assign(:advanced_filter_count, Helpers.advanced_filter_count(assigns.filters_raw))
 
       ~H"""
       <section class="tl-toolbar tl-timeline-command" aria-labelledby="timeline-command-title">
-        <div class="tl-timeline-command__summary">
-          <div class="tl-timeline-command__heading">
-            <h1 id="timeline-command-title" class="tl-timeline-command__title">
-              Investigate audit activity
-            </h1>
-            <p class="tl-timeline-command__lede">
-              Start with a time window, table, or correlation id. Add actor and schema filters only when the investigation needs them.
-            </p>
-          </div>
+        <header class="tl-timeline-command__heading">
+          <h1 id="timeline-command-title" class="tl-timeline-command__title">Timeline</h1>
+          {render_slot(@lookup)}
+        </header>
 
-          <.command_facts window={@window} match_count={@match_count} coverage={@coverage} query_invalid?={not is_nil(@form_error)} />
+        <.filter_form
+          filters_raw={@filters_raw}
+          audited_tables={@audited_tables}
+          timeline_path={@timeline_path}
+          static_preview={@static_preview}
+          form_id={if @preview_prefix, do: "#{@preview_prefix}-filters", else: "timeline-filters"}
+          field_prefix={@preview_prefix || "filter"}
+          preview_advanced_id={if @preview_prefix, do: "#{@preview_prefix}-advanced"}
+        />
+
+        <div :if={@preview_prefix} id={"#{@preview_prefix}-advanced"} hidden>
+          <.advanced_filters
+            filters_raw={@filters_raw}
+            form_id={"#{@preview_prefix}-filters"}
+            field_prefix={@preview_prefix}
+            static_preview
+          />
         </div>
 
-        <form id="timeline-filters" phx-submit="apply" role="search" class="tl-toolbar__form">
-          <UI.Form.field_group legend="Search" class="tl-filter-group--primary">
-            <div class="tl-filter-grid tl-filter-grid--primary">
-              <UI.Form.field
-                id="filter-from"
-                type="datetime-local"
-                name="filter[from]"
-                label="From"
-                value={@filters_raw["from"] || ""}
-                class="tl-toolbar__field"
-                phx-debounce="blur"
-              />
-              <UI.Form.field
-                id="filter-to"
-                type="datetime-local"
-                name="filter[to]"
-                label="To"
-                value={@filters_raw["to"] || ""}
-                class="tl-toolbar__field"
-                phx-debounce="blur"
-              />
-              <UI.Form.field
-                id="filter-table"
-                type="text"
-                name="filter[table]"
-                label="Table"
-                value={@filters_raw["table"] || ""}
-                class="tl-toolbar__field"
-                phx-debounce="blur"
-                list="audited-tables"
-              />
-              <datalist id="audited-tables">
-                <option :for={name <- @audited_tables} value={name}></option>
-              </datalist>
-              <UI.Form.field
-                id="filter-correlation-id"
-                type="text"
-                name="filter[correlation_id]"
-                label="Correlation id"
-                value={@filters_raw["correlation_id"] || ""}
-                class="tl-toolbar__field tl-toolbar__field--wide"
-                maxlength="256"
-                phx-debounce="300"
-                placeholder="request, job, or integration id"
-              />
-              <div class="tl-toolbar__actions tl-filter-actions">
-                <button
-                  type="button"
-                  class="tl-button tl-button--secondary"
-                  aria-haspopup="dialog"
-                  aria-controls="timeline-filters-drawer"
-                  phx-click={JS.push_focus() |> UI.Overlay.show_drawer("timeline-filters-drawer")}
-                >
-                  <Threadline.OperatorSurface.Components.Icon.icon name={:funnel} class="tl-button__icon" />
-                  Filters
-                  <span :if={@advanced_filter_count > 0} class="tl-button__meta">
-                    <%= @advanced_filter_count %>
-                  </span>
-                </button>
-                <.link patch={@timeline_path} class="tl-button tl-button--ghost">
-                  <Threadline.OperatorSurface.Components.Icon.icon name={:filter_x} class="tl-button__icon" />
-                  Reset to last 24h
-                </.link>
-                <button type="submit" class="tl-button tl-button--primary" phx-disable-with="Applying filters…">
-                  <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
-                  Apply
-                </button>
-              </div>
-            </div>
-          </UI.Form.field_group>
-        </form>
-
         <.active_filter_summary window={@window} active_filters={@active_filters} query_invalid?={not is_nil(@form_error)} />
-
       </section>
       """
     end
+
+    @doc false
+    attr(:filters_raw, :map, required: true)
+    attr(:audited_tables, :list, required: true)
+    attr(:timeline_path, :string, required: true)
+    attr(:static_preview, :boolean, default: false)
+
+    attr(:form_id, :string, default: "timeline-filters")
+    attr(:field_prefix, :string, default: "filter")
+    attr(:preview_advanced_id, :string, default: nil)
+
+    def filter_form(assigns) do
+      assigns =
+        assign(
+          assigns,
+          :open_filters,
+          if assigns.preview_advanced_id do
+            JS.toggle_attribute({"aria-expanded", "true", "false"})
+            |> JS.toggle_attribute({"hidden", ""}, to: "##{assigns.preview_advanced_id}")
+          else
+            JS.push_focus() |> UI.Overlay.show_drawer("timeline-filters-drawer")
+          end
+        )
+
+      ~H"""
+      <form id={@form_id} method={if @static_preview, do: "dialog"} phx-submit={unless @static_preview, do: "apply"} role="search" class="tl-toolbar__form" inert={@static_preview and is_nil(@preview_advanced_id)}>
+        <UI.Form.field_group legend="Search Timeline (dates in UTC)" class="tl-filter-group--primary">
+          <div class="tl-filter-grid tl-filter-grid--primary">
+            <UI.Form.field
+              id={"#{@field_prefix}-correlation-id"}
+              type="text"
+              name="filter[correlation_id]"
+              label="Correlation ID"
+              value={@filters_raw["correlation_id"] || ""}
+              class="tl-toolbar__field tl-toolbar__field--wide"
+              maxlength="256"
+              phx-debounce="300"
+              placeholder="request, job, or integration id"
+            />
+            <UI.Form.field
+              id={"#{@field_prefix}-table"}
+              type="text"
+              name="filter[table]"
+              label="Table"
+              value={@filters_raw["table"] || ""}
+              class="tl-toolbar__field"
+              placeholder="Find a table"
+              phx-debounce="blur"
+              list={if @static_preview, do: "#{@field_prefix}-audited-tables", else: "audited-tables"}
+            />
+            <datalist id={if @static_preview, do: "#{@field_prefix}-audited-tables", else: "audited-tables"}>
+              <option :for={name <- @audited_tables} value={name}></option>
+            </datalist>
+            <UI.Form.field
+              id={"#{@field_prefix}-from"}
+              type="datetime-local"
+              name="filter[from]"
+              label="From"
+              value={@filters_raw["from"] || ""}
+              max={window_bound(@filters_raw["to"])}
+              data-tl-window-start
+              class="tl-toolbar__field"
+              phx-debounce="blur"
+            />
+            <UI.Form.field
+              id={"#{@field_prefix}-to"}
+              type="datetime-local"
+              name="filter[to]"
+              label="To"
+              value={@filters_raw["to"] || ""}
+              min={window_bound(@filters_raw["from"])}
+              data-tl-window-end
+              class="tl-toolbar__field"
+              phx-debounce="blur"
+            />
+            <div class="tl-toolbar__actions tl-filter-actions">
+              <UI.Actions.disclosure_button
+                icon={:funnel}
+                dialog={is_nil(@preview_advanced_id)}
+                expanded={if @preview_advanced_id, do: false}
+                controls={@preview_advanced_id || unless(@static_preview, do: "timeline-filters-drawer")}
+                phx-click={@open_filters}
+              >
+                More filters
+              </UI.Actions.disclosure_button>
+              <div class="tl-filter-actions__apply">
+              <.link patch={@timeline_path} inert={@static_preview} class="tl-button tl-button--ghost">
+                Reset to last 24h
+              </.link>
+              <button type={if @static_preview, do: "button", else: "submit"} class="tl-button tl-button--primary" phx-disable-with="Applying filters…">
+                Apply
+              </button>
+              </div>
+            </div>
+          </div>
+        </UI.Form.field_group>
+      </form>
+      """
+    end
+
+    # Without the script, let the live server validate edits instead of keeping stale DOM bounds.
+    defp window_bound(value) when is_binary(value) and value != "" do
+      if Script.enabled?(), do: value
+    end
+
+    defp window_bound(_value), do: nil
 
     attr(:filters_raw, :map, required: true)
     attr(:coverage_enabled, :boolean, required: true)
@@ -263,54 +359,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             </p>
           </section>
 
-          <div :if={@saved_search_error} class="tl-alert tl-alert--error" role="alert">
+          <UI.Display.alert :if={@saved_search_error} variant="error">
             <%= @saved_search_error %>
-          </div>
+          </UI.Display.alert>
 
           <.saved_views_group actor_ref={@actor_ref} saved_views={@saved_views} />
         </div>
       </UI.Overlay.drawer>
-      """
-    end
-
-    attr(:window, :map, required: true)
-    attr(:match_count, :any, required: true)
-    attr(:coverage, :map, default: nil)
-
-    attr(:query_invalid?, :boolean, default: false)
-
-    defp command_facts(assigns) do
-      ~H"""
-      <div class="tl-timeline-command__facts" aria-label="Current investigation summary">
-        <div class="tl-timeline-fact tl-timeline-fact--window" data-status="info">
-          <span class="tl-timeline-fact__label">Window</span>
-          <strong class="tl-timeline-fact__value" title={@window.title}>
-            <%= @window.label %>
-          </strong>
-          <span class="tl-timeline-fact__detail"><%= @window.detail %></span>
-        </div>
-        <div class="tl-status tl-timeline-fact">
-          <span class="tl-timeline-fact__label">Matching changes</span>
-          <strong class="tl-timeline-fact__value"><%= cond do
-              @query_invalid? -> "Not queried"
-              is_nil(@match_count) -> "Unknown"
-              true -> Helpers.format_count(@match_count)
-            end %></strong>
-          <span class="tl-timeline-fact__detail"><%= cond do
-              @query_invalid? -> "correct the filters first"
-              is_nil(@match_count) -> "query did not complete"
-              true -> "current result set"
-            end %></span>
-        </div>
-        <div
-          class="tl-timeline-fact"
-          data-status={if Helpers.coverage_warning?(@coverage), do: "warning", else: "success"}
-        >
-          <span class="tl-timeline-fact__label">Audit readiness</span>
-          <strong class="tl-timeline-fact__value"><%= Helpers.coverage_summary(@coverage) %></strong>
-          <span class="tl-timeline-fact__detail">coverage posture</span>
-        </div>
-      </div>
       """
     end
 
@@ -323,21 +378,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <section class="tl-filter-summary" aria-label={if @query_invalid?, do: "Requested Timeline filters", else: "Active Timeline filters"}>
         <strong><%= if @query_invalid?, do: "Requested filters", else: "Active filters" %></strong>
-        <span class="tl-chip tl-chip--info" title={@window.title}>Window: <%= @window.label %></span>
-        <span class="tl-filter-summary__window"><%= @window.detail %></span>
-        <span :for={{label, value} <- @active_filters} class="tl-chip tl-chip--neutral tl-filter-summary__filter">
+        <span class="tl-filter-summary__window" title={@window.title}>Window: <%= @window.label %></span>
+        <span :for={{label, value} <- @active_filters} class="tl-filter-summary__filter">
           <%= label %>: <%= value %>
-        </span>
-        <span :if={@active_filters == []} class="tl-filter-summary__empty">
-          No table, schema, actor, or correlation filter
         </span>
       </section>
       """
     end
 
     attr(:filters_raw, :map, required: true)
+    attr(:form_id, :string, default: "timeline-filters")
+    attr(:field_prefix, :string, default: "filter")
+    attr(:static_preview, :boolean, default: false)
 
-    defp advanced_filters(assigns) do
+    def advanced_filters(assigns) do
       assigns =
         assign(
           assigns,
@@ -346,9 +400,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         )
 
       ~H"""
-      <section class="tl-timeline-drawer__section" aria-labelledby="timeline-advanced-filters-title">
+      <section class="tl-timeline-drawer__section" aria-labelledby={"#{@field_prefix}-advanced-title"}>
         <div class="tl-timeline-drawer__section-heading">
-          <h3 id="timeline-advanced-filters-title" class="tl-utility-group__label">
+          <h3 id={"#{@field_prefix}-advanced-title"} class="tl-utility-group__label">
             Advanced filters
           </h3>
           <span :if={@advanced_filter_count > 0} class="tl-chip tl-chip--neutral">
@@ -357,40 +411,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         </div>
         <div class="tl-filter-grid tl-filter-grid--advanced">
           <UI.Form.field
-            id="filter-table-schema"
+            id={"#{@field_prefix}-table-schema"}
             type="text"
             name="filter[table_schema]"
             label="Schema"
             value={@filters_raw["table_schema"] || ""}
             class="tl-toolbar__field"
-            form="timeline-filters"
+            form={@form_id}
             phx-debounce="blur"
           />
           <UI.Form.field
-            id="filter-actor-kind"
+            id={"#{@field_prefix}-actor-kind"}
             type="select"
             name="filter[actor_kind]"
             label="Actor kind"
             options={[{"Any kind", ""} | Enum.map(~w(user admin service_account job system anonymous), &{&1, &1})]}
             value={@filters_raw["actor_kind"] || ""}
             class="tl-toolbar__field"
-            form="timeline-filters"
+            form={@form_id}
           />
           <UI.Form.field
-            id="filter-actor-id"
+            id={"#{@field_prefix}-actor-id"}
             type="text"
             name="filter[actor_id]"
             label="Actor id"
             value={@filters_raw["actor_id"] || ""}
             class="tl-toolbar__field"
             disabled={@filters_raw["actor_kind"] == "anonymous"}
-            form="timeline-filters"
+            form={@form_id}
             phx-debounce="blur"
             help_text={if @filters_raw["actor_kind"] == "anonymous", do: "n/a for anonymous", else: nil}
           />
         </div>
         <div class="tl-toolbar__actions tl-timeline-drawer__actions">
-          <button type="submit" form="timeline-filters" class="tl-button tl-button--primary" phx-disable-with="Applying filters…">
+          <button type={if @static_preview, do: "button", else: "submit"} form={@form_id} class="tl-button tl-button--primary" phx-disable-with="Applying filters…">
             <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
             Apply filters
           </button>
@@ -452,7 +506,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           :if={@background_export_ready}
           phx-click="request_background_export"
           type="button"
-          class="tl-button tl-button--quiet-primary"
+          class="tl-button tl-button--primary"
           data-tl-mutating
         >
           <Threadline.OperatorSurface.Components.Icon.icon name={:archive} class="tl-button__icon" />
@@ -514,10 +568,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             Save search
           </button>
         </form>
-        <div :if={@saved_views == []} class="tl-alert tl-alert--info tl-saved-search-empty" role="status">
+        <UI.Display.alert :if={@saved_views == []} variant="info" class="tl-saved-search-empty">
           <h3 class="tl-saved-search-empty__title">No saved searches</h3>
           <p>Save the applied Timeline filters to return to this search.</p>
-        </div>
+        </UI.Display.alert>
         <ul :if={@saved_views != []} class="tl-toolbar__saved-list" aria-label="Saved searches">
           <li :for={view <- @saved_views} class="tl-toolbar__saved-item">
             <button
@@ -533,16 +587,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 <span class="tl-saved-search__summary"><%= Helpers.saved_search_summary(view.filters) %></span>
               </span>
             </button>
-            <button
+            <UI.Actions.icon_button
               phx-click="delete-view"
               phx-value-id={view.id}
-              type="button"
-              class="tl-button tl-button--ghost tl-button--danger tl-button--icon"
+              class="tl-button--ghost tl-button--danger"
               aria-label={"Delete " <> view.name}
               data-tl-mutating
             >
               <Threadline.OperatorSurface.Components.Icon.icon name={:trash} />
-            </button>
+            </UI.Actions.icon_button>
           </li>
         </ul>
       </section>

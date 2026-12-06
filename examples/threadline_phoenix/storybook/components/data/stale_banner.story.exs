@@ -8,6 +8,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.StaleBannerStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Stale Banner component variations"),
       body:
@@ -15,7 +19,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.StaleBannerStory do
         These variations render the production `UI.Data.stale_banner/1` with the ordinary
         stale Timeline fixture and its long object-label boundary.
 
-        Fixture provenance: `Fixtures.sample("stale")` and `Fixtures.sample("long_string")`.
+        Fixture provenance: `Fixtures.sample("stale")`.
         This static warning does not report a live refresh or establish source freshness.
         """)
     }
@@ -29,7 +33,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.StaleBannerStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent">
       <.psb-variation />
     </.threadline_preview>
     """
@@ -42,7 +46,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.StaleBannerStory do
       %Variation{
         id: :ordinary,
         description: "Last-known Timeline data with the fixed stale timestamp.",
-        note: "Uses the existing ordinary stale fixture and its Timeline label.",
         attributes: %{
           id: "stale-banner-story-single-ordinary",
           as_of: stale.as_of,
@@ -51,12 +54,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.StaleBannerStory do
       },
       %Variation{
         id: :long_object_label,
-        description: "The stale warning wraps a long Audit Transaction summary label.",
-        note: "Keeps the complete long_string fixture visible without implying a live refresh.",
+        description: "The stale warning wraps a specific support inbox.",
         attributes: %{
           id: "stale-banner-story-single-long-object-label",
           as_of: stale.as_of,
-          object_label: Fixtures.sample("long_string")
+          object_label: "ticket replies from the North America support inbox"
         }
       }
     ]

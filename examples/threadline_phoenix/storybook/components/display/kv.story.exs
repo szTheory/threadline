@@ -8,20 +8,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.KvStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Key Value component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These variations render the production `Threadline.OperatorSurface.UI.Display.kv/1` with
-        ordinary, null-field, timezone-boundary, and long-value examples.
-
-        Fixture provenance: null, timezone, long, and non-ASCII values come from
-        `ThreadlinePhoenixWeb.Storybook.Fixtures`; ordinary values are fixed audit labels.
-
-        The static values illustrate formatting only; they do not read host records.
-
-        The null-field example spells the missing value as `null` and keeps an empty string as a
-        separate value. The timezone example preserves both the UTC and America/New_York text.
+        Record details keep each label with its value as the view narrows.
         """)
     }
   end
@@ -34,32 +29,30 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.KvStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent" class="tl-storybook-layout-row">
       <.psb-variation />
     </.threadline_preview>
     """
   end
 
   def variations do
+    ticket = Fixtures.acme_4521_transaction()
     null_fields = Fixtures.sample("null_fields")
     timezone = Fixtures.sample("timezone_boundary")
 
     [
       %Variation{
         id: :populated,
-        description: "Populated key/value metadata for an ordinary audit change.",
-        note: "Fixed labels keep the production definition-list layout easy to inspect.",
+        description: "ReplyDock ticket details",
         slots: [
-          "<:item key=\"Audit Action\">ticket.reopened</:item>",
-          "<:item key=\"Actor\">support.operator@example.invalid</:item>",
-          "<:item key=\"Subject\">ticket:4521</:item>"
+          ~s(<:item key="Audit Action"><code>#{ticket.audit_action}</code></:item>),
+          ~s(<:item key="User"><code>#{ticket.actor}</code></:item>),
+          ~s(<:item key="Subject"><code>ticket:4521</code></:item>)
         ]
       },
       %Variation{
         id: :null_fields,
         description: "Null and empty values remain visibly distinct.",
-        note:
-          "The null marker represents null_fields.previous; the adjacent empty value is an empty string.",
         slots: [
           "<:item key=\"Previous value\"><code>null</code></:item>",
           "<:item key=\"Current value\">#{null_fields.current}</:item>",
@@ -69,8 +62,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.KvStory do
       %Variation{
         id: :timezone_boundary,
         description: "UTC capture time and its local New York representation.",
-        note:
-          "Both strings come from the existing timezone_boundary fixture and retain their offsets.",
         slots: [
           "<:item key=\"Captured at (UTC)\"><code>#{timezone.utc}</code></:item>",
           "<:item key=\"Local time\"><code>#{timezone.local}</code></:item>"
@@ -79,7 +70,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.KvStory do
       %Variation{
         id: :long_values,
         description: "Long and non-ASCII metadata values at narrow widths.",
-        note: "Uses the exact long_string and non_ascii fixtures; values are not shortened.",
         slots: [
           "<:item key=\"Audit summary\">#{Fixtures.sample("long_string")}</:item>",
           "<:item key=\"Actor and reason\">#{Fixtures.sample("non_ascii")}</:item>"

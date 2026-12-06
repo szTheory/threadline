@@ -2,6 +2,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.OverlaysStory do
   use PhoenixStorybook.Story, :page
 
   def doc do
+    "Browse dialogs, drawers, and other overlays."
+  end
+
+  def source_doc do
     """
     Overlay component directory
 
@@ -28,7 +32,20 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.OverlaysStory do
 
   def render(assigns) do
     ~H"""
-    <div></div>
+    <nav aria-label="Related stories" class="psb psb-doc" data-storybook-guide>
+      <ul>
+        <li><a href="/dev/storybook/components/overlays/toast">Toast</a></li>
+        <li><a href="/dev/storybook/components/overlays/reconnect_banner">Reconnect Banner</a></li>
+        <li><a href="/dev/storybook/components/overlays/tooltip">Tooltip</a></li>
+        <li><a href="/dev/storybook/components/overlays/popover">Popover</a></li>
+        <li><a href="/dev/storybook/components/overlays/dropdown">Dropdown</a></li>
+        <li><a href="/dev/storybook/components/overlays/accordion">Accordion</a></li>
+        <li><a href="/dev/storybook/components/overlays/modal">Modal</a></li>
+        <li><a href="/dev/storybook/components/overlays/drawer">Drawer</a></li>
+        <li><a href="/dev/storybook/components/page/tabs">Tabs</a></li>
+        <li><a href="/dev/storybook/components/page/segmented_control">Segmented Control</a></li>
+      </ul>
+    </nav>
     """
   end
 

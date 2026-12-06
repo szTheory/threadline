@@ -109,9 +109,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
-    defp render_path(conn, path) do
-      {:ok, _view, html} = live(conn, path)
-      html
+    defp render_path(conn, path, redirects_remaining \\ 3) do
+      case live(conn, path) do
+        {:ok, _view, html} ->
+          html
+
+        {:error, {kind, %{to: to}}}
+        when kind in [:live_redirect, :redirect] and redirects_remaining > 0 ->
+          render_path(conn, to, redirects_remaining - 1)
+
+        result ->
+          flunk("Could not render #{path}: #{inspect(result)}")
+      end
     end
 
     # ----------------------------------------------------------------------

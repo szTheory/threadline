@@ -232,7 +232,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                      end
       end
 
-      test "mounted route set and HTTP export auth boundary stay explicit" do
+      test "root compatibility alias stays in the LiveView route set and HTTP export auth boundary stays explicit" do
         modules =
           Code.compile_quoted(
             quote do
@@ -281,6 +281,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           end)
           |> Enum.sort()
 
+        # Keep the legacy mount root as StartLive inside `live_session :threadline`.
+        # It redirects to Timeline after Auth.on_mount, so replacing it with an
+        # HTTP controller route would skip the shared LiveView authorization hook.
         assert live_routes ==
                  Enum.sort([
                    {"/threadline", Threadline.OperatorSurface.Live.StartLive, :index},

@@ -39,14 +39,16 @@ if Code.ensure_loaded?(Phoenix.Component) do
       <table class={["tl-table", "tl-table--responsive", @class]} {@rest}>
         <thead>
           <tr>
-            <th :for={col <- @col}><%= col.label %></th>
-            <th :if={@action != []} class="tl-table__actions"></th>
+            <th :for={col <- @col} scope="col"><%= col.label %></th>
+            <th :if={@action != []} class="tl-table__actions" scope="col">
+              <span class="tl-sr-only">Actions</span>
+            </th>
           </tr>
         </thead>
         <tbody id={@tbody_id} phx-update={@stream && "stream"}>
           <tr :for={row <- @data_rows} id={@row_id && @row_id.(row)} data-status={@row_status && @row_status.(row)}>
             <td :for={col <- @col} data-label={col.label}><%= render_slot(col, row) %></td>
-            <td :if={@action != []} class="tl-table__actions"><%= render_slot(@action, row) %></td>
+            <td :if={@action != []} class="tl-table__actions" data-label="Actions"><%= render_slot(@action, row) %></td>
           </tr>
         </tbody>
       </table>
@@ -122,7 +124,9 @@ if Code.ensure_loaded?(Phoenix.Component) do
         class={@class}
         {@rest}
       >
-        <:title :if={@title != []}><%= render_slot(@title) %></:title>
+        <:title>
+          <%= if @title != [], do: render_slot(@title), else: "Could not load audit data" %>
+        </:title>
         <%= render_slot(@inner_block) %>
         <:actions :if={@actions != []}><%= render_slot(@actions) %></:actions>
       </.empty_state>
@@ -159,10 +163,9 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
     def stale_banner(assigns) do
       ~H"""
-      <div class={["tl-alert", "tl-alert--warning", @class]} role="status" {@rest}>
-        <Icon.icon name={:refresh} class="tl-alert__icon" />
+      <Display.alert variant="warning" icon={:refresh} class={@class} {@rest}>
         Could not refresh - showing last known <%= @object_label %> from <%= @as_of || "the last successful refresh" %>. Retry.
-      </div>
+      </Display.alert>
       """
     end
 

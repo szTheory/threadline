@@ -8,6 +8,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Tabs component variations"),
       body:
@@ -16,8 +20,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory do
         tab and one selected panel per example.
 
         Fixture provenance: the selected Audit Action panel uses the shared `long_string` sample.
-        Selection is a rendered state; these static examples do not establish mounted navigation
-        or keyboard focus.
+        The shared interaction binding supports click, Left/Right Arrow, Home, and End; these
+        controls switch only the local static fixture and do not establish mounted routing.
         """)
     }
   end
@@ -30,7 +34,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory do
 
   def template do
     tabs_template(
-      "<div id=\"storybook-panel-action\" role=\"tabpanel\" aria-labelledby=\"storybook-tab-action\">Audit Action details</div>"
+      "<div id=\"storybook-panel-action\" role=\"tabpanel\" aria-labelledby=\"storybook-tab-action\" tabindex=\"0\">Audit Action details</div>"
     )
   end
 
@@ -41,8 +45,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory do
       %Variation{
         id: :default,
         description: "Tabs with Audit Action selected and its matching panel shown.",
-        note:
-          "The existing Storybook tab IDs and aria-controls relationships stay intact; inactive panel context is hidden.",
         attributes: %{"aria-label": "Audit navigation"},
         slots: [
           "<:tab id=\"storybook-tab-action\" controls=\"storybook-panel-action\" active>Audit Action</:tab>",
@@ -51,13 +53,13 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory do
         ],
         template:
           tabs_template("""
-          <div id="storybook-panel-action" role="tabpanel" aria-labelledby="storybook-tab-action">
+          <div id="storybook-panel-action" role="tabpanel" aria-labelledby="storybook-tab-action" tabindex="0">
             #{long_content}
           </div>
-          <div id="storybook-panel-change" role="tabpanel" aria-labelledby="storybook-tab-change" hidden>
+          <div id="storybook-panel-change" role="tabpanel" aria-labelledby="storybook-tab-change" tabindex="0">
             The recorded row changes belong to this Audit Transaction.
           </div>
-          <div id="storybook-panel-actor" role="tabpanel" aria-labelledby="storybook-tab-actor" hidden>
+          <div id="storybook-panel-actor" role="tabpanel" aria-labelledby="storybook-tab-actor" tabindex="0">
             The support operator initiated this action.
           </div>
           """)
@@ -65,8 +67,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory do
       %Variation{
         id: :alternate_selected,
         description: "Tabs with Audit Change selected and its matching panel shown.",
-        note:
-          "The active tab is the only tab at tabindex zero; no click handler or mounted route is simulated.",
         attributes: %{"aria-label": "Audit navigation"},
         slots: [
           "<:tab id=\"storybook-tab-action-alternate\" controls=\"storybook-panel-action-alternate\">Audit Action</:tab>",
@@ -75,13 +75,13 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory do
         ],
         template:
           tabs_template("""
-          <div id="storybook-panel-action-alternate" role="tabpanel" aria-labelledby="storybook-tab-action-alternate" hidden>
+          <div id="storybook-panel-action-alternate" role="tabpanel" aria-labelledby="storybook-tab-action-alternate" tabindex="0">
             Audit Action details.
           </div>
-          <div id="storybook-panel-change-alternate" role="tabpanel" aria-labelledby="storybook-tab-change-alternate">
+          <div id="storybook-panel-change-alternate" role="tabpanel" aria-labelledby="storybook-tab-change-alternate" tabindex="0">
             The selected panel shows recorded row changes.
           </div>
-          <div id="storybook-panel-actor-alternate" role="tabpanel" aria-labelledby="storybook-tab-actor-alternate" hidden>
+          <div id="storybook-panel-actor-alternate" role="tabpanel" aria-labelledby="storybook-tab-actor-alternate" tabindex="0">
             The support operator initiated this action.
           </div>
           """)
@@ -89,8 +89,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory do
       %Variation{
         id: :long_labels,
         description: "Tabs with longer labels and the execution context tab selected.",
-        note:
-          "Long labels remain complete and can wrap at narrow widths; panel IDs remain connected to their tabs.",
         attributes: %{"aria-label": "Audit navigation"},
         slots: [
           "<:tab id=\"storybook-tab-action-long\" controls=\"storybook-panel-action-long\">Audit Action context</:tab>",
@@ -99,13 +97,13 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory do
         ],
         template:
           tabs_template("""
-          <div id="storybook-panel-action-long" role="tabpanel" aria-labelledby="storybook-tab-action-long" hidden>
+          <div id="storybook-panel-action-long" role="tabpanel" aria-labelledby="storybook-tab-action-long" tabindex="0">
             Audit Action context.
           </div>
-          <div id="storybook-panel-change-long" role="tabpanel" aria-labelledby="storybook-tab-change-long" hidden>
+          <div id="storybook-panel-change-long" role="tabpanel" aria-labelledby="storybook-tab-change-long" tabindex="0">
             Audit Change history.
           </div>
-          <div id="storybook-panel-actor-long" role="tabpanel" aria-labelledby="storybook-tab-actor-long">
+          <div id="storybook-panel-actor-long" role="tabpanel" aria-labelledby="storybook-tab-actor-long" tabindex="0">
             The selected panel shows the actor and request context.
           </div>
           """)
@@ -115,7 +113,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory do
 
   defp tabs_template(panel_markup) do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent">
       <.psb-variation />
       #{panel_markup}
     </.threadline_preview>

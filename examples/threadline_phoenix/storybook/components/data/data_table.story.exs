@@ -3,24 +3,28 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
   defoverridable doc: 0
 
   alias PhoenixStorybook.Rendering.MarkdownRenderer
+  alias Threadline.OperatorSurface.Presentation
   alias Threadline.OperatorSurface.StressFixtures
   alias Threadline.OperatorSurface.UI
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Data Table component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These variations render the production `UI.Data.data_table/1` with empty, one-row,
-        many-row, repeated-label, long-value, and mixed-severity data. The production table uses
-        each column label for both its header and responsive cell label.
+        These variations render the production `UI.Data.data_table/1` with an empty table, a
+        ReplyDock ticket change, repeated operations, long values, and mixed row statuses. Each
+        column label supplies both its header and its responsive cell label.
 
-        Fixture provenance: the three deterministic Audit Change rows from the former Data Display
-        example, the canonical 25-row `state.many` StressFixtures data,
-        `Fixtures.sample("long_id")`, `Fixtures.sample("non_ascii")`,
-        `Fixtures.sample("null_fields")`, and `Fixtures.sample("timezone_boundary")`.
+        Fixture provenance: `Fixtures.acme_4521_transaction()`, the 25-row `state.many`
+        StressFixtures data, `Fixtures.sample("long_id")`, `Fixtures.sample("non_ascii")`,
+        `Fixtures.sample("mixed_severity")`, and `Fixtures.sample("timezone_boundary")`.
 
         These static rows do not query host data or establish mounted permissions.
         """)
@@ -28,7 +32,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
   end
 
   def function, do: &UI.Data.data_table/1
-  def container, do: {:div, class: "tl-table-wrap"}
+  def layout, do: :one_column
 
   def imports do
     [{Wrapper, [threadline_preview: 1]}]
@@ -36,8 +40,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
-      <.psb-variation />
+    <.threadline_preview theme_mode="storybook" surface="transparent" class="tl-storybook-data-table">
+      <div class="tl-table-wrap">
+        <.psb-variation />
+      </div>
     </.threadline_preview>
     """
   end
@@ -48,59 +54,59 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
 
     [
       %Variation{
-        id: :zero,
-        description: "Empty Audit Change table with its headers and no fabricated rows.",
-        note: "Uses an empty row list; zero is a real table state, not an empty-state component.",
-        attributes: table_attributes("zero", []),
-        slots: columns()
-      },
-      %Variation{
         id: :one,
-        description: "One existing system-actor Audit Change row.",
-        note:
-          "Shows row identity, danger severity, a null current value, and its local capture time.",
+        description: "Ticket #4521 changes from open to closed in one captured update.",
         attributes: table_attributes("one", [Enum.at(rows, 1)]),
         slots: columns()
       },
       %Variation{
         id: :many,
-        description: "All three deterministic Audit Change rows together.",
-        note: "Keeps the existing ticket, reply, and export rows with their original values.",
+        description: "The reply and ticket update captured by one transaction.",
         attributes: table_attributes("many", rows),
         slots: columns()
       },
       %Variation{
-        id: :repeated_labels,
-        description:
-          "Twenty-five synthetic Audit Changes share the `insert` label and keep distinct identities.",
-        note:
-          "Uses canonical `state.many` rows. The fixture supplies table, operation, actor, ID, and timestamp; its table value appears under Subject. Neutral row status is presentation-only; absent before/current values are labeled as not supplied.",
-        attributes: table_attributes("repeated-labels", repeated_label_rows),
+        id: :zero,
+        description: "No captured changes; the table keeps its headers without invented rows.",
+        attributes: table_attributes("zero", []),
         slots: columns()
+      },
+      %Variation{
+        id: :repeated_labels,
+        description: "A ReplyDock import adds 25 replies with distinct change IDs.",
+        attributes: table_attributes("repeated-labels", repeated_label_rows),
+        slots: repeated_label_columns()
       },
       %Variation{
         id: :long_values,
-        description: "The existing long identifier and non-ASCII actor in a single row.",
-        note: "Uses the first existing row without shortening its identifier or actor value.",
-        attributes: table_attributes("long-values", [List.first(rows)]),
-        slots: columns()
+        description:
+          "An imported reply carries a carrier request ID and a French delivery update.",
+        attributes: table_attributes("long-values", [long_value_row(rows)]),
+        slots: List.insert_at(columns(), 2, correlation_column())
       },
       %Variation{
         id: :mixed_severity,
-        description: "Warning, danger, and success rows retain their production status stripes.",
-        note: "The existing rows supply warning, danger, and success `data-status` values.",
-        attributes: table_attributes("mixed-severity", rows),
-        slots: columns()
+        description:
+          "Capture coverage, retention runs, and redaction checks need different follow-up.",
+        attributes:
+          table_attributes(
+            "mixed-severity",
+            severity_rows(),
+            "Illustrative system checks by status"
+          ),
+        slots: severity_columns()
       }
     ]
   end
 
-  defp table_attributes(variation, rows) do
+  defp table_attributes(variation, rows, aria_label \\ nil) do
     table_id = "data-table-story-single-#{variation}"
 
     %{
       id: table_id,
-      "aria-label": "Audit Change records: #{variation |> String.replace("-", " ")}",
+      "aria-label":
+        aria_label || "Audit Change records: #{variation |> String.replace("-", " ")}",
+      class: "tl-table--compact",
       tbody_id: "#{table_id}-body",
       rows: rows,
       row_id: fn row -> "#{table_id}-#{row.key}" end,
@@ -110,15 +116,39 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
 
   defp columns do
     [
-      "<:col :let={row} label=\"Audit Change\"><%= row.id %></:col>",
-      "<:col :let={row} label=\"Subject\"><%= row.subject %></:col>",
-      "<:col :let={row} label=\"Audit Action\"><%= row.action %></:col>",
-      "<:col :let={row} label=\"Actor\"><%= row.actor %></:col>",
-      "<:col :let={row} label=\"Severity\"><%= row.severity %></:col>",
-      "<:col :let={row} label=\"Previous value\"><%= row.previous || \"null\" %></:col>",
-      "<:col :let={row} label=\"Current value\"><%= row.current %></:col>",
-      "<:col :let={row} label=\"Captured at\"><%= row.captured_at %></:col>"
+      ~s|<:col :let={row} label="Operation"><Threadline.OperatorSurface.UI.Display.badge variant={row.operation_variant}>{row.operation}</Threadline.OperatorSurface.UI.Display.badge></:col>|,
+      ~s|<:col :let={row} label="Record"><code>{row.record}</code></:col>|,
+      ~s|<:col :let={row} label="Actor">{row.actor}</:col>|,
+      ~s|<:col :let={row} label="Captured at"><time datetime={row.captured_at} class="tl-table__date">{row.captured_label}</time></:col>|,
+      ~s|<:col :let={row} label="Before">{row.previous}</:col>|,
+      ~s|<:col :let={row} label="After">{row.current}</:col>|
     ]
+  end
+
+  defp severity_columns do
+    [
+      ~s|<:col :let={row} label="Check">{row.label}</:col>|,
+      ~s|<:col :let={row} label="Status"><Threadline.OperatorSurface.UI.Display.badge variant={row.severity}>{row.status}</Threadline.OperatorSurface.UI.Display.badge></:col>|,
+      ~s|<:col :let={row} label="Count"><span class="tl-table__number">{row.count}</span></:col>|
+    ]
+  end
+
+  defp repeated_label_columns do
+    [
+      change_id_column(),
+      ~s|<:col :let={row} label="Operation"><Threadline.OperatorSurface.UI.Display.badge variant="success">{String.capitalize(row.operation)}</Threadline.OperatorSurface.UI.Display.badge></:col>|,
+      ~s|<:col :let={row} label="Table"><code>{row.record}</code></:col>|,
+      ~s|<:col :let={row} label="Actor">{row.actor}</:col>|,
+      ~s|<:col :let={row} label="Captured at"><time datetime={row.captured_at} title={row.captured_at}>{row.captured_label}</time></:col>|
+    ]
+  end
+
+  defp change_id_column do
+    "<:col :let={row} label=\"Audit Change\"><code>{row.id}</code></:col>"
+  end
+
+  defp correlation_column do
+    ~s|<:col :let={row} label="Correlation ID"><code>{row.correlation}</code></:col>|
   end
 
   defp repeated_label_rows do
@@ -127,58 +157,75 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
     changes
     |> Enum.with_index(1)
     |> Enum.map(fn {change, index} ->
+      {:ok, captured_at, _offset} = DateTime.from_iso8601(change.changed_at)
+
       %{
         key: "state-many-#{index}",
         id: change.id,
-        subject: change.table,
-        action: change.operation,
+        operation: change.operation,
+        record: change.table,
         actor: change.actor,
         severity: "neutral",
-        previous: "not supplied",
-        current: "not supplied",
-        captured_at: change.changed_at
+        captured_at: change.changed_at,
+        captured_label: captured_label(captured_at)
       }
     end)
   end
 
-  defp rows do
-    null_fields = Fixtures.sample("null_fields")
-    timezone = Fixtures.sample("timezone_boundary")
+  defp severity_rows do
+    Fixtures.sample("mixed_severity")
+    |> Enum.with_index(1)
+    |> Enum.map(fn {row, index} ->
+      labels = %{"success" => "Passed", "warning" => "Review", "danger" => "Failed"}
+      Map.merge(row, %{key: "status-#{index}", status: Map.fetch!(labels, row.severity)})
+    end)
+  end
 
-    [
+  defp long_value_row(rows) do
+    rows
+    |> List.first()
+    |> Map.merge(%{
+      correlation: Fixtures.sample("long_id"),
+      current: "body: #{Fixtures.sample("non_ascii")}"
+    })
+  end
+
+  defp rows do
+    timezone = Fixtures.sample("timezone_boundary")
+    transaction = Fixtures.acme_4521_transaction()
+    {:ok, captured_at, _offset} = DateTime.from_iso8601(timezone.utc)
+
+    transaction.changes
+    |> Enum.with_index(1)
+    |> Enum.map(fn {change, index} ->
+      fields = change.fields
+
       %{
-        key: "row-1",
-        id: Fixtures.sample("long_id"),
-        subject: "ticket:4521",
-        action: "ticket.reopened",
-        actor: Fixtures.sample("non_ascii"),
-        severity: "warning",
-        previous: null_fields.previous,
-        current: "open",
-        captured_at: timezone.utc
-      },
-      %{
-        key: "row-2",
-        id: "chg_00000000-0000-4000-8000-182-data-display-2",
-        subject: "ticket_reply:991",
-        action: "reply.redacted",
-        actor: "system:policy",
-        severity: "danger",
-        previous: "visible",
-        current: null_fields.rendered,
-        captured_at: timezone.local
-      },
-      %{
-        key: "row-3",
-        id: "chg_00000000-0000-4000-8000-182-data-display-3",
-        subject: "audit_export:ndjson",
-        action: "export.downloaded",
-        actor: "support.operator@example.invalid",
-        severity: "success",
-        previous: "queued",
-        current: "downloaded",
-        captured_at: "2026-06-27T01:18:30Z"
+        key: "replydock-#{index}",
+        operation: change.operation |> Atom.to_string() |> String.capitalize(),
+        record: "#{change.table} · ticket:4521",
+        operation_variant: if(change.operation == :insert, do: "success", else: "info"),
+        actor: transaction.actor,
+        severity: "neutral",
+        previous:
+          if(change.operation == :insert,
+            do: "No prior row",
+            else: field_values(fields, :before_value)
+          ),
+        current: field_values(fields, :after_value),
+        captured_at: timezone.utc,
+        captured_label: captured_label(captured_at)
       }
-    ]
+    end)
+  end
+
+  defp captured_label(time) do
+    Presentation.human_time(time, now: DateTime.add(time, 1, :day))
+  end
+
+  defp field_values(fields, value_key) do
+    Enum.map_join(fields, "\n", fn field ->
+      "#{field.name}: #{Map.fetch!(field, value_key)}"
+    end)
   end
 end

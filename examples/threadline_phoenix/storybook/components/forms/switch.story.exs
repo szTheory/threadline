@@ -8,6 +8,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.SwitchStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Switch component variations"),
       body:
@@ -40,22 +44,18 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.SwitchStory do
       %Variation{
         id: :checked,
         description: "Checked switch for showing stale Timeline entries.",
-        note: "The current checked state and name come from the shared forms fixture.",
         attributes: %{id: "switch-story-single-checked", name: switch.name, value: true},
         template: switch_template(switch.label, "switch-story-single-checked")
       },
       %Variation{
         id: :unchecked,
         description: "Unchecked switch while hiding stale Timeline entries.",
-        note: "The unchecked state remains a native checkbox with `aria-checked=false`.",
         attributes: %{id: "switch-story-single-unchecked", name: switch.name, value: false},
         template: switch_template(switch.label, "switch-story-single-unchecked")
       },
       %Variation{
         id: :disabled,
         description: "Disabled switch while the source is reconnecting.",
-        note:
-          "Uses the existing disabled boundary fixture without implying a mounted connection.",
         attributes: %{
           id: "switch-story-single-disabled",
           name: switch.name,
@@ -69,9 +69,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.SwitchStory do
 
   defp switch_template(label, input_id) do
     """
-    <.threadline_preview theme="dark">
-      <label class="tl-switch-story-label" for="#{input_id}">#{label}</label>
-      <.psb-variation />
+    <.threadline_preview theme_mode="storybook" surface="transparent">
+      <div class="tl-field">
+        <.psb-variation />
+        <label class="tl-label" for="#{input_id}">#{label}</label>
+      </div>
     </.threadline_preview>
     """
   end

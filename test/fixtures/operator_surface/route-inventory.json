@@ -7,7 +7,7 @@
       "id": "route.home",
       "pattern": "/",
       "path": "/audit",
-      "seedResolution": "Manifest admin persona",
+      "seedResolution": "Manifest admin persona enters through the Timeline redirect",
       "role": "seeded-admin",
       "scope": "isolated-local-demo-database"
     },
@@ -197,7 +197,7 @@
     {
       "id": "control.coverage.navigate.5be8e5d6cf",
       "kind": "control",
-      "label": "coverage navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--quiet-primary\">"
+      "label": "coverage navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--secondary\">"
     },
     {
       "id": "control.coverage.navigate.f8d8d9e358",
@@ -512,7 +512,7 @@
     {
       "id": "control.policy-redaction.navigate.7a66b5c7b9",
       "kind": "control",
-      "label": "policy-redaction navigate={policy_path(@base_path, \"public\")} class=\"tl-button tl-button--quiet-primary\">"
+      "label": "policy-redaction navigate={policy_path(@base_path, \"public\")} inert={@static_preview} class=\"tl-button tl-button--secondary\">"
     },
     {
       "id": "control.policy-redaction.phx-submit.3b3e7b3381",
@@ -782,7 +782,7 @@
     {
       "id": "control.timeline-live.239.51cd35c57127",
       "kind": "control",
-      "label": "timeline-live href={\"#{@timeline_path}?#{@filter_query}\"} class=\"tl-button tl-button--secondary\">"
+      "label": "timeline-live href={\"#{@timeline_path}?#{@filter_query}\"} class=\"tl-button tl-button--secondary tl-button--compact\">"
     },
     {
       "id": "control.timeline.data-tl-copy.321f7208cf",

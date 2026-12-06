@@ -27,6 +27,7 @@
     gap: var(--tl-space-2);
     padding: var(--tl-space-1) 0;
     border-bottom: 0;
+    overflow-wrap: anywhere;
   }
 
   .tl-table--responsive td::before {
@@ -59,52 +60,8 @@
     transform: rotate(45deg);
   }
 
-  .tl-policy__summary-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--tl-space-2);
-    margin-top: var(--tl-space-2);
-  }
-
-  /* C5 — when redaction drift clears to zero, a Signal-Cyan thread draws
-   * across the "all clear" message: the consequential "trust restored"
-   * beat. One-shot, left-to-right, like the hero/journey signature. */
-  .tl-policy__success {
-    position: relative;
-    overflow: hidden;
-    margin: 0 0 var(--tl-space-4);
-    padding: var(--tl-space-3) var(--tl-space-4);
-    border: 1px solid var(--tl-color-success-border);
-    border-radius: var(--tl-radius-lg);
-    background: var(--tl-color-success-bg);
-    color: var(--tl-color-success-text);
-    font-size: var(--tl-font-size-label);
-    line-height: var(--tl-line-label);
-  }
-
-  .tl-policy__success::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 2px;
-    background: var(--tl-color-signal);
-    transform: scaleX(0);
-    transform-origin: left center;
-    animation: tl-thread-draw var(--tl-motion-slow) var(--tl-ease-out) 120ms both;
-  }
-
   .tl-job__actions {
     min-width: min(220px, 100%);
-  }
-
-  .tl-job__source {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--tl-space-2);
-    padding-top: var(--tl-space-2);
-    border-top: 1px solid var(--tl-color-border);
   }
 
   @media (max-width: 480px) {
@@ -133,30 +90,6 @@
       gap: var(--tl-space-1);
     }
 
-    .tl-toolbar.tl-timeline-command {
-      gap: var(--tl-space-1);
-      margin-bottom: var(--tl-space-2);
-      padding: var(--tl-space-2);
-    }
-
-    .tl-timeline-command__lede,
-    .tl-timeline-fact__detail {
-      display: none;
-    }
-
-    .tl-timeline-command .tl-filter-summary {
-      margin-top: 0;
-      padding: var(--tl-space-1);
-    }
-
-    .tl-timeline-command__facts {
-      display: none;
-    }
-
-    .tl-timeline-fact {
-      padding: var(--tl-space-1);
-    }
-
     .tl-filter-grid {
       gap: var(--tl-space-2);
       grid-template-columns: minmax(0, 1fr);
@@ -173,6 +106,10 @@
 
   /* Tablet enhancement layer starts at 768px: lift the phone refinements once there's room. */
   @media (min-width: 768px) {
+    .tl-summary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .tl-diff__row:has(> .tl-diff__arrow) {
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: start;
@@ -254,10 +191,6 @@
       min-height: var(--tl-control-height-compact);
     }
 
-    .tl-timeline-command__facts {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .tl-filter-grid--primary {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -269,38 +202,12 @@
 
   /* Desktop dense/operator layer starts at 1280px: full multi-column layout and sticky chrome. */
   @media (min-width: 1280px) {
-    /* Keep the reading columns usable. The existing table wrapper owns
-       horizontal scrolling when their combined minimum exceeds the host. */
-    .tl-table--retention td[data-label="Run"] {
-      min-width: 240px;
-    }
-
-    .tl-table--retention td[data-label="Outcome"] {
-      min-width: 260px;
-    }
-
-    .tl-timeline-command__facts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
     .tl-page {
       padding: var(--tl-space-4);
     }
 
     .tl-home__hero {
       padding: var(--tl-space-10) 0 var(--tl-space-6);
-    }
-
-    .tl-home__cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .tl-home__earned-flow {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .tl-home__card {
-      padding: var(--tl-space-6);
     }
 
     .tl-stress__metrics {
@@ -319,23 +226,12 @@
       justify-content: flex-end;
     }
 
-    .tl-toolbar {
-      position: sticky;
-      padding: var(--tl-space-4);
-    }
-
     .tl-toolbar.tl-timeline-command {
       position: static;
-      padding: var(--tl-space-3);
-    }
-
-    .tl-timeline-command__summary {
-      grid-template-columns: minmax(240px, .85fr) minmax(0, 1.15fr);
-      align-items: center;
     }
 
     .tl-filter-grid--primary {
-      grid-template-columns: minmax(178px, .8fr) minmax(178px, .8fr) minmax(180px, 1fr) minmax(240px, 1.3fr);
+      grid-template-columns: minmax(240px, 1.3fr) minmax(180px, 1fr) minmax(216px, .8fr) minmax(216px, .8fr);
     }
 
     .tl-toolbar__actions {
@@ -368,8 +264,6 @@
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    .tl-job__meta,
-    .tl-summary-grid,
     .tl-journey-rail {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -432,21 +326,12 @@
       min-height: auto;
     }
 
-    .tl-kv__row {
-      grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
-      gap: var(--tl-space-3);
-    }
-
     .tl-record-card {
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
     .tl-record-card__actions {
       justify-content: flex-end;
-    }
-
-    .tl-job__source {
-      justify-content: space-between;
     }
 
     .tl-table-wrap .tl-table--responsive {
@@ -573,14 +458,22 @@
 
   /* A wide viewport can still mount Admin in a narrow host slot. Choose
      control tracks from their available width without clipping the host.
-     Four desktop track minima plus three gaps require 812px of content. */
-  @container tl-timeline-controls (max-width: 812px) {
-    .tl-timeline-command__summary,
-    .tl-timeline-command__facts,
+     Four desktop track minima plus three gaps require 888px of content. */
+  @container tl-timeline-controls (max-width: 888px) {
     .tl-filter-grid--primary,
     .tl-filter-grid--advanced,
     .tl-timeline-command__utilities {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @container tl-timeline-controls (480px <= width <= 888px) {
+    .tl-filter-grid--primary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tl-filter-grid--primary > .tl-filter-actions {
+      grid-column: 1 / -1;
     }
   }
 
@@ -589,6 +482,7 @@
      layout rules to the real operator surface and let the preview flow naturally. */
   .threadline-ui[data-threadline-storybook-preview="true"] {
     display: block;
+    width: 100%;
     min-height: 0;
     grid-template-columns: none;
     grid-template-rows: none;
@@ -605,10 +499,6 @@
     grid-column: auto;
     grid-row: auto;
     min-width: 0;
-  }
-
-  .threadline-ui[data-threadline-storybook-preview="true"] .tl-toolbar {
-    position: static;
   }
 
   @media (max-width: 480px) {

@@ -8,7 +8,7 @@ defmodule Threadline.OperatorSurface.UIStressTest do
   describe "permutations" do
     test "validates full matrix of component instances" do
       # Button permutations
-      for variant <- ~w(primary secondary quiet-primary danger ghost icon) do
+      for variant <- ~w(primary secondary danger ghost icon) do
         assigns = %{variant: variant}
 
         html =
@@ -47,22 +47,6 @@ defmodule Threadline.OperatorSurface.UIStressTest do
 
         assert html =~ "tl-alert"
         assert html =~ "tl-alert--#{variant}"
-      end
-
-      # Card permutations
-      for variant <- [nil, "danger", "warning", "success", "info", "signal"] do
-        assigns = %{variant: variant}
-
-        html =
-          rendered_to_string(~H"""
-          <UI.Display.card variant={@variant}>Card</UI.Display.card>
-          """)
-
-        assert html =~ "tl-card"
-
-        if variant do
-          assert html =~ "tl-card--#{variant}"
-        end
       end
 
       # Stat tile permutations

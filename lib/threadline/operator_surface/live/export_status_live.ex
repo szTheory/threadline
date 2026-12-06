@@ -180,12 +180,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               </:lede>
             </UI.Page.page_header>
 
-            <div :if={Phoenix.Flash.get(@flash, :info)} class="tl-alert tl-alert--success" role="status">
+            <UI.Display.alert :if={Phoenix.Flash.get(@flash, :info)} variant="success">
               <%= Phoenix.Flash.get(@flash, :info) %>
-            </div>
-            <div :if={Phoenix.Flash.get(@flash, :error)} class="tl-alert tl-alert--error" role="alert">
+            </UI.Display.alert>
+            <UI.Display.alert :if={Phoenix.Flash.get(@flash, :error)} variant="error">
               <%= Phoenix.Flash.get(@flash, :error) %>
-            </div>
+            </UI.Display.alert>
 
             <.workflow_summary
               :if={@workflow_summary}
@@ -207,38 +207,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <% end %>
 
             <%= if @jobs_state == :loading do %>
-              <p class="tl-status" role="status" aria-live="polite">Loading export jobs…</p>
+              <Components.history_loading />
             <% else %>
             <%= if @jobs_state == :scoped_unavailable do %>
               <Components.scoped_history_unavailable base_path={@base_path} />
             <% else %>
             <%= if @jobs_state == :error do %>
-              <div class="tl-alert tl-alert--error" role="alert">
-                <%= if @jobs_error == :actor_unavailable do %>
-                  Export history is unavailable because this session has no identifiable actor.
-                <% else %>
-                  Export history could not be loaded. Your saved jobs are unchanged; try refreshing this page.
-                <% end %>
-                <button type="button" class="tl-button tl-button--secondary" phx-click="refresh_jobs">
-                  Refresh export history
-                </button>
-              </div>
+              <Components.history_error actor_unavailable={@jobs_error == :actor_unavailable} />
             <% else %>
             <%= if not @has_jobs do %>
-              <UI.Data.empty_state variant="never" role="status" icon={:history}>
-                <:title>No export jobs</:title>
-                Start an export from Timeline to see its status here.
-                <:actions>
-                  <.link navigate={"#{@base_path}/timeline"} class="tl-button tl-button--secondary">
-                    <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
-                    Open timeline
-                  </.link>
-                </:actions>
-              </UI.Data.empty_state>
+              <Components.history_empty base_path={@base_path} />
             <% else %>
               <Components.job_history
-                jobs_count={@jobs_count}
-                default_limit={@default_limit}
                 job_groups={@job_groups}
                 base_path={@base_path}
               />
@@ -334,11 +314,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   </:item>
                 </UI.Display.kv>
 
-                <div :if={@timeline_export_context.status == :invalid} class="tl-alert tl-alert--error" role="alert">
+                <UI.Display.alert :if={@timeline_export_context.status == :invalid} variant="error">
                   <strong>Timeline export context could not be applied.</strong>
                   Fix the Timeline filters, then carry them to Exports again.
                   <span><%= @timeline_export_context.error %></span>
-                </div>
+                </UI.Display.alert>
               </section>
       """
     end
@@ -377,11 +357,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   </:item>
                 </UI.Display.kv>
 
-                <div :if={@evidence_export_context.status == :invalid} class="tl-alert tl-alert--error" role="alert">
+                <UI.Display.alert :if={@evidence_export_context.status == :invalid} variant="error">
                   <strong>Evidence context could not be applied.</strong>
                   Return to Evidence, then carry the Evidence context to Exports again.
                   <span><%= @evidence_export_context.error %></span>
-                </div>
+                </UI.Display.alert>
               </section>
       """
     end

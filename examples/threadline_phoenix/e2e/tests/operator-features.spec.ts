@@ -206,7 +206,7 @@ test.describe("operator surface — pass-3 features", () => {
     await login(page, supportEmail);
     await page.goto("/audit/timeline");
     await expect(page.getByTestId("operator-scope")).toBeVisible();
-    await expect(page.getByText("Scoped view")).toBeVisible();
+    await expect(page.getByText("Limited record access")).toBeVisible();
   });
 
   test("support user sees governance and export surfaces as unavailable without enabled controls", async ({

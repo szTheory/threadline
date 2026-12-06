@@ -263,7 +263,7 @@ async function openTimelineAdvancedFilters(page: Page) {
     return;
   }
 
-  await page.getByRole("button", { name: "Filters" }).first().click();
+  await page.getByRole("button", { name: /^More filters(?: \d+)?$/i }).first().click();
   await expect(drawer).toBeVisible();
 }
 
@@ -377,7 +377,7 @@ test.describe("operator accessibility baseline", () => {
     }
   });
 
-  test("exposes keyboard focus, skip link, nav state, and Home form names", async ({
+  test("exposes keyboard focus, skip link, nav state, and Timeline form names", async ({
     page,
   }) => {
     await page.goto("/audit");
@@ -394,33 +394,16 @@ test.describe("operator accessibility baseline", () => {
     const shellNav = page.getByTestId("operator-nav-shell");
     await expect(shellNav).toBeVisible();
     await expect(shellNav).toHaveAttribute("aria-label", "Audit navigation");
-    await expect(page.getByTestId("operator-nav-overview")).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(
-      page.getByRole("status", { name: "System health" }),
-    ).toBeVisible();
-
-    await expect(
-      page.locator("#tl-record-lookup").getByLabel("Table"),
-    ).toBeVisible();
-    await expect(
-      page.locator("#tl-record-lookup").getByLabel("Record id"),
-    ).toBeVisible();
-    await expect(
-      page
-        .locator("#tl-record-lookup")
-        .getByRole("button", { name: "Open row history" }),
-    ).toBeVisible();
-    await expect(
-      page.locator("#tl-correlation-lookup").getByLabel("Correlation id"),
-    ).toBeVisible();
-    await expect(
-      page
-        .locator("#tl-correlation-lookup")
-        .getByRole("button", { name: "Open the timeline" }),
-    ).toBeVisible();
+    await expect(page.getByTestId("operator-nav-overview")).toHaveCount(0);
+    const lookup = page.locator(".tl-timeline-record-lookup");
+    const recordLookupToggle = lookup.locator("summary");
+    await recordLookupToggle.focus();
+    await expectFocused(recordLookupToggle);
+    await page.keyboard.press("Enter");
+    await expect(lookup.getByLabel("Table")).toBeVisible();
+    await expect(lookup.getByLabel("Record id")).toBeVisible();
+    await expect(lookup.getByRole("button", { name: "Open record history" })).toBeVisible();
+    await expect(page.locator("#timeline-filters").getByLabel("Correlation ID")).toBeVisible();
 
     await page.goto("/audit/timeline");
     await expect(page.locator("#filter-from")).toHaveValue(
@@ -575,14 +558,14 @@ test.describe("operator accessibility baseline", () => {
 
     const appearance = async () =>
       page.locator(".threadline-ui").evaluate((root) => {
-        const card = root.querySelector(".tl-home__card");
-        if (!(card instanceof HTMLElement)) throw new Error("Home card missing");
+        const filter = root.querySelector("#filter-correlation-id");
+        if (!(filter instanceof HTMLElement)) throw new Error("Timeline correlation input missing");
         const rootStyle = getComputedStyle(root);
-        const cardStyle = getComputedStyle(card);
+        const filterStyle = getComputedStyle(filter);
         return {
           background: rootStyle.backgroundColor,
           foreground: rootStyle.color,
-          border: cardStyle.borderTopColor,
+          border: filterStyle.borderTopColor,
         };
       });
 
@@ -602,7 +585,7 @@ test.describe("operator accessibility baseline", () => {
       "system",
     );
 
-    await page.getByRole("link", { name: "Open the timeline" }).click();
+    await page.getByTestId("operator-nav-timeline").click();
     await expect(page.locator(".threadline-ui")).toHaveAttribute(
       "data-tl-theme",
       "system",
@@ -649,7 +632,7 @@ test.describe("operator accessibility baseline", () => {
   }) => {
     await page.goto("/audit/timeline");
 
-    for (const label of ["From", "To", "Table", "Correlation id"]) {
+    for (const label of ["From", "To", "Table", "Correlation ID"]) {
       await expect(page.getByLabel(label, { exact: true })).toBeVisible();
     }
 
@@ -665,7 +648,7 @@ test.describe("operator accessibility baseline", () => {
     expect(timelineText).not.toMatch(/\bPACKAGE\b/);
 
     const correlationFilter = page
-      .getByLabel("Correlation id", {
+      .getByLabel("Correlation ID", {
         exact: true,
       })
       .filter({ visible: true })
@@ -832,9 +815,10 @@ test.describe("operator accessibility baseline", () => {
         const banner = page.locator(".tl-reconnect-banner");
         await expect(banner).toBeVisible();
         await expect(banner).toHaveAttribute("role", "status");
-        await expect(banner.locator(".tl-reconnect-banner__reconnecting")).toHaveText(
-          "Reconnecting. Actions will remain unavailable until current status is refreshed.",
+        await expect(banner.locator(".tl-reconnect-banner__lost")).toHaveText(
+          "Connection lost. Data may be out of date. Actions are paused.",
         );
+        await expect(banner.locator(".tl-reconnect-banner__reconnecting")).toBeHidden();
         await expect(queue).toBeDisabled();
         await expect(main).toBeVisible();
         await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe("tl-main");
@@ -1125,7 +1109,12 @@ test.describe("operator accessibility baseline", () => {
 
     const tooltipTrigger = page.getByText("Hover Tooltip");
     await expect(tooltipTrigger).toBeVisible();
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "stress-tooltip");
+    await expect(page.locator("#stress-tooltip")).toBeHidden();
+    await tooltipTrigger.hover();
     await expect(page.getByRole("tooltip")).toContainText("Tooltip content");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#stress-tooltip")).toBeHidden();
 
     const errorSummary = page.getByRole("alert", {
       name: "There is a problem",
@@ -1325,21 +1314,21 @@ test.describe("operator accessibility baseline", () => {
     page,
   }, testInfo) => {
     await page.goto("/audit");
-    const homeSnapshot = await expectAriaSnapshotContains(
+    await page.locator(".tl-timeline-record-lookup summary").click();
+    const landingSnapshot = await expectAriaSnapshotContains(
       page.locator("#tl-main"),
       [
         '- main:',
-        'heading "Follow what happened."',
-        'status "System health"',
-        'link "Open the timeline"',
+        'heading "Timeline"',
+        'textbox "Correlation ID"',
         'combobox "Table"',
         'textbox "Record id"',
-        'button "Open row history"',
+        'button "Open record history"',
       ],
       { depth: 6 },
     );
-    await testInfo.attach("home-main-aria-snapshot", {
-      body: homeSnapshot,
+    await testInfo.attach("timeline-landing-aria-snapshot", {
+      body: landingSnapshot,
       contentType: "text/plain",
     });
 
@@ -1349,14 +1338,14 @@ test.describe("operator accessibility baseline", () => {
     const timelineSnapshot = await expectAriaSnapshotContains(
       page.locator("#tl-main"),
       [
-        'region "Investigate audit activity"',
-        'heading "Investigate audit activity" [level=1]',
+        'region "Timeline"',
+        'heading "Timeline" [level=1]',
         '- search:',
-        'group "Search"',
+        'group "Search Timeline (dates in UTC)"',
         'textbox "From"',
         'textbox "To"',
         'combobox "Table"',
-        'textbox "Correlation id"',
+        'textbox "Correlation ID"',
         'button "Apply"',
         'status:',
       ],

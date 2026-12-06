@@ -142,14 +142,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <.render_invalid_schema schema={@schema_param} form_error={@form_error} base_path={@base_path} />
             <% else %>
               <%= if unavailable_selected_schema?(@coverage_for_schema) do %>
-                <div class="tl-alert tl-alert--error" role="alert" data-testid="coverage-unavailable">
+                <UI.Display.alert variant="error" data-testid="coverage-unavailable">
                   Coverage could not be read for schema <%= @schema_param %>. Retry the inspection. No coverage result is confirmed.
-                </div>
+                </UI.Display.alert>
               <% else %>
                 <%= if stale_selected_schema?(@coverage_for_schema) do %>
-                  <div class="tl-alert tl-alert--warning" role="status">
+                  <UI.Display.alert variant="warning">
                     Showing last successful inspection from <%= last_label(@coverage_for_schema.last_checked_at) %>. The current refresh failed; these rows may be stale.
-                  </div>
+                  </UI.Display.alert>
                 <% end %>
 
                 <Components.coverage_verdict snapshot={@coverage_for_schema} schema={@schema_param} />
@@ -199,16 +199,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               </:meta>
               <:actions>
                 <.schema_form schema={@schema_param} available_schemas={@available_schemas} />
-                <button
-                  type="button"
+                <UI.Actions.button
+                  icon={:refresh}
                   phx-click="refresh"
-                  class="tl-button tl-button--quiet-primary"
                   disabled={not is_nil(@form_error)}
-                  aria-disabled={not is_nil(@form_error)}
                 >
-                  <Threadline.OperatorSurface.Components.Icon.icon name={:refresh} class="tl-button__icon" />
                   Refresh coverage
-                </button>
+                </UI.Actions.button>
               </:actions>
             </UI.Page.page_header>
       """
@@ -218,7 +215,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:schema_param, :string, required: true)
     attr(:base_path, :string, required: true)
 
-    defp coverage_table(assigns) do
+    attr(:static_preview, :boolean, default: false)
+
+    def coverage_table(assigns) do
       ~H"""
                 <div class="tl-table-wrap" data-testid="coverage-table">
                   <table aria-label={"Coverage for schema #{@schema_param}"} class="tl-table tl-table--coverage tl-table--compact tl-table--sticky tl-table--actionable tl-table--responsive">
@@ -273,7 +272,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                           <td data-label="SOURCE">trigger present</td>
                           <td data-label="Actions" class="tl-table__actions">
                             <div class="tl-coverage-actions">
-                              <.link navigate={timeline_table_path(@base_path, table, @schema_param)} class="tl-button tl-button--compact tl-button--quiet-primary">
+                              <.link inert={@static_preview} navigate={timeline_table_path(@base_path, table, @schema_param)} class="tl-button tl-button--compact tl-button--ghost">
                                 <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
                                 View activity
                               </.link>
@@ -293,13 +292,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp render_invalid_schema(assigns) do
       ~H"""
-      <div class="tl-alert tl-alert--error" role="alert">
+      <UI.Display.alert variant="error">
         <p><%= @form_error %></p>
         <p>Choose a schema from the list or use public schema.</p>
-        <.link navigate={coverage_path(@base_path, "public")} class="tl-button tl-button--quiet-primary">
+        <.link navigate={coverage_path(@base_path, "public")} class="tl-button tl-button--secondary">
           Use public schema
         </.link>
-      </div>
+      </UI.Display.alert>
       """
     end
 
@@ -307,15 +306,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:available_schemas, :list, default: [])
 
     defp schema_form(assigns) do
+      assigns =
+        assign(
+          assigns,
+          :options,
+          Enum.map(schema_options(assigns.available_schemas, assigns.schema), &{&1, &1})
+        )
+
       ~H"""
       <form phx-submit="select-schema" class="tl-schema-picker" aria-label="Coverage schema">
-        <label class="tl-schema-picker__label" for="coverage-schema">Schema</label>
-        <select id="coverage-schema" name="schema" class="tl-control tl-schema-picker__control">
-          <option :for={option <- schema_options(@available_schemas, @schema)} value={option} selected={option == @schema}>
-            <%= option %>
-          </option>
-        </select>
-        <button type="submit" class="tl-button tl-button--quiet-primary">Apply schema</button>
+        <UI.Form.label for="coverage-schema">Schema</UI.Form.label>
+        <UI.Form.input id="coverage-schema" name="schema" type="select" options={@options} value={@schema} class="tl-schema-picker__control" />
+        <UI.Actions.button type="submit" variant="primary">Apply schema</UI.Actions.button>
       </form>
       """
     end

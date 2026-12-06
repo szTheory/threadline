@@ -3,21 +3,23 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.AlertStory do
   defoverridable doc: 0
 
   alias PhoenixStorybook.Rendering.MarkdownRenderer
+  alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
   alias Threadline.OperatorSurface.UI
-  alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Alert component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These examples render production `Threadline.OperatorSurface.UI.Display.alert/1` messages.
-        Each alert keeps its semantic role and spells out the severity in its content.
-
-        The long message combines deterministic samples from the shared
-        `ThreadlinePhoenixWeb.Storybook.Fixtures`. Static alerts do not report a live host
-        request or database result.
+        These examples use the production `Threadline.OperatorSurface.UI.Display.alert/1`.
+        Errors use `role=alert`; informational, warning, and success messages use `role=status`.
+        Color is a secondary cue.
+        Examples are fixed fixtures and do not report a live request or database result.
         """)
     }
   end
@@ -30,54 +32,52 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.AlertStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent" class="tl-storybook-alert">
       <.psb-variation />
     </.threadline_preview>
     """
   end
 
   def variations do
-    long_text = Enum.join([Fixtures.sample("long_string"), Fixtures.sample("non_ascii")], " — ")
-
     [
       %Variation{
         id: :info,
-        description: "Informational alert with an explicit information label.",
-        note: "This fixture demonstrates the production info severity and role=alert semantics.",
+        description: "Large export",
         attributes: %{variant: "info"},
-        slots: ["Info: The audit transaction is ready to review."]
+        slots: ["Large export — will stream in chunks."]
       },
       %Variation{
         id: :warning,
-        description: "Warning alert with an explicit warning label.",
-        note:
-          "This fixture demonstrates the production warning severity without simulating refresh.",
+        description: "Export limit reached",
         attributes: %{variant: "warning"},
-        slots: ["Warning: The source is reconnecting; the last known timeline remains visible."]
+        slots: [
+          "Truncated to first 10,000 rows. Use <code>mix threadline.export --max-rows N</code> for the full window."
+        ]
       },
       %Variation{
         id: :success,
-        description: "Success alert with a completed export message.",
-        note:
-          "This fixture demonstrates the production success severity; no download is started.",
+        description: "Export queued",
         attributes: %{variant: "success"},
-        slots: ["Success: The Evidence export is ready for review."]
+        slots: ["Export queued. You can follow its status here."]
       },
       %Variation{
         id: :error,
-        description: "Error alert with an explicit error label and next step.",
-        note:
-          "This fixture demonstrates the production error severity and retains a useful next step.",
+        description: "Export history unavailable",
         attributes: %{variant: "error"},
-        slots: ["Error: The audit record could not be loaded. Retry from the mounted screen."]
+        slots: [
+          "Export history could not be loaded. Your saved jobs are unchanged; try refreshing this page."
+        ]
       },
       %Variation{
         id: :long_text,
-        description: "Long alert with Unicode content and natural wrapping.",
-        note:
-          "Combines the existing long_string and non_ascii fixtures; this static message does not claim a host request failed.",
-        attributes: %{variant: "warning"},
-        slots: ["Warning: #{long_text}"]
+        description: "Unaudited table with a long name",
+        attributes: %{variant: "info"},
+        slots: [
+          Helpers.unknown_table_message("東京_support_ticket_delivery_attempts_archive", [
+            "ticket_replies",
+            "tickets"
+          ])
+        ]
       }
     ]
   end

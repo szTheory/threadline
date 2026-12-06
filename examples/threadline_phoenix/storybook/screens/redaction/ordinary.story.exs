@@ -6,6 +6,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory do
   alias Threadline.OperatorSurface.Live.PolicyRedactionLive
 
   def doc do
+    "Compare the redaction policy with the triggers installed on each table."
+  end
+
+  def source_doc do
     """
     Ordinary redaction policy comparison
 
@@ -27,7 +31,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory do
     assigns = assign(assigns, :fixture, Fixtures.redaction_inspection(:ordinary))
 
     ~H"""
-    <.threadline_preview theme_mode="storybook" surface="theme">
+    <.operator_screen current={:policy} coverage_enabled policy_enabled evidence_enabled exports_enabled id_prefix="redaction-screen">
       <PolicyRedactionLive.inspection
         report={@fixture.report}
         schema={@fixture.schema}
@@ -40,7 +44,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory do
         open_policy_details={true}
         static_preview={true}
       />
-    </.threadline_preview>
+    </.operator_screen>
     """
   end
 end

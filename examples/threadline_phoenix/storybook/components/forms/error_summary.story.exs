@@ -8,6 +8,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorSummaryStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Error Summary component variations"),
       body:
@@ -18,7 +22,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorSummaryStory do
 
         Fixture provenance: the ordinary retention message uses
         `Fixtures.component_assigns("forms").error`; the long state uses
-        `Fixtures.sample("long_string")`.
+        a host-configured 90-day policy.
         """)
     }
   end
@@ -38,7 +42,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorSummaryStory do
     retention_id = "#{prefix}-retention-policy"
 
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent">
       <.psb-variation />
       <div class="tl-field">
         <label class="tl-label" for="#{action_id}">Audit Action</label>
@@ -46,7 +50,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorSummaryStory do
       </div>
       <div class="tl-field">
         <label class="tl-label" for="#{retention_id}">Retention policy</label>
-        <input id="#{retention_id}" name="retention_policy" type="text" value="standard" class="tl-control" />
+        <input id="#{retention_id}" name="retention_policy" type="text" value="policy.unknown" class="tl-control" />
       </div>
     </.threadline_preview>
     """
@@ -54,7 +58,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorSummaryStory do
 
   def variations do
     forms = Fixtures.component_assigns("forms")
-    long_error = "Retention policy review: #{Fixtures.sample("long_string")}"
+
+    long_error =
+      "Enter the policy name configured by your host. For the standard 90-day policy, enter support-history-90d."
+
     one_error_prefix = "error-summary-story-single-one-error"
     multiple_errors_prefix = "error-summary-story-single-multiple-errors"
     long_error_prefix = "error-summary-story-single-long-error"
@@ -63,8 +70,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorSummaryStory do
       %Variation{
         id: :one_error,
         description: "One linked validation message for the Audit Action field.",
-        note:
-          "The local Audit Action control is the target; the story makes no focus or submission claim.",
         attributes: %{
           errors: [
             {"#{one_error_prefix}-audit-action", "Choose an Audit Action before continuing."}
@@ -75,7 +80,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorSummaryStory do
       %Variation{
         id: :multiple_errors,
         description: "Two linked messages with a custom summary title.",
-        note: "Each summary link points to a visible local target control in this preview.",
         attributes: %{
           errors: [
             {"#{multiple_errors_prefix}-audit-action",
@@ -89,7 +93,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorSummaryStory do
       %Variation{
         id: :long_error,
         description: "Long retention guidance remains linked to its field.",
-        note: "Uses the shared long_string sample to inspect message wrapping at narrow widths.",
         attributes: %{errors: [{"#{long_error_prefix}-retention-policy", long_error}]},
         slots: ["<:title>Review the retention policy value</:title>"],
         template: error_summary_template(long_error_prefix)

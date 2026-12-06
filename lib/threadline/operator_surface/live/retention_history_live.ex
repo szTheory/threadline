@@ -345,65 +345,39 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       >
           <span hidden data-tl-mutation-revision={@mutation_revision}></span>
           <%= if @threadline_policy_enabled do %>
-            <UI.Page.page_header title="Retention window">
-              <:lede>Review retention window pruning runs, failures, and evidence before triggering another destructive retention pass.</:lede>
-              <:actions>
-                <.link :if={@retention_actions.evidence_path} navigate={@retention_actions.evidence_path} class="tl-button tl-button--compact tl-button--secondary">
-                  <Threadline.OperatorSurface.Components.Icon.icon name={:evidence} class="tl-button__icon" />
-                  Review evidence
-                </.link>
-              </:actions>
-            </UI.Page.page_header>
-
-            <div class="tl-stack tl-stack--stack">
-            <section class="tl-card" data-testid="retention-scope">
-              <p class="tl-card__body"><%= @prune_copy.scope_explanation %></p>
-            </section>
-
-            <div :if={Phoenix.Flash.get(@flash, :error)} class="tl-alert tl-alert--error" role="alert">
-              <%= Phoenix.Flash.get(@flash, :error) %>
-            </div>
-            <div :if={Phoenix.Flash.get(@flash, :info)} class="tl-alert tl-alert--success" role="status">
-              <%= Phoenix.Flash.get(@flash, :info) %>
-            </div>
-
-            <Components.retention_preview preview={@preview} state={@preview_state} />
-            <div class="tl-page__actions">
-              <button type="button" class="tl-button tl-button--secondary" phx-click="preview_retention" disabled={@preview_state == :loading or @prune_submitting} data-tl-mutating data-tl-server-disabled={if(@preview_state == :loading or @prune_submitting, do: "true", else: "false")} phx-disable-with="Generating preview…">Preview retention</button>
-              <button :if={@preview_state == :ready} type="button" class="tl-button tl-button--secondary" phx-click={JS.push_focus(to: "button[phx-click='preview_retention']") |> JS.push("open_prune_modal")} disabled={@prune_submitting}>Review and confirm</button>
-            </div>
-
-            <%= case @runs_state do %>
-              <% :loading -> %>
-                <UI.Data.loading_state>Loading retention runs…</UI.Data.loading_state>
-              <% :error -> %>
-                <UI.Data.error_state>
-                  <:title>Retention history could not be loaded</:title>
-                  The saved runs are unchanged. Refresh to check their current status.
-                  <:actions>
-                    <button type="button" class="tl-button tl-button--secondary" phx-click="refresh_runs">
-                      <Threadline.OperatorSurface.Components.Icon.icon name={:refresh} class="tl-button__icon" />
-                      Refresh retention history
-                    </button>
-                  </:actions>
-                </UI.Data.error_state>
-              <% :empty -> %>
-                <UI.Data.empty_state variant="never" role="status">
-                  <:title>No retention runs</:title>
-                  A run will appear here after a confirmed prune or scheduled retention operation.
-
-                </UI.Data.empty_state>
-              <% :loaded -> %>
-                <Components.run_history
-                  retention_summary={@retention_summary}
-                  retention_actions={@retention_actions}
-                  runs={@streams.runs}
-                  runs_count={@runs_count}
-                  default_limit={@default_limit}
-                />
-            <% end %>
-
-            </div>
+            <Components.retention_page
+              preview={@preview}
+              preview_state={@preview_state}
+              runs_state={@runs_state}
+              retention_summary={@retention_summary}
+              retention_actions={@retention_actions}
+              runs={@streams.runs}
+              runs_count={@runs_count}
+              default_limit={@default_limit}
+            >
+              <:notice :if={Phoenix.Flash.get(@flash, :error) || Phoenix.Flash.get(@flash, :info)}>
+                <UI.Display.alert :if={Phoenix.Flash.get(@flash, :error)} variant="error">
+                  {Phoenix.Flash.get(@flash, :error)}
+                </UI.Display.alert>
+                <UI.Display.alert :if={Phoenix.Flash.get(@flash, :info)} variant="success">
+                  {Phoenix.Flash.get(@flash, :info)}
+                </UI.Display.alert>
+              </:notice>
+              <:preview_action>
+                <button type="button" class={["tl-button", if(@preview_state == :ready, do: "tl-button--secondary", else: "tl-button--primary")]} phx-click="preview_retention" disabled={@preview_state == :loading or @prune_submitting} data-tl-mutating data-tl-server-disabled={if(@preview_state == :loading or @prune_submitting, do: "true", else: "false")} phx-disable-with="Generating preview…">
+                  {if @preview_state == :ready, do: "Refresh estimate", else: "Preview retention"}
+                </button>
+              </:preview_action>
+              <:review_action>
+                <button type="button" class="tl-button tl-button--primary" phx-click={JS.push_focus(to: "button[phx-click='preview_retention']") |> JS.push("open_prune_modal")} disabled={@prune_submitting}>Review and confirm</button>
+              </:review_action>
+              <:refresh_action>
+                <button type="button" class="tl-button tl-button--secondary" phx-click="refresh_runs">
+                  <Threadline.OperatorSurface.Components.Icon.icon name={:refresh} class="tl-button__icon" />
+                  Refresh retention history
+                </button>
+              </:refresh_action>
+            </Components.retention_page>
 
             <%!-- Type-to-confirm modal. The operator types the
                   policy NAME (the object's own identifier) to confirm; the
@@ -458,14 +432,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                     data-tl-initial-focus
                   />
                 </label>
-                <p
+                <UI.Display.alert
                   :if={@confirmation_error}
                   id="prune-confirm-error"
-                  class="tl-alert tl-alert--error"
-                  role="alert"
+                  variant="error"
                 >
                   <%= @confirmation_error %>
-                </p>
+                </UI.Display.alert>
                 <div class="tl-modal__actions">
                   <button type="button" class="tl-button tl-button--secondary" phx-click={JS.push("close_prune_modal")}>
                     <%= @prune_copy.cancel_label %>
@@ -667,7 +640,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         open_label: "Prune now",
         title: "Prune retained audit data?",
         scope_explanation:
-          "This prune applies the configured retention policy globally to the configured Threadline storage schema. At execution, it removes AuditChange rows strictly older than the policy cutoff and may also remove empty AuditTransaction rows when configured. The current operator or tenant scope does not limit this prune. This history does not record a preview count or the cutoff used for this run.",
+          "This prune applies the configured retention policy globally to the configured Threadline storage schema. At execution, it removes AuditChange rows strictly older than the policy cutoff and may also remove empty AuditTransaction rows when configured. The current operator or tenant scope does not limit this prune.",
         policy_name: policy_name,
         cancel_label: "Keep audit data",
         submit_label: "Prune now"

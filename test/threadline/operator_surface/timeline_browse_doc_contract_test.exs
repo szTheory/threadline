@@ -51,7 +51,7 @@ defmodule Threadline.OperatorSurface.TimelineBrowseDocContractTest do
     assert String.contains?(live_src, ~s|label="Actor id"|),
            "missing label for filter input 'actor id'"
 
-    assert String.contains?(live_src, ~s|label="Correlation id"|),
+    assert String.contains?(live_src, ~s|label="Correlation ID"|),
            "missing label for filter input 'correlation id'"
   end
 
@@ -123,13 +123,11 @@ defmodule Threadline.OperatorSurface.TimelineBrowseDocContractTest do
     live_src = SourceFamily.read!(@lv_path)
 
     [form_src] =
-      Regex.run(~r/<form id="timeline-filters".*?<\/form>/s, live_src) ||
+      Regex.run(~r/<form id=\{@form_id\}.*?<\/form>/s, live_src) ||
         flunk("could not find timeline-filters form in #{@lv_path}")
 
-    for key <- ~w(from to table correlation_id) do
-      assert String.contains?(form_src, ~s|name="filter[#{key}]"|),
-             "expected starter filter #{key} inside the main Timeline form"
-    end
+    assert Regex.scan(~r/name="filter\[([^\]]+)\]"/, form_src, capture: :all_but_first)
+           |> List.flatten() == ~w(correlation_id table from to)
 
     for key <- ~w(table_schema actor_kind actor_id) do
       refute String.contains?(form_src, ~s|name="filter[#{key}]"|),
@@ -138,9 +136,11 @@ defmodule Threadline.OperatorSurface.TimelineBrowseDocContractTest do
       assert field_src = field_source(live_src, key),
              "expected advanced filter #{key} to still exist in the drawer"
 
-      assert String.contains?(field_src, ~s|form="timeline-filters"|),
+      assert String.contains?(field_src, "form={@form_id}"),
              "advanced filter #{key} must submit through form=\"timeline-filters\""
     end
+
+    assert String.contains?(live_src, ~s|attr(:form_id, :string, default: "timeline-filters")|)
   end
 
   defp field_source(src, key) do

@@ -184,11 +184,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, view, html} = live(conn, "/audit/policy/redaction?schema=threadline")
         socket = :sys.get_state(view.pid).socket
         assert %DateTime{} = socket.assigns.inspected_at
-        assert html =~ "Inspection completed at"
-        assert html =~ DateTime.to_iso8601(socket.assigns.inspected_at)
+        assert html =~ "Inspected"
 
         assert html =~
-                 "Configured: host application policy. Deployed: current database trigger definition."
+                 Threadline.OperatorSurface.Presentation.exact_time(socket.assigns.inspected_at)
 
         assert count_occurrences(html, "No configured policy to compare") == 1
 
@@ -206,7 +205,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "Deployed matches config</dt>"
       end
 
-      test "configured matching table explains zero-count drift and inspection categories", %{
+      test "matching tables omit empty drift and inspection groups", %{
         conn: conn
       } do
         prepare_support_tickets!()
@@ -229,20 +228,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert report.summary.could_not_introspect == 0
         assert report.summary.config_matches_deployed == 1
 
-        assert_empty_policy_section(
-          html,
-          "Drift detected (0)",
-          "No redaction drift detected."
-        )
+        refute html =~ "Drift detected (0)"
 
-        assert_empty_policy_section(
-          html,
-          "Could not inspect (0)",
-          "All configured tables introspected."
-        )
-
-        assert html =~
-                 "Configured: host application policy. Deployed: current database trigger definition."
+        refute html =~ "Could not inspect (0)"
 
         assert html =~ "This inspection compares current deployed trigger definitions only."
 
@@ -252,7 +240,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "No configured policy to compare"
       end
 
-      test "configured missing-trigger table explains zero-count deployed matches", %{conn: conn} do
+      test "missing-trigger tables omit the empty matching group", %{conn: conn} do
         prepare_support_tickets!()
         Repo.query!(TriggerSQL.drop_trigger("support.tickets"))
         Application.put_env(:threadline, :trigger_capture, tables: %{"support.tickets" => []})
@@ -265,11 +253,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert report.summary.could_not_introspect == 0
         assert report.summary.config_matches_deployed == 0
 
-        assert_empty_policy_section(
-          html,
-          "Config matches deployed (0)",
-          "No matching deployed policy rows yet."
-        )
+        refute html =~ "Config matches deployed (0)"
 
         assert html =~ "No deployed Threadline trigger found for configured table."
         refute html =~ "No configured policy to compare"
@@ -302,7 +286,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                    "Policy inspection is unavailable for schema public. Retry the inspection before treating policy as matched."
 
           refute html =~ "private-unexpected-policy-canary-251"
-          refute html =~ "Inspection completed at"
+          refute html =~ "Inspected"
         end
       end
 
@@ -429,9 +413,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         }
 
         assert html =~ "Redaction policy"
-        assert html =~ "Compare the configured redaction policy"
+        assert html =~ "Check whether installed database triggers match"
         assert html =~ "Refresh policy inspection"
-        assert html =~ ~s(class="tl-cluster tl-cluster--start tl-policy__refresh")
+        assert html =~ ~s(class="tl-policy__controls")
         assert html =~ "This inspection compares current deployed trigger definitions only."
 
         assert html =~
@@ -469,8 +453,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "No deployed Threadline trigger found for configured table."
         assert html =~ "Deployed trigger SQL did not match the expected Threadline trigger shape."
 
-        assert html =~ "<th>Configured</th>"
-        assert html =~ "<th>Deployed</th>"
+        assert html =~ ~s(<th scope="col">Configured</th>)
+        assert html =~ ~s(<th scope="col">Deployed</th>)
         assert html =~ ~s(<th scope="row" data-label="Field">Replacement</th>)
         assert html =~ "[MASKED]"
         assert html =~ "[DEPLOYED]"
@@ -643,8 +627,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       test "pins exact all-clear posture copy in the LiveView source" do
         src = File.read!("lib/threadline/operator_surface/live/policy_redaction_live.ex")
 
-        assert src =~
-                 "Configured redaction policy matches deployed trigger policy for every introspected table. Continue to Evidence for the latest evidence record."
+        assert src =~ "Configured policy matches deployed trigger policy"
+        assert src =~ "Review evidence"
       end
 
       test "hides contextual Coverage and Evidence links when those features are disabled", %{
@@ -767,19 +751,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       Regex.scan(~r/class="tl-policy__table">([^<]+)</, body, capture: :all_but_first)
       |> List.flatten()
-    end
-
-    defp assert_empty_policy_section(html, heading, explanation) do
-      section =
-        html
-        |> then(
-          &Regex.scan(~r/<section\b[^>]*data-testid="policy-section"[^>]*>.*?<\/section>/s, &1)
-        )
-        |> Enum.map(&List.first/1)
-        |> Enum.find(&String.contains?(&1, ~s(<h3 class="tl-section__title">#{heading}</h3>)))
-
-      assert section =~ ~s(<h3 class="tl-section__title">#{heading}</h3>)
-      assert section =~ ~s(<p class="tl-policy__empty">#{explanation}</p>)
     end
 
     defp row_html(html, table) do

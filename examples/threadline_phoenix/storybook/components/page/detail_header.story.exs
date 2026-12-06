@@ -8,15 +8,20 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Detail Header component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These variations show the production Detail Header with its title, metadata, and actions.
+        These variations show the production Detail Header with the ReplyDock transaction fixture.
+        The title remains the short page term; actor, action, and correlation identify the record.
 
-        Fixture provenance: the shared `long_id` sample. The action and reference-copy controls
-        are static previews; they do not navigate or deliver clipboard content from a mounted
-        record.
+        The ReplyDock fixture supplies the transaction metadata. Click a correlation ID to copy
+        its complete value. Expand a truncated ID to inspect it in place. The Timeline link
+        points to a local preview anchor.
         """)
     }
   end
@@ -29,53 +34,57 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent" class="tl-storybook-detail-header">
       <.psb-variation />
     </.threadline_preview>
     """
   end
 
   def variations do
-    long_reference = Fixtures.sample("long_id")
+    transaction = Fixtures.acme_4521_transaction()
+    long_correlation = Fixtures.replydock_correlation_refs().long
 
     [
       %Variation{
         id: :ordinary,
         description: "Detail Header with its required title and no optional slots.",
-        note:
-          "The production detail heading is an h2 so the surrounding page can retain its single h1.",
-        attributes: %{title: "Audit Transaction #4521"}
+        attributes: %{title: "Transaction"}
       },
       %Variation{
         id: :metadata,
-        description: "Detail Header with actor and Audit Action metadata rows.",
-        note: "Metadata values are fixed examples and do not describe a live host record.",
-        attributes: %{title: "Audit Transaction #4521"},
+        description: "Transaction metadata",
+        attributes: %{title: "Transaction"},
         slots: [
-          "<:metadata key=\"Actor\">support.operator@example.invalid</:metadata>",
-          "<:metadata key=\"Audit Action\">ticket.reopened</:metadata>"
+          "<:metadata key=\"Actor\">#{transaction.actor}</:metadata>",
+          "<:metadata key=\"Action\">#{transaction.audit_action}</:metadata>",
+          "<:metadata key=\"Correlation ID\"><Threadline.OperatorSurface.UI.Display.ref value=\"#{transaction.correlation}\" kind=\"correlation\" copy_label=\"Copy correlation ID\" inline /></:metadata>"
         ]
       },
       %Variation{
         id: :with_actions,
-        description: "Detail Header with an unbound production review action.",
-        note:
-          "The action uses the production Button component and remains inert in the static preview.",
-        attributes: %{title: "Audit Transaction #4521"},
+        description: "Transaction header with its Timeline destination.",
+        attributes: %{title: "Transaction"},
         slots: [
-          "<:actions><Threadline.OperatorSurface.UI.Actions.button id=\"detail-header-story-with-actions-compare\" type=\"button\" variant=\"secondary\">Compare changes</Threadline.OperatorSurface.UI.Actions.button></:actions>"
-        ]
+          "<:actions><Threadline.OperatorSurface.UI.Actions.link href=\"#storybook-detail-header-action-target\" variant=\"deep\">Open timeline</Threadline.OperatorSurface.UI.Actions.link></:actions>"
+        ],
+        template: detail_header_template("storybook-detail-header-action-target")
       },
       %Variation{
         id: :long_reference,
-        description: "Detail Header metadata with the complete long Audit Transaction reference.",
-        note:
-          "The reference keeps its full value available; its copy control does not establish mounted clipboard delivery.",
-        attributes: %{title: "Audit Transaction #4521"},
+        description: "Copy a long correlation ID",
+        attributes: %{title: "Transaction"},
         slots: [
-          "<:metadata key=\"Audit Transaction\"><Threadline.OperatorSurface.UI.Display.ref value=\"#{long_reference}\" kind=\"correlation\" copy_label=\"Copy Audit Transaction reference\" /></:metadata>"
+          "<:metadata key=\"Correlation ID\"><Threadline.OperatorSurface.UI.Display.ref value=\"#{long_correlation}\" kind=\"correlation\" copy_label=\"Copy correlation ID\" inline /></:metadata>"
         ]
       }
     ]
+  end
+
+  defp detail_header_template(target_id) do
+    """
+    <.threadline_preview theme_mode="storybook" surface="transparent" class="tl-storybook-detail-header" id="#{target_id}">
+      <.psb-variation />
+    </.threadline_preview>
+    """
   end
 end

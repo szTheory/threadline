@@ -8,103 +8,96 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.InputStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
-      header: MarkdownRenderer.markdown_to_html("Input component variations"),
+      header: MarkdownRenderer.markdown_to_html("Text input component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        Each variation invokes the production `UI.Form.input/1` function for its supported text,
-        checkbox, select, and textarea branches. Native labels name the local controls.
-        These static controls do not submit host form data.
-
-        Fixture provenance: `Fixtures.component_assigns("forms").field`, `.checkbox`, `.select`,
-        and `.textarea`; `Fixtures.sample("long_string")` and `Fixtures.sample("disabled")`.
+        Timeline uses text inputs for a Correlation ID, a saved search name, or a table name.
+        Each preview shows a separate text field, with its label and any inline validation.
+        Checkbox, Select, Textarea, and Date and time have their own stories.
         """)
     }
   end
 
-  def function, do: &UI.Form.input/1
+  def function, do: &UI.Form.field/1
 
   def imports do
     [{Wrapper, [threadline_preview: 1]}]
   end
 
   def template do
-    input_template("Audit Action", "text")
+    """
+    <.threadline_preview theme_mode="storybook" surface="transparent" class="tl-storybook-field-message">
+      <.psb-variation />
+    </.threadline_preview>
+    """
   end
 
   def variations do
-    forms = Fixtures.component_assigns("forms")
-    disabled = Fixtures.sample("disabled")
+    correlation = %{name: "filter[correlation_id]", label: "Correlation ID", maxlength: 256}
+    refs = Fixtures.replydock_correlation_refs()
 
     [
       %Variation{
         id: :text,
-        description: "Text input with the ordinary Audit Action value.",
-        note: "Uses the existing field fixture and a local native label.",
-        attributes: %{name: forms.field.name, value: forms.field.value},
-        template: input_template(forms.field.label, "text")
+        description: "Search for changes from a ReplyDock request",
+        attributes: Map.put(correlation, :value, refs.ordinary)
       },
       %Variation{
-        id: :checkbox,
-        description: "Unchecked checkbox for including redacted values.",
-        note: "The checkbox uses the production checkbox branch with the shared form fixture.",
-        attributes: %{name: forms.checkbox.name, type: "checkbox", value: false},
-        template: input_template(forms.checkbox.label, "checkbox")
+        id: :empty,
+        description: "Start with an empty search",
+        attributes: Map.put(correlation, :placeholder, "Request, job, or integration ID")
       },
       %Variation{
-        id: :select,
-        description: "Select control with Warning as the chosen severity.",
-        note: "The current severity options and warning selection come from the form fixture.",
+        id: :invalid,
+        description: "A saved search needs a name",
         attributes: %{
-          name: forms.select.name,
-          type: "select",
-          value: "warning",
-          options: [{"Info", "info"}, {"Warning", "warning"}, {"Danger", "danger"}]
-        },
-        template: input_template("Severity", "select")
-      },
-      %Variation{
-        id: :textarea,
-        description: "Textarea with the existing non-ASCII reason value.",
-        note: "Uses the existing textarea fixture and its matching native label.",
-        attributes: %{
-          name: forms.textarea.name,
-          type: "textarea",
-          value: forms.textarea.value
-        },
-        template: input_template("Reason", "textarea")
-      },
-      %Variation{
-        id: :disabled,
-        description: "Disabled text input while the source is reconnecting.",
-        note: "The disabled state comes from the shared reconnecting boundary fixture.",
-        attributes: %{
-          name: forms.field.name,
-          value: forms.field.value,
-          disabled: disabled.disabled
-        },
-        template: input_template(forms.field.label, "disabled")
+          name: "name",
+          label: "Saved search name",
+          required: true,
+          errors: ["Enter a name for this saved search."]
+        }
       },
       %Variation{
         id: :long_value,
-        description: "Text input with the complete long audit context as its value.",
-        note:
-          "Uses the shared long_string sample; the browser can inspect its exact native value.",
-        attributes: %{name: forms.field.name, value: Fixtures.sample("long_string")},
-        template: input_template(forms.field.label, "long-value")
+        description: "A long request ID in a single-line input",
+        attributes: Map.put(correlation, :value, refs.long)
+      },
+      %Variation{
+        id: :disabled,
+        description: "Correlation ID unavailable while reconnecting",
+        attributes: Map.merge(correlation, %{value: refs.ordinary, disabled: true})
+      },
+      %Variation{
+        id: :suggestions,
+        description: "Type a table name or choose an audited table",
+        attributes: %{
+          name: "filter[table]",
+          label: "Table",
+          placeholder: "Find a table",
+          value: "ticket_replies",
+          list: "input-story-audited-tables"
+        },
+        template: suggestions_template()
       }
     ]
   end
 
-  defp input_template(label, variation_id) do
-    input_id = "input-story-single-#{variation_id}"
+  defp suggestions_template do
+    options =
+      Fixtures.acme_4521_transaction().changes
+      |> Enum.map(& &1.table)
+      |> Enum.uniq()
+      |> Enum.map_join("\n", &~s(<option value="#{&1}"></option>))
 
     """
-    <.threadline_preview theme="dark">
-      <div class="tl-field">
-        <label class="tl-label" for="#{input_id}">#{label}</label>
-        <.psb-variation />
-      </div>
+    <.threadline_preview theme_mode="storybook" surface="transparent" class="tl-storybook-field-message">
+      <.psb-variation />
+      <datalist id="input-story-audited-tables">#{options}</datalist>
     </.threadline_preview>
     """
   end

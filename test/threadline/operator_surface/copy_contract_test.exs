@@ -70,7 +70,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     @coverage %{uncovered_count: 0, last_checked_at: ~U[2026-06-04 00:00:00Z]}
     @expected_shell_groups ["Investigate", "Audit readiness", "Evidence & exports"]
-    @expected_home_jobs ["Find what changed", "Check audit readiness", "Use evidence and exports"]
     @allowed_evidence_verdict_terms ["Proven", "Inferred", "Unsupported"]
     @allowed_proof_contexts ["proof history"]
     @allowed_code_contexts ["code", "advanced details", "error details", "tooltips"]
@@ -129,8 +128,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert shell_group_labels(html) == @expected_shell_groups
       assert shell_theme_labels(html) == ["Theme"]
-      assert html =~ ~s|href="/audit"|
-      assert html =~ ~s|data-testid="operator-nav-overview"|
+      assert html =~ ~s|href="/audit/timeline"|
+      refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ~s|data-testid="operator-nav-timeline"|
       assert html =~ ~s|data-testid="operator-nav-coverage"|
       assert html =~ ~s|data-testid="operator-nav-evidence"|
@@ -139,22 +138,22 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ ~s|data-testid="operator-nav-exports"|
     end
 
-    test "Home job-card titles are the D-01 task-led labels", %{conn: conn} do
-      html = render_home(conn)
+    test "Timeline is the investigation landing with no separate Overview presentation", %{
+      conn: conn
+    } do
+      html = render_timeline(conn)
 
-      assert home_job_titles(html) == @expected_home_jobs
+      assert html =~ ~s|class="tl-timeline-command__title">Timeline</h1>|
       assert html =~ ~s|href="/audit/timeline"|
-      assert html =~ ~s|href="/audit/coverage"|
-      assert html =~ ~s|href="/audit/evidence"|
-      assert html =~ ~s|href="/audit/policy/redaction"|
-      assert html =~ ~s|href="/audit/policy/retention"|
-      assert html =~ ~s|href="/audit/exports"|
+      assert html =~ ~s|aria-current="page"|
+      refute html =~ "Audit overview"
+      refute Regex.match?(~r/class="[^"]*\btl-home\b/, html)
     end
 
-    test "primary shell and Home copy avoid unsafe vocabulary while keeping allowed contexts documented",
+    test "primary shell and Timeline copy avoid unsafe vocabulary while keeping allowed contexts documented",
          %{conn: conn} do
       text =
-        Enum.map_join([render_shell(), render_home(conn)], "\n", &visible_text/1)
+        Enum.map_join([render_shell(), render_timeline(conn)], "\n", &visible_text/1)
 
       assert @allowed_evidence_verdict_terms == ["Proven", "Inferred", "Unsupported"]
       assert @allowed_proof_contexts == ["proof history"]
@@ -180,9 +179,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       for expected <- [
             "Timeline",
-            "Audit readiness",
-            "Matching changes",
-            "current result set",
+            "matching changes",
             "Open transaction",
             "Carry to Exports",
             "Export changes"
@@ -306,7 +303,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             "Retention history could not be loaded",
             "Refresh retention history",
             "No retention runs",
-            "A run will appear here after a confirmed prune or scheduled retention operation."
+            "Scheduled runs and confirmed prunes will appear here."
           ] do
         assert source =~ expected
       end
@@ -318,17 +315,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     test "Retention source keeps one policy-level destructive action path" do
       source = retention_source()
-      row_action_block = retention_table_action_block(source)
+
+      [before_table, table_and_after] =
+        String.split(source, ~s(data-testid="retention-runs-table"), parts: 2)
 
       assert occurrences(source, ~s(open_label: "Prune now")) == 1
       assert occurrences(source, ~s(submit_label: "Prune now")) == 1
       assert occurrences(source, ~s(phx-submit="prune_now")) == 1
 
-      refute row_action_block =~ "open_prune_modal"
-      refute row_action_block =~ "Prune records permanently"
-      refute row_action_block =~ "tl-button--danger"
-
-      assert row_action_block =~ "Review evidence"
+      assert occurrences(source, "Review evidence") == 1
+      assert before_table =~ "Review evidence"
+      refute table_and_after =~ "<:action"
+      refute table_and_after =~ "open_prune_modal"
+      refute table_and_after =~ "tl-button--danger"
       assert source =~ ~s(data-testid="retention-runs-table")
       assert source =~ ~s(data-testid="retention-runs-table-el")
 
@@ -344,7 +343,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       actor = source(@actor_live_path)
 
       assert transaction =~ ~s(title="Transaction")
-      assert transaction =~ ~s(<UI.Page.detail_header title={transaction_title}>)
+      assert transaction =~ ~r/<UI\.Page\.detail_header title=\{transaction_title\}[\s>]/
       assert transaction =~ ~S|defp transaction_detail_title(%{id: id}) do|
       assert transaction =~ ~S|"Transaction #{Presentation.short_id(id, 12)}"|
       assert transaction =~ ~S|defp transaction_detail_title(_), do: "Transaction"|
@@ -387,11 +386,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert redaction =~ ~s(aria-label="Redaction policy posture")
 
-      assert redaction =~
-               "Configured redaction policy matches deployed trigger policy for every introspected table. Continue to Evidence for the latest evidence record."
+      assert redaction =~ "Configured policy matches deployed trigger policy"
+      assert redaction =~ "Tables with drift"
 
       assert redaction =~
-               ~S|defp empty_section_label(:drift_detected), do: "No redaction drift detected."|
+               "does not establish whether historical audit rows or downstream exports were redacted"
 
       for forbidden <- [
             "Prune records permanently",
@@ -410,7 +409,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       source = SourceFamily.read!(@export_status_live_path)
       presentation_source = source(@presentation_path)
       download_attrs = export_download_attrs_block(source)
-      actions_block = export_job_actions_block(source)
       status_label_block = export_status_label_block(presentation_source)
 
       assert download_attrs =~ ~s(href: "\#{base_path}/exports/download/\#{job.id}")
@@ -419,11 +417,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute download_attrs =~ "tabindex"
       refute download_attrs =~ "data-tl-mutating"
 
-      assert actions_block =~ "Presentation.export_downloadable?(job)"
-      assert actions_block =~ "Download export"
-
-      assert actions_block =~
-               ~S|<span class="tl-hint" role="status"><%= Presentation.export_status_label(job) %></span>|
+      assert source =~ "readiness = Presentation.export_readiness(assigns.job)"
+      assert source =~ ~s|:if={@readiness == :ready}|
+      assert source =~ "Download export"
+      assert source =~ "Presentation.export_status_label(assigns.job)"
+      assert source =~ ~s|<UI.Display.badge variant={@badge_variant} role="status">|
 
       for label <- ["Queued", "Processing", "Failed", "Export expired", "File unavailable"] do
         assert status_label_block =~ label
@@ -450,11 +448,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       })
     end
 
-    defp render_home(conn) do
-      {:ok, _view, html} = live(conn, "/audit")
-      html
-    end
-
     defp render_timeline(conn) do
       path = "/audit/timeline?from=2020-01-01T00:00&to=2020-01-02T00:00&table=ticket_replies"
 
@@ -476,16 +469,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp source(path), do: File.read!(path)
 
-    defp retention_table_action_block(source) do
-      case String.split(source, ~s(<:action :let={{_dom_id, _run}}>), parts: 2) do
-        [_before, rest] ->
-          rest |> String.split("</:action>", parts: 2) |> hd()
-
-        _ ->
-          flunk("Retention table action block not found")
-      end
-    end
-
     defp occurrences(haystack, needle) do
       haystack
       |> String.split(needle)
@@ -499,23 +482,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> List.last()
       |> String.split("defp group_jobs", parts: 2)
       |> List.first()
-    end
-
-    defp export_job_actions_block(source) do
-      [before_predicate, after_predicate] =
-        String.split(source, "Presentation.export_downloadable?(job)", parts: 2)
-
-      before_actions =
-        before_predicate
-        |> String.split(~s(<div class="tl-job__actions">))
-        |> List.last()
-
-      after_actions =
-        after_predicate
-        |> String.split("</div>", parts: 2)
-        |> List.first()
-
-      before_actions <> "Presentation.export_downloadable?(job)" <> after_actions
     end
 
     defp export_status_label_block(presentation_source) do
@@ -563,12 +529,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp shell_theme_labels(html) do
       ~r/<legend[^>]*class="[^"]*\btl-shell-nav__label\b[^"]*"[^>]*>(.*?)<\/legend>/s
-      |> Regex.scan(html)
-      |> Enum.map(fn [_, label] -> normalize_text(label) end)
-    end
-
-    defp home_job_titles(html) do
-      ~r/<h2[^>]*class="[^"]*\btl-home__card-title\b[^"]*"[^>]*>(.*?)<\/h2>/s
       |> Regex.scan(html)
       |> Enum.map(fn [_, label] -> normalize_text(label) end)
     end

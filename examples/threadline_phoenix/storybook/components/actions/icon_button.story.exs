@@ -4,69 +4,89 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.IconButtonStory do
 
   alias PhoenixStorybook.Rendering.MarkdownRenderer
   alias Threadline.OperatorSurface.UI
-  alias ThreadlinePhoenixWeb.Storybook.Fixtures
+  alias Phoenix.LiveView.JS
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Icon Button component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These icon-only variations render `Threadline.OperatorSurface.UI.Actions.icon_button/1`
-        with deterministic labels from `ThreadlinePhoenixWeb.Storybook.Fixtures`.
-
-        Each preview keeps its accessible name in the native button label. Static icon buttons
-        are unbound; mounted screens own authorization and host actions.
+        Timeline uses this icon button to delete a saved search. In the preview, the button
+        removes a sample search locally and lets you restore it. The full action stays in
+        the button's accessible name.
         """)
     }
   end
 
   def function, do: &UI.Actions.icon_button/1
 
+  def aliases, do: [JS]
+
   def imports do
     [{Wrapper, [threadline_preview: 1]}]
   end
 
-  def template do
-    """
-    <.threadline_preview theme="dark">
-      <.psb-variation />
-    </.threadline_preview>
-    """
-  end
+  def template, do: search_template(:default)
 
   def variations do
-    icon_button = Fixtures.component_assigns("primitives").icon_button
-    long_label = Fixtures.sample("long_string")
-
     icon =
-      ~s|<svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>|
+      ~s|<Threadline.OperatorSurface.Components.Icon.icon name={:trash} />|
 
     [
       %Variation{
         id: :default,
-        description: "Icon-only action with a specific accessible name.",
-        note:
-          "Uses the existing icon_button fixture label. The decorative icon does not replace the button's accessible name.",
-        attributes: %{"aria-label": icon_button.label},
+        description: "Delete a saved Timeline search",
+        attributes: %{
+          "aria-label" => "Delete ReplyDock follow-up",
+          class: "tl-button--ghost tl-button--danger",
+          "phx-click":
+            JS.hide(to: "#icon-button-search-default")
+            |> JS.show(to: "#icon-button-reset-default", display: "inline-flex")
+            |> JS.focus(to: "#icon-button-reset-default")
+        },
         slots: [icon]
       },
       %Variation{
         id: :disabled,
-        description: "Unavailable icon action with a real disabled button state.",
-        note:
-          "The native disabled attribute is static fixture state; no reconnect or host failure is simulated.",
-        attributes: %{"aria-label": "Refresh unavailable", disabled: true},
-        slots: [icon]
-      },
-      %Variation{
-        id: :long_label,
-        description: "Icon-only action with a long accessible name.",
-        note:
-          "The accessible name uses the long_string fixture. It remains an icon-only control and does not announce a host workflow result.",
-        attributes: %{"aria-label": long_label},
-        slots: [icon]
+        description: "Saved-search deletion paused",
+        attributes: %{
+          "aria-label" => "Delete ReplyDock follow-up",
+          disabled: true,
+          class: "tl-button--ghost tl-button--danger"
+        },
+        slots: [icon],
+        template: search_template(:disabled)
       }
     ]
+  end
+
+  defp search_template(variant) do
+    """
+    <.threadline_preview theme_mode="storybook" surface="transparent">
+      <div class="tl-stack">
+        <div id="icon-button-search-#{variant}" class="tl-toolbar__saved-item">
+          <div class="tl-saved-search__content">
+            <strong class="tl-saved-search__name">ReplyDock follow-up</strong>
+            <span class="tl-saved-search__summary">Ticket replies over the past 7 days</span>
+          </div>
+          <.psb-variation />
+        </div>
+        <button
+          id="icon-button-reset-#{variant}"
+          type="button"
+          class="tl-button tl-button--secondary"
+          style="display: none"
+          phx-click={JS.show(to: "#icon-button-search-#{variant}", display: "grid") |> JS.hide(to: "#icon-button-reset-#{variant}") |> JS.focus(to: "#icon-button-story-single-#{variant}")}
+        >
+          Restore sample search
+        </button>
+      </div>
+    </.threadline_preview>
+    """
   end
 end

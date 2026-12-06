@@ -8,13 +8,18 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataPanelStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Data Panel component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
         These variations render the production `UI.Data.data_panel/1` in populated, loading,
-        empty, error, and stale states. The populated data slot and pager render only when the
-        state supports them; loading retains its status and busy semantics.
+        first-run empty, filter no-data, error, permission, unavailable, and stale states. The
+        populated data slot and pager render only when the state supports them; loading retains
+        its status and busy semantics.
 
         Fixture provenance: `Fixtures.sample("pagination_boundary")` and
         `Fixtures.sample("stale")`. Each preview uses fixed data and does not issue a database
@@ -31,7 +36,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataPanelStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent">
       <.psb-variation />
     </.threadline_preview>
     """
@@ -45,41 +50,59 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataPanelStory do
       %Variation{
         id: :populated,
         description: "Populated data region with its data content and matching pager.",
-        note: "The data and page range are fixed examples, not a mounted query result.",
         attributes: %{id: "data-panel-story-single-populated", state: :ok},
         slots: [data_slot(), pager_slot(boundary)]
       },
       %Variation{
         id: :loading,
-        description: "Loading region retains the production status and busy indicators.",
-        note: "The data slot is supplied to prove the loading state hides it.",
+        description: "Loading data",
         attributes: %{id: "data-panel-story-single-loading", state: :loading},
         slots: [data_slot()]
       },
       %Variation{
         id: :empty,
         description: "First-run empty region before any Audit Changes are captured.",
-        note: "The data slot is supplied to prove the empty state hides it.",
         attributes: %{id: "data-panel-story-single-empty", state: :empty},
         slots: [data_slot()]
       },
       %Variation{
         id: :error,
-        description: "Failed data load retains the production alert state.",
-        note: "The data slot is supplied to prove the error state hides it.",
+        description: "Data couldn’t load",
         attributes: %{id: "data-panel-story-single-error", state: :error},
         slots: [data_slot()]
       },
       %Variation{
         id: :stale,
         description: "Last-known data remains visible with its stale timestamp and pager.",
-        note: "The exact timestamp comes from the stale fixture; no refresh is attempted.",
         attributes: %{
           id: "data-panel-story-single-stale",
           state: :ok,
           as_of: stale.as_of
         },
         slots: [data_slot(), pager_slot(boundary)]
+      },
+      %Variation{
+        id: :no_data,
+        description: "No matching changes for the current filters.",
+        attributes: %{id: "data-panel-story-single-no-data", state: :no_data}
+      },
+      %Variation{
+        id: :permission,
+        description: "Audit data exists but the viewer lacks the required capability.",
+        attributes: %{
+          id: "data-panel-story-single-permission",
+          state: :permission,
+          reason: :unauthorized
+        }
+      },
+      %Variation{
+        id: :unavailable,
+        description: "The audit source is temporarily unavailable; recovery guidance is shown.",
+        attributes: %{
+          id: "data-panel-story-single-unavailable",
+          state: :unavailable,
+          reason: :source_down
+        }
       }
     ]
   end
@@ -89,7 +112,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataPanelStory do
     <:data>
       <Threadline.OperatorSurface.UI.Display.kv>
         <:item key="Audit Action">ticket.reopened</:item>
-        <:item key="Actor">support.operator@example.invalid</:item>
+        <:item key="Actor">maya.chen@replydock.example</:item>
       </Threadline.OperatorSurface.UI.Display.kv>
     </:data>
     """

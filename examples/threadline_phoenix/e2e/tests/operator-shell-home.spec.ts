@@ -8,7 +8,6 @@ const expectedTheme =
 const shellWidths = [320, 375, 768, 1024, 1280, 1440];
 
 const destinations = [
-  { label: "Overview", testId: "operator-nav-overview", path: "/audit" },
   { label: "Timeline", testId: "operator-nav-timeline", path: "/audit/timeline" },
   { label: "Coverage", testId: "operator-nav-coverage", path: "/audit/coverage" },
   { label: "Evidence", testId: "operator-nav-evidence", path: "/audit/evidence" },
@@ -29,7 +28,7 @@ const adjacentRoutes = [
   {
     path: "/audit/timeline",
     currentTestId: "operator-nav-timeline",
-    heading: "Investigate audit activity",
+    heading: "Timeline",
   },
   {
     path: "/audit/coverage",
@@ -159,7 +158,7 @@ async function expectMobileDisclosureNav(page: Page) {
   await expectNoHorizontalOverflow(page);
 }
 
-async function expectDesktopRailNav(page: Page, heading = "Follow what happened.") {
+async function expectDesktopRailNav(page: Page, heading = "Timeline") {
   const shell = page.getByTestId("operator-nav-shell");
   const panel = shell.locator(".tl-shell-nav__panel");
   const toggle = shell.locator(".tl-shell-nav__toggle");
@@ -192,43 +191,21 @@ async function expectDesktopRailNav(page: Page, heading = "Follow what happened.
   await expectNoHorizontalOverflow(page);
 }
 
-async function expectHomeTaskHierarchy(page: Page) {
+async function expectTimelineTaskHierarchy(page: Page) {
   const main = page.locator("#tl-main");
-  await expect(
-    main.getByRole("heading", { name: "Follow what happened." }),
-  ).toBeVisible();
-  await expect(
-    main.getByText(
-      "Search captured changes by time, table, actor, or correlation. Open a transaction to inspect its row changes and any recorded action or context.",
-    ),
-  ).toBeVisible();
-  await expect(main.getByRole("status", { name: "System health" })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Timeline" })).toBeVisible();
+  const timelineFilters = main.locator("#timeline-filters");
+  await expect(timelineFilters.getByLabel("Correlation ID")).toBeVisible();
+  expect(await timelineFilters.locator("input").evaluateAll((inputs) => inputs.map((input) => input.getAttribute("name"))))
+    .toEqual(["filter[correlation_id]", "filter[table]", "filter[from]", "filter[to]"]);
+  await expect(timelineFilters.getByRole("button", { name: "Apply", exact: true })).toBeVisible();
 
-  const timelineCard = main.locator(".tl-home__card--primary");
-  await expect(timelineCard.getByRole("heading", { name: "Find what changed" })).toBeVisible();
-  await expect(timelineCard.getByRole("link", { name: "Open the timeline" })).toBeVisible();
+  const lookup = main.locator(".tl-timeline-record-lookup");
+  await expect(lookup.locator("summary")).toBeVisible();
+  await expect(lookup.locator("form")).toBeHidden();
 
-  await expect(main.getByRole("heading", { name: "Check audit readiness" })).toBeVisible();
-  await expect(main.getByRole("link", { name: "Check coverage" })).toBeVisible();
-
-  for (const action of ["Evidence", "Redaction", "Retention", "Exports"]) {
-    await expect(main.getByRole("link", { name: action, exact: true })).toBeVisible();
-  }
-
-  const recordLookup = main.locator("#tl-record-lookup");
-  await expect(recordLookup).toBeVisible();
-  await expect(recordLookup.getByLabel("Table")).toBeVisible();
-  await expect(recordLookup.getByLabel("Record id")).toBeVisible();
-  await expect(recordLookup.getByRole("button", { name: "Open row history" })).toBeVisible();
-
-  const correlationLookup = main.locator("#tl-correlation-lookup");
-  await expect(correlationLookup).toBeVisible();
-  await expect(correlationLookup.getByLabel("Correlation id")).toBeVisible();
-  await expect(correlationLookup.getByRole("button", { name: "Open the timeline" })).toBeVisible();
-  await expect(
-    main.getByRole("heading", { name: "Pick up where you left off" }),
-  ).toBeVisible();
-  await expect(main.getByText(/get started/i)).toHaveCount(0);
+  await expect(page.getByTestId("operator-nav-overview")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Threadline Admin home" })).toHaveAttribute("href", "/audit/timeline");
 }
 
 async function expectActiveNavNonColorCue(page: Page, currentTestId: string) {
@@ -295,33 +272,19 @@ async function expectThemePickerSelected(page: Page, theme: "dark" | "system") {
   expect(Number.parseInt(style.fontWeight, 10)).toBeGreaterThanOrEqual(500);
 }
 
-async function expectLauncherValidation(page: Page) {
-  await page.goto("/audit");
-
-  const recordLookup = page.locator("#tl-record-lookup");
-  await recordLookup.getByRole("button", { name: "Open row history" }).click();
-  await expectPath(page, "/audit");
-  await expect(
-    recordLookup.locator("xpath=following-sibling::*[@role='alert']").filter({
-      hasText: "Select a table for row history.",
-    }),
-  ).toBeVisible();
-
-  const correlationLookup = page.locator("#tl-correlation-lookup");
-  await correlationLookup.getByRole("button", { name: "Open the timeline" }).click();
-  await expectPath(page, "/audit");
-  await expect(
-    correlationLookup.locator("xpath=following-sibling::*[@role='alert']").filter({
-      hasText: "Enter a correlation id to open the timeline.",
-    }),
-  ).toBeVisible();
+async function expectRecordLookupValidation(page: Page) {
+  const lookup = page.locator(".tl-timeline-record-lookup");
+  await lookup.locator("summary").click();
+  await lookup.getByRole("button", { name: "Open record history" }).click();
+  await expectPath(page, "/audit/timeline");
+  await expect(lookup.getByRole("alert")).toHaveText("Choose a table to open record history.");
 }
 
 async function expectPath(page: Page, path: string) {
   await expect.poll(() => new URL(page.url()).pathname).toBe(path);
 }
 
-test.describe("Phase 183 shell and Home browser perception", () => {
+test.describe("Phase 183 shell and Timeline browser perception", () => {
   test.beforeEach(async ({ page }) => {
     await login(page);
   });
@@ -338,32 +301,28 @@ test.describe("Phase 183 shell and Home browser perception", () => {
         await expectDesktopRailNav(page);
       }
 
-      await expectActiveNavNonColorCue(page, "operator-nav-overview");
+      await expectActiveNavNonColorCue(page, "operator-nav-timeline");
       await expectThemePickerSelected(page, expectedTheme);
     });
   }
 
-  test("keeps Home task hierarchy, theme, active state, and launcher validation explicit", async ({
+  test("keeps Timeline task hierarchy, theme, active state, and record lookup validation explicit", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/audit");
     await expectLiveViewConnected(page);
-    await expectHomeTaskHierarchy(page);
-    await expectActiveNavNonColorCue(page, "operator-nav-overview");
+    await expectTimelineTaskHierarchy(page);
+    await expectActiveNavNonColorCue(page, "operator-nav-timeline");
     await expectThemePickerSelected(page, expectedTheme);
-    await expectLauncherValidation(page);
+    await expectRecordLookupValidation(page);
     await expectNoHorizontalOverflow(page);
   });
 
-  test("navigates the primary Home launchers to stable routes", async ({ page }) => {
-    await page.goto("/audit");
-    await page.getByRole("link", { name: "Open the timeline" }).click();
+  test("redirects the mount to Timeline with its requested filters", async ({ page }) => {
+    await page.goto("/audit?table=ticket_replies");
     await expectPath(page, "/audit/timeline");
-
-    await page.goto("/audit");
-    await page.getByRole("link", { name: "Check coverage" }).click();
-    await expectPath(page, "/audit/coverage");
+    await expect(page.locator("#filter-table")).toHaveValue("ticket_replies");
   });
 
   test("keeps adjacent routes constrained to shell invariants", async ({ page }) => {

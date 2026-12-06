@@ -13,7 +13,6 @@ const viewports = [
 ];
 
 const destinations = [
-  { testId: "operator-nav-overview", path: "/audit" },
   { testId: "operator-nav-timeline", path: "/audit/timeline" },
   { testId: "operator-nav-coverage", path: "/audit/coverage" },
   { testId: "operator-nav-evidence", path: "/audit/evidence" },
@@ -407,7 +406,6 @@ async function discoverMatrixRoutes(page: Page): Promise<MatrixRoute[]> {
   const rowPath = `/audit/rows/${rowMatch![1]}/${rowMatch![2]}`;
 
   return [
-    { name: "home", path: "/audit", assertRoute: assertHome },
     { name: "timeline", path: "/audit/timeline", assertRoute: assertTimeline },
     { name: "coverage", path: "/audit/coverage", assertRoute: assertCoverage },
     {
@@ -436,33 +434,16 @@ async function discoverMatrixRoutes(page: Page): Promise<MatrixRoute[]> {
   ];
 }
 
-async function assertHome(page: Page) {
-  await expect(page.getByTestId("operator-nav-overview")).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await expect(
-    page.getByRole("heading", { name: "Follow what happened." }),
-  ).toBeVisible();
-
-  const recordLookup = page.locator("#tl-record-lookup");
-  await expect(recordLookup.getByLabel("Table")).toBeVisible();
-  await expect(recordLookup.getByLabel("Record id")).toBeVisible();
-  await expect(
-    recordLookup.getByRole("button", { name: "Open row history" }),
-  ).toBeVisible();
-
-  const correlationLookup = page.locator("#tl-correlation-lookup");
-  await expect(correlationLookup.getByLabel("Correlation id")).toBeVisible();
-  await expect(
-    correlationLookup.getByRole("button", { name: "Open the timeline" }),
-  ).toBeVisible();
-}
-
 async function assertTimeline(page: Page) {
   await expect(page.getByTestId("operator-timeline")).toBeVisible();
   await expect(page.locator(".tl-toolbar__form")).toBeVisible();
   await expectTimelineIntroFlow(page);
+  const lookup = page.locator(".tl-timeline-record-lookup");
+  await lookup.locator("summary").click();
+  await expect(lookup.getByLabel("Table")).toBeVisible();
+  await expect(lookup.getByLabel("Record id")).toBeVisible();
+  await expect(lookup.getByRole("button", { name: "Open record history" })).toBeVisible();
+  await lookup.locator("summary").click();
   await page.locator("#filter-table").fill(rowTable);
   await expect(page.locator("#filter-table")).toHaveValue(rowTable);
 }
@@ -578,7 +559,7 @@ test.describe("Timeline row-first command surface", () => {
     );
     await expectTimelineIntroFlow(page);
     await expectTimelineRowsFirstViewport(page);
-    const filtersButton = page.getByRole("button", { name: /Filters/ });
+    const filtersButton = page.getByRole("button", { name: /More filters/i });
     await filtersButton.click();
     const drawer = page.getByRole("dialog", { name: "Filters and handoff" });
     await expect(drawer).toBeVisible();

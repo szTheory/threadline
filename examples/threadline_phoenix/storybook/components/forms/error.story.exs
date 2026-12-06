@@ -4,20 +4,18 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorStory do
 
   alias PhoenixStorybook.Rendering.MarkdownRenderer
   alias Threadline.OperatorSurface.UI
-  alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
-  def doc do
+  def doc, do: nil
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Error component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These variations render the production `UI.Form.error/1` message with its error icon.
-        The static messages do not represent a host validation request.
-
-        Fixture provenance: ordinary text uses
-        `Fixtures.component_assigns("forms").error`; the long state uses
-        `Fixtures.sample("long_string")`.
+        An inline error tells the operator how to fix a specific field. Pair it with
+        an invalid input and connect it through `aria-describedby`. Use an alert for
+        feedback about the page or operation as a whole.
         """)
     }
   end
@@ -29,29 +27,37 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorStory do
   end
 
   def template do
-    """
-    <.threadline_preview theme="dark">
-      <.psb-variation />
-    </.threadline_preview>
-    """
+    input_template(:ordinary, "To", "datetime-local", "2026-05-25T23:45")
   end
 
   def variations do
-    forms = Fixtures.component_assigns("forms")
-
     [
       %Variation{
         id: :ordinary,
-        description: "Ordinary validation message for a retention policy.",
-        note: "Uses the shared form error fixture; no validation request is submitted.",
-        slots: [forms.error]
+        description: "End time is earlier than the start time",
+        slots: ["Choose an end time on or after the start time."]
       },
       %Variation{
-        id: :long_error,
-        description: "Long audit context rendered as an error message.",
-        note: "Uses the shared long_string sample to inspect narrow wrapping.",
-        slots: [Fixtures.sample("long_string")]
+        id: :required,
+        description: "A saved search needs a name",
+        slots: ["Enter a name for this saved search."],
+        template: input_template(:required, "Saved search name", "text", "")
       }
     ]
+  end
+
+  defp input_template(variation, label, type, value) do
+    input_id = "storybook-error-target-#{variation}"
+    error_id = "error-story-single-#{variation}"
+
+    """
+    <.threadline_preview theme_mode="storybook" surface="transparent" class="tl-storybook-field-message">
+      <div class="tl-field tl-field--error">
+        <label class="tl-label" for="#{input_id}">#{label}</label>
+        <input id="#{input_id}" type="#{type}" value="#{value}" aria-invalid="true" aria-describedby="#{error_id}" class="tl-control" />
+        <.psb-variation />
+      </div>
+    </.threadline_preview>
+    """
   end
 end

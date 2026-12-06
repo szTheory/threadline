@@ -26,8 +26,8 @@ function authoredStoryPaths(directory: string): string[] {
   }).sort();
 }
 const requiredExportStoryPaths = [
-  "examples/threadline_phoenix/storybook/components/data/export_job_history.story.exs",
-  "examples/threadline_phoenix/storybook/screens/exports/scoped_unavailable.story.exs",
+  "examples/threadline_phoenix/storybook/sections/export_job_history.story.exs",
+  "examples/threadline_phoenix/storybook/sections/exports/scoped_unavailable.story.exs",
   "examples/threadline_phoenix/storybook/user_flows/operator_export_status.story.exs",
 ] as const;
 type StoryCatalogInventory = {
@@ -106,6 +106,8 @@ const semanticSourcePaths = [
   "examples/threadline_phoenix/e2e/tests/operator-accessibility.spec.ts",
   "examples/threadline_phoenix/e2e/tests/operator-features.spec.ts",
   "examples/threadline_phoenix/e2e/tests/operator-page-capture.spec.ts",
+  "examples/threadline_phoenix/e2e/tests/operator-shell-home.spec.ts",
+  "lib/threadline/operator_surface/live/timeline_live/record_lookup.ex",
   "test/fixtures/operator_surface/route-inventory.json",
   "examples/threadline_phoenix/test/threadline_phoenix_web/operator_surface_test.exs",
   "test/threadline/operator_surface/controllers/export_controller_test.exs",
@@ -699,7 +701,7 @@ function semanticInventoryErrors(
     if (scenarioFixtures.some((ref) => ref.path?.includes("stress_fixtures") || ref.path?.includes("storybook/fixtures"))) {
       errors.push("ordinary #4521 scenario substituted a stress fixture");
     }
-    if (!scenarioProofs.some((proof) => proof.path?.endsWith("operator-earned-flows.spec.ts") && proof.locator?.includes("Home record lookup reaches first-class row history"))) {
+    if (!scenarioProofs.some((proof) => proof.path?.endsWith("operator-earned-flows.spec.ts") && proof.locator?.includes("Timeline record lookup reaches row history and returns to its query"))) {
       errors.push("Acme #4521 return-context proof owner");
     }
     const criteria = scenario.stateCriteria ?? {};
@@ -1060,14 +1062,17 @@ test("Coverage verdict retains the approved shared heading metrics", () => {
   }
 });
 
-test("Coverage story summary stays in native docs and the preview contains only the shared verdict", () => {
-  const summary = "Review audit readiness for `/coverage` (`route.coverage`) / `job.operator-coverage-readiness` with `fixture.coverage-readiness-ordinary`; this is static, not a host DB read.";
-  const docSource = coverageStorySource.match(/def doc do([\s\S]*?)\n  end/)?.[1] ?? "";
-  const renderSource = coverageStorySource.match(/def render\(assigns\) do([\s\S]*?)\n  end/)?.[1] ?? "";
+test("Coverage readiness is documented by one component story under Sections", () => {
+  const docSource = coverageStorySource.match(/def source_doc do([\s\S]*?)\n  end/)?.[1] ?? "";
+  const template = coverageStorySource.match(/def template do([\s\S]*?)\n  end/)?.[1] ?? "";
 
-  assert.ok(docSource.includes(summary), "Coverage must use the approved native documentation summary verbatim");
-  assert.match(renderSource, /<Components\.coverage_verdict\b/);
-  assert.doesNotMatch(renderSource, /<h[1-6]\b|<p\b|tl-meta|\btitle=|\bdescription=/i);
+  assert.match(docSource, /route\.coverage/);
+  assert.match(docSource, /job\.operator-coverage-readiness/);
+  assert.match(docSource, /fixture\.coverage-readiness-ordinary/);
+  assert.match(coverageStorySource, /def function, do: &Components\.coverage_verdict\/1/);
+  assert.match(template, /<\.psb-variation\s*\/>/);
+  assert.doesNotMatch(template, /<\.operator_screen\b|<h[1-6]\b|<p\b/i);
+  assert.equal(existsSync(resolve(root, "examples/threadline_phoenix/storybook/screens/coverage/tracked_ready.story.exs")), false);
 });
 
 test("route inventory exactly matches the independently read eleven router paths", () => {
@@ -1097,7 +1102,7 @@ test("Storybook native hierarchy covers every authored story and splits operatio
   const storybookRoot = resolve(root, "examples/threadline_phoenix/storybook");
   const rootIndex = readFileSync(resolve(root, storybookSourceRef("storybook-root-index").path), "utf8");
   const rootFolders = [...rootIndex.matchAll(/entry\("([^"]+)"\)/g)].map((match) => match[1]);
-  assert.deepEqual(rootFolders, ["foundations", "components", "states", "groups", "screens", "user_flows"]);
+  assert.deepEqual(rootFolders, ["user_flows", "screens", "sections", "groups", "components"]);
 
   const authoredPaths = authoredStoryPaths(storybookRoot);
   const catalogStories = storybookSourceRefs.filter((reference) =>
@@ -1105,7 +1110,8 @@ test("Storybook native hierarchy covers every authored story and splits operatio
   );
   const catalogPaths = catalogStories.map((reference) => reference.path).sort();
   assert.deepEqual([...new Set(catalogPaths)].sort(), authoredPaths, "the canonical catalog must cover all current stories and no retired story paths");
-  assert.equal(authoredPaths.filter((path) => path.startsWith("examples/threadline_phoenix/storybook/groups/")).length, 6);
+  assert.equal(authoredPaths.filter((path) => path.startsWith("examples/threadline_phoenix/storybook/groups/")).length, 3);
+  assert.equal(existsSync(resolve(storybookRoot, "screens/home")), false);
   assert.equal(existsSync(resolve(storybookRoot, "operations/exports.story.exs")), false);
   assert.equal(existsSync(resolve(storybookRoot, "operations/retention.story.exs")), false);
 
@@ -1121,10 +1127,13 @@ test("Storybook native hierarchy covers every authored story and splits operatio
     const surfaceScenes = (surface.sourceRefs ?? []).filter((reference: SemanticReference) => reference.id?.startsWith(surfacePrefix));
     const catalogByScene = new Map(catalogScenes.map((reference) => [reference.id.slice(catalogPrefix.length), reference]));
     const surfaceByScene = new Map(surfaceScenes.map((reference: SemanticReference) => [reference.id!.slice(surfacePrefix.length), reference]));
-    assert.equal(catalogScenes.length, 9, `${name} has one native story per named state`);
+    assert.equal(catalogScenes.length, name === "export" ? 8 : 9, `${name} links each distinct named state`);
     assert.deepEqual([...catalogByScene.keys()].sort(), [...surfaceByScene.keys()].sort());
     for (const [scene, catalogReference] of catalogByScene) {
-      assert.equal(catalogReference.locator, `Fixtures.${fixtureFunction}(:${scene.replaceAll("-", "_")})`);
+      const fixtureOrRenderer = name === "export" && scene === "error"
+        ? "Components.history_error"
+        : `Fixtures.${fixtureFunction}(:${scene.replaceAll("-", "_")})`;
+      assert.equal(catalogReference.locator, fixtureOrRenderer);
       assert.deepEqual(
         { path: surfaceByScene.get(scene)?.path, locator: surfaceByScene.get(scene)?.locator },
         { path: catalogReference.path, locator: catalogReference.locator },
@@ -1190,7 +1199,7 @@ test("Export scoped-unavailable state stays distinct and source-linked", () => {
   }
 });
 
-test("Acme #4521 investigation links Home, Timeline, transaction, drawer, and direct row history", () => {
+test("Acme #4521 investigation links the entry redirect, Timeline, transaction, drawer, and direct row history", () => {
   const inventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
   const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
   assert.deepEqual(semanticInventoryErrors(inventory, fixture, semanticSources), []);
@@ -1274,7 +1283,7 @@ test("ordinary scenario mapping rejects missing source, proof, return, and ordin
   assert.ok(semanticInventoryErrors(missingProof, fixture, semanticSources).some((error) => error.includes("source, fixture, and proof ownership")));
 
   const missingReturn = structuredClone(inventory);
-  missingReturn.scenarios[0].proofRefs = missingReturn.scenarios[0].proofRefs.filter((proof: SemanticReference) => !proof.locator?.includes("Home record lookup reaches first-class row history"));
+  missingReturn.scenarios[0].proofRefs = missingReturn.scenarios[0].proofRefs.filter((proof: SemanticReference) => proof.id !== "proof-4521-return");
   assert.ok(semanticInventoryErrors(missingReturn, fixture, semanticSources).includes("Acme #4521 return-context proof owner"));
 
   const missingAcmeFixtureId = structuredClone(inventory);
@@ -1399,7 +1408,7 @@ test("named scenarios reject missing state links, duplicate-label identities, un
   assert.ok(semanticInventoryErrors(missingState, fixture, semanticSources).includes("missing U2 criteria for scenario.acme-4521-investigation"));
 
   const repeatedIdentity = structuredClone(inventory);
-  repeatedIdentity.scenarios.find((candidate: SemanticScenario) => candidate.id === "scenario.state-duplicate-labels").duplicateLabelExamples[1].identity = "synthetic_change(1)";
+  repeatedIdentity.scenarios.find((candidate: SemanticScenario) => candidate.id === "scenario.state-duplicate-labels").duplicateLabelExamples[1].identity = "imported_reply(1)";
   assert.ok(semanticInventoryErrors(repeatedIdentity, fixture, semanticSources).includes("duplicate-label fixture identities are not distinct"));
 
   const unsafePath = structuredClone(inventory);

@@ -102,13 +102,6 @@ test.describe("operator screenshot regression guard", () => {
     await login(page);
   });
 
-  test("global chrome and Home workflow launchers stay stable", async ({ page }) => {
-    await page.goto("/audit");
-    await expect(page.getByTestId("operator-header")).toBeVisible();
-    await expect(page.locator("#tl-record-lookup")).toBeVisible();
-    await expectOperatorScreenshot(page, "home");
-  });
-
   test("dense Timeline keeps row-first evidence stable", async ({ page }) => {
     await page.goto(`/audit/timeline?table=${encodeURIComponent(rowTable)}`);
     await expect(page.locator("#filter-table")).toHaveValue(rowTable);

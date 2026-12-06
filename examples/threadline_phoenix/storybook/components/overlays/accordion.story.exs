@@ -2,27 +2,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.AccordionStory do
   use PhoenixStorybook.Story, :component
   defoverridable doc: 0
 
-  alias PhoenixStorybook.Rendering.MarkdownRenderer
   alias Threadline.OperatorSurface.UI
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
-  def doc do
-    %Doc{
-      header: MarkdownRenderer.markdown_to_html("Accordion component variations"),
-      body:
-        MarkdownRenderer.markdown_to_html("""
-        These variations render the production `UI.Overlay.accordion/1` with its button, region,
-        `aria-controls`, and `aria-expanded` relationship.
-
-        Fixture provenance: Audit Action context and the shared `long_string` sample. The local
-        preview shows the component's disclosure behavior; it does not establish persisted host
-        state or mounted navigation.
-        """)
-    }
-  end
+  def doc, do: nil
 
   def function, do: &UI.Overlay.accordion/1
+
+  def aliases, do: [Threadline.OperatorSurface.UI]
 
   def imports do
     [{Wrapper, [threadline_preview: 1]}]
@@ -30,7 +18,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.AccordionStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" class="tl-storybook-accordion">
       <.psb-variation />
     </.threadline_preview>
     """
@@ -41,29 +29,41 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.AccordionStory do
 
     [
       %Variation{
+        id: :multiple_sections,
+        description: "Audit event details",
+        attributes: %{id: "accordion-story-stack-action", title: "Action"},
+        slots: ["Maya Chen reopened ticket #4521 in ReplyDock."],
+        template: """
+        <.threadline_preview theme_mode="storybook" class="tl-storybook-accordion">
+          <div id="accordion-story-stack" role="group" aria-label="Audit event details">
+            <.psb-variation />
+            <UI.Overlay.accordion id="accordion-story-stack-request" title="Request">
+              POST /tickets/4521/reopen
+            </UI.Overlay.accordion>
+            <UI.Overlay.accordion id="accordion-story-stack-changes" title="Changes">
+              Ticket status changed from closed to open.
+            </UI.Overlay.accordion>
+          </div>
+        </.threadline_preview>
+        """
+      },
+      %Variation{
         id: :collapsed,
-        description:
-          "Audit Action details start collapsed with their region connected to the trigger.",
-        note:
-          "Click the production button to inspect the local disclosure; no host state is persisted.",
-        attributes: %{id: "accordion-story-single-collapsed", title: "Show Audit Action details"},
+        description: "Action details",
+        attributes: %{id: "accordion-story-single-collapsed", title: "Action details"},
         slots: ["Actor, intent, and correlation details are grouped with the Audit Action."]
       },
       %Variation{
         id: :expanded,
-        description: "The same Audit Action detail region can be opened from its trigger.",
-        note: "The rendered `aria-expanded` state follows the production local toggle only.",
-        attributes: %{id: "accordion-story-single-expanded", title: "Show Audit Action details"},
+        description: "Request details",
+        attributes: %{id: "accordion-story-single-expanded", title: "Request details"},
         slots: [
-          "Actor: support.operator@example.invalid. Intent: ticket.reopened. Correlation: ticket:4521."
+          "Maya Chen reopened ticket #4521 in ReplyDock."
         ]
       },
       %Variation{
         id: :long_title,
-        description:
-          "A long audit context title wraps while the disclosure trigger remains available.",
-        note:
-          "Uses the shared long_string fixture as the trigger title; the detail content remains static.",
+        description: "Long heading",
         attributes: %{id: "accordion-story-single-long-title", title: long_title},
         slots: ["The complete long Audit Action context remains available inside this region."]
       }

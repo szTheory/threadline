@@ -8,19 +8,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.StatTileStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Stat Tile component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These variations render the production `Threadline.OperatorSurface.UI.Display.stat_tile/1`
-        with counts from the deterministic zero-count and Export fixture sets.
-
-        Fixture provenance: the values come from `ThreadlinePhoenixWeb.Storybook.Fixtures`.
-
-        These counts describe static fixture records; they do not read the host database.
-
-        The values show the number of fixture records represented in each example. The long-label
-        variation reuses the existing long-string fixture; no records are added to create it.
+        These are the same metrics used in Retention History, with counts from the Retention fixtures.
         """)
     }
   end
@@ -33,43 +29,42 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.StatTileStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent" class="tl-storybook-layout-row">
       <.psb-variation />
     </.threadline_preview>
     """
   end
 
   def variations do
-    zero = Fixtures.sample("zero_count").count
-    one = Fixtures.operations_exports(:ordinary).jobs_count
-    many = Fixtures.operations_exports(:many).jobs_count
-    long_label = Fixtures.sample("long_string")
-    long_value = Fixtures.component_assigns("primitives").stat_tile.value
+    ordinary = Fixtures.operations_retention(:ordinary).retention_summary
+    many = Fixtures.operations_retention(:many).retention_summary
+    large = Fixtures.operations_retention(:long_text).retention_summary
+    rows_deleted = "Recorded rows deleted in finished runs"
 
     [
       %Variation{
         id: :zero,
-        description: "Stat Tile with an accurate zero count.",
-        note: "The count comes from the existing zero_count fixture.",
-        attributes: %{label: "Audit Changes", value: Integer.to_string(zero), status: "info"}
+        description: "No failed runs",
+        attributes: %{label: "Failures", value: ordinary.failure_count}
       },
       %Variation{
         id: :one,
-        description: "Stat Tile with the single job in the ordinary Export fixture.",
-        note: "The value is the job count returned by Fixtures.operations_exports(:ordinary).",
-        attributes: %{label: "Export jobs", value: Integer.to_string(one), status: "success"}
+        description: "One failed run",
+        attributes: %{label: "Failures", value: many.failure_count, status: "danger"}
       },
       %Variation{
         id: :many,
-        description: "Stat Tile with the five jobs in the many Export fixture.",
-        note: "The value is the job count returned by Fixtures.operations_exports(:many).",
-        attributes: %{label: "Export jobs", value: Integer.to_string(many), status: "warning"}
+        description: "Recorded deletions",
+        attributes: %{label: rows_deleted, value: many.total_deleted}
       },
       %Variation{
         id: :long_label,
-        description: "Stat Tile with the existing long audit summary as its label.",
-        note: "The long label and display value both come from existing deterministic fixtures.",
-        attributes: %{label: long_label, value: long_value, status: "warning"}
+        description: "Large count on a narrow screen",
+        attributes: %{
+          label: rows_deleted,
+          value: large.total_deleted,
+          class: "tl-storybook-layout-row--narrow"
+        }
       }
     ]
   end

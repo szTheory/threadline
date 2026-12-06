@@ -559,7 +559,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                live(conn, "/audit/timeline?from=2026-05-01T00:00&to=2026-05-06T23:59")
 
       # No error alert rendered (means the lib accepted the parsed DateTime)
-      refute html =~ ~s|class="tl-alert tl-alert--error"|
+      refute html =~ ~s|id="timeline-filter-error"|
     end
 
     # -------------------------------------------------------------------
@@ -642,9 +642,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     test "actor kind without actor id renders an error and no unfiltered rows", %{conn: conn} do
       seed_changes!(1, table: "must-not-render")
 
-      assert {:ok, _lv, html} = live(conn, "/audit/timeline?actor_kind=user")
+      assert {:ok, lv, html} = live(conn, "/audit/timeline?actor_kind=user")
 
-      assert html =~ "actor id is required for non-anonymous actors"
+      assert has_element?(
+               lv,
+               ~s|[aria-label="Timeline results"] #timeline-filter-error[role=alert]|,
+               "Enter an actor ID to apply this filter."
+             )
+
+      refute html =~ "Fix the time window filter"
       refute html =~ "must-not-render"
       refute html =~ "Export changes"
     end
@@ -654,7 +660,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert {:ok, _lv, html} = live(conn, "/audit/timeline?actor_id=42")
 
-      assert html =~ "actor kind is required when actor id is present"
+      assert html =~ "Choose an actor kind to apply this filter."
       refute html =~ "must-not-render"
       refute html =~ "Export changes"
       refute html =~ ~r{href="/audit/exports/changes\.(csv|json|ndjson)\?}
@@ -690,7 +696,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       refute has_element?(lv, "#changes-list [id^=change-]")
       refute has_element?(lv, "[role=status]", "No captured changes")
-      assert has_element?(lv, ".tl-timeline-command__facts", "Not queried")
+      assert has_element?(lv, ".tl-filter-summary", "Not applied")
       refute_receive :phase251_audit_read, 100
 
       # A real supported read is the positive control for the query observer.
@@ -814,7 +820,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html_after_back =~ ~s(value="users")
 
       # Result set re-queried with filter A (no error rendered).
-      refute html_after_back =~ ~s|class="tl-alert tl-alert--error"|
+      refute html_after_back =~ ~s|id="timeline-filter-error"|
     end
 
     test "a changed applied query resets streamed rows and the older-page cursor", %{conn: conn} do
@@ -840,7 +846,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         )
 
       assert html_after_change =~ "Showing 1 of 1 matching changes"
-      assert has_element?(lv, "button[phx-click=next-page][disabled]")
+      refute has_element?(lv, "button[phx-click=next-page]")
       assert length(Regex.scan(~r/data-testid="timeline-row"/, html_after_change)) == 1
       refute html_after_change =~ posts_table
       assert html_after_change =~ users_table
@@ -1026,20 +1032,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # Case 16 — command status renders (EXPO-04 / D-17)
     # -------------------------------------------------------------------
 
-    test "Case 16: Command facts render the current result set without duplicate status copy",
+    test "Case 16: Timeline shows the count next to results",
          %{conn: conn} do
       table = "posts_count_status_#{System.unique_integer([:positive])}"
       for _ <- 1..7, do: seed_change!(table: table)
 
-      {:ok, _lv, html} =
+      {:ok, view, html} =
         live(conn, "/audit/timeline?from=2020-01-01T00:00&to=2099-01-01T00:00&table=#{table}")
 
       assert html =~ "tl-timeline-command"
-      assert html =~ "tl-timeline-command__facts"
-      assert html =~ "Window"
-      assert html =~ "Matching changes"
-      assert html =~ "Audit readiness"
-      assert html =~ "7 matching changes"
+      refute has_element?(view, ".tl-timeline-command__facts")
+      assert has_element?(view, ".tl-pager__range", "Showing 7 of 7 matching changes")
       assert html =~ "2020-01-01 00:00 UTC to 2099-01-01 00:00 UTC"
       refute html =~ "tl-timeline-command__status"
       refute html =~ "current filter window"
@@ -1047,9 +1050,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ "24h window"
     end
 
-    test "Timeline command shows 24h windows exactly and keeps advanced filters in the drawer",
+    test "Timeline date controls show the applied bounds and advanced filters stay in the drawer",
          %{conn: conn} do
-      {:ok, _lv, html} =
+      {:ok, view, html} =
         live(conn, "/audit/timeline?from=2026-06-06T20:07&to=2026-06-07T20:07")
 
       assert html =~ ~s|class="tl-toolbar tl-timeline-command"|
@@ -1060,7 +1063,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ "Window: 24h"
       assert html =~ "2026-06-06 20:07 UTC to 2026-06-07 20:07 UTC"
       assert html =~ "Reset to last 24h"
+      assert has_element?(view, ~s|#filter-from[max="2026-06-07T20:07"]|)
+      assert has_element?(view, ~s|#filter-to[min="2026-06-06T20:07"]|)
       refute html =~ ~s|class="tl-filter-disclosure"|
+    end
+
+    test "an inverted time window in a bookmarked URL asks the operator to correct it", %{
+      conn: conn
+    } do
+      {:ok, view, _html} = live(conn, "/audit/timeline?from=2026-06-07T20:07&to=2026-06-06T20:07")
+
+      assert has_element?(view, "[role=alert]", "Choose an end time on or after the start time.")
+      refute has_element?(view, ".tl-pager__range")
     end
 
     test "Timeline command surfaces active advanced filters while keeping fields in the drawer",
@@ -1092,7 +1106,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         actor_ref: %{"type" => "user", "id" => "public-agent"}
       )
 
-      assert {:ok, _lv, html} =
+      assert {:ok, lv, html} =
                live(
                  conn,
                  "/audit/timeline?from=2020-01-01T00:00&to=2099-01-01T00:00&table_schema=support&table=tickets"
@@ -1102,6 +1116,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ "user/support-agent"
       refute html =~ "user/public-agent"
       assert html =~ "host schema: support"
+      assert has_element?(lv, ".tl-timeline-row dt", "User")
       assert html =~ ~s|href="/audit/exports?|
       assert html =~ ~s|href="/audit/exports/changes.csv?|
       assert html =~ "table_schema=support&amp;table=tickets"
@@ -1152,7 +1167,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     test "filtered empty Timeline uses the approved recovery copy", %{conn: conn} do
       table = "empty_timeline_#{System.unique_integer([:positive])}"
 
-      assert {:ok, _lv, html} =
+      assert {:ok, lv, html} =
                live(
                  conn,
                  "/audit/timeline?from=2020-01-01T00:00&to=2020-01-02T00:00&table=#{table}"
@@ -1160,6 +1175,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert html =~ "No changes match these filters"
       assert html =~ "Try a wider date range or adjust the filters, then apply again."
+      assert has_element?(lv, ~s|a[href="/audit/timeline"]|, "Clear filters")
     end
 
     test "submitting empty filters queries without a date window or invented actor context", %{
@@ -1199,7 +1215,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert has_element?(lv, "#change-#{change.id}")
       assert html =~ "Showing 1 of 1 matching changes"
       assert html =~ "value=\"\""
-      assert has_element?(lv, "#change-#{change.id} code", "unknown")
+      assert has_element?(lv, "#change-#{change.id} .tl-timeline-row__references dd", "Unknown")
       refute has_element?(lv, "#change-#{change.id} a[title='View actor activity']")
       refute has_element?(lv, "#change-#{change.id}", "Correlation")
 
@@ -1207,9 +1223,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert has_element?(reopened_lv, "#change-#{change.id}")
       assert URI.parse(path).query == "from="
+      assert reopened_html =~ "Window: All dates"
       assert reopened_html =~ "Showing 1 of 1 matching changes"
       assert reopened_html =~ "value=\"\""
-      assert has_element?(reopened_lv, "#change-#{change.id} code", "unknown")
+
+      assert has_element?(
+               reopened_lv,
+               "#change-#{change.id} .tl-timeline-row__references dd",
+               "Unknown"
+             )
+
       refute has_element?(reopened_lv, "#change-#{change.id} a[title='View actor activity']")
       refute has_element?(reopened_lv, "#change-#{change.id}", "Correlation")
     end
@@ -2370,19 +2393,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       html_failed = render_patch(lv, path_b)
 
       assert html_failed =~
-               "Timeline could not be loaded. Check the applied filters and try again."
+               "Couldn’t load changes"
 
-      assert html_failed =~ "Unknown"
-      assert html_failed =~ "query did not complete"
+      assert html_failed =~ "Your filters are still applied."
+      refute has_element?(lv, ".tl-pager__range")
       refute has_element?(lv, "[data-testid=timeline-row]")
       assert html_failed =~ "value=\"transition_query_b\""
-      assert html_failed =~ "Retry applied filters"
+      assert has_element?(lv, ~s|a[href="#{path_b}"]|, "Retry search")
 
       Application.delete_env(:threadline, :test_timeline_transition_failure)
       html_recovered = render_patch(lv, path_b)
 
       assert html_recovered =~ "transition_query_b"
-      assert html_recovered =~ "Matching changes"
+      assert has_element?(lv, ".tl-pager__range", "Showing 1 of 1 matching changes")
       refute html_recovered =~ "transition_query_a"
       assert has_element?(lv, "#change-#{change_b.id}")
       refute has_element?(lv, "#change-#{change_a.id}")
@@ -2427,7 +2450,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       path = "/audit_scope_no_fn/timeline?table=scope_failure_probe"
       assert {:ok, lv, html} = live(conn, path)
 
-      assert html =~ "Timeline could not be loaded. Check the applied filters and try again."
+      assert html =~ "Couldn’t load changes"
       assert html =~ ~s|href="/audit_scope_no_fn/timeline?table=scope_failure_probe"|
       refute has_element?(lv, "[data-testid=timeline-row]")
       refute html =~ "No changes match these filters"

@@ -134,10 +134,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         actions = Repo.aggregate(AuditAction, :count, :id, repo_opts())
         render_click(view, "preview_retention", %{})
         html = render_async(view)
-        assert html =~ "Estimated AuditChange candidates"
-        assert html =~ "Estimated empty AuditTransaction candidates"
-        assert html =~ "Preview generated at"
-        assert html =~ "These counts are sequential estimates, not a snapshot."
+        assert html =~ "Estimated removals"
+        assert html =~ "Empty transactions"
+        assert html =~ "<time datetime="
+        assert html =~ "Actual removals may differ from this estimate."
         assert Repo.aggregate(AuditAction, :count, :id, repo_opts()) == actions
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
         {:ok, target} = Pruner.target_snapshot()
@@ -204,10 +204,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               "preview" => %{"deleted_changes" => 999}
             })
 
-          refute html =~ "Estimated AuditChange candidates"
+          refute html =~ "Estimated removals"
           refute html =~ "phx-submit=\"prune_now\""
           html = render_click(view, "open_prune_modal", %{})
-          refute html =~ "Estimated AuditChange candidates"
+          refute html =~ "Estimated removals"
           refute html =~ "phx-submit=\"prune_now\""
         end
 
@@ -287,7 +287,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             assert html =~ "Retention preview is unavailable"
           end
 
-          refute html =~ "Estimated AuditChange candidates"
+          refute html =~ "Estimated removals"
           refute html =~ "Preview generated at"
           refute html =~ "Review and confirm"
           refute html =~ "phx-submit=\"prune_now\""
@@ -301,7 +301,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            %{conn: conn} do
         {:ok, view, _} = live_retention(conn)
         render_click(view, "preview_retention", %{})
-        assert render_async(view) =~ "Estimated AuditChange candidates"
+        assert render_async(view) =~ "Estimated removals"
 
         :sys.replace_state(view.pid, fn state ->
           put_in(state.socket.assigns.threadline_repo, __MODULE__.WrongRepo)
@@ -309,7 +309,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         html = render_click(view, "open_prune_modal", %{})
         assert html =~ "Retention preview is unavailable"
-        refute html =~ "Estimated AuditChange candidates"
+        refute html =~ "Estimated removals"
         refute html =~ "phx-submit=\"prune_now\""
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
       end
@@ -319,11 +319,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, view, _} = live_retention(conn)
         render_click(view, "preview_retention", %{})
         html = render_async(view)
-        assert html =~ "Estimated AuditChange candidates"
+        assert html =~ "Estimated removals"
         render_click(view, "open_prune_modal", %{})
         render_click(view, "close_prune_modal", %{})
         html = render_click(view, "prune_now", %{"confirm" => "default"})
-        refute html =~ "Estimated AuditChange candidates"
+        refute html =~ "Estimated removals"
         assert :sys.get_state(view.pid).socket.assigns.preview == nil
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
       end
@@ -331,7 +331,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       test "Phase252 a replacement worker cannot inherit a successful preview", %{conn: conn} do
         {:ok, view, _} = live_retention(conn)
         render_click(view, "preview_retention", %{})
-        assert render_async(view) =~ "Estimated AuditChange candidates"
+        assert render_async(view) =~ "Estimated removals"
         actions = Repo.aggregate(AuditAction, :count, :id, repo_opts())
         old = Process.whereis(Pruner)
         stop_supervised!(Pruner)
@@ -341,7 +341,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert replacement != old
         html = render_click(view, "prune_now", %{"confirm" => "default"})
-        refute html =~ "Estimated AuditChange candidates"
+        refute html =~ "Estimated removals"
         refute html =~ "phx-submit=\"prune_now\""
         assert Repo.aggregate(AuditAction, :count, :id, repo_opts()) == actions
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
@@ -362,7 +362,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         html = render_async(view)
         assert html =~ "Retention preview is unavailable"
         refute html =~ "private preview database canary"
-        refute html =~ "Estimated AuditChange candidates"
+        refute html =~ "Estimated removals"
         refute html =~ "Review and confirm"
         assert :sys.get_state(view.pid).socket.assigns.preview == nil
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
@@ -386,7 +386,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         html = render_async(view)
 
         assert html =~
-                 "Empty-transaction cleanup is disabled, so empty AuditTransaction candidates are not included in this estimate."
+                 "Cleanup disabled"
 
         assert has_element?(view, "[data-testid=retention-preview] dt + dd", "0")
         assert has_element?(view, "button", "Review and confirm")
@@ -397,7 +397,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       test "Phase252 policy changes invalidate a ready preview before any audit", %{conn: conn} do
         {:ok, view, _} = live_retention(conn)
         render_click(view, "preview_retention", %{})
-        assert render_async(view) =~ "Estimated AuditChange candidates"
+        assert render_async(view) =~ "Estimated removals"
         actions = Repo.aggregate(AuditAction, :count, :id, repo_opts())
 
         Application.put_env(
@@ -411,7 +411,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         )
 
         html = render_click(view, "prune_now", %{"confirm" => "default"})
-        refute html =~ "Estimated AuditChange candidates"
+        refute html =~ "Estimated removals"
         assert :sys.get_state(view.pid).socket.assigns.preview == nil
         assert Repo.aggregate(AuditAction, :count, :id, repo_opts()) == actions
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
@@ -506,12 +506,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "No retention runs"
 
         assert html =~
-                 "A run will appear here after a confirmed prune or scheduled retention operation."
+                 "Scheduled runs and confirmed prunes will appear here."
 
-        assert html =~ "configured Threadline storage schema"
+        assert html =~ "whole configured audit store across tenants"
         assert html =~ "Preview retention"
-        assert html =~ "tl-button--secondary"
-        refute html =~ "tl-button--secondary tl-button--danger"
+        assert html =~ "tl-button--primary"
+        refute html =~ "phx-click=\"open_prune_modal\""
 
         # The destructive prune is now a server-enforced T3 type-to-confirm flow
         # (D-21): the client-only data-confirm is gone, and the modal form is
@@ -1176,7 +1176,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       defp open_prune_modal(view) do
         render_click(view, "preview_retention", %{})
-        assert render_async(view) =~ "Estimated AuditChange candidates"
+        assert render_async(view) =~ "Estimated removals"
         html = render_click(view, "open_prune_modal", %{})
 
         assert html =~ "Prune retained audit data?"

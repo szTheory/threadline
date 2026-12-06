@@ -2,6 +2,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.DataDisplayStory do
   use PhoenixStorybook.Story, :page
 
   def doc do
+    "Browse controls for displaying and paging through audit data."
+  end
+
+  def source_doc do
     """
     Data Display component guide
 
@@ -36,7 +40,21 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.DataDisplayStory do
 
   def render(assigns) do
     ~H"""
-    <div></div>
+    <nav aria-label="Related stories" class="psb psb-doc" data-storybook-guide>
+      <ul>
+        <li><a href="/dev/storybook/components/display/ref">Reference</a></li>
+        <li><a href="/dev/storybook/components/display/kv">Key Value</a></li>
+        <li><a href="/dev/storybook/components/display/code_block">Code Block</a></li>
+        <li><a href="/dev/storybook/components/page/page_header">Page Header</a></li>
+        <li><a href="/dev/storybook/components/page/pager">Pager</a></li>
+        <li><a href="/dev/storybook/components/page/toolbar">Toolbar</a></li>
+        <li><a href="/dev/storybook/components/page/detail_header">Detail Header</a></li>
+        <li><a href="/dev/storybook/components/page/tabs">Tabs</a></li>
+        <li><a href="/dev/storybook/components/page/segmented_control">Segmented Control</a></li>
+        <li><a href="/dev/storybook/components/data/data_table">Data Table</a></li>
+        <li><a href="/dev/storybook/components/data/data_panel">Data Panel</a></li>
+      </ul>
+    </nav>
     """
   end
 end

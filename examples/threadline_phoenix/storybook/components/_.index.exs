@@ -1,9 +1,9 @@
 defmodule ThreadlinePhoenixWeb.Storybook.ComponentsIndex do
   use PhoenixStorybook.Index
 
-  def folder_name, do: "Components"
+  def folder_name, do: "Primitives"
   def folder_icon, do: {:fa, "cube", :thin}
-  def folder_index, do: 1
+  def folder_index, do: 4
   def folder_open?, do: true
 
   def entry("actions"), do: [name: "Actions", index: 0]

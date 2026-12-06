@@ -3,19 +3,22 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.BadgeStory do
   defoverridable doc: 0
 
   alias PhoenixStorybook.Rendering.MarkdownRenderer
+  alias Threadline.OperatorSurface.Presentation
   alias Threadline.OperatorSurface.UI
-  alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Badge component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
         These variations render the production `Threadline.OperatorSurface.UI.Display.badge/1`
-        with deterministic status labels and the shared `ThreadlinePhoenixWeb.Storybook.Fixtures`.
-
-        The visible word names each state; color adds a cue. Static badges show fixed labels.
+        with short labels. The visible text names the state and color reinforces it.
+        Use nearby text for explanations and recovery steps. Static badges show fixed labels.
         Host state and authorization remain owned by mounted screens.
         """)
     }
@@ -29,52 +32,28 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.BadgeStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent">
       <.psb-variation />
     </.threadline_preview>
     """
   end
 
   def variations do
-    badge = Fixtures.component_assigns("primitives").badge
-    long_text = Enum.join([Fixtures.sample("long_string"), Fixtures.sample("non_ascii")], " · ")
-
-    variants = [
-      {:info, "info", "Informational badge with a word label and signal dot."},
-      {:warning, "warning", "Warning badge with a word label and warning signal."},
-      {:danger, "danger", "Danger badge with a word label and danger signal."},
-      {:success, "success", "Success badge with a word label and success signal."},
-      {:accent, "accent", "Accent badge with a visible word and accent treatment."},
-      {:muted, "muted", "Muted badge with a visible word and quiet treatment."},
-      {:neutral, "neutral", "Neutral badge with a visible word and neutral treatment."}
+    [
+      {:info, "Retention run in progress", Presentation.status_label(:running)},
+      {:warning, "Deployed redaction policy unavailable", "Could not inspect"},
+      {:danger, "Table missing audit capture", Presentation.status_label(:uncovered)},
+      {:success, "Retention run completed", Presentation.status_label(:completed)},
+      {:accent, "Correlation label", "Correlated"},
+      {:muted, "Coverage summary", "public: 3 audited"}
     ]
-
-    variant_stories =
-      Enum.map(variants, fn {id, variant, description} ->
-        %Variation{
-          id: id,
-          description: description,
-          note:
-            if variant in badge.variants do
-              "This production variant is included in the existing primitives fixture; the visible label names the state."
-            else
-              "This additional variant is supported by the production component API; the visible label names the state."
-            end,
-          attributes: %{variant: variant},
-          slots: [variant]
-        }
-      end)
-
-    variant_stories ++
-      [
-        %Variation{
-          id: :long_text,
-          description: "Long status label with non-ASCII text at narrow widths.",
-          note:
-            "Combines the existing long_string and non_ascii fixtures to inspect wrapping without changing the label's meaning.",
-          attributes: %{variant: "warning"},
-          slots: [long_text]
-        }
-      ]
+    |> Enum.map(fn {variant, description, label} ->
+      %Variation{
+        id: variant,
+        description: description,
+        attributes: %{variant: Atom.to_string(variant)},
+        slots: [label]
+      }
+    end)
   end
 end

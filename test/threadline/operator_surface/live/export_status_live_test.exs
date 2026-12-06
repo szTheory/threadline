@@ -237,7 +237,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "What&#39;s ready to hand off?"
         assert html =~ "No export jobs"
         assert html =~ "Start an export from Timeline to see its status here."
-        assert html =~ "Open timeline"
+        assert html =~ "Open Timeline"
       end
 
       @tag :phase268
@@ -1038,7 +1038,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         # Export filters now render as a kv <dl>: the key is the <dt> and the full
         # value is recoverable via UI.Display.ref (title + data-tl-copy bind the FULL value).
         assert html =~ ~s(class="tl-kv)
-        assert html =~ ~s(correlation_id</dt>)
+        assert html =~ ~s(Correlation ID</dt>)
         assert html =~ ~s(title="#{long_correlation}")
         assert html =~ ~s(data-tl-copy="#{long_correlation}")
 

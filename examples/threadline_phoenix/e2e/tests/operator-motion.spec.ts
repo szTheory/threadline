@@ -186,21 +186,12 @@ test.describe("operator motion contracts with default motion", () => {
     await login(page);
   });
 
-  test("Home card and signature thread use named keyframes and locked durations", async ({
-    page,
-  }) => {
+  test("Timeline record lookup opens without entrance motion", async ({ page }) => {
     await page.goto("/audit");
-
-    const card = page.locator(".tl-home__card").first();
-    const cardStyle = await computedStyle(card);
-    expect(cardStyle.animationName).toBe("tl-rise-in");
-    expect(cardStyle.animationDuration).toBe("0.18s");
-
-    const primaryCard = page.locator(".tl-home__card--primary").first();
-    const signatureThreadStyle = await computedStyle(primaryCard, "::before");
-    expect(signatureThreadStyle.animationName).toBe("tl-thread-draw");
-    expect(signatureThreadStyle.animationDuration).toBe("0.24s");
-    expect(signatureThreadStyle.animationDelay).toBe("0.12s");
+    const lookup = page.locator(".tl-timeline-record-lookup");
+    await lookup.locator("summary").click();
+    await expect(lookup.locator("form")).toBeVisible();
+    expect((await computedStyle(lookup)).animationName).toBe("none");
   });
 
   test("row-history evidence stays immediate across as-of LiveView patches", async ({ page }) => {
@@ -391,22 +382,12 @@ test.describe("operator motion contracts with reduced motion", () => {
     await page.getByRole("button", { name: "Refresh policy inspection", exact: true }).click();
     await expect(row.getByText("Deployed matches config", { exact: true })).toBeVisible();
   });
-  test("Home motion collapses animation durations and signature thread delay", async ({
-    page,
-  }) => {
+  test("Timeline record lookup opens immediately with reduced motion", async ({ page }) => {
     await page.goto("/audit");
-
-    const cardStyle = await computedStyle(page.locator(".tl-home__card").first());
-    expect(cardStyle.animationName).toBe("tl-rise-in");
-    expect(cardStyle.animationDuration).toBe("0.001s");
-
-    const signatureThreadStyle = await computedStyle(
-      page.locator(".tl-home__card--primary").first(),
-      "::before",
-    );
-    expect(signatureThreadStyle.animationName).toBe("tl-thread-draw");
-    expect(signatureThreadStyle.animationDuration).toBe("0.001s");
-    expect(signatureThreadStyle.animationDelay).toBe("0s");
+    const lookup = page.locator(".tl-timeline-record-lookup");
+    await lookup.locator("summary").click();
+    await expect(lookup.locator("form")).toBeVisible();
+    expect((await computedStyle(lookup)).animationName).toBe("none");
   });
 
   test("retention confirmation remains immediate and usable with reduced motion", async ({ page }) => {

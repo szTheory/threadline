@@ -1,12 +1,13 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.ErrorStory do
   use PhoenixStorybook.Story, :page
 
-  import ThreadlinePhoenixWeb.Storybook.Wrapper
-  alias ThreadlinePhoenixWeb.Storybook.Fixtures
-  alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components
-  alias Threadline.OperatorSurface.UI
+  alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
+    "The retention preview or history couldn’t load."
+  end
+
+  def source_doc do
     """
     Retention preview and history error
 
@@ -26,23 +27,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.ErrorStory do
     assigns = assign(assigns, :scene, Fixtures.operations_retention(:error))
 
     ~H"""
-    <.threadline_preview theme="dark">
-      <Components.retention_preview preview={@scene.preview} state={@scene.preview_state} />
-      <UI.Data.error_state :if={@scene.scene == :error}>
-        <:title>Retention history could not be loaded</:title>
-        The saved runs are unchanged. Refresh to check their current status.
-      </UI.Data.error_state>
-      <Components.run_history
-        :if={@scene.runs != []}
-        runs={@scene.runs}
-        runs_count={@scene.runs_count}
-        default_limit={@scene.default_limit}
-        retention_summary={@scene.retention_summary}
-        retention_actions={@scene.retention_actions}
-        streamed={@scene.streamed}
-        table_id={@scene.table_id}
-      />
-    </.threadline_preview>
+    <RetentionPreview.screen scene={@scene} />
     """
   end
 end

@@ -1,0 +1,59 @@
+defmodule ThreadlinePhoenixWeb.Storybook.Sections.ExportJobHistoryStory do
+  use PhoenixStorybook.Story, :page
+
+  import ThreadlinePhoenixWeb.Storybook.Wrapper
+  alias Threadline.OperatorSurface.Live.ExportStatusLive.Components
+  alias ThreadlinePhoenixWeb.Storybook.Fixtures
+
+  def doc, do: "Check which exports can be downloaded and return to their source searches."
+
+  def source_doc do
+    """
+    For `route.exports` and `job.operator-export-status`, the Exports screen (source-exports-6) renders `ExportStatusLive.Components.job_history/1` for authorized operators.
+    The ready, preparing and failed, and unavailable examples use `Fixtures.operations_exports/1`.
+    A completed job can have an unavailable file. Navigation and download links are inert in these
+    static examples, which do not query the database or authorize access. The mounted flow is covered by proof-exports-1 and proof-exports-2.
+    """
+  end
+
+  def render(assigns) do
+    examples = [
+      {"ready", "Export ready to download", Fixtures.operations_exports(:ordinary)},
+      {"failed", "Preparing and failed exports",
+       filter_jobs(Fixtures.operations_exports(:many), ~w(running failed))},
+      {"unavailable", "Completed export with no available file",
+       Fixtures.operations_exports(:partial)}
+    ]
+
+    assigns = assign(assigns, :examples, examples)
+
+    ~H"""
+    <div class="psb-user-flow">
+      <section :for={{id, title, fixture} <- @examples} id={id} class="psb-user-flow__step">
+        <header>
+          <h2 class="psb-user-flow__step-title"><a class="psb-example-anchor" href={"##{id}"}>{title}</a></h2>
+        </header>
+        <.threadline_preview theme_mode="storybook" inset>
+          <Components.job_history
+            id={"export-job-history-#{id}"}
+            job_groups={fixture.job_groups}
+            base_path={fixture.base_path}
+            static_preview
+          />
+        </.threadline_preview>
+      </section>
+    </div>
+    """
+  end
+
+  defp filter_jobs(fixture, statuses) do
+    groups =
+      fixture.job_groups
+      |> Enum.map(fn group ->
+        %{group | jobs: Enum.filter(group.jobs, &(&1.status in statuses))}
+      end)
+      |> Enum.reject(&(&1.jobs == []))
+
+    %{fixture | job_groups: groups}
+  end
+end

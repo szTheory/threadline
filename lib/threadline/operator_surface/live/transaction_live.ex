@@ -144,9 +144,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         script
         main_class="tl-page tl-container"
       >
-        <p :if={assigns[:context_lost?] == true and @live_action != :history} class="tl-alert tl-alert--warning" role="status" data-testid="timeline-context-loss">
+        <UI.Display.alert :if={assigns[:context_lost?] == true and @live_action != :history} variant="warning" data-testid="timeline-context-loss">
           Some Timeline filters could not be restored. Return to Timeline to choose filters before continuing.
-        </p>
+        </UI.Display.alert>
         <%= if @not_found do %>
           <.transaction_not_found timeline_return_path={@timeline_return_path} />
         <% else %>
@@ -291,6 +291,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   kind="correlation"
                   copy_label="Copy correlation id"
                   class="tl-transaction__correlation"
+                  inline
                 />
                 <a href={timeline_correlation_path(surface_root(@base_path), correlation_id, @timeline_context_query)} class="tl-link tl-link--deep" title="View correlated changes in Timeline">
                   <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
@@ -298,7 +299,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 </a>
               </:metadata>
               <:metadata key="Transaction id">
-                <UI.Display.ref value={@bundle.transaction.id} kind="uuid" copy_label="Copy transaction id" />
+                <UI.Display.ref value={@bundle.transaction.id} kind="uuid" copy_label="Copy transaction id" inline />
               </:metadata>
               <:metadata key="Actor">
                 <%= if path = transaction_actor_path(surface_root(@base_path), @bundle.transaction) do %>
@@ -314,10 +315,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 <%= action_actor_label(@bundle.action) %>
               </:metadata>
               <:metadata :if={action_request_id(@bundle.action)} key="Request ID">
-                <UI.Display.ref value={action_request_id(@bundle.action)} kind="correlation" copy_label="Copy request id" />
+                <UI.Display.ref value={action_request_id(@bundle.action)} kind="correlation" copy_label="Copy request id" inline />
               </:metadata>
               <:metadata :if={action_job_id(@bundle.action)} key="Job ID">
-                <UI.Display.ref value={action_job_id(@bundle.action)} kind="correlation" copy_label="Copy job id" />
+                <UI.Display.ref value={action_job_id(@bundle.action)} kind="correlation" copy_label="Copy job id" inline />
               </:metadata>
               <:metadata :if={action_reason(@bundle.action)} key="Recorded reason">
                 <%= action_reason(@bundle.action) %>
@@ -333,6 +334,59 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               </:metadata>
             </UI.Page.detail_header>
           </div>
+      """
+    end
+
+    @doc false
+    attr(:name, :string, required: true)
+    attr(:before, :map, default: nil)
+    attr(:after_value, :map, required: true)
+    attr(:copy, :boolean, default: false)
+
+    def field_comparison(assigns) do
+      ~H"""
+      <div class="tl-change__field tl-diff__row">
+        <span class="tl-change__field-name">{@name}</span>
+        <%= if @before do %>
+          <.comparison_value name={@name} axis="Before" token={@before} copy={@copy} />
+          <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-diff__arrow" />
+        <% end %>
+        <.comparison_value name={@name} axis="After" token={@after_value} copy={@copy} />
+      </div>
+      """
+    end
+
+    attr(:name, :string, required: true)
+    attr(:axis, :string, required: true)
+    attr(:token, :map, required: true)
+    attr(:copy, :boolean, required: true)
+
+    defp comparison_value(assigns) do
+      assigns =
+        assign(
+          assigns,
+          :copy_value,
+          if(assigns.copy and Threadline.OperatorSurface.Script.enabled?(),
+            do: diff_full(assigns.token)
+          )
+        )
+
+      ~H"""
+      <div class="tl-diff__cell">
+        <span class="tl-diff__axis-label">{@axis}</span>
+        <UI.Display.value token={@token} label={@name <> " " <> String.downcase(@axis) <> " value"} />
+        <UI.Actions.button
+          :if={@copy_value}
+          compact
+          icon={:copy}
+          class="tl-copy"
+          data-tl-copy={@copy_value}
+          aria-label={"Copy #{@name} #{String.downcase(@axis)} value"}
+        >
+          Copy
+        </UI.Actions.button>
+        <span :if={@copy_value} class="tl-copy-status" data-tl-copy-status role="status" aria-live="polite" aria-atomic="true"></span>
+      </div>
       """
     end
 
@@ -388,32 +442,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                     </div>
                   <% else %>
                     <%= for field <- normalized_fields(change) do %>
-                      <div class="tl-change__field tl-diff__row">
-                        <span class="tl-change__field-name"><%= field["name"] %></span>
-                        <%= if has_before_axis?(field) do %>
-                          <% before = Presentation.change_value_token(field, :before) %>
-                          <div class="tl-diff__cell">
-                            <span class="tl-diff__axis-label">Before</span>
-                            <UI.Display.value token={before} label={field["name"] <> " before value"} />
-                            <button :if={diff_full(before) && Threadline.OperatorSurface.Script.enabled?()} type="button" class="tl-copy tl-button tl-button--compact tl-button--secondary" data-tl-copy={diff_full(before)} aria-label={"Copy #{field["name"]} before value"}>
-                              <Threadline.OperatorSurface.Components.Icon.icon name={:copy} class="tl-button__icon" />
-                              Copy
-                            </button>
-                            <span :if={diff_full(before) && Threadline.OperatorSurface.Script.enabled?()} class="tl-copy-status" data-tl-copy-status role="status" aria-live="polite" aria-atomic="true"></span>
-                          </div>
-                          <span class="tl-diff__arrow">-&gt;</span>
-                        <% end %>
-                        <% after_token = Presentation.change_value_token(field, :after) %>
-                        <div class="tl-diff__cell">
-                          <span class="tl-diff__axis-label">After</span>
-                          <UI.Display.value token={after_token} label={field["name"] <> " after value"} />
-                          <button :if={diff_full(after_token) && Threadline.OperatorSurface.Script.enabled?()} type="button" class="tl-copy tl-button tl-button--compact tl-button--secondary" data-tl-copy={diff_full(after_token)} aria-label={"Copy #{field["name"]} after value"}>
-                            <Threadline.OperatorSurface.Components.Icon.icon name={:copy} class="tl-button__icon" />
-                            Copy
-                          </button>
-                          <span :if={diff_full(after_token) && Threadline.OperatorSurface.Script.enabled?()} class="tl-copy-status" data-tl-copy-status role="status" aria-live="polite" aria-atomic="true"></span>
-                        </div>
-                      </div>
+                      <.field_comparison
+                        name={field["name"]}
+                        before={if has_before_axis?(field), do: Presentation.change_value_token(field, :before)}
+                        after_value={Presentation.change_value_token(field, :after)}
+                        copy
+                      />
                     <% end %>
                   <% end %>
                 </div>

@@ -296,7 +296,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ "job-context-239"
       assert html =~ "investigation-correlation-239"
       assert html =~ ~s|class="tl-detail-header tl-transaction__detail-header"|
-      assert html =~ ~s|class="tl-ref tl-transaction__correlation"|
+      assert html =~ ~s|class="tl-ref__inline tl-transaction__correlation"|
 
       {correlation_position, _} =
         :binary.match(html, ~s|<dt class="tl-kv__key">Correlation</dt>|)
@@ -707,8 +707,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert {:ok, _lv, html} = live(conn, "/audit/transactions/#{txn.id}")
 
-      assert html =~ ~s|class="tl-diff__arrow"|
-      assert html =~ "-&gt;"
+      assert html =~ ~r/class="[^"]*\btl-diff__arrow\b[^"]*"/
       assert html =~ ~s|class="tl-value tl-value--null"|
       assert html =~ "null"
       assert html =~ ~s|class="tl-value tl-value--redacted"|
@@ -813,7 +812,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ ~s|title="#{txn.id}"|
       assert html =~ txn_visible
       assert html =~ ~s|data-tl-copy="#{txn.id}"|
-      assert html =~ ~s|class="tl-copy tl-button tl-button--compact tl-button--secondary"|
+      assert html =~ ~r/class="[^"]*\btl-copy\b[^"]*"/
       assert html =~ "data-tl-copy-status"
       assert html =~ ~s|role="status" aria-live="polite" aria-atomic="true"|
       assert html =~ ~s|title="#{correlation_id}"|
@@ -917,8 +916,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert before_token.text != long_before
       assert html =~ before_token.text
       assert html =~ after_token.text
-      assert html =~ "<summary>Show full token before value</summary>"
-      assert html =~ "<summary>Show full token after value</summary>"
+      assert html =~ "<span>Show full token before value</span>"
+      assert html =~ "<span>Show full token after value</span>"
       assert html =~ ~s|<code class="tl-value__full">#{long_before}</code>|
       assert html =~ ~s|<code class="tl-value__full">#{long_after}</code>|
 

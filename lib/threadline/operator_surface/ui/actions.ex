@@ -3,6 +3,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
     @moduledoc false
     use Phoenix.Component
     import Phoenix.Component, except: [link: 1]
+    alias Threadline.OperatorSurface.Components.Icon
 
     @doc false
     attr(:type, :string, default: "button")
@@ -10,10 +11,11 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
     attr(:variant, :string,
       default: "secondary",
-      values: ~w(primary secondary quiet-primary danger ghost icon)
+      values: ~w(primary secondary danger ghost icon)
     )
 
     attr(:compact, :boolean, default: false)
+    attr(:icon, :atom, default: nil)
     attr(:rest, :global, include: ~w(id disabled form name value phx-disable-with))
     slot(:inner_block, required: true)
 
@@ -23,14 +25,44 @@ if Code.ensure_loaded?(Phoenix.Component) do
         type={@type}
         class={[
           "tl-button",
-          @variant != "secondary" && "tl-button--#{@variant}",
+          "tl-button--#{@variant}",
           @compact && "tl-button--compact",
           @class
         ]}
         {@rest}
       >
-        <%= render_slot(@inner_block) %>
+        <%= if @icon do %>
+          <Icon.icon name={@icon} class="tl-button__icon" />
+          <span class="tl-button__label">{render_slot(@inner_block)}</span>
+        <% else %>
+          {render_slot(@inner_block)}
+        <% end %>
       </button>
+      """
+    end
+
+    @doc false
+    attr(:icon, :atom, default: nil)
+    attr(:controls, :string, default: nil)
+    attr(:expanded, :boolean, default: nil)
+    attr(:dialog, :boolean, default: false)
+    attr(:class, :any, default: nil)
+    attr(:rest, :global, include: ~w(id disabled))
+    slot(:inner_block, required: true)
+
+    def disclosure_button(assigns) do
+      ~H"""
+      <.button
+        variant="ghost"
+        icon={if is_boolean(@expanded), do: :chevron_down, else: @icon}
+        class={["tl-disclosure-button", @class]}
+        aria-controls={@controls}
+        aria-expanded={if is_boolean(@expanded), do: to_string(@expanded)}
+        aria-haspopup={if @dialog, do: "dialog"}
+        {@rest}
+      >
+        {render_slot(@inner_block)}
+      </.button>
       """
     end
 

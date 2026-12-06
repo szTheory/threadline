@@ -1,11 +1,13 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.ManyStory do
   use PhoenixStorybook.Story, :page
 
-  import ThreadlinePhoenixWeb.Storybook.Wrapper
-  alias ThreadlinePhoenixWeb.Storybook.Fixtures
-  alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components
+  alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
+    "Compare recent retention runs and their outcomes."
+  end
+
+  def source_doc do
     """
     Many Retention history rows
 
@@ -27,18 +29,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.ManyStory do
     assigns = assign(assigns, :scene, Fixtures.operations_retention(:many))
 
     ~H"""
-    <.threadline_preview theme="dark">
-      <Components.retention_preview preview={@scene.preview} state={@scene.preview_state} />
-      <Components.run_history
-        runs={@scene.runs}
-        runs_count={@scene.runs_count}
-        default_limit={@scene.default_limit}
-        retention_summary={@scene.retention_summary}
-        retention_actions={@scene.retention_actions}
-        streamed={@scene.streamed}
-        table_id={@scene.table_id}
-      />
-    </.threadline_preview>
+    <RetentionPreview.screen scene={@scene} />
     """
   end
 end

@@ -13,6 +13,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
   alias PhoenixStorybook.Rendering.MarkdownRenderer
 
   def doc do
+    %Doc{header: MarkdownRenderer.markdown_to_html("Open the drawer to refine the search.")}
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Audit action filter drawer"),
       body:
@@ -20,7 +24,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
         This example uses the representative audit action value ticket.reopened.
 
         Mounted route filtering remains with the host activity screen. Apply filters and Cancel
-        only close this preview; they do not filter host data or establish mounted focus behavior.
+        only close this preview; they do not filter host activity data.
         """)
     }
   end
@@ -45,8 +49,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
         id: :default,
         description:
           "Open the drawer to inspect the production filter field and local close controls.",
-        note:
-          "Apply filters and Cancel only close this preview; they do not filter host data or establish mounted focus behavior.",
         attributes: %{
           show: false,
           on_cancel: JS.push("psb-assign", value: %{variation_id: :default, show: false})
@@ -55,7 +57,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
           drawer_slots(
             "default",
             "ticket.reopened",
-            "Filter the activity list to matching audit actions.",
+            "Use the full dot-separated action name.",
             :default
           )
         ],
@@ -64,8 +66,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
       %Variation{
         id: :long_content,
         description: "Open the filter drawer with a complete long Audit Action context example.",
-        note:
-          "The local controls only close this preview; they do not filter host data or establish mounted focus behavior.",
         attributes: %{
           show: false,
           on_cancel: JS.push("psb-assign", value: %{variation_id: :long_content, show: false})
@@ -77,12 +77,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
   end
 
   defp drawer_template(variation_id, trigger_label) do
+    slug = variation_id |> to_string() |> String.replace("_", "-")
+
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" class="tl-storybook-contained-dialog tl-storybook-drawer-preview">
       <button
         type="button"
         class="tl-button tl-button--primary"
-        phx-click={JS.push("psb-assign", value: %{variation_id: :#{variation_id}, show: true})}
+        aria-haspopup="dialog"
+        aria-controls="drawer-story-single-#{slug}"
+        phx-click={JS.push_focus() |> JS.push("psb-assign", value: %{variation_id: :#{variation_id}, show: true})}
       >
         #{trigger_label}
       </button>
@@ -110,6 +114,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
         label="Audit Action"
         value="#{value}"
         help_text="#{help_text}"
+        data-tl-initial-focus
       />
       <UI.Display.cluster justify="end">
         <button type="button" class="tl-button tl-button--secondary" phx-click={JS.push("psb-assign", value: %{variation_id: :#{variation_id}, show: false})}>

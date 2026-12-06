@@ -249,14 +249,25 @@ component stories for individual production components, with meaningful
 variations separately described and anchored within that component; use distinct
 named stories for cohesive component groups, screens/areas, and user flows, and
 nested labeled folders to express those levels. Do not combine unrelated
-components or state families into one showcase page. Keep story descriptions,
-route/job/fixture references, provenance and operational caveats in
-PhoenixStorybook's normal presentation, outside `.threadline-ui`; Threadline's
-theme wrapper should contain only actual Threadline-rendered UI. Reconcile the
+components or state families into one showcase page. Keep short review cues,
+scene headings and guide links in PhoenixStorybook's own presentation. Keep
+route/job/fixture references, provenance and proof limits in the journey
+inventory or source notes. Keep the Threadline theme wrapper for rendered
+product UI. Reconcile the
 whole catalog with the existing route/job/state/fixture/proof inventory and
 continue the remaining work across milestones. Do not create a parallel catalog
 registry or use static stories to simulate mounted routing, authorization,
 database reads, refresh, downloads, focus or mutation behavior.
+
+Browse and build the catalog from the operator's whole job down to its smallest
+building blocks: User Flows, Screens, Sections, Patterns, then Primitives. A
+flow connects screens; a screen can contain several screen-specific sections;
+patterns are reusable across screens or sections; primitives are the smallest
+production UI units. Start visual review with the core investigation jobs from
+the canonical journey inventory, one complete flow at a time. Use maintainer
+feedback on each flow to refine its screens and extract the shared sections,
+patterns, and primitives before moving to secondary operations workflows such
+as export history.
 
 For maintainer UI reviews during early iteration, open the live PhoenixStorybook
 from the working checkout in Chrome; do not use saved screenshots as the review

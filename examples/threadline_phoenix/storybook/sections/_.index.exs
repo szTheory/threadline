@@ -1,0 +1,14 @@
+defmodule ThreadlinePhoenixWeb.Storybook.SectionsIndex do
+  use PhoenixStorybook.Index
+
+  def folder_name, do: "Sections"
+  def folder_icon, do: {:fa, "objects-column", :thin}
+  def folder_index, do: 2
+  def entry("timeline_record_lookup"), do: [name: "Timeline record lookup", index: 0]
+  def entry("timeline_results"), do: [name: "Timeline results", index: 1]
+  def entry("export_job_history"), do: [name: "Export job history", index: 2]
+  def entry("coverage_table"), do: [name: "Coverage by table", index: 4]
+  def entry("redaction_inspection"), do: [name: "Redaction inspection", index: 5]
+  def entry("exports"), do: [name: "Export history states", index: 6]
+  def entry("coverage_verdict"), do: [name: "Coverage readiness", index: 3]
+end

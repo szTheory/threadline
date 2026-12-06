@@ -302,7 +302,7 @@ defmodule Threadline.OperatorSurface.ComponentContractTest do
   # --- UAT #4 (structural half): reconnect banner + mutating-control contract --
 
   describe "reconnect / offline contract (UAT #4)" do
-    test "reconnect_banner renders a calm role=status strip with the refresh glyph" do
+    test "reconnect_banner renders a status strip with distinct connection state icons" do
       assigns = %{}
 
       html =
@@ -313,8 +313,8 @@ defmodule Threadline.OperatorSurface.ComponentContractTest do
       assert html =~ "tl-reconnect-banner"
       assert html =~ ~s(role="status")
       assert html =~ "Reconnecting"
-      # refresh glyph present (icon, not color, carries the meaning — D-16)
-      assert html =~ "tl-alert__icon"
+      assert html =~ "Connection lost."
+      assert length(Regex.scan(~r/<svg /, html)) == 2
     end
 
     test "stylesheet anchors reconnect affordances on [data-phx-main] and scopes through .threadline-ui" do
@@ -330,7 +330,9 @@ defmodule Threadline.OperatorSurface.ComponentContractTest do
                "reconnect banner selector must anchor on [data-phx-main].phx-#{state} and then descend through .threadline-ui"
       end
 
-      assert block =~ "background: var(--tl-color-warning-bg);"
+      assert block =~ "background: var(--tl-color-surface);"
+      assert block =~ "color: var(--tl-color-warning-text);"
+      assert block =~ "color: var(--tl-color-info-text);"
 
       # Mutating controls dim + go pointer-events:none while disconnected.
       for state <- ~w(loading error client-error) do
@@ -373,8 +375,8 @@ defmodule Threadline.OperatorSurface.ComponentContractTest do
       assert src =~ ~s(role="tooltip"),
              "tooltips must expose role=\"tooltip\" instead of hover-only anonymous content"
 
-      assert src =~ ~s(aria-describedby={@id}),
-             "tooltip triggers must describe their relationship to the tooltip body"
+      assert src =~ ~s|render_slot(@trigger, @id)|,
+             "tooltip trigger slots receive the ID needed to describe their relationship to the tooltip body"
 
       assert src =~ ~s(aria-haspopup="listbox"),
              "combobox inputs must expose their listbox popup type"
@@ -382,7 +384,7 @@ defmodule Threadline.OperatorSurface.ComponentContractTest do
       assert src =~ ~s(role="region"),
              "accordion panels must expose a named region relationship"
 
-      assert src =~ ~s(tabindex={if tab[:active], do: "0", else: "-1"}),
+      assert src =~ ~s(tabindex={if index == @active_index, do: "0", else: "-1"}),
              "tabs must use a roving-tabindex contract instead of placing every tab in the tab order"
 
       assert src =~ ~s(role="group"),
@@ -461,7 +463,6 @@ defmodule Threadline.OperatorSurface.ComponentContractTest do
     policy_redaction_live.ex
     retention_history_live.ex
     row_history_live.ex
-    start_live.ex
     stress_live.ex
     timeline_live.ex
     transaction_live.ex
@@ -514,7 +515,7 @@ defmodule Threadline.OperatorSurface.ComponentContractTest do
           nil -> flunk("the shell-owning UI family file must mount reconnect_banner (D-10)")
         end
 
-      main_at = index_of!(shell_src, ~s(id="tl-main"))
+      main_at = index_of!(shell_src, ~S(id={"#{@id_prefix}-main"}))
 
       assert shell_at < banner_at and banner_at < main_at,
              "the reconnect banner must sit AFTER the .threadline-ui open and BEFORE #tl-main (D-10/D-11)"

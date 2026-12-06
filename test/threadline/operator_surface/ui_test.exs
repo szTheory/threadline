@@ -68,18 +68,24 @@ defmodule Threadline.OperatorSurface.UITest do
   end
 
   describe "alert" do
-    test "renders alert with appropriate state variants" do
-      assigns = %{}
+    test "uses an assertive role for errors and a polite role for other feedback" do
+      for {variant, role} <- [
+            error: "alert",
+            warning: "status",
+            success: "status",
+            info: "status"
+          ] do
+        assigns = %{variant: Atom.to_string(variant)}
 
-      html =
-        rendered_to_string(~H"""
-        <UI.Display.alert variant="warning">Watch out</UI.Display.alert>
-        """)
+        html =
+          rendered_to_string(~H"""
+          <UI.Display.alert variant={@variant}>Audit export update</UI.Display.alert>
+          """)
 
-      assert html =~ "tl-alert"
-      assert html =~ "tl-alert--warning"
-      assert html =~ "Watch out"
-      assert html =~ "role=\"alert\""
+        assert html =~ "tl-alert--#{variant}"
+        assert html =~ "Audit export update"
+        assert html =~ ~s(role="#{role}")
+      end
     end
   end
 
@@ -133,7 +139,7 @@ defmodule Threadline.OperatorSurface.UITest do
 
       html =
         rendered_to_string(~H"""
-        <UI.Display.card variant="danger">
+        <UI.Display.card>
           <:title>Card Title</:title>
           <:meta>Card Meta</:meta>
           Card Body
@@ -142,7 +148,6 @@ defmodule Threadline.OperatorSurface.UITest do
         """)
 
       assert html =~ "tl-card"
-      assert html =~ "tl-card--danger"
       assert html =~ "tl-card__header"
       assert html =~ "tl-card__title"
       assert html =~ "Card Title"
@@ -313,6 +318,7 @@ defmodule Threadline.OperatorSurface.UITest do
 
       refute html =~ "phx-click-away"
       assert html =~ "aria-label=\"Close\""
+      assert html =~ ~s(role="status")
       assert html =~ "Toast Message"
     end
   end
@@ -324,13 +330,17 @@ defmodule Threadline.OperatorSurface.UITest do
       html =
         rendered_to_string(~H"""
         <UI.Overlay.tooltip id="test-tooltip">
-          <:trigger>Hover me</:trigger>
+          <:trigger :let={description_id}>
+            <button type="button" aria-describedby={description_id}>Hover me</button>
+          </:trigger>
           Tooltip text
         </UI.Overlay.tooltip>
         """)
 
       assert html =~ "tl-tooltip"
       assert html =~ "Hover me"
+      assert html =~ ~s(aria-describedby="test-tooltip")
+      assert html =~ ~s(role="tooltip")
       assert html =~ "Tooltip text"
     end
   end
@@ -693,7 +703,7 @@ defmodule Threadline.OperatorSurface.UITest do
   end
 
   describe "combobox" do
-    test "renders a combobox input plus listbox with ARIA state and JS toggling only" do
+    test "renders a free-text combobox with linked options for keyboard selection" do
       assigns = %{}
 
       html =
@@ -710,10 +720,9 @@ defmodule Threadline.OperatorSurface.UITest do
       assert html =~ ~s(role="option")
       assert html =~ "Berlin"
       assert html =~ "Paris"
-      # toggling uses Phoenix.LiveView.JS (phx-click present), not Alpine
-      assert html =~ "phx-click"
-      refute html =~ "x-data"
-      # underlying input is a usable free-text field (degrades gracefully)
+      assert html =~ ~s(id="city-option-0")
+      assert html =~ ~s(id="city-option-1")
+      assert html =~ ~s(aria-selected="false")
       assert html =~ ~s(name="city")
     end
   end
@@ -739,8 +748,8 @@ defmodule Threadline.OperatorSurface.UITest do
       assert html =~ ~s(data-tl-copy="#{@long_ref}")
       assert html =~ ~s(title="#{@long_ref}")
       assert html =~ "<details"
-      assert html =~ "Show full correlation id"
-      assert html =~ "<summary>Show full correlation id</summary>"
+      assert html =~ ~s(<summary class="tl-button tl-button--ghost tl-disclosure-button">)
+      assert html =~ "<span>Show full correlation id</span>"
       assert html =~ ~s(<code class="tl-value__full">#{@long_ref}</code>)
 
       # Every data-tl-copy binding equals the full value — never the truncated visible text.
@@ -1137,14 +1146,14 @@ defmodule Threadline.OperatorSurface.UITest do
 
       html =
         rendered_to_string(~H"""
-        <UI.Display.cluster justify="between">
+        <UI.Display.cluster justify="end">
           <button>search</button>
           <button>filter</button>
         </UI.Display.cluster>
         """)
 
       assert html =~ "tl-cluster"
-      assert html =~ "tl-cluster--between"
+      assert html =~ "tl-cluster--end"
       assert html =~ "search"
     end
   end

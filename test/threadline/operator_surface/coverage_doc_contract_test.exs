@@ -138,11 +138,11 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
 
       assert String.contains?(component_src, ~S|Run #{verifier}, then refresh.|)
 
-      assert String.contains?(live_src, ~s|class="tl-button tl-button--quiet-primary"|)
+      assert String.contains?(live_src, ~s|class="tl-button tl-button--secondary"|)
 
       assert String.contains?(
                live_src,
-               ~s|class="tl-button tl-button--compact tl-button--quiet-primary"|
+               ~s|class="tl-button tl-button--compact tl-button--ghost"|
              )
     end
   end
@@ -154,7 +154,10 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
 
       assert String.contains?(component_src, "Selected schema readiness")
       assert String.contains?(component_src, "tl-coverage-verdict")
-      assert String.contains?(live_src, ~s|<select|)
+      form_src = File.read!("lib/threadline/operator_surface/ui/form.ex")
+      assert live_src =~ ~s|<UI.Form.input id="coverage-schema" name="schema" type="select"|
+      assert form_src =~ ~s|def input(%{type: "select"} = assigns)|
+      assert form_src =~ ~s|<select id={@id} name={@name}|
       assert String.contains?(live_src, ~s|id="coverage-schema"|)
       assert String.contains?(live_src, ~s|name="schema"|)
       refute String.contains?(live_src, ~s|<datalist|)

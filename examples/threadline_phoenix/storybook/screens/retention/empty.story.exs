@@ -1,12 +1,13 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.EmptyStory do
   use PhoenixStorybook.Story, :page
 
-  import ThreadlinePhoenixWeb.Storybook.Wrapper
-  alias ThreadlinePhoenixWeb.Storybook.Fixtures
-  alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components
-  alias Threadline.OperatorSurface.UI
+  alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
+    "There are no retention runs to review."
+  end
+
+  def source_doc do
     """
     Empty Retention history
 
@@ -27,23 +28,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.EmptyStory do
     assigns = assign(assigns, :scene, Fixtures.operations_retention(:empty))
 
     ~H"""
-    <.threadline_preview theme="dark">
-      <Components.retention_preview preview={@scene.preview} state={@scene.preview_state} />
-      <UI.Data.empty_state :if={@scene.runs == []}>
-        <:title>No retention runs</:title>
-        A run appears here after a confirmed prune or scheduled retention operation.
-      </UI.Data.empty_state>
-      <Components.run_history
-        :if={@scene.runs != []}
-        runs={@scene.runs}
-        runs_count={@scene.runs_count}
-        default_limit={@scene.default_limit}
-        retention_summary={@scene.retention_summary}
-        retention_actions={@scene.retention_actions}
-        streamed={@scene.streamed}
-        table_id={@scene.table_id}
-      />
-    </.threadline_preview>
+    <RetentionPreview.screen scene={@scene} />
     """
   end
 end

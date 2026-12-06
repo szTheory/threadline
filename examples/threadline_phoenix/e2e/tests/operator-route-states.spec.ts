@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }, info) => {
     "Timeline delayed query exposes pending then real empty result with a long unbroken filter",
     "Timeline export reaches protected download and returns to its committed search",
     "Timeline keeps populated query identity while an applied replacement is pending",
-    "Home correlation lookup keeps destination identity while navigation is pending",
+    "Timeline correlation filter keeps destination identity while navigation is pending",
     "real host denial under Acme support is distinct from busy and disabled",
     "saved searches keep canonical sharing, long summaries, and destructive actions reachable",
     "saved search actions stay in bounds at verified 200% browser zoom",
@@ -213,7 +213,7 @@ if (["fonts-loaded", "fonts-disabled"].includes(process.env.THREADLINE_PHASE250_
             await expect(fallback.locator(".threadline-ui").first()).toHaveAttribute("data-tl-theme", lane);
             const blocked = await loadFaces(fallback);
             expect(blocked).toHaveLength(4); expect(blocked.every((face) => face.status === "error")).toBe(true);
-            await expect(fallback.getByRole("heading", { name: "Investigate audit activity", exact: true })).toBeVisible();
+            await expect(fallback.getByRole("heading", { name: "Timeline", exact: true })).toBeVisible();
             await expect(fallback.locator(".tl-ref .tl-secondary-ref").first()).toBeVisible();
             await expectNoHorizontalOverflow(fallback);
             await capturePhase250GateObservation(fallback, browser, info, "fonts-loaded", { lane, width, mode: "test-controlled font-src-none", blockedFaces: blocked, readableFallback: "visible heading, original ID and controls remain in bounded layout" });
@@ -252,7 +252,7 @@ test("Redaction policy comparison stays safe, keyboard-operable, and responsive"
   const refresh = main.getByRole("button", { name: "Refresh policy inspection", exact: true });
   await expect(refresh).toBeVisible();
   await expect(
-    main.getByRole("region", { name: "Redaction policy posture" }).getByText("Host schema", { exact: true }),
+    main.getByLabel("Host schema", { exact: true }),
   ).toBeVisible();
   await expect(main.getByText("This inspection compares current deployed trigger definitions only.")).toBeVisible();
   await expect(main.getByText(/does not establish whether historical audit rows or downstream exports were redacted/)).toBeVisible();
@@ -922,7 +922,7 @@ test("Copy feedback fits long URLs and redacted values stay non-copyable", async
   const correlation = `copy-long-${"x".repeat(180)}`;
   const appliedUrl = `/audit/timeline?table=ticket_replies&correlation_id=${encodeURIComponent(correlation)}`;
   await page.goto(appliedUrl);
-  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByRole("button", { name: /^More filters(?: \d+)?$/i, exact: true }).click();
   const drawer = page.getByRole("dialog", { name: "Filters and handoff" });
   const copySearch = drawer.getByRole("button", { name: "Copy search URL", exact: true });
   await expect(copySearch).toHaveAttribute("data-tl-copy", appliedUrl);
@@ -1035,7 +1035,7 @@ test("Timeline export reaches protected download and returns to its committed se
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page.locator("#timeline-filters")).toBeVisible();
 
-  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByRole("button", { name: /^More filters(?: \d+)?$/i, exact: true }).click();
   await page.getByRole("button", { name: "Export changes", exact: true }).click();
   await expect(page).toHaveURL(/\/audit\/exports(?:\?|$)/);
   await expect(page.getByText("Export queued. You can follow its status here.", { exact: true })).toBeVisible();
@@ -1179,7 +1179,7 @@ test("Timeline delayed query exposes pending then real empty result with a long 
   await expect(page.getByTestId("timeline-row")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "No changes match these filters", exact: true })).toBeVisible();
   await expect(page.locator("#tl-main")).toContainText("Try a wider date range or adjust the filters, then apply again.");
-  await expect(page.locator(".tl-timeline-fact").filter({ hasText: "Matching changes" })).toContainText("0");
+  await expect(page.locator(".tl-pager__range")).toHaveCount(0);
   await expect(page.locator("nav.tl-pager")).toHaveCount(0);
   await expect(tableFilter).toHaveValue(longTable);
   await expect(correlationFilter).toHaveValue(longCorrelation);
@@ -1285,7 +1285,7 @@ test("Timeline keeps populated query identity while an applied replacement is pe
   await expect(page.getByTestId("timeline-row").first()).toBeVisible();
   const queryARowCount = await page.getByTestId("timeline-row").count();
   expect(queryARowCount).toBe(1);
-  await expect(page.locator(".tl-timeline-fact").filter({ hasText: "Matching changes" })).toContainText("1");
+  await expect(page.locator(".tl-pager__range")).toContainText("Showing 1 of 1 matching changes");
   await expect(page.locator(".tl-filter-summary")).toContainText(queryA);
   await expect(page.locator("#filter-table")).toHaveValue("ticket_replies");
   await expect(page.locator("#filter-from")).toHaveValue("2020-01-01T00:00");
@@ -1345,7 +1345,7 @@ test("Timeline keeps populated query identity while an applied replacement is pe
   expect(committedUrl.searchParams.get("to")).toBe("2099-01-01T00:00");
   expect(committedUrl.searchParams.get("table")).toBe("ticket_replies");
   expect(committedUrl.searchParams.get("correlation_id")).toBe(queryB);
-  await expect(page.locator(".tl-timeline-fact").filter({ hasText: "Matching changes" })).toContainText("0");
+  await expect(page.locator(".tl-pager__range")).toHaveCount(0);
 
   await page.setViewportSize({ width: 375, height: 900 });
   await expect(page.getByTestId("timeline-row")).toHaveCount(0);
@@ -1358,7 +1358,7 @@ test("Timeline keeps populated query identity while an applied replacement is pe
   await expect(completedApply.locator("svg")).toHaveCount(1);
 });
 
-test("Home correlation lookup keeps destination identity while navigation is pending", async ({ page }) => {
+test("Timeline correlation filter keeps destination identity while navigation is pending", async ({ page }) => {
   let hold = false;
   let held: { server: WebSocketRoute; message: string | Buffer } | undefined;
   await page.routeWebSocket(/\/live\/websocket/, (ws) => {
@@ -1370,26 +1370,42 @@ test("Home correlation lookup keeps destination identity while navigation is pen
   });
 
   await login(page);
-  await page.goto("/audit");
+  const initial = new URLSearchParams({
+    from: "2020-01-01T00:00",
+    to: "2099-01-01T00:00",
+    table: "tickets",
+    correlation_id: "walk-acme-4521-close",
+  });
+  await page.goto(`/audit?${initial.toString()}`);
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+  await expect(page).toHaveURL(/\/audit\/timeline\?/);
+  expect(new URL(page.url()).searchParams.get("from")).toBe("2020-01-01T00:00");
+  expect(new URL(page.url()).searchParams.get("to")).toBe("2099-01-01T00:00");
+  expect(new URL(page.url()).searchParams.get("correlation_id")).toBe("walk-acme-4521-close");
 
-  const form = page.locator("#tl-correlation-lookup");
-  const correlation = "walk-acme-4521-close";
-  const input = form.getByLabel("Correlation id");
+  const form = page.locator("#timeline-filters");
+  const correlation = "walk-acme-4521-close-pending";
+  const input = form.getByLabel("Correlation ID", { exact: true });
   await input.fill(correlation);
   hold = true;
-  await form.getByRole("button", { name: "Open the timeline", exact: true }).click();
+  await form.getByRole("button", { name: "Apply", exact: true }).click();
   await expect.poll(() => Boolean(held)).toBe(true);
 
   await expect(form).toHaveClass(/phx-submit-loading/);
   await expect(input).toHaveValue(correlation);
-  await expect(form.getByRole("button", { name: "Open the timeline", exact: true })).toBeVisible();
-  await expect(page).toHaveURL(/\/audit\/?$/);
+  await expect(form.getByRole("button", { name: "Apply", exact: true })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("correlation_id")).toBe("walk-acme-4521-close");
   await expect(page.getByRole("alert")).toHaveCount(0);
 
   hold = false;
   held!.server.send(held!.message);
   await expect(page).toHaveURL(/\/audit\/timeline\?/);
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("correlation_id"))
+    .toBe(correlation);
+  expect(new URL(page.url()).searchParams.get("from")).toBe("2020-01-01T00:00");
+  expect(new URL(page.url()).searchParams.get("to")).toBe("2099-01-01T00:00");
+  expect(new URL(page.url()).searchParams.get("table")).toBe("tickets");
   await expect(page.locator("#filter-correlation-id")).toHaveValue(correlation);
   await expect(page.locator(".tl-filter-summary")).toContainText(correlation);
 });
@@ -1585,7 +1601,7 @@ test("saved searches keep canonical sharing, long summaries, and destructive act
   await page.locator("#filter-table").fill("draft_table_should_not_be_shared");
   await page.locator("#filter-correlation-id").fill("draft-correlation-should-not-be-shared");
 
-  const filters = page.getByRole("button", { name: "Filters", exact: true });
+  const filters = page.getByRole("button", { name: /^More filters(?: \d+)?$/i, exact: true });
   await filters.click();
   const drawer = page.getByRole("dialog", { name: "Filters and handoff" });
   await expect(drawer).toBeVisible();
@@ -1655,7 +1671,7 @@ test("saved search actions stay in bounds at verified 200% browser zoom", async 
     const zoom = await setAndReadTabZoom(context, page);
     expect(zoom.zoomFactor).toBe(2);
 
-    await page.getByRole("button", { name: "Filters", exact: true }).click();
+    await page.getByRole("button", { name: /^More filters(?: \d+)?$/i, exact: true }).click();
     const drawer = page.getByRole("dialog", { name: "Filters and handoff" });
     await expect(drawer).toBeVisible();
     await drawer.locator("#save-view-form").getByLabel("Saved search name").fill(name);
@@ -1768,7 +1784,7 @@ test("Phase251 Timeline and saved-view guards", async ({ page }) => {
   await expect.poll(() => new URL(page.url()).searchParams.get("correlation_id")).toBe("phase251-no-match");
   await page.goto(original);
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByRole("button", { name: /^More filters(?: \d+)?$/i, exact: true }).click();
   let drawer = page.getByRole("dialog", { name: "Filters and handoff" });
   const name = `Phase251 saved selection ${randomUUID()}`;
   await drawer.locator("#save-view-form").getByLabel("Saved search name").fill(name);
@@ -1798,7 +1814,7 @@ test("Phase251 Timeline and saved-view guards", async ({ page }) => {
       expect(updated).toContain(id!);
       await page.reload();
       await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-      await page.getByRole("button", { name: "Filters", exact: true }).click();
+      await page.getByRole("button", { name: /^More filters(?: \d+)?$/i, exact: true }).click();
       drawer = page.getByRole("dialog", { name: "Filters and handoff" });
       await drawer.getByRole("button", { name: `Apply saved search ${name}`, exact: true }).click();
       await expect(drawer.getByRole("alert").filter({ hasText: message })).toBeVisible();
@@ -1807,7 +1823,7 @@ test("Phase251 Timeline and saved-view guards", async ({ page }) => {
     sql(`UPDATE threadline.threadline_saved_views SET filters = '{}'::jsonb WHERE id = '${id}'::uuid`);
     await page.reload();
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await page.getByRole("button", { name: "Filters", exact: true }).click();
+    await page.getByRole("button", { name: /^More filters(?: \d+)?$/i, exact: true }).click();
     drawer = page.getByRole("dialog", { name: "Filters and handoff" });
     await drawer.getByRole("button", { name: `Apply saved search ${name}`, exact: true }).click();
     await expect.poll(() => new URL(page.url()).search).toBe("?from=");
@@ -1815,7 +1831,7 @@ test("Phase251 Timeline and saved-view guards", async ({ page }) => {
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expect.poll(() => new URL(page.url()).search).toBe("?from=");
     await expectNoHorizontalOverflow(page);
-    await page.getByRole("button", { name: "Filters", exact: true }).click();
+    await page.getByRole("button", { name: /^More filters(?: \d+)?$/i, exact: true }).click();
     drawer = page.getByRole("dialog", { name: "Filters and handoff" });
     await drawer.getByRole("button", { name: `Delete ${name}`, exact: true }).click();
     const confirmation = page.getByRole("dialog", { name: "Delete saved search", exact: true });

@@ -3,6 +3,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
     @moduledoc false
     use Phoenix.Component
     alias Threadline.OperatorSurface.Script
+    alias Threadline.OperatorSurface.UI.Actions
     alias Threadline.OperatorSurface.UI.Display
     alias Threadline.OperatorSurface.UI.Overlay
 
@@ -35,8 +36,8 @@ if Code.ensure_loaded?(Phoenix.Component) do
     def page_header(assigns) do
       ~H"""
       <header class={["tl-page__header"] ++ if(@variant == "display", do: ["tl-home__hero"], else: []) ++ List.wrap(@class)} {@rest}>
-        <.breadcrumb_trail :if={@breadcrumbs != []} crumbs={@breadcrumbs} />
         <div>
+          <.breadcrumb_trail :if={@breadcrumbs != []} crumbs={@breadcrumbs} />
           <h1 id={@id} class={if @variant == "display", do: "tl-home__headline", else: "tl-page__title"}>
             <%= if @heading != [], do: render_slot(@heading), else: @title %>
           </h1>
@@ -61,9 +62,16 @@ if Code.ensure_loaded?(Phoenix.Component) do
       <nav aria-label="Breadcrumb" class="tl-transaction__breadcrumbs">
         <%= for {crumb, idx} <- Enum.with_index(@crumbs) do %>
           <%= if crumb[:href] do %>
-            <a href={crumb[:href]} class="tl-link tl-link--back"><%= crumb[:label] %></a>
+            <a
+              href={crumb[:href]}
+              class="tl-link tl-link--back"
+              aria-current={if idx == @last_index, do: "page", else: nil}
+            ><%= crumb[:label] %></a>
           <% else %>
-            <span class={idx == @last_index && "tl-transaction__breadcrumbs-current"}><%= crumb[:label] %></span>
+            <span
+              class={idx == @last_index && "tl-transaction__breadcrumbs-current"}
+              aria-current={if idx == @last_index, do: "page", else: nil}
+            ><%= crumb[:label] %></span>
           <% end %>
         <% end %>
       </nav>
@@ -96,9 +104,9 @@ if Code.ensure_loaded?(Phoenix.Component) do
     attr(:has_older, :boolean, default: false, doc: "Whether an older keyset page exists")
     attr(:has_newer, :boolean, default: false, doc: "Whether a newer keyset page exists")
 
-    attr(:older_event, :string,
+    attr(:older_event, :any,
       default: "next-page",
-      doc: "phx-click event for the Older control (older = further back in time = next page)"
+      doc: "phx-click event for the Older control; nil omits the control"
     )
 
     attr(:newer_event, :any,
@@ -124,15 +132,6 @@ if Code.ensure_loaded?(Phoenix.Component) do
         aria-label={@label}
         {@rest}
       >
-        <button
-          :if={@newer_event}
-          type="button"
-          phx-click={@newer_event}
-          disabled={!@has_newer}
-          class="tl-button tl-button--secondary tl-button--compact tl-pager__control"
-        >
-          Newer
-        </button>
         <span class="tl-pager__range" role="status" aria-live="polite">
           <%= if is_nil(@match_count) do %>
             Showing <%= @shown %> matching changes
@@ -140,15 +139,30 @@ if Code.ensure_loaded?(Phoenix.Component) do
             Showing <%= @shown %> of <%= pager_total(@match_count) %> matching changes
           <% end %>
         </span>
-        <button
-          :if={@older_event}
-          type="button"
-          phx-click={@older_event}
-          disabled={!@has_older}
-          class="tl-button tl-button--secondary tl-button--compact tl-pager__control"
-        >
-          Older
-        </button>
+        <div :if={@newer_event || @older_event} class="tl-pager__controls">
+          <Actions.button
+            :if={@newer_event}
+            variant="ghost"
+            compact
+            icon={:arrow_left}
+            class="tl-pager__control"
+            phx-click={@newer_event}
+            disabled={!@has_newer}
+          >
+            Newer
+          </Actions.button>
+          <Actions.button
+            :if={@older_event}
+            variant="ghost"
+            compact
+            icon={:arrow_right}
+            class="tl-pager__control tl-pager__control--older"
+            phx-click={@older_event}
+            disabled={!@has_older}
+          >
+            Older
+          </Actions.button>
+        </div>
       </nav>
       """
     end
@@ -168,10 +182,8 @@ if Code.ensure_loaded?(Phoenix.Component) do
     # coordination: when the data region is loading or in a hard error, the page derives
     # `disabled` from the same state assign (`state in [:loading, :error]`) and passes it
     # here. The container then gets
-    # `aria-disabled` + the `is-disabled` class (pointer-events:none + dimming — affordance
-    # only). The page MUST ALSO set the HTML `disabled` attribute on the actual controls
-    # from that same assign: `pointer-events:none` alone leaves controls keyboard-focusable
-    # and screen-reader activatable; affordance is not enforcement.
+    # The caller disables its actual form controls from the same assign.
+    # The wrapper only describes the state and blocks pointer events.
     attr(:disabled, :boolean,
       default: false,
       doc: "true while the data region is loading or in a hard error"
@@ -180,6 +192,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
     attr(:class, :any, default: nil)
     attr(:rest, :global)
     slot(:inner_block, required: true)
+    slot(:actions)
 
     def toolbar(assigns) do
       ~H"""
@@ -190,6 +203,9 @@ if Code.ensure_loaded?(Phoenix.Component) do
         {@rest}
       >
         <%= render_slot(@inner_block) %>
+        <div :if={@actions != []} class="tl-toolbar__actions">
+          {render_slot(@actions)}
+        </div>
       </div>
       """
     end
@@ -267,6 +283,10 @@ if Code.ensure_loaded?(Phoenix.Component) do
     attr(:policy_enabled, :boolean, default: false)
     attr(:evidence_enabled, :boolean, default: false)
     attr(:exports_enabled, :boolean, default: false)
+    attr(:theme_picker_enabled, :boolean, default: true)
+    attr(:theme_mode, :string, default: "fixed", values: ~w(fixed storybook))
+    attr(:static_preview, :boolean, default: false)
+    attr(:id_prefix, :string, default: "tl")
     attr(:scoped, :boolean, default: false)
     attr(:script, :boolean, default: false)
     attr(:main_class, :any, default: "tl-page")
@@ -277,9 +297,13 @@ if Code.ensure_loaded?(Phoenix.Component) do
       assigns = assign_new(assigns, :header_theme, fn -> assigns[:theme] end)
 
       ~H"""
-      <div class="threadline-ui" data-tl-theme={@theme}>
+      <div
+        class="threadline-ui"
+        data-tl-theme={if @theme_mode == "storybook", do: "storybook", else: @theme}
+      >
         <Threadline.OperatorSurface.Style.css />
         <Script.js :if={@script} />
+        <Overlay.clipboard_toast_templates :if={Script.enabled?()} />
         <Threadline.OperatorSurface.Components.SurfaceHeader.surface_header
           :if={@base_path}
           theme={@header_theme || @theme}
@@ -291,11 +315,14 @@ if Code.ensure_loaded?(Phoenix.Component) do
           policy_enabled={@policy_enabled}
           evidence_enabled={@evidence_enabled}
           exports_enabled={@exports_enabled}
+          theme_picker_enabled={@theme_picker_enabled}
+          static_preview={@static_preview}
+          id_prefix={@id_prefix}
           current={@current}
           scoped={@scoped}
         />
         <Overlay.reconnect_banner />
-        <main id="tl-main" class={@main_class} tabindex="-1" {@main_rest}>
+        <main id={"#{@id_prefix}-main"} class={@main_class} tabindex="-1" {@main_rest}>
           <%= render_slot(@inner_block) %>
         </main>
       </div>
@@ -313,20 +340,52 @@ if Code.ensure_loaded?(Phoenix.Component) do
     end
 
     def tabs(assigns) do
+      tab_ids = Enum.map(assigns.tab, & &1[:id])
+      panel_ids = Enum.map(assigns.tab, & &1[:controls])
+
+      interactive_tabs? =
+        Script.enabled?() and
+          Enum.all?(tab_ids, &(is_binary(&1) and &1 != "")) and
+          Enum.all?(panel_ids, &(is_binary(&1) and &1 != "")) and
+          length(Enum.uniq(tab_ids)) == length(tab_ids) and
+          length(Enum.uniq(panel_ids)) == length(panel_ids)
+
+      active_index = Enum.find_index(assigns.tab, & &1[:active]) || 0
+
+      assigns =
+        assigns
+        |> assign(:interactive_tabs, interactive_tabs?)
+        |> assign(:active_index, active_index)
+
       ~H"""
-      <div class={["tl-tabs", @class]} role="tablist" {@rest}>
-        <button
-          :for={tab <- @tab}
-          type="button"
-          id={tab[:id]}
-          role="tab"
-          aria-selected={if tab[:active], do: "true", else: "false"}
-          aria-controls={tab[:controls]}
-          tabindex={if tab[:active], do: "0", else: "-1"}
-          class={["tl-tab", tab[:active] && "tl-tab--active"]}
-        >
-          <%= render_slot(tab) %>
-        </button>
+      <div
+        class={["tl-tabs", @class]}
+        role={if @interactive_tabs, do: "tablist", else: "group"}
+        data-tl-tabs={@interactive_tabs && "true"}
+        {@rest}
+      >
+        <%= for {tab, index} <- Enum.with_index(@tab) do %>
+          <%= if @interactive_tabs do %>
+            <button
+              type="button"
+              id={tab[:id]}
+              role="tab"
+              aria-selected={to_string(index == @active_index)}
+              aria-controls={tab[:controls]}
+              tabindex={if index == @active_index, do: "0", else: "-1"}
+              class={["tl-tab", index == @active_index && "tl-tab--active"]}
+            >
+              <%= render_slot(tab) %>
+            </button>
+          <% else %>
+            <span
+              class={["tl-tab", index == @active_index && "tl-tab--active"]}
+              aria-current={if index == @active_index, do: "true", else: nil}
+            >
+              <%= render_slot(tab) %>
+            </span>
+          <% end %>
+        <% end %>
       </div>
       """
     end

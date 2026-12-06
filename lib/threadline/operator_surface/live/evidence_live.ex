@@ -129,7 +129,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp evidence_results(assigns) do
       ~H"""
       <%= if @form_error do %>
-        <div class="tl-alert tl-alert--error" role="alert"><%= @form_error %></div>
+        <UI.Display.alert variant="error"><%= @form_error %></UI.Display.alert>
       <% else %>
         <%= if @read_unavailable do %>
           <UI.Data.empty_state variant="unavailable" role="alert" icon={:cloud_off} data-testid="evidence-unavailable">
@@ -208,7 +208,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   Filter to subject
                 </.link>
                 <%= if action = support_action(@base_path, group.title) do %>
-                  <a href={action.path} class="tl-link tl-link--deep"><%= action.label %></a>
+                  <UI.Actions.link href={action.path}><%= action.label %></UI.Actions.link>
                 <% end %>
               </footer>
             </section>
@@ -442,7 +442,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           </:item>
         </UI.Display.kv>
 
-        <div class="tl-cluster tl-cluster--start">
+        <UI.Display.cluster>
           <.link
             :if={@request.mode == :history and @request.subject}
             patch={subject_path(@base_path, @request.subject)}
@@ -465,7 +465,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <span :if={!@exports_enabled} class="tl-hint" role="status">
             Exports are disabled for this support lane.
           </span>
-        </div>
+        </UI.Display.cluster>
       </section>
       """
     end

@@ -166,16 +166,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             </.link>
           </div>
 
-          <p :if={assigns[:context_lost?]} class="tl-alert tl-alert--warning" role="status" data-testid="timeline-context-loss">
+          <UI.Display.alert :if={assigns[:context_lost?]} variant="warning" data-testid="timeline-context-loss">
             Some Timeline filters could not be restored. Return to Timeline to choose filters before continuing.
-          </p>
+          </UI.Display.alert>
 
           <%= if @error do %>
             <div class="tl-empty tl-empty--error" role="alert">
               <p class="tl-empty__body"><%= @error %></p>
-              <button :if={@retryable} type="button" phx-click="retry" phx-target={@myself} class="tl-button tl-button--secondary">
+              <UI.Actions.button :if={@retryable} icon={:refresh} phx-click="retry" phx-target={@myself}>
                 Retry row history
-              </button>
+              </UI.Actions.button>
             </div>
           <% else %>
             <div class="tl-subview__content">
@@ -207,12 +207,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
               <div class="tl-subview__panel">
                 <%= if @snapshot_invalid? do %>
-                  <div class="tl-alert tl-alert--warning" role="alert">
+                  <UI.Display.alert variant="warning" role="alert">
                     <p>This snapshot time is invalid. Enter a valid date and time, or clear the field to view the latest snapshot.</p>
                     <.link patch={as_of_path(@history_path, nil)} class="tl-button tl-button--secondary">
                       View latest snapshot
                     </.link>
-                  </div>
+                  </UI.Display.alert>
                 <% else %>
                   <h4 class="tl-subview__panel-title">
                     Snapshot as of <time datetime={Presentation.exact_time(@as_of_dt)} title={Presentation.exact_time(@as_of_dt)}><%= Presentation.human_time(@as_of_dt) %></time>

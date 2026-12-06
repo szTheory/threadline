@@ -7,6 +7,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.SpinnerStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Spinner component variations"),
       body:
@@ -28,7 +32,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.SpinnerStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent">
       <.psb-variation />
     </.threadline_preview>
     """
@@ -38,18 +42,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.SpinnerStory do
     [
       %Variation{
         id: :default,
-        description: "Decorative spinner glyph by itself.",
-        note: "The SVG is hidden from assistive technology when it has no adjacent status text.",
+        description: "Spinner",
         attributes: %{"aria-hidden": "true"}
       },
       %Variation{
         id: :status_context,
-        description: "Decorative spinner beside accessible loading status text.",
-        note:
-          "The role=status parent and fixed text are presentational; no asynchronous work is simulated.",
+        description: "Loading audit changes",
         attributes: %{"aria-hidden": "true"},
         template: """
-        <.threadline_preview theme="dark">
+        <.threadline_preview theme_mode="storybook" surface="transparent">
           <div class="tl-cluster tl-cluster--start" role="status" aria-live="polite">
             <.psb-variation />
             <span>Loading audit changes</span>

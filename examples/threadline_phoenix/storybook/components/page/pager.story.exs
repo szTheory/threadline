@@ -2,23 +2,22 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory do
   use PhoenixStorybook.Story, :component
   defoverridable doc: 0
 
+  alias Phoenix.LiveView.JS
   alias PhoenixStorybook.Rendering.MarkdownRenderer
   alias Threadline.OperatorSurface.UI
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc do
+    nil
+  end
+
+  def source_doc do
     %Doc{
       header: MarkdownRenderer.markdown_to_html("Pager component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        These variations show the production Pager at zero, one, many, and both keyset boundaries.
-
-        Fixture provenance: the shared `zero_count` and `pagination_boundary` samples plus the
-        two-change Acme #4521 transaction fixture.
-
-        Pager controls use the production disabled/count semantics in a static preview. They do
-        not update a mounted query, request host data, or prove authorization.
+        The pager shows the current result count and the available directions in time.
         """)
     }
   end
@@ -31,7 +30,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory do
 
   def template do
     """
-    <.threadline_preview theme="dark">
+    <.threadline_preview theme_mode="storybook" surface="transparent" class="tl-storybook-layout-row">
       <.psb-variation />
     </.threadline_preview>
     """
@@ -41,13 +40,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory do
     zero = Fixtures.sample("zero_count")
     boundary = Fixtures.sample("pagination_boundary")
     one_page_total = length(Fixtures.acme_4521_transaction().changes)
+    preview_click = JS.dispatch("tl:preview-page")
 
     [
       %Variation{
         id: :zero,
-        description: "Pager hidden when there are no matching changes.",
-        note:
-          "The zero_count fixture supplies the exact zero total; the production component intentionally renders no navigation markup.",
+        description: "No matching changes",
         attributes: %{
           shown: zero.count,
           match_count: zero.count,
@@ -56,23 +54,20 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory do
       },
       %Variation{
         id: :one,
-        description: "One change shown from the two changes in the ordinary transaction fixture.",
-        note:
-          "The range is one displayed change of two matching changes; Older remains the only available direction in this static sample.",
+        description: "Load older changes",
         attributes: %{
           shown: 1,
           match_count: one_page_total,
           has_older: true,
           has_newer: false,
+          older_event: preview_click,
           newer_event: nil,
           label: "Audit change pagination"
         }
       },
       %Variation{
         id: :many,
-        description: "Pager count formatting for the existing deep pagination boundary.",
-        note:
-          "The fixture supplies 50 displayed of 10,001 matching changes; this variation omits direction controls to isolate the range caption.",
+        description: "Large result count",
         attributes: %{
           shown: boundary.shown,
           match_count: boundary.match_count,
@@ -83,27 +78,27 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory do
       },
       %Variation{
         id: :older_boundary,
-        description: "Pager at the oldest page boundary with Older disabled.",
-        note:
-          "The pagination-boundary fixture supplies the count; its direction is mirrored to show the opposite edge without inventing records.",
+        description: "Oldest results",
         attributes: %{
           shown: boundary.shown,
           match_count: boundary.match_count,
           has_older: false,
           has_newer: true,
+          older_event: preview_click,
+          newer_event: preview_click,
           label: "Audit change pagination"
         }
       },
       %Variation{
         id: :newer_boundary,
-        description: "Pager at the newest page boundary with Newer disabled.",
-        note:
-          "Uses the existing pagination-boundary fixture with its recorded Older-available and Newer-unavailable direction.",
+        description: "Newest results",
         attributes: %{
           shown: boundary.shown,
           match_count: boundary.match_count,
           has_older: boundary.has_older,
           has_newer: boundary.has_newer,
+          older_event: preview_click,
+          newer_event: preview_click,
           label: "Audit change pagination"
         }
       }
