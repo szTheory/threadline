@@ -243,6 +243,218 @@ defmodule Threadline.Policy.RedactionPresenterTest do
                }
     end
 
+    test "matches generated global and per-table exclusion combinations" do
+      cases = [
+        %{
+          label: "global legacy zero exclusions",
+          table: "accounts",
+          function_name: "threadline_capture_changes",
+          source: TriggerSQL.install_function(),
+          configured: [],
+          expected_exclude: [],
+          expected_mask: []
+        },
+        %{
+          label: "global masked zero exclusions",
+          table: "accounts",
+          function_name: "threadline_capture_changes",
+          source: TriggerSQL.install_function(mask: ["email"]),
+          configured: [mask: ["email"]],
+          expected_exclude: [],
+          expected_mask: ["email"]
+        },
+        %{
+          label: "global one exclusion",
+          table: "accounts",
+          function_name: "threadline_capture_changes",
+          source: TriggerSQL.install_function(exclude: ["password_hash"]),
+          configured: [exclude: ["password_hash"]],
+          expected_exclude: ["password_hash"],
+          expected_mask: []
+        },
+        %{
+          label: "global multiple exclusions",
+          table: "accounts",
+          function_name: "threadline_capture_changes",
+          source: TriggerSQL.install_function(exclude: ["recovery_code", "password_hash"]),
+          configured: [exclude: ["recovery_code", "password_hash"]],
+          expected_exclude: ["password_hash", "recovery_code"],
+          expected_mask: []
+        },
+        %{
+          label: "per-table zero exclusions with prior values",
+          table: "users",
+          function_name: "threadline_capture_changes_users",
+          source: TriggerSQL.install_function_for_table("users", store_changed_from: true),
+          configured: [],
+          expected_exclude: [],
+          expected_mask: []
+        },
+        %{
+          label: "per-table one exclusion with prior values",
+          table: "users",
+          function_name: "threadline_capture_changes_users",
+          source:
+            TriggerSQL.install_function_for_table("users",
+              exclude: ["password_hash"],
+              store_changed_from: true
+            ),
+          configured: [exclude: ["password_hash"]],
+          expected_exclude: ["password_hash"],
+          expected_mask: []
+        },
+        %{
+          label: "per-table multiple exclusions with prior values",
+          table: "users",
+          function_name: "threadline_capture_changes_users",
+          source:
+            TriggerSQL.install_function_for_table("users",
+              exclude: ["recovery_code", "password_hash"],
+              store_changed_from: true
+            ),
+          configured: [exclude: ["recovery_code", "password_hash"]],
+          expected_exclude: ["password_hash", "recovery_code"],
+          expected_mask: []
+        },
+        %{
+          label: "per-table one exclusion without prior values",
+          table: "users",
+          function_name: "threadline_capture_changes_users",
+          source: TriggerSQL.install_function_for_table("users", exclude: ["password_hash"]),
+          configured: [exclude: ["password_hash"]],
+          expected_exclude: ["password_hash"],
+          expected_mask: []
+        },
+        %{
+          label: "per-table multiple exclusions without prior values",
+          table: "users",
+          function_name: "threadline_capture_changes_users",
+          source:
+            TriggerSQL.install_function_for_table("users",
+              exclude: ["recovery_code", "password_hash"]
+            ),
+          configured: [exclude: ["recovery_code", "password_hash"]],
+          expected_exclude: ["password_hash", "recovery_code"],
+          expected_mask: []
+        },
+        %{
+          label: "per-table zero exclusions and mask without prior values",
+          table: "users",
+          function_name: "threadline_capture_changes_users",
+          source: TriggerSQL.install_function_for_table("users", mask: ["email"]),
+          configured: [mask: ["email"]],
+          expected_exclude: [],
+          expected_mask: ["email"]
+        },
+        %{
+          label: "per-table masked multiple exclusions with prior values",
+          table: "users",
+          function_name: "threadline_capture_changes_users",
+          source:
+            TriggerSQL.install_function_for_table("users",
+              exclude: ["recovery_code", "password_hash"],
+              mask: ["email"],
+              store_changed_from: true
+            ),
+          configured: [exclude: ["recovery_code", "password_hash"], mask: ["email"]],
+          expected_exclude: ["password_hash", "recovery_code"],
+          expected_mask: ["email"]
+        },
+        %{
+          label: "per-table masked multiple exclusions without prior values",
+          table: "users",
+          function_name: "threadline_capture_changes_users",
+          source:
+            TriggerSQL.install_function_for_table("users",
+              exclude: ["recovery_code", "password_hash"],
+              mask: ["email"]
+            ),
+          configured: [exclude: ["recovery_code", "password_hash"], mask: ["email"]],
+          expected_exclude: ["password_hash", "recovery_code"],
+          expected_mask: ["email"]
+        }
+      ]
+
+      for fixture <- cases do
+        source = generated_function_body!(fixture.source)
+
+        report =
+          RedactionPresenter.build_report(
+            %{fixture.table => fixture.configured},
+            [
+              %{
+                table: fixture.table,
+                trigger_name: "threadline_audit_#{fixture.table}",
+                function_name: fixture.function_name,
+                function_language: "plpgsql",
+                function_source: source
+              }
+            ]
+          )
+
+        assert [
+                 %{
+                   status: :config_matches_deployed,
+                   deployed: %{exclude: deployed_exclude, mask: deployed_mask},
+                   diff: diff
+                 }
+               ] = report.tables,
+               fixture.label
+
+        assert deployed_exclude == fixture.expected_exclude, fixture.label
+        assert deployed_mask == fixture.expected_mask, fixture.label
+
+        assert diff == %{
+                 exclude_only_in_config: [],
+                 exclude_only_in_deployed: [],
+                 mask_only_in_config: [],
+                 mask_only_in_deployed: [],
+                 placeholder_mismatch: false
+               },
+               fixture.label
+      end
+    end
+
+    test "reports generated deployed exclusions as precise policy drift" do
+      source =
+        "users"
+        |> TriggerSQL.install_function_for_table(
+          exclude: ["password_hash", "deployed_secret"],
+          store_changed_from: true
+        )
+        |> generated_function_body!()
+
+      report =
+        RedactionPresenter.build_report(
+          %{"users" => [exclude: ["password_hash", "recovery_code"]]},
+          [
+            %{
+              table: "users",
+              trigger_name: "threadline_audit_users",
+              function_name: "threadline_capture_changes_users",
+              function_language: "plpgsql",
+              function_source: source
+            }
+          ]
+        )
+
+      assert [
+               %{
+                 status: :drift_detected,
+                 deployed: %{exclude: ["deployed_secret", "password_hash"]},
+                 diff: diff
+               }
+             ] = report.tables
+
+      assert diff == %{
+               exclude_only_in_config: ["recovery_code"],
+               exclude_only_in_deployed: ["deployed_secret"],
+               mask_only_in_config: [],
+               mask_only_in_deployed: [],
+               placeholder_mismatch: false
+             }
+    end
+
     test "surfaces placeholder mismatch as drift" do
       report =
         RedactionPresenter.build_report(
@@ -340,26 +552,30 @@ defmodule Threadline.Policy.RedactionPresenterTest do
     end
 
     test "fails closed for unsupported function language" do
-      report =
-        RedactionPresenter.build_report(
-          %{"users" => []},
-          [
-            %{
-              table: "users",
-              trigger_name: "threadline_audit_users",
-              function_name: "threadline_capture_changes_users",
-              function_language: "sql",
-              function_source: TriggerSQL.install_function()
-            }
-          ]
-        )
+      global_source = TriggerSQL.install_function()
 
-      assert [%{status: :could_not_introspect, warning: warning}] = report.tables
-      assert warning == "Unsupported trigger function language: sql."
+      for source <- [global_source, generated_function_body!(global_source)] do
+        report =
+          RedactionPresenter.build_report(
+            %{"users" => []},
+            [
+              %{
+                table: "users",
+                trigger_name: "threadline_audit_users",
+                function_name: "threadline_capture_changes_users",
+                function_language: "sql",
+                function_source: source
+              }
+            ]
+          )
+
+        assert [%{status: :could_not_introspect, warning: warning}] = report.tables
+        assert warning == "Unsupported trigger function language: sql."
+      end
     end
 
     test "maps every supported introspection failure to its exact operator warning" do
-      source =
+      full_source =
         TriggerSQL.install_function_for_table("users",
           exclude: ["password_hash"],
           mask: ["email"],
@@ -370,70 +586,81 @@ defmodule Threadline.Policy.RedactionPresenterTest do
       mask_fragment =
         "v_data_after := v_data_after || jsonb_build_object('email', to_jsonb('[MASKED]'::text));"
 
-      cases = [
-        {:unexpected_function_name, "not_threadline", source,
-         "Deployed trigger function name is not a Threadline-generated shape."},
-        {:unexpected_function_shape, "threadline_capture_changes_users",
-         String.replace(source, "audit_transactions", "other_transactions"),
-         "Deployed trigger SQL did not match the expected Threadline trigger shape."},
-        {:ambiguous_fragment_repetition, "threadline_capture_changes_users",
-         String.replace(
-           source,
-           "v_data_after := v_data_after - 'password_hash';",
-           "v_data_after := v_data_after - 'different_column';",
-           global: false
-         ), "Deployed trigger SQL contained ambiguous redaction fragments."},
-        {:unexpected_mask_fragment, "threadline_capture_changes_users",
-         String.replace(
-           source,
-           mask_fragment,
-           "v_data_after := v_data_after || jsonb_build_object('email');"
-         ), "Deployed trigger SQL contained an unsupported mask fragment."},
-        {:unexpected_mask_columns_fragment, "threadline_capture_changes_users",
-         String.replace(
-           source,
-           "WHEN u.k = ANY(ARRAY['email']::text[])",
-           "WHEN u.k = ANY(ARRAY[email]::text[])"
-         ), "Deployed trigger SQL contained an unsupported changed_from mask fragment."},
-        {:changed_from_mask_mismatch, "threadline_capture_changes_users",
-         String.replace(
-           source,
-           "THEN to_jsonb('[MASKED]'::text)",
-           "THEN to_jsonb('[OTHER]'::text)"
-         ), "Deployed trigger SQL contained inconsistent mask behavior across fragments."},
-        {:ambiguous_masking, "threadline_capture_changes_users",
-         source <>
-           "\n#{String.replace(mask_fragment, "'email'", "'display_name'")}\n#{String.replace(mask_fragment, "'email'", "'display_name'")}\n",
-         "Deployed trigger SQL contained ambiguous masking fragments."},
-        {:ambiguous_mask_placeholder, "threadline_capture_changes_users",
-         String.replace(
-           source,
-           mask_fragment,
-           "v_data_after := v_data_after || jsonb_build_object('email', to_jsonb('[MASKED]'::text), 'display_name', to_jsonb('[OTHER]'::text));"
-         ), "Deployed trigger SQL contained multiple mask placeholders."},
-        {:ambiguous_changed_from_mask, "threadline_capture_changes_users",
-         source <>
-           "\n-- WHEN u.k = ANY(ARRAY['display_name']::text[]) THEN to_jsonb('[MASKED]'::text)\n",
-         "Deployed trigger SQL contained ambiguous changed_from masking."}
-      ]
+      for {source_shape, source} <- [
+            ddl: full_source,
+            body: generated_function_body!(full_source)
+          ] do
+        cases = [
+          {:unexpected_function_name, "not_threadline", source,
+           "Deployed trigger function name is not a Threadline-generated shape."},
+          {:unexpected_function_shape, "threadline_capture_changes_users",
+           String.replace(source, "audit_transactions", "other_transactions"),
+           "Deployed trigger SQL did not match the expected Threadline trigger shape."},
+          {:ambiguous_fragment_repetition, "threadline_capture_changes_users",
+           String.replace(
+             source,
+             "v_data_after := v_data_after - 'password_hash';",
+             "v_data_after := v_data_after - 'different_column';",
+             global: false
+           ), "Deployed trigger SQL contained ambiguous redaction fragments."},
+          {:extra_exclusion_outside_operation_arms, "threadline_capture_changes_users",
+           source <> "\nv_data_after := v_data_after - 'password_hash';\n",
+           "Deployed trigger SQL contained ambiguous redaction fragments."},
+          {:missing_generated_insert_arm, "threadline_capture_changes_users",
+           String.replace(source, "ELSIF TG_OP = 'INSERT' THEN", "IF TG_OP = 'INSERT' THEN"),
+           "Deployed trigger SQL contained ambiguous redaction fragments."},
+          {:unexpected_mask_fragment, "threadline_capture_changes_users",
+           String.replace(
+             source,
+             mask_fragment,
+             "v_data_after := v_data_after || jsonb_build_object('email');"
+           ), "Deployed trigger SQL contained an unsupported mask fragment."},
+          {:unexpected_mask_columns_fragment, "threadline_capture_changes_users",
+           String.replace(
+             source,
+             "WHEN u.k = ANY(ARRAY['email']::text[])",
+             "WHEN u.k = ANY(ARRAY[email]::text[])"
+           ), "Deployed trigger SQL contained an unsupported changed_from mask fragment."},
+          {:changed_from_mask_mismatch, "threadline_capture_changes_users",
+           String.replace(
+             source,
+             "THEN to_jsonb('[MASKED]'::text)",
+             "THEN to_jsonb('[OTHER]'::text)"
+           ), "Deployed trigger SQL contained inconsistent mask behavior across fragments."},
+          {:ambiguous_masking, "threadline_capture_changes_users",
+           source <>
+             "\n#{String.replace(mask_fragment, "'email'", "'display_name'")}\n#{String.replace(mask_fragment, "'email'", "'display_name'")}\n",
+           "Deployed trigger SQL contained ambiguous masking fragments."},
+          {:ambiguous_mask_placeholder, "threadline_capture_changes_users",
+           String.replace(
+             source,
+             mask_fragment,
+             "v_data_after := v_data_after || jsonb_build_object('email', to_jsonb('[MASKED]'::text), 'display_name', to_jsonb('[OTHER]'::text));"
+           ), "Deployed trigger SQL contained multiple mask placeholders."},
+          {:ambiguous_changed_from_mask, "threadline_capture_changes_users",
+           source <>
+             "\n-- WHEN u.k = ANY(ARRAY['display_name']::text[]) THEN to_jsonb('[MASKED]'::text)\n",
+           "Deployed trigger SQL contained ambiguous changed_from masking."}
+        ]
 
-      for {reason, function_name, mutated_source, expected_warning} <- cases do
-        report =
-          RedactionPresenter.build_report(
-            %{"users" => [exclude: ["password_hash"], mask: ["email"]]},
-            [
-              %{
-                table: "users",
-                trigger_name: "threadline_audit_users",
-                function_name: function_name,
-                function_language: "plpgsql",
-                function_source: mutated_source
-              }
-            ]
-          )
+        for {reason, function_name, mutated_source, expected_warning} <- cases do
+          report =
+            RedactionPresenter.build_report(
+              %{"users" => [exclude: ["password_hash"], mask: ["email"]]},
+              [
+                %{
+                  table: "users",
+                  trigger_name: "threadline_audit_users",
+                  function_name: function_name,
+                  function_language: "plpgsql",
+                  function_source: mutated_source
+                }
+              ]
+            )
 
-        assert [%{status: :could_not_introspect, warning: ^expected_warning}] = report.tables,
-               "expected exact warning for #{inspect(reason)}"
+          assert [%{status: :could_not_introspect, warning: ^expected_warning}] = report.tables,
+                 "expected exact warning for #{inspect(reason)} in #{source_shape}"
+        end
       end
     end
 
