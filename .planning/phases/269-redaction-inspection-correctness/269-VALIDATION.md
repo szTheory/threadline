@@ -39,21 +39,21 @@ Run from the repository root. Verify the owner path and setup before launch. Do 
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 269-01-01 | 01 | 1 | RED-INSPECT-01, RED-INSPECT-03 | T-269-01 | Real generated two-exclusion body matches configuration and returns the complete normalized deployed list | Unit through pure report boundary | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'` | Existing owner; new body helper and assertions pending | Pending |
-| 269-01-01 | 01 | 1 | RED-INSPECT-02, RED-INSPECT-03 | T-269-01 | INSERT [A,A] versus UPDATE [B,B] is unreadable despite two statements per arm and two whole-body occurrences of each field; original generated seed proves a match | Unit, generated-body negative control | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'` | Existing owner; equal-count disagreement regression pending | Pending |
-| 269-01-02 | 01 | 1 | RED-INSPECT-01, RED-INSPECT-03 | T-269-01 | Global and per-table zero/one/multiple exclusion bodies match, preserving full lists; supported per-table prior-value modes are covered | Unit matrix | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'` | Existing owner; matrix additions pending | Pending |
-| 269-01-02 | 01 | 1 | RED-INSPECT-02, RED-INSPECT-03 | T-269-02 | True generated deployed/configured differences retain precise bidirectional drift; malformed, unsupported, and disagreeing definitions retain unreadable outcomes and exact warnings | Unit, drift and fail-closed controls | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'` | Existing drift/guard controls; generated-body extensions pending | Pending |
-| 269-01-01, 269-01-02 | 01 | 1 | RED-INSPECT-02, RED-INSPECT-03 | T-269-03 | Reports retain safe normalized metadata without raw source or sample values; existing schema/order controls remain intact | Unit regression | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'` | Existing controls; execution pending | Pending |
-| 269-01-01, 269-01-02 | 01 | 1 | RED-INSPECT-01, RED-INSPECT-02, RED-INSPECT-03 | — | Source/test formatting meets the named project gate; unrelated formatting failures do not authorize edits outside ownership | Formatting | `mix verify.format` | Existing alias | Pending |
+| 269-01-01 | 01 | 1 | RED-INSPECT-01, RED-INSPECT-03 | T-269-01 | Real generated two-exclusion body matches configuration and returns the complete normalized deployed list | Unit through pure report boundary | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'` | Existing owner; generated-body helper and assertions complete | Pass |
+| 269-01-01 | 01 | 1 | RED-INSPECT-02, RED-INSPECT-03 | T-269-01 | INSERT [A,A] versus UPDATE [B,B] is unreadable despite two statements per arm and two whole-body occurrences of each field; original generated seed proves a match | Unit, generated-body negative control | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'` | Existing owner; equal-count disagreement regression complete | Pass |
+| 269-01-02 | 01 | 1 | RED-INSPECT-01, RED-INSPECT-03 | T-269-01 | Global and per-table zero/one/multiple exclusion bodies match, preserving full lists; supported per-table prior-value modes are covered | Unit matrix | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'` | Existing owner; supported generated-body matrix complete | Pass |
+| 269-01-02 | 01 | 1 | RED-INSPECT-02, RED-INSPECT-03 | T-269-02 | True generated deployed/configured differences retain precise bidirectional drift; malformed, unsupported, and disagreeing definitions retain unreadable outcomes and exact warnings | Unit, drift and fail-closed controls | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'` | Existing drift and guard controls; generated-body extensions complete | Pass |
+| 269-01-01, 269-01-02 | 01 | 1 | RED-INSPECT-02, RED-INSPECT-03 | T-269-03 | Reports retain safe normalized metadata without raw source or sample values; existing schema/order controls remain intact | Unit regression | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'` | Existing controls retained and executed in focused owner | Pass |
+| 269-01-01, 269-01-02 | 01 | 1 | RED-INSPECT-01, RED-INSPECT-02, RED-INSPECT-03 | — | Source/test formatting meets the named project gate; unrelated formatting failures do not authorize edits outside ownership | Formatting | `mix verify.format` | Existing alias | Pass |
 
-Status remains pending until execution evidence exists. Planning-time `bash -n` exit 0 proves shell syntax only: each of the four task command occurrences was checked with the body passed as inert stdin. The embedded Elixir payload is UNVALIDATABLE under the sanctioned parse-only forms. Neither the test command nor the formatting command was executed during planning.
+Planning-time `bash -n` established shell syntax only. Execution evidence is in the ignored [run index](../../evidence/phase269-redaction-inspection-correctness/run-index.log) and its linked receipts. The original plan's raw receipts are absent from this checkout; the run index preserves that limit and records the current review-fix RED/GREEN and format outputs.
 
 ## Wave 0 Requirements
 
-- [ ] Add the private test-only generated-DDL body extractor in the existing presenter test owner; assert the dollar-delimiter extraction succeeds and the fixture has the production body shape.
-- [ ] Add Task 1's multi-exclusion match and equal-count branch-disagreement regressions before production edits, with independent mutation/count premises and an unmodified seed match.
-- [ ] Complete Task 2's supported generated-body matrix and genuine generated-policy drift case; preserve exact-warning parser guards and non-disclosure controls.
-- [ ] Retain the RED/GREEN and final focused-owner/formatting receipts and measure actual runtime during implementation.
+- [x] Add the private test-only generated-DDL body extractor in the existing presenter test owner; assert the dollar-delimiter extraction succeeds and the fixture has the production body shape.
+- [x] Add Task 1's multi-exclusion match and equal-count branch-disagreement regressions before production edits, with independent mutation/count premises and an unmodified seed match.
+- [x] Complete Task 2's supported generated-body matrix and genuine generated-policy drift case; preserve exact-warning parser guards and non-disclosure controls.
+- [x] Retain current review-fix RED/GREEN and final focused-owner/formatting receipts and record command runtimes in the run index.
 
 Existing ExUnit infrastructure and the existing owner file are sufficient. No new test framework, dependency, standalone fixture, database setup, or package install is required. These fixture/assertion gaps are delivered within the plan's two tasks; `wave_0_complete` stays false until implementation and evidence establish completion.
 
@@ -65,14 +65,14 @@ None. All phase behaviors have automated verification through the focused ExUnit
 
 ## Validation Sign-Off
 
-- [ ] Final scoped focused-owner and formatting receipts are available for the implemented source.
-- [ ] Every task's automated checks ran with attributable output and real exit status.
-- [ ] Test-first evidence distinguishes assertion failures from setup or invalid-fixture failures.
-- [ ] Generated bodies, supported configurations, full exclusion lists, actual drift, and equal-count branch disagreement are covered.
-- [ ] All prior parser guards, warnings, schema/order behavior, and non-disclosure assertions retain their behavior.
-- [ ] Wave 0 fixture/assertion gaps are implemented; no framework or database setup was introduced.
-- [ ] No watch-mode flags, app startup, database/browser access, root/full-suite execution, or out-of-owner edits occurred.
-- [ ] Actual focused-run latency and task-owned process/output cleanup are recorded.
-- [ ] An authorized post-implementation validation review determines whether compliance flags may change; this draft keeps them false.
+- [x] Final scoped focused-owner and formatting receipts are available for the implemented source.
+- [x] Every task's automated checks ran with attributable output and real exit status.
+- [x] Test-first evidence distinguishes the outer-boundary assertion failure from setup or invalid-fixture failures.
+- [x] Generated bodies, supported configurations, full exclusion lists, actual drift, and equal-count branch disagreement are covered.
+- [x] All prior parser guards, warnings, schema/order behavior, and non-disclosure assertions retain their behavior.
+- [x] Wave 0 fixture/assertion gaps are implemented; no framework or database setup was introduced.
+- [x] No watch-mode flags, app startup, database/browser access, root/full-suite execution, or out-of-owner edits occurred.
+- [x] Focused-run latency and task-owned process/output cleanup are recorded.
+- [x] Independent code review confirms the corrected source; current evidence and review disposition are recorded.
 
-**Approval:** Pending scoped execution and validation evidence. No passing product, test, formatting, full-suite, or Nyquist-compliance claim is made by this planning artifact.
+**Validation:** Scoped implementation checks passed. This does not claim a full-suite, PostgreSQL, browser, hosted-CI, or production result.
