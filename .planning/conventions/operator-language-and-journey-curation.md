@@ -58,6 +58,34 @@ flow guide, and assertions. If a change is only a presentation example, label it
 static and identify controls that do not work; do not let the story imply a live
 query, permission check, refresh, or result.
 
+## Extend the catalog one operator job at a time
+
+Use the existing journey inventory to choose and curate each job. Trace it from
+the operator's entry point through the decision and next action. Walk it once
+as a first-time operator who needs clear meaning and recovery, then as a repeat
+operator who needs a short path to the same result. Both walks use the same
+production route and host authorization. Capture what is already covered, what
+the job still needs, and which production composition owns each gap.
+
+Follow the job down through its screens, sections, patterns, and primitives.
+Add coverage at the level where the state or interaction changes. Keep
+variants together when they share a composition. Reuse the existing building
+blocks and extract a shared renderer when the mounted view and story need the
+same composition. Review it in the flow and on its own. Apply Impeccable to
+each new or changed UI slice with the approved brand colors, typography, status
+language, and spacing in the Threadline brand book.
+
+Use deterministic, plausible records from a recognizable workflow for
+ordinary, error, and boundary examples. A long identifier, repeated human name,
+or large result set needs a believable source just as the ordinary example
+does. Keep fixtures that test privacy or layout limits distinct from ordinary
+examples. Use the same scenario across levels when they show the same event.
+Check route, story, fixture, and proof references before starting a browser or
+database suite. Use the preview to judge hierarchy, reflow, keyboard operation,
+and theme. Use mounted checks for real permissions, navigation, queries, and
+mutations. A catalog entry records what can be reviewed, and the mounted owner
+records what the application actually does.
+
 ## First-time operator review
 
 Timeline is the operator landing screen. Keep the mount URL as an authorized
@@ -324,7 +352,7 @@ that route's inventory entry and phase review. Preserve unresolved uncertainty r
 than smoothing it into confident product language.
 
 The first-time Redaction review and its source-checked findings are recorded in
-[`266-MAINTAINER-REVIEW.md`](../phases/266-understand-and-inspect-redaction-policy/266-MAINTAINER-REVIEW.md).
+[`266-MAINTAINER-REVIEW.md`](../milestones/v1.54-phases/266-understand-and-inspect-redaction-policy/266-MAINTAINER-REVIEW.md).
 
 For a healthy state, keep the confirmation brief and put the thing the operator came
 to inspect in front. Show configured values once. Show both sets of values when there is a confirmed mismatch. When a source

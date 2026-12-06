@@ -1,21 +1,55 @@
 # Milestone Arc: Threadline
 
-**Updated:** 2026-12-05 after v1.55 local closeout and v1.56 scope selection
+**Updated:** 2026-12-05 after v1.55 local closeout, v1.56 scope selection, and operator roadmap review
 **Last completed milestone:** v1.55 Export lifecycle reconciliation and scoped-access safety. Phases 267 and 268 passed audit and the focused current-source recheck. The maintainer completed the live Storybook feedback round. [Local archive](milestones/v1.55-MILESTONE-AUDIT.md).
 **Posture:** v1.48 stays closed. REL-01 and the v1.2.0 Hex release are complete; Hex.pm still reports 1.2.0 as latest. Main remains at `7ebb3149`. The Nov 25 scheduled Dependency Health run failed on the existing advisory lane and updated issue #112; the other recent scheduled workflows passed. PR #92 remains open on the release train with three failed checks. Do not claim fresh full CI or mix this maintenance into a product milestone. Do not reopen v1.48. Preserve v1.50's archived `human_needed` verifier status and six unresolved annotations.
 For the lasting intent, persona lenses, selection loop, quality/CI/release bar, and horizons, see `.planning/MILESTONE-GUIDE.txt`. This file is the concise live ranking. Where the guide and current evidence disagree, go by current state and evidence.
 
-## 2026-12-05 milestone checkpoint
+## Rolling roadmap
 
-The maintainer ended the broad Storybook polish pass after reviewing the live catalog. The reviewed operator changes and v1.55 archive are committed locally. The selected v1.56 scope is one Redaction inspection phase.
+Systematically improve the operator portfolio one complete job at a time. The
+reviewed v1.55 catalog is committed locally. A confirmed correctness problem now
+gets a short milestone before UI work returns to the next job.
 
-1. **Selected v1.56 — Redaction inspection correctness.** [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md) records a generated trigger that matches the configured policy with one excluded field and reports ambiguity with two. A database-free recheck reproduced the same failure and confirmed the zero-exclusion control. Cover zero, one and multiple exclusions in the presenter tests, and preserve the guard for genuinely ambiguous trigger definitions. This is an inspection-correctness slice. It needs neither a database nor changes to redaction execution, public APIs, or the UI catalog.
-2. **Next operator UI candidate — Evidence review.** A maintainer still lacks a Storybook walkthrough for reviewing a subject's latest evidence and opening its history. Add that slice only when returning to UI work. Coverage has readiness and per-table results. Redaction has a screen, comparison section and walkthrough. Actor History remains a separate source/catalog reconciliation.
-3. **Keep the CLI/API proposal dormant.** The existing [proposal](seeds/SEED-261125-gbu-llm-agent-cli-and-api.md) requires a separate first-job decision before exploration starts. Persistence and pooling safety remain candidates for bounded reproduction if evidence warrants it.
+| Horizon | Direction | Outcome and basis |
+| --- | --- | --- |
+| Immediate · selected | **v1.56 Redaction inspection correctness** | An admin already has the Redaction screen, comparison section, and walkthrough. Fix the misleading unreadable result for matching generated triggers with multiple excluded fields. Finish with focused, database-free regressions that preserve real drift and unreadable definitions. [Phase 269 reproduction](phases/269-redaction-inspection-correctness/269-CONTEXT.md). |
+| Near term · first recommendation after v1.56 | **Evidence review** | Give an authorized reviewer one clear path from latest evidence to a recorded subject and reference, through proof history and back. The production route and fixture already exist. The catalog has no Evidence screen or walkthrough. Use the mounted route and its existing proof owners as the baseline. [Canonical journey inventory](../examples/threadline_phoenix/e2e/support/operator-journey-inventory.json). |
+| Midterm · rank after each slice | **Coverage readiness, Actor History, then targeted Retention and investigation follow-ups** | Coverage can connect selected-schema readiness and per-table findings to the correct next action. Actor History can connect a selected actor and window through a transaction and return to Timeline, including the scoped support lane. Retention already has good screen breadth. Add a walkthrough when it clarifies the consequential preview, confirm, or outcome decision. Promote an observed support blocker or a higher-impact job gap ahead of this order. |
+| Long term · advance on evidence | **A coherent Admin portfolio and deliberate host integration** | Continue curating real jobs and their shared production design system as the portfolio grows. Promote restore and pooling work on a bounded material failure, scale work on a representative measured bottleneck, and integrations on a concrete adopter job. Keep the [CLI/API proposal](seeds/SEED-261125-gbu-llm-agent-cli-and-api.md) dormant until a first job is explicitly selected. Preserve the 1.x storage contract and keep release and dependency maintenance in their existing lane. |
+
+### Next UI slice to validate
+
+Use the example host's existing Evidence capability for admins. Use the
+Offboarded Co retention-run evidence as the populated review example and keep
+its boundary classification in the journey inventory. Read the recorded
+snapshot and history as a first-time reviewer, then enter through a
+selected-reference link as a repeat reviewer. Explain what the recorded verdict
+establishes. Keep a valid no-match,
+read failure with recovery, and the host-disabled lane distinct. Use a plausible
+long reference or equal recording times where it changes the review.
+
+The current history link uses the exact reference. The return link goes to the
+subject-wide latest view, and the named mounted journey checks the forward link.
+Make the selection and return scope explicit. At scoping, verify whether the
+expected return is the exact reference or an explicitly labeled return to the
+whole subject. Keep the existing Export
+handoff contextual to roles and source states that already allow it. Reuse the
+app shell, reference, status, and empty-state components. Extract only the
+presentation needed by both the mounted route and the fixture story.
+
+Use the [operator curation convention](conventions/operator-language-and-journey-curation.md)
+for each slice. Link the job, actual access, fixture, state, production renderer
+and proof in the existing inventory. Run cheap consistency checks before story
+rendering and selected mounted cases. Review the new UI with Impeccable against
+the [approved brand](../brand/BRAND.md), including the first-time and repeat paths,
+keyboard use, reflow and both themes. The installed PhoenixStorybook supports
+native component variations. Use the mounted LiveView for real permissions and
+URL-driven behavior. [PhoenixStorybook stories](https://phoenix-storybook.hexdocs.pm/PhoenixStorybook.Story.html) · [LiveView security model](https://phoenix-live-view.hexdocs.pm/security-model.html) · [W3C reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
 
 Release-train follow-up is separate from the local milestone. Hex, the package version, and the changelog agree on 1.2.0. The latest observed main has a passing full browser run, a required-check emission failure, and a dependency advisory report. The review branch is local and the remote main tip is newer than the checkout's remote-tracking ref. Establish a clean source checkpoint before integration and verify the required checks on the actual integration candidate. [Browser run](https://github.com/szTheory/threadline/actions/runs/47482415495) · [Branch Protection](https://github.com/szTheory/threadline/actions/runs/47489815646) · [Dependency advisory](https://github.com/szTheory/threadline/issues/112)
 
-## Rolling roadmap after v1.54 closeout (reconciled 2026-11-25; v1.55 selected)
+## Historical roadmap after v1.54 closeout (2026-11-25)
 
 **Archived v1.54 — Redaction inspection task craft.** The original closeout recorded its production screen/flow work and bounded mounted/browser receipts; the audit and phase report retain those historical results and limits. The post-archive comparison found the planned `rules_differ` and `many_tables` screen stories and Redaction folder index are absent from current `HEAD`. See the [archived audit and reconciliation](milestones/v1.54-MILESTONE-AUDIT.md). The multiple-exclusion parser issue remains separate in SEED-009.
 

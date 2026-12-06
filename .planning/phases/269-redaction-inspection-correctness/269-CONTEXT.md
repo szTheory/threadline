@@ -14,9 +14,27 @@ A database-free run called `TriggerSQL.install_function_for_table/2` for the sam
 
 The two-exclusion case reported “Deployed trigger SQL contained ambiguous redaction fragments.” This reproduces an inspection false negative. The experiment compared definitions and did not execute a trigger or establish a capture failure.
 
+The follow-up repeated the comparison with the generated PL/pgSQL bodies. Global
+and per-table triggers reported a match for zero or one exclusion wherever the
+generator supports that combination. Both forms reported unreadable for two.
+The per-table result was the same with `store_changed_from` on and off. The
+generator emits the full exclusion list once per INSERT and UPDATE branch.
+The presenter currently looks for adjacent duplicate fragments across the whole
+body, so it rejects both branches of a correct two-field policy. The body form
+matches what the production query reads from `pg_proc.prosrc`.
+[PostgreSQL catalog reference](https://www.postgresql.org/docs/15/catalog-pg-proc.html).
+
 ## Delivery boundary
 
-Start with the existing presenter owner and generator-backed regression fixtures. Check each supported generated form where the exclusion policy is valid. Retain distinct drift and unreadable outcomes and the existing safeguards for unsupported or genuinely ambiguous definitions. A database or browser run is unnecessary for the pure comparison regression. Shared port 5432 remains off limits.
+Start with the existing presenter owner and generator-backed regression fixtures.
+Include at least one actual generated function body, both supported generator
+forms, genuine configured-versus-deployed drift, and a control where INSERT and
+UPDATE disagree. Keep agreement between branches meaningful even when aggregate
+field counts look valid. Preserve other parser guards. Load the focused ExUnit
+file without app startup because the standard root test helper opens and
+migrates a PostgreSQL test database.
+A browser run is unnecessary for the pure comparison regression. Shared port
+5432 remains off limits.
 
 - [Original finding](../../seeds/SEED-009-redaction-presenter-multiple-exclusions.md)
 - [Presenter](../../../lib/threadline/policy/redaction_presenter.ex)
