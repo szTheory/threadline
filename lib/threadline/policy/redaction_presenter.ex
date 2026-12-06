@@ -250,7 +250,7 @@ defmodule Threadline.Policy.RedactionPresenter do
          {:ok, {before_update_end, _after_update_end}} <-
            split_generated_marker(after_insert, "SELECT array_agg(n.key ORDER BY n.key)"),
          {:ok, {_before_update, update_arm}} <-
-           split_generated_marker(before_update_end, "\n      ELSE\n") do
+           split_generated_marker(before_update_end, "\n  ELSE\n") do
       {:ok, {insert_arm, update_arm}}
     end
   end
