@@ -1,37 +1,39 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.55
-milestone_name: Export lifecycle reconciliation and scoped-access safety
-status: Awaiting next milestone
-stopped_at: v1.55 archived locally after current-source verification
-last_updated: "2026-12-06T00:45:03.190Z"
+milestone: v1.56
+milestone_name: Redaction inspection correctness
+current_phase: 269
+current_phase_name: Redaction inspection correctness
+status: planning
+stopped_at: v1.56 scope recorded and ready for Phase 269 planning
+last_updated: "2026-12-06T00:46:09.170Z"
 last_activity: 2026-12-05
-last_activity_desc: Milestone v1.55 completed and archived
-state_head: 5a27a77c94cdd9266d439eb9676d58db3e410cbe
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-current_phase: 268
-current_phase_name: 2 of 2; complete
+  total_phases: 1
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Threadline
 
 ## Project Reference
 
-See [PROJECT](PROJECT.md), the active [v1.55 requirements](REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). v1.52–v1.54 remain archived; the Export gap is reconciled in v1.55, while Actor History and Redaction remain carried forward.
+See [PROJECT](PROJECT.md), the active [v1.56 requirements](REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The Export work is archived with the [v1.55 audit](milestones/v1.55-MILESTONE-AUDIT.md).
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Both v1.55 phases passed the November milestone audit. The December live review led to catalog and shared UI changes. Keep the milestone active through the revised live review and closeout against the updated source.
+**Current focus:** Correct inspection of generated trigger definitions with multiple excluded fields. Inspection currently reports that a matching definition is unreadable.
 
 ## Current Position
 
-Phase: Milestone v1.55 complete
+Phase: 269 — Redaction inspection correctness (1 of 1)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-05 — Milestone v1.55 completed and archived
+Status: Ready to plan
+Last activity: 2026-12-05 — Archived v1.55 locally and scoped v1.56
+
+Progress: [░░░░░░░░░░] 0%
+
 
 ## Performance Metrics
 
@@ -52,6 +54,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 
 ### Decisions
 
+- [Phase 269]: Scope the correction to the Redaction inspection parser and database-free presenter regressions using generated trigger definitions. Preserve actual drift and unreadable results. Keep Evidence review on the rolling UI roadmap and the CLI/API proposal dormant.
 - [Phase 267]: Keep EXP-05, STORY-04, STORY-05, TRACE-02, and VERIFY-02 together as one complete Export presentation/catalog capability. Use current production renderers and deterministic fixtures, the existing Storybook rendering owner, and the omission-sensitive source/catalog owner. Run affected mounted Export checks only when production-visible changes need them. Fresh proof belongs to v1.55 and does not refresh archived verdicts.
 - [Phase 268]: Until background jobs persist a host-verifiable scope and workers reapply scope predicates, scoped sessions fail closed for background history and downloads; unscoped actor-owned jobs and scoped synchronous exports retain their existing contract.
 - The maintainer selected v1.55 Export lifecycle source/catalog reconciliation on 2026-11-25. Keep v1.52–v1.54 archived; implement only the Export readiness/denial presentation and two planned stories with current inventory and source-bound proof. Actor History and Redaction remain later candidates. Preserve `backup/ui-stash-20261125`; never restore it wholesale, push it, or delete it. Continue phase numbering from 266 to 267; the GSD initializer's `latest_completed_milestone` projection is stale and reported v1.51.
@@ -118,13 +121,13 @@ The v1.54 pre-close scan acknowledged four records: two halted predecessor quick
 
 Last session: 2026-12-05
 
-Stopped at: v1.55 archived locally after the maintainer completed live design feedback.
+Stopped at: v1.56 scoped and Phase 269 ready to plan. The trigger comparison still needs its correction and regression tests.
 
-Resume file: .planning/ROADMAP.md
+Resume file: .planning/phases/269-redaction-inspection-correctness/269-CONTEXT.md
 
 ## Next Actor
 
-The agent scopes the confirmed Redaction inspection bug as requested. The maintainer completed the v1.55 design feedback. The [milestone audit](milestones/v1.55-MILESTONE-AUDIT.md#2026-12-05-current-source-recheck-after-live-design-feedback) records the recheck.
+At the next implementation step, the agent plans Phase 269 from the [reproduction and scope](phases/269-redaction-inspection-correctness/269-CONTEXT.md).
 
 ### Scope Limits and Carry-forwards
 
