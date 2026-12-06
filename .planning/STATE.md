@@ -2,20 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v1.55
 milestone_name: Export lifecycle reconciliation and scoped-access safety
-current_phase: 268
-current_phase_name: 2 of 2; complete
-status: completed
-stopped_at: "v1.55 audit passed; required live Storybook design-feedback handoff remains pending under the explicit port-4100 stop"
-last_updated: "2026-11-26T05:25:33Z"
-last_activity: 2026-11-26
-last_activity_desc: v1.55 audit passed; design-feedback handoff pending
-state_head: "30404de5"
+status: Awaiting next milestone
+stopped_at: v1.55 archived locally after current-source verification
+last_updated: "2026-12-06T00:45:03.190Z"
+last_activity: 2026-12-05
+last_activity_desc: Milestone v1.55 completed and archived
+state_head: 5a27a77c94cdd9266d439eb9676d58db3e410cbe
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 2
   completed_plans: 2
-  percent: 100
+current_phase: 268
+current_phase_name: 2 of 2; complete
 ---
 
 # Project State: Threadline
@@ -25,16 +24,14 @@ progress:
 See [PROJECT](PROJECT.md), the active [v1.55 requirements](REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). v1.52–v1.54 remain archived; the Export gap is reconciled in v1.55, while Actor History and Redaction remain carried forward.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Both v1.55 phases are verified complete and the milestone audit passes. The milestone stays active until the required live PhoenixStorybook design-feedback handoff is completed.
+**Current focus:** Both v1.55 phases passed the November milestone audit. The December live review led to catalog and shared UI changes. Keep the milestone active through the revised live review and closeout against the updated source.
 
 ## Current Position
 
-Phase: 268 — Fail closed scoped background export history and downloads (2 of 2; complete)
-Plan: 268-01 complete (1/1 plan, 3/3 tasks)
-Status: Audit passed; milestone open pending live design-feedback handoff
-Last activity: 2026-11-26 — refreshed phase proofs and completed the v1.55 audit
-
-Progress: [██████████] 100% — 2/2 phases complete; 2/2 plans complete
+Phase: Milestone v1.55 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-05 — Milestone v1.55 completed and archived
 
 ## Performance Metrics
 
@@ -80,7 +77,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 
 ### Pending Todos
 
-- Plan and execute Phase 268, then complete the v1.55 milestone audit and required design-feedback handoff before archival. Keep Actor History/Redaction catalog gaps and SEED-009 carried forward; do not open a successor milestone until the handoff is reconciled.
+- Keep Actor History and Evidence catalog follow-up visible on the rolling roadmap.
 - v1.54 is complete at its recorded scope: configured-rule meaning, distinct production-rendered states, the native task guide, mounted schema/recheck receipts and selected browser evidence. No policy defect, leak or compliance outcome is claimed.
 - Keep domain-clear adopter scenarios as a later candidate. Do not rename Acme or Globex without mapping a concrete job and expected coverage benefit.
 
@@ -89,8 +86,9 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - During Phase 268 source research, a read-only agent accidentally invoked bare `pg_isready`, which defaults to the forbidden shared port 5432. The agent reported this was readiness-only; it ran no SQL queries or mutations. No further database probes are authorized. Preserve the existing 5432 stop; any later task checks must use the existing task-owned port 5433 only.
 - Do not probe or use shared PostgreSQL port 5432. A historical Phase 259 migration reached it with unknown effects; a later readiness probe made no mutation. Neither event authorizes inspection, rollback, or reuse. Use only the existing isolated task-owned database on port 5433 for database checks.
 - Keep the current PhoenixStorybook server on port 4100 and isolated Postgres service on port 5433 running; do not stop or duplicate the preview while continuing this work.
-- The current port-4100 process serves the latest Redaction stories. The ordinary route contains schema-qualified table names and omits the fixed schema block, all-clear alert, matching heading/count, and inert retry action. The maintainer's standing authorization covers further task-scoped preview restarts as needed; do not ask for per-restart approval. Startup logged the export-cleanup UPDATE with an unknown affected-row count. Do not query that table solely to count rows; keep Postgres on 5433 and never use 5432.
-- The maintainer completed design review in Storybook and accepted the UI pass. HTTP checks establish served markup only. Attempt 98 adds a selected desktop browser receipt; no screenshot or full browser suite is claimed.
+- The current preview serves the revised catalog from the example application. The production app shell is documented as a pattern and stays within each embedded preview during catalog scrolling. Exports and Redaction use the shared production screen components. Coverage readiness and table findings, Redaction comparisons, and Export history outcomes are documented in their owning sections. Timeline’s record lookup is separate from its search filters and editable in the preview.
+- The affected root operator tests, example Storybook tests, inventory contracts, and selected desktop and mobile browser checks passed. These checks include all authored screens and user flows, clipboard behavior for fixture references, and responsive table and shell behavior. They do not establish a full-suite or hosted CI result.
+- The preview startup logged the export-cleanup UPDATE against the isolated database on port 5433. No affected-row count was requested. Keep the preview available for review.
 - The explicitly authorized bounded browser window is now consumed. Previously consumed full-root, default-browser, local-real-zoom, native-clipboard and foreground stops remain consumed; none is renewed by this closeout.
 - Historical root-suite failures remain unresolved and the v1.51 full 144-case browser owner was not rerun. Do not claim a current full-suite pass.
 - The separate release-train patch updates Plug to 1.20.4 in root, bench and example locks; Phoenix LiveView to 1.2.14 in root and 1.1.34 in the example; and retains `phoenix_template` 1.0.4 for the Elixir 1.15 floor. `mix verify.deps_audit` reports no blocking findings; the example-only `idna` 7.1.0 finding remains nonblocking. Keep this dependency work outside v1.54.
@@ -110,6 +108,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | quick_tasks | 261120-nrt-align-remaining-storybook-variation-expe | halted; superseded by Quick 261120-o20 | 2026-11-22 | v1.54 |
 | seeds | SEED-009 | dormant; carried forward for parser investigation | 2026-11-22 | v1.54 |
 | deferred_items | 266/deferred-items.md: multiple-exclusion parser finding | acknowledged; retained in SEED-009 | 2026-11-22 | v1.54 |
+| seeds | SEED-261125-gbu CLI/API proposal | dormant; acknowledged for carry-forward | 2026-12-05 | v1.55 |
 
 The v1.53 closeout scan found zero open items and retained 85 acknowledgments (two newly acknowledged seeds and 83 carried forward). Historical details remain in the milestone archives; no item is claimed fixed.
 
@@ -117,20 +116,15 @@ The v1.54 pre-close scan acknowledged four records: two halted predecessor quick
 
 ## Session Continuity
 
-Last session: 2026-11-26T05:25:33Z
+Last session: 2026-12-05
 
-Stopped at: v1.55 audit passed with 6/6 requirements, 16/16 integration connections, and 1/1 source-traced flow. The explicit port-4100 stop still blocks the required live Storybook design-feedback handoff.
+Stopped at: v1.55 archived locally after the maintainer completed live design feedback.
 
 Resume file: .planning/ROADMAP.md
 
 ## Next Actor
 
-The maintainer must explicitly lift the existing port-4100 stop before the orchestrator opens Storybook from its owning checkout and completes the required design-feedback handoff. Do not start or restart the preview before that stop is lifted, and do not archive v1.55 before the handoff is completed. Keep v1.52–v1.54 archived, their verdicts historical, the backup branch preserved, and Actor History/Redaction plus SEED-009 carried forward.
-
-## Operator Next Steps
-
-Next workflow: after the maintainer lifts the preview stop, open the live Storybook and hand off the Export routes, states, and design questions. Then record feedback and any bounded quick cleanup before milestone archival. Until then, keep v1.55 open; no phase or audit work is waiting.
-
+The agent scopes the confirmed Redaction inspection bug as requested. The maintainer completed the v1.55 design feedback. The [milestone audit](milestones/v1.55-MILESTONE-AUDIT.md#2026-12-05-current-source-recheck-after-live-design-feedback) records the recheck.
 
 ### Scope Limits and Carry-forwards
 

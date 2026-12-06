@@ -1,5 +1,19 @@
 # Project milestones: Threadline
 
+## v1.55 Export lifecycle reconciliation and scoped-access safety (Completed and archived locally: 2026-12-05)
+
+**Phases completed:** 2 phases, 2 plans, 6 tasks
+
+**Key accomplishments:**
+- Export history now preserves useful status meaning without repeated summaries, with ready and unavailable variations in the shared job history section and a source-linked operator walkthrough.
+- Scoped Export sessions now fail closed before background history reads or downloads, while unscoped actor-owned jobs and scoped synchronous formats remain available.
+
+**Audit:** All six requirements and both phase verifications passed. The December recheck covers the changed Storybook paths and affected mounted and contract tests. The CLI/API proposal remains dormant and was acknowledged for carry-forward.
+
+[Audit](milestones/v1.55-MILESTONE-AUDIT.md) · [Roadmap](milestones/v1.55-ROADMAP.md) · [Requirements](milestones/v1.55-REQUIREMENTS.md)
+
+---
+
 ## v1.54 Redaction inspection task craft (Completed: 2026-11-22; archived locally 2026-11-23)
 
 **Phases completed:** 1 phase, 4 plans, 6 tasks, 5/5 requirements

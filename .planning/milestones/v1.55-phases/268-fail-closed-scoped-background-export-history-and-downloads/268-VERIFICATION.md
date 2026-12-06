@@ -1,6 +1,7 @@
 ---
 phase: 268-fail-closed-scoped-background-export-history-and-downloads
-verified: 2026-11-26T05:20:26Z
+verified: 2026-12-06T00:42:33Z
+source_refreshed: 2026-12-06T00:42:33Z
 status: passed
 score: 7/7 must-haves verified
 covered_files:
@@ -15,8 +16,9 @@ covered_files:
   - lib/threadline/query/export_reads.ex
   - test/threadline/integration_contracts_doc_contract_test.exs
   - test/threadline/operator_surface/controllers/export_controller_test.exs
+  - test/threadline/operator_surface/exports_doc_contract_test.exs
   - test/threadline/operator_surface/live/export_status_live_test.exs
-covered_digest: "v4:sha256:43623f5008dcae86a77c5e45e490158fbb295a6c0ad6e42b02e5fe33a91c0c4c"
+covered_digest: "v4:sha256:a15e7993cd46340926c102b2c17171187a165ec6ec36207ae0d1d4afa479703c"
 behavior_unverified: 0
 overrides_applied: 0
 human_verification: []
@@ -36,6 +38,23 @@ decision_coverage:
 
 # Phase 268: Fail closed scoped background export history and downloads
 
+## 2026-12-05 current-source verification
+
+The reviewed [Export LiveView](../../../../lib/threadline/operator_surface/live/export_status_live.ex) now composes the shared loading, empty and failure renderers. Its scope guard still runs before repository resolution and clears background history in scoped sessions. The [controller](../../../../lib/threadline/operator_surface/controllers/export_controller.ex) still returns the existing opaque not-found response before looking up or delivering a scoped background job. Fresh mounted and controller tests cover both scope guards, same-actor and nil-scope controls, scoped synchronous formats, and malformed Evidence context. The integration contract still documents the scope-persistence boundary.
+
+EXP-06 remains satisfied. This check retains the previous scope, controller, authorization, export-read and guide owners. It adds the published-behavior Export docs test used in the focused rerun. The November report below records the original receipts.
+
+### Fresh closeout receipts
+
+- On isolated PostgreSQL port 5433, `mix verify.test` passed all 109 tests across the Export LiveView, Export Controller, Export docs contract and integration contract owners.
+- In the example app, the Storybook story-render owner passed all 46 tests. The independent Node route and catalog owner passed all 20 tests.
+- Repository formatting and whitespace checks passed. This refresh uses direct local test results and an independent source review. It does not claim a fresh full suite, mounted browser journey or hosted CI run.
+
+## November verification baseline
+
+The following report records the original November verification. Its source paths and story layout reflect that point in time.
+
+
 **Phase Goal:** Scoped operator sessions cannot list or download actor-owned background exports that have no persisted scope identity, while unscoped actor-owned exports and scope-aware synchronous downloads retain their existing behavior.
 **Verified:** 2026-11-26T05:20:26Z
 **Status:** passed  
@@ -51,13 +70,13 @@ The five roadmap success criteria and the plan's additional must-haves are cover
 
 | # | Truth | Status | Evidence |
 |---|---|---|---|
-| 1 | A non-nil host scope or export scope prevents mounted background-history reads before repo resolution/query and prevents job metadata from rendering, including for the same ActorRef. | ✓ VERIFIED | [fetch_jobs/1](../../../lib/threadline/operator_surface/live/export_status_live.ex#L395) checks both scope assigns through [scoped_session?/1](../../../lib/threadline/operator_surface/live/export_status_live.ex#L452) before repo resolution. The selected LiveView owner passed 13 tagged tests (35 discovered, 22 excluded); the complete LiveView file also passed 35 tests. |
-| 2 | Scoped history explains that background exports are unavailable, offers scoped synchronous CSV/JSON/NDJSON, and has no futile refresh control. | ✓ VERIFIED | The mounted scoped branch calls the shared [scoped_history_unavailable/1 fragment](../../../lib/threadline/operator_surface/live/export_status_live/components.ex#L17). The fresh selected LiveView receipt covers its updated scoped guidance, absence of job metadata, refresh and queue-ready copy, and correct refresh-handler denial. |
-| 3 | A scoped HTTP request receives the existing opaque 404 before a matching-ActorRef job lookup or storage delivery. | ✓ VERIFIED | [ExportController.download/2](../../../lib/threadline/operator_surface/controllers/export_controller.ex#L29) returns not-found on non-nil request scope before lookup. The selected controller owner passed 18 tagged tests (32 discovered, 14 excluded), including same-job positive/negative controls and lookup/storage tripwires. |
-| 4 | Non-string Evidence subject_ref_json query values render the existing invalid-context state instead of raising. | ✓ VERIFIED | [parse_evidence_subject_ref/1](../../../lib/threadline/operator_surface/live/export_status_live.ex#L629) sends only binaries to Jason and returns a validation error for other values. The selected LiveView owner covers both nested-map and list query forms; those cases were added after the review reproduced the prior crash. |
+| 1 | A non-nil host scope or export scope prevents mounted background-history reads before repo resolution/query and prevents job metadata from rendering, including for the same ActorRef. | ✓ VERIFIED | [fetch_jobs/1](../../../../lib/threadline/operator_surface/live/export_status_live.ex#L395) checks both scope assigns through [scoped_session?/1](../../../../lib/threadline/operator_surface/live/export_status_live.ex#L452) before repo resolution. The selected LiveView owner passed 13 tagged tests (35 discovered, 22 excluded); the complete LiveView file also passed 35 tests. |
+| 2 | Scoped history explains that background exports are unavailable, offers scoped synchronous CSV/JSON/NDJSON, and has no futile refresh control. | ✓ VERIFIED | The mounted scoped branch calls the shared [scoped_history_unavailable/1 fragment](../../../../lib/threadline/operator_surface/live/export_status_live/components.ex#L17). The fresh selected LiveView receipt covers its updated scoped guidance, absence of job metadata, refresh and queue-ready copy, and correct refresh-handler denial. |
+| 3 | A scoped HTTP request receives the existing opaque 404 before a matching-ActorRef job lookup or storage delivery. | ✓ VERIFIED | [ExportController.download/2](../../../../lib/threadline/operator_surface/controllers/export_controller.ex#L29) returns not-found on non-nil request scope before lookup. The selected controller owner passed 18 tagged tests (32 discovered, 14 excluded), including same-job positive/negative controls and lookup/storage tripwires. |
+| 4 | Non-string Evidence subject_ref_json query values render the existing invalid-context state instead of raising. | ✓ VERIFIED | [parse_evidence_subject_ref/1](../../../../lib/threadline/operator_surface/live/export_status_live.ex#L629) sends only binaries to Jason and returns a validation error for other values. The selected LiveView owner covers both nested-map and list query forms; those cases were added after the review reproduced the prior crash. |
 | 5 | Nil scope remains explicitly unscoped with a configured callback; identifiable actors retain their own history/downloads, while other or absent actors retain denial behavior. | ✓ VERIFIED | Production scope predicates use non-nil checks. The selected LiveView and controller owners retain nil-scope tripwire/ownership controls, anonymous-actor denial, and unscoped download protections; both selections passed. |
 | 6 | Scoped synchronous CSV, JSON and NDJSON remain filtered through the existing host scope, and scoped background creation remains disabled. | ✓ VERIFIED | Existing controller dispatch still passes scope and scope_query_fn to ExportReads; the selected controller owner exercises all three formats. The selected LiveView owner exercises scoped creation denial for both scope assigns. |
-| 7 | Integration guidance and its contract test explain that job scope is not persisted, without adding schema, queue, worker, route or public API changes. | ✓ VERIFIED | [guides/integration-contracts.md](../../../guides/integration-contracts.md) describes the limitation and synchronous alternative; its existing contract owner passed 9 tests. The phase diff contains no schema, queue, worker, route or public API changes. |
+| 7 | Integration guidance and its contract test explain that job scope is not persisted, without adding schema, queue, worker, route or public API changes. | ✓ VERIFIED | [guides/integration-contracts.md](../../../../guides/integration-contracts.md) describes the limitation and synchronous alternative; its existing contract owner passed 9 tests. The phase diff contains no schema, queue, worker, route or public API changes. |
 
 **Score:** 7/7 truths verified (0 present, behavior-unverified).
 

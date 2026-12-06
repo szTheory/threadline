@@ -10,6 +10,10 @@ trigger_when: >-
 scope: large
 related:
   - SEED-008
+audit_acknowledged:
+  milestone: v1.55
+  at: 2026-12-05
+  status: dormant
 ---
 
 # SEED-261125-gbu: LLM-agent access through a task-led CLI and later API
