@@ -2,10 +2,10 @@
 gsd_state_version: "1.0"
 milestone: v1.56
 status: Awaiting next milestone
-stopped_at: Milestone v1.56 archived; cleanup approval pending
-last_updated: "2026-12-06T04:06:27.284Z"
+stopped_at: Milestone v1.56 archived; awaiting next milestone selection
+last_updated: "2026-12-06T04:14:39.675Z"
 last_activity: 2026-12-05
-last_activity_desc: Milestone v1.56 completed and archived
+last_activity_desc: Milestone v1.56 archived; cleanup disposition recorded
 state_head: b07d7973113e85c16c6205b81f19d35f18d36fc7
 progress:
   total_phases: 1
@@ -29,7 +29,7 @@ See [PROJECT](PROJECT.md), the archived [v1.56 requirements](milestones/v1.56-RE
 Phase: Milestone v1.56 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-12-05 — Milestone v1.56 completed and archived
+Last activity: 2026-12-05 — Milestone v1.56 archived; cleanup disposition recorded
 
 
 ## Performance Metrics
@@ -125,7 +125,7 @@ Resume file: None
 
 ## Next Actor
 
-The v1.56 archive is complete. Await maintainer approval for the cleanup dry-run targets; after cleanup, present Evidence review as the next recommended scope without starting it.
+The v1.56 archive and cleanup review are complete. Present Evidence review as the next recommended scope; do not start it without milestone selection.
 
 ### Scope Limits and Carry-forwards
 
@@ -133,6 +133,7 @@ The v1.56 archive is complete. Await maintainer approval for the cleanup dry-run
 
 - At v1.54 closeout, Phase 266 recorded a scoped 9/9 verifier result with one retained maintainer-acceptance override; the current verifier status is stale. Attempt 98 covers only the selected desktop Chromium case at its asserted themes and 390×844/1280×900 checks. No 1440×900, screenshots, full browser, full mounted, full Storybook, root suite, comprehensive accessibility, zoom or clipboard result is claimed.
 - SEED-009 tracked the generated-trigger multiple-exclusion parser issue and was closed by Phase 269 in v1.56; its [phase verification](milestones/v1.56-phases/269-redaction-inspection-correctness/269-VERIFICATION.md) records the fix and limits.
+- Cleanup disposition: no phase directories remained to archive. By maintainer direction, retain five upstream-gone branches whose tips contain commits not reachable from `HEAD` or a tag, and leave 12 quick-task directories unarchived because their milestone ownership is not recorded.
 - Automatic export-cleanup UPDATE affected-row counts remain unknown; no cleanup-table query was made. The isolated browser database is gone and the ignored export checksum is unchanged.
 - Do not use shared PostgreSQL port 5432. The separate release-train dependency patch and all pre-existing security/verification debt remain as recorded elsewhere.
 
