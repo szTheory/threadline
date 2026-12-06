@@ -1564,6 +1564,45 @@ Actual final browser report durations are317.890s desktop/263.130s mobile, with 
 - The first browser owner took about 24 minutes; closeout used five selected guide checks, 41 helper tests, and one explicit Foundation capture instead of another 144-case run.
 - No historical full root suite, package release, or remote push was performed. The configured v1.51 Git tag is local.
 
+## Milestone: v1.56 — Redaction inspection correctness
+
+**Completed:** 2026-12-05 (local planning milestone; `verified_closeout`, audit passed)
+**Phases:** 1 | **Plans:** 1 | **Tasks:** 2 | **Requirements:** 3/3
+
+### What Was Built
+
+- Generated INSERT and UPDATE parsing now splits at the actual outer UPDATE separator, compares complete branch-local exclusion lists, and leaves malformed or disagreeing definitions unreadable.
+- Added a generated-DDL negative control that removes only the outer separator while leaving nested primary-key `ELSE` branches intact.
+- Archived the phase, requirements, roadmap, and passed milestone audit. Created the local planning tag `v1.56`; no package release or push occurred.
+
+### What Worked
+
+- The focused presenter owner exercised generated matches, drift, ambiguity, and the real outer-boundary mutation without starting an application or database.
+- Independent source review found the nested `ELSE` ambiguity; the added negative control reproduced that specific false match before the narrow parser correction.
+- Source review, phase verification, Nyquist validation, the threat register, integration trace, and milestone audit left clear, separately linked evidence.
+
+### What Was Inefficient
+
+- The first parser correction split on a nested per-primary-key `ELSE`. Review exposed that the tests needed to retain those nested branches while mutating only the emitted outer boundary.
+- GSD counted zero tasks in its archive summary despite the plan summary recording two. The archive index was corrected from the source artifact.
+- Several evidence links and verification fingerprints referenced the pre-archive phase path. They were updated after archival, and the canonical verifier status was checked again without rerunning tests.
+
+### Patterns Established
+
+- Build generated-SQL tests from the production generator, then mutate the exact structural marker whose presence is required; keep misleading nested syntax in the negative control.
+- Hand-check GSD phase counts, moved paths, verification status, and project-specific state after milestone archive operations.
+
+### Key Lessons
+
+1. A substring can appear in nested generated branches and still fail to prove the outer operation boundary exists. Assert the boundary that the generator emits.
+2. After archiving, update internal links and covered-file paths before relying on a phase verifier's status; a move can make otherwise unchanged evidence stale.
+3. Keep archive statistics sourced from the phase summary when generic milestone tooling cannot parse a project-specific task count.
+
+### Cost Observations
+
+- The final focused presenter run covered 22 tests with 0 failures; `mix verify.format` passed. No full suite, PostgreSQL, app, browser, hosted CI, package release, or remote push was run.
+- Model mix, session count, elapsed time, and total token use were not measured.
+
 ## Cross-Milestone Trends
 
 - v1.51 shows that source freeze and cheap browser preflights should precede expensive evidence runs; route ordinary artifacts locally and reserve phase-owned receipts for explicit captures.
