@@ -1,15 +1,15 @@
 ---
 phase: "269"
 slug: "redaction-inspection-correctness"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-05"
 ---
 
 # Phase 269 — Validation Strategy
 
-> Per-phase validation contract for feedback sampling during execution. This is a draft strategy, not execution evidence or a passing verification result.
+> Per-phase validation contract and execution record. The scoped generated-body owner and named formatting gate passed.
 
 ## Test Infrastructure
 
@@ -20,7 +20,7 @@ created: "2026-12-05"
 | **Quick run command** | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'` |
 | **Formatting command** | `mix verify.format` |
 | **Full suite command** | Out of scope. The canonical `mix verify.test` loads database-dependent root setup and is not authorized for this phase. |
-| **Estimated runtime** | Not measured. Record actual runtime and exit status during scoped execution; no latency result is claimed. |
+| **Observed runtime** | Focused command: about 0.5 seconds wall time (0.1 seconds reported by ExUnit); `mix verify.format`: about 0.46 seconds. These are local command timings, not a CI performance claim. |
 
 The implementation owners are `lib/threadline/policy/redaction_presenter.ex` and `test/threadline/policy/redaction_presenter_test.exs`. The trigger generator is read-only fixture source. Use the pure `build_report/2` boundary with actual generated PL/pgSQL bodies shaped like production `pg_proc.prosrc`; do not query the catalog or execute triggers.
 
@@ -75,4 +75,12 @@ None. All phase behaviors have automated verification through the focused ExUnit
 - [x] Focused-run latency and task-owned process/output cleanup are recorded.
 - [x] Independent code review confirms the corrected source; current evidence and review disposition are recorded.
 
-**Validation:** Scoped implementation checks passed. This does not claim a full-suite, PostgreSQL, browser, hosted-CI, or production result.
+**Validation:** Nyquist coverage is complete for the scoped generated-body requirements. The phase verifier passed all four must-haves. This does not claim a full-suite, PostgreSQL, browser, hosted-CI, or production result.
+
+## Validation Audit 2026-12-06
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
