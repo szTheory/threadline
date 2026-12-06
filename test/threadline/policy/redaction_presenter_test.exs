@@ -103,6 +103,146 @@ defmodule Threadline.Policy.RedactionPresenterTest do
       refute diff.placeholder_mismatch
     end
 
+    test "matches a generated per-table function body with multiple exclusions" do
+      source =
+        "users"
+        |> TriggerSQL.install_function_for_table(
+          exclude: ["password_hash", "recovery_code"],
+          store_changed_from: true
+        )
+        |> generated_function_body!()
+
+      refute source =~ "CREATE OR REPLACE FUNCTION"
+      refute source =~ "LANGUAGE plpgsql"
+      assert source =~ "IF TG_OP = 'DELETE' THEN"
+
+      report =
+        RedactionPresenter.build_report(
+          %{"users" => [exclude: ["password_hash", "recovery_code"]]},
+          [
+            %{
+              table: "users",
+              trigger_name: "threadline_audit_users",
+              function_name: "threadline_capture_changes_users",
+              function_language: "plpgsql",
+              function_source: source
+            }
+          ]
+        )
+
+      assert [
+               %{
+                 status: :config_matches_deployed,
+                 deployed: %{exclude: ["password_hash", "recovery_code"]},
+                 diff: diff
+               }
+             ] = report.tables
+
+      assert diff == %{
+               exclude_only_in_config: [],
+               exclude_only_in_deployed: [],
+               mask_only_in_config: [],
+               mask_only_in_deployed: [],
+               placeholder_mismatch: false
+             }
+    end
+
+    test "rejects equal-count generated INSERT and UPDATE exclusion disagreement" do
+      body =
+        "users"
+        |> TriggerSQL.install_function_for_table(
+          exclude: ["password_hash", "recovery_code"],
+          store_changed_from: true
+        )
+        |> generated_function_body!()
+
+      insert_marker = "ELSIF TG_OP = 'INSERT' THEN"
+      insert_end_marker = "v_changed_fields := NULL;"
+      [before_insert, after_insert_marker] = String.split(body, insert_marker, parts: 2)
+      [insert_arm, after_insert] = String.split(after_insert_marker, insert_end_marker, parts: 2)
+
+      assert Enum.sort(exclusion_statements(insert_arm)) == ["password_hash", "recovery_code"]
+      assert Enum.sort(exclusion_statements(after_insert)) == ["password_hash", "recovery_code"]
+      assert length(exclusion_statements(insert_arm)) == 2
+      assert length(exclusion_statements(after_insert)) == 2
+
+      recovery_statement = "v_data_after := v_data_after - 'recovery_code';"
+      password_statement = "v_data_after := v_data_after - 'password_hash';"
+      assert length(String.split(insert_arm, recovery_statement)) == 2
+      assert length(String.split(after_insert, password_statement)) == 2
+
+      mutated_insert_arm =
+        String.replace(
+          insert_arm,
+          recovery_statement,
+          "v_data_after := v_data_after - 'password_hash';",
+          global: false
+        )
+
+      mutated_update_arm =
+        String.replace(
+          after_insert,
+          password_statement,
+          "v_data_after := v_data_after - 'recovery_code';",
+          global: false
+        )
+
+      mutated_body =
+        before_insert <>
+          insert_marker <>
+          mutated_insert_arm <>
+          insert_end_marker <>
+          mutated_update_arm
+
+      {mutated_insert, mutated_update} = generated_exclusion_arms!(mutated_body)
+      insert_exclusions = Enum.sort(exclusion_statements(mutated_insert))
+      update_exclusions = Enum.sort(exclusion_statements(mutated_update))
+
+      assert insert_exclusions == ["password_hash", "password_hash"]
+      assert update_exclusions == ["recovery_code", "recovery_code"]
+      refute insert_exclusions == update_exclusions
+
+      assert Enum.frequencies(exclusion_statements(mutated_body)) == %{
+               "password_hash" => 2,
+               "recovery_code" => 2
+             }
+
+      configured = %{"users" => [exclude: ["password_hash", "recovery_code"]]}
+
+      report_for = fn function_source ->
+        RedactionPresenter.build_report(
+          configured,
+          [
+            %{
+              table: "users",
+              trigger_name: "threadline_audit_users",
+              function_name: "threadline_capture_changes_users",
+              function_language: "plpgsql",
+              function_source: function_source
+            }
+          ]
+        )
+      end
+
+      baseline = report_for.(body)
+      disagreement = report_for.(mutated_body)
+      [baseline_row] = baseline.tables
+      [disagreement_row] = disagreement.tables
+
+      assert {
+               baseline_row.status,
+               disagreement_row.status,
+               disagreement_row.warning,
+               disagreement_row.deployed
+             } ==
+               {
+                 :config_matches_deployed,
+                 :could_not_introspect,
+                 "Deployed trigger SQL contained ambiguous redaction fragments.",
+                 nil
+               }
+    end
+
     test "surfaces placeholder mismatch as drift" do
       report =
         RedactionPresenter.build_report(
@@ -458,5 +598,33 @@ defmodule Threadline.Policy.RedactionPresenterTest do
       assert [%{table: "support.tickets", table_schema: "support", table_name: "tickets"}] =
                report.tables
     end
+  end
+
+  defp generated_function_body!(ddl) do
+    case Regex.run(~r/\$threadline_trigger\$(.*?)\$threadline_trigger\$/s, ddl,
+           capture: :all_but_first
+         ) do
+      [body] -> body
+      _ -> flunk("expected generated DDL with matching $threadline_trigger$ delimiters")
+    end
+  end
+
+  defp generated_exclusion_arms!(body) do
+    [_, after_insert_marker] = String.split(body, "ELSIF TG_OP = 'INSERT' THEN", parts: 2)
+
+    [insert_arm, after_insert] =
+      String.split(after_insert_marker, "v_changed_fields := NULL;", parts: 2)
+
+    [_, after_update_assignment] = String.split(after_insert, "v_data_after := v_row;", parts: 2)
+
+    [update_arm, _] =
+      String.split(after_update_assignment, "SELECT array_agg(n.key ORDER BY n.key)", parts: 2)
+
+    {insert_arm, update_arm}
+  end
+
+  defp exclusion_statements(source) do
+    Regex.scan(~r/v_data_after := v_data_after - '([^']+)';/, source, capture: :all_but_first)
+    |> List.flatten()
   end
 end
