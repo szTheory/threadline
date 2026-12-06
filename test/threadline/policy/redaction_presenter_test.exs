@@ -574,6 +574,64 @@ defmodule Threadline.Policy.RedactionPresenterTest do
       end
     end
 
+    test "fails closed when the generated outer UPDATE boundary is missing" do
+      ddl =
+        TriggerSQL.install_function_for_table("users",
+          exclude: ["password_hash"],
+          mask: ["email"],
+          store_changed_from: true
+        )
+
+      configured = %{"users" => [exclude: ["password_hash"], mask: ["email"]]}
+
+      for {source_shape, source} <- [
+            ddl: ddl,
+            body: generated_function_body!(ddl)
+          ] do
+        outer_update_else = "\n  ELSE\n"
+
+        assert length(String.split(source, outer_update_else)) == 2
+        assert source =~ "IF v_row ? 'id' THEN\n"
+        assert source =~ "\n      ELSE\n"
+
+        deployed_row = %{
+          table: "users",
+          trigger_name: "threadline_audit_users",
+          function_name: "threadline_capture_changes_users",
+          function_language: "plpgsql",
+          function_source: source
+        }
+
+        baseline = RedactionPresenter.build_report(configured, [deployed_row])
+        assert [%{status: :config_matches_deployed}] = baseline.tables
+
+        missing_update_boundary =
+          String.replace(
+            source,
+            outer_update_else,
+            "\n  ELSIF TG_OP = 'TRUNCATE' THEN\n",
+            global: false
+          )
+
+        refute missing_update_boundary =~ outer_update_else
+        assert missing_update_boundary =~ "\n      ELSE\n"
+
+        report =
+          RedactionPresenter.build_report(configured, [
+            %{deployed_row | function_source: missing_update_boundary}
+          ])
+
+        assert [
+                 %{
+                   status: :could_not_introspect,
+                   deployed: nil,
+                   warning: "Deployed trigger SQL contained ambiguous redaction fragments."
+                 }
+               ] = report.tables,
+               "expected the missing outer UPDATE boundary to fail closed in #{source_shape}"
+      end
+    end
+
     test "maps every supported introspection failure to its exact operator warning" do
       full_source =
         TriggerSQL.install_function_for_table("users",
