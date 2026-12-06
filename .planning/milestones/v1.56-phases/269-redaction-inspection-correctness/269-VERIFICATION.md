@@ -1,21 +1,21 @@
 ---
 phase: 269-redaction-inspection-correctness
-verified: 2026-12-06T03:27:56Z
+verified: 2026-12-06T03:33:19Z
 status: passed
 score: 4/4 must-haves verified
 covered_files:
   - .planning/evidence/phase269-redaction-inspection-correctness/review-fix-focused-01.log
   - .planning/evidence/phase269-redaction-inspection-correctness/review-fix-format-01.log
   - .planning/evidence/phase269-redaction-inspection-correctness/run-index.log
-  - .planning/phases/269-redaction-inspection-correctness/269-01-PLAN.md
-  - .planning/phases/269-redaction-inspection-correctness/269-01-SUMMARY.md
-  - .planning/phases/269-redaction-inspection-correctness/269-REVIEW.md
-  - .planning/phases/269-redaction-inspection-correctness/269-VALIDATION.md
+  - .planning/milestones/v1.56-phases/269-redaction-inspection-correctness/269-01-PLAN.md
+  - .planning/milestones/v1.56-phases/269-redaction-inspection-correctness/269-01-SUMMARY.md
+  - .planning/milestones/v1.56-phases/269-redaction-inspection-correctness/269-REVIEW.md
+  - .planning/milestones/v1.56-phases/269-redaction-inspection-correctness/269-VALIDATION.md
   - lib/threadline/capture/primary_key_sql.ex
   - lib/threadline/capture/trigger_sql.ex
   - lib/threadline/policy/redaction_presenter.ex
   - test/threadline/policy/redaction_presenter_test.exs
-covered_digest: "v4:sha256:1e792a99ad1c4a662efefb31e564c8e508820b89755d45a985fbd160f96b8f11"
+covered_digest: "v4:sha256:5505b662eeef5a9ad5642d45bf0cfb6d4361c695e7204b8c6df31c4b7f81085e"
 behavior_unverified: 0
 overrides_applied: 0
 human_verification: []
@@ -29,7 +29,7 @@ decision_coverage:
 
 **Phase Goal:** Operators can trust the comparison between configured Redaction rules and installed trigger definitions when the policy excludes multiple fields.
 
-**Verified:** 2026-12-06T03:27:56Z  
+**Verified:** 2026-12-06T03:33:19Z
 **Status:** passed  
 **Re-verification:** No — initial goal-backward phase verification, after the implementation code-review correction.
 
@@ -79,12 +79,12 @@ The generic `verify.key-links` filename-reference heuristic returned unverified 
 
 | Behavior/check | Command or evidence | Result | Status |
 | --- | --- | --- | --- |
-| Full focused presenter owner, including matrix, drift, disagreement, guards, and boundary regression | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'`; retained [focused receipt](../../evidence/phase269-redaction-inspection-correctness/review-fix-focused-01.log) | 22 tests, 0 failures, exit 0 | PASS |
-| Required formatting | `mix verify.format`; retained [format receipt](../../evidence/phase269-redaction-inspection-correctness/review-fix-format-01.log) | Exit 0 | PASS |
-| Outer-boundary regression detects the old false match | Retained [RED receipt](../../evidence/phase269-redaction-inspection-correctness/review-fix-red-01.log) and source mutation premises | 22 tests, one intended failure before the correction; final owner passes afterward | PASS |
+| Full focused presenter owner, including matrix, drift, disagreement, guards, and boundary regression | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'`; retained [focused receipt](../../../evidence/phase269-redaction-inspection-correctness/review-fix-focused-01.log) | 22 tests, 0 failures, exit 0 | PASS |
+| Required formatting | `mix verify.format`; retained [format receipt](../../../evidence/phase269-redaction-inspection-correctness/review-fix-format-01.log) | Exit 0 | PASS |
+| Outer-boundary regression detects the old false match | Retained [RED receipt](../../../evidence/phase269-redaction-inspection-correctness/review-fix-red-01.log) and source mutation premises | 22 tests, one intended failure before the correction; final owner passes afterward | PASS |
 | Final working diff | `git diff --check` run by this verifier | Exit 0 | PASS |
 
-The focused and format receipts were read directly and checked against the current source and the [run index](../../evidence/phase269-redaction-inspection-correctness/run-index.log). This verifier reused the current unchanged-source result rather than repeating its checks. No new test, application, database, browser, port, or hosted-CI invocation occurred in this verification pass.
+The focused and format receipts were read directly and checked against the current source and the [run index](../../../evidence/phase269-redaction-inspection-correctness/run-index.log). This verifier reused the current unchanged-source result rather than repeating its checks. No new test, application, database, browser, port, or hosted-CI invocation occurred in this verification pass.
 
 ### Probe Execution
 
@@ -130,7 +130,9 @@ No phase-goal gap remains. The earlier plan's ignored raw receipts are absent fr
 
 At 2026-12-06T03:27:56Z, reviewed only the summary's completion writeback: it accurately records this report's 4/4 passing verdict and leaves milestone audit, archive, and cleanup to the orchestrator. Refreshed the fingerprint over the same covered-file list. The source verdict and proof limits remain valid; no test or source-audit repeat was performed.
 
+At 2026-12-06T03:33:19Z, reviewed the validation record's Nyquist closeout: validated/compliant/Wave 0 completion flags and the appended audit report no gaps for the same scoped requirements, retaining the existing evidence limits. Refreshed the fingerprint over the unchanged covered-file list. The 4/4 source verdict remains accurate; no tests or source audit were repeated.
+
 ---
 
-_Verified: 2026-12-06T03:27:56Z_  
+_Verified: 2026-12-06T03:33:19Z_
 _Verifier: the agent (gsd-verifier)_

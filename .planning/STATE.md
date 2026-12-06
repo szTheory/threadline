@@ -1,38 +1,35 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.56
-milestone_name: Redaction inspection correctness
-current_phase: 269
-current_phase_name: Redaction inspection correctness
-status: planning
-stopped_at: v1.56 scope recorded and ready for Phase 269 planning
-last_updated: "2026-12-06T00:46:09.170Z"
+status: Awaiting next milestone
+stopped_at: Milestone v1.56 archived; cleanup approval pending
+last_updated: "2026-12-06T04:06:27.284Z"
 last_activity: 2026-12-05
+last_activity_desc: Milestone v1.56 completed and archived
+state_head: b07d7973113e85c16c6205b81f19d35f18d36fc7
 progress:
   total_phases: 1
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 1
+  completed_plans: 1
+milestone_name: Redaction inspection correctness
 ---
 
 # Project State: Threadline
 
 ## Project Reference
 
-See [PROJECT](PROJECT.md), the active [v1.56 requirements](REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The Export work is archived with the [v1.55 audit](milestones/v1.55-MILESTONE-AUDIT.md).
+See [PROJECT](PROJECT.md), the archived [v1.56 requirements](milestones/v1.56-REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The Export work is archived with the [v1.55 audit](milestones/v1.55-MILESTONE-AUDIT.md).
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Correct inspection of generated trigger definitions with multiple excluded fields. Inspection currently reports that a matching definition is unreadable.
+**Current focus:** v1.56 is complete and archived; no milestone is active. Evidence review is the next ranked recommendation, not a selected scope.
 
 ## Current Position
 
-Phase: 269 — Redaction inspection correctness (1 of 1)
+Phase: Milestone v1.56 complete
 Plan: —
-Status: Ready to plan
-Last activity: 2026-12-05 — Archived v1.55 locally and scoped v1.56
-
-Progress: [░░░░░░░░░░] 0%
+Status: Awaiting next milestone
+Last activity: 2026-12-05 — Milestone v1.56 completed and archived
 
 
 ## Performance Metrics
@@ -110,31 +107,32 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | quick_tasks | 261120-n8n-align-storybook-variation-contract-expec | halted; superseded by Quick 261120-o20 | 2026-11-22 | v1.54 |
 | quick_tasks | 261120-nrt-align-remaining-storybook-variation-expe | halted; superseded by Quick 261120-o20 | 2026-11-22 | v1.54 |
 | seeds | SEED-009 | dormant; carried forward for parser investigation | 2026-11-22 | v1.54 |
+| seeds | SEED-009 | closed by Phase 269's verified generated-policy parser correction | 2026-12-05 | v1.56 |
 | deferred_items | 266/deferred-items.md: multiple-exclusion parser finding | acknowledged; retained in SEED-009 | 2026-11-22 | v1.54 |
 | seeds | SEED-261125-gbu CLI/API proposal | dormant; acknowledged for carry-forward | 2026-12-05 | v1.55 |
 
 The v1.53 closeout scan found zero open items and retained 85 acknowledgments (two newly acknowledged seeds and 83 carried forward). Historical details remain in the milestone archives; no item is claimed fixed.
 
-The v1.54 pre-close scan acknowledged four records: two halted predecessor quick tasks superseded by Quick 261120-o20, the dormant SEED-009 parser finding, and its Phase 266 deferred entry. The source statuses remain halted/dormant/acknowledged as recorded; the parser finding remains open for separate investigation. The scan is clear with 89 total acknowledgments (four new, 85 carried forward).
+The v1.54 pre-close scan acknowledged four records: two halted predecessor quick tasks superseded by Quick 261120-o20, the then-dormant SEED-009 parser finding, and its Phase 266 deferred entry. SEED-009 was closed by the verified Phase 269 correction in v1.56; the v1.54 acknowledgement row remains historical. The scan was clear with 89 total acknowledgments (four new, 85 carried forward).
 
 ## Session Continuity
 
 Last session: 2026-12-05
 
-Stopped at: v1.56 scoped and Phase 269 ready to plan. The trigger comparison still needs its correction and regression tests.
+Stopped at: Phase 269 complete — v1.56 audit passed; archive and cleanup next
 
-Resume file: .planning/phases/269-redaction-inspection-correctness/269-CONTEXT.md
+Resume file: None
 
 ## Next Actor
 
-At the next implementation step, the agent plans Phase 269 from the [reproduction and scope](phases/269-redaction-inspection-correctness/269-CONTEXT.md).
+The v1.56 archive is complete. Await maintainer approval for the cleanup dry-run targets; after cleanup, present Evidence review as the next recommended scope without starting it.
 
 ### Scope Limits and Carry-forwards
 
 - The two planned Export Storybook deliverables from v1.52 have been restored through the bounded v1.55 presentation, inventory links, and fresh source/story proof. The Actor History and Redaction gaps remain carried forward. All three prior archives remain closed; no bulk restore was performed.
 
 - At v1.54 closeout, Phase 266 recorded a scoped 9/9 verifier result with one retained maintainer-acceptance override; the current verifier status is stale. Attempt 98 covers only the selected desktop Chromium case at its asserted themes and 390×844/1280×900 checks. No 1440×900, screenshots, full browser, full mounted, full Storybook, root suite, comprehensive accessibility, zoom or clipboard result is claimed.
-- SEED-009 tracks the separate generated-trigger multiple-exclusion parser issue. It was not reproduced, changed, or presented as fixed in v1.54.
+- SEED-009 tracked the generated-trigger multiple-exclusion parser issue and was closed by Phase 269 in v1.56; its [phase verification](milestones/v1.56-phases/269-redaction-inspection-correctness/269-VERIFICATION.md) records the fix and limits.
 - Automatic export-cleanup UPDATE affected-row counts remain unknown; no cleanup-table query was made. The isolated browser database is gone and the ignored export checksum is unchanged.
 - Do not use shared PostgreSQL port 5432. The separate release-train dependency patch and all pre-existing security/verification debt remain as recorded elsewhere.
 
@@ -144,3 +142,7 @@ At the next implementation step, the agent plans Phase 269 from the [reproductio
 |---|-------------|------|--------|-----------|
 | 261120-o20 | Retrieve Empty State and Error State variations by ID | 2026-11-20 | 9c316c0e | [261120-o20-retrieve-existing-empty-state-and-error-](./quick/261120-o20-retrieve-existing-empty-state-and-error-/) |
 | 261125-wy7 | Catalog scoped Export history unavailable state | 2026-11-26 | 30404de5 | [261125-wy7-add-scoped-unavailable-state-to-export-f](./quick/261125-wy7-add-scoped-unavailable-state-to-export-f/) |
+
+## Operator Next Steps
+
+- Start the next milestone with $gsd-new-milestone

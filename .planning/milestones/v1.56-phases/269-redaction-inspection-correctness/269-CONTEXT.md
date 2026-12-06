@@ -36,7 +36,7 @@ migrates a PostgreSQL test database.
 A browser run is unnecessary for the pure comparison regression. Shared port
 5432 remains off limits.
 
-- [Original finding](../../seeds/SEED-009-redaction-presenter-multiple-exclusions.md)
-- [Presenter](../../../lib/threadline/policy/redaction_presenter.ex)
-- [Trigger SQL generator](../../../lib/threadline/capture/trigger_sql.ex)
-- [Presenter tests](../../../test/threadline/policy/redaction_presenter_test.exs)
+- [Original finding](../../../seeds/SEED-009-redaction-presenter-multiple-exclusions.md)
+- [Presenter](../../../../lib/threadline/policy/redaction_presenter.ex)
+- [Trigger SQL generator](../../../../lib/threadline/capture/trigger_sql.ex)
+- [Presenter tests](../../../../test/threadline/policy/redaction_presenter_test.exs)

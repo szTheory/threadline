@@ -2,77 +2,40 @@
 
 ## Milestones
 
-- 🚧 **v1.56 Redaction inspection correctness** — Phase 269. Scoped and ready to plan.
+- ✅ **v1.56 Redaction inspection correctness** — Completed locally 2026-12-05; 1 phase, 1 plan, 2 tasks, 3/3 requirements. Audit passed. The local planning tag is not a package release. [Archive](milestones/v1.56-ROADMAP.md).
 - ✅ **v1.55 Export lifecycle reconciliation and scoped-access safety** — Completed and archived locally 2026-12-05. [Archive](milestones/v1.55-ROADMAP.md).
-- ✅ **v1.54 Redaction inspection task craft** — Completed locally 2026-11-22 and archived 2026-11-23; 1 phase, 4 plans, 6 tasks, 5/5 requirements. Audit `tech_debt`, no requirement, integration, or flow blockers; final source review clean. Verification is 9/9 with one presentation-acceptance override. Selected checks and explicit evidence limits are in the [archive audit](milestones/v1.54-MILESTONE-AUDIT.md). The multiple-exclusion parser issue remains in [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md).
-- ✅ **v1.53 Actor History task craft** — Completed locally 2026-11-20; 2 phases, 2 plans, 3 tasks, 9/9 requirements. [Archive](milestones/v1.53-ROADMAP.md).
-- ✅ **v1.52 Task-coherent UI craft: Export lifecycle** — Completed locally 2026-11-19; 2 phases, 2 plans, 5 tasks, 7/7 requirements. [Archive](milestones/v1.52-ROADMAP.md).
+- ✅ **v1.54 Redaction inspection task craft** — Completed locally 2026-11-22 and archived 2026-11-23; its separate multiple-exclusion parser issue was corrected in v1.56. [Archive](milestones/v1.54-ROADMAP.md).
 
-Earlier milestones are indexed in [MILESTONES](MILESTONES.md). Full planning history is in [MILESTONE-ARC](MILESTONE-ARC.md).
+Earlier milestones are indexed in [MILESTONES](MILESTONES.md). Full planning history and ranked candidates are in [MILESTONE-ARC](MILESTONE-ARC.md).
 
-## Overview
+## Next recommendation
 
-Redaction inspection currently reports a generated definition as unreadable when two configured fields are excluded. v1.56 corrects that comparison and preserves distinct outcomes for real drift and definitions that cannot be inspected. The [reproduction](phases/269-redaction-inspection-correctness/269-CONTEXT.md) and [requirements](REQUIREMENTS.md) define the scope.
+**Evidence review** is the first ranked candidate, not a selected milestone. Reconfirm the authorized role, complete review job, production route, fixture, and proof owners at selection time. See the [milestone arc](MILESTONE-ARC.md).
 
-## Phases
+## Completed milestones
 
-- [ ] **Phase 269: Redaction inspection correctness** — Recognize matching generated definitions with multiple excluded fields and keep drift and unreadable results distinct.
+<details>
+<summary>✅ v1.56 Redaction inspection correctness (Phase 269; completed 2026-12-05)</summary>
 
-## Phase Details
+- [x] Requirements RED-INSPECT-01–03 complete; phase verification passed 4/4 must-haves.
+- Generated inspection recognizes the emitted outer UPDATE boundary, compares complete exclusion lists, and preserves drift and unreadable outcomes.
+- The focused presenter owner passed 22 tests; formatting, Nyquist, security, integration, and milestone audit checks passed.
+- Full-suite, PostgreSQL, app, browser, hosted-CI, and production results are not claimed.
 
-### Phase 269: Redaction inspection correctness
+See the [roadmap archive](milestones/v1.56-ROADMAP.md), [requirements](milestones/v1.56-REQUIREMENTS.md), [audit](milestones/v1.56-MILESTONE-AUDIT.md), and [phase records](milestones/v1.56-phases/).
 
-**Goal**: Operators can trust the comparison between configured Redaction rules and installed trigger definitions when the policy excludes multiple fields.
-**Depends on**: Existing Redaction presenter and trigger generator.
-**Requirements**: RED-INSPECT-01, RED-INSPECT-02, RED-INSPECT-03
-**Success Criteria** (what must be TRUE):
-
-1. Inspection reports a match and returns the complete exclusion set for supported generated definitions with zero, one, or multiple exclusions, including valid forms with or without `store_changed_from`.
-2. Inspection reports drift when the configured and deployed field rules differ. Ambiguous, malformed, or unsupported definitions remain unreadable.
-3. Maintainers can run the generated-trigger regression against the existing presenter tests without a database. The tests cover matches, real drift, and unreadable input.
-
-**Plans**: TBD
-
-## Progress
-
-| Phase | Plans Complete | Status | Completed |
-| --- | --- | --- | --- |
-| 269. Redaction inspection correctness | 0/0 | Ready to plan | — |
-
-## Completed phases
+</details>
 
 <details>
 <summary>✅ v1.55 Export lifecycle reconciliation and scoped-access safety (Phases 267–268; archived 2026-12-05)</summary>
 
-Export availability and denial are documented in the production-rendered catalog. Scoped sessions fail closed for background job history and downloads. All six requirements and both phases passed verification. See the [archive](milestones/v1.55-ROADMAP.md) and [audit](milestones/v1.55-MILESTONE-AUDIT.md).
+Export availability and denial are documented in the production-rendered catalog. Scoped sessions fail closed for background job history and downloads. See the [archive](milestones/v1.55-ROADMAP.md) and [audit](milestones/v1.55-MILESTONE-AUDIT.md).
 
 </details>
 
 <details>
-<summary>✅ v1.54 Redaction inspection task craft (Phase 266; completed 2026-11-22, archived 2026-11-23)</summary>
+<summary>✅ v1.54 Redaction inspection task craft (Phase 266; archived 2026-11-23)</summary>
 
-- [x] **Phase 266: Understand and Inspect Redaction Policy** — 4/4 plans complete; verification passed 9/9 with the retained presentation-acceptance override.
-- Requirements: RED-01–RED-05 complete at their recorded scope.
-- Audit: `tech_debt`, 10/10 integration connections and one connected task flow; no requirement, integration, or flow blockers.
-- Limits: partial Nyquist coverage, five descriptorless autonomous prohibition flags, no full mounted/Storybook/root/browser owner, no screenshot, 1440×900, zoom, clipboard, or comprehensive accessibility result, and unknown export-cleanup affected-row count. No additional browser or full-suite run occurred during closeout.
-
-Phase records: [archived Phase 266 plans and verification](milestones/v1.54-phases/266-understand-and-inspect-redaction-policy/266-VERIFICATION.md), [requirements](milestones/v1.54-REQUIREMENTS.md), [audit](milestones/v1.54-MILESTONE-AUDIT.md), and [run ledger](WINDOWS.md). The separate multiple-exclusion parser issue remains unresolved in [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md).
-
-</details>
-
-<details>
-<summary>✅ v1.53 Actor History task craft (Phases 264–265; completed 2026-11-20)</summary>
-
-Two phases, two plans, three tasks and 9/9 requirements completed locally. The audit records no requirement, integration, or flow blockers and preserves narrow evidence debt and acknowledged backlog seeds. See the [archive](milestones/v1.53-ROADMAP.md) and [audit](milestones/v1.53-MILESTONE-AUDIT.md).
-
-</details>
-
-<details>
-<summary>✅ v1.52 Task-coherent UI craft: Export lifecycle (Phases 262–263; completed 2026-11-19)</summary>
-
-- [x] **Phase 262: Understand Export Outcomes Across the Catalog** — 1/1 plan; verification passed.
-- [x] **Phase 263: Complete the Export Task and Return to Search** — 1/1 plan; verification passed.
-
-The audit found 7/7 requirements, 8/8 expected connections and the complete export task flow. See the [archived audit](milestones/v1.52-MILESTONE-AUDIT.md), [roadmap](milestones/v1.52-ROADMAP.md), and [requirements](milestones/v1.52-REQUIREMENTS.md).
+The audit retains its original `tech_debt` result, bounded verification, and explicit limits. Its separate multiple-exclusion parser issue was corrected and closed in v1.56. See the [archive](milestones/v1.54-ROADMAP.md), [audit](milestones/v1.54-MILESTONE-AUDIT.md), and [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md).
 
 </details>

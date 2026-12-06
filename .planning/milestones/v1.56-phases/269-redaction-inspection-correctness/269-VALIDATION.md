@@ -46,7 +46,7 @@ Run from the repository root. Verify the owner path and setup before launch. Do 
 | 269-01-01, 269-01-02 | 01 | 1 | RED-INSPECT-02, RED-INSPECT-03 | T-269-03 | Reports retain safe normalized metadata without raw source or sample values; existing schema/order controls remain intact | Unit regression | `MIX_ENV=test mix run --no-start -e 'ExUnit.start(); Code.require_file("test/threadline/policy/redaction_presenter_test.exs")'` | Existing controls retained and executed in focused owner | Pass |
 | 269-01-01, 269-01-02 | 01 | 1 | RED-INSPECT-01, RED-INSPECT-02, RED-INSPECT-03 | — | Source/test formatting meets the named project gate; unrelated formatting failures do not authorize edits outside ownership | Formatting | `mix verify.format` | Existing alias | Pass |
 
-Planning-time `bash -n` established shell syntax only. Execution evidence is in the ignored [run index](../../evidence/phase269-redaction-inspection-correctness/run-index.log) and its linked receipts. The original plan's raw receipts are absent from this checkout; the run index preserves that limit and records the current review-fix RED/GREEN and format outputs.
+Planning-time `bash -n` established shell syntax only. Execution evidence is in the ignored [run index](../../../evidence/phase269-redaction-inspection-correctness/run-index.log) and its linked receipts. The original plan's raw receipts are absent from this checkout; the run index preserves that limit and records the current review-fix RED/GREEN and format outputs.
 
 ## Wave 0 Requirements
 

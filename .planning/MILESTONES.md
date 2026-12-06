@@ -1,5 +1,18 @@
 # Project milestones: Threadline
 
+## v1.56 Redaction inspection correctness (Completed: 2026-12-05)
+
+**Phases completed:** 1 phase, 1 plan, 2 tasks, 3/3 requirements
+
+**Key accomplishments:**
+- Generated INSERT and UPDATE parsing now uses the actual outer operation boundary, preserves complete exclusion policies, and keeps malformed or disagreeing definitions unreadable.
+
+**Audit and verification:** `verified_closeout`; all requirements, phase verification, integration trace, and operator flow passed. Phase 269 passed 4/4 must-haves; the focused owner ran 22 tests with 0 failures and `mix verify.format` passed. Full-suite, PostgreSQL, browser, and hosted-CI results are not claimed. The open-artifact scan was clear with 89 previously acknowledged records still suppressed.
+
+**Boundary:** Local planning archive and tag only. No package release, remote push, publication, or deployment occurred. [Audit](milestones/v1.56-MILESTONE-AUDIT.md), [roadmap](milestones/v1.56-ROADMAP.md), [requirements](milestones/v1.56-REQUIREMENTS.md), and [phase records](milestones/v1.56-phases/).
+
+---
+
 ## v1.55 Export lifecycle reconciliation and scoped-access safety (Completed and archived locally: 2026-12-05)
 
 **Phases completed:** 2 phases, 2 plans, 6 tasks

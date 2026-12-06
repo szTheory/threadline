@@ -1,15 +1,18 @@
 ---
 id: SEED-009-redaction-presenter-multiple-exclusions
-status: dormant
+status: closed
 planted: 2026-11-22
 planted_during: v1.54 closeout audit
 trigger_when: when planning a bounded Redaction presenter/parser investigation
 scope: small
 related: []
-audit_acknowledged:
-  milestone: v1.54
-  at: 2026-11-22
-  status: dormant
+closed_on: 2026-12-05
+closed_during: v1.56 Phase 269
+closed_reason: >-
+  Fixed generated exclusion inspection at the actual outer UPDATE boundary. The
+  database-free presenter owner covers the supported generated matrix, genuine
+  drift, disagreement, and missing-boundary negative control; phase verification
+  passed 4/4. See the v1.56 phase summary and verification.
 ---
 
 # SEED-009: Redaction presenter with multiple excluded fields
@@ -32,3 +35,11 @@ parser behavior is independently understood.
 
 Recorded in `.planning/phases/266-understand-and-inspect-redaction-policy/deferred-items.md`
 and carried forward during the v1.54 closeout audit.
+
+## Outcome
+
+**CLOSED.** Phase 269 corrected the parser to distinguish the emitted outer
+UPDATE `ELSE` from nested primary-key `ELSE` branches. The focused generated-body
+owner passes 22 tests, formatting passes, and the phase verifier passed 4/4.
+See [Phase 269 summary](../phases/269-redaction-inspection-correctness/269-01-SUMMARY.md)
+and [verification](../phases/269-redaction-inspection-correctness/269-VERIFICATION.md).

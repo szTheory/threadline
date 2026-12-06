@@ -10,7 +10,7 @@ Every row mutation that matters is captured durably and linked to who did it and
 
 ## Current State
 
-v1.55 Export lifecycle reconciliation and scoped-access safety is archived locally. The closeout preserves the reviewed Storybook changes, verifies both Export phases against current source, and records the scoped background-download protection. v1.56 is scoped to a reproduced Redaction inspection defect. Threadline 1.2.0 remains the latest Hex release. See the [v1.55 audit](milestones/v1.55-MILESTONE-AUDIT.md) and the [rolling milestone arc](MILESTONE-ARC.md).
+v1.56 Redaction inspection correctness passed its local milestone audit and is archived. Phase 269 corrected generated policy inspection at the outer UPDATE boundary and passed 4/4 goal-backward checks, the 22-test focused owner, formatting, Nyquist validation, and the planned threat review. Threadline 1.2.0 remains the latest Hex release; this closeout creates only a local planning tag, with no package release or push. See the [v1.56 audit](milestones/v1.56-MILESTONE-AUDIT.md), [Phase 269 verification](milestones/v1.56-phases/269-redaction-inspection-correctness/269-VERIFICATION.md), and the [rolling milestone arc](MILESTONE-ARC.md).
 
 **Previous release history:**
 
@@ -21,9 +21,9 @@ Threadline **1.2.0** is the latest version published on Hex.pm with ExDoc (publi
 - v1.47: CI-02 browser split median 461 s over five main runs (limit 540 s); CI-03 slowest/fastest partition ratio at or below 1.15 on every lane; release-please ignores unshipped-only commits.
 - v1.46: 6/6 phases, 27/27 plans, 49 tasks, and 26/26 requirements (planning milestone; operator UI refinement).
 
-## Latest completed planning milestone: v1.54 Redaction inspection task craft
+## Latest completed planning milestone: v1.56 Redaction inspection correctness
 
-The existing Redaction inspection task now explains configured rules against installed trigger rules, separates matching from actionable exceptional states, and limits claims to current policy. The production LiveView and eight deterministic PhoenixStorybook screen stories share the inspection renderer; the native guide and states connect through the canonical journey inventory. Selected mounted receipts cover schema selection and recheck recovery; a selected desktop Chromium case covers its asserted theme, viewport, accessible-name/alert, keyboard-focus and refresh behavior. Phase verification passed 9/9 truths with one retained presentation-acceptance override. The audit is `tech_debt`: Nyquist remains partial, five autonomous flags remain unresolved, broad suites/screenshots were not rerun, and export-cleanup affected-row counts remain unknown. The multiple-exclusion parser issue remains in [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md). This is a local planning milestone, not a package release, tag, or push. See the [requirements](milestones/v1.54-REQUIREMENTS.md), [audit](milestones/v1.54-MILESTONE-AUDIT.md), and [roadmap](milestones/v1.54-ROADMAP.md). The subsequent Export work is recorded in the [v1.55 archive](milestones/v1.55-MILESTONE-AUDIT.md).
+Generated INSERT and UPDATE parsing now uses the actual outer operation boundary, preserves complete exclusion policies, and keeps malformed or disagreeing definitions unreadable. The independent phase review is clean; verification passed 4/4 must-haves, the focused presenter owner passed 22 tests, and formatting, Nyquist, and security checks passed. The milestone audit passed with all three requirements, the phase, integration trace, and current operator flow satisfied. Full-suite, PostgreSQL, browser, hosted-CI, and production results are not claimed. This is a local planning milestone, not a package release or push. The configured `v1.56` tag identifies this planning archive only. See the [requirements](milestones/v1.56-REQUIREMENTS.md), [audit](milestones/v1.56-MILESTONE-AUDIT.md), [roadmap](milestones/v1.56-ROADMAP.md), and [phase records](milestones/v1.56-phases/).
 
 ## Completed milestone scope: v1.54 Redaction inspection task craft
 
@@ -35,7 +35,7 @@ The existing Redaction inspection task now explains configured rules against ins
 - Preserved mounted authorization, no-policy, unavailable, invalid-schema, no-leak, schema-selection and recheck behavior with their mounted owners; selected current receipts do not claim a full-owner pass.
 - Accepted the presentation and ran one selected desktop Chromium case. It passed its explicit theme, 390×844/1280×900 overflow, accessible-name/alert, keyboard-focus and refresh-activation assertions.
 
-The audit supports local completion with `tech_debt` and no requirement, integration, or flow blockers. Nyquist remains partial; five descriptorless plan prohibitions remain flagged; full mounted, Storybook, root and broad browser owners, screenshots, 1440×900, zoom, clipboard and comprehensive accessibility were not claimed. A repeated export-cleanup `UPDATE` has an unknown affected-row count; no cleanup-table query was made. The multiple-exclusion presenter finding remains separate in SEED-009 and was not changed. This milestone establishes no policy defect, data leak, or compliance result. Threadline's operator UI remains a multi-milestone program.
+The audit supports local completion with `tech_debt` and no requirement, integration, or flow blockers. Nyquist remains partial; five descriptorless plan prohibitions remain flagged; full mounted, Storybook, root and broad browser owners, screenshots, 1440×900, zoom, clipboard and comprehensive accessibility were not claimed. A repeated export-cleanup `UPDATE` has an unknown affected-row count; no cleanup-table query was made. The multiple-exclusion presenter finding was a separate parser issue and was corrected in v1.56. This milestone establishes no policy defect, data leak, or compliance result. Threadline's operator UI remains a multi-milestone program.
 
 ## Previous completed planning milestone: v1.53 Actor History task craft
 
@@ -111,7 +111,7 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 > **Evidence CLI errata:** `mix verify.evidence` was planned for early milestones but never shipped; runnable viewer is `mix threadline.evidence.show` only.
 
-## Current Milestone: v1.56 Redaction inspection correctness
+## Completed milestone scope: v1.56 Redaction inspection correctness
 
 **Goal:** Give operators the correct inspection result when a deployed trigger generated by Threadline omits multiple configured fields.
 
@@ -124,8 +124,9 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ### Validated
 
+- [x] **RED-INSPECT-01–03 (Phase 269, v1.56)** — Corrected generated exclusion inspection at the outer UPDATE boundary, retained complete branch lists and real drift, and kept malformed or ambiguous definitions unreadable. The generated-body owner passes 22 tests without app or database startup; the phase verifier passed 4/4. Full-suite, PostgreSQL, browser, and hosted-CI results are not claimed. See the [phase summary](milestones/v1.56-phases/269-redaction-inspection-correctness/269-01-SUMMARY.md), [verification](milestones/v1.56-phases/269-redaction-inspection-correctness/269-VERIFICATION.md), and [requirements](milestones/v1.56-REQUIREMENTS.md).
 - [x] **EXP-05–06, STORY-04–05, TRACE-02, VERIFY-02 (v1.55)** — Clarified Export outcomes in production and Storybook, verified the catalog and workflow links, and guarded scoped background history and downloads before access. See the [archived requirements](milestones/v1.55-REQUIREMENTS.md) and [audit](milestones/v1.55-MILESTONE-AUDIT.md).
-- [x] **RED-01–05 (v1.54)** — Completed the existing Redaction inspection task's production presentation, deterministic native screen/state and flow catalog, mounted schema/recheck proof, and selected browser evidence. All five requirements and the phase verification pass at their recorded scope; the audit is `tech_debt` with no requirement, integration, or flow blockers. Full suites, screenshots, 1440×900, and comprehensive accessibility are not claimed. The multiple-exclusion parser finding remains in [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md). See the [v1.54 archive](milestones/v1.54-REQUIREMENTS.md) and [audit](milestones/v1.54-MILESTONE-AUDIT.md).
+- [x] **RED-01–05 (v1.54)** — Completed the existing Redaction inspection task's production presentation, deterministic native screen/state and flow catalog, mounted schema/recheck proof, and selected browser evidence. All five requirements and the phase verification pass at their recorded scope; the audit is `tech_debt` with no requirement, integration, or flow blockers. Full suites, screenshots, 1440×900, and comprehensive accessibility are not claimed. The separate multiple-exclusion parser finding was corrected in v1.56; see [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md). See the [v1.54 archive](milestones/v1.54-REQUIREMENTS.md) and [audit](milestones/v1.54-MILESTONE-AUDIT.md).
 - [x] **ACT-01–04, BRAND-01, STORY-01, TRACE-01, FLOW-01, A11Y-01 (v1.53)** — Made Actor History legible across shared components, realistic states, Storybook, and the canonical inventory; verified the mounted actor-to-transaction-to-filtered-Timeline task. All nine requirements and both phase verifications pass. The audit is `tech_debt` with no requirement, integration, or flow blockers; missing Nyquist records and narrow browser/assertion receipt limits remain explicit. See the [v1.53 archive](milestones/v1.53-REQUIREMENTS.md) and [audit](milestones/v1.53-MILESTONE-AUDIT.md).
 - [x] **CAT-01/02/03, META-01, COVERAGE-01, TRACE-01, LIVE-01, VERIFY-01 (v1.51)** — Structured the PhoenixStorybook catalog from individual production components and variations through named groups, screens, and a documented user flow. All 86 story paths reconcile through the canonical journey inventory; Threadline previews remain distinct from Storybook notes and mounted behavior. Three phases verified; the audit records `tech_debt` with no requirement, integration, or flow blockers. See the [v1.51 archive](milestones/v1.51-REQUIREMENTS.md).
 - [x] **PREVIEW-01, BRAND-01, COVERAGE-01, BOUNDARY-01, EVIDENCE-01, VERIFY-01 (v1.50)** — Corrected served Storybook identity and added one static Coverage job that shares production presentation while preserving mounted behavior. All six requirements and both product goals are satisfied; the audit records `tech_debt` and `override_closeout` because six Phase 258 engine flags remain unverified and visible. See the [v1.50 archive](milestones/v1.50-REQUIREMENTS.md).
@@ -247,7 +248,7 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ### Active
 
-- [ ] **RED-INSPECT-01–03 (v1.56)** — Correct the generated-trigger comparison for multiple excluded fields, preserve distinct drift and unreadable results, and add a database-free regression in the presenter owner. See the [active requirements](REQUIREMENTS.md).
+No active requirements are defined for the just-completed v1.56 milestone. The next scope is not selected; see the ranked [milestone arc](MILESTONE-ARC.md).
 
 
 ### Out of Scope
@@ -268,7 +269,7 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ## Context
 
-**Current state (v1.56 scope, 2026-12-05):** A pure reproduction accepts a generated definition with zero or one excluded field and reports ambiguity when the same configuration and generator omit two. The selected milestone covers that inspection result. Evidence is the next UI candidate, and the CLI/API proposal remains dormant.
+**Current state (v1.56 complete, 2026-12-05):** Phase 269 fixes generated exclusion inspection by splitting at the actual outer UPDATE boundary and comparing complete branch-local lists. Its phase verification passed 4/4, the focused presenter owner passed 22 tests, and planned Nyquist and security checks are complete. The milestone audit passed and the local archive is complete. Evidence review is the first ranked next recommendation and has not been selected; the CLI/API proposal remains dormant.
 
 **Admin delivery (v1.48,2026-11-13):** Phoenix LiveView/HEEx and example-only PhoenixStorybook now share production components/approved assets through complete existing jobs. Host authorizers and scope remain explicit; catalog projections are not credited as SQL/mutation proof. Actual required candidate CI and bounded source/pixel/goal reviews pass, with inherited quality notes retained. No captured-data model or trigger-backed boundary changed.
 
@@ -324,7 +325,8 @@ Standing research, verification, dependency and CI/CD policy: [Research and deli
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Keep the Redaction healthy view focused on configured rules; show actionable exceptional states and route missing-trigger setup to Audit coverage | Empty groups and repeated match counts do not change the healthy task decision; rule comparison requires an installed trigger, while trigger setup belongs to Coverage | ✓ v1.54: accepted production presentation, eight native outcome examples, and selected mounted/browser receipts; parser question carried separately as SEED-009 |
+| Parse generated Redaction policies at the actual outer UPDATE boundary | A nested primary-key ELSE is not evidence that the operation-level UPDATE arm exists; uncertain deployed SQL must remain unreadable | ✓ Phase 269: exact outer boundary regression and independent 4/4 phase verification; no database query |
+| Keep the Redaction healthy view focused on configured rules; show actionable exceptional states and route missing-trigger setup to Audit coverage | Empty groups and repeated match counts do not change the healthy task decision; rule comparison requires an installed trigger, while trigger setup belongs to Coverage | ✓ v1.54: accepted production presentation, eight native outcome examples, and selected mounted/browser receipts; parser question was separately tracked in SEED-009 and corrected in v1.56 |
 | Treat LiveView connection and explicit recheck as separate from automatic freshness | A WebSocket does not imply polling or a database read; a timestamp could promise freshness the page does not provide | ✓ v1.54: no background-refresh claim or “Last checked” label; recheck remains explicit |
 | Keep browser evidence claims bound to the selected case, theme and viewport | Presentation acceptance, mounted tests and browser assertions are separate evidence sources | ✓ v1.54: bounded light/dark and keyboard evidence recorded; no screenshot, 1440×900, or broad-suite claim |
 | Use PhoenixStorybook's native hierarchy for components, variations, named groups, screens, and flows; keep the journey inventory as the only traceability map | Native entries support focused browsing while preserving existing route/job/fixture/proof owners and the static-versus-mounted boundary | ✓ v1.51: 86 story paths across six levels; 8/8 requirements verified |
@@ -458,4 +460,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-05 after v1.55 closeout and v1.56 scoping.*
+*Last updated: 2026-12-05 after v1.56 audit and milestone closeout.*

@@ -222,8 +222,12 @@ the baseline phase; the broader foundation queue stays separate and unwaived.
 The package was 1.1.0 at that time. This snapshot is historical; current release
 and milestone status is recorded below and in PROJECT.md.
 
-Current at v1.53 close (2026-11-20): v1.53 Actor History task craft is complete
-and archived locally; no milestone is active. Continue the approved multi-milestone
+Current at v1.56 close (2026-12-05): v1.56 Redaction inspection correctness is
+complete and archived locally; no milestone is active. Phase 269 passed 4/4 goal
+verification, its 22-test generated-body owner and formatting passed, and the
+milestone audit found no requirements, integration, or flow gaps. Threadline 1.2.0
+remains the latest Hex release. Evidence review is the first ranked next
+recommendation, but no next milestone is selected. Continue the approved multi-milestone
 operator-UI program through bounded user-job slices. Use the canonical journey
 inventory as the only route/job/state/fixture/proof ledger, and review production
 components, groups, screen states, and whole task flows together. Apply Impeccable
@@ -232,9 +236,8 @@ variants, remove impossible actions, and check hierarchy, spacing, alignment,
 affordance, realistic data, and domain language. PhoenixStorybook remains the live
 visual iteration surface; keep actual navigation, authorization, query, and database
 claims with mounted owners. Maintainer review is design steering, not routine manual
-UAT. Redaction inspection is the recommended next candidate only after fresh GSD
-planning confirms the configured-schema zero-count question against current code and
-proof. Fablebook examples may inspire realistic adopter scenarios, but do not treat
+UAT. Evidence review uses the existing production route and fixture; scope it from
+the current job, authorization, and proof owners before selection. Fablebook examples may inspire realistic adopter scenarios, but do not treat
 them as white-label targets or rename tenant fixtures without a job-level benefit.
 Keep normal fictional business data separate from sensitive-data stress cases; make
 no compliance claims. See the current [ranked arc](MILESTONE-ARC.md).

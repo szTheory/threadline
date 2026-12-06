@@ -89,11 +89,11 @@ status: complete
 
 ## Verification
 
-- **Review-fix RED:** [review-fix-red-01.log](../../evidence/phase269-redaction-inspection-correctness/review-fix-red-01.log) ran 22 tests and produced one intended failure: the old parser falsely accepted the generated body after its outer UPDATE separator was replaced.
-- **Focused GREEN:** [review-fix-focused-01.log](../../evidence/phase269-redaction-inspection-correctness/review-fix-focused-01.log) ran 22 tests with 0 failures through `mix run --no-start`; it did not load `test/test_helper.exs` or start the application.
-- **Formatting:** [review-fix-format-01.log](../../evidence/phase269-redaction-inspection-correctness/review-fix-format-01.log) records `mix verify.format`, exit 0.
+- **Review-fix RED:** [review-fix-red-01.log](../../../evidence/phase269-redaction-inspection-correctness/review-fix-red-01.log) ran 22 tests and produced one intended failure: the old parser falsely accepted the generated body after its outer UPDATE separator was replaced.
+- **Focused GREEN:** [review-fix-focused-01.log](../../../evidence/phase269-redaction-inspection-correctness/review-fix-focused-01.log) ran 22 tests with 0 failures through `mix run --no-start`; it did not load `test/test_helper.exs` or start the application.
+- **Formatting:** [review-fix-format-01.log](../../../evidence/phase269-redaction-inspection-correctness/review-fix-format-01.log) records `mix verify.format`, exit 0.
 - **Independent source review:** [269-REVIEW.md](269-REVIEW.md) is clean and confirms the outer/nested branch distinction.
-- The [run index](../../evidence/phase269-redaction-inspection-correctness/run-index.log) records commands, source state, timing, and limits.
+- The [run index](../../../evidence/phase269-redaction-inspection-correctness/run-index.log) records commands, source state, timing, and limits.
 
 The earlier plan execution summary recorded a 19-test RED/GREEN pair and a 21-test final run, but the referenced ignored raw receipts are absent from this checkout. Those historical results are not reconstructed here; the review-fix RED/GREEN and format receipts above are present and bind to the final source state.
 
