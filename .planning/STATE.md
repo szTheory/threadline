@@ -1,36 +1,35 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.56
-status: Awaiting next milestone
-stopped_at: Milestone v1.56 archived; awaiting next milestone selection
-last_updated: "2026-12-06T04:14:39.675Z"
-last_activity: 2026-12-05
-last_activity_desc: Milestone v1.56 archived; cleanup disposition recorded
-state_head: b07d7973113e85c16c6205b81f19d35f18d36fc7
+milestone: v1.57
+milestone_name: Evidence review
+status: planning
+last_updated: "2026-12-07T22:21:25Z"
+last_activity: 2026-12-07
 progress:
   total_phases: 1
-  completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
-milestone_name: Redaction inspection correctness
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Threadline
 
 ## Project Reference
 
-See [PROJECT](PROJECT.md), the archived [v1.56 requirements](milestones/v1.56-REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The Export work is archived with the [v1.55 audit](milestones/v1.55-MILESTONE-AUDIT.md).
+See [PROJECT](PROJECT.md), the approved [v1.57 requirements](REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The archived [v1.56 requirements](milestones/v1.56-REQUIREMENTS.md) and [v1.55 audit](milestones/v1.55-MILESTONE-AUDIT.md) retain prior scope and proof.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.56 is complete and archived; no milestone is active. Evidence review is the next ranked recommendation, not a selected scope.
+**Current focus:** v1.57 Evidence review and its one-phase roadmap are approved. Phase 270 is next; the selected return path preserves the exact subject and reference.
 
 ## Current Position
 
-Phase: Milestone v1.56 complete
-Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-05 — Milestone v1.56 archived; cleanup disposition recorded
+Phase: 270 (Review one Evidence snapshot and its proof history; phase 1 of 1 in v1.57)
+Plan: Not started (count TBD)
+Status: Roadmap approved; phase discussion not started
+Last activity: 2026-12-07 — Phase 270 roadmap approved
 
+Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 
@@ -117,15 +116,20 @@ The v1.54 pre-close scan acknowledged four records: two halted predecessor quick
 
 ## Session Continuity
 
-Last session: 2026-12-05
+Last session: 2026-12-07
 
-Stopped at: Phase 269 complete — v1.56 audit passed; archive and cleanup next
+Stopped at: v1.57 roadmap approved; Phase 270 discussion is next. No phase discussion, plans, implementation, tests, app, database, or browser work performed in milestone setup.
 
-Resume file: None
+Resume from the [milestone assessment](threads/2026-12-07-milestone-next-step-v1.57-assessment.md),
+[selection note](research/2026-12-07-evidence-review-milestone-selection.md),
+and [primary-source research](research/2026-12-07-evidence-review-primary-sources.md).
 
 ## Next Actor
 
-The v1.56 archive and cleanup review are complete. Present Evidence review as the next recommended scope; do not start it without milestone selection.
+The maintainer acts next by continuing with `$gsd-discuss-phase 270` in this
+checkout. Stop before planning or execution. Preserve the existing post-archive
+UI, catalog, test, and planning edits, safety stops, and preview/database
+protections.
 
 ### Scope Limits and Carry-forwards
 
@@ -146,4 +150,4 @@ The v1.56 archive and cleanup review are complete. Present Evidence review as th
 
 ## Operator Next Steps
 
-- Start the next milestone with $gsd-new-milestone
+- Continue with `$gsd-discuss-phase 270` in this checkout; the v1.57 roadmap is approved.

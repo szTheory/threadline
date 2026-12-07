@@ -10,6 +10,9 @@ Every row mutation that matters is captured durably and linked to who did it and
 
 ## Current State
 
+See the [Storybook review learnings](ui-reviews/2026-12-07-storybook-journey-learnings.md)
+for the post-archive walkthrough decisions and Evidence handoff.
+
 v1.56 Redaction inspection correctness passed its local milestone audit and is archived. Phase 269 corrected generated policy inspection at the outer UPDATE boundary and passed 4/4 goal-backward checks, the 22-test focused owner, formatting, Nyquist validation, and the planned threat review. Threadline 1.2.0 remains the latest Hex release; this closeout creates only a local planning tag, with no package release or push. See the [v1.56 audit](milestones/v1.56-MILESTONE-AUDIT.md), [Phase 269 verification](milestones/v1.56-phases/269-redaction-inspection-correctness/269-VERIFICATION.md), and the [rolling milestone arc](MILESTONE-ARC.md).
 
 **Previous release history:**
@@ -24,6 +27,15 @@ Threadline **1.2.0** is the latest version published on Hex.pm with ExDoc (publi
 ## Latest completed planning milestone: v1.56 Redaction inspection correctness
 
 Generated INSERT and UPDATE parsing now uses the actual outer operation boundary, preserves complete exclusion policies, and keeps malformed or disagreeing definitions unreadable. The independent phase review is clean; verification passed 4/4 must-haves, the focused presenter owner passed 22 tests, and formatting, Nyquist, and security checks passed. The milestone audit passed with all three requirements, the phase, integration trace, and current operator flow satisfied. Full-suite, PostgreSQL, browser, hosted-CI, and production results are not claimed. This is a local planning milestone, not a package release or push. The configured `v1.56` tag identifies this planning archive only. See the [requirements](milestones/v1.56-REQUIREMENTS.md), [audit](milestones/v1.56-MILESTONE-AUDIT.md), [roadmap](milestones/v1.56-ROADMAP.md), and [phase records](milestones/v1.56-phases/).
+
+## Current Milestone: v1.57 Evidence review
+
+**Goal:** Give an authorized admin a clear, accurate path to review one recorded Evidence snapshot and its proof history, then return to the same subject and exact reference.
+
+**Target features:**
+- Walk from the existing Retention evidence handoff through the Evidence list, Offboarded Co retention-run snapshot, exact-reference proof history, and exact-reference return.
+- Add a production-rendered PhoenixStorybook Evidence screen and first-time/repeat walkthrough with distinct populated, no-match, read-failure, and host-capability-disabled examples linked to the canonical journey inventory.
+- Preserve mounted proof for host authorization, query behavior, and navigation; keep summary-only disclosure and current storage, public API, and access policy behavior.
 
 ## Completed milestone scope: v1.54 Redaction inspection task craft
 
@@ -248,7 +260,7 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ### Active
 
-No active requirements are defined for the just-completed v1.56 milestone. The next scope is not selected; see the ranked [milestone arc](MILESTONE-ARC.md).
+v1.57 Evidence review is selected, and its six confirmed requirements are mapped to Phase 270 in the approved [ROADMAP.md](ROADMAP.md).
 
 
 ### Out of Scope
@@ -460,4 +472,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-05 after v1.56 audit and milestone closeout.*
+*Last updated: 2026-12-07 after v1.57 roadmap approval.*
