@@ -1,8 +1,8 @@
 # Milestone Arc: Threadline
 
-**Updated:** 2026-12-05 after v1.56 audit and local closeout
+**Updated:** 2026-12-07 after v1.57 roadmap approval
 **Last completed milestone:** v1.56 Redaction inspection correctness. Phase 269 passed 4/4 verification, its focused 22-test owner and formatting passed, and the milestone audit found no requirement, integration, or flow gaps. The local planning tag is not a package release and remains unpushed. [Local archive](milestones/v1.56-MILESTONE-AUDIT.md).
-**Posture:** v1.48 stays closed. REL-01 and the v1.2.0 Hex release are complete; Hex.pm still reports 1.2.0 as latest. Main remains at `7ebb3149`. The Nov 25 scheduled Dependency Health run failed on the existing advisory lane and updated issue #112; the other recent scheduled workflows passed. PR #92 remains open on the release train with three failed checks. Do not claim fresh full CI or mix this maintenance into a product milestone. Do not reopen v1.48. Preserve v1.50's archived `human_needed` verifier status and six unresolved annotations.
+**Posture:** v1.48 stays closed. REL-01 and the v1.2.0 Hex release are complete; the repository's release and package records agree at 1.2.0. `main` remains at the 1.2.0 distribution-docs commit. The Dec 7 scheduled browser run passed; Dependency Health and Branch Protection failed, while Flake Detection, Community Health, and Environment Protection passed. The dependency finding is the known Plug 1.20.3 advisory on `main`; this checkout has the separate Plug 1.20.4 lock patch, which stays on the release train. PR #92 remains open with three failed checks. Do not claim fresh full CI or mix release maintenance into a product milestone. See the [v1.57 milestone assessment](threads/2026-12-07-milestone-next-step-v1.57-assessment.md) for current sources and limits. Do not reopen v1.48. Preserve v1.50's archived `human_needed` verifier status and six unresolved annotations.
 For the lasting intent, persona lenses, selection loop, quality/CI/release bar, and horizons, see `.planning/MILESTONE-GUIDE.txt`. This file is the concise live ranking. Where the guide and current evidence disagree, go by current state and evidence.
 
 ## Rolling roadmap
@@ -14,38 +14,51 @@ gets a short milestone before UI work returns to the next job.
 | Horizon | Direction | Outcome and basis |
 | --- | --- | --- |
 | Completed locally | **v1.56 Redaction inspection correctness** | Inspection recognizes the actual outer UPDATE boundary, compares complete generated exclusion lists, and keeps malformed or disagreeing definitions unreadable. Phase 269 passed 4/4 verification and the milestone audit passed. [Archive](milestones/v1.56-MILESTONE-AUDIT.md). |
-| Immediate · next recommendation | **Evidence review** | Give an authorized reviewer one clear path from latest evidence to a recorded subject and reference, through proof history and back. The production route and fixture already exist. The catalog has no Evidence screen or walkthrough. Use the mounted route and its existing proof owners as the baseline. [Canonical journey inventory](../examples/threadline_phoenix/e2e/support/operator-journey-inventory.json). This remains a recommendation; the next milestone has not been selected. |
+| Active locally · v1.57 | **Evidence review** | Give an authorized admin one clear path from the existing Retention evidence handoff to a selected recorded subject/reference, through its proof history, and back to that exact reference. Add the missing production-rendered Evidence screen and walkthrough; keep the current summary-only disclosure and mounted proof boundaries. [Approved roadmap](ROADMAP.md) · [Selection note](research/2026-12-07-evidence-review-milestone-selection.md) · [Milestone assessment](threads/2026-12-07-milestone-next-step-v1.57-assessment.md) · [Canonical journey inventory](../examples/threadline_phoenix/e2e/support/operator-journey-inventory.json). |
 | Midterm · rank after each slice | **Coverage readiness, Actor History, then targeted Retention and investigation follow-ups** | Coverage can connect selected-schema readiness and per-table findings to the correct next action. Actor History can connect a selected actor and window through a transaction and return to Timeline, including the scoped support lane. Retention already has good screen breadth. Add a walkthrough when it clarifies the consequential preview, confirm, or outcome decision. Promote an observed support blocker or a higher-impact job gap ahead of this order. |
 | Long term · advance on evidence | **A coherent Admin portfolio and deliberate host integration** | Continue curating real jobs and their shared production design system as the portfolio grows. Promote restore and pooling work on a bounded material failure, scale work on a representative measured bottleneck, and integrations on a concrete adopter job. Keep the [CLI/API proposal](seeds/SEED-261125-gbu-llm-agent-cli-and-api.md) dormant until a first job is explicitly selected. Preserve the 1.x storage contract and keep release and dependency maintenance in their existing lane. |
 
-### Next UI slice to validate
+### Selected v1.57 Evidence review scope
 
-Use the example host's existing Evidence capability for admins. Use the
-Offboarded Co retention-run evidence as the populated review example and keep
-its boundary classification in the journey inventory. Read the recorded
-snapshot and history as a first-time reviewer, then enter through a
-selected-reference link as a repeat reviewer. Explain what the recorded verdict
-establishes. Keep a valid no-match,
-read failure with recovery, and the host-disabled lane distinct. Use a plausible
-long reference or equal recording times where it changes the review.
+Start the first-time walkthrough at the existing Retention **Review evidence**
+handoff. It filters to the `retention_run` subject; it does not select the
+Offboarded Co reference. Show the Evidence latest list, select the Offboarded Co
+reference, open that reference's proof history, then return to the latest view
+for the same reference. A repeat-review example starts from the selected
+reference. Keep the Retention and Evidence jobs distinct in the canonical
+inventory.
 
-The current history link uses the exact reference. The return link goes to the
-subject-wide latest view, and the named mounted journey checks the forward link.
-Make the selection and return scope explicit. At scoping, verify whether the
-expected return is the exact reference or an explicitly labeled return to the
-whole subject. Keep the existing Export
-handoff contextual to roles and source states that already allow it. Reuse the
-app shell, reference, status, and empty-state components. Extract only the
-presentation needed by both the mounted route and the fixture story.
+Treat Offboarded Co as a retention-run boundary example. It is not an
+account-departure flow. Explain that **Proven** describes the recorded snapshot; the page
+does not independently verify the purge or establish capture completeness or
+the absence of other activity. Keep the summary-only projection: a numeric
+detail allowlist would be a new data-display contract, and the accepted Phase
+251 boundary keeps Evidence detail, provenance extras, and actor IDs hidden.
+Use **Retention run** in user-facing copy while preserving the `retention_run`
+route/API value.
+
+Keep valid no-match, read-unavailable, and host-capability-disabled examples
+separate from authentication denial. The mounted retry owner uses a repository
+that remains unavailable; do not claim successful recovery. Static failure
+stories omit Retry. The current route has no rendered loading state, so correct
+the inventory disposition rather than inventing a loading preview.
+
+Reuse the app shell, reference, status, and empty-state components. Extract only
+the presentation needed by both the mounted route and deterministic fixture
+stories. Keep URL parsing, authorization, reads, and retry in the mounted
+LiveView. Link the job, actual access, scenario, state, production renderer, and
+proof owners in the [canonical journey inventory](../examples/threadline_phoenix/e2e/support/operator-journey-inventory.json);
+do not add another registry.
 
 Use the [operator curation convention](conventions/operator-language-and-journey-curation.md)
-for each slice. Link the job, actual access, fixture, state, production renderer
-and proof in the existing inventory. Run cheap consistency checks before story
-rendering and selected mounted cases. Review the new UI with Impeccable against
-the [approved brand](../brand/BRAND.md), including the first-time and repeat paths,
-keyboard use, reflow and both themes. The installed PhoenixStorybook supports
-native component variations. Use the mounted LiveView for real permissions and
-URL-driven behavior. [PhoenixStorybook stories](https://phoenix-storybook.hexdocs.pm/PhoenixStorybook.Story.html) · [LiveView security model](https://phoenix-live-view.hexdocs.pm/security-model.html) · [W3C reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
+for the first-time and repeat paths. Check story and inventory contracts before
+rendering, then use the affected mounted Evidence/auth owners and only the
+bounded browser owner needed for changed URL behavior. Review keyboard order,
+visible focus, long-reference behavior at 320 CSS pixels, and both themes with
+Impeccable against the [approved brand](../brand/BRAND.md). Storybook proves
+static composition; the mounted LiveView proves real permissions, reads, and
+URL behavior. See the [selection note](research/2026-12-07-evidence-review-milestone-selection.md)
+and [primary-source research](research/2026-12-07-evidence-review-primary-sources.md).
 
 Release-train follow-up is separate from the local milestone. Hex, the package version, and the changelog agree on 1.2.0. The latest observed main has a passing full browser run, a required-check emission failure, and a dependency advisory report. The review branch is local and the remote main tip is newer than the checkout's remote-tracking ref. Establish a clean source checkpoint before integration and verify the required checks on the actual integration candidate. [Browser run](https://github.com/szTheory/threadline/actions/runs/47482415495) · [Branch Protection](https://github.com/szTheory/threadline/actions/runs/47489815646) · [Dependency advisory](https://github.com/szTheory/threadline/issues/112)
 
@@ -69,12 +82,12 @@ The canonical `operator-journey-inventory.json` remains the single source for ro
 
 | Rank | Candidate | Evidence and disposition |
 | --- | --- | --- |
-| Completed separately on the release train | **Patch Plug and Phoenix LiveView lock versions.** Root, bench and example now use Plug 1.20.4; root LiveView is 1.2.14 and example LiveView is 1.1.34. | `mix verify.deps_audit` reports all three lockfiles free of blocking findings; example-only idna remains nonblocking and issue #112 is not fully clean. `phoenix_template` stays at 1.0.4 because 1.1.0 requires Elixir ~> 1.16, while the project and example preserve their 1.15 floor. Keep this dependency patch separate from v1.54. |
+| Patched in current checkout; not integrated on main | **Patch Plug and Phoenix LiveView lock versions.** Root, bench and example use Plug 1.20.4; root LiveView is 1.2.14 and example LiveView is 1.1.34. | The current locks clear the Plug 1.20.3 advisory, but `main` still records 1.20.3 and issue #112 remains open. The example-only `idna` finding is nonblocking. `phoenix_template` stays at 1.0.4 because 1.1.0 requires Elixir ~> 1.16, while the project and example preserve their 1.15 floor. Integrate this patch on the release train, outside v1.57. |
 | Archived; source gap carried forward | **v1.54 — Redaction inspection task craft and state proof.** | The original audit records bounded mounted/browser receipts and a 9/9 phase verdict with one retained acceptance override. The post-archive audit found the planned Redaction folder index and two screen stories absent from current `HEAD`; full-suite, screenshots, 1440×900 and comprehensive accessibility remain unclaimed. The separate multiple-exclusion parser finding was corrected in v1.56 and SEED-009 is closed. No release, push, tag, or new milestone was started. |
 | Archived locally | **v1.55 — Export lifecycle reconciliation and scoped-access safety.** | Both phases passed the current-source recheck after live feedback. Background jobs still need persisted, host-verifiable scope before scoped history can be enabled. [Audit](milestones/v1.55-MILESTONE-AUDIT.md). |
 | Carry-forward; not selected | **Actor History and Redaction source/catalog gaps.** | The Actor History catalog depends on missing shared renderer APIs, and the backup's renderer snapshot is internally incomplete. Redaction's planned stories need the production distinction between mismatched rules and missing triggers restored to remain truthful. Re-evaluate these as separate task-coherent candidates; do not copy their broad shared UI/CSS changes or the unplanned extra stories. Keep v1.53 and v1.54 archived. |
 | Closed in v1.56 | **Correct Redaction inspection with multiple excluded fields.** | The generated parser now recognizes the true operation-level boundary; generated fixtures guard matching, real drift, ambiguity, and a missing outer UPDATE separator. See [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md) and the [phase archive](milestones/v1.56-phases/269-redaction-inspection-correctness/269-VERIFICATION.md). |
-| Next UI candidates | **Evidence review, then Coverage readiness.** Compare their actual user jobs at selection time and choose one bounded task slice. | Evidence currently has no screen/flow story; Coverage has readiness and per-table findings sections. Neither is a reported runtime defect. Retention already has nine screen stories; add a complete task guide only if a concrete user-flow need remains after reviewing the catalog. |
+| Next UI candidate | **Coverage readiness** | Re-rank at v1.57 close using current jobs and evidence. Coverage already has readiness and per-table findings sections; it is not a reported runtime defect. |
 | Cross-cutting | **Continue task-first vertical UI slices with consistent brand and design-system use.** Check component, group, screen/state, and complete-flow coherence where they affect the selected job. | Keep PhoenixStorybook as the live visual surface using production components and the canonical journey inventory. Keep real routing, authorization, reads, refresh, downloads, focus, and mutations with mounted owners. At each milestone end, retain the requested live Storybook review, capture corrections, finish bounded `$gsd-quick` cleanup where appropriate, and carry larger items forward. This is ongoing work, not a one-milestone completion claim. |
 | Future direction; not selected | **Task-led CLI for LLM agents, with a remote API considered later.** Continue the UI-first sequence until the maintainer reviews a useful baseline and explicitly chooses a first CLI job. | Build on existing Mix-task and incident-JSON evidence; select commands from canonical jobs/personas. JWT/OAuth, a standalone executable, API scope, and agent repair authority remain open. See [SEED-261125-gbu](seeds/SEED-261125-gbu-llm-agent-cli-and-api.md). |
 | Later candidate | **Domain-clear adopter scenarios.** Extend deterministic ordinary, sensitive-data stress, error and boundary cases only where a selected job benefits. Consider Logistify as a possible dispatch/reassignment/sync workflow seed. | Fablebook examples are inspiration, not authority or a white-label target. Acme and Globex are current tenant data; renaming them alone does not improve a user job or proof. Keep ordinary fictional data separate from stress data and make no compliance claims. |
