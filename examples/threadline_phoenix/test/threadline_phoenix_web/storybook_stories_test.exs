@@ -3348,6 +3348,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     |> then(&"/dev/storybook/#{&1}")
   end
 
+  test "Evidence production presentation can be called by static previews" do
+    evidence_live = Code.ensure_loaded!(Threadline.OperatorSurface.Live.EvidenceLive)
+    assert function_exported?(evidence_live, :presentation, 1)
+  end
+
   defp helper_sources do
     @wrapper_glob
     |> Path.wildcard()
