@@ -1220,8 +1220,14 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
       page.getByRole("heading", { name: "No Threadline evidence for this selection", exact: true }),
     ).toBeVisible();
     const longReferenceValue = page.locator(".tl-evidence__workflow-summary code.tl-secondary-ref");
-    await expect(longReferenceValue).toHaveText(longReference);
     await expect(longReferenceValue).toHaveAttribute("title", longReference);
+    await expect(longReferenceValue).toHaveAttribute("data-tl-copy", longReference);
+    await expect(longReferenceValue).toHaveText(/^.{15}\.\.\..{15}$/);
+    const fullReferenceDisclosure = page.locator(
+      ".tl-evidence__workflow-summary details.tl-ref__disclosure",
+    );
+    await expect(fullReferenceDisclosure.locator("summary")).toContainText("Show full subject ref");
+    await expect(fullReferenceDisclosure.locator(".tl-value__full")).toHaveText(longReference);
     await expectNoHorizontalOverflow(page);
   }
 });
