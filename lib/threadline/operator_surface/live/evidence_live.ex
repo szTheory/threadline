@@ -79,50 +79,75 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         main_class="tl-page"
         script
       >
-          <%= if @threadline_evidence_enabled do %>
-            <%!-- Density: no lede in latest mode — the "Latest projection" Mode chip in the
-            Evidence scope card already carries the projection semantics, so the prose
-            restatement is chrome (signal-to-chrome). History mode keeps its lede
-            because it disambiguates the drilled-in view. --%>
-            <%= if @request.mode == :history do %>
-              <UI.Page.page_header title="Evidence">
-                <:lede>
-                  Viewing append-only proof history for one evidence subject reference.
-                </:lede>
-              </UI.Page.page_header>
-            <% else %>
-              <UI.Page.page_header title="Evidence" />
-            <% end %>
-
-            <.evidence_workflow_summary
-              base_path={@base_path}
-              request={@request}
-              exports_enabled={@threadline_exports_enabled}
-              form_error={@form_error}
-            />
-
-            <p class="tl-hint" data-testid="evidence-claim-boundary">
-              “Proven” applies only to the recorded snapshot. It does not independently establish purge completion, complete capture, or absence of other activity. Latest projection and append-only history describe recorded Threadline evidence.
-            </p>
-
-            <p class="tl-hint" data-testid="evidence-provenance-boundary">
-              Writer and entrypoint are caller-overridable recorded metadata, not verified or authenticated identity.
-            </p>
-
-            <.evidence_results
-              request={@request}
-              base_path={@base_path}
-              groups={@groups}
-              read_unavailable={@read_unavailable}
-              form_error={@form_error}
-            />
-          <% else %>
-            <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
-              descriptor={Unsupported.descriptor(:evidence_unavailable)}
-              base_path={@base_path}
-            />
-          <% end %>
+        <.presentation
+          evidence_enabled={@threadline_evidence_enabled}
+          base_path={@base_path}
+          request={@request}
+          groups={@groups}
+          read_unavailable={@read_unavailable}
+          form_error={@form_error}
+          exports_enabled={@threadline_exports_enabled}
+        />
       </UI.Page.shell>
+      """
+    end
+
+    @doc false
+    attr(:evidence_enabled, :boolean, default: true)
+    attr(:base_path, :string, default: nil)
+    attr(:request, :map, required: true)
+    attr(:groups, :list, default: [])
+    attr(:read_unavailable, :boolean, default: false)
+    attr(:form_error, :string, default: nil)
+    attr(:exports_enabled, :boolean, default: false)
+    attr(:static_preview, :boolean, default: false)
+
+    def presentation(assigns) do
+      ~H"""
+      <%= if @evidence_enabled do %>
+        <%!-- Density: no lede in latest mode — the "Latest projection" Mode chip in the
+        Evidence scope card already carries the projection semantics, so the prose
+        restatement is chrome (signal-to-chrome). History mode keeps its lede
+        because it disambiguates the drilled-in view. --%>
+        <%= if @request.mode == :history do %>
+          <UI.Page.page_header title="Evidence">
+            <:lede>
+              Viewing append-only proof history for one evidence subject reference.
+            </:lede>
+          </UI.Page.page_header>
+        <% else %>
+          <UI.Page.page_header title="Evidence" />
+        <% end %>
+
+        <.evidence_workflow_summary
+          base_path={@base_path}
+          request={@request}
+          exports_enabled={@exports_enabled}
+          form_error={@form_error}
+        />
+
+        <p class="tl-hint" data-testid="evidence-claim-boundary">
+          “Proven” applies only to the recorded snapshot. It does not independently establish purge completion, complete capture, or absence of other activity. Latest projection and append-only history describe recorded Threadline evidence.
+        </p>
+
+        <p class="tl-hint" data-testid="evidence-provenance-boundary">
+          Writer and entrypoint are caller-overridable recorded metadata, not verified or authenticated identity.
+        </p>
+
+        <.evidence_results
+          request={@request}
+          base_path={@base_path}
+          groups={@groups}
+          read_unavailable={@read_unavailable}
+          form_error={@form_error}
+          static_preview={@static_preview}
+        />
+      <% else %>
+        <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
+          descriptor={Unsupported.descriptor(:evidence_unavailable)}
+          base_path={@base_path}
+        />
+      <% end %>
       """
     end
 
@@ -134,13 +159,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <%= if @read_unavailable do %>
           <UI.Data.empty_state variant="unavailable" role="alert" icon={:cloud_off} data-testid="evidence-unavailable">
             <:title>Evidence unavailable</:title>
-            Evidence is unavailable for this selection. Retry the read; no empty result is implied.
-            <:actions>
-              <button
-                type="button"
-                class="tl-button tl-button--compact tl-button--secondary"
-                phx-click="retry"
-              >
+            <%= if @static_preview do %>
+              Evidence is unavailable for this selection. No empty result is implied.
+            <% else %>
+              Evidence is unavailable for this selection. Retry the read; no empty result is implied.
+            <% end %>
+            <:actions :if={!@static_preview}>
+              <button type="button" class="tl-button tl-button--compact tl-button--secondary" phx-click="retry">
                 Retry
               </button>
             </:actions>
@@ -323,7 +348,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp build_groups(records) do
       records
-      |> Enum.map(&build_row/1)
+      |> Enum.map(&presentation_row/1)
       |> Enum.group_by(& &1.subject)
       |> Enum.sort_by(fn {subject, _rows} -> subject end)
       |> Enum.map(fn {subject, rows} ->
@@ -360,7 +385,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       "No evidence was recorded for this selection. This does not establish whether other activity occurred."
     end
 
-    defp build_row(record) do
+    @doc false
+    def presentation_row(record) when is_map(record) do
       presented = Proof.present_record(record)
 
       %{

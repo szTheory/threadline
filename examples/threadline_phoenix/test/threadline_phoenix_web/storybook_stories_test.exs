@@ -3353,6 +3353,102 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert function_exported?(evidence_live, :presentation, 1)
   end
 
+  test "Evidence screen stories share safe production presentation across separate static states" do
+    fixtures = ThreadlinePhoenixWeb.Storybook.EvidenceFixtures
+    preview = ThreadlinePhoenixWeb.Storybook.EvidencePreview
+    evidence_live = Threadline.OperatorSurface.Live.EvidenceLive
+
+    ordinary_fixture = fixtures.ordinary()
+    ordinary_row = ordinary_fixture.groups |> hd() |> Map.fetch!(:rows) |> hd()
+    assert ordinary_row == fixtures.ordinary().groups |> hd() |> Map.fetch!(:rows) |> hd()
+
+    assert Enum.sort(Map.keys(ordinary_row)) ==
+             Enum.sort([
+               :id,
+               :subject,
+               :subject_ref,
+               :subject_ref_json,
+               :summary_status,
+               :proof_label,
+               :recorded_at,
+               :recorded_provenance,
+               :verdict_status
+             ])
+
+    story_cases = [
+      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory, "Proven"},
+      {
+        ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory,
+        "No Threadline evidence for this selection"
+      },
+      {
+        ThreadlinePhoenixWeb.Storybook.Screens.Evidence.ReadFailureStory,
+        "Evidence unavailable"
+      },
+      {
+        ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CapabilityDisabledStory,
+        "Evidence is unavailable in this support lane"
+      }
+    ]
+
+    for {story, expected} <- story_cases do
+      Code.ensure_loaded!(story)
+      html = render_story(story)
+      assert html =~ expected
+      assert html =~ ~s|data-threadline-screen-preview="true"|
+      assert html =~ ~s|data-tl-theme="storybook"|
+      refute Regex.match?(~r/<[^>]+\sdata-phx-main(?:\s|=|>)/, html)
+
+      assert story |> source_doc() =~ "EvidenceLive.presentation/1"
+    end
+
+    ordinary_html =
+      render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory)
+
+    assert ordinary_html =~ "walk-retention-offboarded-co"
+    assert ordinary_html =~ "Snapshot recorded at"
+    assert ordinary_html =~ "Threadline writer via record_retention_run"
+    assert ordinary_html =~ "does not independently establish purge completion"
+
+    for canary <-
+          ~w(private-evidence-actor-270 private-evidence-provenance-270 private-evidence-detail-270),
+        do: refute(ordinary_html =~ canary)
+
+    no_match_html =
+      render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory)
+
+    assert no_match_html =~ "This does not establish whether other activity occurred."
+    refute no_match_html =~ ~s|data-testid="evidence-table"|
+
+    read_failure_html =
+      render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.ReadFailureStory)
+
+    assert read_failure_html =~ ~s|data-testid="evidence-unavailable"|
+    refute Regex.match?(~r/<button\b[^>]*>\s*Retry\s*<\/button>/s, read_failure_html)
+    refute read_failure_html =~ ~s|phx-click="retry"|
+
+    capability_disabled_html =
+      render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CapabilityDisabledStory)
+
+    assert capability_disabled_html =~ "This is not a permissions issue."
+    assert capability_disabled_html =~ "mix threadline.evidence.show"
+    refute capability_disabled_html =~ ~s|data-testid="evidence-table"|
+
+    production_html =
+      Phoenix.LiveViewTest.render_component(
+        fn assigns -> apply(evidence_live, :presentation, [assigns]) end,
+        Map.put(ordinary_fixture, :static_preview, true)
+      )
+
+    preview_html =
+      Phoenix.LiveViewTest.render_component(
+        fn assigns -> apply(preview, :screen, [assigns]) end,
+        %{fixture: ordinary_fixture}
+      )
+
+    assert preview_html =~ production_html
+  end
+
   defp helper_sources do
     @wrapper_glob
     |> Path.wildcard()
