@@ -8,6 +8,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.EvidencePreview do
   alias Threadline.OperatorSurface.Live.EvidenceLive
 
   attr(:fixture, :map, required: true)
+  attr(:id_prefix, :string, default: "evidence-screen")
 
   @doc false
   def screen(assigns) do
@@ -17,7 +18,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.EvidencePreview do
       evidence_enabled={@fixture.evidence_enabled}
       policy_enabled
       exports_enabled={@fixture.exports_enabled}
-      id_prefix="evidence-screen"
+      id_prefix={@id_prefix}
     >
       <EvidenceLive.presentation
         evidence_enabled={@fixture.evidence_enabled}

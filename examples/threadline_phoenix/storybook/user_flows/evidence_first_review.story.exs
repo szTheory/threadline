@@ -89,7 +89,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
             In latest Evidence, select the Offboarded Co reference shown here. The recorded verdict applies only to this snapshot.
           </p>
         </header>
-        <EvidencePreview.screen fixture={@latest_fixture} />
+        <EvidencePreview.screen fixture={@latest_fixture} id_prefix="evidence-first-select" />
       </section>
 
       <section id="evidence-first-step-history" class="psb-user-flow__step" aria-labelledby="evidence-first-title-history">
@@ -99,7 +99,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
             Open proof history for the selected reference. Use <strong>Back to latest for Retention run</strong> to return to that same reference.
           </p>
         </header>
-        <EvidencePreview.screen fixture={@history_fixture} />
+        <EvidencePreview.screen fixture={@history_fixture} id_prefix="evidence-first-history" />
       </section>
     </div>
     """

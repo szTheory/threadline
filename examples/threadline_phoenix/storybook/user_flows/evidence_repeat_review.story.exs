@@ -58,7 +58,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory do
             Start from the Evidence URL with the Offboarded Co reference already selected. Confirm the full reference before reviewing the recorded verdict.
           </p>
         </header>
-        <EvidencePreview.screen fixture={@latest_fixture} />
+        <EvidencePreview.screen fixture={@latest_fixture} id_prefix="evidence-repeat-latest" />
       </section>
 
       <section id="evidence-repeat-step-history" class="psb-user-flow__step" aria-labelledby="evidence-repeat-title-history">
@@ -68,7 +68,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory do
             Open history for this exact subject and reference. Compare the recorded entries in their saved order.
           </p>
         </header>
-        <EvidencePreview.screen fixture={@history_fixture} />
+        <EvidencePreview.screen fixture={@history_fixture} id_prefix="evidence-repeat-history" />
       </section>
 
       <section id="evidence-repeat-step-return" class="psb-user-flow__step" aria-labelledby="evidence-repeat-title-return">
@@ -78,7 +78,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory do
             Select <strong>Back to latest for Retention run</strong> to return to the same subject and reference.
           </p>
         </header>
-        <EvidencePreview.screen fixture={@latest_fixture} />
+        <EvidencePreview.screen fixture={@latest_fixture} id_prefix="evidence-repeat-return" />
       </section>
     </div>
     """

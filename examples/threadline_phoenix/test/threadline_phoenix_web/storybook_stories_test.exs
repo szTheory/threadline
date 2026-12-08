@@ -3419,6 +3419,23 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert Enum.all?(application_links, &Regex.match?(~r/\binert(?:\s|=|>)/, &1))
     end
 
+    for {story, prefixes} <- [
+          {ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory,
+           ["evidence-first-select", "evidence-first-history"]},
+          {ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory,
+           ["evidence-repeat-latest", "evidence-repeat-history", "evidence-repeat-return"]}
+        ] do
+      html = render_story(story)
+      ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
+
+      assert length(ids) == length(Enum.uniq(ids))
+
+      for prefix <- prefixes do
+        assert html =~ ~s|<main id="#{prefix}-main"|
+        assert html =~ ~s|class="tl-skip-link" href="##{prefix}-main"|
+      end
+    end
+
     ordinary_html =
       render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory)
 
