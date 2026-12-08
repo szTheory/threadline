@@ -1603,8 +1603,51 @@ Actual final browser report durations are317.890s desktop/263.130s mobile, with 
 - The final focused presenter run covered 22 tests with 0 failures; `mix verify.format` passed. No full suite, PostgreSQL, app, browser, hosted CI, package release, or remote push was run.
 - Model mix, session count, elapsed time, and total token use were not measured.
 
+## Milestone: v1.57 — Evidence review
+
+**Completed:** 2026-12-08 (local planning milestone; `override_closeout`, audit `tech_debt`)
+**Phases:** 1 | **Plans:** 3 | **Tasks:** 3 | **Requirements:** 6/6
+
+### What Was Built
+
+- Added a production-rendered Evidence review slice for the Offboarded Co retention-run record, with populated, no-match, read-failure, and host-capability-disabled stories.
+- Preserved the subject and exact reference across proof-history navigation and return-to-latest, with first-time and repeat paths linked through the canonical journey inventory.
+- Added one bounded Evidence-only browser receipt for light/dark presentation, 320px reflow, keyboard operation, and exact-reference navigation.
+
+### What Worked
+
+- Upstream domain, source, security, integration, and product review established a coherent boundary before implementation: keep the Retention handoff generic, require explicit record selection, and describe `Proven` only as a recorded snapshot result.
+- A minimal authorized local fixture supported one synthetic snapshot and one browser run without implying a real purge or broad runtime behavior.
+- Cheap inventory/source ownership checks and focused mounted checks kept Storybook composition separate from actual authorization, reads, Retry, and navigation claims.
+- No new dependency was needed.
+
+### What Was Inefficient
+
+- Several early browser invocations failed in setup before reaching product behavior; those receipts were retained and the single authorized final Evidence run was separately bounded.
+- The broader Storybook/source owner results still contain unrelated failures and one stale Redaction walkthrough assertion. Two review-fix results lack retained raw logs; all four limits remain in the audit rather than being presented as Evidence product failures.
+- GSD archive preserved stale active-phase metadata and left active roadmap detail in place. A manual state/roadmap review caught and corrected both before final closeout.
+
+### Patterns Established
+
+- Preserve exact subject and reference context through history navigation when the operator's task concerns one record.
+- Let Storybook demonstrate production rendering while mounted owners prove authorization, database reads, and navigation.
+- Separate setup failures from behavior evidence, but do not treat them as permission to repeat a capped run.
+
+### Key Lessons
+
+1. A recorded `Proven` verdict describes the stored snapshot. It does not independently establish a real purge, capture completeness, or the absence of other activity.
+2. Build fixture and evidence-owner readiness checks before consuming a narrowly authorized browser run; preserve the run boundary even when earlier setup attempts failed.
+3. After GSD archival, hand-check current phase pointers, active roadmap size, archive links, and acknowledgement counts before creating the local tag.
+
+### Cost Observations
+
+- The final browser owner passed 1 test with retries disabled. No full test suite, full browser suite, hosted CI, production behavior, or real purge was exercised.
+- The audit retains four non-blocking evidence-owner issues. No new dependency was added.
+- Model mix, elapsed time, total sessions, and token use were not measured.
+
 ## Cross-Milestone Trends
 
+- v1.57 reinforces that exact record context must survive proof-history navigation, and that a synthetic retention snapshot cannot be generalized into a claim about a real purge.
 - v1.51 shows that source freeze and cheap browser preflights should precede expensive evidence runs; route ordinary artifacts locally and reserve phase-owned receipts for explicit captures.
 
 - v1.49 confirms that Storybook visual evidence must bind to the served source/assets and show the content under review; a stale or cropped screenshot cannot establish the current rendered state.

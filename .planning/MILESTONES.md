@@ -1,5 +1,21 @@
 # Project milestones: Threadline
 
+## v1.57 Evidence review (Shipped: 2026-12-08)
+
+**Phases completed:** 1 phases, 3 plans, 3 tasks
+
+**Key accomplishments:**
+- Mounted Evidence now preserves the selected reference through history and return, and four static screens share the production Evidence presentation.
+- Two indexed Evidence review flows now connect the generic Retention handoff, exact Offboarded Co reference, four production-backed screen stories, and honest proof ownership.
+
+**Audit and verification:** `tech_debt`; all 6 requirements, the Phase 270 verification, 7/7 integration connections, and 2/2 task flows are complete with no requirement, integration, or flow blockers. The single authorized Evidence browser owner passed. Four non-blocking owner/evidence issues remain documented in the [audit](milestones/v1.57-MILESTONE-AUDIT.md); no real purge, broad suite, hosted CI, or production behavior is claimed.
+
+**Closeout:** `override_closeout` because one Phase 270 carry-forward record was acknowledged; 89 prior acknowledgments were carried forward. **Known verification overrides:** 1 newly acknowledged, 89 carried forward. Original phase/audit statuses remain intact.
+
+**Boundary:** Local planning archive and local tag only. No package release, remote push, publication, or deployment occurred. See [roadmap](milestones/v1.57-ROADMAP.md), [requirements](milestones/v1.57-REQUIREMENTS.md), [audit](milestones/v1.57-MILESTONE-AUDIT.md), and [phase records](milestones/v1.57-phases/).
+
+---
+
 ## v1.56 Redaction inspection correctness (Completed: 2026-12-05)
 
 **Phases completed:** 1 phase, 1 plan, 2 tasks, 3/3 requirements

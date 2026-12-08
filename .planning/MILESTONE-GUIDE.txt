@@ -222,13 +222,15 @@ the baseline phase; the broader foundation queue stays separate and unwaived.
 The package was 1.1.0 at that time. This snapshot is historical; current release
 and milestone status is recorded below and in PROJECT.md.
 
-Current at v1.56 close (2026-12-05): v1.56 Redaction inspection correctness is
-complete and archived locally; no milestone is active. Phase 269 passed 4/4 goal
-verification, its 22-test generated-body owner and formatting passed, and the
-milestone audit found no requirements, integration, or flow gaps. Threadline 1.2.0
-remains the latest Hex release. Evidence review is the first ranked next
-recommendation, but no next milestone is selected. Continue the approved multi-milestone
-operator-UI program through bounded user-job slices. Use the canonical journey
+Current at v1.57 close (2026-12-08): Evidence review is complete and archived
+locally. Phase 270 passed all six requirements, its scoped Nyquist map and planned
+threat mitigations are complete, and the milestone audit found no requirement,
+integration, or flow gaps. The audit carries four non-blocking owner/evidence
+limits; only one selected browser owner was run. Threadline 1.2.0 remains the
+latest Hex release observed by the selection evidence; this closeout did not
+refresh hosted CI or remote release state. Continue the approved multi-milestone
+operator-UI program through bounded user-job slices after the maintainer reviews
+the live Storybook. No successor is selected yet. Use the canonical journey
 inventory as the only route/job/state/fixture/proof ledger, and review production
 components, groups, screen states, and whole task flows together. Apply Impeccable
 craft and the approved brand at each level; reuse shared components and meaningful
@@ -236,8 +238,8 @@ variants, remove impossible actions, and check hierarchy, spacing, alignment,
 affordance, realistic data, and domain language. PhoenixStorybook remains the live
 visual iteration surface; keep actual navigation, authorization, query, and database
 claims with mounted owners. Maintainer review is design steering, not routine manual
-UAT. Evidence review uses the existing production route and fixture; scope it from
-the current job, authorization, and proof owners before selection. Fablebook examples may inspire realistic adopter scenarios, but do not treat
+UAT. Evidence review used the existing production route and local synthetic snapshot;
+that fixture does not establish a real retention purge. Fablebook examples may inspire realistic adopter scenarios, but do not treat
 them as white-label targets or rename tenant fixtures without a job-level benefit.
 Keep normal fictional business data separate from sensitive-data stress cases; make
 no compliance claims. See the current [ranked arc](MILESTONE-ARC.md).
@@ -407,6 +409,10 @@ list forward.
   observed behavior, disposition, acceptance evidence. Separate fact,
   inference, and proposal. Do not rewrite historical receipts to look
   cleaner.
+- Separate test setup failure from product behavior, but never infer a fresh
+  attempt from a failed setup when the owner has an explicit run cap. Use only
+  the minimal authorized fixture needed to exercise the selected path, and
+  state clearly what synthetic data does not prove.
 
 
 9. CI/CD ECONOMY

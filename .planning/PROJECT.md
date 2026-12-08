@@ -13,7 +13,7 @@ Every row mutation that matters is captured durably and linked to who did it and
 See the [Storybook review learnings](ui-reviews/2026-12-07-storybook-journey-learnings.md)
 for the post-archive walkthrough decisions and Evidence handoff.
 
-v1.56 Redaction inspection correctness passed its local milestone audit and is archived. Phase 269 corrected generated policy inspection at the outer UPDATE boundary and passed 4/4 goal-backward checks, the 22-test focused owner, formatting, Nyquist validation, and the planned threat review. Threadline 1.2.0 remains the latest Hex release; this closeout creates only a local planning tag, with no package release or push. See the [v1.56 audit](milestones/v1.56-MILESTONE-AUDIT.md), [Phase 269 verification](milestones/v1.56-phases/269-redaction-inspection-correctness/269-VERIFICATION.md), and the [rolling milestone arc](MILESTONE-ARC.md).
+v1.57 Evidence review passed its local milestone audit with all six requirements, the phase, seven integration connections, and both review flows satisfied. The audit records four non-blocking carry-forward owner issues. Phase 270 added a production-rendered Evidence catalog and first-time/repeat paths while preserving the mounted authorization, query and Retry boundary; its single authorized Evidence browser owner passed. The local synthetic snapshot does not establish a real retention purge. Threadline 1.2.0 remains the latest Hex release; this closeout creates only a local planning tag, with no package release or push. See the [v1.57 audit](milestones/v1.57-MILESTONE-AUDIT.md), [Phase 270 verification](milestones/v1.57-phases/270-review-one-evidence-snapshot-and-its-proof-history/270-VERIFICATION.md), and the [rolling milestone arc](MILESTONE-ARC.md).
 
 **Previous release history:**
 
@@ -24,18 +24,21 @@ Threadline **1.2.0** is the latest version published on Hex.pm with ExDoc (publi
 - v1.47: CI-02 browser split median 461 s over five main runs (limit 540 s); CI-03 slowest/fastest partition ratio at or below 1.15 on every lane; release-please ignores unshipped-only commits.
 - v1.46: 6/6 phases, 27/27 plans, 49 tasks, and 26/26 requirements (planning milestone; operator UI refinement).
 
-## Latest completed planning milestone: v1.56 Redaction inspection correctness
+## Previous completed planning milestone: v1.56 Redaction inspection correctness
 
 Generated INSERT and UPDATE parsing now uses the actual outer operation boundary, preserves complete exclusion policies, and keeps malformed or disagreeing definitions unreadable. The independent phase review is clean; verification passed 4/4 must-haves, the focused presenter owner passed 22 tests, and formatting, Nyquist, and security checks passed. The milestone audit passed with all three requirements, the phase, integration trace, and current operator flow satisfied. Full-suite, PostgreSQL, browser, hosted-CI, and production results are not claimed. This is a local planning milestone, not a package release or push. The configured `v1.56` tag identifies this planning archive only. See the [requirements](milestones/v1.56-REQUIREMENTS.md), [audit](milestones/v1.56-MILESTONE-AUDIT.md), [roadmap](milestones/v1.56-ROADMAP.md), and [phase records](milestones/v1.56-phases/).
 
-## Current Milestone: v1.57 Evidence review
+## Latest completed planning milestone: v1.57 Evidence review
 
 **Goal:** Give an authorized admin a clear, accurate path to review one recorded Evidence snapshot and its proof history, then return to the same subject and exact reference.
 
-**Target features:**
-- Walk from the existing Retention evidence handoff through the Evidence list, Offboarded Co retention-run snapshot, exact-reference proof history, and exact-reference return.
-- Add a production-rendered PhoenixStorybook Evidence screen and first-time/repeat walkthrough with distinct populated, no-match, read-failure, and host-capability-disabled examples linked to the canonical journey inventory.
-- Preserve mounted proof for host authorization, query behavior, and navigation; keep summary-only disclosure and current storage, public API, and access policy behavior.
+**Delivered:**
+- The first-time path starts with Retention's subject-only handoff and selects the exact Offboarded Co reference in Evidence; repeat review preserves that subject/reference through proof history and return to latest.
+- Four distinct production-rendered PhoenixStorybook Evidence states and two walkthroughs link to the canonical journey inventory. Static examples keep routing, authorization, reads, and Retry with mounted owners.
+- The `Proven` copy describes only the recorded snapshot. Storage, public API, route keys, host authorization and query behavior remain unchanged.
+- All six requirements passed verification. The milestone audit records non-blocking broad-owner failures and receipt limits; it does not claim a real purge, broad suite, hosted CI, or production result.
+
+The next UI slice remains unselected until the maintainer reviews the live Storybook and its task-specific design questions. See the [requirements](milestones/v1.57-REQUIREMENTS.md), [audit](milestones/v1.57-MILESTONE-AUDIT.md), [roadmap](milestones/v1.57-ROADMAP.md), and [Phase 270 verification](milestones/v1.57-phases/270-review-one-evidence-snapshot-and-its-proof-history/270-VERIFICATION.md).
 
 ## Completed milestone scope: v1.54 Redaction inspection task craft
 
@@ -136,6 +139,7 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ### Validated
 
+- [x] **EVID-01–06 (Phase 270, v1.57)** — Completed the exact-reference review from Retention handoff through Evidence and proof history, with truthful production-rendered states and mounted authorization/query boundaries. Phase verification passed 6/6; the single authorized browser owner passed with retries disabled. The audit records four non-blocking carry-forward items and does not claim a real purge, broad suite, hosted CI, or production behavior. See the [v1.57 requirements](milestones/v1.57-REQUIREMENTS.md), [audit](milestones/v1.57-MILESTONE-AUDIT.md), and [Phase 270 verification](milestones/v1.57-phases/270-review-one-evidence-snapshot-and-its-proof-history/270-VERIFICATION.md).
 - [x] **RED-INSPECT-01–03 (Phase 269, v1.56)** — Corrected generated exclusion inspection at the outer UPDATE boundary, retained complete branch lists and real drift, and kept malformed or ambiguous definitions unreadable. The generated-body owner passes 22 tests without app or database startup; the phase verifier passed 4/4. Full-suite, PostgreSQL, browser, and hosted-CI results are not claimed. See the [phase summary](milestones/v1.56-phases/269-redaction-inspection-correctness/269-01-SUMMARY.md), [verification](milestones/v1.56-phases/269-redaction-inspection-correctness/269-VERIFICATION.md), and [requirements](milestones/v1.56-REQUIREMENTS.md).
 - [x] **EXP-05–06, STORY-04–05, TRACE-02, VERIFY-02 (v1.55)** — Clarified Export outcomes in production and Storybook, verified the catalog and workflow links, and guarded scoped background history and downloads before access. See the [archived requirements](milestones/v1.55-REQUIREMENTS.md) and [audit](milestones/v1.55-MILESTONE-AUDIT.md).
 - [x] **RED-01–05 (v1.54)** — Completed the existing Redaction inspection task's production presentation, deterministic native screen/state and flow catalog, mounted schema/recheck proof, and selected browser evidence. All five requirements and the phase verification pass at their recorded scope; the audit is `tech_debt` with no requirement, integration, or flow blockers. Full suites, screenshots, 1440×900, and comprehensive accessibility are not claimed. The separate multiple-exclusion parser finding was corrected in v1.56; see [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md). See the [v1.54 archive](milestones/v1.54-REQUIREMENTS.md) and [audit](milestones/v1.54-MILESTONE-AUDIT.md).
@@ -260,7 +264,7 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ### Active
 
-v1.57 Evidence review is selected, and its six confirmed requirements are mapped to Phase 270 in the approved [ROADMAP.md](ROADMAP.md).
+No successor milestone is selected. Re-rank after the maintainer's v1.57 Storybook design-feedback review.
 
 
 ### Out of Scope
@@ -281,7 +285,7 @@ v1.57 Evidence review is selected, and its six confirmed requirements are mapped
 
 ## Context
 
-**Current state (v1.56 complete, 2026-12-05):** Phase 269 fixes generated exclusion inspection by splitting at the actual outer UPDATE boundary and comparing complete branch-local lists. Its phase verification passed 4/4, the focused presenter owner passed 22 tests, and planned Nyquist and security checks are complete. The milestone audit passed and the local archive is complete. Evidence review is the first ranked next recommendation and has not been selected; the CLI/API proposal remains dormant.
+**Current state (v1.57 complete, 2026-12-08):** Phase 270 completed the Evidence review task, and the local milestone audit found no requirement, integration, or flow blocker. The audit records four non-blocking owner/evidence limits. Nyquist validation is complete for requirement-specific scoped owners and the plan-authored security threats are closed. The approved Storybook design-feedback review remains the next handoff; no successor milestone has been selected. The CLI/API proposal remains dormant.
 
 **Admin delivery (v1.48,2026-11-13):** Phoenix LiveView/HEEx and example-only PhoenixStorybook now share production components/approved assets through complete existing jobs. Host authorizers and scope remain explicit; catalog projections are not credited as SQL/mutation proof. Actual required candidate CI and bounded source/pixel/goal reviews pass, with inherited quality notes retained. No captured-data model or trigger-backed boundary changed.
 
@@ -337,6 +341,10 @@ Standing research, verification, dependency and CI/CD policy: [Research and deli
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
+| Keep Retention's Evidence handoff subject-scoped and let the reviewer select the exact run | Retention and Evidence are separate jobs; silently choosing a run would hide which record is being reviewed | ✓ v1.57: the first-time path selects Offboarded Co after the generic `retention_run` handoff; the repeat path preserves its exact subject/reference |
+| Describe `Proven` as a recorded-snapshot result, not as proof of a real-world purge | Evidence records a snapshot; it does not independently prove purge completion, capture completeness, or absence of other activity | ✓ v1.57: copy and allowlisted projection are verified; no real purge or compliance outcome is claimed |
+| Share the Evidence presentation between mounted LiveView and static Storybook while keeping their proof boundaries separate | Static examples improve visual coverage without simulating authorization, database reads, route changes, or successful Retry | ✓ v1.57: mounted owners retain runtime behavior; Storybook examples are deterministic and inert |
+| Preserve the selected subject and exact reference through proof-history navigation and return to latest | Reviewers must be able to return to the same record instead of the entire subject family | ✓ v1.57: mounted checks and one bounded browser owner verify exact-reference return |
 | Parse generated Redaction policies at the actual outer UPDATE boundary | A nested primary-key ELSE is not evidence that the operation-level UPDATE arm exists; uncertain deployed SQL must remain unreadable | ✓ Phase 269: exact outer boundary regression and independent 4/4 phase verification; no database query |
 | Keep the Redaction healthy view focused on configured rules; show actionable exceptional states and route missing-trigger setup to Audit coverage | Empty groups and repeated match counts do not change the healthy task decision; rule comparison requires an installed trigger, while trigger setup belongs to Coverage | ✓ v1.54: accepted production presentation, eight native outcome examples, and selected mounted/browser receipts; parser question was separately tracked in SEED-009 and corrected in v1.56 |
 | Treat LiveView connection and explicit recheck as separate from automatic freshness | A WebSocket does not imply polling or a database read; a timestamp could promise freshness the page does not provide | ✓ v1.54: no background-refresh claim or “Last checked” label; recheck remains explicit |
@@ -472,4 +480,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-07 after v1.57 roadmap approval.*
+*Last updated: 2026-12-08 after v1.57 milestone closeout.*

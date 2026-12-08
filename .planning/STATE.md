@@ -2,38 +2,38 @@
 gsd_state_version: "1.0"
 milestone: v1.57
 milestone_name: Evidence review
-current_phase: 270
-current_phase_name: Review one Evidence snapshot and its proof history
-status: executing
-last_updated: "2026-12-08T01:43:24.657Z"
-last_activity: 2026-12-07
-last_activity_desc: Phase 270 execution started
-state_head: 7aa5ed93299aef6201925c22212ff0c769284e97
+status: Awaiting maintainer design review
+stopped_at: Milestone v1.57 is complete and archived locally. The live PhoenixStorybook design-feedback handoff is next; no successor milestone is selected.
+last_updated: "2026-12-08T16:25:38.198Z"
+last_activity: 2026-12-08
+last_activity_desc: Milestone v1.57 completed and archived
+state_head: 752baeb2905f051d47ef1cce995eab9d5035ffcb
 progress:
   total_phases: 1
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 0
-  percent: 0
+  completed_plans: 3
+  percent: 100
+closeout_type: override_closeout
+current_phase: null
+current_phase_name: null
 ---
 
 # Project State: Threadline
 
 ## Project Reference
 
-See [PROJECT](PROJECT.md), the approved [v1.57 requirements](REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The archived [v1.56 requirements](milestones/v1.56-REQUIREMENTS.md) and [v1.55 audit](milestones/v1.55-MILESTONE-AUDIT.md) retain prior scope and proof.
+See [PROJECT](PROJECT.md), the archived [v1.57 requirements](milestones/v1.57-REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The [v1.57 audit](milestones/v1.57-MILESTONE-AUDIT.md) retains closeout findings and proof limits.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Phase 270 — Review one Evidence snapshot and its proof history
+**Current focus:** Maintainer design feedback on the completed v1.57 Storybook slice; no next milestone selected
 
 ## Current Position
 
-Phase: 270 (Review one Evidence snapshot and its proof history) — EXECUTING
-Plan: 1 of 3 — execution sequence planned
-Status: Executing Phase 270 autonomously
-Last activity: 2026-12-07 — Phase 270 execution sequence planned and started
-
-Progress: [░░░░░░░░░░] 0%
+Phase: Milestone v1.57 complete
+Plan: —
+Status: Awaiting maintainer design review
+Last activity: 2026-12-08 — Milestone v1.57 completed and archived
 
 ## Performance Metrics
 
@@ -80,7 +80,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 
 ### Pending Todos
 
-- Keep Actor History and Evidence catalog follow-up visible on the rolling roadmap.
+- Keep Actor History follow-up visible on the rolling roadmap.
 - v1.54 is complete at its recorded scope: configured-rule meaning, distinct production-rendered states, the native task guide, mounted schema/recheck receipts and selected browser evidence. No policy defect, leak or compliance outcome is claimed.
 - Keep domain-clear adopter scenarios as a later candidate. Do not rename Acme or Globex without mapping a concrete job and expected coverage benefit.
 
@@ -113,16 +113,19 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | seeds | SEED-009 | closed by Phase 269's verified generated-policy parser correction | 2026-12-05 | v1.56 |
 | deferred_items | 266/deferred-items.md: multiple-exclusion parser finding | acknowledged; retained in SEED-009 | 2026-11-22 | v1.54 |
 | seeds | SEED-261125-gbu CLI/API proposal | dormant; acknowledged for carry-forward | 2026-12-05 | v1.55 |
+| deferred_items | Phase 270: non-blocking broad owner failures, stale Redaction sibling assertion, and attributed receipt limits. | Acknowledged for carry-forward; original phase evidence remains explicit | 2026-12-08 | v1.57 |
 
 The v1.53 closeout scan found zero open items and retained 85 acknowledgments (two newly acknowledged seeds and 83 carried forward). Historical details remain in the milestone archives; no item is claimed fixed.
 
 The v1.54 pre-close scan acknowledged four records: two halted predecessor quick tasks superseded by Quick 261120-o20, the then-dormant SEED-009 parser finding, and its Phase 266 deferred entry. SEED-009 was closed by the verified Phase 269 correction in v1.56; the v1.54 acknowledgement row remains historical. The scan was clear with 89 total acknowledgments (four new, 85 carried forward).
 
+The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through `audit-open acknowledge`, then reported zero open items and 90 acknowledged total (one newly acknowledged, 89 carried forward). The four audit tech-debt findings remain documented and are not claimed fixed.
+
 ## Session Continuity
 
-Last session: 2026-12-07
+Last session: 2026-12-08
 
-Stopped at: Phase 270 is in autonomous execution. Plans 01–03 are sequential; the user has approved milestone work through local closeout. The live Storybook review handoff follows verified completion.
+Stopped at: v1.57 Evidence review is complete and archived locally. Open the live PhoenixStorybook review handoff, capture design feedback, and then re-rank candidates. No successor milestone is selected.
 
 Resume from the [milestone assessment](threads/2026-12-07-milestone-next-step-v1.57-assessment.md),
 [selection note](research/2026-12-07-evidence-review-milestone-selection.md),
@@ -130,10 +133,10 @@ and [primary-source research](research/2026-12-07-evidence-review-primary-source
 
 ## Next Actor
 
-The GSD orchestrator continues Phase 270 Plans 01–03 autonomously. After phase
-verification and milestone closeout, hand the maintainer the live Storybook
-review route and phase-specific design questions. Preserve the existing
-post-archive UI, catalog, test, and planning edits, safety stops, and
+The maintainer reviews the live PhoenixStorybook Evidence stories and gives
+design feedback. After that feedback is captured, the GSD orchestrator re-ranks
+the rolling UI candidates; no next milestone is preselected. Preserve the
+existing post-archive UI, catalog, test, and planning edits, safety stops, and
 preview/database protections.
 
 ### Scope Limits and Carry-forwards
@@ -155,4 +158,6 @@ preview/database protections.
 
 ## Operator Next Steps
 
-- Continue the approved autonomous Phase 270 execution; no user action is needed until the live Storybook design-review handoff.
+- Review the live PhoenixStorybook Evidence stories using the routes handed off in chat.
+- After design feedback is captured, re-rank candidates before starting `$gsd-new-milestone`.
+- No next milestone is selected; no user action beyond the design review is needed before that ranking.
