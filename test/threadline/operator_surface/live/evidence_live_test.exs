@@ -503,6 +503,63 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "2026-05-26T12:05:00.000000Z"
       end
 
+      test "history and return to latest preserve the exact selected subject reference", %{
+        conn: conn
+      } do
+        reference = %{"run_id" => "walk-retention-offboarded-co"}
+
+        insert_evidence(
+          subject_ref: reference,
+          recorded_at: ~U[2026-05-26 12:00:00.000000Z],
+          summary_status: "completed"
+        )
+
+        insert_evidence(
+          subject_ref: reference,
+          recorded_at: ~U[2026-05-26 12:05:00.000000Z],
+          summary_status: "completed"
+        )
+
+        query =
+          URI.encode_query(%{
+            "subject" => "retention_run",
+            "subject_ref_json" => Jason.encode!(reference)
+          })
+
+        {:ok, view, latest_html} = live(conn, "/audit/evidence?#{query}")
+        assert latest_html =~ "walk-retention-offboarded-co"
+
+        view
+        |> element("a", "View proof history")
+        |> render_click()
+
+        history_query =
+          URI.encode_query(%{
+            "subject" => "retention_run",
+            "subject_ref_json" => Jason.encode!(reference),
+            "mode" => "history"
+          })
+
+        assert_patch(view, "/audit/evidence?#{history_query}")
+        assert render(view) =~ "Append-only history"
+        assert render(view) =~ "walk-retention-offboarded-co"
+
+        view
+        |> element("a", "Back to latest for retention_run")
+        |> render_click()
+
+        latest_query =
+          URI.encode_query(%{
+            "subject" => "retention_run",
+            "subject_ref_json" => Jason.encode!(reference),
+            "mode" => "latest"
+          })
+
+        assert_patch(view, "/audit/evidence?#{latest_query}")
+        assert render(view) =~ "Latest projection"
+        assert render(view) =~ "walk-retention-offboarded-co"
+      end
+
       test "scopes a successful no-match to the selected subject reference", %{conn: conn} do
         subject_ref_json = URI.encode_www_form(~s({"run_id":"missing-evidence-123"}))
 
