@@ -112,10 +112,11 @@ function evidenceStoryCatalogErrors(
   if (!route?.proofRefs?.some((reference) => reference.path === "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts")) {
     errors.push("route.evidence is missing its mounted route-state proof owner");
   }
-  if (!catalog?.proofRefs?.some((reference) =>
+  if (!catalog?.sourceRefs?.some((reference) =>
+    reference.id === "catalog-evidence-source-contract-owner" &&
     reference.path === "examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts" &&
     reference.locator === "Evidence flows and screens have canonical source ownership")) {
-    errors.push("resource.storybook is missing its source-contract proof owner");
+    errors.push("resource.storybook is missing its Evidence source-contract proof owner");
   }
 
   return errors;
@@ -1252,7 +1253,7 @@ test("Evidence flows and screens have canonical source ownership", () => {
   const scenario = inventory.scenarios.find((candidate: SemanticScenario) => candidate.id === "scenario.offboarded-co-retention-boundary");
   const sourceContract = inventory.resourceDispositions
     .find((resource: SemanticResource) => resource.id === "resource.storybook")
-    ?.proofRefs?.find((reference: SemanticReference) => reference.id === "proof-evidence-story-source-contract");
+    ?.sourceRefs?.find((reference: SemanticReference) => reference.id === "catalog-evidence-source-contract-owner");
   assert.ok(scenario);
   assert.ok(sourceContract);
   assert.equal(sourceContract.path, "examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts");
@@ -1264,7 +1265,7 @@ test("Evidence flows and screens have canonical source ownership", () => {
     const source = readFileSync(resolve(root, flowPath), "utf8");
     assert.match(source, /retention_run/);
     assert.match(source, /static presentation only/);
-    assert.match(source, /does not navigate, authorize, read repository data, or manage focus/);
+    assert.match(source, /does not navigate,\s*authorize, read\s*repository data, or manage focus/);
     assert.notDeepEqual(
       evidenceStoryCatalogErrors(authored.filter((path) => path !== flowPath), inventory),
       [],

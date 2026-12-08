@@ -400,7 +400,14 @@
         {"id":"source-evidence-7","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex","locator":"def my_evidence_authorize_fn(%{assigns: assigns}) do"},
         {"id":"source-evidence-8","path":"examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts","locator":"test(\"Evidence keeps selected subject/reference through latest and proof-history navigation\""},
         {"id":"source-evidence-9","path":"examples/threadline_phoenix/e2e/tests/operator-features.spec.ts","locator":"test(\"evidence overview shows all three verdicts\""},
-        {"id":"source-route-evidence-9","path":"lib/threadline/operator_surface/live/evidence_live.ex","locator":"copy_label=\"Copy subject ref\"","kind":"production-source"}
+        {"id":"source-route-evidence-9","path":"lib/threadline/operator_surface/live/evidence_live.ex","locator":"copy_label=\"Copy subject ref\"","kind":"production-source"},
+        {"id":"source-evidence-loading-sync","path":"lib/threadline/operator_surface/live/evidence_live.ex","locator":"def handle_params(params, uri, socket) do","kind":"production-source"},
+        {"id":"source-evidence-story-ordinary","path":"examples/threadline_phoenix/storybook/screens/evidence/ordinary.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory","kind":"storybook-screen"},
+        {"id":"source-evidence-story-no-match","path":"examples/threadline_phoenix/storybook/screens/evidence/no_match.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory","kind":"storybook-screen"},
+        {"id":"source-evidence-story-read-failure","path":"examples/threadline_phoenix/storybook/screens/evidence/read_failure.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.ReadFailureStory","kind":"storybook-screen"},
+        {"id":"source-evidence-story-capability-disabled","path":"examples/threadline_phoenix/storybook/screens/evidence/capability_disabled.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CapabilityDisabledStory","kind":"storybook-screen"},
+        {"id":"source-evidence-flow-first-review","path":"examples/threadline_phoenix/storybook/user_flows/evidence_first_review.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory","kind":"storybook-user-flow"},
+        {"id":"source-evidence-flow-repeat-review","path":"examples/threadline_phoenix/storybook/user_flows/evidence_repeat_review.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory","kind":"storybook-user-flow"}
       ],
       "proofRefs": [
         {"id":"proof-evidence-1","kind":"scenario-owner","path":"examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts","locator":"test(\"Phase251 Evidence recorded provenance\"","owner":"operator-route-states.spec.ts","limitation":"Mounted owner covers snapshot time/provenance labels, selected latest/history, no-match, full controlled-copy bytes and disabled host; owning live/DB tests prove exact pairs/privacy, read failure and Retry. No browser outage injection is claimed."},
@@ -412,10 +419,10 @@
       "surfaceType": "liveview",
       "routePattern": "/evidence",
       "uiCoverage": {
-        "empty": {"disposition":"mapped","description":"empty subject or reference results","sourceRefIds":["source-evidence-6"],"proofRefIds":["proof-evidence-1"]},
-        "loading": {"disposition":"mapped","description":"retry or query loading","sourceRefIds":["source-evidence-6"],"proofRefIds":["proof-evidence-2"]},
-        "error": {"disposition":"mapped","description":"unavailable and retry recovery","sourceRefIds":["source-evidence-6"],"proofRefIds":["proof-evidence-2"]},
-        "populated": {"disposition":"mapped","description":"ordinary verdict rows","sourceRefIds":["source-evidence-6"],"proofRefIds":["proof-evidence-2"]},
+        "empty": {"disposition":"mapped","description":"no evidence for the selected subject and reference","sourceRefIds":["source-evidence-story-no-match"],"proofRefIds":["proof-evidence-1"]},
+        "loading": {"disposition":"not_applicable","reason":"Evidence reads synchronously in handle_params/3, so this route has no rendered loading state.","sourceRefIds":["source-evidence-loading-sync"],"proofRefIds":[]},
+        "error": {"disposition":"mapped","description":"repository read failure and disabled host capability","sourceRefIds":["source-evidence-story-read-failure","source-evidence-story-capability-disabled"],"proofRefIds":["proof-evidence-2"]},
+        "populated": {"disposition":"mapped","description":"ordinary selected retention-run snapshot","sourceRefIds":["source-evidence-story-ordinary"],"proofRefIds":["proof-evidence-2"]},
         "partial": {"disposition":"mapped","description":"missing history is distinguished from missing current evidence","sourceRefIds":["source-evidence-6"],"proofRefIds":["proof-evidence-2"]},
         "overflow": {"disposition":"mapped","description":"long references and multiple proof rows","sourceRefIds":["source-evidence-6"],"proofRefIds":["proof-evidence-2"]},
         "zero-one-many": {"disposition":"mapped","description":"zero, one and many verdicts","sourceRefIds":["source-evidence-6"],"proofRefIds":["proof-evidence-2"]},
@@ -913,7 +920,18 @@
         {"id":"catalog-path-examples-threadline-phoenix-storybook-groups-index-exs","path":"examples/threadline_phoenix/storybook/groups/_.index.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.GroupsIndex do"},
         {"id":"storybook-backend","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook.ex","locator":"defmodule ThreadlinePhoenixWeb.Storybook do"},
         {"id":"storybook-wrapper","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Wrapper do"},
-        {"id":"storybook-link-adapter","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/components/link_adapter.ex","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Components.LinkAdapter do"}
+        {"id":"storybook-link-adapter","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/components/link_adapter.ex","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Components.LinkAdapter do"},
+        {"id":"catalog-source-evidence-fixture-ordinary","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/evidence_fixtures.ex","locator":"def ordinary do","kind":"fixture-source"},
+        {"id":"catalog-source-evidence-screen-ordinary","path":"examples/threadline_phoenix/storybook/screens/evidence/ordinary.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory","kind":"storybook-screen"},
+        {"id":"catalog-source-evidence-screen-no-match","path":"examples/threadline_phoenix/storybook/screens/evidence/no_match.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory","kind":"storybook-screen"},
+        {"id":"catalog-source-evidence-screen-read-failure","path":"examples/threadline_phoenix/storybook/screens/evidence/read_failure.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.ReadFailureStory","kind":"storybook-screen"},
+        {"id":"catalog-source-evidence-screen-capability-disabled","path":"examples/threadline_phoenix/storybook/screens/evidence/capability_disabled.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CapabilityDisabledStory","kind":"storybook-screen"},
+        {"id":"catalog-source-evidence-screen-index","path":"examples/threadline_phoenix/storybook/screens/_.index.exs","locator":"entry(\"evidence\")","kind":"storybook-index"},
+        {"id":"catalog-source-evidence-flow-first","path":"examples/threadline_phoenix/storybook/user_flows/evidence_first_review.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory","kind":"storybook-user-flow"},
+        {"id":"catalog-source-evidence-flow-first-index","path":"examples/threadline_phoenix/storybook/user_flows/_.index.exs","locator":"entry(\"evidence_first_review\")","kind":"storybook-index"},
+        {"id":"catalog-source-evidence-flow-repeat","path":"examples/threadline_phoenix/storybook/user_flows/evidence_repeat_review.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory","kind":"storybook-user-flow"},
+        {"id":"catalog-source-evidence-flow-repeat-index","path":"examples/threadline_phoenix/storybook/user_flows/_.index.exs","locator":"entry(\"evidence_repeat_review\")","kind":"storybook-index"},
+        {"id":"catalog-evidence-source-contract-owner","path":"examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts","locator":"Evidence flows and screens have canonical source ownership","kind":"proof-owner","owner":"operator-route-evidence.test.ts","limitation":"source links only; no mounted navigation, authorization, data read, or focus proof."}
       ]
     },
     {
@@ -2797,6 +2815,7 @@
         "evidenceRun": "walk-retention-offboarded-co",
         "routeIds": [
           "route.retention",
+          "route.evidence",
           "route.timeline"
         ]
       },
@@ -2826,6 +2845,16 @@
           "id": "src.offboarded-co-retention-boundary.3",
           "path": "examples/threadline_phoenix/test/threadline_phoenix/demo_contract_test.exs",
           "locator": "test \"offboarded-co audit footprint purged with manifest retention evidence\""
+        },
+        {
+          "id": "src.offboarded-co-evidence-first-flow",
+          "path": "examples/threadline_phoenix/storybook/user_flows/evidence_first_review.story.exs",
+          "locator": "defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory"
+        },
+        {
+          "id": "src.offboarded-co-evidence-repeat-flow",
+          "path": "examples/threadline_phoenix/storybook/user_flows/evidence_repeat_review.story.exs",
+          "locator": "defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory"
         }
       ],
       "fixtureRefs": [
@@ -2838,6 +2867,11 @@
           "id": "fixture.offboarded-co-retention-boundary.2",
           "path": "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/retention_tail.ex",
           "locator": "@earliest_other_org_epoch_offset_days 21"
+        },
+        {
+          "id": "fixture.offboarded-co-evidence-story",
+          "path": "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/evidence_fixtures.ex",
+          "locator": "def ordinary do"
         }
       ],
       "proofRefs": [
