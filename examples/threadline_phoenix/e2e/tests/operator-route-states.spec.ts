@@ -1096,7 +1096,14 @@ test("Evidence keeps selected subject/reference through latest and proof-history
   const normalizedLabels = historyLabels.map((label) => label.replace(/\s+/g, " ").trim());
   expect(normalizedLabels).toEqual(expect.arrayContaining(["Proven Completed", "Proven Running", "Proven Queued"]));
   await expect(page.getByTestId("evidence-claim-boundary")).toContainText("recorded snapshot");
-  await expect(page.getByTestId("evidence-claim-boundary")).toContainText("do not establish overall capture completeness");
+  const claimBoundary = page.getByTestId("evidence-claim-boundary");
+  await expect(claimBoundary).toContainText("applies only to the recorded snapshot");
+  await expect(claimBoundary).toContainText(
+    "does not independently establish purge completion, complete capture, or absence of other activity",
+  );
+  await expect(claimBoundary).toContainText(
+    "Latest projection and append-only history describe recorded Threadline evidence",
+  );
 
   const renderedHistory = await page.locator("#tl-main").evaluate((root) => {
     const values = [root.textContent ?? ""];
