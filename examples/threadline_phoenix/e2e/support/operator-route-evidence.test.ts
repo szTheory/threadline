@@ -30,9 +30,30 @@ const requiredExportStoryPaths = [
   "examples/threadline_phoenix/storybook/sections/exports/scoped_unavailable.story.exs",
   "examples/threadline_phoenix/storybook/user_flows/operator_export_status.story.exs",
 ] as const;
+const requiredEvidenceStoryPaths = [
+  "examples/threadline_phoenix/storybook/screens/evidence/ordinary.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/no_match.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/read_failure.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/capability_disabled.story.exs",
+  "examples/threadline_phoenix/storybook/user_flows/evidence_first_review.story.exs",
+  "examples/threadline_phoenix/storybook/user_flows/evidence_repeat_review.story.exs",
+] as const;
 type StoryCatalogInventory = {
-  surfaces?: Array<{ routeId?: string; sourceRefs?: SemanticReference[] }>;
-  resourceDispositions?: Array<{ id?: string; sourceRefs?: SemanticReference[] }>;
+  surfaces?: Array<{
+    routeId?: string;
+    jobId?: string;
+    sourceRefs?: SemanticReference[];
+    proofRefs?: SemanticReference[];
+    uiCoverage?: Record<string, SemanticCoverage>;
+  }>;
+  resourceDispositions?: Array<{ id?: string; sourceRefs?: SemanticReference[]; proofRefs?: SemanticReference[] }>;
+  scenarios?: Array<{
+    id?: string;
+    selection?: { routeIds?: string[] };
+    fixtureRefs?: SemanticReference[];
+    sourceRefs?: SemanticReference[];
+  }>;
+  storybook?: Array<{ id?: string; path?: string; locator?: string; limitation?: string }>;
 };
 function exportStoryCatalogErrors(
   authoredPaths: readonly string[],
@@ -50,6 +71,51 @@ function exportStoryCatalogErrors(
     if (!catalog?.sourceRefs?.some((reference) => reference.path === path)) {
       errors.push(`resource.storybook is missing Export story reference ${path}`);
     }
+  }
+
+  return errors;
+}
+function evidenceStoryCatalogErrors(
+  authoredPaths: readonly string[],
+  inventory: StoryCatalogInventory,
+): string[] {
+  const errors: string[] = [];
+  const route = inventory.surfaces?.find((surface) => surface.routeId === "route.evidence");
+  const catalog = inventory.resourceDispositions?.find((resource) => resource.id === "resource.storybook");
+  const scenario = inventory.scenarios?.find((candidate) => candidate.id === "scenario.offboarded-co-retention-boundary");
+
+  for (const path of requiredEvidenceStoryPaths) {
+    if (!authoredPaths.includes(path)) errors.push(`missing required Evidence story ${path}`);
+    if (!route?.sourceRefs?.some((reference) => reference.path === path)) {
+      errors.push(`route.evidence is missing Evidence story reference ${path}`);
+    }
+    if (!catalog?.sourceRefs?.some((reference) => reference.path === path)) {
+      errors.push(`resource.storybook is missing Evidence story reference ${path}`);
+    }
+  }
+
+  if (route?.jobId !== "job.operator-evidence-review") errors.push("route.evidence is not linked to the Evidence review job");
+  if (!scenario?.selection?.routeIds?.includes("route.evidence")) {
+    errors.push("Offboarded Co retention scenario is missing the Evidence review route");
+  }
+  if (!scenario?.fixtureRefs?.some((reference) =>
+    reference.path === "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/evidence_fixtures.ex" &&
+    reference.locator === "def ordinary do")) {
+    errors.push("Offboarded Co retention scenario is missing the Evidence Storybook fixture reference");
+  }
+
+  const loading = route?.uiCoverage?.loading;
+  if (loading?.disposition !== "not_applicable" || !loading.reason?.includes("synchronously in handle_params/3")) {
+    errors.push("Evidence loading coverage must explain that the route reads synchronously in handle_params/3");
+  }
+
+  if (!route?.proofRefs?.some((reference) => reference.path === "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts")) {
+    errors.push("route.evidence is missing its mounted route-state proof owner");
+  }
+  if (!catalog?.proofRefs?.some((reference) =>
+    reference.path === "examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts" &&
+    reference.locator === "Evidence flows and screens have canonical source ownership")) {
+    errors.push("resource.storybook is missing its source-contract proof owner");
   }
 
   return errors;
@@ -1172,6 +1238,37 @@ test("Export stories and task guide survive independent source and inventory omi
       exportStoryCatalogErrors(authored.filter((path) => path !== requiredPath), missingInventoryReference),
       [],
       `joint source and inventory omission must fail for ${requiredPath}`,
+    );
+  }
+});
+
+test("Evidence flows and screens have canonical source ownership", () => {
+  const storybookRoot = resolve(root, "examples/threadline_phoenix/storybook");
+  const authored = authoredStoryPaths(storybookRoot);
+  const inventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
+
+  assert.deepEqual(evidenceStoryCatalogErrors(authored, inventory), []);
+
+  const scenario = inventory.scenarios.find((candidate: SemanticScenario) => candidate.id === "scenario.offboarded-co-retention-boundary");
+  const sourceContract = inventory.resourceDispositions
+    .find((resource: SemanticResource) => resource.id === "resource.storybook")
+    ?.proofRefs?.find((reference: SemanticReference) => reference.id === "proof-evidence-story-source-contract");
+  assert.ok(scenario);
+  assert.ok(sourceContract);
+  assert.equal(sourceContract.path, "examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts");
+  assert.equal(sourceContract.locator, "Evidence flows and screens have canonical source ownership");
+  assert.match(sourceContract.limitation ?? "", /source links only; no mounted navigation, authorization, data read, or focus proof/);
+
+  const flowPaths = requiredEvidenceStoryPaths.filter((path) => path.includes("/user_flows/"));
+  for (const flowPath of flowPaths) {
+    const source = readFileSync(resolve(root, flowPath), "utf8");
+    assert.match(source, /retention_run/);
+    assert.match(source, /static presentation only/);
+    assert.match(source, /does not navigate, authorize, read repository data, or manage focus/);
+    assert.notDeepEqual(
+      evidenceStoryCatalogErrors(authored.filter((path) => path !== flowPath), inventory),
+      [],
+      `authored-story omission must fail for ${flowPath} while inventory remains intact`,
     );
   }
 });
