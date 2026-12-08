@@ -20,6 +20,7 @@ test.beforeEach(async ({ page }, info) => {
       info.title === "Phase250 fonts and brand boundaries" && info.project.name === "desktop-chromium") return;
   if ([
     "Evidence keeps selected subject/reference through latest and proof-history navigation",
+    "Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
     "Timeline delayed query exposes pending then real empty result with a long unbroken filter",
     "Timeline export reaches protected download and returns to its committed search",
     "Timeline keeps populated query identity while an applied replacement is pending",
@@ -1141,6 +1142,82 @@ test("Evidence keeps selected subject/reference through latest and proof-history
     await expect(support.locator("#tl-main")).not.toContainText("Evidence is unavailable for this selection. Retry the read");
   } finally {
     await supportContext.close();
+  }
+});
+
+test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes", async ({ page }) => {
+  await login(page);
+  await page.setViewportSize({ width: 320, height: 900 });
+
+  const expectedReference = JSON.stringify({ run_id: "walk-retention-offboarded-co" });
+  const expectVisibleKeyboardFocus = async (target: Locator) => {
+    await expect(target).toBeFocused();
+    const focus = await target.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        visible: element.matches(":focus-visible"),
+        ring:
+          style.boxShadow !== "none" ||
+          (style.outlineStyle !== "none" && style.outlineWidth !== "0px"),
+      };
+    });
+    expect(focus.visible).toBe(true);
+    expect(focus.ring).toBe(true);
+  };
+
+  for (const theme of ["dark", "light"] as const) {
+    await page.goto("/audit/evidence");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+
+    const shell = page.getByTestId("operator-nav-shell");
+    const panel = shell.locator(".tl-shell-nav__panel");
+    if (!(await panel.isVisible())) await shell.locator(".tl-shell-nav__toggle").click();
+    const themeButton = page
+      .getByTestId("operator-nav-group-theme")
+      .getByRole("button", { name: theme === "dark" ? "Dark" : "Light", exact: true });
+    await themeButton.click();
+    await expect(page.locator(".threadline-ui")).toHaveAttribute("data-tl-theme", theme);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+    const latestCard = page
+      .locator(".tl-record-card")
+      .filter({ has: page.locator('code[title*="walk-retention-offboarded-co"]') });
+    await expect(latestCard).toHaveCount(1);
+    const selectedReference = await latestCard.locator("code.tl-secondary-ref").getAttribute("data-tl-copy");
+    expect(selectedReference).toBe(expectedReference);
+
+    const history = latestCard.getByRole("link", { name: "View proof history", exact: true });
+    await phase250FocusByKeyboard(page, history);
+    await expectVisibleKeyboardFocus(history);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => new URL(page.url()).searchParams.get("mode")).toBe("history");
+    const historyUrl = new URL(page.url());
+    expect(historyUrl.pathname).toBe("/audit/evidence");
+    expect(historyUrl.searchParams.get("subject")).toBe("retention_run");
+    expect(historyUrl.searchParams.get("subject_ref_json")).toBe(expectedReference);
+
+    const latest = page.getByRole("link", { name: "Back to latest for Retention run", exact: true });
+    await expect(latest).toBeVisible();
+    await phase250FocusByKeyboard(page, latest);
+    await expectVisibleKeyboardFocus(latest);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => new URL(page.url()).searchParams.get("mode")).toBe("latest");
+    const latestUrl = new URL(page.url());
+    expect(latestUrl.pathname).toBe("/audit/evidence");
+    expect(latestUrl.searchParams.get("subject")).toBe("retention_run");
+    expect(latestUrl.searchParams.get("subject_ref_json")).toBe(expectedReference);
+
+    const longReference = JSON.stringify({ run_id: `missing-evidence-${"x".repeat(140)}` });
+    await page.goto(
+      `/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(longReference)}`,
+    );
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+    await expect(
+      page.getByRole("heading", { name: "No Threadline evidence for this selection", exact: true }),
+    ).toBeVisible();
+    const longReferenceValue = page.locator(".tl-evidence__workflow-summary code.tl-secondary-ref");
+    await expect(longReferenceValue).toHaveText(longReference);
+    await expect(longReferenceValue).toHaveAttribute("title", longReference);
+    await expectNoHorizontalOverflow(page);
   }
 });
 
