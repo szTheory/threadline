@@ -3402,6 +3402,23 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert story |> source_doc() =~ "EvidenceLive.presentation/1"
     end
 
+    static_flows = [
+      ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory,
+      ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory
+    ]
+
+    for html <-
+          Enum.map(
+            story_cases,
+            fn {story, _expected} -> render_story(story) end
+          ) ++ Enum.map(static_flows, &render_story/1) do
+      application_links =
+        Regex.scan(~r/<a\b[^>]*\bhref="\/audit[^"]*"[^>]*>/, html)
+        |> Enum.map(&hd/1)
+
+      assert Enum.all?(application_links, &Regex.match?(~r/\binert(?:\s|=|>)/, &1))
+    end
+
     ordinary_html =
       render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory)
 

@@ -15,6 +15,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:default_limit, :integer, required: true)
     attr(:streamed, :boolean, default: true)
     attr(:table_id, :string, default: "retention-runs")
+    attr(:static_preview, :boolean, default: false)
     slot(:notice)
     slot(:preview_action)
     slot(:review_action)
@@ -48,7 +49,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <section class="tl-retention-section" aria-labelledby={"#{@table_id}-history-title"}>
           <div class="tl-retention-section__header">
             <h2 id={"#{@table_id}-history-title"} class="tl-retention-section__title">Recent runs</h2>
-            <UI.Actions.link :if={@retention_actions.evidence_path} navigate={@retention_actions.evidence_path}>
+            <UI.Actions.link
+              :if={@retention_actions.evidence_path}
+              navigate={@retention_actions.evidence_path}
+              inert={@static_preview}
+            >
               Review evidence
             </UI.Actions.link>
           </div>

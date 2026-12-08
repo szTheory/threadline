@@ -124,6 +124,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           request={@request}
           exports_enabled={@exports_enabled}
           form_error={@form_error}
+          static_preview={@static_preview}
         />
 
         <p class="tl-hint" data-testid="evidence-claim-boundary">
@@ -146,6 +147,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
           descriptor={Unsupported.descriptor(:evidence_unavailable)}
           base_path={@base_path}
+          static_preview={@static_preview}
         />
       <% end %>
       """
@@ -207,6 +209,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                     <.link
                       :if={show_history_link?(@request)}
                       patch={history_path(@base_path, row.subject, row.subject_ref_json)}
+                      inert={@static_preview}
                       class="tl-button tl-button--compact tl-button--secondary"
                     >
                       <Threadline.OperatorSurface.Components.Icon.icon name={:history} class="tl-button__icon" />
@@ -228,12 +231,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 <.link
                   :if={show_subject_link?(@request)}
                   patch={subject_path(@base_path, group.title)}
+                  inert={@static_preview}
                   class="tl-link tl-link--deep"
                 >
                   Filter to subject
                 </.link>
                 <%= if action = support_action(@base_path, group.title) do %>
-                  <UI.Actions.link href={action.path}><%= action.label %></UI.Actions.link>
+                  <UI.Actions.link href={action.path} inert={@static_preview}><%= action.label %></UI.Actions.link>
                 <% end %>
               </footer>
             </section>
@@ -472,6 +476,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <.link
             :if={@request.mode == :history and @request.subject}
             patch={latest_path(@base_path, @request.subject, @request.subject_ref)}
+            inert={@static_preview}
             class="tl-button tl-button--compact tl-button--secondary"
           >
             <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_left} class="tl-button__icon" />
@@ -480,6 +485,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <.link
             :if={@carry_path}
             navigate={@carry_path}
+            inert={@static_preview}
             class="tl-button tl-button--compact tl-button--secondary"
           >
             <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />

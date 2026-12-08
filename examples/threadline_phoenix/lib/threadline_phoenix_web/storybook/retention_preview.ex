@@ -35,6 +35,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
           default_limit={@scene.default_limit}
           streamed={@scene.streamed}
           table_id={@scene.table_id}
+          static_preview
         >
           <:preview_action>
             <UI.Actions.button variant={if @scene.preview_state == :ready, do: "secondary", else: "primary"} disabled>
