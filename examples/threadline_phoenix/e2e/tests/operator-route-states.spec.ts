@@ -1149,7 +1149,11 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
   await login(page);
   await page.setViewportSize({ width: 320, height: 900 });
 
-  const expectedReference = JSON.stringify({ run_id: "walk-retention-offboarded-co" });
+  const expectedReference = {
+    run_id: "walk-retention-offboarded-co",
+    org_slug: "offboarded-co",
+    organization_id: "93cba30e-e2d5-5d95-9c50-7023f4c3eda5",
+  };
   const expectVisibleKeyboardFocus = async (target: Locator) => {
     await expect(target).toBeFocused();
     const focus = await target.evaluate((element) => {
@@ -1183,7 +1187,8 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
       .filter({ has: page.locator('code[title*="walk-retention-offboarded-co"]') });
     await expect(latestCard).toHaveCount(1);
     const selectedReference = await latestCard.locator("code.tl-secondary-ref").getAttribute("data-tl-copy");
-    expect(selectedReference).toBe(expectedReference);
+    expect(selectedReference).not.toBeNull();
+    expect(JSON.parse(selectedReference!)).toEqual(expectedReference);
 
     const history = latestCard.getByRole("link", { name: "View proof history", exact: true });
     await phase250FocusByKeyboard(page, history);
@@ -1193,7 +1198,7 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
     const historyUrl = new URL(page.url());
     expect(historyUrl.pathname).toBe("/audit/evidence");
     expect(historyUrl.searchParams.get("subject")).toBe("retention_run");
-    expect(historyUrl.searchParams.get("subject_ref_json")).toBe(expectedReference);
+    expect(historyUrl.searchParams.get("subject_ref_json")).toBe(selectedReference);
 
     const latest = page.getByRole("link", { name: "Back to latest for Retention run", exact: true });
     await expect(latest).toBeVisible();
@@ -1204,7 +1209,7 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
     const latestUrl = new URL(page.url());
     expect(latestUrl.pathname).toBe("/audit/evidence");
     expect(latestUrl.searchParams.get("subject")).toBe("retention_run");
-    expect(latestUrl.searchParams.get("subject_ref_json")).toBe(expectedReference);
+    expect(latestUrl.searchParams.get("subject_ref_json")).toBe(selectedReference);
 
     const longReference = JSON.stringify({ run_id: `missing-evidence-${"x".repeat(140)}` });
     await page.goto(
