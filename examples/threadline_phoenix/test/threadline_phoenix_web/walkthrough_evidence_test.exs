@@ -23,8 +23,24 @@ defmodule ThreadlinePhoenixWeb.WalkthroughEvidenceTest do
       subject_ref = retention_run_subject_ref()
       run_id = subject_ref["run_id"]
 
+      retention_conn = admin_conn() |> get(~p"/audit/policy/retention")
+      retention_html = html_response(retention_conn, 200)
+      assert retention_html =~ "Review evidence"
+      assert retention_html =~ ~s|href="/audit/evidence?subject=retention_run"|
+      refute retention_html =~ "subject_ref_json="
+
+      # Retention's handoff selects the subject family only. The admin chooses the
+      # seeded Offboarded Co run from the Evidence subject view by its exact reference.
+      subject_evidence_conn =
+        retention_conn
+        |> get(~p"/audit/evidence?#{%{subject: "retention_run"}}")
+
+      subject_evidence_html = html_response(subject_evidence_conn, 200)
+      assert subject_evidence_html =~ "Evidence scope"
+      assert subject_evidence_html =~ "retention_run"
+
       evidence_conn =
-        admin_conn()
+        subject_evidence_conn
         |> get(
           ~p"/audit/evidence?#{%{subject: "retention_run", subject_ref_json: Jason.encode!(subject_ref)}}"
         )

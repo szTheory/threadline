@@ -102,7 +102,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             />
 
             <p class="tl-hint" data-testid="evidence-claim-boundary">
-              “Proven” applies only to the recorded snapshot. Latest projection and append-only history describe recorded Threadline evidence; they do not establish overall capture completeness or the absence of unrecorded activity.
+              “Proven” applies only to the recorded snapshot. It does not independently establish purge completion, complete capture, or absence of other activity. Latest projection and append-only history describe recorded Threadline evidence.
             </p>
 
             <p class="tl-hint" data-testid="evidence-provenance-boundary">
@@ -445,11 +445,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <UI.Display.cluster>
           <.link
             :if={@request.mode == :history and @request.subject}
-            patch={subject_path(@base_path, @request.subject)}
+            patch={latest_path(@base_path, @request.subject, @request.subject_ref)}
             class="tl-button tl-button--compact tl-button--secondary"
           >
             <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_left} class="tl-button__icon" />
-            Back to latest for <%= @request.subject %>
+            Back to latest for <%= evidence_subject_label(@request.subject) %>
           </.link>
           <.link
             :if={@carry_path}
@@ -472,6 +472,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp evidence_mode_label(:history), do: "Append-only history"
     defp evidence_mode_label(_mode), do: "Latest projection"
+
+    defp evidence_subject_label("retention_run"), do: "Retention run"
+    defp evidence_subject_label(subject), do: subject
 
     defp evidence_scope_label(%{subject: nil}), do: "All evidence subjects"
     defp evidence_scope_label(%{subject: subject, subject_ref: nil}), do: subject
@@ -505,6 +508,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp support_action(_base_path, _subject), do: nil
 
     defp subject_path(base_path, subject), do: "#{base_path}/evidence?subject=#{subject}"
+
+    defp latest_path(base_path, subject, subject_ref) do
+      params = %{
+        "subject" => subject,
+        "subject_ref_json" => Jason.encode!(subject_ref),
+        "mode" => "latest"
+      }
+
+      "#{base_path}/evidence?#{URI.encode_query(params)}"
+    end
 
     defp carry_to_exports_path(base_path, %{subject: nil}, true) when is_binary(base_path),
       do: nil

@@ -497,7 +497,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           )
 
         assert html =~ "Viewing append-only proof history for one evidence subject reference."
-        assert html =~ "Back to latest for retention_run"
+        assert html =~ "Back to latest for Retention run"
         assert html =~ "May 26, 12:05 PM UTC"
         assert html =~ "May 26, 12:00 PM UTC"
         assert html =~ "2026-05-26T12:05:00.000000Z"
@@ -528,6 +528,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, view, latest_html} = live(conn, "/audit/evidence?#{query}")
         assert latest_html =~ "walk-retention-offboarded-co"
+        assert latest_html =~ "purge completion, complete capture, or absence of other activity"
 
         view
         |> element("a", "View proof history")
@@ -545,7 +546,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert render(view) =~ "walk-retention-offboarded-co"
 
         view
-        |> element("a", "Back to latest for retention_run")
+        |> element("a", "Back to latest for Retention run")
         |> render_click()
 
         latest_query =
