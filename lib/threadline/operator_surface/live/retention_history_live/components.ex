@@ -79,7 +79,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <div class="tl-retention-section__header">
             <div>
               <h2 id={"#{@table_id}-history-title"} class="tl-retention-section__title">Recent cleanups</h2>
-              <p class="tl-retention-section__description">Logged by Threadline each time one runs.</p>
+              <p class="tl-retention-section__description">Logged by Threadline each time a cleanup runs.</p>
             </div>
           </div>
           <%= case @runs_state do %>
