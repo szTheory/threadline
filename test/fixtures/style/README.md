@@ -22,6 +22,8 @@ Placeholders inside a retention section no longer carry the base empty-state mar
 
 The retention tables now fix only their first two column widths (22% and 15%), because the run table gained "Deleted before" and "Started by" columns and the other columns share the rest. The run table adds `tl-table--retention-runs` to fix columns three to five and leave the cleanup ID the remaining width. Recorded/Started and Outcome/Status still line up across the two tables.
 
+The "Delete old audit history" section header now spans the section, so its Estimate deletions action sits at the right edge instead of beside the title.
+
 ## Updating
 
 Only an intentional change to the rendered CSS may update this file. Phase 239 changed decorative Home card kickers from accent styling to neutral tokens, as required by the approved UI contract. That historical responsive follow-up retained the 32px Home lead on mobile, wrapped long active-filter values in a compact rectangular treatment, and kept Timeline fact cards at two columns on tablet before restoring three columns on wide desktop. The current Phase251 heading change supersedes that historical 32px exception. Phase 240 keeps row-history and investigation evidence immediate and puts clipboard status in normal flow so success and recovery messages do not cover values or controls.

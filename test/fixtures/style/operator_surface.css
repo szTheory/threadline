@@ -1041,6 +1041,12 @@
     justify-items: start;
   }
 
+  /* The section left-aligns its children; the header still spans the section so
+     its action sits at the far edge instead of beside the title. */
+  .tl-retention-section--deletion > .tl-retention-section__header {
+    inline-size: 100%;
+  }
+
   .tl-retention-section__header {
     display: flex;
     align-items: flex-start;

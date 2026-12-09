@@ -75,7 +75,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           </div>
           <UI.Display.kv data-testid="retention-settings">
             <:item :if={@cleanup_mode} key="Automatic cleanup">
-              {automatic_cleanup_label(@cleanup_mode)}
+              <span class={["tl-chip", automatic_cleanup_modifier(@cleanup_mode)]}>{automatic_cleanup_label(@cleanup_mode)}</span>
             </:item>
             <:item :if={@window_label} key="Keeps history for">{@window_label}</:item>
             <:item :if={@cleanup_mode == :scheduled and @interval_label} key="Runs">
@@ -302,6 +302,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp safe_failure_category("disabled"), do: "policy disabled"
     defp safe_failure_category("Abandoned"), do: "abandoned"
     defp safe_failure_category(_), do: "prune error"
+
+    defp automatic_cleanup_modifier(:scheduled), do: "tl-chip--success"
+    defp automatic_cleanup_modifier(_off_or_stopped), do: "tl-chip--danger"
 
     defp automatic_cleanup_label(:scheduled), do: "On"
     defp automatic_cleanup_label(:off), do: "Off"

@@ -43,7 +43,17 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
           next_run_label={Map.get(@scene, :next_run_label)}
           saved_results={Map.get(@scene, :saved_results)}
           static_preview
-        />
+        >
+          <%!-- The mounted page fills these slots with live buttons. The static
+                preview shows the same controls without handlers, so a scene
+                with deletion shown never renders an empty section. --%>
+          <:preview_action>
+            <button type="button" class="tl-button tl-button--secondary">Estimate deletions</button>
+          </:preview_action>
+          <:review_action>
+            <button type="button" class="tl-button tl-button--primary">Review and confirm</button>
+          </:review_action>
+        </Components.retention_page>
       <% end %>
     </.operator_screen>
     """

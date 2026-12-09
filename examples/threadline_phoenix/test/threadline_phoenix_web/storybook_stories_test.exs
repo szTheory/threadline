@@ -3681,6 +3681,20 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "ask your developers to check the app logs"
   end
 
+  test "a static retention preview that shows deletion also shows its controls" do
+    health = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory)
+    start = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory)
+
+    # The failed step shows deletion so an administrator can start another cleanup.
+    assert health =~ "Estimate deletions"
+    assert start =~ "Estimate deletions"
+    assert start =~ "Review and confirm"
+
+    # Static controls carry no handlers.
+    refute start =~ "phx-click=\"preview_retention\""
+    refute start =~ "phx-click=\"open_prune_modal\""
+  end
+
   test "Audit cleanup flows each cover one job with static, source-bound copy" do
     flows = [
       {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory,

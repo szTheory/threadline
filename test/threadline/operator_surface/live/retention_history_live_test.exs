@@ -1299,6 +1299,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
+        assert html =~ "tl-chip--success"
         assert html =~ "Keeps history for"
         assert html =~ "90 days"
         assert html =~ "Every day"
@@ -1313,6 +1314,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live_retention(conn)
 
         assert html =~ "Not running"
+        assert html =~ "tl-chip--danger"
         assert html =~ "until your app starts the cleanup job"
         refute html =~ "Next cleanup"
         refute html =~ "Estimate deletions"
@@ -1326,6 +1328,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~
                  "Threadline is not deleting audit history until your developers turn cleanup on."
+
+        assert html =~ "tl-chip--danger"
 
         # Nothing was ever recorded and nothing will run, so there is no log to show.
         refute html =~ "Recent cleanups"
