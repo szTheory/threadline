@@ -79,7 +79,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <div>
               <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Saved results</h2>
               <p :if={@saved_results.state == :loaded} class="tl-retention-section__description">
-                Saved by your app, not linked to the cleanups above.
+                Kept on purpose. Not every cleanup has one.
               </p>
             </div>
             <UI.Actions.link
@@ -94,12 +94,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <% :loaded -> %>
               <ul class="tl-retention-saved" data-testid="retention-saved-results">
                 <li :for={row <- @saved_results.rows} class="tl-retention-saved__row">
-                  <span class="tl-retention-saved__result">
-                    <span>{row.proof_label}</span>
-                    <span class={["tl-chip", Presentation.status_modifier(row.verdict_status)]}>
-                      {Presentation.status_label(row.verdict_status)}
-                    </span>
-                  </span>
+                  <span class="tl-retention-saved__result">{row.proof_label}</span>
                   <span class="tl-retention-saved__ref">
                     <UI.Display.ref value={row.subject_ref} display_value={EvidenceLive.reference_label(row.subject_ref)} copy_label="Copy reference" title={row.subject_ref_json} inline />
                   </span>
@@ -119,7 +114,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <% :empty -> %>
               <UI.Data.empty_state variant="never" role="status">
                 <:title>No saved results</:title>
-                Your app chooses when to save one.
+                Cleanups don't save one automatically.
               </UI.Data.empty_state>
             <% :error -> %>
               <UI.Data.error_state>

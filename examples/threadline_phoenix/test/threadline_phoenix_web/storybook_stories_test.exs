@@ -3639,8 +3639,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     [saved_section | _] = String.split(saved_and_after, "</ul>", parts: 2)
     refute saved_section =~ "Show full reference"
     refute saved_section =~ "Recording details"
+    refute saved_section =~ "Proven"
     assert saved_section =~ "View result for"
-    assert html =~ "Saved by your app, not linked to the cleanups above."
+    assert html =~ "Kept on purpose. Not every cleanup has one."
     assert html =~ "walk-retention-offboarded-co"
     refute html =~ "Browse cleanup evidence"
     refute html =~ "Saved cleanup results"

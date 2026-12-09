@@ -1240,8 +1240,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ "Saved results"
         assert html =~ "No saved results"
-        refute html =~ "not linked to the cleanups above"
-        assert html =~ "Your app chooses when to save one."
+        refute html =~ "Not every cleanup has one"
+        assert html =~ "save one automatically"
         refute html =~ "See all saved results"
       end
 
@@ -1273,9 +1273,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "oldest-run"
         assert html =~ "See all saved results"
         assert html =~ ~s|href="/audit/evidence?subject=retention_run"|
-        assert html =~ "Saved by your app, not linked to the cleanups above."
+        assert html =~ "Kept on purpose. Not every cleanup has one."
         refute html =~ "Show full reference"
         refute html =~ "Recording details"
+        refute html =~ "Proven"
         assert html =~ "View result for"
         assert html =~ "/audit/evidence?subject=retention_run&amp;subject_ref_json="
 
