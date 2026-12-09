@@ -694,6 +694,10 @@
     font-size: var(--tl-font-size-dense);
   }
 
+  .tl-table--compact .tl-link {
+    font-size: inherit;
+  }
+
   .tl-table__date,
   .tl-table__number {
     font-variant-numeric: tabular-nums;

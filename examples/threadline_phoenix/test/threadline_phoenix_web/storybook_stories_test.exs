@@ -3633,10 +3633,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "Threadline deletes audit history older than 30 days"
     assert html =~ "Saved results"
     refute html =~ "See all saved results"
-    assert html =~ "tl-retention-saved__row"
+    assert html =~ ~s|data-label="Saved"|
 
     [_before, saved_and_after] = String.split(html, "retention-saved-results", parts: 2)
-    [saved_section | _] = String.split(saved_and_after, "</ul>", parts: 2)
+    [saved_section | _] = String.split(saved_and_after, "</table>", parts: 2)
     refute saved_section =~ "Show full reference"
     refute saved_section =~ "Recording details"
     refute saved_section =~ "Proven"

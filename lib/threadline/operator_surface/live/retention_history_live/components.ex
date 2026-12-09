@@ -92,25 +92,41 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           </div>
           <%= case @saved_results.state do %>
             <% :loaded -> %>
-              <ul class="tl-retention-saved" data-testid="retention-saved-results">
-                <li :for={row <- @saved_results.rows} class="tl-retention-saved__row">
-                  <span class="tl-retention-saved__result">{row.proof_label}</span>
-                  <span class="tl-retention-saved__ref">
-                    <UI.Display.ref value={row.subject_ref} display_value={EvidenceLive.reference_label(row.subject_ref)} copy_label="Copy reference" title={row.subject_ref_json} inline />
-                  </span>
-                  <time class="tl-retention-saved__time" datetime={Presentation.exact_time(row.recorded_at)} title={Presentation.exact_time(row.recorded_at)}>
-                    {Presentation.human_time(row.recorded_at)}
-                  </time>
-                  <UI.Actions.link
-                    :if={@retention_actions.evidence_path}
-                    navigate={saved_result_path(@retention_actions.evidence_path, row)}
-                    inert={@static_preview}
-                    aria-label={"View result for #{EvidenceLive.reference_label(row.subject_ref)}"}
-                  >
-                    View
-                  </UI.Actions.link>
-                </li>
-              </ul>
+              <div class="tl-table-wrap" data-testid="retention-saved-results">
+                <UI.Data.data_table
+                  class="tl-table--retention tl-table--compact"
+                  rows={@saved_results.rows}
+                  row_id={fn row -> "retention-saved-#{row.id}" end}
+                >
+                  <:col :let={row} label="Saved">
+                    <time datetime={Presentation.exact_time(row.recorded_at)} title={Presentation.exact_time(row.recorded_at)}>
+                      {Presentation.human_time(row.recorded_at)}
+                    </time>
+                  </:col>
+                  <:col :let={row} label="Result">
+                    <span class={["tl-chip", Presentation.status_modifier(row.summary_status)]}>{Presentation.status_label(row.summary_status)}</span>
+                  </:col>
+                  <:col :let={row} label="Reference">
+                    <UI.Display.ref
+                      value={row.subject_ref}
+                      display_value={EvidenceLive.reference_label(row.subject_ref)}
+                      title={row.subject_ref_json}
+                      inline
+                      copy_label="Copy reference"
+                    />
+                  </:col>
+                  <:action :let={row}>
+                    <UI.Actions.link
+                      :if={@retention_actions.evidence_path}
+                      navigate={saved_result_path(@retention_actions.evidence_path, row)}
+                      inert={@static_preview}
+                      aria-label={"View result for #{EvidenceLive.reference_label(row.subject_ref)}"}
+                    >
+                      View
+                    </UI.Actions.link>
+                  </:action>
+                </UI.Data.data_table>
+              </div>
             <% :empty -> %>
               <UI.Data.empty_state variant="never" role="status">
                 <:title>No saved results</:title>

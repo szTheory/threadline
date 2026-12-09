@@ -14,7 +14,7 @@ Phase253 carries the independently reviewed Familjen page headlines, intrinsic 8
 
 Phase253 also applies the existing mobile alert wrapping rules at every viewport width. Long unknown-table identifiers now wrap inside the warning at desktop widths while retaining the full message; no clipping or ellipsis hides the evidence. The golden and both pins change with that production CSS correction.
 
-Audit cleanup shows saved results as one compact list row each (status, reference, time, link to Evidence) instead of repeating the full Evidence card. This adds the `tl-retention-saved` rules and changes no existing rule.
+Links inside compact tables now use the table text size instead of the body size, so an action link such as "View" matches its row. This adds one rule and changes no other.
 
 ## Updating
 
