@@ -227,7 +227,7 @@ Storybook as the feedback surface, not saved screenshots. This is a design-feedb
 handoff and does not change the automated verification limits or create a manual
 behavior-verification gate.
 
-Before presenting any operator UI, triangulate its domain terms, canonical job,
+When building, reviewing, or correcting operator UI or Storybook copy, align its domain terms, canonical job,
 authorized role, task flow, fixture, and proof against
 `.planning/conventions/operator-language-and-journey-curation.md`. Do a first-time
 operator pass over the whole task and the affected shared components, so the
@@ -270,8 +270,10 @@ patterns, and primitives before moving to secondary operations workflows such
 as export history.
 
 For maintainer UI reviews during early iteration, open the live PhoenixStorybook
-from the working checkout in Chrome; do not use saved screenshots as the review
-surface. Use matched before/after screenshots only after the maintainer has
+from the working checkout in Chrome. Give the maintainer PhoenixStorybook links
+for manual review. If a journey has no Storybook entry, report the catalog gap
+and use the mounted demo only for agent-run verification. Use matched before/after
+screenshots only after the maintainer has
 established a good baseline and a concrete change is ready for comparison. Verify
 which checkout owns a local preview before opening it, and stop duplicate
 Threadline preview servers when they are no longer in use. For Docker cleanup,
@@ -289,6 +291,31 @@ actions or pagination directions that cannot be used. Check hierarchy, spacing,
 alignment, responsive wrapping, and whether links and controls communicate their
 actual affordance. Remove repeated calls to action and decorative metadata that add
 noise rather than helping the operator understand the record.
+
+Do not use middle dots as separators in UI copy or Storybook examples. Write a
+short phrase or use layout to group related details.
+
+Use inline copy for audit values and record references. Stack before and after
+values with aligned labels and omit comparison labels on inserts. Anchor
+Storybook screen overlays and clipboard feedback to the app preview. Keep skip
+links hidden until focused.
+In standalone row-history stories, the scrim fills the whole canvas and the
+drawer meets its top, bottom, and right edges.
+Keep the drawer's status panels flush with the content column. Use the shared
+state component and its action slot for available recovery actions. Omit Retry
+and View latest snapshot from static previews that cannot perform them.
+Make snapshot values click-to-copy, with full-value tooltips on hover and
+keyboard focus for truncated values. Keep values readable when scripts are
+disabled and leave redacted or missing values as plain text. Top-align snapshot
+field names with their values.
+Provide pinned and interactive Storybook examples for tooltips and clipboard
+feedback so both visual review and behavior are easy to check.
+
+Lead transaction changes with one operation and table heading, then the
+capture time and changed fields. Put the Row history link after the fields.
+Show the record ID or key below the capture time when several changes target
+the same table or the change has no row history link. Use a timeline in row history,
+where the order helps people compare saved snapshots.
 
 Review ergonomics: standalone component stories default to a transparent
 Storybook canvas; use an explicit themed surface for screen/state examples that

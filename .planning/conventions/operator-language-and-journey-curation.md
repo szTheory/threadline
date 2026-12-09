@@ -42,6 +42,14 @@ For each affected job, connect these facts in order:
    interpretation, decision, or recovery. Link each meaningful state to a faithful
    fixture and the mounted owner that proves live behavior.
 
+Lead the Storybook flow description with the question the operator needs to
+answer or the outcome they need to deliver. Use scene headings for what the
+operator learns or accomplishes. Put screen names and click instructions in
+the scene copy where they help the operator reach that outcome.
+When a production control is inactive in a static preview, name its location
+in Admin and link to the next scene in the guide when the reader needs to
+continue. The guide link should say what the next scene shows.
+
 When evidence points to a different operator job, keep its work in the existing owning
 screen and flow. The current Redaction distinction is concrete: comparing field rules
 requires an installed Threadline trigger, while installing a missing trigger is Audit
@@ -57,6 +65,32 @@ proof owners should agree across the inventory, visible screen, story descriptio
 flow guide, and assertions. If a change is only a presentation example, label it as
 static and identify controls that do not work; do not let the story imply a live
 query, permission check, refresh, or result.
+
+### Fix language across the affected job
+
+1. Identify the real trigger and the decision the operator needs to make.
+   Read the opening with the screen names and click instructions removed.
+   A first-time reader should still know why someone would do the job and
+   what answer would let them stop.
+2. Trace unclear words to the behavior they describe. Prefer familiar words
+   in the UI. Define a necessary domain term at first use and capture its
+   stable meaning in the glossary. Keep technical identifiers available
+   where an operator needs to match or copy them.
+3. Search for the same concept across the owning screen, shared components,
+   first-time and repeat flows, state stories, journey inventory, and affected
+   assertions. Align the meaning and scope across those surfaces. Preserve
+   distinctions that affect what an operator can conclude or do next.
+4. Read the served flow once as a first-time operator. Check that the fixture
+   gives the person a credible reason to act, labels in the guide match the
+   screen, and the result answers the opening question within its evidence
+   limits. Fix bounded issues in the affected job and record broader findings
+   in the rolling milestone arc with the owning screen and observed wording.
+
+For Evidence, a team checking whether a cleanup of old audit history finished
+has a concrete reason to open the saved result. Use **audit cleanup** for the
+operation and **retention period** for how long audit history is kept.
+Distinguish the reported completion status, the time the result was recorded,
+and any independent check of which records were deleted.
 
 ## Extend the catalog one operator job at a time
 
@@ -88,19 +122,69 @@ records what the application actually does.
 
 ## First-time operator review
 
+Use spacing to group related content before drawing dividers. Keep lines
+where they help scan rows or identify a control. On operational screens,
+put consequential scope beside the decision it affects and remove page
+introductions that simply restate the section headings. Audit cleanup keeps
+recent outcomes first. Its separate deletion action shows tenant scope and a
+compact estimate only where they help an administrator decide. Confirmation
+owns the permanent deletion warning. Evidence leads with the saved result
+and shows the exact reference once per selection.
+
+Use the same host capability flags in every scene of a walkthrough. A
+navigation change needs a scenario reason, such as the host disabling Evidence.
+Check navigation across scenes along with the task content.
+Keep production link hover styles and cursor in static previews. Render those
+links without a navigable destination or keyboard stop and use guide links for
+moving between scenes.
+
 Timeline is the operator landing screen. Keep the mount URL as an authorized
 redirect to Timeline, including any supplied filters. Use the Timeline form
-for correlation searches and its saved-search controls for repeated searches.
-Use **Record history** for a known table and record id, and keep the applied
-Timeline filters on return. Let Coverage, Exports, and Retention report the
-status each screen can establish and help resolve. Let Storybook describe the
-fixture's starting situation. Use the brand tagline in brand material and a
-task or destination name as the screen heading.
+for investigation searches and its saved-search controls for repeated searches.
+Use **More filters** to search by Request or job ID. A host app shortcut can
+supply that ID in the Timeline link, as the RelayDesk demo does for Acme
+#4521. Leave the dates blank when the ID alone provides the desired scope.
+Use **Look up a record** when the table and record key are already known.
+Keep the applied Timeline
+filters on return. Let Coverage, Exports, and Retention report the status each
+screen can establish and help resolve. Let Storybook describe the fixture's
+starting situation. Use the brand tagline in brand material and a task or
+destination name as the screen heading.
 
-Keep Timeline’s first view search-first. Order the fields Correlation ID,
-Table, From, To. Give the count to the results and use whitespace to separate
-Record history. Put the actor ID and type in readable text while preserving
-the full ActorRef for copying. Explain limited record access in plain text.
+In Exports, use generated names that follow the same pattern and show the
+request time consistently across statuses. Put search above the recent
+exports. Link export titles to the selected job and give that screen an
+Exports breadcrumb. Keep Download export as the only trailing list action
+and place View in Timeline with the saved filters on the detail screen. In
+the walkthrough, show failure recovery separately from the download steps.
+Give each major change in screen or visible state its own full-screen preview
+so the walkthrough can be read by scrolling. Show the landing state before
+the applied search and prefill the search when the next action depends on the
+results. Describe consecutive actions that use the same visible state in one
+step with one preview.
+
+Keep Timeline’s first view search-first. Order the primary fields Table,
+Actor kind, Actor ID, From, and To. Put Request or job ID and Schema in the
+inline **More filters** disclosure inside the search form, with the same
+**Apply** action. Open it initially when either applied field has a value.
+Show applied values in Active filters even when the disclosure is closed.
+Use the **Search tools** drawer for saved searches and handoff tools. Give
+the count to the results and use whitespace to
+separate record lookup. Each result is a compact scan of what changed (operation and
+table), when it happened, and who acted. Its one drill-in destination is
+Transaction. Keep exact identifiers, record keys, field changes, related
+activity, and row history with the selected transaction. Avoid whole-list
+expansion. Put the actor ID and type in readable text while preserving the
+full ActorRef for copying where offered. Explain limited record access in plain
+text.
+
+[Apple Console](https://support.apple.com/en-asia/guide/console/cnsl1012/mac)
+shows full details for a selected log message.
+[AWS CloudTrail Event history](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-console.html)
+also opens a selected event's details and offers comparison as a distinct task.
+Both keep the scan view compact and let the operator choose which evidence to
+inspect.
+
 In filter pattern stories, allow native input and date-picker interactions
 with fixture data and keep Apply on the same page.
 Reuse production labels and validation for those examples. Keep the More
@@ -109,7 +193,7 @@ date and check pasted search URLs at the server. Use a known actor type as
 the row label and keep the identifier free of redundant type text.
 Show search validation with Timeline results. Keep the filter pattern focused
 on the controls, and reuse the Button primitive's inset for icon and label
-actions, including the More filters disclosure.
+actions. Use a native details disclosure for the inline More filters section.
 Use a short correction message with a small error icon on the results surface.
 In isolated recovery examples, use enabled preview controls so hover, press,
 and keyboard focus are available with fixture data.

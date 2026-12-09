@@ -18,7 +18,44 @@ gets a short milestone before UI work returns to the next job.
 | Midterm · rank after each slice | **Coverage readiness, Actor History, then targeted Retention and investigation follow-ups** | Coverage can connect selected-schema readiness and per-table findings to the correct next action. Actor History can connect a selected actor and window through a transaction and return to Timeline, including the scoped support lane. Retention already has good screen breadth. Add a walkthrough when it clarifies the consequential preview, confirm, or outcome decision. Promote an observed support blocker or a higher-impact job gap ahead of this order. |
 | Long term · advance on evidence | **A coherent Admin portfolio and deliberate host integration** | Continue curating real jobs and their shared production design system as the portfolio grows. Promote restore and pooling work on a bounded material failure, scale work on a representative measured bottleneck, and integrations on a concrete adopter job. Keep the [CLI/API proposal](seeds/SEED-261125-gbu-llm-agent-cli-and-api.md) dormant until a first job is explicitly selected. Preserve the 1.x storage contract and keep release and dependency maintenance in their existing lane. |
 
+### Open maintainer feedback, 2026-12-09 (Evidence first-review flow)
+
+Reviewing `/dev/storybook/user_flows/evidence_first_review` live, the maintainer
+found it confusing and has not yet formed a view on the whole flow. Open
+questions in their words: why are we looking at these audit cleanups, and what
+causes them? The flow opens at "check whether a cleanup finished" without saying
+why cleanups exist or what starts them (the configured retention period, a
+schedule, or a manual delete). The principle stated: every element on a page must
+serve the user flow, in clear, consistent, curated domain language.
+
+- Done in the working tree, uncommitted: the Audit cleanup link "Browse cleanup
+  evidence" is now "Saved cleanup results", and the step text says the Cleanup ID
+  does not open a result by itself.
+- Not done, needs a maintainer decision: a per-row link from a cleanup to its saved
+  result. Threadline does not link cleanup history to host-written Evidence
+  (`guides/domain-reference.md`), so it would need a public reference convention.
+- Pending: the maintainer will walk the existing flows and give more feedback.
+  Do not add speculative flows first. If context is the gap, the first candidate
+  is a short "why cleanups happen" lead-in on the cleanup step, curated into
+  `GLOSSARY.md`.
+
 ### Delivered v1.57 Evidence review scope
+
+**Design feedback:** The first-time walkthrough now starts with a team checking
+whether a cleanup of old audit history finished. The glossary and canonical
+Evidence job reflect that purpose. The shared Evidence screen now leads with
+the saved result and time. It shows one copyable reference, keeps source
+metadata under Recording details, and includes separate stories for history,
+long references, incomplete links, no results, read failure and host-disabled
+Evidence. Both walkthroughs keep the same sidebar capabilities from scene to
+scene.
+
+The walkthrough also exposed unclear Retention labels on the shared cleanup
+screen. **Audit cleanup** leads with recent results and has a separate action
+for deleting old audit history. The action shows a one-line estimate after the
+operator requests it. Confirmation names permanent deletion and the scope
+across tenants. The evidence walkthrough shows just the relevant cleanup
+history. Reserve **retention period** for how long audit history is kept.
 
 Start the first-time walkthrough at the existing Retention **Review evidence**
 handoff. It filters to the `retention_run` subject; it does not select the

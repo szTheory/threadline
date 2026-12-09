@@ -52,6 +52,14 @@ _Avoid_: Policy check passed, everything is safe
 An installed trigger was found, but Threadline could not interpret its field rules to compare them with the app's capture configuration. This is different from a trigger that could not be read at all, a missing trigger, or a field-rule mismatch.
 _Avoid_: Database rules could not be checked, unless the comparison query itself failed
 
+**Audit cleanup**:
+An attempt to delete audit history older than the configured retention period. Technical references may call it a retention run.
+_Avoid_: Account cleanup, which suggests deletion scoped to one customer
+
+**Evidence snapshot**:
+A saved result for a specific operation or policy at the time it was recorded.
+_Avoid_: Independent verification
+
 **Operator**:
 A person using Threadline's operator interface to inspect or manage audit operations. Use the role and access capability supported by the route; do not assume every operator is an application administrator.
 _Avoid_: User when the role matters; actor when referring to the person using the interface

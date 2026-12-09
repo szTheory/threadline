@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 milestone: v1.57
 milestone_name: Evidence review
 status: Awaiting maintainer design review
-stopped_at: Paused after v1.57 design follow-up. Resume by reviewing outstanding Evidence and Audit cleanup changes and restoring the local Storybook for design review.
-last_updated: "2026-12-09T18:46:27.948Z"
-last_activity: 2026-12-08
-last_activity_desc: Milestone v1.57 completed and archived
-state_head: c4afdf8cd372f1c8da028de26f6d53143fdf9edf
+stopped_at: Resumed 2026-12-09. Storybook restored on port 4100. Evidence first-review feedback is open (see MILESTONE-ARC.md); label and copy change uncommitted. Awaiting further maintainer feedback.
+last_updated: "2026-12-09T19:08:04.543Z"
+last_activity: 2026-12-09
+last_activity_desc: Phase 270 learnings extracted; Evidence flow design feedback in progress
+state_head: b5724ea26fd6ae520cd25e39dc048e624f6b95e5
 progress:
   total_phases: 1
   completed_phases: 1
@@ -33,7 +33,7 @@ See [PROJECT](PROJECT.md), the archived [v1.57 requirements](milestones/v1.57-RE
 Phase: Milestone v1.57 complete
 Plan: —
 Status: Awaiting maintainer design review
-Last activity: 2026-12-08 — Milestone v1.57 completed and archived
+Last activity: 2026-12-09 — Phase 270 learnings extracted; Evidence flow design feedback in progress
 
 ## Performance Metrics
 
@@ -123,9 +123,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-09T18:46:27.933Z
+Last session: 2026-12-09T19:00:39.807Z
 
-Stopped at: Paused after v1.57 design follow-up. Resume by reviewing outstanding Evidence and Audit cleanup changes and restoring the local Storybook for design review.
+Stopped at: Resumed 2026-12-09. Storybook restored on port 4100. Evidence first-review feedback is open (see MILESTONE-ARC.md); label and copy change uncommitted. Awaiting further maintainer feedback.
 
 Resume from the [milestone assessment](threads/2026-12-07-milestone-next-step-v1.57-assessment.md),
 [selection note](research/2026-12-07-evidence-review-milestone-selection.md),
