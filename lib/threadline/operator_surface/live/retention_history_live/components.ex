@@ -24,7 +24,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def retention_page(assigns) do
       ~H"""
       <div class="tl-retention-page">
-        <UI.Page.page_header title="Audit cleanup" />
+        <UI.Page.page_header title="Audit cleanup">
+          <:lede>
+            Threadline deletes audit history older than your retention period, on a schedule or when an administrator starts it.
+          </:lede>
+        </UI.Page.page_header>
 
         <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
 

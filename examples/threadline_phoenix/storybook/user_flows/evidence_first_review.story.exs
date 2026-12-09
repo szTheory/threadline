@@ -77,7 +77,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
         <header>
           <h2 id="evidence-first-title-retention" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-retention">Find the cleanup record</a></h2>
           <p class="psb-user-flow__description">
-            If your app schedules cleanup, it deletes older audit history in the background.
             <strong>Completed</strong> tells you this cleanup finished.
             <strong>Saved cleanup results</strong> opens the results your app has saved for audit cleanups.
             Your app chooses what to save, so the Cleanup ID in this table does not open a result by itself.

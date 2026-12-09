@@ -85,6 +85,13 @@ query, permission check, refresh, or result.
    screen, and the result answers the opening question within its evidence
    limits. Fix bounded issues in the affected job and record broader findings
    in the rolling milestone arc with the owning screen and observed wording.
+5. Make the screen explain itself through its structure and labels first.
+   When a short explanation is still needed, put it where the question
+   arises, such as a one-sentence lede under the page title. Apply the
+   UX-writing checks: front-load the point, use one sentence where one will do,
+   and do not repeat the title, a neighboring heading, or a warning that
+   another element owns. Prefer the most meaning in the fewest words over
+   several paragraphs of guidance.
 
 For Evidence, a team checking whether a cleanup of old audit history finished
 has a concrete reason to open the saved result. Use **audit cleanup** for the
