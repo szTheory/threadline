@@ -37,16 +37,23 @@ Done in the working tree and committed locally:
 - Three flows cover the jobs this screen serves: check that cleanups are
   running, find out why old changes are missing, and start a cleanup by hand.
 
-Still open:
+Decided 2026-12-09 (maintainer asked me to follow my recommendations):
 
-- A per-row link from a cleanup to its saved result needs a public reference
-  convention for host-written cleanup evidence. This needs a maintainer decision.
-- The page does not list which records a cleanup deleted. The missing-history
-  flow says so. Decide whether the job needs more than counts.
-- The confirmation dialog for starting a cleanup exists only in the mounted
-  route, so the start-cleanup flow describes it without showing it.
-- Whether Audit cleanup deserves its current prominence in the navigation, given
-  that most operators never need it, has not been decided.
+- **No per-row link from a cleanup to its saved result.** Threadline does not
+  link cleanup history to host-written Evidence, so a link would need a public
+  reference convention with semver cost. Keep Saved results beside the table and
+  the "match by recorded time" guidance. Revisit only if an adopter needs it.
+- **Counts are enough; do not list deleted records.** The deleted rows are gone
+  and Threadline does not keep a record of them. The missing-history flow states
+  the limit. The retention window is now on the page.
+- **Leave Audit cleanup's navigation as is.** It is already an admin-only,
+  secondary entry in the sidebar and not on Home. Possible later naming
+  cleanup: it sits under "Evidence & exports", which does not describe it.
+
+Remaining limits: the start-cleanup confirmation dialog exists only in the
+mounted route, so its flow describes it without showing it; the saved-results
+error state is covered by the Storybook fixture and a scene-shape check, not a
+mounted test.
 
 ### Delivered v1.57 Evidence review scope
 
