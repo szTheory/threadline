@@ -20,7 +20,7 @@ Retention tables share one fixed column grid so stacked tables (Recent cleanups,
 
 Placeholders inside a retention section no longer carry the base empty-state margin or heading-size centered title. They align to the section edge, use table-scale type and the same hairline as the tables. The change is scoped to `tl-retention-section`; the shared empty-state rules are unchanged.
 
-The retention tables now fix only their first two column widths (24% and 16%), because the run table gained "Deleted before" and "Started by" columns and the other columns share the rest. Recorded/Started and Outcome/Status still line up across the two tables.
+The retention tables now fix only their first two column widths (22% and 15%), because the run table gained "Deleted before" and "Started by" columns and the other columns share the rest. The run table adds `tl-table--retention-runs` to fix columns three to five and leave the cleanup ID the remaining width. Recorded/Started and Outcome/Status still line up across the two tables.
 
 ## Updating
 

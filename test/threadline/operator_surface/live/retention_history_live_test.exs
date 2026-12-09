@@ -1323,9 +1323,41 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "Cleanup is off, so Threadline is not deleting audit history."
+        assert html =~
+                 "Cleanup is off, so Threadline is not deleting audit history until your developers turn it on."
+
+        # Nothing was ever recorded and nothing will run, so there is no log to show.
+        refute html =~ "Recent cleanups"
+        refute html =~ "No cleanups recorded"
         refute html =~ "Deleted before"
         refute html =~ "Estimate deletions"
+      end
+
+      test "turned off after earlier cleanups, the log of those cleanups still shows", %{
+        conn: conn
+      } do
+        now = DateTime.utc_now()
+
+        Repo.insert!(
+          %RetentionRun{
+            status: "completed",
+            deleted_count: 5,
+            started_at: now,
+            completed_at: now,
+            origin: "scheduled",
+            cutoff_at: DateTime.add(now, -30, :day)
+          },
+          repo_opts()
+        )
+
+        retention = Application.get_env(:threadline, :retention, [])
+        Application.put_env(:threadline, :retention, Keyword.put(retention, :enabled, false))
+
+        {:ok, _view, html} = live_retention(conn)
+
+        assert html =~ "until your developers turn it on"
+        assert html =~ "Recent cleanups"
+        assert html =~ "Automatic"
       end
 
       test "saved results stay hidden when the host has not enabled Evidence", %{conn: conn} do
@@ -1378,7 +1410,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "oldest-run"
         assert html =~ "See all cleanup evidence"
         assert html =~ ~s|href="/audit/evidence?subject=retention_run"|
-        assert html =~ "separate from the log above."
+        assert html =~ "separate from the cleanup log."
         refute html =~ "Show full reference"
         refute html =~ "Recording details"
         refute html =~ "Proven"

@@ -3641,7 +3641,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute saved_section =~ "Recording details"
     refute saved_section =~ "Proven"
     assert saved_section =~ "View evidence for"
-    assert html =~ "separate from the log above."
+    assert html =~ "separate from the cleanup log."
     assert html =~ "walk-retention-offboarded-co"
     refute html =~ "Browse cleanup evidence"
     refute html =~ "Saved cleanup results"
@@ -3675,7 +3675,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert html =~ "every hour or when an administrator starts it"
     assert html =~ "Next cleanup: Today, 1:00 PM UTC."
-    assert html =~ "Cleanup is off, so Threadline is not deleting audit history."
+    assert html =~ "until your developers turn it on"
     assert html =~ "next cleanup continues"
     assert html =~ "ask your developers to check the app logs"
   end

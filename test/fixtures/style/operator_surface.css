@@ -974,11 +974,29 @@
   }
 
   .tl-table--retention th:nth-child(1) {
-    inline-size: 24%;
+    inline-size: 22%;
   }
 
   .tl-table--retention th:nth-child(2) {
+    inline-size: 15%;
+  }
+
+  /* The run table has more columns than the evidence table; the last one (the
+     cleanup ID) takes what remains so it stays on one line. */
+  .tl-table--retention-runs th:nth-child(3) {
+    inline-size: 10%;
+  }
+
+  .tl-table--retention-runs th:nth-child(4) {
+    inline-size: 11%;
+  }
+
+  .tl-table--retention-runs th:nth-child(5) {
     inline-size: 16%;
+  }
+
+  .tl-table--retention-runs td[data-label="Cleanup ID"] {
+    white-space: nowrap;
   }
 
   .tl-retention-status {

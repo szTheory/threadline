@@ -58,7 +58,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <:lede>
             <%= case @cleanup_mode do %>
               <% :off -> %>
-                Cleanup is off, so Threadline is not deleting audit history.
+                Cleanup is off, so Threadline is not deleting audit history until your developers turn it on.
               <% :stopped -> %>
                 Cleanup isn't running, so Threadline is not deleting audit history. Your app needs to start the cleanup job.
               <% :scheduled -> %>
@@ -71,7 +71,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
 
-        <section class="tl-retention-section" aria-labelledby={"#{@table_id}-history-title"}>
+        <section
+          :if={not (@runs_state == :empty and @cleanup_mode in [:off, :stopped])}
+          class="tl-retention-section"
+          aria-labelledby={"#{@table_id}-history-title"}
+        >
           <div class="tl-retention-section__header">
             <div>
               <h2 id={"#{@table_id}-history-title"} class="tl-retention-section__title">Recent cleanups</h2>
@@ -108,7 +112,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <div>
               <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Cleanup evidence</h2>
               <p :if={@saved_results.state == :loaded} class="tl-retention-section__description">
-                Recorded by your app, separate from the log above.
+                Recorded by your app, separate from the cleanup log.
               </p>
             </div>
             <UI.Actions.link
@@ -195,7 +199,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               </p>
               <div class="tl-table-wrap" data-testid="retention-runs-table">
                 <UI.Data.data_table
-                  class="tl-table--retention tl-table--compact tl-table--sticky"
+                  class="tl-table--retention tl-table--retention-runs tl-table--compact tl-table--sticky"
                   rows={if @streamed, do: nil, else: @runs}
                   stream={if @streamed, do: @runs, else: nil}
                   tbody_id={@table_id}
