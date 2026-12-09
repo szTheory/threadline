@@ -53,10 +53,11 @@
 
   /* Skip-to-content link: visually hidden until focused, then the first
    * tab stop jumps keyboard / screen-reader users past the nav to <main>. */
-  .tl-skip-link {
+  .threadline-ui a.tl-skip-link {
     position: absolute;
     left: var(--tl-space-2);
-    top: calc(-1 * var(--tl-space-12));
+    top: var(--tl-space-2);
+    clip-path: inset(50%);
     z-index: var(--tl-z-toast);
     padding: var(--tl-space-2) var(--tl-space-3);
     border-radius: var(--tl-radius-md);
@@ -66,8 +67,8 @@
     text-decoration: none;
   }
 
-  .tl-skip-link:focus {
-    top: var(--tl-space-2);
+  .threadline-ui a.tl-skip-link:focus {
+    clip-path: none;
   }
 
   .tl-sr-only {

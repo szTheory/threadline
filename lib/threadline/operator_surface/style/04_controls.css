@@ -65,6 +65,13 @@
     min-width: 0;
   }
 
+  .tl-timeline-actor-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--tl-space-2);
+    min-inline-size: 0;
+  }
+
   .tl-toolbar__field {
     display: flex;
     width: 100%;
@@ -336,6 +343,12 @@
     background: var(--tl-color-surface-hover);
   }
 
+  .tl-toolbar__control::placeholder,
+  .tl-control::placeholder {
+    color: var(--tl-color-muted);
+    opacity: 1;
+  }
+
   :is(.tl-toolbar__control, .tl-control)[type="datetime-local"] {
     font-variant-numeric: tabular-nums;
   }
@@ -479,8 +492,22 @@
 
   .tl-toolbar__form .tl-filter-actions {
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     padding-top: 0;
+  }
+
+  .tl-timeline-more-filters {
+    flex: 1 1 16rem;
+  }
+
+  .tl-timeline-more-filters > .tl-filter-disclosure__summary {
+    min-height: var(--tl-control-height);
+    color: var(--tl-color-muted);
+    font-weight: var(--tl-weight-medium);
+  }
+
+  .tl-timeline-more-filters[open] > .tl-filter-grid {
+    margin-block-start: var(--tl-space-1);
   }
 
   .tl-filter-actions__apply {
@@ -698,23 +725,6 @@
     display: grid;
     gap: var(--tl-space-1);
     min-width: 0;
-  }
-
-  .tl-timeline-drawer__section {
-    display: grid;
-    gap: var(--tl-space-3);
-    min-width: 0;
-  }
-
-  .tl-timeline-drawer__section-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--tl-space-2);
-  }
-
-  .tl-timeline-drawer__actions {
-    padding-top: 0;
   }
 
   .tl-utility-group {

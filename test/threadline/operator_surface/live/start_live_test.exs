@@ -468,8 +468,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       {:ok, view, html} = live_timeline(recycle(response), "/audit_scoped/timeline")
 
-      assert html =~ "Limited record access"
-      assert has_element?(view, ~s|[data-testid="operator-scope"]|, "Limited record access")
+      assert html =~ "Scoped access"
+      assert has_element?(view, ~s|[data-testid="operator-scope"]|, "Scoped access")
       assert has_element?(view, ~s|a[href="/audit_scoped/timeline"]|, "Timeline")
       assert has_element?(view, ~s|a[href="/audit_scoped/coverage"]|)
     end

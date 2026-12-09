@@ -438,7 +438,7 @@ defmodule Threadline.OperatorSurface.StressFixtures do
   end
 
   defp data_display_summary("state.unavailable-down", _scenario) do
-    "Audit source is temporarily unavailable. This is not a permissions issue. Retry, then check operator logs."
+    "Audit source is temporarily unavailable. This is not a permissions issue. Retry. If it fails again, check your application's logs."
   end
 
   defp data_display_summary("state.unavailable-redacted", _scenario) do
@@ -725,8 +725,7 @@ defmodule Threadline.OperatorSurface.StressFixtures do
     %{
       id: "page.retention.happy",
       cases: cases,
-      summary:
-        "Retention window status names the permanent pruning consequence; review before running another prune."
+      summary: "Audit cleanup requires confirmation before permanently deleting audit history."
     }
   end
 

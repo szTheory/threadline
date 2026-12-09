@@ -728,7 +728,7 @@ defmodule Threadline.OperatorSurface.UITest do
   end
 
   describe "ref/1" do
-    # A >40-char correlation id so the visible (truncated) face differs from the full value.
+    # A >40-char request or job ID so the visible (truncated) face differs from the full value.
     @long_ref "chg_00000000-0000-4000-8000-000000000171/correlation/abcdef0123456789"
 
     defp copy_targets(html) do
@@ -740,7 +740,7 @@ defmodule Threadline.OperatorSurface.UITest do
 
       html =
         rendered_to_string(~H"""
-        <UI.Display.ref value={@value} kind="correlation" copy_label="Copy correlation id" />
+        <UI.Display.ref value={@value} kind="correlation" copy_label="Copy request or job ID" />
         """)
 
       # The mono code element carries the full value as the copy target and title.
@@ -749,7 +749,7 @@ defmodule Threadline.OperatorSurface.UITest do
       assert html =~ ~s(title="#{@long_ref}")
       assert html =~ "<details"
       assert html =~ ~s(<summary class="tl-button tl-button--ghost tl-disclosure-button">)
-      assert html =~ "<span>Show full correlation id</span>"
+      assert html =~ "<span>Show full request or job id</span>"
       assert html =~ ~s(<code class="tl-value__full">#{@long_ref}</code>)
 
       # Every data-tl-copy binding equals the full value — never the truncated visible text.
@@ -916,10 +916,10 @@ defmodule Threadline.OperatorSurface.UITest do
 
       html =
         rendered_to_string(~H"""
-        <UI.Data.loading_state>Loading retention runs…</UI.Data.loading_state>
+        <UI.Data.loading_state>Loading cleanup history…</UI.Data.loading_state>
         """)
 
-      assert html =~ "Loading retention runs"
+      assert html =~ "Loading cleanup history"
     end
   end
 
@@ -1064,13 +1064,17 @@ defmodule Threadline.OperatorSurface.UITest do
                "The audit data exists; your account needs <code>audit:read</code>."
 
       assert data_state_html(:no_data) =~ "Clear a filter or widen the time range."
-      assert data_state_html(:source_down) =~ "Retry, then check operator logs."
+
+      assert data_state_html(:source_down) =~
+               "Retry. If it fails again, check your application&#39;s logs."
 
       assert data_state_html(:redacted) =~
                "Check the redaction policy before relying on this view."
 
       assert data_state_html(:pruned) =~ "Check the retention window before relying on this view."
-      assert data_state_html(:boom) =~ "Retry, then check logs."
+
+      assert data_state_html(:boom) =~
+               "Retry. If it fails again, check your application's logs."
     end
   end
 

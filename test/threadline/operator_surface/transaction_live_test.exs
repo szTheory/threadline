@@ -224,8 +224,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       # For now just checking if the header renders, we can test more specifically when we add actor/action data.
       assert {:ok, _lv, html} = live(conn, "/audit/transactions/#{txn.id}")
       assert_single_h1(html, "Transaction")
-      assert html =~ ~s|class="tl-detail-header|
-      assert html =~ "Transaction #{String.slice(txn.id, 0, 12)}"
+      assert html =~ ~s|aria-label="Transaction summary"|
       assert html =~ ~s|title="#{txn.id}"|
       assert html =~ ~s|data-tl-copy="#{txn.id}"|
     end
@@ -295,14 +294,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ "Job ID"
       assert html =~ "job-context-239"
       assert html =~ "investigation-correlation-239"
-      assert html =~ ~s|class="tl-detail-header tl-transaction__detail-header"|
+      assert html =~ ~s|aria-label="Transaction summary"|
       assert html =~ ~s|class="tl-ref__inline tl-transaction__correlation"|
 
       {correlation_position, _} =
-        :binary.match(html, ~s|<dt class="tl-kv__key">Correlation</dt>|)
+        :binary.match(html, "<dt>Request or job ID</dt>")
 
-      {actor_position, _} = :binary.match(html, ~s|<dt class="tl-kv__key">Actor</dt>|)
-      assert correlation_position < actor_position
+      {actor_position, _} = :binary.match(html, "<dt>Actor</dt>")
+      assert actor_position < correlation_position
 
       refute html =~ "admin/action-user-19"
       refute html =~ "user/transaction-admin-42"
@@ -358,10 +357,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert {:ok, _lv, html} = live(conn, "/audit/transactions/#{txn.id}")
       assert_single_h1(html, "Transaction")
-      assert html =~ ~s|class="tl-detail-header|
-      assert html =~ "Transaction #{String.slice(txn.id, 0, 12)}"
+      assert html =~ ~s|aria-label="Transaction summary"|
+      assert html =~ ~s|data-tl-copy="#{txn.id}"|
       assert html =~ "No row-level changes captured"
-      assert html =~ "0 changes"
+      refute html =~ "0 audit changes"
 
       assert html =~
                "A database transaction was found, but row-level changes were not captured."
@@ -440,7 +439,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert first_html =~ "member.role_changed"
       assert first_html =~ "admin/shared-action-admin"
       assert first_html =~ "shared-action-request"
-      assert first_html =~ "2 changes"
+      assert first_html =~ "2 audit changes"
       assert first_html =~ "member-one"
       assert first_html =~ "First member"
       assert first_html =~ "member-three"
@@ -452,7 +451,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert second_html =~ "member.role_changed"
       assert second_html =~ "admin/shared-action-admin"
       assert second_html =~ "shared-action-request"
-      assert second_html =~ "1 change"
+      assert second_html =~ "1 audit change"
       assert second_html =~ "member-two"
       assert second_html =~ "Second member"
       refute second_html =~ "member-one"
@@ -488,7 +487,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         )
 
       assert {:ok, lv, html} = live(conn, "/audit/transactions/#{txn.id}")
-      assert html =~ "UPDATE"
+      assert html =~ ~s|Updated <span class="tl-change__table">|
       assert html =~ "users"
       assert html =~ "test@example.com"
       assert html =~ "old@example.com"
@@ -621,6 +620,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert Regex.scan(~r/data-testid="row-history-link"/, html) |> length() == 1
       assert html =~ ~s|href="/audit/transactions/#{txn.id}/history/users/row-one|
+      assert html =~ ~s|data-tl-copy="row-one"|
+      assert html =~ ~s|data-tl-copy="id=5, tenant_id=1"|
       refute html =~ "/history/users/5"
       refute html =~ "/history/users/1"
     end
@@ -707,7 +708,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert {:ok, _lv, html} = live(conn, "/audit/transactions/#{txn.id}")
 
-      assert html =~ ~r/class="[^"]*\btl-diff__arrow\b[^"]*"/
+      assert html =~ ~s|class="tl-diff__axis-label">Before</span>|
+      assert html =~ ~s|class="tl-diff__axis-label">After</span>|
       assert html =~ ~s|class="tl-value tl-value--null"|
       assert html =~ "null"
       assert html =~ ~s|class="tl-value tl-value--redacted"|
@@ -806,7 +808,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn_visible = Presentation.ref(txn.id, kind: :uuid).visible
       correlation_visible = Presentation.ref(correlation_id, kind: :correlation).visible
 
-      assert html =~ "tl-short-content"
+      assert html =~ ~s|aria-label="Transaction summary"|
       # UI.Display.ref binds the FULL value to BOTH the <code> title/data-tl-copy and the
       # gated copy button — never the truncated/visible/title face (D-02 footgun fix).
       assert html =~ ~s|title="#{txn.id}"|
@@ -814,7 +816,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ ~s|data-tl-copy="#{txn.id}"|
       assert html =~ ~r/class="[^"]*\btl-copy\b[^"]*"/
       assert html =~ "data-tl-copy-status"
-      assert html =~ ~s|role="status" aria-live="polite" aria-atomic="true"|
+      assert html =~ ~s|data-tl-copy-toast-template="success"|
       assert html =~ ~s|title="#{correlation_id}"|
       assert html =~ correlation_visible
       assert html =~ ~s|data-tl-copy="#{correlation_id}"|
@@ -828,7 +830,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       import Threadline.OperatorSurface.RefCopyContract
 
       repo = Threadline.Test.Repo
-      # A long (>40-char) correlation id whose visible truncation != full value.
+      # A long (>40-char) request or job ID whose visible truncation != full value.
       correlation_id = "req_" <> String.duplicate("abcdef0123456789", 4)
 
       action =
@@ -857,7 +859,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       alias Threadline.OperatorSurface.Presentation
 
-      # The transaction id and correlation id both copy the EXACT full value.
+      # The transaction id and request or job ID both copy the EXACT full value.
       assert_copy_equals_full(html, full: txn.id)
       assert_copy_equals_full(html, full: correlation_id)
       refute_copy_truncated(html, full: correlation_id)
@@ -868,7 +870,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ ~s|data-tl-copy="#{correlation_visible}"|
 
       # Metadata renders as a description list (kv), not the retired tl-param-list.
-      assert html =~ ~s|class="tl-kv|
+      assert html =~ ~s|aria-label="Transaction references"|
       refute html =~ ~s|class="tl-param-list"|
     end
 
@@ -1009,6 +1011,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Row history is unavailable. Retry row history or return to Timeline."
         assert html =~ ~s|href="/audit_failed/timeline"|
         assert html =~ ~s|phx-click="retry"|
+
+        assert has_element?(
+                 lv,
+                 ".tl-row-history-drawer__error .tl-empty__actions button",
+                 "Retry row history"
+               )
+
         refute html =~ "synthetic transaction read failure"
 
         assert render_click(element(lv, "button[phx-click='retry']")) =~
@@ -1138,9 +1147,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       path =
         "/audit_scoped/transactions/#{support_txn.id}/history/users/row-scoped-live?as_of=#{DateTime.to_iso8601(admin_time)}"
 
-      assert {:ok, _lv, html} = live(conn, path)
+      assert {:ok, lv, html} = live(conn, path)
 
-      assert html =~ "Row history: users / #{String.slice("row-scoped-live", 0, 14)}"
+      assert has_element?(lv, ~s|[data-testid="row-history-drawer"] h3|, "Row history: users")
       assert html =~ "Scoped Alpha"
       refute html =~ "Admin Secret"
     end

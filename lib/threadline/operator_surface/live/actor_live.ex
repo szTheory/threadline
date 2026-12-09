@@ -99,6 +99,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         exports_enabled={@threadline_exports_enabled}
         current={:timeline}
         scoped={not is_nil(assigns[:threadline_scope])}
+        scope={assigns[:threadline_scope]}
         script
         main_class="tl-page"
       >

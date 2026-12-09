@@ -9,6 +9,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Threadline.OperatorSurface.Components.Icon
     alias Threadline.OperatorSurface.Presentation
+    alias Threadline.OperatorSurface.Script
     alias Threadline.OperatorSurface.UI
     alias Threadline.Query.FilterParams
 
@@ -78,16 +79,35 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:base_path, :string, default: nil)
     attr(:static_preview, :boolean, default: false)
 
+    attr(:preview_search, :string, default: nil)
+
     def job_history(assigns) do
+      assigns =
+        assign(assigns, :search_value, if(assigns.static_preview, do: assigns.preview_search))
+
       ~H"""
-      <section id={@id} class="tl-export-history" aria-label="Recent export jobs" data-testid="export-jobs">
-        <section :for={group <- @job_groups} class="tl-job-group" data-testid="export-readiness-group">
+      <section id={@id} class="tl-export-history" aria-label="Recent exports" data-testid="export-jobs">
+        <div :if={@search_value || Script.enabled?()} id={"#{@id}-search"} class="tl-export-history__search" phx-update="ignore" hidden={is_nil(@search_value)} data-tl-export-search-control>
+          <UI.Form.field
+            id={"#{@id}-query"}
+            name="export_search"
+            type="search"
+            label="Search recent exports"
+            value={@search_value}
+            readonly={is_binary(@search_value)}
+            placeholder="Search by request ID or table"
+            autocomplete="off"
+            data-tl-export-search
+          />
+        </div>
+        <p class="tl-status" role="status" hidden data-tl-export-empty>No recent exports match your search.</p>
+
+        <section :for={group <- @job_groups} class="tl-job-group" data-testid="export-readiness-group" data-tl-export-group>
           <header class="tl-job-group__header">
             <h2 class="tl-job-group__title">{group.title}</h2>
-            <span>{length(group.jobs)} {if length(group.jobs) == 1, do: "job", else: "jobs"}</span>
           </header>
 
-          <UI.Display.stack gap="inline">
+          <div class="tl-export-history__rows">
             <.export_job
               :for={job <- group.jobs}
               id={if @id == "export-jobs", do: "export-job-#{job.id}", else: "#{@id}-job-#{job.id}"}
@@ -95,7 +115,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               base_path={@base_path}
               static_preview={@static_preview}
             />
-          </UI.Display.stack>
+          </div>
         </section>
       </section>
       """
@@ -106,6 +126,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:base_path, :string, required: true)
     attr(:static_preview, :boolean, required: true)
 
+    attr(:detail, :boolean, default: false)
+
     defp export_job(assigns) do
       query_params = safe_query_params(assigns.job.query_params)
       readiness = Presentation.export_readiness(assigns.job)
@@ -113,8 +135,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assigns =
         assign(assigns,
+          title: Presentation.export_summary(query_params),
           query_params: query_params,
-          filters: Presentation.query_pairs(query_params),
+          filters: visible_filters(query_params, assigns.detail),
           readiness: readiness,
           status: status,
           badge_label:
@@ -125,56 +148,59 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           badge_variant:
             assigns.job.status
             |> Presentation.status_modifier()
-            |> String.replace_prefix("tl-chip--", ""),
-          actor_path: actor_path(assigns.base_path, assigns.job.actor_ref)
+            |> String.replace_prefix("tl-chip--", "")
         )
 
       ~H"""
-      <UI.Display.card id={@id} class="tl-export-job" role="article" data-testid="export-job">
-        <:title>{Presentation.export_summary(@query_params)}</:title>
-        <:meta>
-          <UI.Display.badge variant={@badge_variant} role="status">{@badge_label}</UI.Display.badge>
-          <span :if={@readiness == :unavailable and @status != @badge_label} role="status">{@status}</span>
-        </:meta>
+      <article
+        id={@id}
+        class="tl-export-job"
+        data-testid="export-job"
+        data-tl-export-match={Enum.join([@title, @job.id, @status | Map.values(@query_params)], " ")}
+        aria-label={if @detail, do: "Export details"}
+        aria-labelledby={unless @detail, do: "#{@id}-title"}
+      >
+        <div class="tl-export-job__body">
+          <header class="tl-export-job__header">
+            <h3 :if={!@detail} id={"#{@id}-title"}>
+              <.link href={"#{@base_path}/exports?job=#{URI.encode_www_form(@job.id)}"} class="tl-link" inert={@static_preview}>
+                {@title}
+              </.link>
+            </h3>
+            <UI.Display.badge variant={@badge_variant} role="status">{@badge_label}</UI.Display.badge>
+            <span :if={@readiness == :unavailable and @status != @badge_label} role="status">{@status}</span>
+          </header>
 
-        <UI.Display.stack gap="inline">
-          <dl class="tl-job__meta" aria-label="Export job timestamps">
+          <dl class="tl-export-job__details" aria-label="Export dates">
             <div>
-              <dt>Started</dt>
-              <dd><.time_label value={@job.started_at} empty="Not started" /></dd>
+              <dt>Requested</dt>
+              <dd><.time_label value={@job.inserted_at} empty="Time unavailable" /></dd>
             </div>
-            <div :if={@job.completed_at}>
-              <dt>{if @readiness == :needs_attention, do: "Finished", else: "Completed"}</dt>
-              <dd><.time_label value={@job.completed_at} empty="Not completed" /></dd>
-            </div>
-            <div :if={@job.status == "completed" || @job.expires_at}>
+            <div :if={@detail && @job.expires_at}>
               <dt>Expires</dt>
               <dd><.time_label value={@job.expires_at} empty="No expiration" /></dd>
             </div>
           </dl>
 
-          <UI.Display.kv class="tl-export-job__details" aria-label="Export details">
-            <:item key="Requested by">
-              <UI.Display.ref value={@job.actor_ref} kind="actor" inline copy_label="Copy actor ref" />
-              <UI.Actions.link :if={@actor_path} href={@actor_path} inert={@static_preview} class="tl-export-job__actor">
-                View actor activity
-              </UI.Actions.link>
-            </:item>
-            <:item :for={{key, value} <- @filters} key={filter_label(key)}>
-              <UI.Display.ref value={value} inline copy_label={"Copy #{filter_label(key)}"} />
-            </:item>
-            <:item :if={@filters == []} key="Filters">Full timeline</:item>
-          </UI.Display.kv>
+          <dl :if={@filters != []} class="tl-export-job__details" aria-label="Export filters">
+            <div :for={{key, value} <- @filters}>
+              <dt>{filter_label(key)}</dt>
+              <dd><UI.Display.ref value={value} inline copy_label={"Copy #{filter_label(key)}"} /></dd>
+            </div>
+          </dl>
 
-          <UI.Display.alert :if={@readiness == :needs_attention} variant="error">
-            <strong>Export failed.</strong>
-            Reopen the source search, adjust filters if needed, and queue a new export.
-          </UI.Display.alert>
-        </UI.Display.stack>
+          <p :if={@detail && @readiness == :needs_attention} class="tl-export-job__failure">
+            <strong>Export failed.</strong> Return to Timeline to try again with the same filters.
+          </p>
+          <p :if={@detail} class="tl-export-job__failure">
+            <UI.Actions.link href={timeline_search_path(@base_path, @query_params)} inert={@static_preview}>
+              View in Timeline
+            </UI.Actions.link>
+          </p>
+        </div>
 
-        <:actions>
+        <div :if={@readiness == :ready} class="tl-export-job__actions">
           <.link
-            :if={@readiness == :ready}
             {download_link_attrs(%{base_path: @base_path, job: @job})}
             inert={@static_preview}
             target="_blank"
@@ -183,15 +209,41 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <Icon.icon name={:download} class="tl-button__icon" />
             Download export
           </.link>
-          <UI.Actions.link href={timeline_search_path(@base_path, @query_params)} inert={@static_preview}>
-            Reopen source search
-          </UI.Actions.link>
-        </:actions>
-      </UI.Display.card>
+        </div>
+      </article>
       """
     end
 
-    defp filter_label("correlation_id"), do: "Correlation ID"
+    attr(:id, :string, default: "export-detail")
+    attr(:job, :map, required: true)
+    attr(:base_path, :string, required: true)
+    attr(:back_href, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
+
+    def job_detail(assigns) do
+      ~H"""
+      <UI.Page.page_header
+        title={Presentation.export_summary(safe_query_params(@job.query_params))}
+        breadcrumbs={[
+          %{label: "Exports", href: @back_href || "#{@base_path}/exports"},
+          %{label: "Export details"}
+        ]}
+      />
+      <.export_job id={@id} job={@job} base_path={@base_path} static_preview={@static_preview} detail />
+      """
+    end
+
+    defp visible_filters(params, true), do: Presentation.query_pairs(params)
+
+    defp visible_filters(%{"correlation_id" => id} = params, false) do
+      if Map.has_key?(params, "table") || String.length(id) > 36,
+        do: [{"correlation_id", id}],
+        else: []
+    end
+
+    defp visible_filters(_params, false), do: []
+
+    defp filter_label("correlation_id"), do: "Request or job ID"
     defp filter_label("actor_id"), do: "Actor ID"
     defp filter_label("subject_id"), do: "Subject ID"
     defp filter_label(key), do: key |> String.replace("_", " ") |> String.capitalize()
@@ -210,18 +262,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <% end %>
       """
     end
-
-    defp actor_path(base_path, %Threadline.Semantics.ActorRef{type: type, id: id})
-         when is_binary(base_path) and not is_nil(id) do
-      "#{base_path}/actors/#{URI.encode_www_form(to_string(type))}/#{URI.encode_www_form(to_string(id))}"
-    end
-
-    defp actor_path(base_path, %{"type" => type, "id" => id})
-         when is_binary(base_path) and not is_nil(id) do
-      "#{base_path}/actors/#{URI.encode_www_form(to_string(type))}/#{URI.encode_www_form(to_string(id))}"
-    end
-
-    defp actor_path(_base_path, _actor_ref), do: nil
 
     defp timeline_search_path(base_path, params) when is_map(params) do
       case safe_timeline_query(params) do

@@ -141,6 +141,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         evidence_enabled={@threadline_evidence_enabled}
         exports_enabled={@threadline_exports_enabled}
         current={:timeline}
+        scoped={not is_nil(assigns[:threadline_scope])}
+        scope={assigns[:threadline_scope]}
         script
         main_class="tl-page tl-container"
       >
@@ -162,18 +164,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 <:lede>Changes captured together in one database transaction. Open row history when you need the record state before or after this moment.</:lede>
               </UI.Page.page_header>
 
-              <UI.Data.error_state>
-                <:title>Transaction details unavailable</:title>
-                The transaction could not be loaded. Retry or return to Timeline.
-                <:actions>
-                  <.link href={@transaction_return_path} class="tl-button tl-button--secondary">
-                    Retry
-                  </.link>
-                  <.link navigate={@timeline_return_path} class="tl-button tl-button--secondary">
-                    Open timeline
-                  </.link>
-                </:actions>
-              </UI.Data.error_state>
+              <.load_error retry_path={@transaction_return_path} timeline_path={@timeline_return_path} />
             </div>
           <% else %>
             <.transaction_header
@@ -198,6 +189,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <% else %>
               <.change_list
                 changes={@streams.changes}
+                all_changes={@bundle.changes}
+                count={length(@bundle.changes)}
                 base_path={@base_path}
                 timeline_context_query={@timeline_context_query}
               />
@@ -231,6 +224,27 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           phx-mounted={JS.focus(to: "##{@history_focus_return_id}") |> JS.push("clear_history_focus_return")}
         />
       </UI.Page.shell>
+      """
+    end
+
+    @doc false
+    attr(:retry_path, :string, default: nil)
+    attr(:timeline_path, :string, default: nil)
+
+    def load_error(assigns) do
+      ~H"""
+      <UI.Data.error_state>
+        <:title>Transaction details unavailable</:title>
+        The transaction could not be loaded.<%= if @retry_path && @timeline_path, do: " Retry or return to Timeline." %>
+        <:actions :if={@retry_path || @timeline_path}>
+          <.link :if={@retry_path} href={@retry_path} class="tl-button tl-button--secondary">
+            Retry
+          </.link>
+          <.link :if={@timeline_path} navigate={@timeline_path} class="tl-button tl-button--secondary">
+            Open timeline
+          </.link>
+        </:actions>
+      </UI.Data.error_state>
       """
     end
 
@@ -271,69 +285,128 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp transaction_header(assigns) do
       ~H"""
-          <div class="tl-transaction tl-short-content">
-            <% transaction_title = transaction_detail_title(@bundle.transaction) %>
-            <UI.Page.page_header
-              title="Transaction"
-              breadcrumbs={[
-                %{label: "Timeline", href: @timeline_return_path},
-                %{label: transaction_title}
-              ]}
-            >
-              <:lede>Changes captured together in one database transaction. Open row history when you need the record state before or after this moment.</:lede>
-            </UI.Page.page_header>
+      <.transaction_summary
+        id="transaction-summary"
+        title="Transaction"
+        timeline_href={@timeline_return_path}
+        captured_at={transaction_time(@bundle.transaction)}
+        audit_action={transaction_action_label(@bundle.transaction)}
+      >
+        <:actor>
+          <%= case Helpers.actor_ref(%{transaction: @bundle.transaction}) do %>
+          <% {kind, id} when is_binary(id) -> %>
+            <UI.Display.ref value={"#{kind}/#{id}"} kind="actor" copy_label="Copy actor ref" inline />
+            <a
+              :if={path = transaction_actor_path(surface_root(@base_path), @bundle.transaction)}
+              href={path}
+              class="tl-link tl-link--deep"
+              title="View actor activity"
+            >Actor timeline</a>
+          <% {"anonymous", nil} -> %>
+            Anonymous
+          <% _ -> %>
+            Unknown
+          <% end %>
+        </:actor>
+        <:reference :if={transaction_correlation_value(@bundle.transaction)} key="Request or job ID">
+          <% correlation_id = transaction_correlation_value(@bundle.transaction) %>
+          <UI.Display.ref
+            value={correlation_id}
+            kind="correlation"
+            copy_label="Copy request or job ID"
+            class="tl-transaction__correlation"
+            inline
+          />
+          <a href={timeline_correlation_path(surface_root(@base_path), correlation_id, @timeline_context_query)} class="tl-link tl-link--deep" title="View changes with this request or job ID in Timeline">
+            <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
+            Open timeline
+          </a>
+        </:reference>
+        <:reference key="Transaction id">
+          <UI.Display.ref value={@bundle.transaction.id} kind="uuid" copy_label="Copy transaction id" inline />
+        </:reference>
+        <:reference :if={action_actor_label(@bundle.action)} key="Action actor">
+          <%= action_actor_label(@bundle.action) %>
+        </:reference>
+        <:reference :if={action_request_id(@bundle.action)} key="Request ID">
+          <UI.Display.ref value={action_request_id(@bundle.action)} kind="correlation" copy_label="Copy request id" inline />
+        </:reference>
+        <:reference :if={action_job_id(@bundle.action)} key="Job ID">
+          <UI.Display.ref value={action_job_id(@bundle.action)} kind="correlation" copy_label="Copy job id" inline />
+        </:reference>
+        <:reference :if={action_reason(@bundle.action)} key="Recorded reason">
+          <%= action_reason(@bundle.action) %>
+        </:reference>
+        <:reference key="Tables"><%= transaction_table_count(@bundle.changes) %></:reference>
+      </.transaction_summary>
+      """
+    end
 
-            <UI.Page.detail_header title={transaction_title} class="tl-transaction__detail-header">
-              <:metadata :if={transaction_correlation_value(@bundle.transaction)} key="Correlation">
-                <% correlation_id = transaction_correlation_value(@bundle.transaction) %>
-                <UI.Display.ref
-                  value={correlation_id}
-                  kind="correlation"
-                  copy_label="Copy correlation id"
-                  class="tl-transaction__correlation"
-                  inline
-                />
-                <a href={timeline_correlation_path(surface_root(@base_path), correlation_id, @timeline_context_query)} class="tl-link tl-link--deep" title="View correlated changes in Timeline">
-                  <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
-                  Open timeline
-                </a>
-              </:metadata>
-              <:metadata key="Transaction id">
-                <UI.Display.ref value={@bundle.transaction.id} kind="uuid" copy_label="Copy transaction id" inline />
-              </:metadata>
-              <:metadata key="Actor">
-                <%= if path = transaction_actor_path(surface_root(@base_path), @bundle.transaction) do %>
-                  <a href={path} class="tl-link tl-link--deep"><%= transaction_actor_label(@bundle.transaction) %></a>
-                <% else %>
-                  <%= transaction_actor_label(@bundle.transaction) %>
-                <% end %>
-              </:metadata>
-              <:metadata :if={transaction_action_label(@bundle.transaction)} key="Action">
-                <%= transaction_action_label(@bundle.transaction) %>
-              </:metadata>
-              <:metadata :if={action_actor_label(@bundle.action)} key="Action actor">
-                <%= action_actor_label(@bundle.action) %>
-              </:metadata>
-              <:metadata :if={action_request_id(@bundle.action)} key="Request ID">
-                <UI.Display.ref value={action_request_id(@bundle.action)} kind="correlation" copy_label="Copy request id" inline />
-              </:metadata>
-              <:metadata :if={action_job_id(@bundle.action)} key="Job ID">
-                <UI.Display.ref value={action_job_id(@bundle.action)} kind="correlation" copy_label="Copy job id" inline />
-              </:metadata>
-              <:metadata :if={action_reason(@bundle.action)} key="Recorded reason">
-                <%= action_reason(@bundle.action) %>
-              </:metadata>
-              <:metadata key="Tables"><%= transaction_table_count(@bundle.changes) %></:metadata>
-              <:metadata key="Changes"><%= transaction_change_count(@bundle.changes) %></:metadata>
-              <:metadata :if={transaction_time(@bundle.transaction)} key="Captured">
-                <% captured_at = transaction_time(@bundle.transaction) %>
-                <time datetime={Presentation.exact_time(captured_at)} title={Presentation.exact_time(captured_at)}>
-                  <%= Presentation.human_time(captured_at) %>
-                </time>
-                <UI.Display.full_value value={Presentation.exact_time(captured_at)} label="exact captured time" />
-              </:metadata>
-            </UI.Page.detail_header>
+    @doc false
+    attr(:id, :string, required: true)
+    attr(:title, :string, required: true)
+    attr(:timeline_href, :string, default: nil)
+    attr(:captured_at, :any, default: nil)
+    attr(:audit_action, :string, default: nil)
+    slot(:actor, required: true)
+
+    slot :reference do
+      attr(:key, :string, required: true)
+    end
+
+    def transaction_summary(assigns) do
+      crumbs =
+        if assigns.timeline_href do
+          [%{label: "Timeline", href: assigns.timeline_href}, %{label: "Transaction"}]
+        else
+          []
+        end
+
+      assigns = assign(assigns, :crumbs, crumbs)
+
+      ~H"""
+      <section id={@id} class="tl-transaction-summary tl-transaction__detail-header" aria-label="Transaction summary">
+        <UI.Page.page_header title={@title} breadcrumbs={@crumbs} />
+
+        <dl class="tl-transaction-summary__facts">
+          <div>
+            <dt>Actor</dt>
+            <dd>{render_slot(@actor)}</dd>
           </div>
+          <div :if={@captured_at}>
+            <dt>Captured</dt>
+            <dd>
+              <% exact_time = Presentation.exact_time(@captured_at) %>
+              <% display_time = Presentation.human_time(@captured_at) %>
+              <UI.Overlay.tooltip id={"#{@id}-captured-exact"}>
+                <:trigger :let={tooltip_id}>
+                  <UI.Display.inline_copy
+                    value={exact_time}
+                    label={"Copy exact captured time for #{display_time}"}
+                    class="tl-transaction-summary__time"
+                    hint=""
+                    aria-describedby={tooltip_id}
+                  >
+                    <time datetime={exact_time}>{display_time}</time>
+                  </UI.Display.inline_copy>
+                </:trigger>
+                {exact_time}
+              </UI.Overlay.tooltip>
+            </dd>
+          </div>
+          <div :if={@audit_action}>
+            <dt>Audit action</dt>
+            <dd><code>{@audit_action}</code></dd>
+          </div>
+        </dl>
+
+        <dl :if={@reference != []} class="tl-transaction-summary__references" aria-label="Transaction references">
+          <div :for={reference <- @reference}>
+            <dt>{reference.key}</dt>
+            <dd>{render_slot(reference)}</dd>
+          </div>
+        </dl>
+      </section>
       """
     end
 
@@ -345,13 +418,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def field_comparison(assigns) do
       ~H"""
-      <div class="tl-change__field tl-diff__row">
+      <div class={["tl-change__field tl-diff__row", @before && "tl-diff__row--comparison"]}>
         <span class="tl-change__field-name">{@name}</span>
-        <%= if @before do %>
-          <.comparison_value name={@name} axis="Before" token={@before} copy={@copy} />
-          <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-diff__arrow" />
-        <% end %>
-        <.comparison_value name={@name} axis="After" token={@after_value} copy={@copy} />
+        <div class="tl-diff__values">
+          <%= if @before do %>
+            <.comparison_value name={@name} axis="Before" token={@before} copy={@copy} show_axis />
+          <% end %>
+          <.comparison_value name={@name} axis="After" token={@after_value} copy={@copy} show_axis={not is_nil(@before)} />
+        </div>
       </div>
       """
     end
@@ -360,76 +434,88 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:axis, :string, required: true)
     attr(:token, :map, required: true)
     attr(:copy, :boolean, required: true)
+    attr(:show_axis, :boolean, required: true)
 
     defp comparison_value(assigns) do
       assigns =
-        assign(
-          assigns,
-          :copy_value,
-          if(assigns.copy and Threadline.OperatorSurface.Script.enabled?(),
-            do: diff_full(assigns.token)
-          )
+        assign(assigns,
+          label: "#{assigns.name} #{String.downcase(assigns.axis)} value",
+          copy_value: if(assigns.copy, do: Presentation.copyable_value(assigns.token))
         )
 
       ~H"""
-      <div class="tl-diff__cell">
-        <span class="tl-diff__axis-label">{@axis}</span>
-        <UI.Display.value token={@token} label={@name <> " " <> String.downcase(@axis) <> " value"} />
-        <UI.Actions.button
-          :if={@copy_value}
-          compact
-          icon={:copy}
-          class="tl-copy"
-          data-tl-copy={@copy_value}
-          aria-label={"Copy #{@name} #{String.downcase(@axis)} value"}
-        >
-          Copy
-        </UI.Actions.button>
-        <span :if={@copy_value} class="tl-copy-status" data-tl-copy-status role="status" aria-live="polite" aria-atomic="true"></span>
+      <div class={["tl-diff__cell", @show_axis && "tl-diff__cell--comparison"]}>
+        <span :if={@show_axis} class="tl-diff__axis-label">{@axis}</span>
+        <div class="tl-diff__value">
+          <UI.Display.value token={@token} label={@label} copy_value={@copy_value} />
+        </div>
       </div>
       """
     end
 
     attr(:changes, :any, required: true)
+    attr(:all_changes, :list, default: nil)
+    attr(:count, :integer, default: nil)
     attr(:base_path, :string, default: nil)
     attr(:timeline_context_query, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
+    attr(:preview_row_history_path, :string, default: nil)
+    attr(:id, :string, default: "changes-list")
+    attr(:id_prefix, :string, default: "")
 
-    defp change_list(assigns) do
+    def change_list(assigns) do
+      changes = assigns.all_changes || Enum.map(assigns.changes, &elem(&1, 1))
+
+      assigns =
+        assign(assigns,
+          table_counts: Enum.frequencies_by(changes, & &1.change_diff["table_name"]),
+          minute_counts: Enum.frequencies_by(changes, &change_minute/1)
+        )
+
       ~H"""
+          <section class="tl-transaction__changes" aria-labelledby={if @count, do: "#{@id}-title"}>
+            <h2 :if={@count} id={"#{@id}-title"} class="tl-transaction__changes-title">
+              {@count} {if @count == 1, do: "audit change", else: "audit changes"}
+            </h2>
             <div
-              id="changes-list"
-              phx-update="stream"
-              phx-viewport-top="prev-page"
-              phx-viewport-bottom="next-page"
-              class="tl-viewport"
+              id={@id}
+              phx-update={unless @static_preview, do: "stream"}
+              phx-viewport-top={unless @static_preview, do: "prev-page"}
+              phx-viewport-bottom={unless @static_preview, do: "next-page"}
+              class="tl-transaction-change-list"
             >
               <div :for={{dom_id, change} <- @changes} id={dom_id} class="tl-change" data-testid="transaction-change-row">
+                <% table = change.change_diff["table_name"] %>
+                <% captured_at = change.change_diff["captured_at"] %>
+                <% exact_time = change_datetime(captured_at) %>
+                <% row_history_path =
+                  if @static_preview,
+                    do: Helpers.routeable_row_ref(change) && @preview_row_history_path,
+                    else: change_history_path(@base_path, change, @timeline_context_query) %>
+                <% record_key =
+                  if is_nil(row_history_path) || @table_counts[table] > 1,
+                    do: transaction_record_key(change) %>
                 <div class="tl-change__summary">
-                  <div class="tl-change__meta">
-                    <span class={["tl-change__op", Presentation.operation_modifier(change.change_diff["op"])]}><%= Presentation.operation_label(change.change_diff["op"]) %></span>
-                    <span class="tl-change__table"><%= change.change_diff["table_name"] %></span>
-                    <time class="tl-change__time" datetime={change_datetime(change.change_diff["captured_at"])} title={change_datetime(change.change_diff["captured_at"])}>
-                      <%= change_time(change.change_diff["captured_at"]) %>
+                  <h3 id={"#{dom_id}-heading"} class="tl-change__heading">
+                    {change_verb(change.change_diff["op"])} <span class="tl-change__table">{table}</span>
+                  </h3>
+                  <UI.Display.inline_copy
+                    :if={exact_time != ""}
+                    value={exact_time}
+                    label={"Copy exact change time, #{exact_time}"}
+                    class="tl-change__time"
+                  >
+                    <time id={"#{dom_id}-captured"} datetime={exact_time} title={exact_time}>
+                      {if @minute_counts[change_minute(change)] > 1, do: exact_time, else: change_time(captured_at)}
                     </time>
-                    <UI.Display.full_value value={change_datetime(change.change_diff["captured_at"])} label="exact change time" />
-                  </div>
-                  <div class="tl-meta">
-                    <span>PK <code><%= pk_label(change.change_diff["table_pk"]) %></code></span>
-                  </div>
-                  <% row_history_path = change_history_path(@base_path, change, @timeline_context_query) %>
-                  <div class="tl-change__actions" :if={row_history_path}>
-                    <.link
-                      href={row_history_path}
-                      phx-click={JS.push_focus() |> JS.patch(row_history_path)}
-                      id={row_history_focus_id(change)}
-                      class="tl-button tl-button--compact tl-button--secondary"
-                      title="Open row history"
-                      data-testid="row-history-link"
-                    >
-                      <Threadline.OperatorSurface.Components.Icon.icon name={:history} class="tl-button__icon" />
-                      Open row history
-                    </.link>
-                  </div>
+                  </UI.Display.inline_copy>
+                  <%= if record_key do %>
+                    <% {label, value, copy_label} = record_key %>
+                    <div id={"#{dom_id}-record"} class="tl-meta tl-change__record">
+                      <span>{label}</span>
+                      <UI.Display.ref value={value} kind="uuid" copy_label={copy_label} inline />
+                    </div>
+                  <% end %>
                 </div>
                 <div class="tl-change__fields tl-diff">
                   <%= if normalized_fields(change) == [] do %>
@@ -451,9 +537,41 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                     <% end %>
                   <% end %>
                 </div>
+                <UI.Actions.link
+                  :if={row_history_path}
+                  href={row_history_path}
+                  phx-click={unless @static_preview, do: JS.push_focus() |> JS.patch(row_history_path)}
+                  id={row_history_focus_id(change, @id_prefix)}
+                  class="tl-change__history-link"
+                  aria-describedby={Enum.join(
+                    ["#{dom_id}-heading"] ++
+                      if(record_key, do: ["#{dom_id}-record"], else: []) ++
+                      if(exact_time != "", do: ["#{dom_id}-captured"], else: []),
+                    " "
+                  )}
+                  data-testid="row-history-link"
+                >
+                  Row history
+                </UI.Actions.link>
               </div>
             </div>
+          </section>
       """
+    end
+
+    defp change_verb(operation) do
+      case Presentation.operation_label(operation) do
+        "INSERT" -> "Inserted into"
+        "UPDATE" -> "Updated"
+        "DELETE" -> "Deleted from"
+        _ -> "Changed"
+      end
+    end
+
+    defp change_minute(change) do
+      diff = change.change_diff
+      minute = diff["captured_at"] |> change_datetime() |> String.slice(0, 16)
+      {diff["table_name"], minute}
     end
 
     def handle_event("prev-page", _, socket) do
@@ -484,19 +602,26 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp surface_root(_), do: nil
 
-    defp pk_label(pk) when is_map(pk) do
-      Enum.map_join(pk, ", ", fn {key, value} -> "#{key}=#{value}" end)
+    defp transaction_record_key(change) do
+      case {Helpers.routeable_row_ref(change), change.change_diff["table_pk"]} do
+        {id, _} when is_binary(id) ->
+          {"Record ID", id, "Copy record ID"}
+
+        {_, key} when is_map(key) and map_size(key) > 0 ->
+          value =
+            key
+            |> Enum.sort()
+            |> Enum.map_join(", ", fn {field, value} -> "#{field}=#{record_key_value(value)}" end)
+
+          {"Record key", value, "Copy record key"}
+
+        _ ->
+          nil
+      end
     end
 
-    defp pk_label(pk), do: inspect(pk)
-
-    defp transaction_actor_label(%{actor_ref: %{type: type, id: id}}) when not is_nil(id),
-      do: "#{type}/#{Presentation.truncate_middle(id, 28)}"
-
-    defp transaction_actor_label(%{actor_ref: %{"type" => type, "id" => id}}) when not is_nil(id),
-      do: "#{type}/#{Presentation.truncate_middle(id, 28)}"
-
-    defp transaction_actor_label(_), do: "unknown"
+    defp record_key_value(value) when is_binary(value), do: value
+    defp record_key_value(value), do: inspect(value)
 
     defp action_actor_label(%{actor_ref: %{type: type, id: id}}) when not is_nil(id),
       do: "#{type}/#{Presentation.truncate_middle(id, 28)}"
@@ -527,12 +652,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp transaction_actor_path(_base_path, _transaction), do: nil
 
-    defp transaction_detail_title(%{id: id}) do
-      "Transaction #{Presentation.short_id(id, 12)}"
-    end
-
-    defp transaction_detail_title(_), do: "Transaction"
-
     defp transaction_action_label(%{action: %{name: name}}) when is_binary(name) and name != "",
       do: name
 
@@ -549,11 +668,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       "#{count} #{if count == 1, do: "table", else: "tables"}"
     end
 
-    defp transaction_change_count(changes) do
-      count = length(changes)
-      "#{count} #{if count == 1, do: "change", else: "changes"}"
-    end
-
     # The EXACT full correlation id (never truncated) — UI.Display.ref/1 handles the
     # per-kind visible truncation while binding this full value to data-tl-copy.
     defp transaction_correlation_value(%{action: %{correlation_id: correlation_id}})
@@ -565,21 +679,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp transaction_time(%{occurred_at: %DateTime{} = occurred_at}), do: occurred_at
     defp transaction_time(%{inserted_at: %DateTime{} = inserted_at}), do: inserted_at
     defp transaction_time(_), do: nil
-
-    # The full diff value for the gated copy affordance: value_token/1 keeps the
-    # complete value in :title when it truncates; when it does not truncate the
-    # rendered text IS the full value. Sentinel placeholders (omitted/absent/null)
-    # have no copyable value.
-    defp diff_full(%{modifier: "tl-value--redacted"}), do: nil
-    defp diff_full(%{title: title}) when is_binary(title), do: title
-
-    defp diff_full(%{text: text, modifier: modifier}) do
-      if modifier in ["tl-value--omitted", "tl-value--absent", "tl-value--null"] do
-        nil
-      else
-        text
-      end
-    end
 
     defp timeline_correlation_path(base_path, correlation_id, nil)
          when is_binary(correlation_id) do
@@ -658,17 +757,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
-    defp row_history_focus_id(change) do
+    defp row_history_focus_id(change, id_prefix) do
       case Helpers.routeable_row_ref(change) do
         nil ->
           nil
 
         record_id ->
-          row_history_focus_id(
-            change.change_diff["table_name"],
-            record_id,
-            change.change_diff["captured_at"]
-          )
+          focus_id =
+            row_history_focus_id(
+              change.change_diff["table_name"],
+              record_id,
+              change.change_diff["captured_at"]
+            )
+
+          if id_prefix in [nil, ""], do: focus_id, else: id_prefix <> "-" <> focus_id
       end
     end
 

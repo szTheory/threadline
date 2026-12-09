@@ -194,7 +194,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <:meta>
                 Schema: <%= @schema_param %>
                 <%= if is_nil(@form_error) and @coverage_for_schema.last_checked_at do %>
-                  · <%= Presentation.checked_label(@coverage_for_schema.last_checked_at) %>
+                  (<%= Presentation.checked_label(@coverage_for_schema.last_checked_at) %>)
                 <% end %>
               </:meta>
               <:actions>

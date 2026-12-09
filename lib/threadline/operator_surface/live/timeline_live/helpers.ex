@@ -365,15 +365,87 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def active_filter_pairs(_), do: []
 
     @doc false
+    def removable_filter_entries(%{} = raw) do
+      actor_kind = filter_text(raw, "actor_kind")
+      actor_id = filter_text(raw, "actor_id")
+
+      actor_entries =
+        case {actor_kind, actor_id} do
+          {"", ""} ->
+            []
+
+          {"anonymous", _} ->
+            [{"actor", "Actor", "Anonymous"}]
+
+          {kind, id} when is_binary(kind) and kind != "" and is_binary(id) and id != "" ->
+            [{"actor", "Actor", "#{id} (#{kind})"}]
+
+          {kind, ""} when is_binary(kind) and kind != "" ->
+            [{"actor", "Actor type", kind}]
+
+          {"", id} when is_binary(id) and id != "" ->
+            [{"actor", "Actor ID", id}]
+        end
+
+      table_entries =
+        Enum.flat_map([{"table_schema", "Schema"}, {"table", "Table"}], fn {key, label} ->
+          case Map.get(raw, key) do
+            value when is_binary(value) and value != "" -> [{key, label, value}]
+            _ -> []
+          end
+        end)
+
+      request_entries =
+        case Map.get(raw, "correlation_id") do
+          value when is_binary(value) and value != "" ->
+            [{"correlation_id", "Request or job ID", value}]
+
+          _ ->
+            []
+        end
+
+      table_entries ++ actor_entries ++ request_entries
+    end
+
+    def removable_filter_entries(_), do: []
+
+    defp filter_text(raw, key) do
+      case Map.get(raw, key) do
+        value when is_binary(value) -> value
+        _ -> ""
+      end
+    end
+
+    @doc false
+    def remove_filter_path(base_path, filters_raw, key)
+        when is_binary(base_path) and is_map(filters_raw) and is_binary(key) do
+      next_filters =
+        case key do
+          "window" -> Map.drop(filters_raw, ["from", "to"])
+          "actor" -> Map.drop(filters_raw, ["actor_kind", "actor_id"])
+          "actor_kind" -> Map.drop(filters_raw, ["actor_kind", "actor_id"])
+          "actor_id" -> Map.drop(filters_raw, ["actor_kind", "actor_id"])
+          _ -> Map.delete(filters_raw, key)
+        end
+
+      case FilterParams.canonical_query(next_filters) do
+        "" -> base_path
+        query -> base_path <> "?" <> query
+      end
+    end
+
+    def remove_filter_path(_base_path, _filters_raw, _key), do: nil
+
+    @doc false
     def saved_search_summary(%{} = filters_raw) do
       filters_summary =
         filters_raw
         |> active_filter_pairs()
-        |> Enum.map_join(" · ", fn {label, value} -> "#{label}: #{value}" end)
+        |> Enum.map_join(", ", fn {label, value} -> "#{label}: #{value}" end)
 
       [filter_window_summary(filters_raw).detail, filters_summary]
       |> Enum.reject(&(&1 in [nil, ""]))
-      |> Enum.join(" · ")
+      |> Enum.join(", ")
     end
 
     def saved_search_summary(_), do: "Timeline filters"
@@ -381,7 +453,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @doc false
     def advanced_filter_count(%{} = raw) do
       raw
-      |> Map.take(["table_schema", "actor_kind", "actor_id"])
+      |> Map.take(["table_schema", "correlation_id"])
       |> Enum.count(fn {_key, value} -> is_binary(value) and value != "" end)
     end
 
@@ -471,7 +543,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp filter_label("table_schema"), do: "host schema"
     defp filter_label("actor_kind"), do: "actor kind"
     defp filter_label("actor_id"), do: "actor id"
-    defp filter_label("correlation_id"), do: "correlation id"
+    defp filter_label("correlation_id"), do: "request or job ID"
     defp filter_label(key), do: key
 
     @doc false
@@ -492,7 +564,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp invalid_filter_target(message) when is_binary(message) do
       cond do
-        String.contains?(message, "correlation_id") -> "correlation id"
+        String.contains?(message, "correlation_id") -> "request or job ID"
         String.contains?(message, "actor_kind") -> "actor kind"
         String.contains?(message, "actor_id") -> "actor id"
         String.contains?(message, "table_schema") -> "host schema"

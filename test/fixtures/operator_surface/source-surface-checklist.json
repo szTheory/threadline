@@ -1638,7 +1638,7 @@
         {
           "path": "lib/threadline/operator_surface/components/surface_header.ex",
           "kind": "control",
-          "anchor": "href={\"#{@base_path}/policy/retention\"} current={@current} page={:retention}>Retention</.nav_link>",
+          "anchor": "href={\"#{@base_path}/policy/retention\"} current={@current} page={:retention}>Audit cleanup</.nav_link>",
           "occurrence": 1
         }
       ],

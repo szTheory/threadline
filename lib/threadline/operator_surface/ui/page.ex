@@ -37,7 +37,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
       ~H"""
       <header class={["tl-page__header"] ++ if(@variant == "display", do: ["tl-home__hero"], else: []) ++ List.wrap(@class)} {@rest}>
         <div>
-          <.breadcrumb_trail :if={@breadcrumbs != []} crumbs={@breadcrumbs} />
+          <.breadcrumbs :if={@breadcrumbs != []} crumbs={@breadcrumbs} />
           <h1 id={@id} class={if @variant == "display", do: "tl-home__headline", else: "tl-page__title"}>
             <%= if @heading != [], do: render_slot(@heading), else: @title %>
           </h1>
@@ -55,17 +55,16 @@ if Code.ensure_loaded?(Phoenix.Component) do
     @doc false
     attr(:crumbs, :list, required: true)
 
-    defp breadcrumb_trail(assigns) do
+    def breadcrumbs(assigns) do
       assigns = assign(assigns, :last_index, length(assigns.crumbs) - 1)
 
       ~H"""
       <nav aria-label="Breadcrumb" class="tl-transaction__breadcrumbs">
         <%= for {crumb, idx} <- Enum.with_index(@crumbs) do %>
-          <%= if crumb[:href] do %>
+          <%= if crumb[:href] && idx < @last_index do %>
             <a
               href={crumb[:href]}
               class="tl-link tl-link--back"
-              aria-current={if idx == @last_index, do: "page", else: nil}
             ><%= crumb[:label] %></a>
           <% else %>
             <span
@@ -211,11 +210,9 @@ if Code.ensure_loaded?(Phoenix.Component) do
     end
 
     @doc false
-    # Detail-page header. Title + metadata kv + actions cluster, recurring on the
-    # transaction / actor / row-history pages. Renders an <h2> (NOT <h1>) — page_header
-    # owns the single <h1> per page. Composes the existing kv/1 + cluster
-    # rather than re-rolling layout.
-    attr(:title, :string, required: true)
+    # Supporting detail metadata, with a section title when the page title
+    # does not already identify the record.
+    attr(:title, :string, default: nil)
     attr(:class, :any, default: nil)
     attr(:rest, :global)
 
@@ -228,8 +225,8 @@ if Code.ensure_loaded?(Phoenix.Component) do
     def detail_header(assigns) do
       ~H"""
       <header class={["tl-detail-header", @class]} {@rest}>
-        <div class="tl-detail-header__top">
-          <h2 class="tl-detail-header__title"><%= @title %></h2>
+        <div :if={@title || @actions != []} class="tl-detail-header__top">
+          <h2 :if={@title} class="tl-detail-header__title"><%= @title %></h2>
           <Display.cluster :if={@actions != []} justify="end" class="tl-detail-header__actions">
             <%= render_slot(@actions) %>
           </Display.cluster>
@@ -288,6 +285,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
     attr(:static_preview, :boolean, default: false)
     attr(:id_prefix, :string, default: "tl")
     attr(:scoped, :boolean, default: false)
+    attr(:scope, :any, default: nil)
     attr(:script, :boolean, default: false)
     attr(:main_class, :any, default: "tl-page")
     attr(:main_rest, :global, include: ~w(data-testid))
@@ -320,6 +318,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
           id_prefix={@id_prefix}
           current={@current}
           scoped={@scoped}
+          scope={@scope}
         />
         <Overlay.reconnect_banner />
         <main id={"#{@id_prefix}-main"} class={@main_class} tabindex="-1" {@main_rest}>

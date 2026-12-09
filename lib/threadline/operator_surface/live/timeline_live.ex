@@ -569,6 +569,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         exports_enabled={@threadline_exports_enabled}
         current={:timeline}
         scoped={not is_nil(assigns[:threadline_scope])}
+        scope={assigns[:threadline_scope]}
         script
         main_class="tl-page tl-page--intro"
       >
@@ -601,8 +602,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             changes={@streams.changes}
             cursor={@cursor}
             base_path={@base_path}
-            timeline_path={@timeline_path}
-            schemas={assigns[:threadline_schemas]}
             filters_raw={@filters_raw}
             filter_query={@filter_query}
           />
@@ -623,7 +622,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           />
         </section>
         <Filters.timeline_filter_drawer
-          filters_raw={@filters_raw}
           coverage_enabled={@threadline_coverage_enabled}
           evidence_enabled={@threadline_evidence_enabled}
           exports_enabled={@threadline_exports_enabled}

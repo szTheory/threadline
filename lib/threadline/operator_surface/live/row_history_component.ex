@@ -3,10 +3,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @moduledoc false
     use Phoenix.LiveComponent
 
-    alias Phoenix.LiveView.JS
     alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
-    alias Threadline.OperatorSurface.Presentation
-    alias Threadline.OperatorSurface.UI
+    alias Threadline.OperatorSurface.Live.RowHistoryView
 
     def update(assigns, socket) do
       schemas = assigns[:threadline_schemas] || %{}
@@ -140,98 +138,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     def render(assigns) do
-      ~H"""
-      <div id={"#{@id}-shell"}>
-        <UI.Overlay.drawer
-          id={@id}
-          show
-          motion={:immediate}
-          on_cancel={JS.patch(@close_path)}
-          class="tl-row-history-drawer"
-          data-testid="row-history-drawer"
-        >
-          <div class="tl-subview__header">
-            <div>
-              <h3 class="tl-subview__title" id={"#{@id}-title"} title={"#{@table} / #{@record_id}"}>
-                Row history: <%= @table %> / <%= Presentation.short_id(@record_id, 14) %>
-              </h3>
-              <p id={"#{@id}-description"} class="tl-modal__body">
-                Inspect captured row state at the selected point in row history.
-              </p>
-              <UI.Display.ref value={@record_id} copy_label="Copy row id" />
-            </div>
-            <.link patch={@close_path} class="tl-button tl-button--secondary" data-tl-initial-focus>
-              <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_left} class="tl-button__icon" />
-              Close
-            </.link>
-          </div>
-
-          <UI.Display.alert :if={assigns[:context_lost?]} variant="warning" data-testid="timeline-context-loss">
-            Some Timeline filters could not be restored. Return to Timeline to choose filters before continuing.
-          </UI.Display.alert>
-
-          <%= if @error do %>
-            <div class="tl-empty tl-empty--error" role="alert">
-              <p class="tl-empty__body"><%= @error %></p>
-              <UI.Actions.button :if={@retryable} icon={:refresh} phx-click="retry" phx-target={@myself}>
-                Retry row history
-              </UI.Actions.button>
-            </div>
-          <% else %>
-            <div class="tl-subview__content">
-              <div class="tl-subview__panel">
-                <h4 class="tl-subview__panel-title">Row timeline</h4>
-                <form id={"#{@id}-as-of-form"} phx-change="update-as-of" phx-target={@myself}>
-                  <UI.Form.field
-                    id={"#{@id}-as-of"}
-                    type="datetime-local"
-                    name="as_of"
-                    label="View snapshot at"
-                    value={format_dt(@as_of_dt)}
-                    class="tl-toolbar__field"
-                  />
-                </form>
-                <ul class="tl-subview__timeline">
-                  <%= for change <- @history do %>
-                    <li>
-                      <.link patch={as_of_path(@history_path, change.captured_at)}>
-                        <span class="tl-change__op"><%= change.op %></span>
-                        <time class="tl-change__time" datetime={Presentation.exact_time(change.captured_at)} title={Presentation.exact_time(change.captured_at)}>
-                          <%= Presentation.human_time(change.captured_at) %>
-                        </time>
-                      </.link>
-                    </li>
-                  <% end %>
-                </ul>
-              </div>
-
-              <div class="tl-subview__panel">
-                <%= if @snapshot_invalid? do %>
-                  <UI.Display.alert variant="warning" role="alert">
-                    <p>This snapshot time is invalid. Enter a valid date and time, or clear the field to view the latest snapshot.</p>
-                    <.link patch={as_of_path(@history_path, nil)} class="tl-button tl-button--secondary">
-                      View latest snapshot
-                    </.link>
-                  </UI.Display.alert>
-                <% else %>
-                  <h4 class="tl-subview__panel-title">
-                    Snapshot as of <time datetime={Presentation.exact_time(@as_of_dt)} title={Presentation.exact_time(@as_of_dt)}><%= Presentation.human_time(@as_of_dt) %></time>
-                  </h4>
-                  <.snapshot_result result={@snapshot_result} />
-                <% end %>
-              </div>
-            </div>
-          <% end %>
-        </UI.Overlay.drawer>
-      </div>
-      """
+      RowHistoryView.drawer(assigns)
     end
-
-    defp format_dt(%DateTime{} = dt) do
-      dt |> DateTime.to_iso8601() |> String.slice(0..15)
-    end
-
-    defp format_dt(_), do: ""
 
     defp schema_for_table(schemas, table) when is_map(schemas) do
       case Map.fetch(schemas, table) do
@@ -282,63 +190,5 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       do: "Row history is unavailable. Retry row history or return to the transaction."
 
     defp encode_segment(value), do: URI.encode(to_string(value), &URI.char_unreserved?/1)
-
-    attr(:result, :any, required: true)
-
-    defp snapshot_result(%{result: {:ok, snapshot}} = assigns) when is_map(snapshot) do
-      assigns = assign(assigns, :rows, snapshot_rows(snapshot))
-
-      ~H"""
-      <dl class="tl-kv">
-        <div :for={{key, token} <- @rows} class="tl-kv__row">
-          <dt class="tl-kv__key"><%= key %></dt>
-          <dd class="tl-kv__value">
-            <span class={["tl-value", token.modifier]} title={Map.get(token, :title)}>
-              <%= token.text %>
-            </span>
-          </dd>
-        </div>
-      </dl>
-      """
-    end
-
-    defp snapshot_result(%{result: {:error, :deleted_record}} = assigns) do
-      ~H"""
-      <div class="tl-empty tl-empty--never">
-        <p class="tl-empty__body">
-          This row snapshot was deleted at the selected time.
-          Choose an earlier point in row history.
-        </p>
-      </div>
-      """
-    end
-
-    defp snapshot_result(%{result: {:error, :before_audit_horizon}} = assigns) do
-      ~H"""
-      <div class="tl-empty tl-empty--never">
-        <p class="tl-empty__body">
-          This row snapshot did not exist at the selected time.
-          Choose a later point in row history.
-        </p>
-      </div>
-      """
-    end
-
-    defp snapshot_result(assigns) do
-      ~H"""
-      <div class="tl-empty tl-empty--error">
-        <p class="tl-empty__body">
-          Could not render this row snapshot.
-          Choose another point in row history, then retry.
-        </p>
-      </div>
-      """
-    end
-
-    defp snapshot_rows(snapshot) do
-      snapshot
-      |> Enum.sort_by(fn {key, _value} -> to_string(key) end)
-      |> Enum.map(fn {key, value} -> {to_string(key), Presentation.value_token(value)} end)
-    end
   end
 end

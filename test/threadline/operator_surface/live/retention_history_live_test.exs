@@ -134,10 +134,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         actions = Repo.aggregate(AuditAction, :count, :id, repo_opts())
         render_click(view, "preview_retention", %{})
         html = render_async(view)
-        assert html =~ "Estimated removals"
-        assert html =~ "Empty transactions"
-        assert html =~ "<time datetime="
-        assert html =~ "Actual removals may differ from this estimate."
+        assert html =~ "Estimated audit changes to delete"
+        refute html =~ "Empty transactions"
+        refute html =~ "Refresh estimate"
         assert Repo.aggregate(AuditAction, :count, :id, repo_opts()) == actions
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
         {:ok, target} = Pruner.target_snapshot()
@@ -204,10 +203,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               "preview" => %{"deleted_changes" => 999}
             })
 
-          refute html =~ "Estimated removals"
+          refute html =~ "Estimated audit changes to delete"
           refute html =~ "phx-submit=\"prune_now\""
           html = render_click(view, "open_prune_modal", %{})
-          refute html =~ "Estimated removals"
+          refute html =~ "Estimated audit changes to delete"
           refute html =~ "phx-submit=\"prune_now\""
         end
 
@@ -282,12 +281,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           html = render_async(view)
 
           if unquote(mode) == :cancel do
-            refute html =~ "Retention preview is unavailable"
+            refute html =~ "Deletion estimate is unavailable"
           else
-            assert html =~ "Retention preview is unavailable"
+            assert html =~ "Deletion estimate is unavailable"
           end
 
-          refute html =~ "Estimated removals"
+          refute html =~ "Estimated audit changes to delete"
           refute html =~ "Preview generated at"
           refute html =~ "Review and confirm"
           refute html =~ "phx-submit=\"prune_now\""
@@ -301,15 +300,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            %{conn: conn} do
         {:ok, view, _} = live_retention(conn)
         render_click(view, "preview_retention", %{})
-        assert render_async(view) =~ "Estimated removals"
+        assert render_async(view) =~ "Estimated audit changes to delete"
 
         :sys.replace_state(view.pid, fn state ->
           put_in(state.socket.assigns.threadline_repo, __MODULE__.WrongRepo)
         end)
 
         html = render_click(view, "open_prune_modal", %{})
-        assert html =~ "Retention preview is unavailable"
-        refute html =~ "Estimated removals"
+        assert html =~ "Deletion estimate is unavailable"
+        refute html =~ "Estimated audit changes to delete"
         refute html =~ "phx-submit=\"prune_now\""
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
       end
@@ -319,11 +318,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, view, _} = live_retention(conn)
         render_click(view, "preview_retention", %{})
         html = render_async(view)
-        assert html =~ "Estimated removals"
+        assert html =~ "Estimated audit changes to delete"
         render_click(view, "open_prune_modal", %{})
         render_click(view, "close_prune_modal", %{})
         html = render_click(view, "prune_now", %{"confirm" => "default"})
-        refute html =~ "Estimated removals"
+        refute html =~ "Estimated audit changes to delete"
         assert :sys.get_state(view.pid).socket.assigns.preview == nil
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
       end
@@ -331,7 +330,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       test "Phase252 a replacement worker cannot inherit a successful preview", %{conn: conn} do
         {:ok, view, _} = live_retention(conn)
         render_click(view, "preview_retention", %{})
-        assert render_async(view) =~ "Estimated removals"
+        assert render_async(view) =~ "Estimated audit changes to delete"
         actions = Repo.aggregate(AuditAction, :count, :id, repo_opts())
         old = Process.whereis(Pruner)
         stop_supervised!(Pruner)
@@ -341,7 +340,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert replacement != old
         html = render_click(view, "prune_now", %{"confirm" => "default"})
-        refute html =~ "Estimated removals"
+        refute html =~ "Estimated audit changes to delete"
         refute html =~ "phx-submit=\"prune_now\""
         assert Repo.aggregate(AuditAction, :count, :id, repo_opts()) == actions
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
@@ -360,9 +359,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         render_click(view, "preview_retention", %{})
         html = render_async(view)
-        assert html =~ "Retention preview is unavailable"
+        assert html =~ "Deletion estimate is unavailable"
         refute html =~ "private preview database canary"
-        refute html =~ "Estimated removals"
+        refute html =~ "Estimated audit changes to delete"
         refute html =~ "Review and confirm"
         assert :sys.get_state(view.pid).socket.assigns.preview == nil
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
@@ -385,10 +384,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         render_click(view, "preview_retention", %{})
         html = render_async(view)
 
-        assert html =~
-                 "Cleanup disabled"
-
-        assert has_element?(view, "[data-testid=retention-preview] dt + dd", "0")
+        refute html =~ "Empty transactions"
+        assert has_element?(view, "[data-testid=retention-preview] strong", "0")
         assert has_element?(view, "button", "Review and confirm")
         refute html =~ "phx-submit=\"prune_now\""
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
@@ -397,7 +394,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       test "Phase252 policy changes invalidate a ready preview before any audit", %{conn: conn} do
         {:ok, view, _} = live_retention(conn)
         render_click(view, "preview_retention", %{})
-        assert render_async(view) =~ "Estimated removals"
+        assert render_async(view) =~ "Estimated audit changes to delete"
         actions = Repo.aggregate(AuditAction, :count, :id, repo_opts())
 
         Application.put_env(
@@ -411,7 +408,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         )
 
         html = render_click(view, "prune_now", %{"confirm" => "default"})
-        refute html =~ "Estimated removals"
+        refute html =~ "Estimated audit changes to delete"
         assert :sys.get_state(view.pid).socket.assigns.preview == nil
         assert Repo.aggregate(AuditAction, :count, :id, repo_opts()) == actions
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
@@ -421,12 +418,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         missing = Repo.insert!(%RetentionRun{status: "failed"}, repo_opts())
 
         {:ok, view, _} = live_retention(conn)
-
-        assert has_element?(
-                 view,
-                 "section[aria-label='Retention window health'] .tl-card--metric:nth-child(3) .tl-card__metric",
-                 "Not recorded"
-               )
 
         zero =
           Repo.insert!(
@@ -438,52 +429,39 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert has_element?(
                  view,
-                 "section[aria-label='Retention window health'] .tl-card--metric:nth-child(3) .tl-card__metric",
+                 "#runs-#{zero.id} td[data-label='Rows deleted']",
                  "0"
                )
 
         assert has_element?(
                  view,
-                 "[data-testid=retention-missing-count-note]",
-                 "1 run has no deletion count"
-               )
-
-        assert has_element?(
-                 view,
-                 "#runs-#{missing.id} td[data-label='Deleted Rows']",
+                 "#runs-#{missing.id} td[data-label='Rows deleted']",
                  "No deletion count recorded"
                )
 
         assert has_element?(
                  view,
-                 "#runs-#{missing.id} td[data-label='Outcome']",
-                 "No deletion count was recorded before this failure."
+                 "#runs-#{missing.id} td[data-label='Status']",
+                 "Couldn’t finish: prune error."
                )
 
         refute has_element?(
                  view,
-                 "#runs-#{missing.id} td[data-label='Outcome']",
+                 "#runs-#{missing.id} td[data-label='Status']",
                  "0 rows were deleted"
                )
 
-        assert has_element?(
-                 view,
-                 "#runs-#{missing.id} td[data-label='Duration']",
-                 "No duration recorded"
-               )
-
-        assert has_element?(view, "#runs-#{zero.id} td[data-label='Deleted Rows']", "0")
-        assert has_element?(view, "#runs-#{zero.id} td[data-label='Duration']", "0ms")
+        assert has_element?(view, "#runs-#{zero.id} td[data-label='Rows deleted']", "0")
 
         assert has_element?(
                  view,
-                 "#runs-#{missing.id} td[data-label='Date']",
+                 "#runs-#{missing.id} td[data-label='Started']",
                  "No start time recorded"
                )
 
         assert has_element?(
                  view,
-                 "#runs-#{zero.id} td[data-label='Date']",
+                 "#runs-#{zero.id} td[data-label='Started']",
                  "No start time recorded"
                )
       end
@@ -493,23 +471,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         on_exit(fn -> Application.put_env(:threadline, :test_allow_policy, true) end)
 
         {:ok, _view, html} = live_retention(conn)
-        assert html =~ "Retention history unavailable"
-        assert html =~ "Retention history is unavailable in this support lane"
+        assert html =~ "Audit cleanup unavailable"
+        assert html =~ "Audit cleanup is unavailable in this support lane"
         assert html =~ "This is not a permissions issue."
         assert html =~ "mix threadline.retention.purge --dry-run"
-        refute html =~ "Prune now"
+        refute html =~ "Permanently delete"
       end
 
       test "shows empty state when no runs exist", %{conn: conn} do
         {:ok, _view, html} = live_retention(conn)
-        assert html =~ "Retention window"
-        assert html =~ "No retention runs"
+        assert html =~ "Audit cleanup"
+        assert html =~ "No cleanups recorded"
 
         assert html =~
-                 "Scheduled runs and confirmed prunes will appear here."
+                 "Scheduled and manually started cleanups will appear here."
 
-        assert html =~ "whole configured audit store across tenants"
-        assert html =~ "Preview retention"
+        assert html =~ "Applies to all tenants"
+        assert html =~ "Estimate deletions"
         assert html =~ "tl-button--primary"
         refute html =~ "phx-click=\"open_prune_modal\""
 
@@ -546,8 +524,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert_eventually(fn ->
           html = render(view)
 
-          html =~ "Retention history could not be loaded" and
-            html =~ "Refresh retention history" and not (html =~ "No retention runs")
+          html =~ "Cleanup history could not be loaded" and
+            html =~ "Refresh cleanup history" and not (html =~ "No cleanups recorded")
         end)
       end
 
@@ -571,11 +549,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "completed"
         assert html =~ "100"
         # Or formatted, depending on implementation
-        assert html =~ "1500"
-        assert html =~ "Latest completed run"
+        refute html =~ "1500ms"
       end
 
-      test "renders one focused retention window health summary without a duplicate trust rail",
+      test "shows cleanup outcomes without a duplicate summary",
            %{
              conn: conn
            } do
@@ -593,22 +570,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ ~s|aria-label="Retention window health"|
-        assert html =~ "Latest run"
-        assert html =~ "Latest completed run"
-        assert html =~ "Recorded rows deleted"
-        assert html =~ "Failures"
+        assert html =~ "Recent cleanups"
+        assert html =~ "Completed"
+        refute html =~ ~s|aria-label="Audit cleanup summary"|
         # Density (196-06): the banner restatement of the destructive warning is gone;
         # the type-to-confirm modal owns that copy at the point of action.
         refute html =~ "Pruning permanently deletes older audit records by policy"
         refute html =~ "tl-trust-rail"
       end
 
-      # Density (196-06): the success/warning status alerts and the "Retention window
-      # destructive action" self-label were removed — the stat cards carry the health
-      # signal (status + failure count with danger state) and the type-to-confirm modal
-      # carries the destructive warning at the point of action.
-      test "carries run health in the stat cards, not a status alert (healthy)", %{conn: conn} do
+      test "shows a completed cleanup in history", %{conn: conn} do
         now = DateTime.utc_now() |> DateTime.truncate(:second)
 
         %RetentionRun{}
@@ -623,15 +594,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "Retention window health"
-        assert html =~ "Failures"
+        assert html =~ "Completed"
         refute html =~ "retention window is healthy"
         refute html =~ "Latest run succeeded"
         refute html =~ "Review the latest status and failure count"
-        refute html =~ "Retention window destructive action"
+        refute html =~ "Audit cleanup destructive action"
       end
 
-      test "carries run health in the stat cards, not a status alert (failed run)", %{conn: conn} do
+      test "shows a failed cleanup in history", %{conn: conn} do
         now = DateTime.utc_now() |> DateTime.truncate(:second)
 
         %RetentionRun{}
@@ -643,10 +613,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ ~s(data-status="danger")
+        assert html =~ "Failed"
         refute html =~ "Review the latest status and failure count"
         refute html =~ "Latest run succeeded"
-        refute html =~ "Retention window destructive action"
+        refute html =~ "Audit cleanup destructive action"
       end
 
       test "Phase252 active and failed checkpoint counts are not final outcomes", %{conn: conn} do
@@ -665,35 +635,27 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert has_element?(
                  view,
-                 "section[aria-label='Retention window health'] .tl-card--metric:nth-child(3) .tl-card__metric",
-                 "8"
-               )
-
-        assert has_element?(
-                 view,
-                 "#runs-#{Enum.at(rows, 0).id} td[data-label='Deleted Rows']",
+                 "#runs-#{Enum.at(rows, 0).id} td[data-label='Rows deleted']",
                  "Not started"
                )
 
         assert has_element?(
                  view,
-                 "#runs-#{Enum.at(rows, 1).id} td[data-label='Deleted Rows']",
+                 "#runs-#{Enum.at(rows, 1).id} td[data-label='Rows deleted']",
                  "3 recorded so far"
                )
 
         for {run, count} <- Enum.zip(Enum.drop(rows, 2), [0, 1, 7]) do
           assert has_element?(
                    view,
-                   "#runs-#{run.id} td[data-label='Deleted Rows']",
+                   "#runs-#{run.id} td[data-label='Rows deleted']",
                    "#{count} last recorded"
                  )
 
-          noun = if count == 1, do: "row", else: "rows"
-
           assert has_element?(
                    view,
-                   "#runs-#{run.id} td[data-label='Outcome']",
-                   "Last recorded count: #{count} #{noun}. Counts from failed runs may be incomplete."
+                   "#runs-#{run.id} td[data-label='Status']",
+                   "Couldn’t finish: prune error."
                  )
         end
       end
@@ -716,22 +678,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~
-                 "Retention prune failed (prune error). Last recorded count: 1 row. Counts from failed runs may be incomplete."
-
-        assert html =~
-                 "Review this run and resolve the reported category before starting another prune."
+        assert html =~ "Couldn’t finish: prune error."
+        assert html =~ "1 last recorded"
 
         refute html =~ "secret host"
         refute html =~ "injected database detail"
       end
 
-      test "Prune now CTA triggers the supervised runtime path", %{conn: conn} do
+      test "Permanently delete CTA triggers the supervised runtime path", %{conn: conn} do
         {:ok, view, html} = live_retention(conn)
 
         # The CTA opens the T3 confirm modal; the actual prune is the type-to-confirm
         # form submission (server-enforced, D-21).
-        assert html =~ "Preview retention"
+        assert html =~ "Estimate deletions"
 
         # ensure no active runs initially
         assert Repo.aggregate(RetentionRun, :count, repo_opts()) == 0
@@ -739,9 +698,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         # Type the canonical policy name and submit the server-enforced form.
         modal_html = open_prune_modal(view)
-        assert modal_html =~ "configured Threadline storage schema"
-        assert modal_html =~ "strictly older than the policy cutoff"
-        assert modal_html =~ "current operator or tenant scope does not limit this prune"
+        assert modal_html =~ "audit history across all tenants in this audit store"
+        assert modal_html =~ "older than the policy cutoff"
+        assert modal_html =~ "across all tenants in this audit store"
         render_submit(form(view, "form[phx-submit=prune_now]"), %{confirm: "default"})
 
         assert render(view) =~ "Prune request accepted. Follow its persisted status here."
@@ -756,20 +715,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       } do
         {:ok, view, html} = live_retention(conn)
 
-        assert html =~ "Retention window"
-        assert html =~ "Preview retention"
+        assert html =~ "Audit cleanup"
+        assert html =~ "Estimate deletions"
 
         modal_html = open_prune_modal(view)
 
-        assert modal_html =~ "Prune retained audit data?"
+        assert modal_html =~ "Permanently delete old audit history?"
 
         assert modal_html =~
-                 "At execution, it removes AuditChange rows strictly older than the policy cutoff"
+                 "It permanently deletes audit changes older than the policy cutoff"
 
         assert modal_html =~ "This action cannot be undone."
         assert modal_html =~ "Type the policy name “<code>default</code>” to confirm"
         assert modal_html =~ "Keep audit data"
-        assert modal_html =~ "Prune now"
+        assert modal_html =~ "Permanently delete"
         assert modal_html =~ ~s|role="dialog"|
         assert modal_html =~ ~s|aria-modal="true"|
         assert modal_html =~ "data-tl-initial-focus"
@@ -791,7 +750,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert occurrences(html, "Preview retention") == 1
+        assert occurrences(html, "Estimate deletions") == 1
       end
 
       test "no bulk multi-select / select-all-over-destructive control exists (D-19)", %{
@@ -835,7 +794,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert Process.read_timer(mounted_ref) == false
         assert is_integer(Process.read_timer(refreshed_ref))
 
-        assert render(view) =~ "Preview retention"
+        assert render(view) =~ "Estimate deletions"
 
         assert :ok =
                  RetentionHistoryLive.terminate(
@@ -846,7 +805,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert Process.read_timer(refreshed_ref) == false
       end
 
-      test "latest completed context is separate from newest failed run", %{conn: conn} do
+      test "history shows the completed and failed cleanups separately", %{conn: conn} do
         now = DateTime.utc_now() |> DateTime.truncate(:second)
 
         completed =
@@ -868,16 +827,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           })
           |> Repo.insert!(repo_opts())
 
-        {:ok, _view, html} = live_retention(conn)
+        {:ok, view, html} = live_retention(conn)
 
-        assert html =~ "Latest run"
-        assert html =~ "Failed"
-        assert html =~ "Latest completed run"
-        assert html =~ Calendar.strftime(completed.completed_at, "%Y")
-        assert html =~ ~s(href="#runs-#{failed.id}")
-        assert html =~ "tl-target-row"
+        assert has_element?(view, "#runs-#{completed.id}", "Completed")
+        assert has_element?(view, "#runs-#{failed.id}", "Failed")
         assert html =~ "No deletion count recorded"
-        assert html =~ "No duration recorded"
+        refute html =~ "No duration recorded"
       end
 
       test "source contract: retention reads and destructive audit use resolved storage opts" do
@@ -954,7 +909,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert modal_html =~ "phx-submit",
                "T3 prune must be a <form phx-submit> type-to-confirm, not a bare phx-click"
 
-        assert modal_html =~ "Prune now"
+        assert modal_html =~ "Permanently delete"
       end
 
       test "a forged confirmation token fails closed and performs no prune", %{conn: conn} do
@@ -1028,7 +983,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert_eventually(fn -> render(view) =~ run.id end)
         open_prune_modal(view)
-        assert has_element?(view, "button[data-tl-mutating][disabled]", "Prune now")
+        assert has_element?(view, "button[data-tl-mutating][disabled]", "Permanently delete")
 
         before_actions = count_audit_actions()
 
@@ -1049,7 +1004,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         # prune affordance at all — the default path is refusal (fail closed).
         {:ok, _view, html} = live_retention(conn)
         refute html =~ "phx-submit=\"prune_now\""
-        refute html =~ "Prune now"
+        refute html =~ "Permanently delete"
       end
 
       test "event-time authorization revocation prevents audit and prune", %{conn: conn} do
@@ -1176,10 +1131,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       defp open_prune_modal(view) do
         render_click(view, "preview_retention", %{})
-        assert render_async(view) =~ "Estimated removals"
+        assert render_async(view) =~ "Estimated audit changes to delete"
         html = render_click(view, "open_prune_modal", %{})
 
-        assert html =~ "Prune retained audit data?"
+        assert html =~ "Permanently delete old audit history?"
         assert html =~ "phx-submit=\"prune_now\""
 
         html

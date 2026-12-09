@@ -83,7 +83,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @long_correlation_id "corr_00000000-0000-4000-8000-000000000179-threadline-copy-contract"
     @transaction_live_path "lib/threadline/operator_surface/live/transaction_live.ex"
     @row_history_live_path "lib/threadline/operator_surface/live/row_history_live.ex"
-    @row_history_component_path "lib/threadline/operator_surface/live/row_history_component.ex"
+    @row_history_view_path "lib/threadline/operator_surface/live/row_history_view.ex"
     @actor_live_path "lib/threadline/operator_surface/live/actor_live.ex"
     @evidence_live_path "lib/threadline/operator_surface/live/evidence_live.ex"
     @export_status_live_path "lib/threadline/operator_surface/live/export_status_live.ex"
@@ -175,12 +175,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     test "primary Timeline copy keeps incident-pressure vocabulary calm and domain-specific",
          %{conn: conn} do
       seed_timeline_change!()
-      text = conn |> render_timeline() |> visible_text()
+      html = render_timeline(conn)
+      text = visible_text(html)
+
+      assert html =~ ~s(aria-label="Open transaction")
 
       for expected <- [
             "Timeline",
             "matching changes",
-            "Open transaction",
             "Carry to Exports",
             "Export changes"
           ] do
@@ -243,7 +245,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       html =
         rendered_to_string(~H"""
-        <UI.Display.ref value={@value} kind="correlation" copy_label="Copy correlation id" />
+        <UI.Display.ref value={@value} kind="correlation" copy_label="Copy request or job ID" />
         """)
 
       visible =
@@ -266,8 +268,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
          "Redaction policy status is unavailable in this support lane"},
         {:evidence_unavailable, "Evidence unavailable",
          "Evidence is unavailable in this support lane"},
-        {:retention_unavailable, "Retention history unavailable",
-         "Retention history is unavailable in this support lane"}
+        {:retention_unavailable, "Audit cleanup unavailable",
+         "Audit cleanup is unavailable in this support lane"}
       ]
 
       for {key, title, body} <- descriptor_expectations do
@@ -294,16 +296,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       source = retention_source()
 
       for expected <- [
-            ~s(open_label: "Prune now"),
-            ~s(title: "Prune retained audit data?"),
+            ~s(open_label: "Permanently delete"),
+            ~s(title: "Permanently delete old audit history?"),
             ~s(cancel_label: "Keep audit data"),
-            ~s(submit_label: "Prune now"),
-            ~s|aria-label="Retention window health"|,
+            ~s(submit_label: "Permanently delete"),
+            "Recent cleanups",
             "Retention runtime is unavailable. Refresh and try again.",
-            "Retention history could not be loaded",
-            "Refresh retention history",
-            "No retention runs",
-            "Scheduled runs and confirmed prunes will appear here."
+            "Cleanup history could not be loaded",
+            "Refresh cleanup history",
+            "No cleanups recorded",
+            "Scheduled and manually started cleanups will appear here."
           ] do
         assert source =~ expected
       end
@@ -319,12 +321,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       [before_table, table_and_after] =
         String.split(source, ~s(data-testid="retention-runs-table"), parts: 2)
 
-      assert occurrences(source, ~s(open_label: "Prune now")) == 1
-      assert occurrences(source, ~s(submit_label: "Prune now")) == 1
+      assert occurrences(source, ~s(open_label: "Permanently delete")) == 1
+      assert occurrences(source, ~s(submit_label: "Permanently delete")) == 1
       assert occurrences(source, ~s(phx-submit="prune_now")) == 1
 
-      assert occurrences(source, "Review evidence") == 1
-      assert before_table =~ "Review evidence"
+      assert occurrences(source, "Saved cleanup results") == 1
+      assert before_table =~ "Saved cleanup results"
       refute table_and_after =~ "<:action"
       refute table_and_after =~ "open_prune_modal"
       refute table_and_after =~ "tl-button--danger"
@@ -339,14 +341,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     test "Phase 186 detail source locks H1/detail title distinctions and actor atom safety" do
       transaction = source(@transaction_live_path)
       row_route = source(@row_history_live_path)
-      row_drawer = source(@row_history_component_path)
+      row_drawer = source(@row_history_view_path)
       actor = source(@actor_live_path)
 
       assert transaction =~ ~s(title="Transaction")
-      assert transaction =~ ~r/<UI\.Page\.detail_header title=\{transaction_title\}[\s>]/
-      assert transaction =~ ~S|defp transaction_detail_title(%{id: id}) do|
-      assert transaction =~ ~S|"Transaction #{Presentation.short_id(id, 12)}"|
-      assert transaction =~ ~S|defp transaction_detail_title(_), do: "Transaction"|
+      assert transaction =~ ~s|aria-label="Transaction summary"|
+      assert transaction =~ ~s|key="Transaction id"|
 
       assert row_route =~ ~s(title="Row history")
 
@@ -359,7 +359,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert row_drawer =~ ~s(data-testid="row-history-drawer")
 
       assert row_drawer =~
-               ~S|Row history: <%= @table %> / <%= Presentation.short_id(@record_id, 14) %>|
+               ~S|Row history: {@table}|
 
       assert actor =~ ~s(title="Actor activity")
       assert actor =~ ~S|<UI.Page.detail_header title={actor_detail_title(@actor_ref)}>|
@@ -381,7 +381,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert evidence =~
                "No evidence was recorded for this subject and reference. This does not establish whether other activity occurred."
 
-      assert evidence =~ ~s(aria-label="Evidence workflow summary")
+      assert evidence =~ ~s(aria-label="Evidence actions")
       assert evidence =~ "Carry to Exports"
 
       assert redaction =~ ~s(aria-label="Redaction policy posture")

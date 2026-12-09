@@ -25,16 +25,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @default_limit 100
     @evidence_context_keys ~w(source subject subject_ref_json mode)
 
-    def mount(_params, _session, socket) do
+    def mount(params, _session, socket) do
       socket =
         socket
         |> assign(:base_path, nil)
+        |> assign(:selected_job_id, params["job"])
         |> assign(:timeline_export_context, nil)
         |> assign(:evidence_export_context, nil)
         |> assign(:export_denied_descriptor, Unsupported.export_denied_descriptor())
         |> assign(:mutation_revision, nil)
         |> assign(:jobs_state, :loading)
-        |> assign_jobs(fetch_jobs(socket))
+        |> then(&assign_jobs(&1, fetch_jobs(&1)))
 
       socket =
         if connected?(socket) and socket.assigns[:threadline_exports_enabled] and
@@ -173,10 +174,26 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         main_class="tl-page"
       >
           <span hidden data-tl-mutation-revision={@mutation_revision}></span>
-          <%= if @threadline_exports_enabled do %>
+          <%= cond do %>
+          <% @threadline_exports_enabled && @selected_job_id && @jobs_state == :loaded -> %>
+            <%= case @jobs do %>
+              <% [job] -> %>
+                <Components.job_detail job={job} base_path={@base_path} />
+              <% [] -> %>
+                <UI.Page.page_header
+                  title="Export unavailable"
+                  breadcrumbs={[
+                    %{label: "Exports", href: "#{@base_path}/exports"},
+                    %{label: "Export details"}
+                  ]}
+                >
+                  <:lede>Choose another export from the list.</:lede>
+                </UI.Page.page_header>
+            <% end %>
+          <% @threadline_exports_enabled -> %>
             <UI.Page.page_header title="Exports">
               <:lede>
-                Download completed Timeline packets, or reopen the source search when an export needs another pass.
+                Download the files you requested from Timeline.
               </:lede>
             </UI.Page.page_header>
 
@@ -226,7 +243,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <% end %>
             <% end %>
             <% end %>
-          <% else %>
+          <% true -> %>
             <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
               descriptor={@export_denied_descriptor}
               base_path={@base_path}
@@ -375,15 +392,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           actor_ref = socket.assigns[:threadline_actor_ref]
 
           if ActorRef.identifiable?(actor_ref) do
-            jobs =
-              from(j in ExportJob,
-                where: j.actor_ref == ^actor_ref,
-                order_by: [desc: j.inserted_at],
-                limit: @default_limit
-              )
-              |> repo.all(storage_opts(socket))
+            query = from(j in ExportJob, where: j.actor_ref == ^actor_ref)
 
-            {:ok, jobs}
+            case socket.assigns[:selected_job_id] do
+              nil ->
+                recent = from(j in query, order_by: [desc: j.inserted_at], limit: @default_limit)
+                {:ok, recent |> repo.all(storage_opts(socket))}
+
+              id ->
+                case Ecto.UUID.cast(id) do
+                  {:ok, uuid} ->
+                    selected = from(j in query, where: j.id == ^uuid)
+                    {:ok, selected |> repo.all(storage_opts(socket))}
+
+                  :error ->
+                    {:ok, []}
+                end
+            end
           else
             {:error, :actor_unavailable}
           end

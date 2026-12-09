@@ -427,11 +427,11 @@ defmodule Threadline.OperatorSurface.ComponentContractTest do
 
       html =
         rendered_to_string(~H"""
-        <UI.Display.ref value={@value} kind="correlation" copy_label="Copy audit correlation id" />
+        <UI.Display.ref value={@value} kind="correlation" copy_label="Copy audit request or job ID" />
         """)
 
       assert html =~ ~s(data-tl-copy="#{value}")
-      assert html =~ ~s(aria-label="Copy audit correlation id")
+      assert html =~ ~s(aria-label="Copy audit request or job ID")
       assert html =~ "tl-secondary-ref"
     end
   end

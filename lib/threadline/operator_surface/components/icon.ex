@@ -30,6 +30,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp paths(:calendar), do: ["M4 5h16v16H4z", "M8 3v4", "M16 3v4", "M4 10h16"]
     defp paths(:check), do: ["M20 6 9 17l-5-5"]
     defp paths(:chevron_down), do: ["m6 9 6 6 6-6"]
+    defp paths(:chevron_right), do: ["m9 6 6 6-6 6"]
 
     defp paths(:cloud_off),
       do: ["M7 17h9a4 4 0 0 0 1.6-7.7A6 6 0 0 0 6.5 7.5", "M3 3l18 18"]

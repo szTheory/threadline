@@ -225,18 +225,9 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
       ~H"""
       <%= if @inline do %>
-        <button
-          :if={Script.enabled?() and @r.full != ""}
-          type="button"
-          class={["tl-ref__inline", @class]}
-          data-tl-copy={@r.full}
-          data-tl-copy-toast
-          aria-label={@copy_label}
-          title={@r.full}
-          {@rest}
-        >
+        <.inline_copy :if={Script.enabled?() and @r.full != ""} value={@r.full} label={@copy_label} class={@class} {@rest}>
           <code class="tl-secondary-ref" data-tl-copy={@r.full}><%= @visible %></code>
-        </button>
+        </.inline_copy>
         <code :if={!Script.enabled?() or @r.full == ""} class={["tl-secondary-ref", @class]} {@rest}><%= if is_nil(@value), do: "null", else: @r.full %></code>
       <% else %>
       <span class={["tl-ref", @class]} {@rest}>
@@ -273,6 +264,34 @@ if Code.ensure_loaded?(Phoenix.Component) do
     @doc false
     attr(:value, :string, required: true)
     attr(:label, :string, required: true)
+    attr(:hint, :string, default: nil)
+    attr(:class, :any, default: nil)
+    attr(:rest, :global)
+    slot(:inner_block, required: true)
+
+    def inline_copy(assigns) do
+      ~H"""
+      <button
+        :if={Script.enabled?() && @value not in [nil, ""]}
+        type="button"
+        class={["tl-ref__inline", @class]}
+        data-tl-copy={@value}
+        data-tl-copy-toast
+        aria-label={@label}
+        title={@hint || @value}
+        {@rest}
+      >
+        {render_slot(@inner_block)}
+      </button>
+      <%= if !Script.enabled?() || @value in [nil, ""] do %>
+        {render_slot(@inner_block)}
+      <% end %>
+      """
+    end
+
+    @doc false
+    attr(:value, :string, required: true)
+    attr(:label, :string, required: true)
     attr(:class, :any, default: nil)
     attr(:rest, :global)
 
@@ -291,6 +310,8 @@ if Code.ensure_loaded?(Phoenix.Component) do
     @doc false
     attr(:token, :map, required: true)
     attr(:label, :string, required: true)
+    attr(:tooltip_id, :string, default: nil)
+    attr(:copy_value, :string, default: nil)
 
     def value(assigns) do
       redacted = assigns.token.modifier == "tl-value--redacted"
@@ -298,8 +319,35 @@ if Code.ensure_loaded?(Phoenix.Component) do
       assigns = assign(assigns, :safe_title, safe_title)
 
       ~H"""
-      <span class={["tl-value", @token.modifier]} title={@safe_title}><%= @token.text %></span>
-      <.full_value :if={@safe_title} value={@safe_title} label={@label} />
+      <%= if @tooltip_id && @safe_title do %>
+        <%= if Script.enabled?() do %>
+          <Threadline.OperatorSurface.UI.Overlay.tooltip id={@tooltip_id} class="tl-value-tooltip">
+            <:trigger :let={tooltip_id}>
+              <.inline_copy
+                value={@safe_title}
+                label={"Copy " <> @label}
+                hint=""
+                aria-describedby={tooltip_id}
+              >
+                <span class={["tl-value", @token.modifier]}>{@token.text}</span>
+              </.inline_copy>
+            </:trigger>
+            <code class="tl-value__full">{@safe_title}</code>
+          </Threadline.OperatorSurface.UI.Overlay.tooltip>
+        <% else %>
+          <span class={["tl-value tl-value__full", @token.modifier]}>{@safe_title}</span>
+        <% end %>
+      <% else %>
+        <.inline_copy
+          value={if @token.modifier != "tl-value--redacted", do: @copy_value}
+          label={"Copy " <> @label}
+          hint="Copy to clipboard"
+          aria-description={@token.text}
+        >
+          <span class={["tl-value", @token.modifier]} title={@safe_title}><%= @token.text %></span>
+        </.inline_copy>
+        <.full_value :if={@safe_title} value={@safe_title} label={@label} />
+      <% end %>
       """
     end
 

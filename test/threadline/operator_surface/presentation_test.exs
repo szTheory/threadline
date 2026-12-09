@@ -46,7 +46,7 @@ defmodule Threadline.OperatorSurface.PresentationTest do
       job = %{status: "completed", file_path: "/tmp/export.csv", expires_at: @future}
 
       assert Presentation.export_readiness(job, now: @now) == :ready
-      assert Presentation.export_readiness_title(job, now: @now) == "Ready to hand off"
+      assert Presentation.export_readiness_title(job, now: @now) == "Ready to download"
       assert Presentation.export_readiness_rank(job, now: @now) == 0
       assert Presentation.export_downloadable?(job, now: @now)
       assert Presentation.export_action_label(job, now: @now) == "Download export"
@@ -71,7 +71,7 @@ defmodule Threadline.OperatorSurface.PresentationTest do
       assert Presentation.export_readiness_title(job, now: @now) == "Needs attention"
       assert Presentation.export_readiness_rank(job, now: @now) == 2
       refute Presentation.export_downloadable?(job, now: @now)
-      assert Presentation.export_action_label(job, now: @now) == "Reopen source search"
+      assert Presentation.export_action_label(job, now: @now) == "View in Timeline"
     end
 
     test "expired and missing-file completed jobs are unavailable with explicit labels" do

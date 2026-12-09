@@ -303,23 +303,24 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       } do
         now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-        %ExportJob{}
-        |> ExportJob.changeset(%{
-          status: "pending",
-          query_params: %{
-            "table" => "ticket_replies",
-            "correlation_id" => "request-42",
-            "tenant_id" => "tenant-secret",
-            "scope" => "all",
-            "cursor" => "forged-cursor",
-            "return_url" => "https://evil.example/steal"
-          },
-          actor_ref: actor_ref,
-          started_at: now
-        })
-        |> Repo.insert!(repo_opts())
+        job =
+          %ExportJob{}
+          |> ExportJob.changeset(%{
+            status: "pending",
+            query_params: %{
+              "table" => "ticket_replies",
+              "correlation_id" => "request-42",
+              "tenant_id" => "tenant-secret",
+              "scope" => "all",
+              "cursor" => "forged-cursor",
+              "return_url" => "https://evil.example/steal"
+            },
+            actor_ref: actor_ref,
+            started_at: now
+          })
+          |> Repo.insert!(repo_opts())
 
-        {:ok, _view, html} = live(conn, "/audit/exports")
+        {:ok, _view, html} = live(conn, "/audit/exports?job=#{job.id}")
 
         assert html =~
                  ~s|href="/audit/timeline?table=ticket_replies&amp;correlation_id=request-42"|
@@ -788,14 +789,42 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live(conn, "/audit/exports")
 
         assert html =~ "Completed"
-        assert html =~ "Ready to hand off"
+        assert html =~ "Ready to download"
         assert html =~ "Download export"
         refute html =~ ~s|aria-label="Export workflow summary"|
         refute html =~ "Completed exports are ready"
         refute html =~ "No downloads ready"
-        assert html =~ "Expires"
+        assert html =~ "Requested"
+        assert html =~ "Search recent exports"
+        assert html =~ "/audit/exports?job=#{job.id}"
+        refute html =~ "View in Timeline"
         assert html =~ "datetime="
         assert html =~ "/audit/exports/download/#{job.id}"
+
+        {:ok, _detail, detail} = live(conn, "/audit/exports?job=#{job.id}")
+        assert detail =~ ~s(aria-label="Breadcrumb")
+        assert detail =~ ~s(href="/audit/exports")
+        assert detail =~ "Timeline export for users"
+        assert detail =~ "Expires"
+        assert detail =~ "View in Timeline"
+
+        {:ok, other_actor} = ActorRef.new(:user, "another-export-owner")
+
+        foreign_job =
+          %ExportJob{}
+          |> ExportJob.changeset(%{
+            status: "pending",
+            actor_ref: other_actor,
+            query_params: %{"table" => "private_table"}
+          })
+          |> Repo.insert!(repo_opts())
+
+        for id <- [foreign_job.id, "invalid-id"] do
+          {:ok, _missing, unavailable} = live(conn, "/audit/exports?job=#{id}")
+          assert unavailable =~ "Export unavailable"
+          refute unavailable =~ "private_table"
+          refute unavailable =~ "Download export"
+        end
 
         assert [download_link] =
                  Regex.run(
@@ -924,24 +953,27 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       } do
         now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-        %ExportJob{}
-        |> ExportJob.changeset(%{
-          status: "failed",
-          query_params: %{"table" => "users"},
-          actor_ref: actor_ref,
-          started_at: now,
-          error_message:
-            "Background export could not start because the built-in export runtime is unavailable."
-        })
-        |> Repo.insert!(repo_opts())
+        job =
+          %ExportJob{}
+          |> ExportJob.changeset(%{
+            status: "failed",
+            query_params: %{"table" => "users"},
+            actor_ref: actor_ref,
+            started_at: now,
+            error_message:
+              "Background export could not start because the built-in export runtime is unavailable."
+          })
+          |> Repo.insert!(repo_opts())
 
-        {:ok, _view, html} = live(conn, "/audit/exports")
+        {:ok, _view, html} = live(conn, "/audit/exports?job=#{job.id}")
 
         assert html =~ "Failed"
-        assert html =~ "Needs attention"
+        {:ok, _list, list} = live(conn, "/audit/exports")
+        assert list =~ "Needs attention"
+        refute list =~ "View in Timeline"
         assert html =~ "Export failed."
-        assert html =~ "Reopen source search"
-        assert html =~ "adjust filters if needed, and queue a new export."
+        assert html =~ "View in Timeline"
+        assert html =~ "Return to Timeline to try again with the same filters."
         refute html =~ "built-in export runtime is unavailable"
       end
 
@@ -951,23 +983,24 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       } do
         now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-        %ExportJob{}
-        |> ExportJob.changeset(%{
-          status: "failed",
-          query_params: %{"from" => "not-a-date"},
-          actor_ref: actor_ref,
-          started_at: now,
-          error_message: "invalid datetime: not-a-date"
-        })
-        |> Repo.insert!(repo_opts())
+        job =
+          %ExportJob{}
+          |> ExportJob.changeset(%{
+            status: "failed",
+            query_params: %{"from" => "not-a-date"},
+            actor_ref: actor_ref,
+            started_at: now,
+            error_message: "invalid datetime: not-a-date"
+          })
+          |> Repo.insert!(repo_opts())
 
-        {:ok, _view, html} = live(conn, "/audit/exports")
+        {:ok, _view, html} = live(conn, "/audit/exports?job=#{job.id}")
 
         assert html =~ "Export failed."
-        assert html =~ "Reopen source search"
+        assert html =~ "View in Timeline"
         refute html =~ "invalid datetime: not-a-date"
         assert html =~ ~s|href="/audit/timeline"|
-        assert html =~ "Reopen source search"
+        assert html =~ "View in Timeline"
       end
 
       @tag :phase267
@@ -1021,7 +1054,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live(conn, "/audit/exports")
 
-        assert html =~ "Ready to hand off"
+        assert html =~ "Ready to download"
         assert html =~ "Preparing"
         assert html =~ "Needs attention"
         assert html =~ "Unavailable"
@@ -1031,18 +1064,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "File unavailable"
         refute html =~ ~s|aria-label="Export workflow summary"|
         refute html =~ "Exports are processing"
-        assert html =~ "Reopen source search"
+        refute html =~ "View in Timeline"
         assert html =~ "tl-secondary-ref"
         assert html =~ long_correlation
 
         # Export filters now render as a kv <dl>: the key is the <dt> and the full
         # value is recoverable via UI.Display.ref (title + data-tl-copy bind the FULL value).
-        assert html =~ ~s(class="tl-kv)
-        assert html =~ ~s(Correlation ID</dt>)
+        assert html =~ ~s(aria-label="Export filters")
+        refute html =~ "Requested by"
+        refute html =~ "View actor activity"
+        assert html =~ ~s(Request or job ID</dt>)
         assert html =~ ~s(title="#{long_correlation}")
         assert html =~ ~s(data-tl-copy="#{long_correlation}")
 
-        assert String.contains?(html, "Ready to hand off") and
+        assert String.contains?(html, "Ready to download") and
                  String.contains?(html, "Preparing") and
                  String.contains?(html, "Needs attention") and
                  String.contains?(html, "Unavailable")

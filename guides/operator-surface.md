@@ -504,7 +504,7 @@ Disabling an embed never breaks a screen: fonts fall back to the system stack, a
 
 ## Retention preview and confirmation
 
-On `/audit/policy/retention`, **Preview retention** reads candidate counts without
+On `/audit/policy/retention`, **Estimate deletions** reads candidate counts without
 starting a prune. The counts are sequential estimates for the configured worker store,
 not an atomic promise of how many rows a later run will delete. They are transient
 and are not saved as the run's outcome. The operator's or tenant's query scope does
@@ -512,7 +512,7 @@ not narrow this global worker store.
 
 After a ready preview, **Review and confirm** opens the confirmation dialog. Read
 the scope and estimates, then type the exact displayed policy name before using
-**Prune now**. An empty or incorrect name does not start or audit a prune.
+**Permanently delete**. An empty or incorrect name does not start or audit a prune.
 **Keep audit data** or Escape cancels; a later attempt requires a new preview.
 
 If the worker restarts, its target or policy changes, or a target mismatch is

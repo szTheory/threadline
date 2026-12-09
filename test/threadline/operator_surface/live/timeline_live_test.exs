@@ -527,25 +527,51 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert patched_path =~ "actor_kind=anonymous"
     end
 
-    test "F-404: anonymous actor kind explains why actor id is disabled", %{conn: conn} do
-      assert {:ok, _lv, html} =
+    test "Actor fields are available in the primary form, including after an anonymous search", %{
+      conn: conn
+    } do
+      assert {:ok, lv, _html} =
                live(conn, "/audit/timeline?actor_kind=anonymous&actor_id=ignored")
 
-      assert html =~ ~s|id="filter-actor-id"|
-      assert html =~ ~s|disabled|
-      assert html =~ "n/a for anonymous"
+      assert has_element?(lv, "#timeline-filters #filter-actor-kind")
+      assert has_element?(lv, "#timeline-filters #filter-actor-id:not([disabled])")
+
+      assert has_element?(
+               lv,
+               "#timeline-filters .tl-timeline-more-filters #filter-correlation-id"
+             )
+
+      refute has_element?(lv, "#timeline-filters-drawer #filter-correlation-id")
     end
 
     # -------------------------------------------------------------------
     # Case 5 — correlation_id_too_long
     # -------------------------------------------------------------------
 
-    test "Case 5: correlation id >256 bytes triggers form error", %{conn: conn} do
+    test "An exact request ID finds old matches without adding a date filter", %{conn: conn} do
+      matching =
+        seed_change!(
+          table: "old_ticket_reply",
+          correlation_id: "request-only-search",
+          occurred_at: ~U[2020-01-01 14:30:00Z]
+        )
+
+      other = seed_change!(table: "unrelated_ticket_reply", correlation_id: "other-request")
+
+      assert {:ok, lv, _html} = live(conn, "/audit/timeline?correlation_id=request-only-search")
+      assert has_element?(lv, "#change-#{matching.id}")
+      refute has_element?(lv, "#change-#{other.id}")
+      assert has_element?(lv, ".tl-filter-chip__value", "request-only-search")
+      refute has_element?(lv, ".tl-filter-chip__label", "Time window")
+      refute has_element?(lv, ".tl-filter-summary__default-window")
+    end
+
+    test "Case 5: request or job ID >256 bytes triggers form error", %{conn: conn} do
       long_id = String.duplicate("a", 257)
       assert {:ok, _lv, html} = live(conn, "/audit/timeline?correlation_id=#{long_id}")
 
       assert html =~
-               "Timeline filters could not be applied. Fix the correlation id filter, then apply filters again."
+               "Timeline filters could not be applied. Fix the request or job ID filter, then apply filters again."
 
       assert html =~ "256 UTF-8 bytes"
     end
@@ -1050,7 +1076,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ "24h window"
     end
 
-    test "Timeline date controls show the applied bounds and advanced filters stay in the drawer",
+    test "Timeline date controls show the applied bounds and unused advanced filters stay collapsed",
          %{conn: conn} do
       {:ok, view, html} =
         live(conn, "/audit/timeline?from=2026-06-06T20:07&to=2026-06-07T20:07")
@@ -1060,11 +1086,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ ~s|id="timeline-filters-drawer"|
       assert html =~ ~s|phx-window-keydown=|
       assert html =~ ~s|phx-key="escape"|
-      assert html =~ "Window: 24h"
+      assert html =~ "Time window"
+      assert html =~ "24h"
       assert html =~ "2026-06-06 20:07 UTC to 2026-06-07 20:07 UTC"
       assert html =~ "Reset to last 24h"
       assert has_element?(view, ~s|#filter-from[max="2026-06-07T20:07"]|)
       assert has_element?(view, ~s|#filter-to[min="2026-06-06T20:07"]|)
+      assert has_element?(view, ".tl-timeline-more-filters:not([open])")
       refute html =~ ~s|class="tl-filter-disclosure"|
     end
 
@@ -1077,20 +1105,36 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute has_element?(view, ".tl-pager__range")
     end
 
-    test "Timeline command surfaces active advanced filters while keeping fields in the drawer",
+    test "Timeline reveals applied advanced filters inline and closes after clearing them",
          %{conn: conn} do
-      {:ok, _lv, html} =
+      {:ok, lv, html} =
         live(
           conn,
           "/audit/timeline?from=2026-06-06T20:07&to=2026-06-07T20:07&table_schema=public&actor_kind=user&actor_id=42"
         )
 
       assert html =~ ~s|aria-controls="timeline-filters-drawer"|
-      assert html =~ "3 active"
-      assert html =~ ~s|form="timeline-filters"|
-      assert html =~ "host schema: public"
-      assert html =~ "actor kind: user"
-      assert html =~ "actor id: 42"
+
+      assert has_element?(
+               lv,
+               ~s|#timeline-filters .tl-timeline-more-filters[open] #filter-table-schema[value="public"]|
+             )
+
+      assert html =~ ~s|aria-label="Remove schema filter"|
+      assert html =~ ~s|aria-label="Remove actor filter"|
+      assert html =~ "Schema"
+      assert html =~ "user"
+      assert html =~ "42"
+
+      render_patch(lv, "/audit/timeline?correlation_id=request-4521")
+
+      assert has_element?(
+               lv,
+               ~s|.tl-timeline-more-filters[open] #filter-correlation-id[value="request-4521"]|
+             )
+
+      render_patch(lv, "/audit/timeline?actor_kind=user&actor_id=42")
+      assert has_element?(lv, ".tl-timeline-more-filters:not([open])")
     end
 
     test "Timeline preserves non-public host schema in filters and export links", %{conn: conn} do
@@ -1115,7 +1159,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ "tickets"
       assert html =~ "user/support-agent"
       refute html =~ "user/public-agent"
-      assert html =~ "host schema: support"
+      assert html =~ ~s|aria-label="Remove schema filter"|
+      assert html =~ "Schema"
+      assert html =~ "support"
       assert has_element?(lv, ".tl-timeline-row dt", "User")
       assert html =~ ~s|href="/audit/exports?|
       assert html =~ ~s|href="/audit/exports/changes.csv?|
@@ -1215,7 +1261,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert has_element?(lv, "#change-#{change.id}")
       assert html =~ "Showing 1 of 1 matching changes"
       assert html =~ "value=\"\""
-      assert has_element?(lv, "#change-#{change.id} .tl-timeline-row__references dd", "Unknown")
+      assert has_element?(lv, "#change-#{change.id} .tl-timeline-row__actor dd", "Unknown")
       refute has_element?(lv, "#change-#{change.id} a[title='View actor activity']")
       refute has_element?(lv, "#change-#{change.id}", "Correlation")
 
@@ -1223,13 +1269,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert has_element?(reopened_lv, "#change-#{change.id}")
       assert URI.parse(path).query == "from="
-      assert reopened_html =~ "Window: All dates"
+      refute has_element?(reopened_lv, ".tl-filter-chip__label", "Time window")
+      assert reopened_html =~ "All dates"
       assert reopened_html =~ "Showing 1 of 1 matching changes"
       assert reopened_html =~ "value=\"\""
 
       assert has_element?(
                reopened_lv,
-               "#change-#{change.id} .tl-timeline-row__references dd",
+               "#change-#{change.id} .tl-timeline-row__actor dd",
                "Unknown"
              )
 
@@ -1329,7 +1376,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ "PACKAGE"
     end
 
-    test "F-405: long table and correlation refs are middle-truncated with titles and copy",
+    test "F-405: Timeline truncates the table label and leaves request evidence to Transaction",
          %{conn: conn} do
       table = "threadline_extremely_long_schema_table_name_for_mobile_pressure_checks"
       correlation_id = "corr_" <> String.duplicate("abcdef1234567890", 8)
@@ -1342,17 +1389,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                )
 
       table_ref = Presentation.secondary_ref(table, 30)
-      correlation_ref = Presentation.secondary_ref(correlation_id, 34)
 
       assert html =~ ~s|title="#{table}"|
       assert html =~ table_ref.visible
-      assert html =~ ~s|title="#{correlation_id}"|
-      assert html =~ correlation_ref.visible
-      assert html =~ ~s|data-tl-copy="#{correlation_id}"|
-      assert html =~ ~s|aria-label="Copy correlation id"|
+      refute html =~ correlation_id
+      refute html =~ ~s|aria-label="Copy request or job ID"|
     end
 
-    test "TIME-02: long table, actor, correlation, and row refs preserve full copy values",
+    test "TIME-02: Timeline copies table and actor values and Transaction copies exact evidence",
          %{conn: conn} do
       clear_audit_rows!()
 
@@ -1362,12 +1406,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       correlation_id = "corr_" <> String.duplicate("1234567890abcdef", 8)
       row_id = "row-" <> String.duplicate("identity-", 8) <> "tail"
 
-      seed_change!(
-        table: table,
-        table_pk: %{"id" => row_id},
-        actor_ref: %{"type" => "service_account", "id" => actor_id},
-        correlation_id: correlation_id
-      )
+      change =
+        seed_change!(
+          table: table,
+          table_pk: %{"id" => row_id},
+          actor_ref: %{"type" => "service_account", "id" => actor_id},
+          correlation_id: correlation_id
+        )
 
       assert {:ok, _lv, html} =
                live(
@@ -1380,9 +1425,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ ~s|title="#{actor_ref}"|
       assert html =~ ~s|data-tl-copy="#{actor_ref}"|
       assert html =~ ~s|aria-label="Copy actor ref"|
-      assert html =~ ~s|data-tl-copy="#{correlation_id}"|
-      assert html =~ ~s|data-tl-copy="#{row_id}"|
-      assert html =~ ~s|aria-label="Copy row id"|
+      refute html =~ correlation_id
+      refute html =~ row_id
+      refute html =~ "Show IDs and links"
+
+      assert {:ok, _, detail} = live(conn, "/audit/transactions/#{change.transaction_id}")
+      assert detail =~ ~s|data-tl-copy="#{actor_ref}"|
+      assert detail =~ ~s|data-tl-copy="#{correlation_id}"|
+      # A change with a Row history link does not repeat its record ID; the link owns it.
+      assert detail =~ "Row history"
+      refute detail =~ ~s|aria-label="Copy record ID"|
     end
 
     test "TIME-01: default no-schema Timeline mount keeps routeable rows on transaction only",
@@ -1407,7 +1459,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ table
       assert html =~ "Actor"
       assert html =~ "user/u1"
-      assert html =~ ~s|data-tl-copy="#{correlation_id}"|
+      refute html =~ ~s|data-tl-copy="#{correlation_id}"|
       assert html =~ ~s|data-testid="transaction-link"|
       assert html =~ "/audit/transactions/#{change.transaction_id}"
       refute html =~ ~s|data-testid="timeline-row-history-link"|
@@ -1572,7 +1624,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       {:ok, conn: Phoenix.ConnTest.build_conn()}
     end
 
-    test "schema-backed Timeline rows expose direct row history without hiding transaction",
+    test "schema-backed Timeline offers transaction navigation and explicit record lookup",
          %{conn: conn} do
       row_id = "row/with space"
       correlation_id = "corr_" <> Ecto.UUID.generate()
@@ -1584,7 +1636,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           correlation_id: correlation_id
         )
 
-      assert {:ok, _lv, html} =
+      assert {:ok, lv, html} =
                live(
                  conn,
                  "/audit_schema/timeline?from=2020-01-01T00:00&to=2099-01-01T00:00&table=routeable_rows"
@@ -1593,16 +1645,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ ~s|data-testid="timeline-row"|
       assert html =~ ~s|data-testid="transaction-link"|
       assert html =~ "/audit_schema/transactions/#{change.transaction_id}"
-      assert html =~ ~s|data-testid="timeline-row-history-link"|
+      refute html =~ ~s|data-testid="timeline-row-history-link"|
 
-      assert html =~
-               ~s|href="/audit_schema/rows/routeable_rows/row%2Fwith%20space?origin=timeline&amp;from=2020-01-01T00%3A00&amp;to=2099-01-01T00%3A00&amp;table=routeable_rows"|
-
-      assert html =~ "Row history"
-      assert html =~ ~s|data-tl-copy="#{correlation_id}"|
+      assert_lookup_navigation(
+        lv,
+        "routeable_rows",
+        row_id,
+        "/audit_schema/rows/routeable_rows/row%2Fwith%20space?origin=timeline&from=2020-01-01T00%3A00&to=2099-01-01T00%3A00&table=routeable_rows"
+      )
     end
 
-    test "schema-qualified schemas key exposes row history for non-public duplicate table",
+    test "record lookup uses the schema-qualified key for a non-public duplicate table",
          %{conn: conn} do
       row_id = "ticket/with space"
 
@@ -1612,21 +1665,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         table_pk: %{"id" => row_id}
       )
 
-      assert {:ok, _lv, html} =
+      assert {:ok, lv, html} =
                live(
                  conn,
                  "/audit_schema/timeline?from=2020-01-01T00:00&to=2099-01-01T00:00&table_schema=support&table=tickets"
                )
 
-      assert html =~ ~s|data-testid="timeline-row-history-link"|
+      refute html =~ ~s|data-testid="timeline-row-history-link"|
 
-      assert html =~
-               ~s|href="/audit_schema/rows/support.tickets/ticket%2Fwith%20space?origin=timeline&amp;from=2020-01-01T00%3A00&amp;to=2099-01-01T00%3A00&amp;table_schema=support&amp;table=tickets"|
-
-      assert html =~ "Row history"
+      assert_lookup_navigation(
+        lv,
+        "support.tickets",
+        row_id,
+        "/audit_schema/rows/support.tickets/ticket%2Fwith%20space?origin=timeline&from=2020-01-01T00%3A00&to=2099-01-01T00%3A00&table_schema=support&table=tickets"
+      )
     end
 
-    test "explicit empty from marker follows transaction and row-history links", %{conn: conn} do
+    test "explicit empty from marker follows transaction and record lookup", %{conn: conn} do
       change =
         seed_change!(
           table_schema: "support",
@@ -1634,13 +1689,24 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           table_pk: %{"id" => "ticket-blank-marker"}
         )
 
-      assert {:ok, _lv, html} = live(conn, "/audit_schema/timeline?from=")
+      assert {:ok, lv, html} = live(conn, "/audit_schema/timeline?from=")
 
       assert html =~
                ~s|href="/audit_schema/transactions/#{change.transaction_id}?origin=timeline&amp;from="|
 
-      assert html =~
-               ~s|href="/audit_schema/rows/support.tickets/ticket-blank-marker?origin=timeline&amp;from="|
+      assert_lookup_navigation(
+        lv,
+        "support.tickets",
+        "ticket-blank-marker",
+        "/audit_schema/rows/support.tickets/ticket-blank-marker?origin=timeline&from="
+      )
+    end
+
+    defp assert_lookup_navigation(lv, table, id, path) do
+      assert {:error, {:live_redirect, %{to: ^path}}} =
+               render_submit(lv, "open-row-history", %{
+                 "record_lookup" => %{"table" => table, "record_id" => id}
+               })
     end
 
     defp clear_audit_rows! do
@@ -2130,14 +2196,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
              )
     end
 
-    test "Timeline actor and correlation pivots use their supported routes and filters", %{
+    test "Transaction actor and correlation pivots keep supported routes and Timeline filters", %{
       conn: conn
     } do
-      seed_change!(
-        table: "pivot_posts",
-        actor_ref: %{"type" => "user", "id" => "pivot-actor"},
-        correlation_id: "request-pivot-42"
-      )
+      change =
+        seed_change!(
+          table: "pivot_posts",
+          actor_ref: %{"type" => "user", "id" => "pivot-actor"},
+          correlation_id: "request-pivot-42"
+        )
 
       {:ok, _lv, html} =
         live(
@@ -2145,9 +2212,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           "/audit_scoped/timeline?from=2020-01-01T00:00&to=2099-01-01T00:00&table=pivot_posts"
         )
 
+      refute html =~ ~s|href="/audit_scoped/actors/user/pivot-actor"|
+      refute html =~ "request-pivot-42"
+
+      transaction_path =
+        "/audit_scoped/transactions/#{change.transaction_id}?origin=timeline&from=2020-01-01T00%3A00&to=2099-01-01T00%3A00&table=pivot_posts"
+
+      assert {:ok, detail, html} = live(conn, transaction_path)
       assert html =~ ~s|href="/audit_scoped/actors/user/pivot-actor"|
-      assert html =~ ~s|title="View correlated changes in Timeline"|
-      assert html =~ ~s|href="/audit_scoped/timeline?correlation_id=request-pivot-42"|
+
+      related_path =
+        detail
+        |> element(~s(a[title="View changes with this request or job ID in Timeline"]))
+        |> render()
+
+      assert related_path =~ "/audit_scoped/timeline?"
+      assert related_path =~ "correlation_id=request-pivot-42"
+      assert related_path =~ "table=pivot_posts"
       refute html =~ "incident/request-pivot-42"
     end
 

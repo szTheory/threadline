@@ -105,44 +105,34 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def presentation(assigns) do
       ~H"""
       <%= if @evidence_enabled do %>
-        <%!-- Density: no lede in latest mode — the "Latest projection" Mode chip in the
-        Evidence scope card already carries the projection semantics, so the prose
-        restatement is chrome (signal-to-chrome). History mode keeps its lede
-        because it disambiguates the drilled-in view. --%>
-        <%= if @request.mode == :history do %>
-          <UI.Page.page_header title="Evidence">
-            <:lede>
-              Viewing append-only proof history for one evidence subject reference.
-            </:lede>
-          </UI.Page.page_header>
-        <% else %>
-          <UI.Page.page_header title="Evidence" />
-        <% end %>
+        <div class="tl-evidence">
+          <UI.Page.page_header title={if @request.mode == :history, do: "Evidence history", else: "Evidence"} />
 
-        <.evidence_workflow_summary
-          base_path={@base_path}
-          request={@request}
-          exports_enabled={@exports_enabled}
-          form_error={@form_error}
-          static_preview={@static_preview}
-        />
+          <.evidence_navigation
+            base_path={@base_path}
+            request={@request}
+            exports_enabled={@exports_enabled}
+            static_preview={@static_preview}
+          />
 
-        <p class="tl-hint" data-testid="evidence-claim-boundary">
-          “Proven” applies only to the recorded snapshot. It does not independently establish purge completion, complete capture, or absence of other activity. Latest projection and append-only history describe recorded Threadline evidence.
-        </p>
+          <div :if={@request.subject_ref && (@request.mode == :history or @groups == [])} class="tl-evidence__selection">
+            <strong>{evidence_subject_label(@request.subject)}</strong>
+            <UI.Display.ref value={@request.subject_ref} display_value={reference_label(@request.subject_ref)} copy_label="Copy reference" title={Jason.encode!(@request.subject_ref)} inline disclose />
+          </div>
 
-        <p class="tl-hint" data-testid="evidence-provenance-boundary">
-          Writer and entrypoint are caller-overridable recorded metadata, not verified or authenticated identity.
-        </p>
+          <.evidence_results
+            request={@request}
+            base_path={@base_path}
+            groups={@groups}
+            read_unavailable={@read_unavailable}
+            form_error={@form_error}
+            static_preview={@static_preview}
+          />
 
-        <.evidence_results
-          request={@request}
-          base_path={@base_path}
-          groups={@groups}
-          read_unavailable={@read_unavailable}
-          form_error={@form_error}
-          static_preview={@static_preview}
-        />
+          <p :if={@groups != []} class="tl-hint tl-evidence__note" data-testid="evidence-claim-boundary">
+            A verdict applies to the saved snapshot. It does not verify what happened, whether capture was complete, or whether other activity occurred.
+          </p>
+        </div>
       <% else %>
         <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
           descriptor={Unsupported.descriptor(:evidence_unavailable)}
@@ -162,9 +152,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <UI.Data.empty_state variant="unavailable" role="alert" icon={:cloud_off} data-testid="evidence-unavailable">
             <:title>Evidence unavailable</:title>
             <%= if @static_preview do %>
-              Evidence is unavailable for this selection. No empty result is implied.
+              Threadline couldn’t load the saved evidence.
             <% else %>
-              Evidence is unavailable for this selection. Retry the read; no empty result is implied.
+              Threadline couldn’t load the saved evidence. Try again.
             <% end %>
             <:actions :if={!@static_preview}>
               <button type="button" class="tl-button tl-button--compact tl-button--secondary" phx-click="retry">
@@ -179,53 +169,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <%= no_match_copy(@request) %>
             </UI.Data.empty_state>
           <% else %>
-            <section :for={group <- @groups} class="tl-section">
-              <header class="tl-section__header">
-                <h3 class="tl-section__title"><%= group.title %></h3>
-              </header>
-
+            <section :for={group <- @groups} class="tl-evidence__group">
+              <h2 :if={@request.mode != :history} class="tl-evidence__group-title">{evidence_subject_label(group.title)}</h2>
               <div class="tl-record-list" data-testid="evidence-table">
-                <article :for={row <- group.rows} class={["tl-record-card", record_modifier(row.verdict_status)]}>
-                  <div class="tl-record-card__main">
-                    <h4 class="tl-record-card__title">
-                      <span class={["tl-chip", Presentation.status_modifier(row.verdict_status)]}>
-                        <%= Presentation.status_label(row.verdict_status) %>
-                      </span>
-                      <span><%= row.proof_label %></span>
-                    </h4>
-                    <%!-- Density: the section header already names the subject for every card in
-                    the group (groups are keyed by subject), so it is not repeated as an inline
-                    label here — each fact renders once (signal-to-chrome). --%>
-                    <div class="tl-record-card__meta">
-                      <UI.Display.ref value={row.subject_ref} copy_label="Copy subject ref" />
-                      <span>Snapshot recorded at</span>
-                      <time class="tl-table__date" datetime={Presentation.exact_time(row.recorded_at)} title={Presentation.exact_time(row.recorded_at)}>
-                        <%= Presentation.human_time(row.recorded_at) %>
-                      </time>
-                    </div>
-                    <p class="tl-hint"><span>Recorded provenance</span>: <%= row.recorded_provenance %></p>
-                  </div>
-                  <div class="tl-record-card__actions">
-                    <.link
-                      :if={show_history_link?(@request)}
-                      patch={history_path(@base_path, row.subject, row.subject_ref_json)}
-                      inert={@static_preview}
-                      class="tl-button tl-button--compact tl-button--secondary"
-                    >
-                      <Threadline.OperatorSurface.Components.Icon.icon name={:history} class="tl-button__icon" />
-                      View proof history
-                    </.link>
-                  </div>
-                </article>
+                <.saved_evidence
+                  :for={row <- group.rows}
+                  row={row}
+                  show_reference={@request.mode != :history}
+                  history_path={if show_history_link?(@request), do: history_path(@base_path, row.subject, row.subject_ref_json)}
+                  static_preview={@static_preview}
+                />
               </div>
-
-              <%!-- Density: groups are keyed by subject, so "Filter to subject" and the
-              support cross-link are identical for every card in the group. They render
-              once per group here instead of once per card — same targets, less chrome
-              (signal-to-chrome). "View proof history" stays per card because it
-              is row-specific (subject_ref). --%>
               <footer
-                :if={show_subject_link?(@request) or support_action(@base_path, group.title)}
+                :if={show_subject_link?(@request) or group_action(@base_path, @request, group.title)}
                 class="tl-cluster tl-cluster--start tl-evidence__group-footer"
               >
                 <.link
@@ -234,16 +190,51 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   inert={@static_preview}
                   class="tl-link tl-link--deep"
                 >
-                  Filter to subject
+                  See only {evidence_subject_label(group.title)}
                 </.link>
-                <%= if action = support_action(@base_path, group.title) do %>
-                  <UI.Actions.link href={action.path} inert={@static_preview}><%= action.label %></UI.Actions.link>
+                <%= if action = group_action(@base_path, @request, group.title) do %>
+                  <UI.Actions.link href={action.path} inert={@static_preview}>{action.label}</UI.Actions.link>
                 <% end %>
               </footer>
             </section>
           <% end %>
         <% end %>
       <% end %>
+      """
+    end
+
+    @doc false
+    attr(:row, :map, required: true)
+    attr(:show_reference, :boolean, default: true)
+    attr(:history_path, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
+
+    def saved_evidence(assigns) do
+      ~H"""
+      <article class="tl-record-card tl-evidence__record">
+        <div class="tl-record-card__main">
+          <h3 class="tl-record-card__title">
+            <span>{@row.proof_label}</span>
+            <span class={["tl-chip", Presentation.status_modifier(@row.verdict_status)]}>
+              {Presentation.status_label(@row.verdict_status)}
+            </span>
+          </h3>
+          <p class="tl-evidence__recorded">
+            Recorded <time datetime={Presentation.exact_time(@row.recorded_at)} title={Presentation.exact_time(@row.recorded_at)}>{Presentation.human_time(@row.recorded_at)}</time>
+          </p>
+          <div :if={@show_reference} class="tl-evidence__reference">
+            <UI.Display.ref value={@row.subject_ref} display_value={reference_label(@row.subject_ref)} copy_label="Copy reference" title={@row.subject_ref_json} inline disclose />
+          </div>
+          <div :if={@history_path} class="tl-evidence__history-action">
+            <.link patch={@history_path} inert={@static_preview} class="tl-link tl-link--deep">View proof history</.link>
+          </div>
+          <details class="tl-evidence__details">
+            <summary>Recording details</summary>
+            <p>{@row.recorded_provenance}</p>
+            <p data-testid="evidence-provenance-boundary">The caller supplies these details. They do not verify who recorded the result.</p>
+          </details>
+        </div>
+      </article>
       """
     end
 
@@ -300,7 +291,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp validate_request_shape(subject, nil, :history) when is_binary(subject) do
-      {:error, "History drill-down requires subject_ref_json."}
+      {:error, "This evidence link is incomplete. Open Evidence again to choose a record."}
     end
 
     defp validate_request_shape(nil, nil, :history) do
@@ -448,82 +439,47 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp show_history_link?(%{mode: :latest}), do: true
     defp show_history_link?(_request), do: false
 
-    defp evidence_workflow_summary(assigns) do
+    defp evidence_navigation(assigns) do
       assigns =
-        assigns
-        |> assign(
+        assign(
+          assigns,
           :carry_path,
           carry_to_exports_path(assigns.base_path, assigns.request, assigns.exports_enabled)
         )
-        |> assign(:mode_label, evidence_mode_label(assigns.request.mode))
-        |> assign(:scope_label, evidence_scope_label(assigns.request))
 
       ~H"""
-      <section class="tl-section tl-evidence__workflow-summary" aria-label="Evidence workflow summary">
-        <header class="tl-section__header">
-          <h2 class="tl-section__title">Evidence scope</h2>
-        </header>
-
-        <UI.Display.kv>
-          <:item key="Mode"><span class="tl-chip tl-chip--info"><%= @mode_label %></span></:item>
-          <:item key="Subject"><%= @scope_label %></:item>
-          <:item :if={@request.subject_ref} key="Subject ref">
-            <UI.Display.ref value={@request.subject_ref} copy_label="Copy subject ref" />
-          </:item>
-        </UI.Display.kv>
-
-        <UI.Display.cluster>
-          <.link
-            :if={@request.mode == :history and @request.subject}
-            patch={latest_path(@base_path, @request.subject, @request.subject_ref)}
-            inert={@static_preview}
-            class="tl-button tl-button--compact tl-button--secondary"
-          >
-            <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_left} class="tl-button__icon" />
-            Back to latest for <%= evidence_subject_label(@request.subject) %>
-          </.link>
-          <.link
-            :if={@carry_path}
-            navigate={@carry_path}
-            inert={@static_preview}
-            class="tl-button tl-button--compact tl-button--secondary"
-          >
-            <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
-            Carry to Exports
-          </.link>
-          <span :if={@form_error} class="tl-hint" role="status">
-            Export handoff unavailable until Evidence has a valid subject context.
-          </span>
-          <span :if={!@exports_enabled} class="tl-hint" role="status">
-            Exports are disabled for this support lane.
-          </span>
-        </UI.Display.cluster>
-      </section>
+      <nav :if={@request.mode == :history or @carry_path} class="tl-cluster tl-cluster--start" aria-label="Evidence actions">
+        <.link
+          :if={@request.mode == :history and @request.subject}
+          patch={latest_path(@base_path, @request.subject, @request.subject_ref)}
+          inert={@static_preview}
+          class="tl-link tl-link--deep"
+        >
+          Back to latest evidence
+        </.link>
+        <.link :if={@carry_path} navigate={@carry_path} inert={@static_preview} class="tl-link tl-link--deep">
+          Carry to Exports
+        </.link>
+      </nav>
       """
     end
 
-    defp evidence_mode_label(:history), do: "Append-only history"
-    defp evidence_mode_label(_mode), do: "Latest projection"
+    defp reference_label(%{"org_slug" => slug}) when is_binary(slug), do: slug
+    defp reference_label(_ref), do: nil
 
-    defp evidence_subject_label("retention_run"), do: "Retention run"
+    defp evidence_subject_label("retention_run"), do: "Audit cleanup"
+    defp evidence_subject_label("retention_policy"), do: "Retention policy"
+    defp evidence_subject_label("redaction_policy"), do: "Redaction rules"
+    defp evidence_subject_label("trigger_coverage"), do: "Audit coverage"
+    defp evidence_subject_label("export_delivery"), do: "Export delivery"
+    defp evidence_subject_label("support_scope_posture"), do: "Support access"
     defp evidence_subject_label(subject), do: subject
 
-    defp evidence_scope_label(%{subject: nil}), do: "All evidence subjects"
-    defp evidence_scope_label(%{subject: subject, subject_ref: nil}), do: subject
-    defp evidence_scope_label(%{subject: subject}), do: subject
-
-    defp record_modifier(status) do
-      case Presentation.status_modifier(status) do
-        "tl-chip--success" -> "tl-record-card--success"
-        "tl-chip--warning" -> "tl-record-card--warning"
-        "tl-chip--danger" -> "tl-record-card--danger"
-        "tl-chip--info" -> "tl-record-card--info"
-        _ -> nil
-      end
-    end
+    defp group_action(_base_path, %{subject_ref: ref}, "retention_run") when is_map(ref), do: nil
+    defp group_action(base_path, _request, subject), do: support_action(base_path, subject)
 
     defp support_action(base_path, "retention_run") when is_binary(base_path),
-      do: %{path: "#{base_path}/policy/retention", label: "Review retention"}
+      do: %{path: "#{base_path}/policy/retention", label: "Open Audit cleanup"}
 
     defp support_action(base_path, "redaction_policy") when is_binary(base_path),
       do: %{path: "#{base_path}/policy/redaction", label: "Check redaction"}

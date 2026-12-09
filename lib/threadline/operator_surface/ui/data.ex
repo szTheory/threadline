@@ -184,8 +184,8 @@ if Code.ensure_loaded?(Phoenix.Component) do
     )
 
     attr(:logs_label, :string,
-      default: "operator logs",
-      doc: "Where operators should check after retrying unavailable data"
+      default: "your application's logs",
+      doc: "Where to check if retrying unavailable data fails"
     )
 
     attr(:class, :any, default: nil)
@@ -226,7 +226,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
       ~H"""
       <.empty_state variant="unavailable" role="alert" icon={:cloud_off} class={@class} {@rest}>
         <:title>Audit data is temporarily unavailable</:title>
-        This is not a permissions issue. Retry, then check <%= @logs_label %>.
+        This is not a permissions issue. Retry. If it fails again, check <%= @logs_label %>.
       </.empty_state>
       """
     end
@@ -253,7 +253,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
       ~H"""
       <.error_state class={@class} {@rest}>
         <:title>Could not load audit data</:title>
-        Retry, then check logs.
+        Retry. If it fails again, check your application's logs.
       </.error_state>
       """
     end
@@ -332,7 +332,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
             <% @state == :error -> %>
               <.error_state>
                 <:title>Could not load audit data</:title>
-                Retry, then check logs.
+                Retry. If it fails again, check your application's logs.
               </.error_state>
             <% @state == :empty -> %>
               <.empty_state role="status">

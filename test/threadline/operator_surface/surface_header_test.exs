@@ -67,7 +67,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ ~s|class="tl-shell-nav__overview"|
       refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ~s|data-testid="operator-scope"|
-      assert html =~ "Limited record access"
+      assert html =~ "Scoped access"
       assert html =~ "public: 0 audited"
 
       for {id, label} <- [
@@ -93,6 +93,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       for page <- [:timeline, :coverage, :evidence, :policy, :retention, :exports] do
         assert html =~ ~s|data-testid="operator-nav-#{page}"|
       end
+    end
+
+    test "support scope explains the read-only organization view and hidden admin areas" do
+      html =
+        render_header(%{
+          scope: %{access: :support_read_only},
+          coverage_enabled: false,
+          policy_enabled: false,
+          evidence_enabled: false,
+          exports_enabled: false
+        })
+
+      assert html =~ "Read-only support access"
+      assert html =~ "records in your organization"
+      assert html =~ "Coverage, Evidence, Redaction, Retention, and Exports"
+      refute html =~ ~s|data-testid="operator-nav-coverage"|
+      refute html =~ ~s|data-testid="operator-nav-exports"|
     end
 
     test "supplied lockups preserve source geometry and colors without duplicate names" do

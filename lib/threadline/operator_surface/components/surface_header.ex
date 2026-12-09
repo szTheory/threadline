@@ -17,9 +17,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:id_prefix, :string, default: "tl")
     attr(:current, :atom, default: nil)
     attr(:scoped, :boolean, default: false)
+    attr(:scope, :any, default: nil)
     attr(:theme, :string, default: "dark")
 
     def surface_header(assigns) do
+      {scope_label, scope_description} = scope_copy(assigns[:scope])
+
+      assigns =
+        assigns
+        |> assign(:scope_label, scope_label)
+        |> assign(:scope_description, scope_description)
+
       ~H"""
       <a class="tl-skip-link" href={"##{@id_prefix}-main"}>Skip to main content</a>
       <header class="tl-topbar" data-testid="operator-header">
@@ -31,8 +39,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           :if={@scoped}
           class="tl-topbar__scope"
           data-testid="operator-scope"
-          title="You can only see records you have permission to access."
-        >Limited record access</span>
+          title={@scope_description}
+        ><%= @scope_label %></span>
         <%= if @coverage_enabled do %>
           <a
             class={["tl-chip", if(@error || not last_checked?(@coverage) || coverage_count(@coverage, :uncovered_count) > 0, do: "tl-chip--warning", else: "tl-chip--muted")]}
@@ -81,7 +89,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <h2 id={"#{@id_prefix}-shell-nav-prove"} class="tl-shell-nav__label">Evidence & exports</h2>
             <.nav_link :if={@evidence_enabled} href={"#{@base_path}/evidence"} inert={@static_preview} current={@current} page={:evidence}>Evidence</.nav_link>
             <.nav_link :if={@policy_enabled} href={"#{@base_path}/policy/redaction"} inert={@static_preview} current={@current} page={:policy}>Redaction</.nav_link>
-            <.nav_link :if={@policy_enabled} href={"#{@base_path}/policy/retention"} inert={@static_preview} current={@current} page={:retention}>Retention</.nav_link>
+            <.nav_link :if={@policy_enabled} href={"#{@base_path}/policy/retention"} inert={@static_preview} current={@current} page={:retention}>Audit cleanup</.nav_link>
             <.nav_link :if={@exports_enabled} href={"#{@base_path}/exports"} inert={@static_preview} current={@current} page={:exports}>Exports</.nav_link>
           </section>
           <.theme_picker :if={@theme_picker_enabled} base_path={@base_path} theme={@theme} id_prefix={@id_prefix} />
@@ -209,5 +217,22 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp last_checked?(%{last_checked_at: %DateTime{}}), do: true
     defp last_checked?(_), do: false
+
+    defp scope_copy(%{access: :support_read_only}) do
+      {
+        "Read-only support access",
+        "You can view audit history for records in your organization. Admin-only areas such as Coverage, Evidence, Redaction, Retention, and Exports are hidden for this account."
+      }
+    end
+
+    defp scope_copy(%{"access" => "support_read_only"}),
+      do: scope_copy(%{access: :support_read_only})
+
+    defp scope_copy(_scope) do
+      {
+        "Scoped access",
+        "Your host application restricts which audit records this account can view."
+      }
+    end
   end
 end

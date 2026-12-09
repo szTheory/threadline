@@ -24,6 +24,13 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     ])
   end
 
+  test "skip-link foreground overrides the shared anchor color" do
+    src = File.read!("lib/threadline/operator_surface/style/02_base_shell.css")
+
+    assert src =~ ".threadline-ui a.tl-skip-link {"
+    assert src =~ "color: var(--tl-color-on-accent);"
+  end
+
   test "Timeline search stays on the canvas and history clears the fixed app bar" do
     src = StyleSource.read!()
 
@@ -822,9 +829,11 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     src = StyleSource.read!()
     base = base_responsive_section(src)
 
-    assert_selector_contains(base, ".tl-filter-summary", [
+    assert_selector_contains(src, ".tl-filter-summary", ["overflow-wrap: anywhere;"])
+
+    assert_selector_contains(src, ".tl-filter-summary__chips", [
       "flex-wrap: wrap;",
-      "overflow-wrap: anywhere;"
+      "min-width: 0;"
     ])
 
     assert_selector_contains(base, ".tl-timeline-row .tl-change__meta", [
@@ -888,7 +897,7 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
       "padding: 0 var(--tl-space-1);"
     ])
 
-    assert_selector_contains(base, ".tl-filter-summary > strong", [
+    assert_selector_contains(src, ".tl-filter-summary > strong", [
       "font-weight: var(--tl-weight-strong);"
     ])
 
@@ -931,7 +940,7 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     ])
 
     assert_selector_contains(tablet, ".tl-filter-grid--advanced", [
-      "grid-template-columns: repeat(3, minmax(0, 1fr));"
+      "grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);"
     ])
 
     assert_selector_contains(tablet, ".threadline-ui .tl-shell-nav__item", [
@@ -945,7 +954,7 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     ])
 
     assert_selector_contains(desktop, ".tl-filter-grid--primary", [
-      "grid-template-columns: minmax(240px, 1.3fr) minmax(180px, 1fr) minmax(216px, .8fr) minmax(216px, .8fr);"
+      "grid-template-columns: minmax(148px, .75fr) minmax(276px, 1.35fr) repeat(2, minmax(216px, 1fr));"
     ])
 
     assert_selector_contains(desktop, ".tl-toolbar.tl-timeline-command", [

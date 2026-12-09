@@ -737,7 +737,7 @@
     {
       "id": "control.surface-header.href.2a0fd7ea66",
       "kind": "control",
-      "label": "surface-header href={\"#{@base_path}/policy/retention\"} current={@current} page={:retention}>Retention</.nav_li"
+      "label": "surface-header href={\"#{@base_path}/policy/retention\"} current={@current} page={:retention}>Audit cleanup</.nav_li"
     },
     {
       "id": "control.surface-header.href.2d904ff45b",

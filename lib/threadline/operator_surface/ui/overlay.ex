@@ -103,6 +103,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
     attr(:show, :boolean, default: false)
     attr(:on_cancel, JS, default: %JS{})
     attr(:motion, :atom, values: [:standard, :immediate], default: :standard)
+    attr(:static_preview, :boolean, default: false)
     attr(:class, :any, default: nil)
     attr(:rest, :global)
     slot(:inner_block, required: true)
@@ -111,10 +112,10 @@ if Code.ensure_loaded?(Phoenix.Component) do
       ~H"""
       <div
       id={@id}
-      phx-mounted={@show && show_drawer_for_motion(@id, @motion)}
-      phx-remove={JS.exec("data-tl-hide", to: "##{@id}")}
-      data-tl-hide={hide_drawer_for_motion(@id, @motion)}
-      data-tl-cancel={cancel_drawer_for_motion(@on_cancel, @id, @motion)}
+      phx-mounted={@show && !@static_preview && show_drawer_for_motion(@id, @motion)}
+      phx-remove={unless @static_preview, do: JS.exec("data-tl-hide", to: "##{@id}")}
+      data-tl-hide={unless @static_preview, do: hide_drawer_for_motion(@id, @motion)}
+      data-tl-cancel={unless @static_preview, do: cancel_drawer_for_motion(@on_cancel, @id, @motion)}
       class={[
         "tl-drawer-container",
         if(!@show, do: "hidden"),
@@ -126,27 +127,38 @@ if Code.ensure_loaded?(Phoenix.Component) do
         id={"#{@id}-bg"}
         class="tl-drawer-scrim"
         aria-hidden="true"
-        phx-click={JS.exec("data-tl-cancel", to: "##{@id}.tl-overlay-visible")}
+        phx-click={unless @static_preview, do: JS.exec("data-tl-cancel", to: "##{@id}.tl-overlay-visible")}
       />
-      <.focus_wrap
-        id={"#{@id}-focus"}
-        class="tl-drawer-wrapper"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={"#{@id}-title"}
-        aria-describedby={"#{@id}-description"}
-      >
+      <.drawer_frame id={@id} static_preview={@static_preview}>
         <div
           id={"#{@id}-content"}
           class={["tl-drawer", @class, if(@show, do: "tl-overlay-visible")]}
-          tabindex="-1"
-          phx-window-keydown={JS.exec("data-tl-cancel", to: "##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))")}
-          phx-key="escape"
+          tabindex={unless @static_preview, do: "-1"}
+          phx-window-keydown={unless @static_preview, do: JS.exec("data-tl-cancel", to: "##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))")}
+          phx-key={unless @static_preview, do: "escape"}
         >
           <%= render_slot(@inner_block) %>
         </div>
-      </.focus_wrap>
+      </.drawer_frame>
       </div>
+      """
+    end
+
+    attr(:id, :string, required: true)
+    attr(:static_preview, :boolean, required: true)
+    slot(:inner_block, required: true)
+
+    defp drawer_frame(assigns) do
+      ~H"""
+      <%= if @static_preview do %>
+        <div id={"#{@id}-focus"} class="tl-drawer-wrapper" role="dialog" aria-labelledby={"#{@id}-title"} aria-describedby={"#{@id}-description"}>
+          {render_slot(@inner_block)}
+        </div>
+      <% else %>
+        <.focus_wrap id={"#{@id}-focus"} class="tl-drawer-wrapper" role="dialog" aria-modal="true" aria-labelledby={"#{@id}-title"} aria-describedby={"#{@id}-description"}>
+          {render_slot(@inner_block)}
+        </.focus_wrap>
+      <% end %>
       """
     end
 
@@ -231,6 +243,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
     attr(:kind, :string, default: "info", values: ~w(info success warning error))
     attr(:title, :string, default: nil)
+    attr(:show_on_mount, :boolean, default: true)
     attr(:class, :any, default: nil)
     attr(:rest, :global)
     slot(:inner_block, required: true)
@@ -243,7 +256,8 @@ if Code.ensure_loaded?(Phoenix.Component) do
       <div
       id={@id}
       class={["tl-toast", "tl-toast--#{@kind}", @class]}
-      phx-mounted={@id && show_toast(@id)}
+      phx-mounted={@id && @show_on_mount && show_toast(@id)}
+      style={if !@show_on_mount, do: "display: none"}
       data-tl-dismiss={@id && hide_toast(@id)}
       phx-window-keydown={@id && JS.exec("data-tl-dismiss", to: "##{@id}.tl-overlay-visible:focus-within")}
       phx-key={@id && "escape"}
@@ -325,7 +339,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
     # and `tabindex="-1"` so keyboard/SR users are not stranded on a dead control,
     # e.g.:
     #
-    #     <.button data-tl-mutating>Prune now</.button>
+    #     <.button data-tl-mutating>Permanently delete</.button>
     #     <a href={~p"/..."} data-tl-mutating aria-disabled="true" tabindex="-1">Re-run</a>
     attr(:class, :any, default: nil)
     attr(:rest, :global)

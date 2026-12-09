@@ -257,7 +257,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                         </:actions>
                       </Threadline.OperatorSurface.UI.Display.card>
                       
-                      <Threadline.OperatorSurface.UI.Display.stat_tile label="Recorded rows deleted in finished runs" value={1234} />
+                      <Threadline.OperatorSurface.UI.Display.stat_tile label="Rows reported deleted" value={1234} />
                     </div>
                   </div>
       """
@@ -285,11 +285,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       <Threadline.OperatorSurface.UI.Display.ref
                         value="chg_00000000-0000-4000-8000-000000000176/correlation/abcdef0123456789"
                         kind="correlation"
-                        copy_label="Copy correlation id"
+                        copy_label="Copy request or job ID"
                       />
 
                       <Threadline.OperatorSurface.UI.Display.kv>
-                        <:item key="Correlation">corr-176</:item>
+                        <:item key="Request or job ID">corr-176</:item>
                         <:item key="Actor">operator@example.invalid</:item>
                       </Threadline.OperatorSurface.UI.Display.kv>
 
