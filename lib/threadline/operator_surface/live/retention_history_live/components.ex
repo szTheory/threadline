@@ -55,24 +55,37 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <div class="tl-retention-page">
         <UI.Page.page_header title="Audit cleanup">
-          <:lede>
-            <%= case @cleanup_mode do %>
-              <% :off -> %>
-                Cleanup is off, so Threadline is not deleting audit history until your developers turn it on.
-              <% :stopped -> %>
-                Cleanup isn't running, so Threadline is not deleting audit history. Your app needs to start the cleanup job.
-              <% :scheduled -> %>
-                Threadline is configured to delete audit history older than {@window_label || "your retention period"}, every {@interval_label} or when an administrator starts it.
-              <% _ -> %>
-                Threadline is configured to delete audit history older than {@window_label || "your retention period"}, on a schedule or when an administrator starts it.
+          <:lede :if={@cleanup_mode in [:off, :stopped]}>
+            <%= if @cleanup_mode == :off do %>
+              Threadline is not deleting audit history until your developers turn cleanup on.
+            <% else %>
+              Threadline is not deleting audit history until your app starts the cleanup job.
             <% end %>
           </:lede>
-          <:meta :if={@cleanup_mode == :scheduled and @next_run_label}>
-            Next cleanup: {@next_run_label}
-          </:meta>
         </UI.Page.page_header>
 
         <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
+
+        <section :if={@cleanup_mode || @window_label} class="tl-retention-section" aria-labelledby={"#{@table_id}-settings-title"}>
+          <div class="tl-retention-section__header">
+            <div>
+              <h2 id={"#{@table_id}-settings-title"} class="tl-retention-section__title">Settings</h2>
+              <p class="tl-retention-section__description">Set in your app's configuration.</p>
+            </div>
+          </div>
+          <UI.Display.kv data-testid="retention-settings">
+            <:item :if={@cleanup_mode} key="Automatic cleanup">
+              {automatic_cleanup_label(@cleanup_mode)}
+            </:item>
+            <:item :if={@window_label} key="Keeps history for">{@window_label}</:item>
+            <:item :if={@cleanup_mode == :scheduled and @interval_label} key="Runs">
+              Every {@interval_label}
+            </:item>
+            <:item :if={@cleanup_mode == :scheduled and @next_run_label} key="Next cleanup">
+              {@next_run_label}
+            </:item>
+          </UI.Display.kv>
+        </section>
 
         <section
           :if={not (@runs_state == :empty and @cleanup_mode in [:off, :stopped])}
@@ -289,6 +302,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp safe_failure_category("disabled"), do: "policy disabled"
     defp safe_failure_category("Abandoned"), do: "abandoned"
     defp safe_failure_category(_), do: "prune error"
+
+    defp automatic_cleanup_label(:scheduled), do: "On"
+    defp automatic_cleanup_label(:off), do: "Off"
+    defp automatic_cleanup_label(:stopped), do: "Not running"
 
     defp started_by_label(%{origin: "scheduled"}), do: "Automatic"
 

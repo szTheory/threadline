@@ -3630,7 +3630,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "Audit cleanup states its retention period and shows saved results directly" do
     html = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory)
 
-    assert html =~ "Threadline is configured to delete audit history older than 30 days"
+    assert html =~ "Keeps history for"
     assert html =~ "Cleanup evidence"
     refute html =~ "See all cleanup evidence"
     assert html =~ ~s|data-label="Recorded"|
@@ -3673,9 +3673,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "the health flow shows the schedule, a failure with its next step, and the off state" do
     html = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory)
 
-    assert html =~ "every hour or when an administrator starts it"
-    assert html =~ "Next cleanup: Today, 1:00 PM UTC"
-    assert html =~ "until your developers turn it on"
+    assert html =~ "Every hour"
+    assert html =~ "Next cleanup"
+    assert html =~ "Today, 1:00 PM UTC"
+    assert html =~ "until your developers turn cleanup on"
     assert html =~ "next cleanup continues"
     assert html =~ "ask your developers to check the app logs"
   end
@@ -3708,7 +3709,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert source_doc(module) =~ "job.operator-retention-operations"
       assert source_doc(module) =~ "route.retention"
       assert source_doc(module) =~ boundary
-      assert html =~ "Threadline is configured to delete audit history older than 30 days"
+      assert html =~ "Keeps history for"
       refute html =~ "Saved cleanup results"
 
       assert Enum.any?(
