@@ -185,6 +185,14 @@ schema and Retention configuration with the worker and restart it as needed.
 The UI does not automatically replay a prune. The existing worker entrypoint
 Pruner.trigger/0 is unchanged. See [Retention preview and confirmation](operator-surface.md#retention-preview-and-confirmation).
 
+**Cleanup run provenance.** Each cleanup run now records whether the schedule or a
+person started it (`origin`) and how far back it reached (`cutoff_at`), and the
+Audit cleanup page shows both. New installs get the two columns from
+`mix threadline.install`. Existing installs run `mix threadline.gen.retention_run_provenance`,
+then `mix ecto.migrate`; both columns are nullable, the migration is safe to run twice,
+and runs recorded earlier show no origin or cutoff. Until you migrate, reading and
+recording cleanup runs fails, so migrate before you deploy this release.
+
 **Fonts.** The embedded Admin fonts now come from the approved
 [brand assets](../brand/assets/README.md#fonts). The old
 [`priv/fonts/` files](../priv/fonts/README.md) remain unshipped historical source

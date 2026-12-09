@@ -242,7 +242,7 @@ defmodule Threadline.PublicSurfaceContractTest do
     assert Enum.count(grouped, &(&1 == Threadline)) == 1
 
     assert Keyword.fetch!(groups, :"Mix Tasks") ==
-             ~w(threadline.install threadline.gen.triggers threadline.gen.row_history_index threadline.verify_coverage threadline.continuity threadline.retention.purge threadline.export threadline.incident threadline.evidence.show threadline.health.coverage threadline.policy.show)
+             ~w(threadline.install threadline.gen.triggers threadline.gen.row_history_index threadline.gen.retention_run_provenance threadline.verify_coverage threadline.continuity threadline.retention.purge threadline.export threadline.incident threadline.evidence.show threadline.health.coverage threadline.policy.show)
              |> Enum.map(&task_module/1)
 
     for module <- @hidden_modules do
@@ -637,7 +637,7 @@ defmodule Threadline.PublicSurfaceContractTest do
 
   defp task_classifications(tasks) do
     public =
-      ~w(threadline.install threadline.gen.triggers threadline.gen.row_history_index threadline.verify_coverage threadline.continuity threadline.retention.purge threadline.export threadline.incident threadline.evidence.show threadline.health.coverage threadline.policy.show)
+      ~w(threadline.install threadline.gen.triggers threadline.gen.row_history_index threadline.gen.retention_run_provenance threadline.verify_coverage threadline.continuity threadline.retention.purge threadline.export threadline.incident threadline.evidence.show threadline.health.coverage threadline.policy.show)
       |> Enum.map(&task_module/1)
 
     repository = [Mix.Tasks.Threadline.VerifyTopology]

@@ -151,7 +151,9 @@ defmodule Threadline.Retention.Pruner do
 
   def handle_call({:prune_if_target, expected}, _from, state) do
     reply =
-      if expected == target(state), do: accept_or_coalesce(state), else: {:error, :unavailable}
+      if expected == target(state),
+        do: accept_or_coalesce(state, "manual"),
+        else: {:error, :unavailable}
 
     {:reply, reply, state}
   end
@@ -159,7 +161,7 @@ defmodule Threadline.Retention.Pruner do
   @impl true
   def handle_call(:prune, _from, state) do
     reply =
-      case accept_or_coalesce(state) do
+      case accept_or_coalesce(state, "manual") do
         {:ok, :already_active} -> :ok
         other -> other
       end
@@ -172,7 +174,7 @@ defmodule Threadline.Retention.Pruner do
     # A scheduled tick while retention is turned off would only record a failed
     # "disabled" run every interval. An invalid policy still runs so that failure
     # is recorded where the operator can see it.
-    unless retention_turned_off?(), do: accept_or_coalesce(state)
+    unless retention_turned_off?(), do: accept_or_coalesce(state, "scheduled")
 
     schedule_next(state.interval_ms)
     {:noreply, %{state | next_run_at: next_run_at(state.interval_ms)}}
@@ -201,7 +203,7 @@ defmodule Threadline.Retention.Pruner do
     {:noreply, state}
   end
 
-  defp accept_or_coalesce(state) do
+  defp accept_or_coalesce(state, origin) do
     %{repo: repo, storage_schema: storage_schema, storage_opts: storage_opts} = state
 
     result =
@@ -231,7 +233,8 @@ defmodule Threadline.Retention.Pruner do
                 repo.insert!(
                   RetentionRun.changeset(%RetentionRun{}, %{
                     status: "queued",
-                    deleted_count: 0
+                    deleted_count: 0,
+                    origin: origin
                   }),
                   storage_opts
                 )

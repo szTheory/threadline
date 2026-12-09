@@ -106,6 +106,23 @@ defmodule Threadline.Retention.PrunerTest do
     assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 1 end)
   end
 
+  test "runs record whether the schedule or a person started them, and their cutoff" do
+    pid = start_application_supervisor!()
+
+    send(pid, :run_purge)
+    assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 1 end)
+    assert :ok = Pruner.trigger()
+    assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 2 end)
+
+    assert_eventually(fn ->
+      Repo.all(RetentionRun, repo_opts()) |> Enum.all?(&(&1.status == "completed"))
+    end)
+
+    runs = Repo.all(RetentionRun, repo_opts())
+    assert Enum.sort(Enum.map(runs, & &1.origin)) == ["manual", "scheduled"]
+    assert Enum.all?(runs, &match?(%DateTime{}, &1.cutoff_at))
+  end
+
   test "a request that joins an active run says so, while trigger/0 keeps returning :ok" do
     start_application_supervisor!()
     assert {:ok, target} = Pruner.target_snapshot()

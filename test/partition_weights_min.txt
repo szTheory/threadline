@@ -7,6 +7,7 @@
 175 test/mix/tasks/threadline.evidence_show_test.exs
 95 test/mix/tasks/threadline.incident_test.exs
 38 test/mix/tasks/threadline/export_test.exs
+401 test/mix/tasks/threadline/gen_retention_run_provenance_test.exs
 401 test/mix/tasks/threadline/gen_row_history_index_test.exs
 561 test/mix/tasks/threadline/gen_triggers_test.exs
 137 test/mix/tasks/threadline/install_test.exs

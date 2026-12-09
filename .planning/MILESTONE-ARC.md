@@ -66,13 +66,18 @@ reviewer, support, adopting developer) and an adversarial review of the flows:
   cut: its trigger ("a teammate shares a link") was invented and it reused the
   first-review fixtures.
 
-Open, needs a decision (backend or public API): run rows store no cutoff,
-trigger (scheduled or manual) or actor, so "what did run X delete and how far
-back does data go now" cannot be answered; the "Prune request accepted" message
-also appears when a request coalesces into an already-active run; a disabled
-cleanup with a supervised pruner (runtime config flip) records one failed
-"policy disabled" row per tick. The support persona's real entry point is an
-empty Timeline, not this page.
+Done after the maintainer said nobody uses the library yet, so schema changes
+are cheap (2026-12-09): run rows now store `origin` (scheduled or manual) and
+`cutoff_at`, shown under "Started" and "Rows deleted". They ship as their own
+migration family (the governance migration is byte-pinned), with
+`mix threadline.gen.retention_run_provenance` for existing installs and the
+installer generating it for new ones. A request that joins an active run says
+so instead of "Prune request accepted", and a disabled supervised pruner no
+longer records a failed "policy disabled" row per tick.
+
+Still open: runs record no actor (who pressed the button). That needs the
+operator actor passed into the pruner call, which is a public API decision. The
+support persona's real entry point is an empty Timeline, not this page.
 
 Remaining limits: the start-cleanup confirmation dialog exists only in the
 mounted route, so its flow describes it without showing it; the saved-results

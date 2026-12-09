@@ -315,6 +315,10 @@ defmodule Threadline.RetentionTest do
     assert run.duration_ms >= 0
     assert %DateTime{} = run.started_at
     assert %DateTime{} = run.completed_at
+    # A direct call is a manual cleanup, and the run keeps how far back it reached.
+    assert run.origin == "manual"
+    assert %DateTime{} = run.cutoff_at
+    assert DateTime.compare(run.cutoff_at, run.started_at) == :lt
   end
 
   test "purge records committed batch count and safe failure before reraising" do

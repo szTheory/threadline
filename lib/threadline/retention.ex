@@ -144,7 +144,7 @@ defmodule Threadline.Retention do
        ) do
     started_at = DateTime.utc_now(:microsecond)
 
-    run_record = accepted_run(repo, storage_opts, started_at)
+    run_record = accepted_run(repo, storage_opts, started_at, cutoff)
     previous_run_id = Process.put(@accepted_run_id_key, run_record.id)
 
     try do
@@ -178,14 +178,16 @@ defmodule Threadline.Retention do
     end
   end
 
-  defp accepted_run(repo, storage_opts, started_at) do
+  defp accepted_run(repo, storage_opts, started_at, cutoff) do
     case Process.get(@accepted_run_id_key) do
       nil ->
         repo.insert!(
           RetentionRun.changeset(%RetentionRun{}, %{
             status: "running",
             started_at: started_at,
-            deleted_count: 0
+            deleted_count: 0,
+            origin: "manual",
+            cutoff_at: cutoff
           }),
           storage_opts
         )
@@ -198,7 +200,8 @@ defmodule Threadline.Retention do
             status: "running",
             started_at: started_at,
             deleted_count: 0,
-            error_message: nil
+            error_message: nil,
+            cutoff_at: cutoff
           }),
           storage_opts
         )

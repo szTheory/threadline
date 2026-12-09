@@ -571,6 +571,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       status: "completed",
       deleted_count: 14,
       duration_ms: 320,
+      origin: "scheduled",
+      cutoff_at: DateTime.add(epoch, -32, :day),
       started_at: DateTime.add(epoch, -2, :day),
       completed_at: DateTime.add(DateTime.add(epoch, -2, :day), 1, :second),
       inserted_at: epoch,
@@ -603,6 +605,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
               | id: operation_id("static/retention/failed"),
                 status: "failed",
                 deleted_count: nil,
+                origin: "manual",
+                cutoff_at: DateTime.add(epoch, -31, :day),
                 error_message: "prune_error"
             },
             %{

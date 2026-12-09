@@ -1228,6 +1228,49 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> Repo.insert!(repo_opts())
       end
 
+      test "each run shows who started it and how far back it reached", %{conn: conn} do
+        now = DateTime.utc_now()
+
+        Repo.insert!(
+          %RetentionRun{
+            status: "completed",
+            deleted_count: 3,
+            started_at: now,
+            completed_at: now,
+            origin: "scheduled",
+            cutoff_at: DateTime.add(now, -30, :day)
+          },
+          repo_opts()
+        )
+
+        Repo.insert!(
+          %RetentionRun{
+            status: "completed",
+            deleted_count: 1,
+            started_at: DateTime.add(now, -1, :hour),
+            completed_at: now,
+            origin: "manual"
+          },
+          repo_opts()
+        )
+
+        # Recorded before provenance existed: no origin, no cutoff, and no label.
+        Repo.insert!(
+          %RetentionRun{
+            status: "completed",
+            deleted_count: 2,
+            started_at: DateTime.add(now, -2, :hour)
+          },
+          repo_opts()
+        )
+
+        {:ok, _view, html} = live_retention(conn)
+
+        assert html =~ "On schedule"
+        assert html =~ "Started manually"
+        assert length(String.split(html, "older than <time")) == 2
+      end
+
       test "the lede names the configured retention window", %{conn: conn} do
         retention = Application.get_env(:threadline, :retention, [])
 
