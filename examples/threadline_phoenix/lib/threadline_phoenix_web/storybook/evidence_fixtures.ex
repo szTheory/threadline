@@ -11,6 +11,24 @@ defmodule ThreadlinePhoenixWeb.Storybook.EvidenceFixtures do
   end
 
   @doc false
+  def saved_cleanup_results do
+    completed = evidence_record()
+
+    weekly = %{
+      completed
+      | id: "7c0a1b52-3f0e-4d0e-9a53-6a0f2b9d4c11",
+        subject_ref: %{
+          "run_id" => "walk-retention-globex-weekly",
+          "org_slug" => Manifest.org_slug(:globex),
+          "organization_id" => Manifest.org_id(:globex)
+        },
+        recorded_at: DateTime.add(completed.recorded_at, -7, :day)
+    }
+
+    Enum.map([completed, weekly], &EvidenceLive.presentation_row/1)
+  end
+
+  @doc false
   def history do
     completed = evidence_record()
 

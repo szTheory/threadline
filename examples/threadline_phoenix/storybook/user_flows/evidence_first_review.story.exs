@@ -46,12 +46,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
   end
 
   def render(assigns) do
-    retention_scene =
-      Fixtures.operations_retention(:ordinary)
-      |> Map.update!(
-        :retention_actions,
-        &Map.put(&1, :evidence_path, "/audit/evidence?subject=retention_run")
-      )
+    retention_scene = Fixtures.operations_retention_with_saved_results(:ordinary)
 
     latest_fixture = EvidenceFixtures.ordinary()
     history_fixture = EvidenceFixtures.history()
@@ -77,10 +72,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
         <header>
           <h2 id="evidence-first-title-retention" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-retention">Find the cleanup record</a></h2>
           <p class="psb-user-flow__description">
-            <strong>Completed</strong> tells you this cleanup finished.
-            <strong>Saved cleanup results</strong> opens the results your app has saved for audit cleanups.
-            Your app chooses what to save, so the Cleanup ID in this table does not open a result by itself.
-            To share this one, <a href="#evidence-first-step-select">choose the Offboarded Co result</a> in that list.
+            <strong>Completed</strong> means this cleanup finished.
+            Your app saves results separately, so match one to this cleanup by its recorded time.
+            To share this one, <a href="#evidence-first-step-select">choose the Offboarded Co result</a>.
           </p>
         </header>
         <RetentionPreview.screen scene={@retention_scene} show_deletion={false} />

@@ -37,6 +37,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
           streamed={@scene.streamed}
           table_id={@scene.table_id}
           show_deletion={@show_deletion}
+          window_label={Map.get(@scene, :window_label)}
+          saved_results={Map.get(@scene, :saved_results)}
           static_preview
         />
       <% end %>

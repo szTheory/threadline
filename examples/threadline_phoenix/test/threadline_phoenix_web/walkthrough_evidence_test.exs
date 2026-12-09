@@ -25,7 +25,8 @@ defmodule ThreadlinePhoenixWeb.WalkthroughEvidenceTest do
 
       retention_conn = admin_conn() |> get(~p"/audit/policy/retention")
       retention_html = html_response(retention_conn, 200)
-      assert retention_html =~ "Saved cleanup results"
+      assert retention_html =~ "Saved results"
+      assert retention_html =~ "See all saved results"
       assert retention_html =~ ~s|href="/audit/evidence?subject=retention_run"|
       refute retention_html =~ "subject_ref_json="
 

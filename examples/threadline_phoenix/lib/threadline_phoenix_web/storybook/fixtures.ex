@@ -678,11 +678,30 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         first_failed_dom_id: first_failed && "#{prefix}-#{first_failed.id}"
       },
       retention_actions: %{evidence_path: nil},
+      window_label: "30 days",
+      saved_results: nil,
       streamed: false,
       table_id: prefix,
       preview_state: preview_state,
       preview: preview
     }
+  end
+
+  @doc """
+  An Audit cleanup scene for a host that has Evidence enabled. `state` is the
+  Saved results section state: `:loaded`, `:empty` or `:error`.
+  """
+  def operations_retention_with_saved_results(scene, state \\ :loaded)
+      when state in [:loaded, :empty, :error] do
+    rows =
+      if state == :loaded,
+        do: ThreadlinePhoenixWeb.Storybook.EvidenceFixtures.saved_cleanup_results(),
+        else: []
+
+    scene
+    |> operations_retention()
+    |> put_in([:retention_actions, :evidence_path], "/audit/evidence?subject=retention_run")
+    |> Map.put(:saved_results, %{state: state, rows: rows})
   end
 
   defp operation_id(key) do

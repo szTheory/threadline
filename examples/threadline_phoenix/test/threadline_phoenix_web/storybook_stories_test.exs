@@ -3627,6 +3627,72 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     |> then(&"/dev/storybook/#{&1}")
   end
 
+  test "Audit cleanup states its retention period and shows saved results directly" do
+    html = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory)
+
+    assert html =~ "Threadline deletes audit history older than 30 days"
+    assert html =~ "Saved results"
+    assert html =~ "See all saved results"
+    assert html =~ "walk-retention-offboarded-co"
+    refute html =~ "Browse cleanup evidence"
+    refute html =~ "Saved cleanup results"
+
+    plain = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:ordinary)
+    assert plain.saved_results == nil
+    assert plain.window_label == "30 days"
+
+    for state <- [:empty, :error] do
+      scene =
+        ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention_with_saved_results(
+          :ordinary,
+          state
+        )
+
+      assert scene.saved_results == %{state: state, rows: []}
+    end
+  end
+
+  test "Audit cleanup flows each cover one job with static, source-bound copy" do
+    flows = [
+      {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory,
+       "user_flows/retention_health_check.story.exs",
+       ["Read the latest cleanup", "Spot a failed cleanup", "Nothing has run"],
+       "does not read cleanup history"},
+      {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionMissingHistoryStory,
+       "user_flows/retention_missing_history.story.exs",
+       ["Check the retention period", "See when history was deleted"],
+       "does not list which records"},
+      {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory,
+       "user_flows/retention_start_cleanup.story.exs",
+       ["Estimate the deletion", "Review and confirm", "Follow the cleanup"],
+       "does not estimate, confirm or delete"}
+    ]
+
+    index_source = story_file!("user_flows/_.index.exs")
+    references = catalog_source_refs!()
+
+    for {module, path, steps, boundary} <- flows do
+      Code.ensure_loaded!(module)
+      html = render_story(module)
+
+      for step <- steps, do: assert(html =~ step)
+
+      assert source_doc(module) =~ "job.operator-retention-operations"
+      assert source_doc(module) =~ "route.retention"
+      assert source_doc(module) =~ boundary
+      assert html =~ "Threadline deletes audit history older than 30 days"
+      refute html =~ "Saved cleanup results"
+
+      assert Enum.any?(
+               references,
+               &(&1["path"] == "examples/threadline_phoenix/storybook/#{path}")
+             )
+
+      key = path |> Path.basename() |> String.replace_suffix(".story.exs", "")
+      assert index_source =~ ~s|entry("#{key}")|
+    end
+  end
+
   test "Evidence production presentation can be called by static previews" do
     evidence_live = Code.ensure_loaded!(Threadline.OperatorSurface.Live.EvidenceLive)
     assert function_exported?(evidence_live, :presentation, 1)
