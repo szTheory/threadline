@@ -277,6 +277,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp safe_failure_category(_), do: "prune error"
 
     defp origin_label(%{origin: "scheduled"}), do: "On schedule"
+
+    defp origin_label(%{origin: "manual", actor_ref: %{type: type, id: id}}) when not is_nil(id),
+      do: "Started by #{type}/#{id}"
+
     defp origin_label(%{origin: "manual"}), do: "Started manually"
     defp origin_label(_run), do: nil
 

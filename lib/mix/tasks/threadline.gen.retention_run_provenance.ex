@@ -1,8 +1,8 @@
 defmodule Mix.Tasks.Threadline.Gen.RetentionRunProvenance do
-  @shortdoc "Generates a migration that records why and how far back each cleanup ran"
+  @shortdoc "Generates a migration that records who started each cleanup and how far back it reached"
 
   @moduledoc """
-  Generates an Ecto migration that adds `origin` and `cutoff_at` to
+  Generates an Ecto migration that adds `origin`, `cutoff_at` and `actor_ref` to
   `threadline_retention_runs` in an existing Threadline install.
 
   Run this once, after upgrading to a release that ships this task, if your
@@ -14,7 +14,7 @@ defmodule Mix.Tasks.Threadline.Gen.RetentionRunProvenance do
 
       mix threadline.gen.retention_run_provenance
 
-  The migration adds two nullable columns with `ADD COLUMN IF NOT EXISTS`, so it
+  The migration adds three nullable columns with `ADD COLUMN IF NOT EXISTS`, so it
   is safe to run twice and does not rewrite existing rows. Cleanups recorded
   before it keep empty values, which the Audit cleanup page shows as a dash.
   Run `mix ecto.migrate` to apply it.
@@ -26,7 +26,8 @@ defmodule Mix.Tasks.Threadline.Gen.RetentionRunProvenance do
   ```sql
   ALTER TABLE <storage_schema>.threadline_retention_runs
     ADD COLUMN IF NOT EXISTS origin text,
-    ADD COLUMN IF NOT EXISTS cutoff_at timestamptz;
+    ADD COLUMN IF NOT EXISTS cutoff_at timestamptz,
+    ADD COLUMN IF NOT EXISTS actor_ref jsonb;
   ```
 
   ## Options

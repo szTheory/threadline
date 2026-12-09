@@ -606,6 +606,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
                 status: "failed",
                 deleted_count: nil,
                 origin: "manual",
+                actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"},
                 cutoff_at: DateTime.add(epoch, -31, :day),
                 error_message: "prune_error"
             },

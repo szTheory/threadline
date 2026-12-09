@@ -123,6 +123,20 @@ defmodule Threadline.Retention.PrunerTest do
     assert Enum.all?(runs, &match?(%DateTime{}, &1.cutoff_at))
   end
 
+  test "a confirmed cleanup keeps the operator who confirmed it" do
+    start_application_supervisor!()
+    assert {:ok, target} = Pruner.target_snapshot()
+    {:ok, actor} = Threadline.Semantics.ActorRef.new(:user, "ines.moreau")
+
+    assert :ok = Pruner.trigger_if_target(target, actor: actor)
+    assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 1 end)
+
+    assert [%RetentionRun{origin: "manual", actor_ref: stored}] =
+             Repo.all(RetentionRun, repo_opts())
+
+    assert stored == actor
+  end
+
   test "a request that joins an active run says so, while trigger/0 keeps returning :ok" do
     start_application_supervisor!()
     assert {:ok, target} = Pruner.target_snapshot()

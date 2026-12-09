@@ -67,17 +67,16 @@ reviewer, support, adopting developer) and an adversarial review of the flows:
   first-review fixtures.
 
 Done after the maintainer said nobody uses the library yet, so schema changes
-are cheap (2026-12-09): run rows now store `origin` (scheduled or manual) and
-`cutoff_at`, shown under "Started" and "Rows deleted". They ship as their own
-migration family (the governance migration is byte-pinned), with
-`mix threadline.gen.retention_run_provenance` for existing installs and the
-installer generating it for new ones. A request that joins an active run says
-so instead of "Prune request accepted", and a disabled supervised pruner no
-longer records a failed "policy disabled" row per tick.
-
-Still open: runs record no actor (who pressed the button). That needs the
-operator actor passed into the pruner call, which is a public API decision. The
-support persona's real entry point is an empty Timeline, not this page.
+are cheap (2026-12-09): run rows now store `origin` (scheduled or manual),
+`cutoff_at` and `actor_ref` (the operator who confirmed a manual cleanup),
+shown under "Started" and "Rows deleted". The operator was already recorded as
+a `retention.pruned` audit action; the run now keeps the same actor so the
+page needs no join. They ship as their own migration family (the governance
+migration is byte-pinned), with `mix threadline.gen.retention_run_provenance`
+for existing installs and the installer generating it for new ones. A request
+that joins an active run says so instead of "Prune request accepted", and a
+disabled supervised pruner no longer records a failed "policy disabled" row per
+tick. The support persona's real entry point is an empty Timeline, not this page.
 
 Remaining limits: the start-cleanup confirmation dialog exists only in the
 mounted route, so its flow describes it without showing it; the saved-results

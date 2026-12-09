@@ -19,6 +19,9 @@ defmodule Threadline.Governance.RetentionRun do
     field(:origin, :string)
     # Audit changes captured before this instant were eligible for deletion.
     field(:cutoff_at, :utc_datetime_usec)
+    # Who confirmed a manual cleanup in the operator surface. nil for scheduled
+    # runs, direct calls and runs recorded before this was tracked.
+    field(:actor_ref, Threadline.Semantics.ActorRef)
 
     timestamps(type: :utc_datetime)
   end
@@ -34,7 +37,8 @@ defmodule Threadline.Governance.RetentionRun do
       :started_at,
       :completed_at,
       :origin,
-      :cutoff_at
+      :cutoff_at,
+      :actor_ref
     ])
     |> validate_required([:status])
     |> validate_inclusion(:origin, ["scheduled", "manual"])

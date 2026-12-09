@@ -1249,6 +1249,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             deleted_count: 1,
             started_at: DateTime.add(now, -1, :hour),
             completed_at: now,
+            origin: "manual",
+            actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"}
+          },
+          repo_opts()
+        )
+
+        # A manual run from a direct call has no operator to name.
+        Repo.insert!(
+          %RetentionRun{
+            status: "completed",
+            deleted_count: 4,
+            started_at: DateTime.add(now, -3, :hour),
+            completed_at: now,
             origin: "manual"
           },
           repo_opts()
@@ -1267,6 +1280,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live_retention(conn)
 
         assert html =~ "On schedule"
+        assert html =~ "Started by user/ines.moreau"
         assert html =~ "Started manually"
         assert length(String.split(html, "older than <time")) == 2
       end

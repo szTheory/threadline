@@ -568,7 +568,7 @@
         {"id":"source-retention-9","path":"examples/threadline_phoenix/e2e/tests/operator-features.spec.ts","locator":"test(\"retention history shows the full run lifecycle\""},
         {"id":"source-retention-preview","path":"lib/threadline/operator_surface/live/retention_history_live.ex","locator":"handle_event(\"preview_retention\", _params, socket) do"},
         {"id":"source-retention-preview-completion","path":"lib/threadline/operator_surface/live/retention_history_live.ex","locator":"handle_async({:retention_preview, request}, outcome, socket) do"},
-        {"id":"source-retention-target-guard","path":"lib/threadline/operator_surface/live/retention_history_live.ex","locator":"Pruner.trigger_if_target(preview.target)"},
+        {"id":"source-retention-target-guard","path":"lib/threadline/operator_surface/live/retention_history_live.ex","locator":"Pruner.trigger_if_target(preview.target,"},
         {"id":"source-retention-screen-ordinary","path":"examples/threadline_phoenix/storybook/screens/retention/ordinary.story.exs","locator":"Fixtures.operations_retention(:ordinary)"},
         {"id":"source-retention-screen-empty","path":"examples/threadline_phoenix/storybook/screens/retention/empty.story.exs","locator":"Fixtures.operations_retention(:empty)"},
         {"id":"source-retention-screen-loading","path":"examples/threadline_phoenix/storybook/screens/retention/loading.story.exs","locator":"Fixtures.operations_retention(:loading)"},

@@ -65,10 +65,13 @@ defmodule Threadline.Retention.Pruner do
   end
 
   @doc false
-  def trigger_if_target(%{pid: pid} = target) when is_pid(pid),
-    do: call_target(pid, {:prune_if_target, target})
+  # `actor:` is the operator who confirmed the cleanup; the run row keeps it.
+  def trigger_if_target(target, opts \\ [])
 
-  def trigger_if_target(_target), do: {:error, :unavailable}
+  def trigger_if_target(%{pid: pid} = target, opts) when is_pid(pid),
+    do: call_target(pid, {:prune_if_target, target, Keyword.get(opts, :actor)})
+
+  def trigger_if_target(_target, _opts), do: {:error, :unavailable}
 
   defp call_target(pid, message) do
     GenServer.call(pid, message)
@@ -80,7 +83,7 @@ defmodule Threadline.Retention.Pruner do
       # Losing acknowledgement does not retract a message from the original
       # worker or prove that its acceptance transaction did not commit.
       case message do
-        {:prune_if_target, _target} -> {:error, :acceptance_unknown}
+        {:prune_if_target, _target, _actor} -> {:error, :acceptance_unknown}
         _ -> {:error, :unavailable}
       end
   end
@@ -149,10 +152,10 @@ defmodule Threadline.Retention.Pruner do
   def handle_call(:schedule_snapshot, _from, state),
     do: {:reply, {:ok, %{interval_ms: state.interval_ms, next_run_at: state.next_run_at}}, state}
 
-  def handle_call({:prune_if_target, expected}, _from, state) do
+  def handle_call({:prune_if_target, expected, actor}, _from, state) do
     reply =
       if expected == target(state),
-        do: accept_or_coalesce(state, "manual"),
+        do: accept_or_coalesce(state, "manual", actor),
         else: {:error, :unavailable}
 
     {:reply, reply, state}
@@ -203,7 +206,7 @@ defmodule Threadline.Retention.Pruner do
     {:noreply, state}
   end
 
-  defp accept_or_coalesce(state, origin) do
+  defp accept_or_coalesce(state, origin, actor \\ nil) do
     %{repo: repo, storage_schema: storage_schema, storage_opts: storage_opts} = state
 
     result =
@@ -234,7 +237,8 @@ defmodule Threadline.Retention.Pruner do
                   RetentionRun.changeset(%RetentionRun{}, %{
                     status: "queued",
                     deleted_count: 0,
-                    origin: origin
+                    origin: origin,
+                    actor_ref: actor
                   }),
                   storage_opts
                 )

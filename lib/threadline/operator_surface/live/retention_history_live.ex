@@ -112,7 +112,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            :ok <- authorize_prune(socket),
            {:ok, _action} <- audit_prune(socket, canonical, preview.target),
            accepted when accepted in [:ok, {:ok, :already_active}] <-
-             Pruner.trigger_if_target(preview.target) do
+             Pruner.trigger_if_target(preview.target,
+               actor: socket.assigns[:threadline_actor_ref]
+             ) do
         # The pruner acknowledges only after the queued row is persisted. Read it
         # back so the operator follows persisted state rather than a flash claim.
         Process.send_after(self(), :refresh, 500)
