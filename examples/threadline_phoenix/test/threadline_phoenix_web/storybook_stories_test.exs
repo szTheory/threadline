@@ -3670,23 +3670,35 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert more.saved_results.more?
   end
 
+  test "the setup flow states the schedule, the missing schedule and the off state" do
+    html = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionSetupStory)
+
+    assert html =~ "every hour or when an administrator starts it"
+    assert html =~ "No scheduled cleanup is running."
+    assert html =~ "Cleanup is off, so Threadline is not deleting audit history."
+  end
+
   test "Audit cleanup flows each cover one job with static, source-bound copy" do
     flows = [
+      {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionSetupStory,
+       "user_flows/audit_cleanup/retention_setup.story.exs",
+       ["Cleanup runs on a schedule", "No scheduled cleanup", "Cleanup is off"],
+       "does not change either"},
       {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory,
-       "user_flows/retention_health_check.story.exs",
+       "user_flows/audit_cleanup/retention_health_check.story.exs",
        ["Read the latest cleanup", "Spot a failed cleanup", "Nothing has run"],
        "does not read cleanup history"},
       {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionMissingHistoryStory,
-       "user_flows/retention_missing_history.story.exs",
+       "user_flows/audit_cleanup/retention_missing_history.story.exs",
        ["Check the retention period", "See when history was deleted"],
        "does not list which records"},
       {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory,
-       "user_flows/retention_start_cleanup.story.exs",
+       "user_flows/audit_cleanup/retention_start_cleanup.story.exs",
        ["Estimate the deletion", "Review and confirm", "Follow the cleanup"],
        "does not estimate, confirm or delete"}
     ]
 
-    index_source = story_file!("user_flows/_.index.exs")
+    index_source = story_file!("user_flows/audit_cleanup/_.index.exs")
     references = catalog_source_refs!()
 
     for {module, path, steps, boundary} <- flows do

@@ -411,8 +411,8 @@
         {"id":"source-evidence-story-long-reference","path":"examples/threadline_phoenix/storybook/screens/evidence/long_reference.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.LongReferenceStory","kind":"storybook-screen"},
         {"id":"source-evidence-story-invalid-selection","path":"examples/threadline_phoenix/storybook/screens/evidence/invalid_selection.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.InvalidSelectionStory","kind":"storybook-screen"},
         {"id":"source-evidence-story-saved-evidence","path":"examples/threadline_phoenix/storybook/sections/saved_evidence.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Sections.SavedEvidenceStory","kind":"storybook-section"},
-        {"id":"source-evidence-flow-first-review","path":"examples/threadline_phoenix/storybook/user_flows/evidence_first_review.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory","kind":"storybook-user-flow"},
-        {"id":"source-evidence-flow-repeat-review","path":"examples/threadline_phoenix/storybook/user_flows/evidence_repeat_review.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory","kind":"storybook-user-flow"}
+        {"id":"source-evidence-flow-first-review","path":"examples/threadline_phoenix/storybook/user_flows/audit_cleanup/evidence_first_review.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory","kind":"storybook-user-flow"},
+        {"id":"source-evidence-flow-repeat-review","path":"examples/threadline_phoenix/storybook/user_flows/audit_cleanup/evidence_repeat_review.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory","kind":"storybook-user-flow"}
       ],
       "proofRefs": [
         {"id":"proof-evidence-1","kind":"scenario-owner","path":"examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts","locator":"test(\"Phase251 Evidence recorded provenance\"","owner":"operator-route-states.spec.ts","limitation":"Mounted owner covers snapshot time/provenance labels, selected latest/history, no-match, full controlled-copy bytes and disabled host; owning live/DB tests prove exact pairs/privacy, read failure and Retry. No browser outage injection is claimed."},
@@ -951,13 +951,15 @@
         {"id":"catalog-source-transaction-summary","path":"examples/threadline_phoenix/storybook/sections/transaction_summary.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Sections.TransactionSummaryStory","kind":"storybook-section"},
         {"id":"catalog-source-clipboard-feedback","path":"examples/threadline_phoenix/storybook/groups/clipboard_feedback.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Groups.ClipboardFeedbackStory","kind":"storybook-pattern"},
         {"id":"catalog-source-toast-notifications","path":"examples/threadline_phoenix/storybook/groups/toast_notifications.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Groups.ToastNotificationsStory","kind":"storybook-pattern"},
-        {"id":"catalog-source-evidence-flow-first","path":"examples/threadline_phoenix/storybook/user_flows/evidence_first_review.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory","kind":"storybook-user-flow"},
-        {"id":"catalog-source-evidence-flow-first-index","path":"examples/threadline_phoenix/storybook/user_flows/_.index.exs","locator":"entry(\"evidence_first_review\")","kind":"storybook-index"},
-        {"id":"catalog-source-evidence-flow-repeat","path":"examples/threadline_phoenix/storybook/user_flows/evidence_repeat_review.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory","kind":"storybook-user-flow"},
-        {"id":"catalog-source-retention-health-flow","path":"examples/threadline_phoenix/storybook/user_flows/retention_health_check.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory","kind":"storybook-user-flow"},
-        {"id":"catalog-source-retention-missing-history-flow","path":"examples/threadline_phoenix/storybook/user_flows/retention_missing_history.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionMissingHistoryStory","kind":"storybook-user-flow"},
-        {"id":"catalog-source-retention-start-cleanup-flow","path":"examples/threadline_phoenix/storybook/user_flows/retention_start_cleanup.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory","kind":"storybook-user-flow"},
-        {"id":"catalog-source-evidence-flow-repeat-index","path":"examples/threadline_phoenix/storybook/user_flows/_.index.exs","locator":"entry(\"evidence_repeat_review\")","kind":"storybook-index"},
+        {"id":"catalog-source-evidence-flow-first","path":"examples/threadline_phoenix/storybook/user_flows/audit_cleanup/evidence_first_review.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory","kind":"storybook-user-flow"},
+        {"id":"catalog-source-evidence-flow-first-index","path":"examples/threadline_phoenix/storybook/user_flows/audit_cleanup/_.index.exs","locator":"entry(\"evidence_first_review\")","kind":"storybook-index"},
+        {"id":"catalog-source-evidence-flow-repeat","path":"examples/threadline_phoenix/storybook/user_flows/audit_cleanup/evidence_repeat_review.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory","kind":"storybook-user-flow"},
+        {"id":"catalog-source-retention-setup-flow","path":"examples/threadline_phoenix/storybook/user_flows/audit_cleanup/retention_setup.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionSetupStory","kind":"storybook-user-flow"},
+        {"id":"catalog-source-audit-cleanup-flows-index","path":"examples/threadline_phoenix/storybook/user_flows/_.index.exs","locator":"entry(\"audit_cleanup\")","kind":"storybook-index"},
+        {"id":"catalog-source-retention-health-flow","path":"examples/threadline_phoenix/storybook/user_flows/audit_cleanup/retention_health_check.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory","kind":"storybook-user-flow"},
+        {"id":"catalog-source-retention-missing-history-flow","path":"examples/threadline_phoenix/storybook/user_flows/audit_cleanup/retention_missing_history.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionMissingHistoryStory","kind":"storybook-user-flow"},
+        {"id":"catalog-source-retention-start-cleanup-flow","path":"examples/threadline_phoenix/storybook/user_flows/audit_cleanup/retention_start_cleanup.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory","kind":"storybook-user-flow"},
+        {"id":"catalog-source-evidence-flow-repeat-index","path":"examples/threadline_phoenix/storybook/user_flows/audit_cleanup/_.index.exs","locator":"entry(\"evidence_repeat_review\")","kind":"storybook-index"},
         {"id":"catalog-evidence-source-contract-owner","path":"examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts","locator":"Evidence flows and screens have canonical source ownership","kind":"proof-owner","owner":"operator-route-evidence.test.ts","limitation":"source links only; no mounted navigation, authorization, data read, or focus proof."}
       ]
     },
@@ -2875,12 +2877,12 @@
         },
         {
           "id": "src.offboarded-co-evidence-first-flow",
-          "path": "examples/threadline_phoenix/storybook/user_flows/evidence_first_review.story.exs",
+          "path": "examples/threadline_phoenix/storybook/user_flows/audit_cleanup/evidence_first_review.story.exs",
           "locator": "defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory"
         },
         {
           "id": "src.offboarded-co-evidence-repeat-flow",
-          "path": "examples/threadline_phoenix/storybook/user_flows/evidence_repeat_review.story.exs",
+          "path": "examples/threadline_phoenix/storybook/user_flows/audit_cleanup/evidence_repeat_review.story.exs",
           "locator": "defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory"
         }
       ],

@@ -484,7 +484,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live_retention(conn)
         assert html =~ "Audit cleanup"
         assert html =~ "Threadline deletes audit history older than"
-        assert html =~ "on a schedule or when an administrator starts it"
+        assert html =~ "or when an administrator starts it"
         assert html =~ "No cleanups recorded"
 
         assert html =~
@@ -1220,7 +1220,28 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live_retention(conn)
 
         assert html =~ "Threadline deletes audit history older than 90 days"
-        assert html =~ "on a schedule or when an administrator starts it"
+        assert html =~ "every day or when an administrator starts it"
+        refute html =~ "on a schedule"
+      end
+
+      test "the lede says so when no scheduled cleanup is running", %{conn: conn} do
+        stop_supervised!(Pruner)
+
+        {:ok, _view, html} = live_retention(conn)
+
+        assert html =~ "when an administrator starts a cleanup"
+        assert html =~ "No scheduled cleanup is running."
+        refute html =~ "every day"
+      end
+
+      test "the lede says so when cleanup is turned off", %{conn: conn} do
+        retention = Application.get_env(:threadline, :retention, [])
+        Application.put_env(:threadline, :retention, Keyword.put(retention, :enabled, false))
+
+        {:ok, _view, html} = live_retention(conn)
+
+        assert html =~ "Cleanup is off, so Threadline is not deleting audit history."
+        refute html =~ "older than"
       end
 
       test "saved results stay hidden when the host has not enabled Evidence", %{conn: conn} do

@@ -679,12 +679,25 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       },
       retention_actions: %{evidence_path: nil},
       window_label: "30 days",
+      cleanup_mode: :scheduled,
+      interval_label: "hour",
       saved_results: nil,
       streamed: false,
       table_id: prefix,
       preview_state: preview_state,
       preview: preview
     }
+  end
+
+  @doc """
+  An Audit cleanup scene for how cleanup is set up: `:scheduled`, `:manual_only`
+  (no scheduled cleanup is running) or `:off` (retention is turned off).
+  """
+  def operations_retention_with_cleanup_mode(scene, mode)
+      when mode in [:scheduled, :manual_only, :off] do
+    scene
+    |> operations_retention()
+    |> Map.merge(%{cleanup_mode: mode, interval_label: if(mode == :scheduled, do: "hour")})
   end
 
   @doc """

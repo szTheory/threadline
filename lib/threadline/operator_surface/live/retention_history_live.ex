@@ -49,7 +49,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:runs_state, :loading)
         |> assign(:runs_count, 0)
         |> assign(:default_limit, @default_limit)
-        |> assign(:window_label, retention_window_label())
+        |> assign_cleanup_status()
         |> assign(:saved_results, nil)
         |> stream(:runs, [])
 
@@ -248,7 +248,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       do: {:noreply, clear_preview(socket)}
 
     def handle_event("refresh_runs", _params, socket) do
-      {:noreply, socket |> load_runs() |> load_saved_results()}
+      {:noreply, socket |> assign_cleanup_status() |> load_runs() |> load_saved_results()}
     end
 
     def handle_async({:retention_preview, request}, outcome, socket) do
@@ -357,6 +357,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               runs_count={@runs_count}
               default_limit={@default_limit}
               window_label={@window_label}
+              cleanup_mode={@cleanup_mode}
+              interval_label={@interval_label}
               saved_results={@saved_results}
             >
               <:notice :if={Phoenix.Flash.get(@flash, :error) || Phoenix.Flash.get(@flash, :info)}>
@@ -596,16 +598,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       _kind, _reason -> %{state: :error, rows: [], more?: false}
     end
 
-    defp retention_window_label do
+    # What the lede says: the window, and whether cleanup is off, manual only,
+    # or scheduled. Read from the resolved policy and the running pruner.
+    defp assign_cleanup_status(socket) do
+      {window_label, mode} = cleanup_policy_status()
+
+      interval_label =
+        with :scheduled <- mode,
+             {:ok, %{interval_ms: ms}} <- Pruner.schedule_snapshot() do
+          Presentation.interval_label(div(ms, 1000))
+        else
+          _ -> nil
+        end
+
+      mode = if mode == :scheduled and is_nil(interval_label), do: :manual_only, else: mode
+
+      socket
+      |> assign(:window_label, window_label)
+      |> assign(:cleanup_mode, mode)
+      |> assign(:interval_label, interval_label)
+    end
+
+    defp cleanup_policy_status do
       case Policy.resolve!(Application.get_env(:threadline, :retention) || []) do
+        %{enabled: false, window_seconds: seconds} ->
+          {Presentation.duration_label(seconds), :off}
+
         %{window_seconds: seconds} when is_integer(seconds) ->
-          Presentation.duration_label(seconds)
+          {Presentation.duration_label(seconds), :scheduled}
 
         _ ->
-          nil
+          {nil, nil}
       end
     rescue
-      _error -> nil
+      _error -> {nil, nil}
     end
 
     defp assign_runs(socket, {:ok, runs}) do

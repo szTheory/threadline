@@ -23,6 +23,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       doc: "Retention window in plain words, such as `90 days`; nil when unknown"
     )
 
+    attr(:cleanup_mode, :atom,
+      default: nil,
+      values: [nil, :scheduled, :manual_only, :off],
+      doc: "Whether cleanup runs on a schedule, only when an administrator starts it, or is off"
+    )
+
+    attr(:interval_label, :string,
+      default: nil,
+      doc: "How often scheduled cleanup runs, such as `hour`; only used when scheduled"
+    )
+
     attr(:saved_results, :map,
       default: nil,
       doc:
@@ -39,7 +50,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <div class="tl-retention-page">
         <UI.Page.page_header title="Audit cleanup">
           <:lede>
-            Threadline deletes audit history older than {@window_label || "your retention period"}, on a schedule or when an administrator starts it.
+            <%= case @cleanup_mode do %>
+              <% :off -> %>
+                Cleanup is off, so Threadline is not deleting audit history.
+              <% :manual_only -> %>
+                Threadline deletes audit history older than {@window_label || "your retention period"} when an administrator starts a cleanup. No scheduled cleanup is running.
+              <% :scheduled -> %>
+                Threadline deletes audit history older than {@window_label || "your retention period"}, every {@interval_label} or when an administrator starts it.
+              <% _ -> %>
+                Threadline deletes audit history older than {@window_label || "your retention period"}, on a schedule or when an administrator starts it.
+            <% end %>
           </:lede>
         </UI.Page.page_header>
 
@@ -107,7 +127,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                     </time>
                   </:col>
                   <:col :let={row} label="Outcome">
-                    {row.proof_label}
+                    <span class={["tl-chip", Presentation.status_modifier(row.summary_status)]}>{Presentation.status_label(row.summary_status)}</span>
                   </:col>
                   <:col :let={row} label="Reference">
                     <UI.Display.ref

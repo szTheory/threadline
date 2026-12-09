@@ -54,6 +54,15 @@ defmodule Threadline.Retention.Pruner do
   end
 
   @doc false
+  # Read-only: how often the supervised pruner runs, for the operator surface.
+  def schedule_snapshot do
+    case Process.whereis(__MODULE__) do
+      nil -> {:error, :not_started}
+      pid -> call_target(pid, :schedule_snapshot)
+    end
+  end
+
+  @doc false
   def trigger_if_target(%{pid: pid} = target) when is_pid(pid),
     do: call_target(pid, {:prune_if_target, target})
 
@@ -133,6 +142,9 @@ defmodule Threadline.Retention.Pruner do
 
   @impl true
   def handle_call(:target_snapshot, _from, state), do: {:reply, {:ok, target(state)}, state}
+
+  def handle_call(:schedule_snapshot, _from, state),
+    do: {:reply, {:ok, %{interval_ms: state.interval_ms}}, state}
 
   def handle_call({:prune_if_target, expected}, _from, state) do
     reply =

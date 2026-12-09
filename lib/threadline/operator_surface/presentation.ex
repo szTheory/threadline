@@ -46,6 +46,19 @@ defmodule Threadline.OperatorSurface.Presentation do
 
   def duration_label(_seconds), do: nil
 
+  @doc """
+  Reads a recurring interval for "every ..." copy: `"hour"`, `"15 minutes"`.
+  """
+  @spec interval_label(term()) :: String.t() | nil
+  def interval_label(seconds) when is_integer(seconds) and seconds > 0 do
+    case duration_label(seconds) do
+      "1 " <> unit -> unit
+      label -> label
+    end
+  end
+
+  def interval_label(_seconds), do: nil
+
   defp pluralize(1, unit), do: "1 #{unit}"
   defp pluralize(count, unit), do: "#{count} #{unit}s"
 

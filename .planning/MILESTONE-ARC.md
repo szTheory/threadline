@@ -20,7 +20,7 @@ gets a short milestone before UI work returns to the next job.
 
 ### Open maintainer feedback, 2026-12-09 (Audit cleanup and Evidence first-review flow)
 
-Reviewing `/dev/storybook/user_flows/evidence_first_review` live, the maintainer
+Reviewing `/dev/storybook/user_flows/audit_cleanup/evidence_first_review` live, the maintainer
 found it confusing: why look at audit cleanups at all, and what causes them?
 Their rules: every element must serve the user flow in curated domain language;
 the UI should be self-documenting, with at most one front-loaded sentence of
@@ -49,6 +49,13 @@ Decided 2026-12-09 (maintainer asked me to follow my recommendations):
 - **Leave Audit cleanup's navigation as is.** It is already an admin-only,
   secondary entry in the sidebar and not on Home. Possible later naming
   cleanup: it sits under "Evidence & exports", which does not describe it.
+
+Also done 2026-12-09: the lede reports whether cleanup is scheduled (and how
+often), runs only when an administrator starts it, or is off, read from the
+retention policy and the running pruner; a "Check how cleanup is set up" flow
+covers all three; the five Audit cleanup flows live in one Storybook folder.
+Still missing: a flow for what to do after a failed cleanup, which needs the
+real recovery steps confirmed first.
 
 Remaining limits: the start-cleanup confirmation dialog exists only in the
 mounted route, so its flow describes it without showing it; the saved-results
