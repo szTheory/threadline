@@ -10,7 +10,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       Threadline.OperatorSurface.Router.threadline_operator_surface("/audit",
         adopter_acknowledges_unauthenticated: true,
         actor_fn: &Auth.actor/1,
-        policy_authorize_fn: &Auth.authorize/1
+        policy_authorize_fn: &Auth.authorize/1,
+        evidence_authorize_fn: &Auth.evidence/1
       )
     end
   end
@@ -18,6 +19,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   defmodule Threadline.OperatorSurface.RetentionHistoryLiveTest.Auth do
     def actor(_conn), do: %Threadline.Semantics.ActorRef{type: :user, id: "operator-1"}
     def authorize(_mirror), do: Application.get_env(:threadline, :test_allow_policy, true)
+    def evidence(_mirror), do: Application.get_env(:threadline, :test_allow_evidence, false)
   end
 
   defmodule Threadline.OperatorSurface.RetentionHistoryLiveTest.FailingReadRepo do
@@ -45,7 +47,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     import Threadline.OperatorSurface.RefCopyContract
 
-    alias Threadline.Governance.RetentionRun
+    alias Threadline.Governance.{EvidenceRecord, RetentionRun}
     alias Threadline.OperatorSurface.Live.RetentionHistoryLive
     alias Threadline.Retention.Pruner
     alias Threadline.Semantics.AuditAction
@@ -481,7 +483,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       test "shows empty state when no runs exist", %{conn: conn} do
         {:ok, _view, html} = live_retention(conn)
         assert html =~ "Audit cleanup"
-        assert html =~ "Threadline deletes audit history older than your retention period"
+        assert html =~ "Threadline deletes audit history older than"
         assert html =~ "on a schedule or when an administrator starts it"
         assert html =~ "No cleanups recorded"
 
@@ -1176,6 +1178,92 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert_copy_equals_full(html, full: full)
         refute_copy_truncated(html, full: full)
+      end
+    end
+
+    describe "page explanation and saved results" do
+      setup do
+        Application.put_env(:threadline, :test_allow_evidence, false)
+        Repo.delete_all(EvidenceRecord, repo_opts())
+
+        on_exit(fn ->
+          Application.put_env(:threadline, :test_allow_evidence, false)
+          Repo.delete_all(EvidenceRecord, repo_opts())
+        end)
+
+        :ok
+      end
+
+      defp save_cleanup_result!(run_id, recorded_at) do
+        %EvidenceRecord{}
+        |> EvidenceRecord.changeset(%{
+          subject: "retention_run",
+          subject_ref: %{"run_id" => run_id},
+          summary_status: "completed",
+          recorded_at: recorded_at,
+          provenance: %{"writer" => "threadline", "entrypoint" => "record_retention_run"},
+          detail: %{"deleted_count" => 2},
+          schema_version: 1
+        })
+        |> Repo.insert!(repo_opts())
+      end
+
+      test "the lede names the configured retention window", %{conn: conn} do
+        retention = Application.get_env(:threadline, :retention, [])
+
+        Application.put_env(
+          :threadline,
+          :retention,
+          retention |> Keyword.delete(:max_age_seconds) |> Keyword.put(:keep_days, 90)
+        )
+
+        {:ok, _view, html} = live_retention(conn)
+
+        assert html =~ "Threadline deletes audit history older than 90 days"
+        assert html =~ "on a schedule or when an administrator starts it"
+      end
+
+      test "saved results stay hidden when the host has not enabled Evidence", %{conn: conn} do
+        save_cleanup_result!("hidden-run", ~U[2026-05-26 12:00:00.000000Z])
+
+        {:ok, _view, html} = live_retention(conn)
+
+        refute html =~ "Saved results"
+        refute html =~ "hidden-run"
+        refute html =~ "See all saved results"
+      end
+
+      test "shows an empty state when Evidence is enabled and nothing is saved", %{conn: conn} do
+        Application.put_env(:threadline, :test_allow_evidence, true)
+
+        {:ok, _view, html} = live_retention(conn)
+
+        assert html =~ "Saved results"
+        assert html =~ "No saved results"
+        assert html =~ "Your app chooses when to save one."
+        refute html =~ "See all saved results"
+      end
+
+      test "lists the latest saved results first and links to the full list", %{conn: conn} do
+        Application.put_env(:threadline, :test_allow_evidence, true)
+        save_cleanup_result!("oldest-run", ~U[2026-05-20 12:00:00.000000Z])
+        save_cleanup_result!("older-run", ~U[2026-05-21 12:00:00.000000Z])
+        save_cleanup_result!("newer-run", ~U[2026-05-22 12:00:00.000000Z])
+        save_cleanup_result!("newest-run", ~U[2026-05-23 12:00:00.000000Z])
+
+        {:ok, _view, html} = live_retention(conn)
+
+        assert html =~ "Saved results"
+        assert html =~ "newest-run"
+        assert html =~ "newer-run"
+        assert html =~ "older-run"
+        refute html =~ "oldest-run"
+        assert html =~ "See all saved results"
+        assert html =~ ~s|href="/audit/evidence?subject=retention_run"|
+        assert html =~ "Recording details"
+
+        [before_newest, _] = String.split(html, "newest-run", parts: 2)
+        refute before_newest =~ "newer-run"
       end
     end
 

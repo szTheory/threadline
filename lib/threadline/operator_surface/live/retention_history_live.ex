@@ -13,8 +13,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     import Ecto.Query
 
     alias Phoenix.LiveView.JS
+    alias Threadline.Evidence
     alias Threadline.Governance.RetentionRun
+    alias Threadline.OperatorSurface.Live.EvidenceLive
     alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components
+    alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
     alias Threadline.OperatorSurface.Unsupported
     alias Threadline.Retention.{Policy, Pruner}
@@ -22,6 +25,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.StorageSchema
 
     @default_limit 40
+    @saved_results_limit 3
 
     # The retention policy is a process-wide singleton (one config, no per-row
     # policy table), so the object's own stable identifier is its canonical policy
@@ -45,6 +49,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:runs_state, :loading)
         |> assign(:runs_count, 0)
         |> assign(:default_limit, @default_limit)
+        |> assign(:window_label, retention_window_label())
+        |> assign(:saved_results, nil)
         |> stream(:runs, [])
 
       socket =
@@ -56,7 +62,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             socket
           end
         else
-          load_runs(socket)
+          socket |> load_runs() |> load_saved_results()
         end
 
       {:ok, socket}
@@ -242,7 +248,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       do: {:noreply, clear_preview(socket)}
 
     def handle_event("refresh_runs", _params, socket) do
-      {:noreply, load_runs(socket)}
+      {:noreply, socket |> load_runs() |> load_saved_results()}
     end
 
     def handle_async({:retention_preview, request}, outcome, socket) do
@@ -305,7 +311,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp preview_failed(socket), do: socket |> clear_preview() |> assign(:preview_state, :error)
 
     def handle_info(:load_runs, socket) do
-      {:noreply, load_runs(socket)}
+      {:noreply, socket |> load_runs() |> load_saved_results()}
     end
 
     def handle_info(:refresh, socket) do
@@ -350,6 +356,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               runs={@streams.runs}
               runs_count={@runs_count}
               default_limit={@default_limit}
+              window_label={@window_label}
+              saved_results={@saved_results}
             >
               <:notice :if={Phoenix.Flash.get(@flash, :error) || Phoenix.Flash.get(@flash, :info)}>
                 <UI.Display.alert :if={Phoenix.Flash.get(@flash, :error)} variant="error">
@@ -552,6 +560,46 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp storage_opts(_socket), do: StorageSchema.repo_opts(storage_schema: StorageSchema.get())
 
     defp load_runs(socket), do: assign_runs(socket, fetch_runs(socket))
+
+    # Saved results come from host-written Evidence and are not linked to a cleanup
+    # row. They load on entry and on explicit refresh, not on the runs poll.
+    defp load_saved_results(socket) do
+      if socket.assigns[:threadline_policy_enabled] and
+           socket.assigns[:threadline_evidence_enabled] do
+        assign(socket, :saved_results, fetch_saved_results(socket))
+      else
+        assign(socket, :saved_results, nil)
+      end
+    end
+
+    defp fetch_saved_results(socket) do
+      opts = [repo: resolve_repo(socket), storage_schema: StorageSchema.get()]
+
+      rows =
+        "retention_run"
+        |> Evidence.list_latest_subject_refs([], opts)
+        |> Enum.sort_by(&{DateTime.to_unix(&1.recorded_at, :microsecond), &1.id}, :desc)
+        |> Enum.take(@saved_results_limit)
+        |> Enum.map(&EvidenceLive.presentation_row/1)
+
+      %{state: if(rows == [], do: :empty, else: :loaded), rows: rows}
+    rescue
+      _error -> %{state: :error, rows: []}
+    catch
+      _kind, _reason -> %{state: :error, rows: []}
+    end
+
+    defp retention_window_label do
+      case Policy.resolve!(Application.get_env(:threadline, :retention) || []) do
+        %{window_seconds: seconds} when is_integer(seconds) ->
+          Presentation.duration_label(seconds)
+
+        _ ->
+          nil
+      end
+    rescue
+      _error -> nil
+    end
 
     defp assign_runs(socket, {:ok, runs}) do
       socket

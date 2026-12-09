@@ -31,6 +31,24 @@ defmodule Threadline.OperatorSurface.Presentation do
   def exact_time(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
 
   @spec checked_label(DateTime.t() | nil) :: String.t()
+  @doc """
+  Plain-language label for a whole-second duration, such as `90 days` or `36 hours`.
+  Uses the largest unit that divides the duration exactly.
+  """
+  def duration_label(seconds) when is_integer(seconds) and seconds > 0 do
+    cond do
+      rem(seconds, 86_400) == 0 -> pluralize(div(seconds, 86_400), "day")
+      rem(seconds, 3_600) == 0 -> pluralize(div(seconds, 3_600), "hour")
+      rem(seconds, 60) == 0 -> pluralize(div(seconds, 60), "minute")
+      true -> pluralize(seconds, "second")
+    end
+  end
+
+  def duration_label(_seconds), do: nil
+
+  defp pluralize(1, unit), do: "1 #{unit}"
+  defp pluralize(count, unit), do: "#{count} #{unit}s"
+
   def checked_label(nil), do: "Not checked yet"
 
   def checked_label(%DateTime{} = ts) do

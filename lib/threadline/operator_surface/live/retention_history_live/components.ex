@@ -2,6 +2,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   defmodule Threadline.OperatorSurface.Live.RetentionHistoryLive.Components do
     @moduledoc false
     use Phoenix.Component
+    alias Threadline.OperatorSurface.Live.EvidenceLive
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
 
@@ -16,6 +17,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:table_id, :string, default: "retention-runs")
     attr(:static_preview, :boolean, default: false)
     attr(:show_deletion, :boolean, default: true)
+
+    attr(:window_label, :string,
+      default: nil,
+      doc: "Retention window in plain words, such as `90 days`; nil when unknown"
+    )
+
+    attr(:saved_results, :map,
+      default: nil,
+      doc: "nil hides the section. Otherwise `%{state: :loaded | :empty | :error, rows: [...]}`"
+    )
+
     slot(:notice)
     slot(:preview_action)
     slot(:review_action)
@@ -26,7 +38,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <div class="tl-retention-page">
         <UI.Page.page_header title="Audit cleanup">
           <:lede>
-            Threadline deletes audit history older than your retention period, on a schedule or when an administrator starts it.
+            Threadline deletes audit history older than {@window_label || "your retention period"}, on a schedule or when an administrator starts it.
           </:lede>
         </UI.Page.page_header>
 
@@ -35,13 +47,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <section class="tl-retention-section" aria-labelledby={"#{@table_id}-history-title"}>
           <div class="tl-retention-section__header">
             <h2 id={"#{@table_id}-history-title"} class="tl-retention-section__title">Recent cleanups</h2>
-            <UI.Actions.link
-              :if={@retention_actions.evidence_path}
-              navigate={@retention_actions.evidence_path}
-              inert={@static_preview}
-            >
-              Saved cleanup results
-            </UI.Actions.link>
           </div>
           <%= case @runs_state do %>
             <% :loading -> %>
@@ -65,6 +70,39 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 streamed={@streamed}
                 table_id={@table_id}
               />
+          <% end %>
+        </section>
+
+        <section :if={@saved_results} class="tl-retention-section" aria-labelledby={"#{@table_id}-saved-title"}>
+          <div class="tl-retention-section__header">
+            <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Saved results</h2>
+            <UI.Actions.link
+              :if={@retention_actions.evidence_path && @saved_results.state == :loaded}
+              navigate={@retention_actions.evidence_path}
+              inert={@static_preview}
+            >
+              See all saved results
+            </UI.Actions.link>
+          </div>
+          <%= case @saved_results.state do %>
+            <% :loaded -> %>
+              <div class="tl-record-list" data-testid="retention-saved-results">
+                <EvidenceLive.saved_evidence
+                  :for={row <- @saved_results.rows}
+                  row={row}
+                  static_preview={@static_preview}
+                />
+              </div>
+            <% :empty -> %>
+              <UI.Data.empty_state variant="never" role="status">
+                <:title>No saved results</:title>
+                Your app chooses when to save one.
+              </UI.Data.empty_state>
+            <% :error -> %>
+              <UI.Data.error_state>
+                <:title>Saved results could not be loaded</:title>
+                Refresh to try again.
+              </UI.Data.error_state>
           <% end %>
         </section>
 

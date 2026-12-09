@@ -325,8 +325,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert occurrences(source, ~s(submit_label: "Permanently delete")) == 1
       assert occurrences(source, ~s(phx-submit="prune_now")) == 1
 
-      assert occurrences(source, "Saved cleanup results") == 1
-      assert before_table =~ "Saved cleanup results"
+      assert occurrences(source, "See all saved results") == 1
+      assert occurrences(source, ">Saved results<") == 1
+      refute source =~ "Saved cleanup results"
       refute table_and_after =~ "<:action"
       refute table_and_after =~ "open_prune_modal"
       refute table_and_after =~ "tl-button--danger"
