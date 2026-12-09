@@ -3632,7 +3632,15 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert html =~ "Threadline deletes audit history older than 30 days"
     assert html =~ "Saved results"
-    assert html =~ "See all saved results"
+    refute html =~ "See all saved results"
+    assert html =~ "tl-retention-saved__row"
+
+    [_before, saved_and_after] = String.split(html, "retention-saved-results", parts: 2)
+    [saved_section | _] = String.split(saved_and_after, "</ul>", parts: 2)
+    refute saved_section =~ "Show full reference"
+    refute saved_section =~ "Recording details"
+    assert saved_section =~ "View result for"
+    assert html =~ "Saved by your app, not linked to the cleanups above."
     assert html =~ "walk-retention-offboarded-co"
     refute html =~ "Browse cleanup evidence"
     refute html =~ "Saved cleanup results"
@@ -3648,8 +3656,17 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           state
         )
 
-      assert scene.saved_results == %{state: state, rows: []}
+      assert scene.saved_results == %{state: state, rows: [], more?: false}
     end
+
+    more =
+      ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention_with_saved_results(
+        :ordinary,
+        :loaded,
+        more?: true
+      )
+
+    assert more.saved_results.more?
   end
 
   test "Audit cleanup flows each cover one job with static, source-bound copy" do

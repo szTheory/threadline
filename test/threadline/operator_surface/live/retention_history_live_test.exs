@@ -1240,7 +1240,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ "Saved results"
         assert html =~ "No saved results"
+        refute html =~ "not linked to the cleanups above"
         assert html =~ "Your app chooses when to save one."
+        refute html =~ "See all saved results"
+      end
+
+      test "does not offer the full list when every saved result is already shown", %{conn: conn} do
+        Application.put_env(:threadline, :test_allow_evidence, true)
+        save_cleanup_result!("first-run", ~U[2026-05-20 12:00:00.000000Z])
+        save_cleanup_result!("second-run", ~U[2026-05-21 12:00:00.000000Z])
+        save_cleanup_result!("third-run", ~U[2026-05-22 12:00:00.000000Z])
+
+        {:ok, _view, html} = live_retention(conn)
+
+        for run <- ~w(first-run second-run third-run), do: assert(html =~ run)
         refute html =~ "See all saved results"
       end
 
@@ -1260,7 +1273,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "oldest-run"
         assert html =~ "See all saved results"
         assert html =~ ~s|href="/audit/evidence?subject=retention_run"|
-        assert html =~ "Recording details"
+        assert html =~ "Saved by your app, not linked to the cleanups above."
+        refute html =~ "Show full reference"
+        refute html =~ "Recording details"
+        assert html =~ "View result for"
+        assert html =~ "/audit/evidence?subject=retention_run&amp;subject_ref_json="
 
         [before_newest, _] = String.split(html, "newest-run", parts: 2)
         refute before_newest =~ "newer-run"

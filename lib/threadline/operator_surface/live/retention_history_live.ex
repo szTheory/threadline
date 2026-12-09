@@ -575,18 +575,25 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp fetch_saved_results(socket) do
       opts = [repo: resolve_repo(socket), storage_schema: StorageSchema.get()]
 
-      rows =
+      records =
         "retention_run"
         |> Evidence.list_latest_subject_refs([], opts)
         |> Enum.sort_by(&{DateTime.to_unix(&1.recorded_at, :microsecond), &1.id}, :desc)
+
+      rows =
+        records
         |> Enum.take(@saved_results_limit)
         |> Enum.map(&EvidenceLive.presentation_row/1)
 
-      %{state: if(rows == [], do: :empty, else: :loaded), rows: rows}
+      %{
+        state: if(rows == [], do: :empty, else: :loaded),
+        rows: rows,
+        more?: length(records) > @saved_results_limit
+      }
     rescue
-      _error -> %{state: :error, rows: []}
+      _error -> %{state: :error, rows: [], more?: false}
     catch
-      _kind, _reason -> %{state: :error, rows: []}
+      _kind, _reason -> %{state: :error, rows: [], more?: false}
     end
 
     defp retention_window_label do

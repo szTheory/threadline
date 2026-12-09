@@ -25,7 +25,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:saved_results, :map,
       default: nil,
-      doc: "nil hides the section. Otherwise `%{state: :loaded | :empty | :error, rows: [...]}`"
+      doc:
+        "nil hides the section. Otherwise `%{state: :loaded | :empty | :error, rows: [...], more?: boolean}`. The \"See all\" link shows only when `more?` is true."
     )
 
     slot(:notice)
@@ -75,9 +76,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         <section :if={@saved_results} class="tl-retention-section" aria-labelledby={"#{@table_id}-saved-title"}>
           <div class="tl-retention-section__header">
-            <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Saved results</h2>
+            <div>
+              <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Saved results</h2>
+              <p :if={@saved_results.state == :loaded} class="tl-retention-section__description">
+                Saved by your app, not linked to the cleanups above.
+              </p>
+            </div>
             <UI.Actions.link
-              :if={@retention_actions.evidence_path && @saved_results.state == :loaded}
+              :if={@retention_actions.evidence_path && Map.get(@saved_results, :more?, false)}
               navigate={@retention_actions.evidence_path}
               inert={@static_preview}
             >
@@ -86,13 +92,30 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           </div>
           <%= case @saved_results.state do %>
             <% :loaded -> %>
-              <div class="tl-record-list" data-testid="retention-saved-results">
-                <EvidenceLive.saved_evidence
-                  :for={row <- @saved_results.rows}
-                  row={row}
-                  static_preview={@static_preview}
-                />
-              </div>
+              <ul class="tl-retention-saved" data-testid="retention-saved-results">
+                <li :for={row <- @saved_results.rows} class="tl-retention-saved__row">
+                  <span class="tl-retention-saved__result">
+                    <span>{row.proof_label}</span>
+                    <span class={["tl-chip", Presentation.status_modifier(row.verdict_status)]}>
+                      {Presentation.status_label(row.verdict_status)}
+                    </span>
+                  </span>
+                  <span class="tl-retention-saved__ref">
+                    <UI.Display.ref value={row.subject_ref} display_value={EvidenceLive.reference_label(row.subject_ref)} copy_label="Copy reference" title={row.subject_ref_json} inline />
+                  </span>
+                  <time class="tl-retention-saved__time" datetime={Presentation.exact_time(row.recorded_at)} title={Presentation.exact_time(row.recorded_at)}>
+                    {Presentation.human_time(row.recorded_at)}
+                  </time>
+                  <UI.Actions.link
+                    :if={@retention_actions.evidence_path}
+                    navigate={saved_result_path(@retention_actions.evidence_path, row)}
+                    inert={@static_preview}
+                    aria-label={"View result for #{EvidenceLive.reference_label(row.subject_ref)}"}
+                  >
+                    View
+                  </UI.Actions.link>
+                </li>
+              </ul>
             <% :empty -> %>
               <UI.Data.empty_state variant="never" role="status">
                 <:title>No saved results</:title>
@@ -187,6 +210,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         Estimated audit changes to delete: <strong>{@preview.result.deleted_changes}</strong>
       </p>
       """
+    end
+
+    # Opens one saved result in Evidence. The base path already selects the subject.
+    defp saved_result_path(evidence_path, row) do
+      separator = if String.contains?(evidence_path, "?"), do: "&", else: "?"
+
+      evidence_path <>
+        separator <> URI.encode_query(%{"subject_ref_json" => row.subject_ref_json})
     end
 
     defp safe_failure_category("prune_error"), do: "prune error"

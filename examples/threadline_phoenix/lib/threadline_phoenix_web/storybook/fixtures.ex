@@ -689,9 +689,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
   @doc """
   An Audit cleanup scene for a host that has Evidence enabled. `state` is the
-  Saved results section state: `:loaded`, `:empty` or `:error`.
+  Saved results section state: `:loaded`, `:empty` or `:error`. Pass `more?: true`
+  when the host has saved more results than the page shows.
   """
-  def operations_retention_with_saved_results(scene, state \\ :loaded)
+  def operations_retention_with_saved_results(scene, state \\ :loaded, opts \\ [])
       when state in [:loaded, :empty, :error] do
     rows =
       if state == :loaded,
@@ -701,7 +702,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     scene
     |> operations_retention()
     |> put_in([:retention_actions, :evidence_path], "/audit/evidence?subject=retention_run")
-    |> Map.put(:saved_results, %{state: state, rows: rows})
+    |> Map.put(:saved_results, %{
+      state: state,
+      rows: rows,
+      more?: Keyword.get(opts, :more?, false)
+    })
   end
 
   defp operation_id(key) do

@@ -206,6 +206,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @doc false
     attr(:row, :map, required: true)
     attr(:show_reference, :boolean, default: true)
+
     attr(:history_path, :string, default: nil)
     attr(:static_preview, :boolean, default: false)
 
@@ -464,8 +465,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
-    defp reference_label(%{"org_slug" => slug}) when is_binary(slug), do: slug
-    defp reference_label(_ref), do: nil
+    @doc false
+    def reference_label(%{"org_slug" => slug}) when is_binary(slug), do: slug
+    def reference_label(_ref), do: nil
 
     defp evidence_subject_label("retention_run"), do: "Audit cleanup"
     defp evidence_subject_label("retention_policy"), do: "Retention policy"
