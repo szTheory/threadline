@@ -94,7 +94,7 @@ test.describe("operator evidence and exports mobile UAT", () => {
 
 
     const summary = await box(page.getByTestId("retention-scope"));
-    await expect(page.getByTestId("retention-scope")).toContainText("Applies to all tenants.");
+    await expect(page.getByTestId("retention-scope")).toContainText("for all tenants");
     const prune = await box(page.getByRole("button", { name: "Estimate deletions", exact: true }));
     expect(summary.y).toBeLessThan(prune.y);
 

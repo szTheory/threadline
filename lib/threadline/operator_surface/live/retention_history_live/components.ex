@@ -55,18 +55,28 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <div class="tl-retention-page">
         <UI.Page.page_header title="Audit cleanup">
-          <:lede :if={@cleanup_mode in [:off, :stopped]}>
-            <%= if @cleanup_mode == :off do %>
-              Threadline is not deleting audit history until your developers turn cleanup on.
-            <% else %>
-              Threadline is not deleting audit history until your app starts the cleanup job.
-            <% end %>
-          </:lede>
         </UI.Page.page_header>
 
         <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
 
-        <section :if={@cleanup_mode || @window_label} class="tl-retention-section" aria-labelledby={"#{@table_id}-settings-title"}>
+        <UI.Data.empty_state
+          :if={@cleanup_mode in [:off, :stopped]}
+          icon={:archive}
+          class="tl-retention-disabled"
+          role="status"
+          data-testid="retention-disabled"
+        >
+          <:title>
+            <%= if @cleanup_mode == :off, do: "Automatic cleanup is off", else: "Automatic cleanup isn't running" %>
+          </:title>
+          <%= if @cleanup_mode == :off do %>
+            Audit history keeps growing until you turn cleanup on in your app configuration.
+          <% else %>
+            Audit history keeps growing until your app starts the cleanup job.
+          <% end %>
+        </UI.Data.empty_state>
+
+        <section :if={@cleanup_mode == :scheduled or (is_nil(@cleanup_mode) and @window_label)} class="tl-retention-section" aria-labelledby={"#{@table_id}-settings-title"}>
           <div class="tl-retention-section__header">
             <div>
               <h2 id={"#{@table_id}-settings-title"} class="tl-retention-section__title">Settings</h2>
@@ -74,8 +84,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             </div>
           </div>
           <UI.Display.kv data-testid="retention-settings">
-            <:item :if={@cleanup_mode} key="Automatic cleanup">
-              <span class={["tl-chip", automatic_cleanup_modifier(@cleanup_mode)]}>{automatic_cleanup_label(@cleanup_mode)}</span>
+            <:item :if={@cleanup_mode == :scheduled} key="Automatic cleanup">
+              <span class="tl-chip tl-chip--success">On</span>
             </:item>
             <:item :if={@window_label} key="Keeps history for">{@window_label}</:item>
             <:item :if={@cleanup_mode == :scheduled and @interval_label} key="Runs">
@@ -187,13 +197,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <section :if={@show_deletion} class="tl-retention-section tl-retention-section--deletion" aria-labelledby={"#{@table_id}-prune-title"}>
           <div class="tl-retention-section__header">
             <div>
-              <h2 id={"#{@table_id}-prune-title"} class="tl-retention-section__title">Delete old audit history</h2>
+              <h2 id={"#{@table_id}-prune-title"} class="tl-retention-section__title">Start a cleanup</h2>
               <p class="tl-retention-section__description" data-testid="retention-scope">
-                Applies to all tenants.
+                Deletes audit history older than {@window_label || "your retention period"} for all tenants, after you review an estimate.
               </p>
             </div>
-            <div :if={@preview_state != :ready and @preview_action != []} class="tl-page__actions">{render_slot(@preview_action)}</div>
           </div>
+          <div :if={@preview_state != :ready and @preview_action != []} class="tl-page__actions">{render_slot(@preview_action)}</div>
           <.retention_preview preview={@preview} state={@preview_state} />
           <div :if={@preview_state == :ready and @review_action != []} class="tl-page__actions">{render_slot(@review_action)}</div>
         </section>
@@ -302,13 +312,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp safe_failure_category("disabled"), do: "policy disabled"
     defp safe_failure_category("Abandoned"), do: "abandoned"
     defp safe_failure_category(_), do: "prune error"
-
-    defp automatic_cleanup_modifier(:scheduled), do: "tl-chip--success"
-    defp automatic_cleanup_modifier(_off_or_stopped), do: "tl-chip--danger"
-
-    defp automatic_cleanup_label(:scheduled), do: "On"
-    defp automatic_cleanup_label(:off), do: "Off"
-    defp automatic_cleanup_label(:stopped), do: "Not running"
 
     defp started_by_label(%{origin: "scheduled"}), do: "Automatic"
 

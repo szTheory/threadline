@@ -511,7 +511,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~
                  "Scheduled and manually started cleanups will appear here."
 
-        assert html =~ "Applies to all tenants"
+        assert html =~ "for all tenants"
         assert html =~ "Estimate deletions"
         assert html =~ "tl-button--primary"
         refute html =~ "phx-click=\"open_prune_modal\""
@@ -1306,30 +1306,34 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Next cleanup"
       end
 
-      test "the lede says so, and deletion is hidden, when the cleanup job is not running", %{
+      test "a hero says so, and deletion is hidden, when the cleanup job is not running", %{
         conn: conn
       } do
         stop_supervised!(Pruner)
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "Not running"
-        assert html =~ "tl-chip--danger"
+        assert html =~ "retention-disabled"
         assert html =~ "until your app starts the cleanup job"
+        refute html =~ "Keeps history for"
         refute html =~ "Next cleanup"
         refute html =~ "Estimate deletions"
       end
 
-      test "the lede says so when cleanup is turned off", %{conn: conn} do
+      test "a hero says so when cleanup is turned off", %{conn: conn} do
         retention = Application.get_env(:threadline, :retention, [])
         Application.put_env(:threadline, :retention, Keyword.put(retention, :enabled, false))
 
         {:ok, _view, html} = live_retention(conn)
 
         assert html =~
-                 "Threadline is not deleting audit history until your developers turn cleanup on."
+                 "Audit history keeps growing until you turn cleanup on in your app configuration."
 
-        assert html =~ "tl-chip--danger"
+        assert html =~ "retention-disabled"
+
+        # A setting that does nothing while cleanup is off is not shown.
+        refute html =~ "Settings"
+        refute html =~ "Keeps history for"
 
         # Nothing was ever recorded and nothing will run, so there is no log to show.
         refute html =~ "Recent cleanups"
@@ -1360,7 +1364,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "until your developers turn cleanup on"
+        assert html =~ "retention-disabled"
         assert html =~ "Recent cleanups"
         assert html =~ "Automatic"
       end

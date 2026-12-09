@@ -22,7 +22,8 @@ Placeholders inside a retention section no longer carry the base empty-state mar
 
 The retention tables now fix only their first two column widths (22% and 15%), because the run table gained "Deleted before" and "Started by" columns and the other columns share the rest. The run table adds `tl-table--retention-runs` to fix columns three to five and leave the cleanup ID the remaining width. Recorded/Started and Outcome/Status still line up across the two tables.
 
-The "Delete old audit history" section header now spans the section, so its Estimate deletions action sits at the right edge instead of beside the title.
+
+`tl-retention-disabled` is the hero empty state shown when automatic cleanup is off or not running: no base margin, larger vertical padding. The shared empty-state rules are unchanged.
 
 ## Updating
 

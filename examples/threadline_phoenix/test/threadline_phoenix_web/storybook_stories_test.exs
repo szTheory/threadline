@@ -1974,7 +1974,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
       if scene != "denied" do
         assert html =~ "Audit cleanup"
-        assert html =~ "Delete old audit history"
+        assert html =~ "Start a cleanup"
         assert html =~ "Recent cleanups"
       end
 
@@ -3676,7 +3676,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "Every hour"
     assert html =~ "Next cleanup"
     assert html =~ "Today, 1:00 PM UTC"
-    assert html =~ "until your developers turn cleanup on"
+    assert html =~ "Audit history keeps growing until you turn cleanup on"
     assert html =~ "next cleanup continues"
     assert html =~ "ask your developers to check the app logs"
   end

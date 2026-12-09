@@ -1041,12 +1041,6 @@
     justify-items: start;
   }
 
-  /* The section left-aligns its children; the header still spans the section so
-     its action sits at the far edge instead of beside the title. */
-  .tl-retention-section--deletion > .tl-retention-section__header {
-    inline-size: 100%;
-  }
-
   .tl-retention-section__header {
     display: flex;
     align-items: flex-start;
@@ -1083,6 +1077,13 @@
 
   .tl-retention-section .tl-empty__body {
     font-size: var(--tl-font-size-dense);
+  }
+
+  /* The hero for a disabled feature sits at the page edge like the sections
+     beside it, with room to read as the page's only content. */
+  .tl-empty.tl-retention-disabled {
+    margin: 0;
+    padding-block: var(--tl-space-12);
   }
 
   .tl-retention-section__description {
