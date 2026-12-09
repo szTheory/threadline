@@ -503,7 +503,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       test "shows empty state when no runs exist", %{conn: conn} do
         {:ok, _view, html} = live_retention(conn)
         assert html =~ "Audit cleanup"
-        assert html =~ "Threadline deletes audit history older than"
+        assert html =~ "Threadline is configured to delete audit history older than"
         assert html =~ "or when an administrator starts it"
         assert html =~ "No cleanups recorded"
 
@@ -1298,7 +1298,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "Threadline deletes audit history older than 90 days"
+        assert html =~ "Threadline is configured to delete audit history older than 90 days"
         assert html =~ "every day or when an administrator starts it"
         assert html =~ "Next cleanup:"
         refute html =~ "on a schedule"

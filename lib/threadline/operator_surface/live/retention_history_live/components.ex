@@ -62,9 +62,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <% :stopped -> %>
                 Cleanup isn't running, so Threadline is not deleting audit history. Your app needs to start the cleanup job.
               <% :scheduled -> %>
-                Threadline deletes audit history older than {@window_label || "your retention period"}, every {@interval_label} or when an administrator starts it.<span :if={@next_run_label}> Next cleanup: {@next_run_label}.</span>
+                Threadline is configured to delete audit history older than {@window_label || "your retention period"}, every {@interval_label} or when an administrator starts it.<span :if={@next_run_label}> Next cleanup: {@next_run_label}.</span>
               <% _ -> %>
-                Threadline deletes audit history older than {@window_label || "your retention period"}, on a schedule or when an administrator starts it.
+                Threadline is configured to delete audit history older than {@window_label || "your retention period"}, on a schedule or when an administrator starts it.
             <% end %>
           </:lede>
         </UI.Page.page_header>
