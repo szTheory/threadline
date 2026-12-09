@@ -47,7 +47,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         <section class="tl-retention-section" aria-labelledby={"#{@table_id}-history-title"}>
           <div class="tl-retention-section__header">
-            <h2 id={"#{@table_id}-history-title"} class="tl-retention-section__title">Recent cleanups</h2>
+            <div>
+              <h2 id={"#{@table_id}-history-title"} class="tl-retention-section__title">Recent cleanups</h2>
+              <p class="tl-retention-section__description">Logged by Threadline each time one runs.</p>
+            </div>
           </div>
           <%= case @runs_state do %>
             <% :loading -> %>
@@ -77,9 +80,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <section :if={@saved_results} class="tl-retention-section" aria-labelledby={"#{@table_id}-saved-title"}>
           <div class="tl-retention-section__header">
             <div>
-              <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Saved results</h2>
+              <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Cleanup evidence</h2>
               <p :if={@saved_results.state == :loaded} class="tl-retention-section__description">
-                Recorded by your app's own code, not by the cleanup itself.
+                Recorded by your app, separate from the log above.
               </p>
             </div>
             <UI.Actions.link
@@ -87,7 +90,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               navigate={@retention_actions.evidence_path}
               inert={@static_preview}
             >
-              See all saved results
+              See all cleanup evidence
             </UI.Actions.link>
           </div>
           <%= case @saved_results.state do %>
@@ -98,13 +101,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   rows={@saved_results.rows}
                   row_id={fn row -> "retention-saved-#{row.id}" end}
                 >
-                  <:col :let={row} label="Saved">
+                  <:col :let={row} label="Recorded">
                     <time datetime={Presentation.exact_time(row.recorded_at)} title={Presentation.exact_time(row.recorded_at)}>
                       {Presentation.human_time(row.recorded_at)}
                     </time>
                   </:col>
-                  <:col :let={row} label="Result">
-                    <span class={["tl-chip", Presentation.status_modifier(row.summary_status)]}>{Presentation.status_label(row.summary_status)}</span>
+                  <:col :let={row} label="Outcome">
+                    {row.proof_label}
                   </:col>
                   <:col :let={row} label="Reference">
                     <UI.Display.ref
@@ -120,21 +123,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       :if={@retention_actions.evidence_path}
                       navigate={saved_result_path(@retention_actions.evidence_path, row)}
                       inert={@static_preview}
-                      aria-label={"View result for #{EvidenceLive.reference_label(row.subject_ref)}"}
+                      aria-label={"View evidence for #{EvidenceLive.reference_label(row.subject_ref)}"}
                     >
-                      View
+                      View evidence
                     </UI.Actions.link>
                   </:action>
                 </UI.Data.data_table>
               </div>
             <% :empty -> %>
               <UI.Data.empty_state variant="never" role="status">
-                <:title>No saved results</:title>
-                Your app's code hasn't recorded one yet.
+                <:title>No cleanup evidence</:title>
+                Your app hasn't recorded any yet.
               </UI.Data.empty_state>
             <% :error -> %>
               <UI.Data.error_state>
-                <:title>Saved results could not be loaded</:title>
+                <:title>Cleanup evidence could not be loaded</:title>
                 Refresh to try again.
               </UI.Data.error_state>
           <% end %>

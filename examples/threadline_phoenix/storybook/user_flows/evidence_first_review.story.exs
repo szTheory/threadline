@@ -72,8 +72,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
         <header>
           <h2 id="evidence-first-title-retention" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-retention">On Audit cleanup: find the result</a></h2>
           <p class="psb-user-flow__description">
-            Your app saves results separately from this table.
-            Match one to the cleanup by its recorded time, then choose <strong>View</strong>.
+            Your app records cleanup evidence separately from this log.
+            Match one to the cleanup by its recorded time, then choose <strong>View evidence</strong>.
           </p>
         </header>
         <RetentionPreview.screen scene={@retention_scene} show_deletion={false} />
@@ -83,7 +83,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
         <header>
           <h2 id="evidence-first-title-select" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-select">On Evidence: read the result</a></h2>
           <p class="psb-user-flow__description">
-            <strong>View</strong> opens the result on the Evidence page. It says when the result was saved and that the cleanup completed.
+            <strong>View evidence</strong> opens it on the Evidence page. It says when the result was saved and that the cleanup completed.
             It doesn’t show which records were deleted.
           </p>
         </header>

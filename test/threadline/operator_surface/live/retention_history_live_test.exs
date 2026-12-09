@@ -1228,9 +1228,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        refute html =~ "Saved results"
+        refute html =~ "Cleanup evidence"
         refute html =~ "hidden-run"
-        refute html =~ "See all saved results"
+        refute html =~ "See all cleanup evidence"
       end
 
       test "shows an empty state when Evidence is enabled and nothing is saved", %{conn: conn} do
@@ -1238,11 +1238,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "Saved results"
-        assert html =~ "No saved results"
-        refute html =~ "own code, not by the cleanup itself"
-        assert html =~ "recorded one yet"
-        refute html =~ "See all saved results"
+        assert html =~ "Cleanup evidence"
+        assert html =~ "No cleanup evidence"
+        refute html =~ "separate from the log above"
+        assert html =~ "recorded any yet"
+        refute html =~ "See all cleanup evidence"
       end
 
       test "does not offer the full list when every saved result is already shown", %{conn: conn} do
@@ -1254,7 +1254,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live_retention(conn)
 
         for run <- ~w(first-run second-run third-run), do: assert(html =~ run)
-        refute html =~ "See all saved results"
+        refute html =~ "See all cleanup evidence"
       end
 
       test "lists the latest saved results first and links to the full list", %{conn: conn} do
@@ -1266,18 +1266,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "Saved results"
+        assert html =~ "Cleanup evidence"
         assert html =~ "newest-run"
         assert html =~ "newer-run"
         assert html =~ "older-run"
         refute html =~ "oldest-run"
-        assert html =~ "See all saved results"
+        assert html =~ "See all cleanup evidence"
         assert html =~ ~s|href="/audit/evidence?subject=retention_run"|
-        assert html =~ "own code, not by the cleanup itself."
+        assert html =~ "separate from the log above."
         refute html =~ "Show full reference"
         refute html =~ "Recording details"
         refute html =~ "Proven"
-        assert html =~ "View result for"
+        assert html =~ "View evidence for"
         assert html =~ "/audit/evidence?subject=retention_run&amp;subject_ref_json="
 
         [before_newest, _] = String.split(html, "newest-run", parts: 2)

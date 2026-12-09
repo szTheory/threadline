@@ -561,7 +561,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp load_runs(socket), do: assign_runs(socket, fetch_runs(socket))
 
-    # Saved results come from host-written Evidence and are not linked to a cleanup
+    # Cleanup evidence comes from host-written Evidence and are not linked to a cleanup
     # row. They load on entry and on explicit refresh, not on the runs poll.
     defp load_saved_results(socket) do
       if socket.assigns[:threadline_policy_enabled] and

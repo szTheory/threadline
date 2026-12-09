@@ -968,6 +968,23 @@
     white-space: nowrap;
   }
 
+  /* One column grid for every retention table, so stacked tables line up. */
+  .tl-table--retention {
+    table-layout: fixed;
+  }
+
+  .tl-table--retention th:nth-child(1) {
+    inline-size: 30%;
+  }
+
+  .tl-table--retention th:nth-child(2) {
+    inline-size: 20%;
+  }
+
+  .tl-table--retention th:nth-child(3) {
+    inline-size: 22%;
+  }
+
   .tl-retention-status {
     display: grid;
     justify-items: start;

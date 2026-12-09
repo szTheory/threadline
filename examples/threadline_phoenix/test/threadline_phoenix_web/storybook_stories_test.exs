@@ -3631,17 +3631,17 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     html = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory)
 
     assert html =~ "Threadline deletes audit history older than 30 days"
-    assert html =~ "Saved results"
-    refute html =~ "See all saved results"
-    assert html =~ ~s|data-label="Saved"|
+    assert html =~ "Cleanup evidence"
+    refute html =~ "See all cleanup evidence"
+    assert html =~ ~s|data-label="Recorded"|
 
     [_before, saved_and_after] = String.split(html, "retention-saved-results", parts: 2)
     [saved_section | _] = String.split(saved_and_after, "</table>", parts: 2)
     refute saved_section =~ "Show full reference"
     refute saved_section =~ "Recording details"
     refute saved_section =~ "Proven"
-    assert saved_section =~ "View result for"
-    assert html =~ "own code, not by the cleanup itself."
+    assert saved_section =~ "View evidence for"
+    assert html =~ "separate from the log above."
     assert html =~ "walk-retention-offboarded-co"
     refute html =~ "Browse cleanup evidence"
     refute html =~ "Saved cleanup results"
