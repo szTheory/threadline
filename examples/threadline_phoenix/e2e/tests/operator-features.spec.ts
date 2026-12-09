@@ -140,7 +140,7 @@ test.describe("operator surface — pass-3 features", () => {
     await login(page);
     await page.goto("/audit/policy/retention");
     await expect(
-      page.getByRole("heading", { name: "Retention window" }),
+      page.getByRole("heading", { name: "Audit cleanup" }),
     ).toBeVisible();
     const table = page.getByTestId("retention-runs-table");
     await expect(table.getByText("Failed").first()).toBeVisible();
@@ -173,10 +173,14 @@ test.describe("operator surface — pass-3 features", () => {
 
   test("active actor default 24h view is non-empty", async ({ page }) => {
     await login(page);
-    // The active agent's recent closes appear on the default timeline; pivot to
-    // their actor page and confirm the default window renders transactions.
+    // Open a recent change, then use its transaction's actor link to inspect activity.
     await page.goto("/audit/timeline");
-    const actorLink = page.locator('a[href^="/audit/actors/user/"]').first();
+    const userChange = page.getByTestId("timeline-row").filter({
+      has: page.locator('button[data-tl-copy^="user/"]'),
+    }).first();
+    await userChange.getByTestId("transaction-link").click();
+    await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+/);
+    const actorLink = page.locator('.tl-detail-header__meta a[href^="/audit/actors/user/"]').first();
     await expect(actorLink).toBeVisible();
     await actorLink.click();
     await expect(page).toHaveURL(/\/audit\/actors\/user\//);
@@ -206,7 +210,7 @@ test.describe("operator surface — pass-3 features", () => {
     await login(page, supportEmail);
     await page.goto("/audit/timeline");
     await expect(page.getByTestId("operator-scope")).toBeVisible();
-    await expect(page.getByText("Limited record access")).toBeVisible();
+    await expect(page.getByText("Read-only support access")).toBeVisible();
   });
 
   test("support user sees governance and export surfaces as unavailable without enabled controls", async ({
@@ -235,9 +239,9 @@ test.describe("operator surface — pass-3 features", () => {
 
     await page.goto("/audit/policy/retention");
     await expect(
-      page.getByRole("alert").filter({ hasText: "Retention history unavailable" }),
+      page.getByRole("alert").filter({ hasText: "Audit cleanup unavailable" }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Prune now" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Permanently delete" })).toHaveCount(0);
 
     await page.goto("/audit/exports");
     await expect(page.getByRole("alert").filter({ hasText: "Export access needed" })).toBeVisible();

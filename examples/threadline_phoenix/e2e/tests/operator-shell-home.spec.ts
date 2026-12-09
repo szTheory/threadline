@@ -17,7 +17,7 @@ const destinations = [
     path: "/audit/policy/redaction",
   },
   {
-    label: "Retention",
+    label: "Audit cleanup",
     testId: "operator-nav-retention",
     path: "/audit/policy/retention",
   },
@@ -48,7 +48,7 @@ const adjacentRoutes = [
   {
     path: "/audit/policy/retention",
     currentTestId: "operator-nav-retention",
-    heading: "Retention window",
+    heading: "Audit cleanup",
   },
   {
     path: "/audit/exports",
@@ -195,10 +195,21 @@ async function expectTimelineTaskHierarchy(page: Page) {
   const main = page.locator("#tl-main");
   await expect(main.getByRole("heading", { name: "Timeline" })).toBeVisible();
   const timelineFilters = main.locator("#timeline-filters");
-  await expect(timelineFilters.getByLabel("Correlation ID")).toBeVisible();
-  expect(await timelineFilters.locator("input").evaluateAll((inputs) => inputs.map((input) => input.getAttribute("name"))))
-    .toEqual(["filter[correlation_id]", "filter[table]", "filter[from]", "filter[to]"]);
+  for (const label of ["Table", "Actor kind", "Actor ID", "From (UTC)", "To (UTC)"]) {
+    await expect(timelineFilters.getByLabel(label, { exact: true })).toBeVisible();
+  }
+  expect(await timelineFilters.locator(".tl-filter-grid--primary :is(input[name], select[name])").evaluateAll((controls) =>
+    controls.map((control) => control.getAttribute("name")),
+  )).toEqual(["filter[table]", "filter[actor_kind]", "filter[actor_id]", "filter[from]", "filter[to]"]);
   await expect(timelineFilters.getByRole("button", { name: "Apply", exact: true })).toBeVisible();
+  const more = timelineFilters.locator(".tl-timeline-more-filters");
+  const requestId = more.getByLabel("Request or job ID", { exact: true });
+  await expect(requestId).toBeHidden();
+  await more.locator("summary").click();
+  await expect(requestId).toBeVisible();
+  await expect(more.getByLabel("Schema", { exact: true })).toBeVisible();
+  await more.locator("summary").click();
+  await expect(requestId).toBeHidden();
 
   const lookup = main.locator(".tl-timeline-record-lookup");
   await expect(lookup.locator("summary")).toBeVisible();

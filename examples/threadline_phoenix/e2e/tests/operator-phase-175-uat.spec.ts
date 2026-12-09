@@ -160,7 +160,7 @@ test.describe("Phase 175 UAT — sticky topbar + timeline pager", () => {
 
     // Precondition (empty-edge pair, half 1 of 2): data is genuinely present before
     // asserting the pager control — otherwise this test could pass vacuously against
-    // a seed that produced zero matches for this correlation id.
+    // a seed that produced zero matches for this request or job ID.
     await expect(page.getByTestId("timeline-row").first()).toBeVisible();
 
     const pager = page.locator(".tl-pager");

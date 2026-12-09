@@ -35,6 +35,10 @@ const requiredEvidenceStoryPaths = [
   "examples/threadline_phoenix/storybook/screens/evidence/no_match.story.exs",
   "examples/threadline_phoenix/storybook/screens/evidence/read_failure.story.exs",
   "examples/threadline_phoenix/storybook/screens/evidence/capability_disabled.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/history.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/invalid_selection.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/long_reference.story.exs",
+  "examples/threadline_phoenix/storybook/sections/saved_evidence.story.exs",
   "examples/threadline_phoenix/storybook/user_flows/evidence_first_review.story.exs",
   "examples/threadline_phoenix/storybook/user_flows/evidence_repeat_review.story.exs",
 ] as const;
@@ -111,6 +115,12 @@ function evidenceStoryCatalogErrors(
 
   if (!route?.proofRefs?.some((reference) => reference.path === "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts")) {
     errors.push("route.evidence is missing its mounted route-state proof owner");
+  }
+  if (!route?.proofRefs?.some((reference) =>
+    reference.id === "proof-evidence-keyboard-320" &&
+    reference.path === "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts" &&
+    reference.locator === "test(\"Evidence review stays keyboard-operable at 320 CSS pixels in both themes\"")) {
+    errors.push("route.evidence is missing its exact keyboard/theme/320px browser proof locator");
   }
   if (!catalog?.sourceRefs?.some((reference) =>
     reference.id === "catalog-evidence-source-contract-owner" &&
@@ -397,7 +407,7 @@ const routeSpecificCoverage: Record<string, Record<string, RouteCoverageRule>> =
       { id: "source-txn-not-found-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "if @not_found do" },
       { id: "source-txn-unavailable-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "if @unavailable do" },
       { id: "source-txn-empty-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "if Enum.empty?(@bundle.changes) do" },
-      { id: "source-txn-list-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "<.change_list\n                changes={@streams.changes}\n                base_path={@base_path}\n                timeline_context_query={@timeline_context_query}\n              />" },
+      { id: "source-txn-list-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "<.change_list\n                changes={@streams.changes}\n                all_changes={@bundle.changes}\n                count={length(@bundle.changes)}\n                base_path={@base_path}\n                timeline_context_query={@timeline_context_query}\n              />" },
     ], reasonIncludes: "no partial-result branch" },
     overflow: { disposition: "not_applicable", sourceRefIds: ["source-route-transaction-9", "source-route-transaction-12"], sourceOwners: [
       { id: "source-route-transaction-9", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "handle_event(\"prev-page\", _, socket) do" },
@@ -405,7 +415,7 @@ const routeSpecificCoverage: Record<string, Record<string, RouteCoverageRule>> =
     ], reasonIncludes: "handlers return the socket unchanged" },
     "zero-one-many": { disposition: "not_applicable", sourceRefIds: ["source-txn-empty-branch", "source-txn-list-branch"], sourceOwners: [
       { id: "source-txn-empty-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "if Enum.empty?(@bundle.changes) do" },
-      { id: "source-txn-list-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "<.change_list\n                changes={@streams.changes}\n                base_path={@base_path}\n                timeline_context_query={@timeline_context_query}\n              />" },
+      { id: "source-txn-list-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "<.change_list\n                changes={@streams.changes}\n                all_changes={@bundle.changes}\n                count={length(@bundle.changes)}\n                base_path={@base_path}\n                timeline_context_query={@timeline_context_query}\n              />" },
     ], reasonIncludes: "no one-versus-many count state" },
     "long-text": { disposition: "mapped", sourceRefIds: ["source-txn-state-long"], proofRefIds: ["proof-txn-state-long"], descriptionIncludes: "long diff values" },
   },
@@ -415,7 +425,7 @@ const routeSpecificCoverage: Record<string, Record<string, RouteCoverageRule>> =
     error: { disposition: "mapped", sourceRefIds: ["source-row-state-error", "source-row-state-outage"], proofRefIds: ["proof-row-state-error", "proof-row-state-outage"], descriptionIncludes: "schema errors and read outages" },
     populated: { disposition: "mapped", sourceRefIds: ["source-row-state-populated", "source-row-sorted-snapshot", "source-row-state-sorted-snapshot"], proofRefIds: ["proof-row-state-populated", "proof-row-state-sorted-snapshot"], sourceOwners: [
       { id: "source-row-state-populated", path: "test/threadline/operator_surface/live/row_history_live_test.exs", locator: "test \"first-class row-history route renders its semantic shell without a transaction id\"" },
-      { id: "source-row-sorted-snapshot", path: "lib/threadline/operator_surface/live/row_history_component.ex", locator: "defp snapshot_rows(snapshot) do" },
+      { id: "source-row-sorted-snapshot", path: "lib/threadline/operator_surface/live/row_history_view.ex", locator: "defp snapshot_rows(snapshot) do" },
       { id: "source-row-state-sorted-snapshot", path: "test/threadline/operator_surface/row_history_component_test.exs", locator: "test \"renders sorted snapshot rows with shared semantic value tokens\"" },
     ], proofOwners: [
       { id: "proof-row-state-populated", path: "test/threadline/operator_surface/live/row_history_live_test.exs", locator: "test \"first-class row-history route renders its semantic shell without a transaction id\"" },
@@ -1177,7 +1187,7 @@ test("Storybook native hierarchy covers every authored story and splits operatio
   );
   const catalogPaths = catalogStories.map((reference) => reference.path).sort();
   assert.deepEqual([...new Set(catalogPaths)].sort(), authoredPaths, "the canonical catalog must cover all current stories and no retired story paths");
-  assert.equal(authoredPaths.filter((path) => path.startsWith("examples/threadline_phoenix/storybook/groups/")).length, 3);
+  assert.equal(authoredPaths.filter((path) => path.startsWith("examples/threadline_phoenix/storybook/groups/")).length, 5);
   assert.equal(existsSync(resolve(storybookRoot, "screens/home")), false);
   assert.equal(existsSync(resolve(storybookRoot, "operations/exports.story.exs")), false);
   assert.equal(existsSync(resolve(storybookRoot, "operations/retention.story.exs")), false);

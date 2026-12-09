@@ -40,10 +40,11 @@ test("isolated Chromium tab reports real 200% zoom on the operator investigation
     await recordLookup.locator("summary").click();
     const recordForm = page.locator("#tl-record-lookup");
     const landingObservation: PageObservation = await observePage(page, "Timeline landing", [
-      ["From date", landingFilters.getByLabel("From", { exact: true })],
-      ["To date", landingFilters.getByLabel("To", { exact: true })],
+      ["From date", landingFilters.getByLabel("From (UTC)", { exact: true })],
+      ["To date", landingFilters.getByLabel("To (UTC)", { exact: true })],
       ["Table filter", landingFilters.getByLabel("Table", { exact: true })],
-      ["Correlation filter", landingFilters.getByLabel("Correlation ID", { exact: true })],
+      ["Actor kind", landingFilters.getByLabel("Actor kind", { exact: true })],
+      ["Actor ID", landingFilters.getByLabel("Actor ID", { exact: true })],
       ["Record history disclosure", recordLookup.locator("summary")],
       ["Record history table", recordForm.getByLabel("Table", { exact: true })],
       ["Record history ID", recordForm.getByLabel("Record id", { exact: true })],
@@ -60,20 +61,31 @@ test("isolated Chromium tab reports real 200% zoom on the operator investigation
     expect(timelineZoom.zoomFactor).toBe(2);
     await expect(page.getByRole("heading", { name: "Timeline" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Apply", exact: true })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "Correlation ID" })).toBeVisible();
-    const filtersButton = page.getByRole("button", { name: /^More filters(?: \d+)?$/i, exact: true });
+    await expect(page.locator("#filter-correlation-id")).toBeHidden();
+    const more = page.locator("#timeline-filters .tl-timeline-more-filters");
+    const moreSummary = more.locator("summary");
+    await moreSummary.click();
+    const advancedObservation = await observePage(page, "Timeline advanced filters", [
+      ["Request or job ID", more.getByLabel("Request or job ID", { exact: true })],
+      ["Schema filter", more.getByLabel("Schema", { exact: true })],
+      ["Apply with advanced filters", page.getByRole("button", { name: "Apply", exact: true })],
+    ], acceptMode);
+    await moreSummary.click();
+    await expect(more.getByLabel("Request or job ID", { exact: true })).toBeHidden();
+
+    const toolsButton = page.getByRole("button", { name: "Search tools", exact: true });
     let overlay = { openerVisible: false, opened: false, dismissed: false, focusReturned: false };
-    overlay.openerVisible = await filtersButton.isVisible();
+    overlay.openerVisible = await toolsButton.isVisible();
     if (overlay.openerVisible) {
-      await filtersButton.click();
-      const drawer = page.getByRole("dialog", { name: "Filters and handoff" });
+      await toolsButton.click();
+      const drawer = page.getByRole("dialog", { name: "Search tools" });
       await expect(drawer).toBeVisible({ timeout: 2_000 }).catch(() => undefined);
       overlay.opened = await drawer.isVisible();
       if (overlay.opened) {
         await page.keyboard.press("Escape");
         await expect(drawer).toBeHidden({ timeout: 2_000 }).catch(() => undefined);
         overlay.dismissed = !(await drawer.isVisible());
-        overlay.focusReturned = await filtersButton.evaluate((element) => element === document.activeElement);
+        overlay.focusReturned = await toolsButton.evaluate((element) => element === document.activeElement);
         if (!overlay.dismissed) {
           const close = drawer.getByRole("button", { name: "Close", exact: true });
           if (await close.isVisible()) {
@@ -84,23 +96,26 @@ test("isolated Chromium tab reports real 200% zoom on the operator investigation
       }
     }
     const timelineObservation: PageObservation = await observePage(page, "Timeline", [
-      ["From date", page.getByLabel("From", { exact: true })],
-      ["To date", page.getByLabel("To", { exact: true })],
-      ["Table filter", page.getByLabel("Table", { exact: true })],
-      ["Correlation filter", page.getByLabel("Correlation ID", { exact: true })],
-      ["Filters disclosure", filtersButton],
+      ["From date", page.getByLabel("From (UTC)", { exact: true })],
+      ["To date", page.getByLabel("To (UTC)", { exact: true })],
+      ["Table filter", page.locator("#timeline-filters").getByLabel("Table", { exact: true })],
+      ["Actor kind", page.getByLabel("Actor kind", { exact: true })],
+      ["Actor ID", page.getByLabel("Actor ID", { exact: true })],
+      ["More filters disclosure", moreSummary],
+      ["Search tools", toolsButton],
       ["Apply query", page.getByRole("button", { name: "Apply", exact: true })],
     ], acceptMode);
     const themeControls = await openThemeControls(page);
     const themeObservation = await observePage(page, "Timeline theme", themeControls, acceptMode);
+    timelineObservation.controls.push(...advancedObservation.controls);
     timelineObservation.controls.push(...themeObservation.controls);
     timelineObservation.overlay = overlay;
     timelineObservation.tabZoom = { tabId: timelineZoom.tabId, zoomFactor: timelineZoom.zoomFactor };
     observations.push(timelineObservation);
     if (acceptMode) {
-      expect(overlay.opened, "Timeline filter overlay did not open at 200% zoom").toBe(true);
-      expect(overlay.dismissed, "Escape did not dismiss the Timeline filter overlay").toBe(true);
-      expect(overlay.focusReturned, "Focus did not return to Filters after dismissal").toBe(true);
+      expect(overlay.opened, "Timeline Search tools did not open at 200% zoom").toBe(true);
+      expect(overlay.dismissed, "Escape did not dismiss Timeline Search tools").toBe(true);
+      expect(overlay.focusReturned, "Focus did not return to Search tools after dismissal").toBe(true);
     }
 
     const transactionLink = page.getByTestId("timeline-row").filter({
@@ -127,7 +142,7 @@ test("isolated Chromium tab reports real 200% zoom on the operator investigation
     });
     await expect(firstChange).toHaveCount(1);
     const disclosures = page.locator(".tl-transaction details > summary");
-    await expect(firstChange.locator(".tl-change__op")).toHaveText("UPDATE");
+    await expect(firstChange.locator(".tl-change__heading")).toHaveText("Updated ticket_replies");
     const bodyField = firstChange.locator(".tl-diff__row").filter({
       has: page.locator(".tl-change__field-name").filter({ hasText: /^body$/ }),
     });
@@ -244,7 +259,7 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     await expect(page.getByTestId("export-jobs")).toBeVisible();
     observations.push({ ...await observePage(page, "Exports", [
       ["Queue Timeline export", page.getByRole("button", { name: "Queue Timeline export", exact: true })],
-      ["Reopen source search", page.getByRole("link", { name: "Reopen source search" }).first()],
+      ["Export details", page.getByTestId("export-jobs").getByRole("link", { name: /Timeline export for/ }).first()],
     ], true), tabZoom: exportZoom });
 
     const root = page.locator("[data-phx-main]");
@@ -290,17 +305,17 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     expect(retentionZoom.tabId).toBe(coverageZoom.tabId);
     expect(retentionZoom.zoomFactor).toBe(2);
     await expect(page.locator("#retention-runs")).toBeVisible();
-    const prune = page.getByRole("button", { name: "Preview retention", exact: true });
+    const prune = page.getByRole("button", { name: "Estimate deletions", exact: true });
     observations.push({ ...await observePage(page, "Retention history", [
-      ["Preview retention", prune],
+      ["Estimate deletions", prune],
     ], true), tabZoom: retentionZoom });
     await page.setViewportSize({ width: 1280, height: 420 });
     expect((await setAndReadTabZoom(context, page)).zoomFactor).toBe(2);
     await prune.click();
     await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
-    const pruneDialog = page.getByRole("dialog", { name: "Prune retained audit data?" });
+    const pruneDialog = page.getByRole("dialog", { name: "Permanently delete old audit history?" });
     await expect(pruneDialog).toBeVisible();
-    await expect(pruneDialog).toContainText("This prune applies the configured retention policy globally");
+    await expect(pruneDialog).toContainText("This cleanup applies to audit history across all tenants in this audit store");
     const keepAuditData = pruneDialog.getByRole("button", { name: "Keep audit data", exact: true });
     await keepAuditData.scrollIntoViewIfNeeded();
     observations.push({ ...await observePage(page, "Retention confirmation at 200%", [
@@ -310,7 +325,7 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     await testInfo.attach("retention-real-200-percent-zoom-after-only", { body: await page.screenshot(), contentType: "image/png" });
     await keepAuditData.click();
     await expect(page.locator("#prune-confirm")).toBeHidden();
-    await expect(prune).toBeFocused();
+    await expect(page.getByRole("button", { name: "Review and confirm", exact: true })).toBeFocused();
 
     console.log(`THREADLINE_INSPECTION_ZOOM_OBSERVATION=${JSON.stringify(observations)}`);
     await testInfo.attach("inspection-real-200-percent-zoom", { body: Buffer.from(JSON.stringify(observations, null, 2)), contentType: "application/json" });

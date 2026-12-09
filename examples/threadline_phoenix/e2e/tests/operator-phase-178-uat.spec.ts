@@ -402,7 +402,7 @@ async function openPruneModal(page: Page) {
   await expect(liveRoot).toHaveClass(/phx-connected/);
 
   const pruneButton = page
-    .getByRole("button", { name: "Preview retention", exact: true })
+    .getByRole("button", { name: "Estimate deletions", exact: true })
     .first();
   await expect(pruneButton).toBeVisible();
   await expect(pruneButton).toBeEnabled();

@@ -20,7 +20,7 @@ const dataTableRows = [
     key: "replydock-1",
     status: "neutral",
     cells: [
-      "Insert", "ticket_replies · ticket:4521",
+      "Insert", "ticket_replies (ticket #4521)",
       "maya.chen@replydock.example", "Jun 27, 1:12 AM UTC",
       "No prior row",
       "body: I've sent a new return label. Give it a few minutes to arrive. internal_note_body: [REDACTED]",
@@ -30,7 +30,7 @@ const dataTableRows = [
     key: "replydock-2",
     status: "neutral",
     cells: [
-      "Update", "tickets · ticket:4521",
+      "Update", "tickets (ticket #4521)",
       "maya.chen@replydock.example", "Jun 27, 1:12 AM UTC",
       "status: open", "status: closed",
     ],
@@ -102,6 +102,9 @@ const representativeStories = [
   { category: "form", path: "/dev/storybook/components/guides/forms", marker: "Form component guide" },
   { category: "overlay", path: "/dev/storybook/components/overlays/modal", marker: "Review prune confirmation" },
   { category: "drawer", path: "/dev/storybook/components/overlays/drawer", marker: "Open audit filters" },
+  { category: "breadcrumbs", path: "/dev/storybook/components/page/breadcrumbs", marker: "Transaction" },
+  { category: "active filters", path: "/dev/storybook/components/page/active_filters", marker: "req_4521_reply_and_close" },
+  { category: "row history drawer", path: storybookRouteForSourceRef("catalog-row-history-drawer"), marker: "Row history: ticket_replies" },
   { category: "data display", path: "/dev/storybook/components/guides/data_display", marker: "Data Display component guide" },
   { category: "data table", path: "/dev/storybook/components/data/data_table", marker: "status: closed" },
   { category: "data panel", path: "/dev/storybook/components/data/data_panel", marker: "No audit changes yet" },
@@ -119,7 +122,7 @@ const representativeStories = [
   {
     category: "Retention screen ordinary state",
     path: storybookRouteForSourceRef("catalog-retention-screen-ordinary"),
-    marker: "Estimated removals",
+    marker: "Estimated audit changes to delete",
   },
   {
     category: "Acme investigation flow",
@@ -157,8 +160,8 @@ let phase260FocusedStories = [
     variations: [
       { id: "zero", componentId: "stat-tile-story-single-zero", role: "generic", name: "", text: "Failures 0", state: "ordinary successful run", fixture: "ordinary retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "one", componentId: "stat-tile-story-single-one", role: "generic", name: "", text: "Failures 1", state: "one failed run", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
-      { id: "many", componentId: "stat-tile-story-single-many", role: "generic", name: "", text: "Recorded rows deleted in finished runs 18,356", state: "sum of available deletion counts", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
-      { id: "long_label", componentId: "stat-tile-story-single-long-label", role: "generic", name: "", text: "Recorded rows deleted in finished runs 9,999,999,999", state: "large count with long label", fixture: "long Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "many", componentId: "stat-tile-story-single-many", role: "generic", name: "", text: "Rows reported deleted 18,356", state: "sum of available deletion counts", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "long_label", componentId: "stat-tile-story-single-long-label", role: "generic", name: "", text: "Rows reported deleted 9,999,999,999", state: "large count with long label", fixture: "long Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
     ],
   },
   {
@@ -167,14 +170,14 @@ let phase260FocusedStories = [
     routeKey: "components/display/ref",
     productionSourcePath: "lib/threadline/operator_surface/ui/display.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Display.ref/1",
-    purpose: "Copy a correlation ID",
+    purpose: "Copy a request or job ID",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    fixtureDetails: "ReplyDock correlation IDs and the null input",
+    fixtureDetails: "ReplyDock request or job IDs and the null input",
     limitation: "Clipboard delivery uses fixture values in the preview.",
     variations: [
-      { id: "ordinary", componentId: "ref-story-single-ordinary", role: "button", name: "Copy correlation ID", text: "req_4521_reply_and_close", inlineReferenceValue: "req_4521_reply_and_close", state: "ordinary complete reference", fixture: "ReplyDock ticket fixture", modifierClass: "tl-ref__inline", elementTag: "BUTTON" },
-      { id: "long_id", componentId: "ref-story-single-long-id", role: "button", name: "Copy correlation ID", textIncludes: ["req_4521", "114c90f8"], inlineReferenceValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8", state: "truncated display copies the complete ID", fixture: "long ReplyDock request identifier", modifierClass: "tl-ref__inline", elementTag: "BUTTON" },
-      { id: "non_ascii", componentId: "ref-story-single-non-ascii", role: "button", name: "Copy correlation ID", text: "req_東京_42_再開", inlineReferenceValue: "req_東京_42_再開", state: "non-ASCII reference", fixture: "Unicode ReplyDock request identifier", modifierClass: "tl-ref__inline", elementTag: "BUTTON" },
+      { id: "ordinary", componentId: "ref-story-single-ordinary", role: "button", name: "Copy request or job ID", text: "req_4521_reply_and_close", inlineReferenceValue: "req_4521_reply_and_close", state: "ordinary complete reference", fixture: "ReplyDock ticket fixture", modifierClass: "tl-ref__inline", elementTag: "BUTTON" },
+      { id: "long_id", componentId: "ref-story-single-long-id", role: "button", name: "Copy request or job ID", textIncludes: ["req_4521", "114c90f8"], inlineReferenceValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8", state: "truncated display copies the complete ID", fixture: "long ReplyDock request identifier", modifierClass: "tl-ref__inline", elementTag: "BUTTON" },
+      { id: "non_ascii", componentId: "ref-story-single-non-ascii", role: "button", name: "Copy request or job ID", text: "req_東京_42_再開", inlineReferenceValue: "req_東京_42_再開", state: "non-ASCII reference", fixture: "Unicode ReplyDock request identifier", modifierClass: "tl-ref__inline", elementTag: "BUTTON" },
       { id: "null_value", componentId: "ref-story-single-null-value", role: "generic", name: "", text: "null", state: "null has no copy action", fixture: "previous value in the null-field fixture", modifierClass: "tl-secondary-ref", elementTag: "CODE" },
     ],
   },
@@ -186,10 +189,10 @@ let phase260FocusedStories = [
     productionFunction: "Threadline.OperatorSurface.UI.Display.full_value/1",
     purpose: "Inspect a complete value",
     fixture: "ThreadlinePhoenixWeb.Storybook.Fixtures",
-    fixtureDetails: "Long ReplyDock correlation ID and Unicode request context",
+    fixtureDetails: "Long ReplyDock request or job ID and Unicode request context",
     limitation: "The disclosure reveals the supplied fixture text.",
     variations: [
-      { id: "correlation_id", componentId: "full-value-story-single-correlation-id", role: "generic", name: "", textIncludes: ["Show full correlation ID"], disclosedValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8", state: "long ID disclosure", fixture: "long ReplyDock request identifier", modifierClass: "tl-full-value", elementTag: "DETAILS" },
+      { id: "correlation_id", componentId: "full-value-story-single-correlation-id", role: "generic", name: "", textIncludes: ["Show full request or job ID"], disclosedValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8", state: "long ID disclosure", fixture: "long ReplyDock request identifier", modifierClass: "tl-full-value", elementTag: "DETAILS" },
       { id: "request_context", componentId: "full-value-story-single-request-context", role: "generic", name: "", textIncludes: ["Show full request context"], disclosedValue: "Le transporteur a confirmé le retour de la commande 東京-42 à 09:45.", state: "Unicode context disclosure", fixture: "non-ASCII audit context", modifierClass: "tl-full-value", elementTag: "DETAILS" },
     ],
   },
@@ -244,7 +247,7 @@ let phase260FocusedStories = [
       { id: "retry_row_history", componentId: "button-story-single-retry-row-history", role: "button", name: "Retry row history", text: "Retry row history", state: "secondary action", fixture: "Row history retry", modifierClass: "tl-button--secondary", buttonIcon: true },
       { id: "ghost", componentId: "button-story-single-ghost", role: "button", name: "Cancel", text: "Cancel", state: "ghost action", fixture: "Dismiss a local choice", modifierClass: "tl-button--ghost" },
       { id: "ghost_with_icon", componentId: "button-story-single-ghost-with-icon", role: "button", name: "View activity", text: "View activity", state: "ghost action", fixture: "Coverage results", modifierClass: "tl-button--ghost", buttonIcon: true },
-      { id: "danger", componentId: "button-story-single-danger", role: "button", name: "Prune now", text: "Prune now", state: "danger action", fixture: "Retention action", modifierClass: "tl-button--danger" },
+      { id: "danger", componentId: "button-story-single-danger", role: "button", name: "Permanently delete", text: "Permanently delete", state: "danger action", fixture: "Retention action", modifierClass: "tl-button--danger" },
       { id: "disabled", componentId: "button-story-single-disabled", role: "button", name: "Refresh export history", text: "Refresh export history", state: "disabled", fixture: "button.disabled_label", modifierClass: "tl-button--secondary", disabled: true },
     ],
   },
@@ -326,7 +329,7 @@ let phase260FocusedStories = [
     limitation: "The divider is decorative; adjacent content supplies the meaning.",
     variations: [
       { id: "default", componentId: "divider-story-single-default", role: "separator", name: "", text: "", state: "default horizontal separator", fixture: "no data required", modifierClass: "tl-divider", elementTag: "HR" },
-      { id: "labeled_context", componentId: "divider-story-single-labeled-context", role: "separator", name: "", text: "", state: "separator with adjacent labels", fixture: "Retention window and Retention preview", modifierClass: "tl-divider", elementTag: "HR", contextText: "Retention window Retention preview" },
+      { id: "labeled_context", componentId: "divider-story-single-labeled-context", role: "separator", name: "", text: "", state: "separator with adjacent labels", fixture: "Audit cleanup and Retention preview", modifierClass: "tl-divider", elementTag: "HR", contextText: "Audit cleanup Retention preview" },
     ],
   },
   {
@@ -372,7 +375,7 @@ let phase260FocusedStories = [
     limitation: "The nested button is a static production component preview and does not trigger host behavior.",
     variations: [
       { id: "title_body", componentId: "card-story-single-title-body", role: "generic", name: "", text: "ReplyDock ticket #4521 I've sent a new return label. Give it a few minutes to arrive.", state: "title and body slots", fixture: "ReplyDock ticket #4521", modifierClass: "tl-card", elementTag: "DIV" },
-      { id: "with_actions", componentId: "card-story-single-with-actions", role: "generic", name: "", text: "Retention window Review retention window pruning runs, failures, and evidence before triggering another destructive retention pass. Review evidence", state: "title, body and action slots", fixture: "Retention window copy", modifierClass: "tl-card", elementTag: "DIV", nestedButton: "Review evidence" },
+      { id: "with_actions", componentId: "card-story-single-with-actions", role: "generic", name: "", text: "Audit cleanup Check whether past cleanups finished before starting another one. Review evidence", state: "title, body and action slots", fixture: "Audit cleanup copy", modifierClass: "tl-card", elementTag: "DIV", nestedButton: "Review evidence" },
     ],
   },
   {
@@ -386,10 +389,10 @@ let phase260FocusedStories = [
     fixtureDetails: "Retention layout and Timeline filter examples",
     limitation: "The component story compares static spacing; it does not model page routing or host data.",
     variations: [
-      { id: "stack", componentId: "stack-story-single-stack", role: "generic", name: "", textIncludes: ["Retention preview", "Preview retention"], state: "stack spacing", fixture: "stable product labels", modifierClass: "tl-stack--stack", elementTag: "DIV" },
-      { id: "section", componentId: "stack-story-single-section", role: "generic", name: "", textIncludes: ["Retention preview", "No retention runs"], state: "section spacing", fixture: "stable product labels", modifierClass: "tl-stack--section", elementTag: "DIV" },
-      { id: "inline", componentId: "stack-story-single-inline", role: "generic", name: "", textIncludes: ["Correlation ID", "Table"], state: "inline spacing", fixture: "stable product labels", modifierClass: "tl-stack--inline", elementTag: "DIV" },
-      { id: "tight", componentId: "stack-story-single-tight", role: "generic", name: "", textIncludes: ["Correlation ID", "req_4521_reply_and_close"], state: "tight spacing", fixture: "stable product labels", modifierClass: "tl-stack--tight", elementTag: "DIV" },
+      { id: "stack", componentId: "stack-story-single-stack", role: "generic", name: "", textIncludes: ["Retention preview", "Estimate deletions"], state: "stack spacing", fixture: "stable product labels", modifierClass: "tl-stack--stack", elementTag: "DIV" },
+      { id: "section", componentId: "stack-story-single-section", role: "generic", name: "", textIncludes: ["Retention preview", "No cleanups recorded"], state: "section spacing", fixture: "stable product labels", modifierClass: "tl-stack--section", elementTag: "DIV" },
+      { id: "inline", componentId: "stack-story-single-inline", role: "generic", name: "", textIncludes: ["Request or job ID", "Table"], state: "inline spacing", fixture: "stable product labels", modifierClass: "tl-stack--inline", elementTag: "DIV" },
+      { id: "tight", componentId: "stack-story-single-tight", role: "generic", name: "", textIncludes: ["Request or job ID", "req_4521_reply_and_close"], state: "tight spacing", fixture: "stable product labels", modifierClass: "tl-stack--tight", elementTag: "DIV" },
     ],
   },
   {
@@ -463,14 +466,14 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.detail_header/1",
     purpose: "Detail Header component variations",
-    fixture: "ReplyDock transaction and correlation IDs",
-    fixtureDetails: "a short transaction title, actor and action metadata, and a long correlation ID",
+    fixture: "ReplyDock transaction and request or job IDs",
+    fixtureDetails: "a short transaction title, actor and action metadata, and a long request or job ID",
     limitation: "The Timeline link points to a local preview anchor.",
     variations: [
       { id: "ordinary", componentId: "detail-header-story-single-ordinary", role: "generic", name: "", text: "Transaction", state: "required detail title only", fixture: "transaction page title", modifierClass: "tl-detail-header", elementTag: "HEADER" },
-      { id: "metadata", componentId: "detail-header-story-single-metadata", role: "generic", name: "", textIncludes: ["Actor", "maya.chen@replydock.example", "Action", "Correlation ID", "req_4521_reply_and_close"], state: "actor, action and correlation metadata", fixture: "ReplyDock transaction", modifierClass: "tl-detail-header", elementTag: "HEADER", copyLabel: "Copy correlation ID", inlineReferenceValue: "req_4521_reply_and_close" },
+      { id: "metadata", componentId: "detail-header-story-single-metadata", role: "generic", name: "", textIncludes: ["Actor", "maya.chen@replydock.example", "Action", "Request or job ID", "req_4521_reply_and_close"], state: "actor, action and correlation metadata", fixture: "ReplyDock transaction", modifierClass: "tl-detail-header", elementTag: "HEADER", copyLabel: "Copy request or job ID", inlineReferenceValue: "req_4521_reply_and_close" },
       { id: "with_actions", componentId: "detail-header-story-single-with-actions", role: "generic", name: "", text: "Transaction Open timeline", state: "detail title with a Timeline link", fixture: "transaction page copy", modifierClass: "tl-detail-header", elementTag: "HEADER" },
-      { id: "long_reference", componentId: "detail-header-story-single-long-reference", role: "generic", name: "", textIncludes: ["Transaction", "Correlation ID"], state: "copy a long correlation ID", fixture: "ReplyDock correlation", modifierClass: "tl-detail-header", elementTag: "HEADER", copyLabel: "Copy correlation ID", inlineReferenceValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8" },
+      { id: "long_reference", componentId: "detail-header-story-single-long-reference", role: "generic", name: "", textIncludes: ["Transaction", "Request or job ID"], state: "copy a long request or job ID", fixture: "ReplyDock correlation", modifierClass: "tl-detail-header", elementTag: "HEADER", copyLabel: "Copy request or job ID", inlineReferenceValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8" },
     ],
   },
   {
@@ -480,11 +483,11 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.label/1",
     purpose: "Label component variations",
-    fixture: "ReplyDock Correlation ID",
-    fixtureDetails: "Timeline Correlation ID label and its associated text input",
+    fixture: "ReplyDock Request or job ID",
+    fixtureDetails: "Timeline Request or job ID label and its associated text input",
     limitation: "The controls do not submit to the host app.",
     variations: [
-      { id: "ordinary", componentId: "label-story-single-ordinary", role: "generic", name: "", text: "Correlation ID", state: "ordinary form label", fixture: "Timeline Correlation ID filter", modifierClass: "tl-label", elementTag: "LABEL", labelTarget: "storybook-label-target-ordinary" },
+      { id: "ordinary", componentId: "label-story-single-ordinary", role: "generic", name: "", text: "Request or job ID", state: "ordinary form label", fixture: "Timeline Request or job ID filter", modifierClass: "tl-label", elementTag: "LABEL", labelTarget: "storybook-label-target-ordinary" },
     ],
   },
   {
@@ -495,10 +498,10 @@ let phase260FocusedStories = [
     productionFunction: "Threadline.OperatorSurface.UI.Form.help/1",
     purpose: "Help component variations",
     fixture: "Timeline query fields",
-    fixtureDetails: "guidance for Timeline’s Correlation ID and UTC end time",
+    fixtureDetails: "guidance for Timeline’s Request or job ID and UTC end time",
     limitation: "This preview does not submit or query form data.",
     variations: [
-      { id: "ordinary", componentId: "help-story-single-ordinary", role: "generic", name: "", text: "Use the ID from the request, job, or integration you want to trace.", state: "Correlation ID guidance", fixture: "ReplyDock Correlation ID", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-ordinary" },
+      { id: "ordinary", componentId: "help-story-single-ordinary", role: "generic", name: "", text: "Use the ID from the request, job, or integration you want to trace.", state: "Request or job ID guidance", fixture: "ReplyDock Request or job ID", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-ordinary" },
       { id: "date_window", componentId: "help-story-single-date-window", role: "generic", name: "", text: "Times are in UTC. Choose an end time on or after the start time.", state: "end time guidance", fixture: "ReplyDock investigation window", modifierClass: "tl-help", elementTag: "P", describedControl: "storybook-help-target-date-window" },
     ],
   },
@@ -524,15 +527,15 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/form.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Form.field/1",
     purpose: "Text input component variations",
-    fixture: "ReplyDock Correlation IDs and Timeline saved search validation",
+    fixture: "ReplyDock Request or job IDs and Timeline saved search validation",
     fixtureDetails: "populated and empty fields, validation, a long value and a disabled field",
     limitation: "These fields do not submit host form data.",
     variations: [
-      { id: "text", componentId: "input-story-single-text", role: "textbox", name: "Correlation ID", state: "ordinary text input", fixture: "Fixtures.replydock_correlation_refs().ordinary", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Correlation ID", type: "text", value: "req_4521_reply_and_close" } },
-      { id: "empty", componentId: "input-story-single-empty", role: "textbox", name: "Correlation ID", state: "empty search field", fixture: "blank Correlation ID", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Correlation ID", type: "text", value: "" } },
+      { id: "text", componentId: "input-story-single-text", role: "textbox", name: "Request or job ID", state: "ordinary text input", fixture: "Fixtures.replydock_correlation_refs().ordinary", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Request or job ID", type: "text", value: "req_4521_reply_and_close" } },
+      { id: "empty", componentId: "input-story-single-empty", role: "textbox", name: "Request or job ID", state: "empty search field", fixture: "blank Request or job ID", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Request or job ID", type: "text", value: "" } },
       { id: "invalid", componentId: "input-story-single-invalid", role: "textbox", name: "Saved search name", state: "missing required search name", fixture: "Timeline saved search validation", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Saved search name", type: "text", value: "", describedBy: "input-story-single-invalid-error", errorText: "Enter a name for this saved search." } },
-      { id: "long_value", componentId: "input-story-single-long-value", role: "textbox", name: "Correlation ID", state: "complete long Correlation ID", fixture: "Fixtures.replydock_correlation_refs().long", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Correlation ID", type: "text", value: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8" } },
-      { id: "disabled", componentId: "input-story-single-disabled", role: "textbox", name: "Correlation ID", state: "disabled input during reconnection", fixture: "ReplyDock request ID", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Correlation ID", type: "text", value: "req_4521_reply_and_close", disabled: true } },
+      { id: "long_value", componentId: "input-story-single-long-value", role: "textbox", name: "Request or job ID", state: "complete long Request or job ID", fixture: "Fixtures.replydock_correlation_refs().long", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Request or job ID", type: "text", value: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8" } },
+      { id: "disabled", componentId: "input-story-single-disabled", role: "textbox", name: "Request or job ID", state: "disabled input during reconnection", fixture: "ReplyDock request ID", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Request or job ID", type: "text", value: "req_4521_reply_and_close", disabled: true } },
       { id: "suggestions", componentId: "input-story-single-suggestions", role: "combobox", name: "Table", state: "native table suggestions for a text input", fixture: "ReplyDock audited tables", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Table", type: "text", value: "ticket_replies", datalist: { id: "input-story-audited-tables", options: ["ticket_replies", "tickets"] } } },
     ],
   },
@@ -544,10 +547,10 @@ let phase260FocusedStories = [
     productionFunction: "Threadline.OperatorSurface.UI.Form.field/1",
     purpose: "Field component variations",
     fixture: "Fixtures.component_assigns(\"forms\")",
-    fixtureDetails: "the label and control for Timeline’s Correlation ID filter",
+    fixtureDetails: "the label and control for Timeline’s Request or job ID filter",
     limitation: "These static fields do not submit or validate host form data.",
     variations: [
-      { id: "ordinary", componentId: "field-story-single-ordinary", role: "textbox", name: "Correlation ID", state: "enabled text field without a message", fixture: "Fixtures.replydock_correlation_refs().ordinary", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Correlation ID", type: "text", value: "req_4521_reply_and_close", describedBy: null } },
+      { id: "ordinary", componentId: "field-story-single-ordinary", role: "textbox", name: "Request or job ID", state: "enabled text field without a message", fixture: "Fixtures.replydock_correlation_refs().ordinary", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "textbox", label: "Request or job ID", type: "text", value: "req_4521_reply_and_close", describedBy: null } },
     ],
   },
   {
@@ -574,10 +577,10 @@ let phase260FocusedStories = [
     productionFunction: "Threadline.OperatorSurface.UI.Form.field_group/1",
     purpose: "Field Group component variations",
     fixture: "ReplyDock investigation fixture",
-    fixtureDetails: "the Timeline search fields with the ReplyDock Correlation ID, Table and date range",
+    fixtureDetails: "the Timeline search fields with the ReplyDock Request or job ID, Table and date range",
     limitation: "The preview fields can be edited locally and do not submit form data.",
     variations: [
-      { id: "ordinary", componentId: "field-group-story-single-ordinary", role: "generic", name: "", state: "Timeline search fields grouped under their shared date context", fixture: "ReplyDock investigation fixture", modifierClass: "tl-filter-group", elementTag: "FIELDSET", fieldGroupLegend: "Search Timeline (dates in UTC)" },
+      { id: "ordinary", componentId: "field-group-story-single-ordinary", role: "generic", name: "", state: "Timeline search fields grouped under their shared date context", fixture: "ReplyDock investigation fixture", modifierClass: "tl-filter-group", elementTag: "FIELDSET", fieldGroupLegend: "Search Timeline" },
       { id: "long_legend", componentId: "field-group-story-single-long-legend", role: "generic", name: "", state: "support incident search group label", fixture: "ReplyDock investigation fixture", modifierClass: "tl-filter-group", elementTag: "FIELDSET", fieldGroupLegend: "Search changes for a support incident (UTC)" },
     ],
   },
@@ -595,7 +598,7 @@ let phase260FocusedStories = [
       { id: "selected", componentId: "radio-story-single-selected", role: "group", name: "Export format", state: "CSV selected", fixture: "CSV and NDJSON export options", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "export_format_selected", radioOptions: [{ label: "CSV", value: "CSV", id: "export_format_selected-CSV", checked: true }, { label: "NDJSON", value: "NDJSON", id: "export_format_selected-NDJSON", checked: false }] },
       { id: "unselected", componentId: "radio-story-single-unselected", role: "group", name: "Export format", state: "no export format selected", fixture: "CSV and NDJSON export options", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "export_format_unselected", radioOptions: [{ label: "CSV", value: "CSV", id: "export_format_unselected-CSV", checked: false }, { label: "NDJSON", value: "NDJSON", id: "export_format_unselected-NDJSON", checked: false }] },
       { id: "disabled", componentId: "radio-story-single-disabled", role: "group", name: "Export format", state: "selected export format with disabled options", fixture: "CSV and NDJSON export options", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "export_format_disabled", radioOptions: [{ label: "CSV", value: "CSV", id: "export_format_disabled-CSV", checked: true, disabled: true }, { label: "NDJSON", value: "NDJSON", id: "export_format_disabled-NDJSON", checked: false, disabled: true }] },
-      { id: "long_labels", componentId: "radio-story-single-long-labels", role: "group", name: "Audit context", textIncludes: ["Ticket history and internal notes for compliance review", "Retours et remboursements · équipe de Montréal"], state: "long and non-ASCII radio labels", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "audit_context_long_labels", radioOptions: [{ label: "Ticket history and internal notes for compliance review", value: "long-audit-context", id: "audit_context_long_labels-long-audit-context", checked: false }, { label: "Retours et remboursements · équipe de Montréal", value: "unicode-subject", id: "audit_context_long_labels-unicode-subject", checked: true }] },
+      { id: "long_labels", componentId: "radio-story-single-long-labels", role: "group", name: "Audit context", textIncludes: ["Ticket history and internal notes for compliance review", "Retours et remboursements, équipe de Montréal"], state: "long and non-ASCII radio labels", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-radio-group", elementTag: "DIV", radioName: "audit_context_long_labels", radioOptions: [{ label: "Ticket history and internal notes for compliance review", value: "long-audit-context", id: "audit_context_long_labels-long-audit-context", checked: false }, { label: "Retours et remboursements, équipe de Montréal", value: "unicode-subject", id: "audit_context_long_labels-unicode-subject", checked: true }] },
     ],
   },
   {
@@ -627,7 +630,7 @@ let phase260FocusedStories = [
     variations: [
       { id: "populated", componentId: "combobox-story-single-populated", role: "combobox", name: "Actor", state: "support operator value with two closed-list options", fixture: "component_assigns(\"forms\").combobox and existing actor options", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "maya.chen@replydock.example" }, comboboxOptions: { listboxId: "combobox-story-single-populated-listbox", name: "actor", options: [{ label: "Maya Chen", value: "maya.chen@replydock.example" }, { label: "Retention worker", value: "system:retention" }] } },
       { id: "empty_value", componentId: "combobox-story-single-empty-value", role: "combobox", name: "Actor", state: "empty text value with the same closed list", fixture: "supported empty string plus existing actor options", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "" }, comboboxOptions: { listboxId: "combobox-story-single-empty-value-listbox", name: "actor", options: [{ label: "Maya Chen", value: "maya.chen@replydock.example" }, { label: "Retention worker", value: "system:retention" }] } },
-      { id: "long_options", componentId: "combobox-story-single-long-options", role: "combobox", name: "Actor", state: "closed list with long and non-ASCII option labels", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "" }, comboboxOptions: { listboxId: "combobox-story-single-long-options-listbox", name: "actor", options: [{ label: "Maya Chen · North America support and carrier escalations", value: "maya.chen@replydock.example" }, { label: "Élodie Martin · Retours et remboursements", value: "elodie.martin@replydock.example" }] } },
+      { id: "long_options", componentId: "combobox-story-single-long-options", role: "combobox", name: "Actor", state: "closed list with long and non-ASCII option labels", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", modifierClass: "tl-control", elementTag: "INPUT", formControl: { role: "combobox", label: "Actor", value: "" }, comboboxOptions: { listboxId: "combobox-story-single-long-options-listbox", name: "actor", options: [{ label: "Maya Chen (North America support and carrier escalations)", value: "maya.chen@replydock.example" }, { label: "Élodie Martin (Retours et remboursements)", value: "elodie.martin@replydock.example" }] } },
     ],
   },
   {
@@ -645,7 +648,7 @@ let phase260FocusedStories = [
       { id: "many", componentId: "data-table-story-single-many", role: "table", name: "Audit Change records: many", state: "reply insert and ticket update", fixture: "ReplyDock ticket #4521", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: dataTableRows } },
       { id: "zero", componentId: "data-table-story-single-zero", role: "table", name: "Audit Change records: zero", state: "zero rows", fixture: "empty list, no fabricated row", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: dataTableHeaders, rows: [] } },
       { id: "repeated_labels", componentId: "data-table-story-single-repeated-labels", role: "table", name: "Audit Change records: repeated labels", state: "25 imported replies with the same operation and distinct IDs", fixture: "Threadline.OperatorSurface.StressFixtures.by_id(\"state.many\")", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: ["Audit Change", "Operation", "Table", "Actor", "Captured at"], rows: [] }, repeatedLabels: { count: 25, operation: "Insert", firstIdentity: "766bbf9e-91c7-4850-bb31-d76231e247fe", lastIdentity: "7d9f6c72-df75-420f-934c-e2f357a0a61f" } },
-      { id: "long_values", componentId: "data-table-story-single-long-values", role: "table", name: "Audit Change records: long values", state: "long reference and non-ASCII value", fixture: "ReplyDock reply with long and Unicode values", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: [...dataTableHeaders.slice(0, 2), "Correlation ID", ...dataTableHeaders.slice(2)], rows: [longDataTableRow] } },
+      { id: "long_values", componentId: "data-table-story-single-long-values", role: "table", name: "Audit Change records: long values", state: "long reference and non-ASCII value", fixture: "ReplyDock reply with long and Unicode values", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: [...dataTableHeaders.slice(0, 2), "Request or job ID", ...dataTableHeaders.slice(2)], rows: [longDataTableRow] } },
       { id: "mixed_severity", componentId: "data-table-story-single-mixed-severity", role: "table", name: "Illustrative system checks by status", state: "different check statuses", fixture: "mixed_severity checks", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: ["Check", "Status", "Count"], rows: statusTableRows } },
     ],
   },
@@ -779,7 +782,8 @@ let phase260FocusedStories = [
     limitation: "Help opens on hover or keyboard focus",
     variations: [
       { id: "closed", componentId: "tooltip-story-single-closed", role: "tooltip", name: "", textIncludes: ["Refresh is paused while the connection recovers."], state: "short help content rendered with its trigger association", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Refresh status", describedBy: "tooltip-story-single-closed" } },
-      { id: "open_preview", componentId: "tooltip-story-single-open-preview", role: "tooltip", name: "", textIncludes: ["Open Timeline with the filters used for this export."], state: "hover help about the source search", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Reopen source search", describedBy: "tooltip-story-single-open-preview" } },
+      { id: "open_preview", componentId: "tooltip-story-single-open-preview", role: "tooltip", name: "", textIncludes: ["Open Timeline with the filters used for this export."], state: "hover help about the source search", fixture: "reconnecting-source copy", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "View in Timeline", describedBy: "tooltip-story-single-open-preview" } },
+      { id: "pinned", componentId: "tooltip-story-single-pinned", role: "tooltip", name: "", textIncludes: ["Open Timeline with the filters used for this export."], state: "open tooltip for visual review", fixture: "source search help", elementTag: "DIV" },
       { id: "long_content", componentId: "tooltip-story-single-long-content", role: "tooltip", name: "", textIncludes: ["The first return label expired", "東京-42", "à 09:45"], state: "long and non-ASCII content rendered with the trigger association", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"non_ascii\")", elementTag: "DIV", overlayInteraction: { kind: "tooltip", triggerName: "Audit context", describedBy: "tooltip-story-single-long-content" } },
     ],
   },
@@ -907,7 +911,7 @@ const pageStoryDocumentation = {
     limitation: "Static composition establishes no route, authorization, query, database, clipboard, focus or mutation behavior, and no human comprehension.",
   },
   [storybookRouteForSourceRef("catalog-acme-4521-investigation-flow")]: {
-    purpose: "Investigate a missing return label",
+    purpose: "Investigate Acme ticket #4521",
     provenance: "scenario.acme-4521-investigation",
     limitation: "Static screens use deterministic fixtures; they do not exercise mounted navigation, authorization, or database reads.",
   },
@@ -2337,7 +2341,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       });
       await expect(group).toHaveAttribute("id", variation.componentId);
       await expect(group.locator("legend")).toHaveText(variation.fieldGroupLegend);
-      await expect(group.getByLabel("Correlation ID", { exact: true })).toHaveValue("req_4521_reply_and_close");
+      await expect(group.getByLabel("Request or job ID", { exact: true })).toHaveValue("req_4521_reply_and_close");
       const table = group.getByRole("combobox", { name: "Table", exact: true });
       const listId = `${variation.componentId}-audited-tables`;
       await expect(table).toHaveValue("ticket_replies");
@@ -2346,8 +2350,8 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         items.map((item) => (item as HTMLOptionElement).value),
       );
       expect(options).toEqual(["ticket_replies", "tickets"]);
-      const from = group.getByLabel("From", { exact: true });
-      const to = group.getByLabel("To", { exact: true });
+      const from = group.getByLabel("From (UTC)", { exact: true });
+      const to = group.getByLabel("To (UTC)", { exact: true });
       await expect(from).toHaveValue("2026-05-26T00:00");
       await expect(from).toHaveAttribute("max", "2026-05-28T00:00");
       await expect(to).toHaveValue("2026-05-28T00:00");
@@ -2408,7 +2412,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
             : null,
         };
       });
-      expect(containment.position, "the toast uses its local Storybook preview").toBe("relative");
+      expect(containment.position, "the toast is anchored inside its local Storybook preview").toBe("absolute");
       expect(containment.preview).not.toBeNull();
       const bounds = JSON.stringify(containment);
       expect(containment.preview!.width, `Storybook preview has an available column width: ${bounds}`).toBeGreaterThan(0);
@@ -2428,6 +2432,8 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         containment.toast.bottom,
         `toast stays inside its preview height: ${bounds}`,
       ).toBeLessThanOrEqual(containment.preview!.bottom + 1);
+      expect(containment.preview!.right - containment.toast.right).toBeLessThan(32);
+      expect(containment.preview!.bottom - containment.toast.bottom).toBeLessThan(32);
     }
     if ("lifecycleClass" in variation) {
       const lifecycleRoot = component.locator("xpath=ancestor::*[@data-phx-main][1]");
@@ -3914,9 +3920,7 @@ async function collectReportedStoryScenario(
     }
     case "/dev/storybook/screens/transactions/acme_4521_excerpt": {
       const preview = page.locator('[data-threadline-screen-preview="true"] .threadline-ui').first();
-      await expect(preview.locator(".tl-page__title")).toHaveText("Transaction");
-      await expect(preview.locator(".tl-page__lede")).toHaveText("Changes captured together in one database transaction.");
-      await expect(preview.locator(".tl-detail-header__title")).toHaveText("ReplyDock ticket #4521");
+      await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Acme ticket #4521");
       await expect(preview.getByTestId("operator-nav-shell")).toBeVisible();
       await expect(preview.locator(".tl-change")).toHaveCount(2);
       scenario = {
@@ -3936,7 +3940,7 @@ async function collectReportedStoryScenario(
     }
     case storybookRouteForSourceRef("catalog-retention-screen-ordinary"): {
       const preview = page.locator(".threadline-ui[data-tl-theme]").first();
-      await expect(preview).toContainText("Estimated removals");
+      await expect(preview).toContainText("Estimated audit changes to delete");
       await expect(preview).toContainText("Completed");
       scenario = {
         productContent: await preview.innerText(),
@@ -3948,23 +3952,24 @@ async function collectReportedStoryScenario(
       const flow = page.locator(".psb-investigation-flow");
       const nativeDocumentation = await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
       await expect(flow).toBeVisible();
-      await expect(flow.getByRole("heading", { level: 2 })).toHaveText([
-        "Start from the ticket",
-        "Find its changes",
+      const stepHeadings = flow.locator(".psb-user-flow__step-title");
+      await expect(stepHeadings).toHaveText([
+        "Start in RelayDesk",
+        "Find the ticket update",
         "Inspect the transaction",
-        "Check the reply history",
+        "Read the saved reply",
       ]);
       const screens = flow.locator('[data-threadline-screen-preview="true"]');
-      await expect(screens).toHaveCount(4);
+      await expect(screens).toHaveCount(3);
       await expect(screens.nth(0)).toContainText("walk-acme-4521-close");
       await expect(screens.nth(1)).toContainText("ticket_replies");
-      await expect(screens.nth(2)).toContainText("ticket_replied_and_closed");
-      await expect(screens.nth(3)).toContainText("[REDACTED]");
+      await expect(screens.nth(1)).toContainText("ticket_replied_and_closed");
+      await expect(screens.nth(2)).toContainText("[REDACTED]");
       await expect(flow.locator("[data-phx-main]")).toHaveCount(0);
       scenario = {
         nativeDocumentation,
         productPreviewCount: await screens.count(),
-        stepHeadings: await flow.getByRole("heading", { level: 2 }).allTextContents(),
+        stepHeadings: await stepHeadings.allTextContents(),
       };
       break;
     }
@@ -4284,6 +4289,61 @@ test.describe("operator Storybook maintainer lane", () => {
     ).toBeAttached();
   });
 
+  test("Acme investigation links Timeline, transaction, and row history in order", async ({ page }) => {
+    await page.goto(storybookRouteForSourceRef("catalog-acme-4521-investigation-flow"));
+
+    const flow = page.locator(".psb-investigation-flow");
+    await expect(flow).toBeVisible();
+    const transactionStep = flow.locator("#investigation-step-transaction");
+    const stepLink = transactionStep.getByRole("heading", { name: "Inspect the transaction" }).getByRole("link");
+    await stepLink.click();
+    await expect(page).toHaveURL(/#investigation-step-transaction$/);
+    await expect(transactionStep.getByRole("heading", { level: 1 })).toHaveText("Acme ticket #4521");
+    const relayDeskShortcut = flow
+      .locator("#investigation-step-relaydesk")
+      .getByRole("link", { name: "Acme ticket #4521 timeline", exact: true });
+    await relayDeskShortcut.click();
+    await expect(page).toHaveURL(/#investigation-step-timeline$/);
+
+    const timeline = flow.locator("#investigation-step-timeline");
+    const search = timeline.getByRole("search");
+    for (const label of ["Table", "Actor kind", "Actor ID", "From (UTC)", "To (UTC)"]) {
+      await expect(search.getByLabel(label, { exact: true })).toBeVisible();
+    }
+    await expect(search.getByLabel("From (UTC)", { exact: true })).toHaveValue("");
+    await expect(search.getByLabel("To (UTC)", { exact: true })).toHaveValue("");
+    await expect(timeline.getByRole("region", { name: "Active Timeline filters" })).toContainText("walk-acme-4521-close");
+
+    const advanced = search.locator(".tl-timeline-more-filters");
+    const moreFilters = advanced.locator("summary");
+    await expect(moreFilters).toHaveText("More filters");
+    const requestOrJobID = advanced.getByLabel("Request or job ID", { exact: true });
+    await expect(advanced).toHaveAttribute("open", "");
+    await expect(requestOrJobID).toBeVisible();
+    await expect(requestOrJobID).toHaveValue("walk-acme-4521-close");
+    await expect(advanced.getByLabel("Schema", { exact: true })).toBeVisible();
+    await moreFilters.click();
+    await expect(requestOrJobID).toBeHidden();
+    await moreFilters.click();
+    await expect(requestOrJobID).toHaveValue("walk-acme-4521-close");
+    await moreFilters.click();
+
+    const ticketUpdate = timeline.getByTestId("timeline-row").filter({ hasText: "UPDATE" });
+    await expect(ticketUpdate.getByText("tickets", { exact: true })).toBeVisible();
+    await ticketUpdate.click({ position: { x: 4, y: 12 } });
+    await expect(page).toHaveURL(/#investigation-step-transaction$/);
+    await expect(flow.locator("#investigation-step-transaction")).toBeVisible();
+
+    await flow.getByRole("link", { name: "Row history", exact: true }).click();
+    await expect(page).toHaveURL(/#investigation-step-history$/);
+    await expect(flow.getByTestId("row-history-drawer")).toBeVisible();
+
+    await flow.getByRole("link", { name: "Close", exact: true }).click();
+    await expect(page).toHaveURL(/#investigation-step-transaction$/);
+    await flow.locator('#investigation-step-transaction a[href="#investigation-step-timeline"]').click();
+    await expect(page).toHaveURL(/#investigation-step-timeline$/);
+  });
+
   test("Phase258 Coverage mounted verdict evidence", async ({ page }, testInfo) => {
     const target = phase258EvidenceTarget();
     test.skip(!target, "Phase 258 mounted evidence runs only when its explicit capture environment is selected.");
@@ -4403,7 +4463,7 @@ async function exercisePhase261CatalogRoute(
         case "groups/detail_header": {
           await expect(preview.getByRole("heading", { name: "ReplyDock ticket #4521", exact: true })).toBeVisible();
           await expect(preview.getByRole("heading", { name: "Reply added", exact: true })).toBeVisible();
-          const reference = preview.getByRole("button", { name: "Copy correlation ID" });
+          const reference = preview.getByRole("button", { name: "Copy request or job ID" });
           await expect(reference).toHaveAttribute("title", /req_4521_reply_and_close/);
           await expect(preview.locator("details")).toHaveCount(0);
           break;
@@ -4458,38 +4518,35 @@ async function exercisePhase261CatalogRoute(
         const retentionPreview = page.locator("[data-threadline-screen-preview] .threadline-ui");
         await expect(retentionPreview).toHaveAttribute("data-tl-theme", "storybook");
         if (story.routeKey !== "screens/retention/denied") {
-          await expect(retentionPreview.getByRole("heading", { name: "Retention window" })).toBeVisible();
-          await expect(retentionPreview.getByRole("heading", { name: "Recent runs" })).toBeVisible();
+          await expect(retentionPreview.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
+          await expect(retentionPreview.getByRole("heading", { name: "Recent cleanups" })).toBeVisible();
         }
         switch (story.routeKey) {
           case "screens/retention/ordinary":
-            await expect(retentionPreview).toContainText("Estimated removals");
+            await expect(retentionPreview).toContainText("Estimated audit changes to delete");
             await expect(retentionPreview).toContainText("Completed");
             break;
           case "screens/retention/empty":
-            await expect(retentionPreview.getByRole("heading", { name: "No retention runs", exact: true })).toBeVisible();
+            await expect(retentionPreview.getByRole("heading", { name: "No cleanups recorded", exact: true })).toBeVisible();
             break;
           case "screens/retention/loading":
-            await expect(retentionPreview.getByRole("status").filter({ hasText: "Calculating the retention estimate" })).toBeVisible();
+            await expect(retentionPreview.getByRole("status").filter({ hasText: "Estimating deletions" })).toBeVisible();
             break;
           case "screens/retention/error":
-            await expect(retentionPreview.getByRole("alert").filter({ hasText: "Retention history could not be loaded" })).toBeVisible();
+            await expect(retentionPreview.getByRole("alert").filter({ hasText: "Cleanup history could not be loaded" })).toBeVisible();
             break;
           case "screens/retention/denied":
-            await expect(retentionPreview).toContainText("Retention history is unavailable in this support lane");
+            await expect(retentionPreview).toContainText("Audit cleanup is unavailable in this support lane");
             break;
           case "screens/retention/partial":
             await expect(retentionPreview).toContainText("Not started");
-            await expect(retentionPreview).toContainText("No completed run yet");
             break;
           case "screens/retention/zero":
-            await expect(retentionPreview.getByRole("heading", { name: "No retention runs", exact: true })).toBeVisible();
-            await expect(retentionPreview).toContainText("Estimated removals");
+            await expect(retentionPreview.getByRole("heading", { name: "No cleanups recorded", exact: true })).toBeVisible();
+            await expect(retentionPreview).toContainText("Estimated audit changes to delete");
             break;
           case "screens/retention/many":
-            await expect(retentionPreview).toContainText("18,356");
             await expect(retentionPreview).toContainText("Failed");
-            await expect(retentionPreview).toContainText("1 run has no deletion count");
             break;
           case "screens/retention/long_text": {
             const longId = "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113";
@@ -4675,6 +4732,137 @@ test("primitive folder names open their component directories", async ({ page })
   await page.goto(tabsPath);
   await expect(page.getByRole("heading", { name: "Tabs", exact: true })).toBeVisible();
   await expect(sidebar.locator(`a[href="${tabsPath}"]`)).toHaveCount(0);
+});
+
+test("drawer preview keeps clipboard feedback compact at the bottom right", async ({ page }) => {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/dev/storybook/components/overlays/row_history_drawer#long-values");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+
+  const preview = page.locator("#long-values-component");
+  const drawer = preview.locator(".tl-row-history-drawer");
+  await drawer.getByRole("button", { name: "Copy delivery_reference", exact: true }).click();
+  const toast = preview.locator(".tl-copy-toast");
+  await expect(toast.getByRole("status").locator(".tl-toast__body")).toHaveText("Copied to clipboard");
+
+  const canvas = preview.locator(".tl-storybook-row-history-preview");
+  const [toastBox, canvasBox] = await Promise.all([toast.boundingBox(), canvas.boundingBox()]);
+  expect(toastBox!.height).toBeLessThan(80);
+  const bottomInset = canvasBox!.y + canvasBox!.height - toastBox!.y - toastBox!.height;
+  const rightInset = canvasBox!.x + canvasBox!.width - toastBox!.x - toastBox!.width;
+  for (const inset of [bottomInset, rightInset]) {
+    expect(inset).toBeGreaterThanOrEqual(0);
+    expect(inset).toBeLessThan(32);
+  }
+});
+
+test("transaction summary handles optional facts, long references, and unavailable data", async ({ page }) => {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/dev/storybook/sections/transaction_summary");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+
+  const ordinary = page.locator("#ticket-reply").getByRole("region", { name: "Transaction summary" });
+  await expect(ordinary.getByRole("heading", { level: 1 })).toHaveText("Acme ticket #4521");
+  await expect(ordinary.locator(".tl-transaction-summary__facts dt")).toHaveText(["Actor", "Captured", "Audit action"]);
+  const timestamp = ordinary.getByRole("button", { name: /^Copy exact captured time/ });
+  const tooltip = ordinary.getByRole("tooltip", { includeHidden: true });
+  await expect(timestamp.locator("time")).toHaveText("May 26, 2:30 PM UTC");
+  await expect(ordinary.locator("details")).toHaveCount(0);
+  await expect(tooltip).toBeHidden();
+  await timestamp.focus();
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveText("2026-05-26T14:30:00Z");
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toBeHidden();
+  if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
+    await timestamp.evaluate((element: HTMLElement) => element.blur());
+    await timestamp.hover();
+    await expect(tooltip).toBeVisible();
+    await expect(timestamp).toHaveCSS("text-decoration-line", "none");
+  }
+  await timestamp.click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("2026-05-26T14:30:00Z");
+  const transactionId = ordinary.getByRole("button", { name: "Copy transaction ID" });
+  const requestId = ordinary.getByRole("button", { name: "Copy request or job ID" });
+  const [requestRow, transactionRow] = await Promise.all(
+    [requestId, transactionId].map((button) => button.locator("xpath=../..").boundingBox()),
+  );
+  expect(transactionRow!.y).toBeGreaterThanOrEqual(requestRow!.y + requestRow!.height);
+  expect(transactionRow!.x).toBeCloseTo(requestRow!.x);
+  await expect(transactionId).toHaveAttribute("data-tl-copy", "ba526824-0f20-40c6-a1e0-996bd9ede650");
+  await transactionId.press("Enter");
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "ba526824-0f20-40c6-a1e0-996bd9ede650",
+  );
+
+  const numericActor = page.locator("#integer-actor-id").getByRole("button", { name: "Copy actor ref" });
+  await expect(numericActor).toHaveText("user/8431905117");
+  await numericActor.press("Enter");
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("user/8431905117");
+
+  const captureOnly = page.locator("#capture-only").getByRole("region", { name: "Transaction summary" });
+  await expect(captureOnly).toContainText("Unknown");
+  await expect(captureOnly.locator("dt")).toHaveText(["Actor", "Captured", "Transaction ID"]);
+
+  await page.setViewportSize({ width: 320, height: 900 });
+  const imported = page.locator("#long-references").getByRole("region", { name: "Transaction summary" });
+  await expect(imported.getByRole("heading", { level: 1 })).toContainText("東京");
+  const overflow = await imported.evaluate((element) => element.scrollWidth - element.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  await imported.getByRole("button", { name: "Copy request or job ID" }).press("Enter");
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "acme-enterprise-support-translation-sync-2026-05-26-apac-import-260491",
+  );
+
+  const unavailable = page.locator("#transaction-unavailable");
+  await expect(unavailable.getByText("Transaction details unavailable")).toBeVisible();
+  await expect(unavailable.getByRole("link", { name: "Open timeline" })).toHaveAttribute(
+    "href",
+    "/dev/storybook/screens/timeline",
+  );
+
+  await page.goto("/dev/storybook/sections/audit_changes#similar-ticket-updates");
+  const integerRecord = page
+    .locator("#similar-ticket-updates")
+    .getByRole("button", { name: "Copy record ID" })
+    .and(page.locator('button[data-tl-copy="4817"]'));
+  await expect(integerRecord).toHaveText("4817");
+  await integerRecord.press("Enter");
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("4817");
+});
+
+test("distinct toast notifications stack and dismiss independently", async ({ page }) => {
+  await page.goto("/dev/storybook/groups/toast_notifications#two-notifications");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+  const first = page.locator("#story-toast-export");
+  const second = page.locator("#story-toast-refresh");
+  await expect(first.getByRole("status")).toContainText("Export ready");
+  await expect(second).toBeHidden();
+  await page.getByRole("button", { name: "Show Timeline warning" }).click();
+  await expect(second.getByRole("alert")).toContainText("Timeline couldn’t refresh");
+  const [firstBox, secondBox] = await Promise.all([first.boundingBox(), second.boundingBox()]);
+  expect(firstBox!.y + firstBox!.height).toBeLessThan(secondBox!.y);
+  expect(firstBox!.x + firstBox!.width).toBeCloseTo(secondBox!.x + secondBox!.width);
+  await first.getByRole("button", { name: "Close" }).click();
+  await expect(first).toBeHidden();
+  await expect(second).toBeVisible();
+});
+
+test("rapid clipboard copies replace the toast in place", async ({ page }) => {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/dev/storybook/groups/clipboard_feedback#copy-a-reference");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+  const preview = page.locator("#copy-a-reference");
+  const toast = preview.locator(".tl-copy-toast");
+  await preview.getByRole("button", { name: "Copy delivery reference" }).click();
+  await expect(toast.locator(".tl-toast__body")).toHaveText("Copied to clipboard");
+  const first = await toast.elementHandle();
+  await preview.getByRole("button", { name: "Copy ticket ID" }).click();
+  await expect.poll(() => first!.evaluate((element) => element.isConnected)).toBe(false);
+  await expect(toast).toHaveCount(1);
+  await expect(toast.locator(".tl-toast__body")).toHaveText("Copied to clipboard");
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("4521");
+  await expect(toast).toHaveCount(0, { timeout: 6_000 });
 });
 
 for (const story of phase260FocusedStories) {
@@ -5142,9 +5330,9 @@ for (const story of representativeStories) {
     const preview = page.locator('[data-threadline-screen-preview="true"] .threadline-ui');
     const responsiveContentSelectors = [
       ".tl-page__title",
-      ".tl-detail-header__title",
-      ".tl-detail-header__meta .tl-kv__row",
-      ".tl-change__op",
+      ".tl-transaction-summary__facts > div",
+      ".tl-transaction-summary__references > div",
+      ".tl-change__heading",
       ".tl-change__table",
       ".tl-change__field-name",
       ".tl-diff__axis-label",
@@ -5155,14 +5343,13 @@ for (const story of representativeStories) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(storyPath);
     await expect(preview).toBeVisible();
-    await expect(preview.locator(".tl-page__title")).toHaveText("Transaction");
-    await expect(preview.locator(".tl-detail-header__title")).toHaveText("ReplyDock ticket #4521");
-    const metadata = preview.locator(".tl-detail-header__meta .tl-kv__row");
+    await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Acme ticket #4521");
+    await expect(preview.getByRole("heading", { name: "2 audit changes" })).toBeVisible();
+    const metadata = preview.getByRole("region", { name: "Transaction summary" });
     for (const [label, value] of [
-      ["Audit action"],
-      ["Actor", "maya.chen@replydock.example"],
-      ["Correlation", "req_4521_reply_and_close"],
-      ["Changes", "2"],
+      ["Audit action", "ticket_replied_and_closed"],
+      ["Actor", "closer@acme.example.com"],
+      ["Request or job ID", "walk-acme-4521-close"],
     ] as const) {
       const term = metadata.locator("dt").filter({ hasText: new RegExp(`^${label}$`) });
       await expect(term).toHaveCount(1);
@@ -5171,16 +5358,17 @@ for (const story of representativeStories) {
     const replyChange = preview.locator(".tl-change").filter({ hasText: "ticket_replies" });
     const ticketChange = preview.locator(".tl-change").filter({ hasText: "tickets" });
     await expect(preview.locator(".tl-change")).toHaveCount(2);
-    await expect(replyChange.locator(".tl-change__op")).toHaveText("INSERT");
-    await expect(ticketChange.locator(".tl-change__op")).toHaveText("UPDATE");
+    await expect(replyChange.locator(".tl-change__heading")).toHaveText("Inserted into ticket_replies");
+    await expect(ticketChange.locator(".tl-change__heading")).toHaveText("Updated tickets");
     for (const field of ["body", "internal_note_body"]) {
       const key = replyChange.locator(".tl-change__field-name").filter({ hasText: new RegExp(`^${field}$`) });
       const row = key.locator("xpath=..");
       await expect(row).toHaveCount(1);
-      await expect(row).toContainText("Before");
-      await expect(row).toContainText("After");
+      await expect(row.locator(".tl-diff__axis-label")).toHaveCount(0);
     }
-    await expect(replyChange).toContainText("I've sent a new return label. Give it a few minutes to arrive.");
+    await expect(replyChange).toContainText("Thanks — we're closing this out.");
+    await expect(replyChange.getByRole("button", { name: "Copy body after value" })).toBeVisible();
+    await expect(replyChange.getByRole("button", { name: "Copy internal_note_body after value" })).toHaveCount(0);
     await expect(replyChange).toContainText("[REDACTED]");
     const statusKey = ticketChange.locator(".tl-change__field-name").filter({ hasText: /^status$/ });
     const statusRow = statusKey.locator("xpath=..");
@@ -5226,18 +5414,17 @@ for (const story of representativeStories) {
         };
         const isClipping = (value: string) =>
           ["auto", "clip", "hidden", "scroll"].includes(value);
-        const container = root.querySelector<HTMLElement>(
-          ':scope > [data-threadline-preview-container="true"]',
-        );
+        const container = root.querySelector<HTMLElement>(":scope > main");
         const rootRect = root.getBoundingClientRect();
         const rootStyle = getComputedStyle(root);
-        const borderLeft = Number.parseFloat(rootStyle.borderLeftWidth) || 0;
         const borderRight = Number.parseFloat(rootStyle.borderRightWidth) || 0;
         const paddingLeft = Number.parseFloat(rootStyle.paddingLeft) || 0;
         const paddingRight = Number.parseFloat(rootStyle.paddingRight) || 0;
-        const contentLeft = rootRect.left + borderLeft + paddingLeft;
         const contentRight = rootRect.right - borderRight - paddingRight;
-        const contentWidth = root.clientWidth - paddingLeft - paddingRight;
+        const gridTracks = rootStyle.gridTemplateColumns.match(/[\d.]+px/g);
+        const mainTrack = gridTracks?.at(-1);
+        const contentWidth = mainTrack ? Number.parseFloat(mainTrack) : root.clientWidth - paddingLeft - paddingRight;
+        const contentLeft = contentRight - contentWidth;
         const containerRect = container?.getBoundingClientRect();
         const containerStyle = container ? getComputedStyle(container) : null;
         const contentTargets = targetSelectors.flatMap((selector) =>
@@ -5259,6 +5446,7 @@ for (const story of representativeStories) {
 
             for (let ancestor: HTMLElement | null = element; ancestor && root.contains(ancestor); ancestor = ancestor.parentElement) {
               const ancestorStyle = getComputedStyle(ancestor);
+              if (ancestorStyle.display === "inline") continue;
               const clipsX = isClipping(ancestorStyle.overflowX);
               // The story may scroll vertically; that is not clipped content.
               const clipsY = ["clip", "hidden"].includes(ancestorStyle.overflowY);

@@ -225,13 +225,10 @@ test.describe("operator motion contracts with default motion", () => {
     await expectNoEntranceMotion(evidenceCard);
 
     await page.goto("/audit/timeline?correlation_id=walk-acme-4521-close");
-    const actorHref = await page
-      .getByTestId("timeline-row")
-      .first()
-      .getByTitle("View actor activity")
-      .getAttribute("href");
-    expect(actorHref).not.toBeNull();
-    await page.goto(actorHref!);
+    await page.getByTestId("timeline-row").first().getByTestId("transaction-link").click();
+    await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+/);
+    await page.locator('.tl-detail-header__meta a[href^="/audit/actors/"]').first().click();
+    await expect(page).toHaveURL(/\/audit\/actors\//);
 
     const transactionRow = page.locator("#transactions-list > .tl-change").first();
     await expect(transactionRow).toBeVisible();
@@ -393,12 +390,12 @@ test.describe("operator motion contracts with reduced motion", () => {
   test("retention confirmation remains immediate and usable with reduced motion", async ({ page }) => {
     await page.goto("/audit/policy/retention");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    const prune = page.getByRole("button", { name: "Preview retention", exact: true });
+    const prune = page.getByRole("button", { name: "Estimate deletions", exact: true });
     await prune.focus();
     await page.keyboard.press("Enter");
     await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
 
-    const dialog = page.getByRole("dialog", { name: "Prune retained audit data?" });
+    const dialog = page.getByRole("dialog", { name: "Permanently delete old audit history?" });
     const modal = page.locator("#prune-confirm-content");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("textbox", { name: "Policy name to confirm" })).toBeFocused();
@@ -410,7 +407,7 @@ test.describe("operator motion contracts with reduced motion", () => {
 
     await page.keyboard.press("Escape");
     await expect(page.locator("#prune-confirm")).toBeHidden();
-    await expect(prune).toBeFocused();
+    await expect(page.getByRole("button", { name: "Review and confirm", exact: true })).toBeFocused();
     await expect(page.getByText("Prune request accepted", { exact: false })).toHaveCount(0);
   });
 

@@ -108,6 +108,48 @@ async function focusByKeyboard(page: Page, locator: Locator, startFrom?: Locator
   await expect(locator).toBeFocused();
 }
 
+async function openTimelineMoreFilters(form: Locator) {
+  const more = form.locator(".tl-timeline-more-filters");
+  if ((await more.getAttribute("open")) === null) {
+    await more.getByText("More filters", { exact: true }).click();
+  }
+  await expect(more.getByLabel("Request or job ID", { exact: true })).toBeVisible();
+  return more;
+}
+
+async function openRecordHistoryFromLookup(
+  page: Page,
+  recordId: string,
+  { keyboard = false } = {},
+) {
+  const summary = page.locator(".tl-timeline-record-lookup summary");
+  if (keyboard) {
+    await summary.scrollIntoViewIfNeeded();
+    await focusByKeyboard(page, summary);
+    await expectNonObscuredFocused(summary, page);
+    await page.keyboard.press("Enter");
+  } else {
+    await summary.click();
+  }
+
+  const form = page.locator("#tl-record-lookup");
+  await expect(form).toBeVisible();
+  await form.getByLabel("Table", { exact: true }).selectOption(rowTable);
+  const record = form.getByLabel("Record id", { exact: true });
+  await record.fill(recordId);
+  const submit = form.getByRole("button", { name: "Open record history" });
+  if (keyboard) {
+    await focusByKeyboard(page, submit, record);
+    await expectNonObscuredFocused(submit, page);
+    await page.keyboard.press("Enter");
+  } else {
+    await submit.click();
+  }
+  await expectPath(page, `/audit/rows/${rowTable}/${recordId}`);
+  await expectLiveViewConnected(page);
+  return new URL(page.url());
+}
+
 async function measureMountedContentAtWidths(
   page: Page,
   owner: Locator,
@@ -538,8 +580,9 @@ test.describe("operator earned-flow browser UAT", () => {
       await filters.locator("#filter-from").fill(investigationFrom);
       await filters.locator("#filter-to").fill(investigationTo);
       await filters.locator("#filter-table").fill(rowTable);
-      await filters.locator("#filter-correlation-id").fill(closeCorrelation);
-      await filters.locator("#filter-correlation-id").press("Enter");
+      const more = await openTimelineMoreFilters(filters);
+      await more.getByLabel("Request or job ID", { exact: true }).fill(closeCorrelation);
+      await filters.getByRole("button", { name: "Apply", exact: true }).click();
       await expect(page).toHaveURL(new URL(timelineUrl, page.url()).toString());
       await expectLiveViewConnected(page);
     } else {
@@ -554,7 +597,6 @@ test.describe("operator earned-flow browser UAT", () => {
     await expect(page.locator("#filter-correlation-id")).toHaveValue(closeCorrelation);
 
     const selectedRow = page.getByTestId("timeline-row")
-      .filter({ hasText: closeCorrelation })
       .filter({ hasText: rowTable });
     await expect(selectedRow).toHaveCount(1);
     await expect(selectedRow).toContainText("INSERT");
@@ -609,7 +651,7 @@ test.describe("operator earned-flow browser UAT", () => {
         [
           ".tl-detail-header__title",
           ".tl-detail-header__meta .tl-kv__row",
-          ".tl-change__op",
+          ".tl-change__heading",
           ".tl-change__table",
           ".tl-kv__key",
           ".tl-diff__axis-label",
@@ -767,29 +809,19 @@ test.describe("operator earned-flow browser UAT", () => {
         await expect(page.locator(selector)).toHaveValue(expected);
       }
       const restoredRow = page.getByTestId("timeline-row")
-        .filter({ hasText: closeCorrelation })
         .filter({ hasText: rowTable });
       await expect(restoredRow).toHaveCount(1);
 
       if (currentJourney) {
-        const rowHistoryLink = restoredRow.getByTestId("timeline-row-history-link");
-        const rowHistoryHref = await rowHistoryLink.getAttribute("href");
-        expect(rowHistoryHref).not.toBeNull();
-        const rowHistoryUrl = new URL(rowHistoryHref!, page.url());
-        expect(rowHistoryUrl.pathname).toBe(`/audit/rows/${rowTable}/${replyChange.table_pk.id}`);
+        const rowHistoryUrl = await openRecordHistoryFromLookup(page, replyChange.table_pk.id, {
+          keyboard: true,
+        });
         expect(rowHistoryUrl.searchParams.get("origin")).toBe("timeline");
         for (const key of ["from", "to", "table", "correlation_id"] as const) {
           expect(rowHistoryUrl.searchParams.get(key)).toBe(
             new URL(timelineUrl, page.url()).searchParams.get(key),
           );
         }
-        await focusByKeyboard(page, rowHistoryLink, page.locator("#filter-correlation-id"));
-        await expectNonObscuredFocused(rowHistoryLink, page);
-        await rowHistoryLink.click();
-        await expectPath(page, rowHistoryUrl.pathname);
-        await expect(page).toHaveURL(rowHistoryUrl.toString());
-        await expectLiveViewConnected(page);
-
         const rowHistoryDrawer = page.getByTestId("row-history-drawer");
         const rowHistoryDialog = rowHistoryDrawer.getByRole("dialog", { name: /Row history/ });
         await expect(rowHistoryDrawer).toBeVisible();
@@ -866,6 +898,7 @@ test.describe("operator earned-flow browser UAT", () => {
       const restoredRow = page.getByTestId("timeline-row")
         .filter({ hasText: closeCorrelation })
         .filter({ hasText: rowTable });
+      // The historical capture half runs against the archived Timeline shortcut.
       const historyLink = restoredRow.getByTestId("timeline-row-history-link");
       const historyHref = await historyLink.getAttribute("href");
       expect(historyHref).not.toBeNull();
@@ -962,22 +995,7 @@ test.describe("operator earned-flow browser UAT", () => {
     await expectPath(page, "/audit/timeline");
     await expectLiveViewConnected(page);
 
-    const lookup = page.locator(".tl-timeline-record-lookup");
-    await lookup.locator("summary").click();
-    const form = page.locator("#tl-record-lookup");
-    await expect(form).toBeVisible();
-    await expect(form.getByLabel("Table")).toBeVisible();
-    await expect(form.getByLabel("Record id")).toBeVisible();
-    await form
-      .locator('select[name="record_lookup[table]"]')
-      .selectOption(rowTable);
-    await form
-      .locator('input[name="record_lookup[record_id]"]')
-      .fill(ticketReplyRecordId);
-    await form.getByRole("button", { name: "Open record history" }).click();
-
-    await expectPath(page, `/audit/rows/${rowTable}/${ticketReplyRecordId}`);
-    const rowHistoryUrl = new URL(page.url());
+    const rowHistoryUrl = await openRecordHistoryFromLookup(page, ticketReplyRecordId);
     expect(rowHistoryUrl.searchParams.get("origin")).toBe("timeline");
     const committedFrom = rowHistoryUrl.searchParams.get("from");
     const committedTo = rowHistoryUrl.searchParams.get("to");
@@ -1014,6 +1032,7 @@ test.describe("operator earned-flow browser UAT", () => {
   test("Timeline-origin row history preserves committed filters and safe return", async ({
     page,
   }) => {
+    const ticketReplyRecordId = await discoverTicketReplyRecordId(page);
     const from = "2020-01-01T00:00";
     const to = "2099-01-01T00:00";
     await page.goto(
@@ -1021,23 +1040,12 @@ test.describe("operator earned-flow browser UAT", () => {
     );
     await expectLiveViewConnected(page);
 
-    const rowHistoryLink = page
-      .getByTestId("timeline-row")
-      .filter({ hasText: rowTable })
-      .first()
-      .getByTestId("timeline-row-history-link");
-    await expect(rowHistoryLink).toBeVisible();
-    const href = await rowHistoryLink.getAttribute("href");
-    expect(href).not.toBeNull();
-    const rowHistoryUrl = new URL(href!, page.url());
+    const rowHistoryUrl = await openRecordHistoryFromLookup(page, ticketReplyRecordId);
     expect(rowHistoryUrl.searchParams.get("origin")).toBe("timeline");
     expect(rowHistoryUrl.searchParams.get("from")).toBe(from);
     expect(rowHistoryUrl.searchParams.get("to")).toBe(to);
     expect(rowHistoryUrl.searchParams.get("table")).toBe(rowTable);
 
-    await rowHistoryLink.click();
-    await expectPath(page, rowHistoryUrl.pathname);
-    await expectLiveViewConnected(page);
     const drawer = page.getByTestId("row-history-drawer");
     await expect(drawer).toBeVisible();
 
@@ -1080,6 +1088,7 @@ test.describe("operator earned-flow browser UAT", () => {
         timeout: 30_000,
       });
 
+      const ticketReplyRecordId = await discoverTicketReplyRecordId(page);
       await page.goto(
         new URL(
           `/audit/timeline?table=${encodeURIComponent(rowTable)}&correlation_id=${encodeURIComponent(closeCorrelation)}`,
@@ -1090,13 +1099,7 @@ test.describe("operator earned-flow browser UAT", () => {
       const zoom = await setAndReadTabZoom(context, page);
       expect(zoom.zoomFactor).toBe(2);
 
-      const rowHistoryLink = page
-        .getByTestId("timeline-row")
-        .filter({ hasText: rowTable })
-        .first()
-        .getByTestId("timeline-row-history-link");
-      await expect(rowHistoryLink).toBeVisible();
-      await rowHistoryLink.click();
+      await openRecordHistoryFromLookup(page, ticketReplyRecordId);
       await expect(page.getByTestId("row-history-drawer")).toBeVisible();
       const drawerZoom = await setAndReadTabZoom(context, page);
       expect(drawerZoom.tabId).toBe(zoom.tabId);
@@ -1170,9 +1173,11 @@ test.describe("operator earned-flow browser UAT", () => {
     await expectLiveViewConnected(page);
 
     const form = page.locator("#timeline-filters");
-    await form.getByLabel("From", { exact: true }).fill("2020-01-01T00:00");
-    await form.getByLabel("To", { exact: true }).fill("2099-01-01T00:00");
-    await form.getByLabel("Correlation ID", { exact: true }).fill(closeCorrelation);
+    await form.getByLabel("From (UTC)", { exact: true }).fill("2020-01-01T00:00");
+    await form.getByLabel("To (UTC)", { exact: true }).fill("2099-01-01T00:00");
+    const more = await openTimelineMoreFilters(form);
+    const requestId = more.locator("#filter-correlation-id");
+    await requestId.fill(closeCorrelation);
     await form.getByRole("button", { name: "Apply", exact: true }).click();
 
     await expect
@@ -1184,13 +1189,10 @@ test.describe("operator earned-flow browser UAT", () => {
     await expect
       .poll(() => new URL(page.url()).searchParams.get("correlation_id"))
       .toBe(closeCorrelation);
-    await expect(form.getByLabel("Correlation ID", { exact: true })).toHaveValue(closeCorrelation);
-    await expect(
-      page
-        .getByTestId("timeline-row")
-        .filter({ has: page.locator(`[data-tl-copy="${closeCorrelation}"]`) })
-        .first(),
-    ).toBeVisible();
+    await expect(requestId).toHaveValue(closeCorrelation);
+    await expect(requestId).toBeVisible();
+    await expect(page.locator(".tl-filter-summary")).toContainText(closeCorrelation);
+    await expect(page.getByTestId("timeline-row").filter({ hasText: rowTable }).first()).toBeVisible();
 
     // Correlation-only URLs span all dates, which matters when a request and
     // its async work are separated in time. Keep that distinct from the
@@ -1203,12 +1205,8 @@ test.describe("operator earned-flow browser UAT", () => {
     expect(allDatesUrl.searchParams.has("from")).toBe(false);
     expect(allDatesUrl.searchParams.has("to")).toBe(false);
     await expect(page.locator(".tl-filter-summary")).toContainText("All dates");
-    await expect(
-      page
-        .getByTestId("timeline-row")
-        .filter({ has: page.locator(`[data-tl-copy="${closeCorrelation}"]`) })
-        .first(),
-    ).toBeVisible();
+    await expect(page.locator(".tl-filter-summary")).toContainText(closeCorrelation);
+    await expect(page.getByTestId("timeline-row").filter({ hasText: rowTable }).first()).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
 
@@ -1222,15 +1220,15 @@ test.describe("operator earned-flow browser UAT", () => {
     );
     await expectLiveViewConnected(page);
 
-    await expect(page.locator("#filter-correlation-id")).toHaveValue(
-      closeCorrelation,
-    );
+    const more = page.locator("#timeline-filters .tl-timeline-more-filters");
+    await expect(more.getByLabel("Request or job ID", { exact: true })).toHaveValue(closeCorrelation);
+    await expect(more.getByLabel("Request or job ID", { exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: /^More filters(?: \d+)?$/i }).click();
-    const filterDrawer = page.getByRole("dialog", { name: "Filters and handoff" });
-    await expect(filterDrawer).toBeVisible();
+    await page.getByRole("button", { name: "Search tools", exact: true }).click();
+    const tools = page.getByRole("dialog", { name: "Search tools" });
+    await expect(tools).toBeVisible();
 
-    const carry = filterDrawer.getByRole("link", { name: "Carry to Exports" });
+    const carry = tools.getByRole("link", { name: "Carry to Exports" });
     await expect(carry).toBeVisible();
     await expect(carry).toHaveAttribute("href", /\/audit\/exports\?/);
     await carry.click();

@@ -85,6 +85,26 @@ function timelineUrl(params: TimelineParams = {}) {
   return `/audit/timeline?${search.toString()}`;
 }
 
+function moreTimelineFilters(page: Page) {
+  return page.locator("#timeline-filters .tl-timeline-more-filters");
+}
+
+async function openTimelineFilters(page: Page) {
+  const details = moreTimelineFilters(page);
+  if ((await details.getAttribute("open")) === null) {
+    await details.locator("summary", { hasText: /^More filters$/ }).click();
+  }
+  await expect(details).toHaveAttribute("open", "");
+  return details;
+}
+
+async function closeTimelineFilters(details: Locator) {
+  if ((await details.getAttribute("open")) !== null) {
+    await details.locator("summary", { hasText: /^More filters$/ }).click();
+    await expect(details).not.toHaveAttribute("open", "");
+  }
+}
+
 async function expectLiveViewConnected(page: Page) {
   const liveRoot = page.locator("[data-phx-main]").first();
   if ((await liveRoot.count()) > 0) {
@@ -183,11 +203,13 @@ async function expectTimelineWorkflow(page: Page, viewportWidth: number) {
   const form = page.locator("#timeline-filters");
   await expect(form).toBeVisible();
 
-  for (const label of ["From", "To", "Table", "Correlation ID"]) {
+  for (const label of ["From (UTC)", "To (UTC)", "Table", "Actor kind", "Actor ID"]) {
     await expect(form.getByLabel(label, { exact: true })).toBeVisible();
   }
 
-  await expect(page.getByRole("button", { name: /^More filters(?: \d+)?$/i })).toBeVisible();
+  await expect(moreTimelineFilters(page).locator("summary")).toHaveText("More filters");
+  await expect(moreTimelineFilters(page)).not.toHaveAttribute("open", "");
+  await expect(page.getByRole("button", { name: "Search tools", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Reset to last 24h" })).toBeVisible();
   await expect(
     form.getByRole("button", { name: "Apply", exact: true }),
@@ -210,9 +232,9 @@ async function expectTimelineWorkflow(page: Page, viewportWidth: number) {
       filtersWidth: element.getBoundingClientRect().width,
     };
   });
-  const columns = viewportWidth >= 1280 && filtersLayout.availableWidth > 812
+  const columns = viewportWidth >= 1280 && filtersLayout.availableWidth > 892
     ? 4
-    : filtersLayout.availableWidth >= 480 && (viewportWidth >= 768 || filtersLayout.availableWidth <= 812)
+    : filtersLayout.availableWidth >= 480 && (viewportWidth >= 768 || filtersLayout.availableWidth <= 892)
       ? 2
       : 1;
   expect(filtersLayout.columns).toBe(columns);
@@ -271,62 +293,59 @@ async function expectTimelineWorkflow(page: Page, viewportWidth: number) {
 }
 
 async function expectDrawerFocusReturn(page: Page, viewportWidth: number) {
-  const filtersButton = page.getByRole("button", { name: /^More filters(?: \d+)?$/i });
+  const filtersButton = page.getByRole("button", { name: "Search tools", exact: true });
   await filtersButton.click();
 
-  const drawer = page.getByRole("dialog", { name: "Filters and handoff" });
+  const drawer = page.getByRole("dialog", { name: "Search tools" });
   await expect(drawer).toBeVisible();
   await expectBoxWithinViewport(drawer, viewportWidth);
-  await expect(drawer.getByLabel("Schema")).toBeVisible();
-  await expect(drawer.getByLabel("Actor kind")).toBeVisible();
-  await expect(drawer.getByLabel("Actor id")).toBeVisible();
-  await expect(drawer.getByRole("button", { name: "Apply filters" })).toBeVisible();
+  await expect(drawer.getByLabel("Schema", { exact: true })).toHaveCount(0);
+  await expect(drawer.getByLabel("Request or job ID", { exact: true })).toHaveCount(0);
   await expect(drawer.getByRole("link", { name: "Carry to Exports" })).toBeVisible();
   await expect(drawer.getByRole("button", { name: "Export changes" })).toBeVisible();
 
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
   await expectFocused(filtersButton);
+  const details = await openTimelineFilters(page);
+  await expectBoxWithinViewport(details.getByLabel("Schema", { exact: true }), viewportWidth);
+  await expectBoxWithinViewport(details.getByLabel("Request or job ID", { exact: true }), viewportWidth);
   await expectNoHorizontalOverflow(page);
+  await closeTimelineFilters(details);
 }
 
 async function expectFullValueCopy(page: Page, proof: CorrelatedPost) {
-  const correlationCopy = page
-    .locator(
-      `[aria-label="Copy correlation id"][data-tl-copy="${proof.correlation}"]`,
-    )
-    .first();
+  const row = page.getByTestId("timeline-row").filter({ hasText: proof.table });
+  await expect(row).toHaveCount(1);
+  const actorCopy = row.getByRole("button", { name: "Copy actor ref" });
+  const actorRef = await actorCopy.isVisible() ? await actorCopy.getAttribute("data-tl-copy") : null;
+  if (actorRef) expect(actorRef).toMatch(/\S+\/\S+/);
+  await expect(row.getByRole("button", { name: "Copy request or job ID" })).toHaveCount(0);
+
+  const sourceUrl = page.url();
+  await row.getByTestId("transaction-link").click();
+  const header = page.locator(".tl-transaction__detail-header");
+  const correlationCopy = header.getByRole("button", { name: "Copy request or job ID" });
   await expect(correlationCopy).toBeVisible();
   await expect(correlationCopy).toHaveAttribute("data-tl-copy", proof.correlation);
-
-  const row = correlationCopy.locator(
-    "xpath=ancestor::*[@data-testid='timeline-row'][1]",
+  await expect(correlationCopy.locator("code.tl-secondary-ref")).toHaveAttribute(
+    "data-tl-copy",
+    proof.correlation,
   );
-  await expect(row).toBeVisible();
-
-  const correlationCode = row
-    .locator(`code.tl-secondary-ref[data-tl-copy="${proof.correlation}"]`)
-    .first();
-  await expect(correlationCode).toHaveAttribute("data-tl-copy", proof.correlation);
-
-  const actorCopy = row.getByRole("button", { name: "Copy actor ref" });
-  if (await actorCopy.isVisible()) {
-    const actorValue = await actorCopy.getAttribute("data-tl-copy");
-    expect(actorValue).toMatch(/\S+\/\S+/);
+  if (actorRef) {
+    await expect(header.getByRole("button", { name: "Copy actor ref" })).toHaveAttribute(
+      "data-tl-copy",
+      actorRef,
+    );
   }
 
-  const rowCopy = row.getByRole("button", { name: "Copy row id" });
-  if (await rowCopy.isVisible()) {
-    const copied = await rowCopy.getAttribute("data-tl-copy");
-    const visible = await rowCopy.locator("xpath=./code").getAttribute("data-tl-copy");
-    expect(copied).toBe(visible);
-    expect(copied).toMatch(/\S/);
-  }
+  await page.goBack();
+  await expect(page).toHaveURL(sourceUrl);
 }
 
 async function expectExportAnchorsUseCurrentQuery(page: Page, proof: CorrelatedPost) {
-  await page.getByRole("button", { name: /^More filters(?: \d+)?$/i }).click();
-  const drawer = page.getByRole("dialog", { name: "Filters and handoff" });
+  await page.getByRole("button", { name: "Search tools", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "Search tools" });
   await expect(drawer).toBeVisible();
 
   const carry = drawer.getByRole("link", { name: "Carry to Exports" });
@@ -367,23 +386,20 @@ async function expectExportAnchorsUseCurrentQuery(page: Page, proof: CorrelatedP
 }
 
 async function expectTimelineRouteTransition(page: Page, proof: CorrelatedPost) {
-  await page.goto(timelineUrl({ table: proof.table }));
-  const row = page
-    .getByTestId("timeline-row")
-    .filter({
-      has: page.locator(
-        `[aria-label="Copy correlation id"][data-tl-copy="${proof.correlation}"]`,
-      ),
-    })
-    .first();
-  await expect(row).toBeVisible();
-
-  const correlationPivot = row.locator('a[title="View correlated changes in Timeline"]').first();
-  await expect(correlationPivot).toBeVisible();
-  await correlationPivot.click();
-  await expect.poll(() => new URL(page.url()).pathname).toBe("/audit/timeline");
-  expect(new URL(page.url()).searchParams.get("correlation_id")).toBe(
-    proof.correlation,
+  await seedPaths(page);
+  const replyChange = page.getByTestId("transaction-change-row").filter({ hasText: rowTable });
+  const seededDrawer = replyChange.getByTestId("row-history-link");
+  await expect(seededDrawer).toBeVisible();
+  const drawerPath = new URL((await seededDrawer.getAttribute("href"))!, page.url()).pathname;
+  const recordPath = `/audit/rows/${drawerPath.split("/history/").at(-1)}`;
+  const rowId = decodeURIComponent(recordPath.split("/").at(-1)!);
+  await expect(replyChange.getByRole("button", { name: "Copy record ID", exact: true })).toHaveCount(0);
+  await seededDrawer.click();
+  const recordId = page.getByTestId("row-history-drawer").getByRole("button", { name: "Copy row id" });
+  await expect(recordId).toBeVisible();
+  await expect(recordId).toHaveAttribute(
+    "data-tl-copy",
+    rowId,
   );
 
   await page.goto(timelineUrl({ correlation: proof.correlation, table: proof.table }));
@@ -396,23 +412,36 @@ async function expectTimelineRouteTransition(page: Page, proof: CorrelatedPost) 
     page.locator(".tl-detail-header__title").filter({ hasText: /^Transaction / }),
   ).toBeVisible();
 
+  const correlationPivot = page.locator(".tl-transaction__detail-header").getByRole("link", {
+    name: "Open timeline",
+    exact: true,
+  });
+  await expect(correlationPivot).toBeVisible();
+  await correlationPivot.click();
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/audit/timeline");
+  const relatedQuery = new URL(page.url()).searchParams;
+  expect(relatedQuery.get("correlation_id")).toBe(proof.correlation);
+  expect(relatedQuery.get("table")).toBe(proof.table);
+  expect(relatedQuery.get("from")).toBe("2020-01-01T00:00");
+  expect(relatedQuery.get("to")).toBe("2099-01-01T00:00");
+
   await page.goto(timelineUrl({ table: rowTable }));
-  const historyRow = page
-    .getByTestId("timeline-row")
-    .filter({ has: page.getByTestId("timeline-row-history-link") })
-    .first();
-  await expect(historyRow).toBeVisible();
-  const rowHistory = historyRow.getByTestId("timeline-row-history-link").first();
-  await expect(rowHistory).toBeVisible();
-  const rowHistoryHref = await rowHistory.getAttribute("href");
-  expect(rowHistoryHref).toMatch(new RegExp(`/audit/rows/${rowTable}/[^?#/]+`));
-  await rowHistory.click();
-  await expect(page).toHaveURL(new RegExp(`/audit/rows/${rowTable}/[^?#/]+`));
+  await page.locator(".tl-timeline-record-lookup > summary").click();
+  const recordForm = page.locator("#tl-record-lookup");
+  await recordForm.locator('[name="record_lookup[table]"]').selectOption(rowTable);
+  await recordForm.locator('[name="record_lookup[record_id]"]').fill(rowId);
+  await recordForm.getByRole("button", { name: "Open record history", exact: true }).click();
+  await expect.poll(() => new URL(page.url()).pathname).toBe(recordPath);
   await expect(page.getByRole("heading", { name: "Row history", exact: true })).toBeVisible();
   await expect(
     page.locator(".tl-detail-header__title").filter({ hasText: new RegExp(`^${rowTable} /`) }),
   ).toBeVisible();
-  await expect(page.getByTestId("row-history-drawer")).toBeVisible();
+  const drawer = page.getByTestId("row-history-drawer");
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "Copy row id" })).toHaveAttribute(
+    "data-tl-copy",
+    rowId,
+  );
 
   await page.goto("/audit/actors/service_account/zendesk-sync");
   await expect(page.getByRole("heading", { name: "Actor activity", exact: true })).toBeVisible();
@@ -422,7 +451,7 @@ async function expectTimelineRouteTransition(page: Page, proof: CorrelatedPost) 
   await expect(page.getByRole("link", { name: "Open transaction" }).first()).toBeVisible();
 
   await page.goto(timelineUrl({ correlation: proof.correlation, table: proof.table }));
-  await page.getByRole("button", { name: /^More filters(?: \d+)?$/i }).click();
+  await page.getByRole("button", { name: "Search tools", exact: true }).click();
   await page.getByRole("link", { name: "Carry to Exports" }).click();
   await expect.poll(() => new URL(page.url()).pathname).toBe("/audit/exports");
   const url = new URL(page.url());
@@ -437,18 +466,19 @@ async function expectUrlRecovery(page: Page, proof: CorrelatedPost) {
   );
 
   await page.locator("#filter-table").fill(rowTable);
-  await page.locator("#filter-correlation-id").fill(proof.correlation);
-  await page.keyboard.press("Enter");
+  const details = await openTimelineFilters(page);
+  const requestId = details.getByLabel("Request or job ID", { exact: true });
+  const apply = page.locator("#timeline-filters").getByRole("button", { name: "Apply", exact: true });
+  await requestId.fill(proof.correlation);
+  await apply.press("Enter");
   await expect.poll(() => new URL(page.url()).searchParams.get("table")).toBe(rowTable);
   expect(new URL(page.url()).searchParams.get("correlation_id")).toBe(
     proof.correlation,
   );
 
-  await page.locator("#filter-correlation-id").fill("");
-  await page
-    .locator("#timeline-filters")
-    .getByRole("button", { name: "Apply", exact: true })
-    .click();
+  await openTimelineFilters(page);
+  await requestId.fill("");
+  await apply.click();
   await expect
     .poll(() => new URL(page.url()).searchParams.get("correlation_id"))
     .toBeNull();
@@ -457,9 +487,8 @@ async function expectUrlRecovery(page: Page, proof: CorrelatedPost) {
   await expect.poll(() => new URL(page.url()).searchParams.get("correlation_id")).toBe(
     proof.correlation,
   );
-  await expect(page.locator("#filter-correlation-id")).toHaveValue(
-    proof.correlation,
-  );
+  await expect(requestId).toBeVisible();
+  await expect(requestId).toHaveValue(proof.correlation);
 
   await page.goForward();
   await expect
@@ -478,11 +507,20 @@ async function expectKeyboardWorkflow(page: Page, proof: CorrelatedPost) {
   await expect(page.locator("#tl-main")).toBeFocused();
 
   const form = page.locator("#timeline-filters");
-  await tabTo(page, form.getByLabel("Correlation ID", { exact: true }), "Correlation ID");
   await tabTo(page, form.getByLabel("Table", { exact: true }), "Table");
-  await tabTo(page, form.getByLabel("From", { exact: true }), "From");
-  await tabTo(page, form.getByLabel("To", { exact: true }), "To");
-  await tabTo(page, page.getByRole("button", { name: /^More filters(?: \d+)?$/i }), "Filters");
+  await tabTo(page, form.getByLabel("Actor kind", { exact: true }), "Actor kind");
+  await tabTo(page, form.getByLabel("Actor ID", { exact: true }), "Actor ID");
+  await tabTo(page, form.getByLabel("From (UTC)", { exact: true }), "From (UTC)");
+  await tabTo(page, form.getByLabel("To (UTC)", { exact: true }), "To (UTC)");
+  const advanced = moreTimelineFilters(page);
+  await tabTo(page, advanced.locator("summary"), "More filters");
+  await expect(advanced).toHaveAttribute("open", "");
+  await page.keyboard.press("Space");
+  await expect(advanced).not.toHaveAttribute("open", "");
+  await page.keyboard.press("Space");
+  await expect(advanced).toHaveAttribute("open", "");
+  await tabTo(page, advanced.getByLabel("Schema", { exact: true }), "Schema");
+  await tabTo(page, advanced.getByLabel("Request or job ID", { exact: true }), "Request or job ID");
   await tabTo(
     page,
     page.getByRole("link", { name: "Reset to last 24h" }),
@@ -494,66 +532,45 @@ async function expectKeyboardWorkflow(page: Page, proof: CorrelatedPost) {
     "Apply",
   );
 
-  const row = page
-    .getByTestId("timeline-row")
-    .filter({ has: page.getByRole("button", { name: "Copy correlation id" }) })
-    .first();
+  const row = page.getByTestId("timeline-row").filter({ hasText: proof.table });
+  await expect(row).toHaveCount(1);
   await expect(row).toBeVisible();
-
   await tabTo(page, row.getByRole("button", { name: "Copy actor ref" }), "Copy actor ref");
-  await tabTo(page, row.getByRole("link", { name: "Actor timeline" }), "Actor timeline");
-  await tabTo(
-    page,
-    row.getByRole("button", { name: "Copy correlation id" }),
-    "Copy correlation id",
-  );
-  await tabTo(
-    page,
-    row.locator('a[title="View correlated changes in Timeline"]'),
-    "correlation Timeline pivot",
-  );
-
-  const rowCopy = row.getByRole("button", { name: "Copy row id" });
-  if (await rowCopy.isVisible()) {
-    await tabTo(page, rowCopy, "Copy row id");
-  }
-
   await tabTo(
     page,
     row.getByRole("link", { name: "Open transaction" }),
     "Open transaction",
   );
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Transaction", exact: true })).toBeVisible();
+  const header = page.locator(".tl-transaction__detail-header");
+  await tabTo(page, header.getByRole("button", { name: "Copy request or job ID" }), "Copy request or job ID");
+  await tabTo(page, header.getByRole("link", { name: "Open timeline", exact: true }), "Related changes");
 
   await page.goto(timelineUrl({ table: rowTable }));
-  const historyRow = page
-    .getByTestId("timeline-row")
-    .filter({ has: page.getByTestId("timeline-row-history-link") })
-    .first();
-  await expect(historyRow).toBeVisible();
-  await tabTo(
-    page,
-    historyRow.getByRole("link", { name: "Row history" }),
-    "Row history",
-  );
+  const lookup = page.locator(".tl-timeline-record-lookup > summary");
+  await tabTo(page, lookup, "Look up a record");
+  await page.keyboard.press("Enter");
+  const recordForm = page.locator("#tl-record-lookup");
+  await tabTo(page, recordForm.getByLabel("Table", { exact: true }), "Record table");
+  await tabTo(page, recordForm.getByLabel("Record id", { exact: true }), "Record ID");
 
   const older = page.getByRole("button", { name: "Older" });
   if ((await older.count()) > 0 && await older.isEnabled()) {
+    await page.getByTestId("timeline-row").last().getByTestId("transaction-link").focus();
     await tabTo(page, older, "Older pager");
   } else if ((await older.count()) > 0) {
     await expect(older).toBeDisabled();
   }
 
-  const filters = page.getByRole("button", { name: /^More filters(?: \d+)?$/i });
+  const filters = page.getByRole("button", { name: "Search tools", exact: true });
   await filters.focus();
   await page.keyboard.press("Enter");
-  const drawer = page.getByRole("dialog", { name: "Filters and handoff" });
+  const drawer = page.getByRole("dialog", { name: "Search tools" });
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole("button", { name: "Close", exact: true })).toBeFocused();
 
-  await tabTo(page, drawer.getByLabel("Schema"), "Schema");
-  await tabTo(page, drawer.getByLabel("Actor kind"), "Actor kind");
-  await tabTo(page, drawer.getByLabel("Actor id"), "Actor id");
-  await tabTo(page, drawer.getByRole("button", { name: "Apply filters" }), "Apply filters");
+  await tabTo(page, drawer.getByRole("link", { name: "Carry to Exports", exact: true }), "Carry to Exports");
 
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
@@ -618,34 +635,35 @@ test.describe("Timeline investigation flow browser proof", () => {
         await page.goto(timelineUrl({ table: "posts" }));
         await expectLiveViewConnected(page);
         const filters = page.locator("#timeline-filters");
-        const correlationInput = filters.getByLabel("Correlation ID", { exact: true });
+        const details = await openTimelineFilters(page);
+        const correlationInput = details.getByLabel("Request or job ID", { exact: true });
         await correlationInput.fill(correlation);
         await expect(correlationInput).toHaveValue(correlation);
+        await expectBoxWithinViewport(correlationInput, viewport.width);
         await filters.getByRole("button", { name: "Apply", exact: true }).click();
 
         await expect.poll(() => new URL(page.url()).searchParams.get("correlation_id")).toBe(correlation);
         await expect(correlationInput).toHaveValue(correlation);
+        await expect(correlationInput).toBeVisible();
+        await expectBoxWithinViewport(correlationInput, viewport.width);
         const activeFilter = page
-          .locator(".tl-filter-summary__filter")
+          .locator(".tl-filter-chip")
           .filter({ hasText: correlation });
         await expect(activeFilter).toBeVisible();
         await expect(activeFilter).toContainText(correlation);
         const filterCornerRadius = await activeFilter.evaluate((element) =>
           Number.parseFloat(getComputedStyle(element).borderTopLeftRadius),
         );
-        expect(filterCornerRadius).toBeLessThanOrEqual(4);
-        const matchingRows = page.getByTestId("timeline-row").filter({
-          has: page.locator(`[aria-label="Copy correlation id"][data-tl-copy="${correlation}"]`),
-        });
+        expect(filterCornerRadius).toBeLessThanOrEqual(6);
+        const matchingRows = page.getByTestId("timeline-row").filter({ hasText: "posts" });
         await expect(matchingRows).toHaveCount(1);
         await expect(matchingRows.first()).toBeVisible();
         await expect(page.locator(".tl-pager__range")).toContainText("Showing 1 of 1 matching changes");
         await expectNoHorizontalOverflow(page);
 
         for (const control of [
-          filters.getByLabel("From", { exact: true }),
-          filters.getByLabel("To", { exact: true }),
-          correlationInput,
+          filters.getByLabel("From (UTC)", { exact: true }),
+          filters.getByLabel("To (UTC)", { exact: true }),
           filters.getByRole("button", { name: "Apply", exact: true }),
           matchingRows.first().getByTestId("transaction-link"),
         ]) {
@@ -654,6 +672,47 @@ test.describe("Timeline investigation flow browser proof", () => {
       });
     });
   }
+
+  test("active filter chips remove only their matching filters", async ({ page }) => {
+    await login(page);
+
+    const query = new URLSearchParams({
+      from: "2026-05-26T14:00",
+      to: "2026-05-26T15:00",
+      table: "ticket_replies",
+      actor_kind: "user",
+      actor_id: "maya.chen@replydock.example",
+      correlation_id: "walk-acme-4521-close",
+    });
+
+    await page.goto(`/audit/timeline?${query.toString()}`);
+    await expectLiveViewConnected(page);
+
+    await page.getByRole("link", { name: "Remove request or job ID filter" }).click();
+    await expect.poll(() => new URL(page.url()).searchParams.has("correlation_id")).toBe(false);
+
+    let current = new URL(page.url());
+    expect(current.searchParams.has("correlation_id")).toBe(false);
+    expect(current.searchParams.get("table")).toBe("ticket_replies");
+    expect(current.searchParams.get("actor_kind")).toBe("user");
+    expect(current.searchParams.get("actor_id")).toBe("maya.chen@replydock.example");
+    expect(current.searchParams.get("from")).toBe("2026-05-26T14:00");
+    expect(current.searchParams.get("to")).toBe("2026-05-26T15:00");
+
+    await page.getByRole("link", { name: "Remove actor filter" }).click();
+    await expect.poll(() => new URL(page.url()).searchParams.has("actor_id")).toBe(false);
+    current = new URL(page.url());
+    expect(current.searchParams.has("actor_kind")).toBe(false);
+    expect(current.searchParams.has("actor_id")).toBe(false);
+    expect(current.searchParams.get("table")).toBe("ticket_replies");
+
+    await page.getByRole("link", { name: "Use the last 24 hours" }).click();
+    await expect.poll(() => new URL(page.url()).searchParams.has("from")).toBe(false);
+    current = new URL(page.url());
+    expect(current.searchParams.has("from")).toBe(false);
+    expect(current.searchParams.has("to")).toBe(false);
+    expect(current.searchParams.get("table")).toBe("ticket_replies");
+  });
 
   test("starts at the Timeline landing, applies a query, and opens its transaction", async ({
     page,
@@ -666,12 +725,11 @@ test.describe("Timeline investigation flow browser proof", () => {
     await expect(page.getByRole("heading", { name: "Timeline", exact: true, level: 1 })).toBeVisible();
 
     const filters = page.locator("#timeline-filters");
-    await filters.getByLabel("From", { exact: true }).fill("2020-01-01T00:00");
-    await filters.getByLabel("To", { exact: true }).fill("2099-01-01T00:00");
+    await filters.getByLabel("From (UTC)", { exact: true }).fill("2020-01-01T00:00");
+    await filters.getByLabel("To (UTC)", { exact: true }).fill("2099-01-01T00:00");
     await filters.getByLabel("Table", { exact: true }).fill(proof.table);
-    await filters
-      .getByLabel("Correlation ID", { exact: true })
-      .fill(proof.correlation);
+    const details = await openTimelineFilters(page);
+    await details.getByLabel("Request or job ID", { exact: true }).fill(proof.correlation);
     await filters.getByRole("button", { name: "Apply", exact: true }).click();
 
     await expect
@@ -685,14 +743,8 @@ test.describe("Timeline investigation flow browser proof", () => {
       proof.table,
     );
 
-    const matchingRow = page
-      .getByTestId("timeline-row")
-      .filter({
-        has: page.locator(
-          `[aria-label="Copy correlation id"][data-tl-copy="${proof.correlation}"]`,
-        ),
-      })
-      .first();
+    const matchingRow = page.getByTestId("timeline-row").filter({ hasText: proof.table });
+    await expect(matchingRow).toHaveCount(1);
     await expect(matchingRow).toBeVisible();
     await matchingRow.getByTestId("transaction-link").click();
 
@@ -715,14 +767,8 @@ test.describe("Timeline investigation flow browser proof", () => {
     await page.goto(appliedUrl);
 
     const table = page.locator("#filter-table");
-    const matchingRow = page
-      .getByTestId("timeline-row")
-      .filter({
-        has: page.locator(
-          `[aria-label="Copy correlation id"][data-tl-copy="${proof.correlation}"]`,
-        ),
-      })
-      .first();
+    const matchingRow = page.getByTestId("timeline-row").filter({ hasText: proof.table });
+    await expect(matchingRow).toHaveCount(1);
     await expect(matchingRow).toBeVisible();
     await expect(page.locator(".tl-pager__range")).toContainText(
       "Showing 1 of 1 matching changes",
@@ -843,7 +889,8 @@ test("Phase251 Timeline record lookup and actor lifecycle", async ({ page }) => 
   await page.locator("#filter-from").fill("2020-01-01T00:00");
   await page.locator("#filter-to").fill("2099-01-01T00:00");
   const correlation = "walk-acme-4521-close";
-  await page.locator("#filter-correlation-id").fill(correlation);
+  const details = await openTimelineFilters(page);
+  await details.getByLabel("Request or job ID", { exact: true }).fill(correlation);
   await page.locator("#timeline-filters").getByRole("button", { name: "Apply", exact: true }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get("correlation_id")).toBe(correlation);
   await page.reload();
@@ -863,8 +910,9 @@ test("Phase251 Timeline record lookup and actor lifecycle", async ({ page }) => 
   await page.locator(".tl-detail-header").getByRole("link", { name: "Open timeline", exact: true }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get("actor_kind")).toBe("service_account");
   expect(new URL(page.url()).searchParams.get("actor_id")).toBe("zendesk-sync");
-  const actorPivot = page.getByTestId("timeline-row").first().getByRole("link", { name: "Actor timeline", exact: true });
-  await expect(actorPivot).toHaveAttribute("href", "/audit/actors/service_account/zendesk-sync");
+  await page.getByTestId("timeline-row").first().getByTestId("transaction-link").click();
+  const actorPivot = page.locator('.tl-transaction__detail-header a[href="/audit/actors/service_account/zendesk-sync"]');
+  await expect(actorPivot).toBeVisible();
   await actorPivot.click();
   await expect(page.locator(".tl-detail-header__title")).toContainText("service_account actor");
 

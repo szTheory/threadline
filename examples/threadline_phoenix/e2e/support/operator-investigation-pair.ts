@@ -1291,14 +1291,12 @@ async function prepareMountedCheckpoint(
     }
   } else if (id === "row-history") {
     const row = target.pathname.match(/^\/audit\/rows\/([^/]+)\/([^/]+)$/)!;
-    const correlation = target.searchParams.get("correlation_id")!;
-    const selectedRow = page.getByTestId("timeline-row").filter({ hasText: correlation }).filter({ hasText: row[1]! });
-    const link = selectedRow.getByTestId("timeline-row-history-link");
-    const href = await link.getAttribute("href");
-    if (!href || new URL(href, page.url()).pathname !== target.pathname) {
-      throw new Error("Mounted first-class row route does not match the Timeline's rendered history link");
-    }
-    await link.click();
+    await page.locator(".tl-timeline-record-lookup summary").click();
+    const lookup = page.locator("#tl-record-lookup");
+    await lookup.locator('[name="record_lookup[table]"]').selectOption(decodeURIComponent(row[1]!));
+    await lookup.locator('[name="record_lookup[record_id]"]').fill(decodeURIComponent(row[2]!));
+    await lookup.getByRole("button", { name: "Open record history", exact: true }).click();
+    await page.waitForURL((url) => url.pathname === target.pathname);
     await page.waitForFunction(() => document.querySelector("[data-phx-main]")?.classList.contains("phx-connected") === true);
   }
 

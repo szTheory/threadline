@@ -28,7 +28,7 @@ const destinations = [
     path: "/audit/policy/redaction",
   },
   {
-    label: "Retention",
+    label: "Audit cleanup",
     testId: "operator-nav-retention",
     path: "/audit/policy/retention",
   },
@@ -135,16 +135,16 @@ test.describe("operator Timeline landing mobile UAT", () => {
     for (const savedSearch of savedSearches) {
       await page.goto(`/audit/timeline?${savedSearch.query}`);
       await expectLiveViewConnected(page);
-      await page.getByRole("button", { name: /^More filters(?: \d+)?$/i, exact: true }).click();
-      const filters = page.getByRole("dialog", { name: "Filters and handoff" });
-      await expect(filters).toBeVisible();
-      await filters
+      await page.getByRole("button", { name: "Search tools", exact: true }).click();
+      const tools = page.getByRole("dialog", { name: "Search tools" });
+      await expect(tools).toBeVisible();
+      await tools
         .locator("#save-view-form")
         .getByLabel("Saved search name")
         .fill(savedSearch.name);
-      await filters.getByRole("button", { name: "Save search", exact: true }).click();
+      await tools.getByRole("button", { name: "Save search", exact: true }).click();
       await expect(
-        filters.getByRole("button", {
+        tools.getByRole("button", {
           name: `Apply saved search ${savedSearch.name}`,
           exact: true,
         }),
@@ -164,12 +164,12 @@ test.describe("operator Timeline landing mobile UAT", () => {
     await expect(lookup.getByRole("button", { name: "Open record history" })).toBeVisible();
     await lookup.locator("summary").click();
 
-    await main.getByRole("button", { name: /^More filters/i }).click();
-    const filters = page.getByRole("dialog", { name: "Filters and handoff" });
+    await main.getByRole("button", { name: "Search tools", exact: true }).click();
+    const tools = page.getByRole("dialog", { name: "Search tools" });
     for (const { name } of savedSearches) {
-      await expect(filters.getByRole("button", { name: `Apply saved search ${name}`, exact: true })).toBeVisible();
+      await expect(tools.getByRole("button", { name: `Apply saved search ${name}`, exact: true })).toBeVisible();
     }
-    await filters.getByRole("button", { name: "Close", exact: true }).click();
+    await tools.getByRole("button", { name: "Close", exact: true }).click();
 
     await expectMobileLayoutViewport(page);
     await expectNoHorizontalOverflow(page);
