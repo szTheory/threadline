@@ -3674,7 +3674,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     html = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory)
 
     assert html =~ "every hour or when an administrator starts it"
-    assert html =~ "Next cleanup: Today, 1:00 PM UTC."
+    assert html =~ "Next cleanup: Today, 1:00 PM UTC"
     assert html =~ "until your developers turn it on"
     assert html =~ "next cleanup continues"
     assert html =~ "ask your developers to check the app logs"
