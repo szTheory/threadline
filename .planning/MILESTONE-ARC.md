@@ -18,26 +18,35 @@ gets a short milestone before UI work returns to the next job.
 | Midterm · rank after each slice | **Coverage readiness, Actor History, then targeted Retention and investigation follow-ups** | Coverage can connect selected-schema readiness and per-table findings to the correct next action. Actor History can connect a selected actor and window through a transaction and return to Timeline, including the scoped support lane. Retention already has good screen breadth. Add a walkthrough when it clarifies the consequential preview, confirm, or outcome decision. Promote an observed support blocker or a higher-impact job gap ahead of this order. |
 | Long term · advance on evidence | **A coherent Admin portfolio and deliberate host integration** | Continue curating real jobs and their shared production design system as the portfolio grows. Promote restore and pooling work on a bounded material failure, scale work on a representative measured bottleneck, and integrations on a concrete adopter job. Keep the [CLI/API proposal](seeds/SEED-261125-gbu-llm-agent-cli-and-api.md) dormant until a first job is explicitly selected. Preserve the 1.x storage contract and keep release and dependency maintenance in their existing lane. |
 
-### Open maintainer feedback, 2026-12-09 (Evidence first-review flow)
+### Open maintainer feedback, 2026-12-09 (Audit cleanup and Evidence first-review flow)
 
 Reviewing `/dev/storybook/user_flows/evidence_first_review` live, the maintainer
-found it confusing and has not yet formed a view on the whole flow. Open
-questions in their words: why are we looking at these audit cleanups, and what
-causes them? The flow opens at "check whether a cleanup finished" without saying
-why cleanups exist or what starts them (the configured retention period, a
-schedule, or a manual delete). The principle stated: every element on a page must
-serve the user flow, in clear, consistent, curated domain language.
+found it confusing: why look at audit cleanups at all, and what causes them?
+Their rules: every element must serve the user flow in curated domain language;
+the UI should be self-documenting, with at most one front-loaded sentence of
+explanation (see the curation convention).
 
-- Done in the working tree, uncommitted: the Audit cleanup link "Browse cleanup
-  evidence" is now "Saved cleanup results", and the step text says the Cleanup ID
-  does not open a result by itself.
-- Not done, needs a maintainer decision: a per-row link from a cleanup to its saved
-  result. Threadline does not link cleanup history to host-written Evidence
-  (`guides/domain-reference.md`), so it would need a public reference convention.
-- Pending: the maintainer will walk the existing flows and give more feedback.
-  Do not add speculative flows first. If context is the gap, the first candidate
-  is a short "why cleanups happen" lead-in on the cleanup step, curated into
-  `GLOSSARY.md`.
+Done in the working tree and committed locally:
+
+- Audit cleanup now has a lede that names the retention window and says what
+  starts a cleanup. The old "Browse cleanup evidence" header link is gone.
+- A "Saved results" section on the page shows the latest three results the
+  host saved for cleanups, with a "See all saved results" link. It appears only
+  when the host enables Evidence and does not link a result to a cleanup row,
+  because Threadline does not connect them (`guides/domain-reference.md`).
+- Three flows cover the jobs this screen serves: check that cleanups are
+  running, find out why old changes are missing, and start a cleanup by hand.
+
+Still open:
+
+- A per-row link from a cleanup to its saved result needs a public reference
+  convention for host-written cleanup evidence. This needs a maintainer decision.
+- The page does not list which records a cleanup deleted. The missing-history
+  flow says so. Decide whether the job needs more than counts.
+- The confirmation dialog for starting a cleanup exists only in the mounted
+  route, so the start-cleanup flow describes it without showing it.
+- Whether Audit cleanup deserves its current prominence in the navigation, given
+  that most operators never need it, has not been decided.
 
 ### Delivered v1.57 Evidence review scope
 
