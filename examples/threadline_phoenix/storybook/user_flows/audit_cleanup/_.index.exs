@@ -8,5 +8,4 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.AuditCleanup.Index do
 
   def entry("retention_start_cleanup"), do: [name: "Start an audit cleanup", index: 2]
   def entry("evidence_first_review"), do: [name: "Find the saved result for a cleanup", index: 3]
-  def entry("evidence_repeat_review"), do: [name: "Review the same evidence again", index: 4]
 end

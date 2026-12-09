@@ -111,7 +111,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            true <- Plug.Crypto.secure_compare(typed, canonical),
            :ok <- authorize_prune(socket),
            {:ok, _action} <- audit_prune(socket, canonical, preview.target),
-           :ok <- Pruner.trigger_if_target(preview.target) do
+           accepted when accepted in [:ok, {:ok, :already_active}] <-
+             Pruner.trigger_if_target(preview.target) do
         # The pruner acknowledges only after the queued row is persisted. Read it
         # back so the operator follows persisted state rather than a flash claim.
         Process.send_after(self(), :refresh, 500)
@@ -122,7 +123,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
          |> load_runs()
          |> assign(:prune_modal_open, false)
          |> assign(:prune_confirmation_error, nil)
-         |> put_flash(:info, "Prune request accepted. Follow its persisted status here.")}
+         |> put_flash(:info, accepted_message(accepted))}
       else
         {:error, :not_started} ->
           {:noreply,
@@ -308,6 +309,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       )
     end
 
+    defp accepted_message(:ok), do: "Prune request accepted. Follow its persisted status here."
+
+    defp accepted_message({:ok, :already_active}),
+      do: "A cleanup is already running, so no new one was started."
+
     defp preview_failed(socket), do: socket |> clear_preview() |> assign(:preview_state, :error)
 
     def handle_info(:load_runs, socket) do
@@ -360,6 +366,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               cleanup_mode={@cleanup_mode}
               show_deletion={@cleanup_mode not in [:off, :stopped]}
               interval_label={@interval_label}
+              next_run_label={@next_run_label}
               saved_results={@saved_results}
             >
               <:notice :if={Phoenix.Flash.get(@flash, :error) || Phoenix.Flash.get(@flash, :info)}>
@@ -604,12 +611,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp assign_cleanup_status(socket) do
       {window_label, mode} = cleanup_policy_status()
 
-      interval_label =
+      {interval_label, next_run_label} =
         with :scheduled <- mode,
-             {:ok, %{interval_ms: ms}} <- Pruner.schedule_snapshot() do
-          Presentation.interval_label(div(ms, 1000))
+             {:ok, %{interval_ms: ms} = schedule} <- Pruner.schedule_snapshot() do
+          {Presentation.interval_label(div(ms, 1000)),
+           schedule |> Map.get(:next_run_at) |> next_run_label()}
         else
-          _ -> nil
+          _ -> {nil, nil}
         end
 
       mode = if mode == :scheduled and is_nil(interval_label), do: :stopped, else: mode
@@ -618,7 +626,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> assign(:window_label, window_label)
       |> assign(:cleanup_mode, mode)
       |> assign(:interval_label, interval_label)
+      |> assign(:next_run_label, next_run_label)
     end
+
+    defp next_run_label(%DateTime{} = at), do: Presentation.human_time(at)
+    defp next_run_label(_), do: nil
 
     defp cleanup_policy_status do
       case Policy.resolve!(Application.get_env(:threadline, :retention) || []) do

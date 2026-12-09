@@ -1044,6 +1044,27 @@
     line-height: var(--tl-line-heading);
   }
 
+  /* A placeholder inside a section follows the section's own edge and spacing
+     (the section grid already gaps it), reads at table scale, and uses the same
+     hairline as the tables beside it. */
+  .tl-retention-section .tl-empty {
+    margin: 0;
+    padding: var(--tl-space-4);
+    border: 0;
+    background: var(--tl-color-surface-raised);
+    text-align: start;
+  }
+
+  .tl-retention-section .tl-empty__title {
+    margin-bottom: var(--tl-space-1);
+    font-size: var(--tl-font-size-body);
+    line-height: var(--tl-line-body);
+  }
+
+  .tl-retention-section .tl-empty__body {
+    font-size: var(--tl-font-size-dense);
+  }
+
   .tl-retention-section__description {
     max-inline-size: 65ch;
     margin: var(--tl-space-1) 0 0;

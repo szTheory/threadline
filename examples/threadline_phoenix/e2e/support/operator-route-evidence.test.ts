@@ -40,7 +40,6 @@ const requiredEvidenceStoryPaths = [
   "examples/threadline_phoenix/storybook/screens/evidence/long_reference.story.exs",
   "examples/threadline_phoenix/storybook/sections/saved_evidence.story.exs",
   "examples/threadline_phoenix/storybook/user_flows/audit_cleanup/evidence_first_review.story.exs",
-  "examples/threadline_phoenix/storybook/user_flows/audit_cleanup/evidence_repeat_review.story.exs",
 ] as const;
 type StoryCatalogInventory = {
   surfaces?: Array<{

@@ -681,6 +681,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       window_label: "30 days",
       cleanup_mode: :scheduled,
       interval_label: "hour",
+      next_run_label: "Today, 1:00 PM UTC",
       saved_results: nil,
       streamed: false,
       table_id: prefix,
@@ -697,7 +698,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       when mode in [:scheduled, :stopped, :off] do
     scene
     |> operations_retention()
-    |> Map.merge(%{cleanup_mode: mode, interval_label: if(mode == :scheduled, do: "hour")})
+    |> Map.merge(%{
+      cleanup_mode: mode,
+      interval_label: if(mode == :scheduled, do: "hour"),
+      next_run_label: if(mode == :scheduled, do: "Today, 1:00 PM UTC")
+    })
   end
 
   @doc """

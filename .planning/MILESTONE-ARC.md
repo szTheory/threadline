@@ -62,8 +62,9 @@ reviewer, support, adopting developer) and an adversarial review of the flows:
 - Cleanup evidence is hidden when the host has recorded none.
 - Flows in the Audit cleanup folder: check that cleanup is working (merged from
   two), find out why old changes are missing (claims corrected), start a cleanup,
-  and find the saved result for a cleanup. "Review the same evidence again" is
-  kept pending a decision to cut it; the review found its trigger invented.
+  and find the saved result for a cleanup. "Review the same evidence again" was
+  cut: its trigger ("a teammate shares a link") was invented and it reused the
+  first-review fixtures.
 
 Open, needs a decision (backend or public API): run rows store no cutoff,
 trigger (scheduled or manual) or actor, so "what did run X delete and how far

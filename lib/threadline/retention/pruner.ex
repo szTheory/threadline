@@ -7,6 +7,7 @@ defmodule Threadline.Retention.Pruner do
 
   alias Ecto.Adapters.SQL
   alias Threadline.Governance.RetentionRun
+  alias Threadline.Retention.Policy
   alias Threadline.StorageSchema
 
   @lock_key :erlang.phash2("threadline_retention_pruner")
@@ -54,7 +55,8 @@ defmodule Threadline.Retention.Pruner do
   end
 
   @doc false
-  # Read-only: how often the supervised pruner runs, for the operator surface.
+  # Read-only: how often the supervised pruner runs and when it next runs, for the
+  # operator surface. The next time is for this process and resets when it restarts.
   def schedule_snapshot do
     case Process.whereis(__MODULE__) do
       nil -> {:error, :not_started}
@@ -133,6 +135,7 @@ defmodule Threadline.Retention.Pruner do
      %{
        repo: repo,
        interval_ms: interval_ms,
+       next_run_at: next_run_at(interval_ms),
        sleep_ms: sleep_ms,
        storage_schema: storage_schema,
        storage_opts: storage_opts,
@@ -144,7 +147,7 @@ defmodule Threadline.Retention.Pruner do
   def handle_call(:target_snapshot, _from, state), do: {:reply, {:ok, target(state)}, state}
 
   def handle_call(:schedule_snapshot, _from, state),
-    do: {:reply, {:ok, %{interval_ms: state.interval_ms}}, state}
+    do: {:reply, {:ok, %{interval_ms: state.interval_ms, next_run_at: state.next_run_at}}, state}
 
   def handle_call({:prune_if_target, expected}, _from, state) do
     reply =
@@ -155,14 +158,24 @@ defmodule Threadline.Retention.Pruner do
 
   @impl true
   def handle_call(:prune, _from, state) do
-    {:reply, accept_or_coalesce(state), state}
+    reply =
+      case accept_or_coalesce(state) do
+        {:ok, :already_active} -> :ok
+        other -> other
+      end
+
+    {:reply, reply, state}
   end
 
   @impl true
   def handle_info(:run_purge, state) do
-    _ = accept_or_coalesce(state)
+    # A scheduled tick while retention is turned off would only record a failed
+    # "disabled" run every interval. An invalid policy still runs so that failure
+    # is recorded where the operator can see it.
+    unless retention_turned_off?(), do: accept_or_coalesce(state)
+
     schedule_next(state.interval_ms)
-    {:noreply, state}
+    {:noreply, %{state | next_run_at: next_run_at(state.interval_ms)}}
   end
 
   def handle_info({:execute, run_id}, state) do
@@ -235,7 +248,7 @@ defmodule Threadline.Retention.Pruner do
         :ok
 
       {:ok, {:active, _run}} ->
-        :ok
+        {:ok, :already_active}
 
       {:error, _reason} ->
         {:error, :unavailable}
@@ -247,6 +260,15 @@ defmodule Threadline.Retention.Pruner do
       )
 
       {:error, :unavailable}
+  end
+
+  defp retention_turned_off? do
+    match?(
+      %Policy{enabled: false},
+      Policy.resolve!(Application.get_env(:threadline, :retention) || [])
+    )
+  rescue
+    _error -> false
   end
 
   defp execute_when_lock_available(repo, run_id, sleep_ms, storage_schema, storage_opts) do
@@ -326,6 +348,10 @@ defmodule Threadline.Retention.Pruner do
 
   defp acceptance_lock_key(storage_schema) do
     :erlang.phash2({@acceptance_lock_prefix, storage_schema})
+  end
+
+  defp next_run_at(interval_ms) do
+    DateTime.utc_now() |> DateTime.add(interval_ms, :millisecond) |> DateTime.truncate(:second)
   end
 
   defp schedule_next(interval_ms) do

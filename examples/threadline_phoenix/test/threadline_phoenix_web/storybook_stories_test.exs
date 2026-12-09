@@ -3674,9 +3674,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     html = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory)
 
     assert html =~ "every hour or when an administrator starts it"
+    assert html =~ "Next cleanup: Today, 1:00 PM UTC."
     assert html =~ "Cleanup is off, so Threadline is not deleting audit history."
     assert html =~ "next cleanup continues"
-    refute html =~ "Estimate deletions"
+    assert html =~ "ask your developers to check the app logs"
   end
 
   test "Audit cleanup flows each cover one job with static, source-bound copy" do
@@ -3780,8 +3781,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     static_flows = [
-      ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory,
-      ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory
+      ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory
     ]
 
     for html <-
@@ -3798,9 +3798,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     for {story, prefixes} <- [
           {ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory,
-           ["evidence-first-select", "evidence-first-history"]},
-          {ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory,
-           ["evidence-repeat-latest", "evidence-repeat-history", "evidence-repeat-return"]}
+           ["evidence-first-select", "evidence-first-history"]}
         ] do
       html = render_story(story)
       ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()

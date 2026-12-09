@@ -34,6 +34,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       doc: "How often scheduled cleanup runs, such as `hour`; only used when scheduled"
     )
 
+    attr(:next_run_label, :string,
+      default: nil,
+      doc:
+        "When the next scheduled cleanup runs, such as `Today, 3:00 PM UTC`; only used when scheduled"
+    )
+
     attr(:saved_results, :map,
       default: nil,
       doc:
@@ -56,7 +62,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <% :stopped -> %>
                 Cleanup isn't running, so Threadline is not deleting audit history. Your app needs to start the cleanup job.
               <% :scheduled -> %>
-                Threadline deletes audit history older than {@window_label || "your retention period"}, every {@interval_label} or when an administrator starts it.
+                Threadline deletes audit history older than {@window_label || "your retention period"}, every {@interval_label} or when an administrator starts it.<span :if={@next_run_label}> Next cleanup: {@next_run_label}.</span>
               <% _ -> %>
                 Threadline deletes audit history older than {@window_label || "your retention period"}, on a schedule or when an administrator starts it.
             <% end %>
@@ -212,7 +218,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       <span :if={run.status == "failed"} class="tl-hint">{failure_summary(run)}</span>
                     </div>
                   </:col>
-                  <:col :let={{_dom_id, run}} label="Rows deleted">{count_label(run)}</:col>
+                  <:col :let={{_dom_id, run}} label="Rows deleted">
+                    <%= if is_nil(run.deleted_count) and run.status not in ["pending", "queued"] do %>
+                      <span aria-hidden="true">—</span><span class="tl-sr-only">No deletion count recorded</span>
+                    <% else %>
+                      {count_label(run)}
+                    <% end %>
+                  </:col>
                   <:col :let={{_dom_id, run}} label="Cleanup ID">
                     <UI.Display.ref
                       value={"retention_run/#{run.id}"}

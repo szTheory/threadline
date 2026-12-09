@@ -131,6 +131,26 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     describe "retention history live view" do
+      test "confirming while a cleanup is already running says no new one was started", %{
+        conn: conn
+      } do
+        {:ok, view, _html} = live_retention(conn)
+        render_click(view, "preview_retention", %{})
+        render_async(view)
+        render_click(view, "open_prune_modal", %{})
+
+        Repo.insert!(
+          %RetentionRun{status: "running", started_at: DateTime.utc_now()},
+          repo_opts()
+        )
+
+        html = render_submit(form(view, "form[phx-submit=prune_now]"), %{confirm: "default"})
+
+        assert html =~ "A cleanup is already running, so no new one was started."
+        refute html =~ "Prune request accepted"
+        assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 1
+      end
+
       test "Phase252 matching preview confirms against the same worker target", %{conn: conn} do
         {:ok, view, _html} = live_retention(conn)
         actions = Repo.aggregate(AuditAction, :count, :id, repo_opts())
@@ -1221,6 +1241,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ "Threadline deletes audit history older than 90 days"
         assert html =~ "every day or when an administrator starts it"
+        assert html =~ "Next cleanup:"
         refute html =~ "on a schedule"
       end
 

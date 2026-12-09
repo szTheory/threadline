@@ -18,6 +18,8 @@ Links inside compact tables now use the table text size instead of the body size
 
 Retention tables share one fixed column grid so stacked tables (Recent cleanups, Cleanup evidence) line up. This adds the fixed layout and three column widths to `tl-table--retention`.
 
+Placeholders inside a retention section no longer carry the base empty-state margin or heading-size centered title. They align to the section edge, use table-scale type and the same hairline as the tables. The change is scoped to `tl-retention-section`; the shared empty-state rules are unchanged.
+
 ## Updating
 
 Only an intentional change to the rendered CSS may update this file. Phase 239 changed decorative Home card kickers from accent styling to neutral tokens, as required by the approved UI contract. That historical responsive follow-up retained the 32px Home lead on mobile, wrapped long active-filter values in a compact rectangular treatment, and kept Timeline fact cards at two columns on tablet before restoring three columns on wide desktop. The current Phase251 heading change supersedes that historical 32px exception. Phase 240 keeps row-history and investigation evidence immediate and puts clipboard status in normal flow so success and recovery messages do not cover values or controls.

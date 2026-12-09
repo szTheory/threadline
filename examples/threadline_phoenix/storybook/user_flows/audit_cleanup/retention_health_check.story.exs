@@ -48,7 +48,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory do
         <header>
           <h2 id="retention-health-title-working" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#retention-health-step-working">Cleanup is working</a></h2>
           <p class="psb-user-flow__description">
-            The line under the title gives the retention period and how often cleanup runs.
+            The line under the title gives the retention period, how often cleanup runs and when the next one is due.
             The newest row is the latest cleanup: <strong>Completed</strong> means it finished.
           </p>
         </header>
@@ -59,10 +59,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory do
         <header>
           <h2 id="retention-health-title-failed" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#retention-health-step-failed">A cleanup failed</a></h2>
           <p class="psb-user-flow__description">
-            A failed row says why and what to do next. Old history keeps piling up until a cleanup finishes.
+            A failed row says why. Rows already deleted stay deleted, and the next cleanup continues where it stopped.
+            An administrator can start one now. If cleanups keep failing, ask your developers to check the app logs.
           </p>
         </header>
-        <RetentionPreview.screen scene={@failed} show_deletion={false} />
+        <RetentionPreview.screen scene={@failed} />
       </section>
 
       <section id="retention-health-step-off" class="psb-user-flow__step" aria-labelledby="retention-health-title-off">
