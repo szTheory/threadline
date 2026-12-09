@@ -79,7 +79,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <div>
               <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Saved results</h2>
               <p :if={@saved_results.state == :loaded} class="tl-retention-section__description">
-                Kept on purpose. Not every cleanup has one.
+                Recorded by your app's own code, not by the cleanup itself.
               </p>
             </div>
             <UI.Actions.link
@@ -94,7 +94,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <% :loaded -> %>
               <div class="tl-table-wrap" data-testid="retention-saved-results">
                 <UI.Data.data_table
-                  class="tl-table--retention tl-table--compact"
+                  class="tl-table--retention tl-table--compact tl-table--sticky"
                   rows={@saved_results.rows}
                   row_id={fn row -> "retention-saved-#{row.id}" end}
                 >
@@ -130,7 +130,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <% :empty -> %>
               <UI.Data.empty_state variant="never" role="status">
                 <:title>No saved results</:title>
-                Cleanups don't save one automatically.
+                Your app's code hasn't recorded one yet.
               </UI.Data.empty_state>
             <% :error -> %>
               <UI.Data.error_state>
