@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 milestone: v1.57
 milestone_name: Evidence review
 status: Awaiting maintainer design review
-stopped_at: Milestone v1.57 is complete and archived locally. The live PhoenixStorybook design-feedback handoff is next; no successor milestone is selected.
-last_updated: "2026-12-08T16:25:38.198Z"
+stopped_at: Paused after v1.57 design follow-up. Resume by reviewing outstanding Evidence and Audit cleanup changes and restoring the local Storybook for design review.
+last_updated: "2026-12-09T18:46:27.948Z"
 last_activity: 2026-12-08
 last_activity_desc: Milestone v1.57 completed and archived
-state_head: 752baeb2905f051d47ef1cce995eab9d5035ffcb
+state_head: c4afdf8cd372f1c8da028de26f6d53143fdf9edf
 progress:
   total_phases: 1
   completed_phases: 1
@@ -123,9 +123,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-08
+Last session: 2026-12-09T18:46:27.933Z
 
-Stopped at: v1.57 Evidence review is complete and archived locally. Open the live PhoenixStorybook review handoff, capture design feedback, and then re-rank candidates. No successor milestone is selected.
+Stopped at: Paused after v1.57 design follow-up. Resume by reviewing outstanding Evidence and Audit cleanup changes and restoring the local Storybook for design review.
 
 Resume from the [milestone assessment](threads/2026-12-07-milestone-next-step-v1.57-assessment.md),
 [selection note](research/2026-12-07-evidence-review-milestone-selection.md),
