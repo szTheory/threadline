@@ -230,7 +230,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                         {count_label(run)}
                       </span>
                       <span :if={run.cutoff_at} class="tl-hint">
-                        older than <time datetime={Presentation.exact_time(run.cutoff_at)} title={Presentation.exact_time(run.cutoff_at)}>{Presentation.human_time(run.cutoff_at)}</time>
+                        from before <time datetime={Presentation.exact_time(run.cutoff_at)} title={Presentation.exact_time(run.cutoff_at)}>{cutoff_date_label(run)}</time>
                       </span>
                     </div>
                   </:col>
@@ -276,13 +276,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp safe_failure_category("Abandoned"), do: "abandoned"
     defp safe_failure_category(_), do: "prune error"
 
-    defp origin_label(%{origin: "scheduled"}), do: "On schedule"
+    defp origin_label(%{origin: "scheduled"}), do: "Scheduled"
 
     defp origin_label(%{origin: "manual", actor_ref: %{type: type, id: id}}) when not is_nil(id),
       do: "Started by #{type}/#{id}"
 
     defp origin_label(%{origin: "manual"}), do: "Started manually"
     defp origin_label(_run), do: nil
+
+    # Date only: the exact time is in the tooltip. The year shows only when it
+    # differs from the year the cleanup ran, so recent rows stay short.
+    defp cutoff_date_label(%{cutoff_at: cutoff, started_at: %DateTime{} = started})
+         when started.year == cutoff.year,
+         do: Calendar.strftime(cutoff, "%b %-d")
+
+    defp cutoff_date_label(%{cutoff_at: cutoff}), do: Calendar.strftime(cutoff, "%b %-d, %Y")
 
     defp failure_summary(run) do
       "Couldn’t finish: #{safe_failure_category(run.error_message)}. #{failure_next_step(run.error_message)}"

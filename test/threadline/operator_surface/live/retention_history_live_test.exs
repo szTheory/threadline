@@ -1279,10 +1279,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "On schedule"
+        assert html =~ "Scheduled"
         assert html =~ "Started by user/ines.moreau"
         assert html =~ "Started manually"
-        assert length(String.split(html, "older than <time")) == 2
+        assert length(String.split(html, "from before <time")) == 2
       end
 
       test "the lede names the configured retention window", %{conn: conn} do
@@ -1322,7 +1322,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live_retention(conn)
 
         assert html =~ "Cleanup is off, so Threadline is not deleting audit history."
-        refute html =~ "older than"
+        refute html =~ "from before"
         refute html =~ "Estimate deletions"
       end
 
