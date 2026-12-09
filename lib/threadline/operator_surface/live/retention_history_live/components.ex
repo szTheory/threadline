@@ -204,16 +204,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   data-testid="retention-runs-table-el"
                 >
                   <:col :let={{_dom_id, run}} label="Started">
-                    <div class="tl-retention-status">
-                      <%= if run.started_at do %>
-                        <time datetime={Presentation.exact_time(run.started_at)} title={Presentation.exact_time(run.started_at)}>
-                          {Presentation.human_time(run.started_at)}
-                        </time>
-                      <% else %>
-                        <span class="tl-muted">No start time recorded</span>
-                      <% end %>
-                      <span :if={origin_label(run)} class="tl-hint">{origin_label(run)}</span>
-                    </div>
+                    <%= if run.started_at do %>
+                      <time datetime={Presentation.exact_time(run.started_at)} title={Presentation.exact_time(run.started_at)}>
+                        {Presentation.human_time(run.started_at)}
+                      </time>
+                    <% else %>
+                      <span class="tl-muted">No start time recorded</span>
+                    <% end %>
                   </:col>
                   <:col :let={{_dom_id, run}} label="Status">
                     <div class="tl-retention-status">
@@ -222,17 +219,27 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                     </div>
                   </:col>
                   <:col :let={{_dom_id, run}} label="Rows deleted">
-                    <div class="tl-retention-status">
-                      <span :if={is_nil(run.deleted_count) and run.status not in ["pending", "queued"]}>
-                        <span aria-hidden="true">—</span><span class="tl-sr-only">No deletion count recorded</span>
-                      </span>
-                      <span :if={not (is_nil(run.deleted_count) and run.status not in ["pending", "queued"])}>
-                        {count_label(run)}
-                      </span>
-                      <span :if={run.cutoff_at} class="tl-hint">
-                        from before <time datetime={Presentation.exact_time(run.cutoff_at)} title={Presentation.exact_time(run.cutoff_at)}>{cutoff_date_label(run)}</time>
-                      </span>
-                    </div>
+                    <%= if is_nil(run.deleted_count) and run.status not in ["pending", "queued"] do %>
+                      <span aria-hidden="true">—</span><span class="tl-sr-only">No deletion count recorded</span>
+                    <% else %>
+                      {count_label(run)}
+                    <% end %>
+                  </:col>
+                  <:col :let={{_dom_id, run}} label="Deleted before">
+                    <%= if run.cutoff_at do %>
+                      <time datetime={Presentation.exact_time(run.cutoff_at)} title={Presentation.exact_time(run.cutoff_at)}>
+                        {cutoff_date_label(run)}
+                      </time>
+                    <% else %>
+                      <span aria-hidden="true">—</span><span class="tl-sr-only">Not recorded</span>
+                    <% end %>
+                  </:col>
+                  <:col :let={{_dom_id, run}} label="Started by">
+                    <%= if started_by = started_by_label(run) do %>
+                      {started_by}
+                    <% else %>
+                      <span aria-hidden="true">—</span><span class="tl-sr-only">Not recorded</span>
+                    <% end %>
                   </:col>
                   <:col :let={{_dom_id, run}} label="Cleanup ID">
                     <UI.Display.ref
@@ -276,13 +283,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp safe_failure_category("Abandoned"), do: "abandoned"
     defp safe_failure_category(_), do: "prune error"
 
-    defp origin_label(%{origin: "scheduled"}), do: "Scheduled"
+    defp started_by_label(%{origin: "scheduled"}), do: "Automatic"
 
-    defp origin_label(%{origin: "manual", actor_ref: %{type: type, id: id}}) when not is_nil(id),
-      do: "Started by #{type}/#{id}"
+    defp started_by_label(%{origin: "manual", actor_ref: %{type: type, id: id}})
+         when not is_nil(id),
+         do: "#{type}/#{id}"
 
-    defp origin_label(%{origin: "manual"}), do: "Started manually"
-    defp origin_label(_run), do: nil
+    defp started_by_label(%{origin: "manual"}), do: "Manual"
+    defp started_by_label(_run), do: nil
 
     # Date only: the exact time is in the tooltip. The year shows only when it
     # differs from the year the cleanup ran, so recent rows stay short.
