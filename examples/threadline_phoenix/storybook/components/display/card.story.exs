@@ -53,10 +53,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.CardStory do
       },
       %Variation{
         id: :with_actions,
-        description: "Retention window",
+        description: "Audit cleanup",
         slots: [
-          "<:title>Retention window</:title>",
-          "<p>Review retention window pruning runs, failures, and evidence before triggering another destructive retention pass.</p>",
+          "<:title>Audit cleanup</:title>",
+          "<p>Check whether past cleanups finished before starting another one.</p>",
           "<:actions><Threadline.OperatorSurface.UI.Actions.button variant=\"secondary\">Review evidence</Threadline.OperatorSurface.UI.Actions.button></:actions>"
         ]
       }

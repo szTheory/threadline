@@ -32,7 +32,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Exports.OrdinaryStory do
     ~H"""
     <.operator_screen current={:exports} exports_enabled policy_enabled evidence_enabled id_prefix="exports-screen">
       <UI.Page.page_header title="Exports">
-        <:lede>Download completed Timeline packets, or reopen their source searches.</:lede>
+        <:lede>Download the files you requested from Timeline.</:lede>
       </UI.Page.page_header>
       <ExportStatusLive.Components.job_history
         id="operation-exports-ordinary"

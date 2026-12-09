@@ -12,7 +12,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.TimelineFiltersStory do
 
   def source_doc do
     """
-    Timeline filter pattern for narrowing a search by time, table, and correlation, with actor and
+    Timeline filter pattern for narrowing a search by time, table, and request or job ID, with actor and
     schema refinements. The examples show ordinary, combined, anonymous-actor, and long-ID
     values using the ReplyDock fixture. Edit the controls or open More filters.
     Apply leaves the example on this page and runs no query.
@@ -20,7 +20,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.TimelineFiltersStory do
   end
 
   def render(assigns) do
-    window = %{"from" => "2026-05-26T00:00", "to" => "2026-05-27T00:00"}
+    window = %{"from" => "2026-05-26T14:00", "to" => "2026-05-26T15:00"}
     case_fixture = Fixtures.acme_4521_transaction()
 
     scenes = [
@@ -35,8 +35,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.TimelineFiltersStory do
        })},
       {"anonymous", "Look for anonymous activity", "An anonymous actor has no actor id to enter.",
        Map.put(window, "actor_kind", "anonymous")},
-      {"long", "Keep a long correlation id",
-       "The full value stays in the input at narrow widths.",
+      {"long", "Keep a long request ID",
+       "The full value stays available in the field at narrow widths.",
        Map.put(window, "correlation_id", Fixtures.sample("long_id"))}
     ]
 
@@ -59,19 +59,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.TimelineFiltersStory do
               timeline_path="/audit/timeline"
               form_id={"pattern-filters-#{key}"}
               field_prefix={"pattern-filter-#{key}"}
-              preview_advanced_id={"pattern-advanced-#{key}"}
               static_preview
             />
-            <div id={"pattern-advanced-#{key}"} hidden>
-              <Filters.advanced_filters filters_raw={filters} form_id={"pattern-filters-#{key}"} field_prefix={"pattern-filter-#{key}"} static_preview />
-            </div>
           </div>
         </.threadline_preview>
       </section>
       <section id="filters-need-correction" class="psb-user-flow__step">
         <header>
           <h2 class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#filters-need-correction">Actor ID required</a></h2>
-          <p class="psb-user-flow__description">The operator selected User in More filters and left Actor ID blank.</p>
+          <p class="psb-user-flow__description">The support person selected User and left Actor ID blank.</p>
         </header>
         <.threadline_preview theme_mode="storybook" inset>
           <Filters.results_validation error={@validation_error} />

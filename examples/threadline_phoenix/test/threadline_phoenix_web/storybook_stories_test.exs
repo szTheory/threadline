@@ -41,7 +41,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     {"tooltip", "components/overlays/tooltip.story.exs", "UI.Overlay.tooltip/1"},
     {"popover", "components/overlays/popover.story.exs", "UI.Overlay.popover/1"},
     {"dropdown", "components/overlays/dropdown.story.exs", "UI.Overlay.dropdown/1"},
-    {"accordion", "components/overlays/accordion.story.exs", "UI.Overlay.accordion/1"}
+    {"accordion", "components/overlays/accordion.story.exs", "UI.Overlay.accordion/1"},
+    {"row history drawer", "components/overlays/row_history_drawer.story.exs",
+     "Threadline.OperatorSurface.Live.RowHistoryView.drawer/1"}
   ]
 
   @data_display_component_stories [
@@ -459,13 +461,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert stat_tile_source =~ "Fixtures.operations_retention(:ordinary).retention_summary"
     assert stat_tile_source =~ "Fixtures.operations_retention(:many).retention_summary"
     assert stat_tile_source =~ "Fixtures.operations_retention(:long_text).retention_summary"
-    assert stat_tile_source =~ "Recorded rows deleted in finished runs"
+    assert stat_tile_source =~ "Rows reported deleted"
 
     ref_source = story_file!("components/display/ref.story.exs")
     assert ref_source =~ "Fixtures.replydock_correlation_refs()"
     assert ref_source =~ "null_fields.previous"
     assert ref_source =~ "inline: true"
-    assert ref_source =~ "Copy correlation ID"
+    assert ref_source =~ "Copy request or job ID"
 
     kv_source = story_file!("components/display/kv.story.exs")
     assert kv_source =~ "null_fields.current"
@@ -493,6 +495,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for {story, path, function, variation_ids} <- [
           {ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory,
            "components/page/page_header.story.exs", :page_header, ~w(title_only with_actions)a},
+          {ThreadlinePhoenixWeb.Storybook.Components.Page.BreadcrumbsStory,
+           "components/page/breadcrumbs.story.exs", :breadcrumbs,
+           ~w(transaction long_current_location single_page)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory,
            "components/page/pager.story.exs", :pager,
            ~w(zero one many older_boundary newer_boundary)a},
@@ -538,6 +543,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     for route <- [
           "/dev/storybook/components/page/page_header",
+          "/dev/storybook/components/page/breadcrumbs",
+          "/dev/storybook/components/page/active_filters",
           "/dev/storybook/components/page/pager",
           "/dev/storybook/components/page/toolbar",
           "/dev/storybook/components/page/detail_header",
@@ -552,11 +559,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     for {slug, label, index} <- [
           {"page_header", "Page Header", 0},
-          {"pager", "Pager", 1},
-          {"toolbar", "Toolbar", 2},
-          {"detail_header", "Detail Header", 3},
-          {"tabs", "Tabs", 4},
-          {"segmented_control", "Segmented Control", 5}
+          {"breadcrumbs", "Breadcrumbs", 1},
+          {"active_filters", "Active Filters", 2},
+          {"pager", "Pager", 3},
+          {"toolbar", "Toolbar", 4},
+          {"detail_header", "Detail Header", 5},
+          {"tabs", "Tabs", 6},
+          {"segmented_control", "Segmented Control", 7}
         ] do
       assert page_index =~ "entry(\"#{slug}\"), do: [name: \"#{label}\", index: #{index}]"
     end
@@ -582,10 +591,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     detail_header_source = story_file!("components/page/detail_header.story.exs")
     assert detail_header_source =~ "Fixtures.replydock_correlation_refs().long"
-    assert detail_header_source =~ "Copy correlation ID"
+    assert detail_header_source =~ "Copy request or job ID"
     assert detail_header_source =~ "metadata"
     normalized_detail_header_source = Regex.replace(~r/\s+/, detail_header_source, " ")
-    assert normalized_detail_header_source =~ "Click a correlation ID to copy its complete value."
+
+    assert normalized_detail_header_source =~
+             "Click a request or job ID to copy its complete value."
 
     tabs_source = story_file!("components/page/tabs.story.exs")
     assert tabs_source =~ "def function, do: &UI.Page.tabs/1"
@@ -1100,7 +1111,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for {story, path, function, ids} <- [
           {ThreadlinePhoenixWeb.Storybook.Components.Overlays.TooltipStory,
            "components/overlays/tooltip.story.exs", :tooltip,
-           ~w(closed open_preview long_content)a},
+           ~w(closed open_preview pinned long_content)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Overlays.PopoverStory,
            "components/overlays/popover.story.exs", :popover,
            ~w(closed open_preview long_content)a},
@@ -1586,7 +1597,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert registered_group_stories ==
              [
                Path.join(@storybook_root, "groups/app_shell.story.exs"),
-               Path.join(@storybook_root, "groups/timeline_filters.story.exs")
+               Path.join(@storybook_root, "groups/clipboard_feedback.story.exs"),
+               Path.join(@storybook_root, "groups/timeline_filters.story.exs"),
+               Path.join(@storybook_root, "groups/toast_notifications.story.exs")
                | Enum.map(@focused_group_contracts, fn {_, _, _, path, _, _, _, _} ->
                    Path.join(@storybook_root, path)
                  end)
@@ -1640,10 +1653,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory,
         "screens/transactions/acme_4521_excerpt.story.exs",
-        "ReplyDock ticket #4521",
-        ["saved reply", "ticket closure"],
+        "Acme ticket #4521",
+        ["seeded reply", "ticket closure"],
         ["route.transaction", "proof-4521-db"],
-        ["Transaction", "ReplyDock ticket #4521", "req_4521_reply_and_close"],
+        ["Transaction", "Acme ticket #4521", "walk-acme-4521-close"],
         []
       }
     ]
@@ -1836,25 +1849,25 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "ordinary",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.OrdinaryStory,
-        ["Retention preview", "Estimated removals", "Completed"],
+        ["Estimated audit changes to delete", "Completed"],
         ["completed run that deleted 14 audit changes", "separate estimate for the next run"]
       },
       {
         "empty",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.EmptyStory,
-        ["No retention runs"],
+        ["No cleanups recorded"],
         ["no runs", "not a recorded run"]
       },
       {
         "loading",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.LoadingStory,
-        ["Calculating the retention estimate…", "role=\"status\""],
+        ["Estimating deletions…", "role=\"status\""],
         ["loading state", "not a live request"]
       },
       {
         "error",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.ErrorStory,
-        ["Retention preview is unavailable", "Retention history could not be loaded"],
+        ["Deletion estimate is unavailable", "Cleanup history could not be loaded"],
         [
           "static projection",
           "not a saved failed run",
@@ -1866,7 +1879,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "denied",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.DeniedStory,
-        ["Retention history is unavailable in this support lane"],
+        ["Audit cleanup is unavailable in this support lane"],
         [
           "illustration",
           "not an authorization decision",
@@ -1879,12 +1892,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.PartialStory,
         [
           "Not started",
-          "No duration recorded",
-          "No start time recorded",
-          "No additional outcome details",
-          "No completed run yet",
-          "Not recorded",
-          "Cleanup disabled"
+          "No start time recorded"
         ],
         [
           "one pending row",
@@ -1900,19 +1908,19 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "zero",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.ZeroStory,
-        ["Retention preview", "Estimated removals", "0", "No retention runs"],
+        ["Estimated audit changes to delete", "0", "No cleanups recorded"],
         ["separate review route", "zero-count fixture", "zero preview candidates"]
       },
       {
         "many",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.ManyStory,
-        ["Completed", "Failed", "18,356", "1 run has no deletion count"],
+        ["Completed", "Failed", "No deletion count recorded"],
         ["three history rows", "two completed runs", "one failed run"]
       },
       {
         "long_text",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.LongTextStory,
-        ["Retention preview", "Estimated removals", "9999999999", long_id],
+        ["Estimated audit changes to delete", "9999999999", long_id],
         ["complete", "long_id", "without abbreviation"]
       }
     ]
@@ -1965,9 +1973,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert html =~ ~s|class="tl-page"|
 
       if scene != "denied" do
-        assert html =~ "Retention window"
-        assert html =~ "Preview deletions"
-        assert html =~ "Recent runs"
+        assert html =~ "Audit cleanup"
+        assert html =~ "Delete old audit history"
+        assert html =~ "Recent cleanups"
       end
 
       for marker <- content_markers, do: assert(html =~ marker)
@@ -2010,7 +2018,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     partial = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:partial)
     assert partial.runs_count == 1
-    assert partial.retention_summary.latest_completed == "No completed run yet"
+    assert partial.retention_summary.latest_completed == "No completed cleanup yet"
     assert is_nil(partial.retention_summary.total_deleted)
     assert partial.preview.result.deleted_changes == 14
     assert partial.preview.policy.delete_empty_transactions == false
@@ -2048,13 +2056,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   test "Phase261 Acme #4521 transaction excerpt renders its deterministic scenario and shared renderers" do
-    fixture = ThreadlinePhoenixWeb.Storybook.Fixtures.acme_4521_transaction()
+    fixture = ThreadlinePhoenixWeb.Storybook.Fixtures.seeded_acme_4521_close_transaction()
 
     assert fixture == %{
-             ticket: "ReplyDock ticket #4521",
+             ticket: "Acme ticket #4521",
              audit_action: "ticket_replied_and_closed",
-             actor: "maya.chen@replydock.example",
-             correlation: "req_4521_reply_and_close",
+             actor: "closer@acme.example.com",
+             correlation: "walk-acme-4521-close",
+             transaction_id: "ba526824-0f20-40c6-a1e0-996bd9ede650",
              changes: [
                %{
                  table: "ticket_replies",
@@ -2063,7 +2072,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                    %{
                      name: "body",
                      before_value: "(absent)",
-                     after_value: "I've sent a new return label. Give it a few minutes to arrive."
+                     after_value: "Thanks — we're closing this out."
                    },
                    %{
                      name: "internal_note_body",
@@ -2080,7 +2089,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              ]
            }
 
-    assert fixture == ThreadlinePhoenixWeb.Storybook.Fixtures.acme_4521_transaction()
+    assert fixture == ThreadlinePhoenixWeb.Storybook.Fixtures.seeded_acme_4521_close_transaction()
     assert length(fixture.changes) == 2
     assert Enum.map(fixture.changes, & &1.operation) == [:insert, :update]
     assert Enum.flat_map(fixture.changes, & &1.fields) |> length() == 3
@@ -2092,8 +2101,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ fixture.audit_action
     assert html =~ fixture.actor
     assert html =~ fixture.correlation
-    assert html =~ "tl-change__op--insert"
-    assert html =~ "tl-change__op--update"
+    assert html =~ "Inserted into"
+    assert html =~ ~s|Updated <span class="tl-change__table">tickets</span>|
     assert html =~ "tl-value--redacted"
 
     for value <- [
@@ -2112,7 +2121,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     [reply | _] = hd(fixture.changes).fields
     assert html =~ Phoenix.HTML.safe_to_string(Phoenix.HTML.html_escape(reply.after_value))
     assert length(Regex.scan(~r/>Before</, html)) == 1
-    assert length(Regex.scan(~r/>After</, html)) == 3
+    assert length(Regex.scan(~r/>After</, html)) == 1
 
     redacted_token =
       Regex.run(~r/<span class="tl-value tl-value--redacted"([^>]*)>\[REDACTED\]<\/span>/, html)
@@ -2423,7 +2432,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute html =~ ~s|data-threadline-screen-preview="true"|
   end
 
-  test "Timeline screen preview renders the ordinary ReplyDock investigation" do
+  test "Timeline screen preview renders the canonical Acme investigation" do
     story_path = "screens/timeline.story.exs"
     story_source = story_file!(story_path)
     story = ThreadlinePhoenixWeb.Storybook.Screens.TimelineStory
@@ -2438,13 +2447,15 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert source_reference["path"] == "examples/threadline_phoenix/storybook/#{story_path}"
     assert source_reference["locator"] == "InvestigationPreview.timeline"
     assert story_source =~ source_reference["locator"]
-    assert doc =~ "static Timeline preview"
-    assert doc =~ "req_4521_reply_and_close"
+    assert doc =~ "static Timeline screen"
+    assert doc =~ "walk-acme-4521-close"
+    refute doc =~ "req_4521_reply_and_close"
     assert doc =~ "walk-acme-4521-close"
     assert doc =~ "perform no database query"
     assert html =~ "Look up a record"
     assert html =~ ~s|id="timeline-screen-lookup"|
     assert html =~ "ticket_replies"
+    assert html =~ "closer@acme.example.com"
 
     [record_lookup_details] =
       Regex.scan(~r/<details\b[^>]*class="[^"]*tl-timeline-record-lookup[^"]*"[^>]*>/, html)
@@ -2454,13 +2465,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute Regex.match?(~r/<[^>]+\sdata-phx-main(?:\s|=|>)/, html)
   end
 
-  test "Timeline results focus on matched changes and leave validation to the filter pattern" do
+  test "Timeline results leave field validation to the filter pattern" do
     results = render_story(ThreadlinePhoenixWeb.Storybook.Sections.TimelineResultsStory)
     filters = render_story(ThreadlinePhoenixWeb.Storybook.Patterns.TimelineFiltersStory)
 
-    assert length(Regex.scan(~r/data-testid="timeline-row"/, results)) == 2
-    refute results =~ "No matching changes"
-    refute results =~ "Retry search"
+    refute results =~ "Actor ID required"
     assert filters =~ ~s(id="filters-need-correction")
     assert filters =~ "Actor ID required"
   end
@@ -2480,6 +2489,210 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute html =~ ~r/<[^>]+\sinert(?:\s|=|>)/
   end
 
+  test "Timeline results shows a full support shift and distinct recovery states" do
+    story = ThreadlinePhoenixWeb.Storybook.Sections.TimelineResultsStory
+    html = render_story(story)
+    rows = ThreadlinePhoenixWeb.Storybook.Fixtures.support_shift_timeline_changes()
+    assert length(rows) == 50
+    assert rows == Enum.sort_by(rows, fn {_id, row} -> row.captured_at end, {:desc, DateTime})
+    assert length(Enum.uniq_by(rows, &elem(&1, 0))) == 50
+    assert MapSet.new(rows, fn {_id, row} -> row.op end) == MapSet.new(~w(insert update delete))
+
+    assert length(Regex.scan(~r/data-testid="timeline-row"/, html)) == 53
+    assert length(Regex.scan(~r/class="tl-timeline-row__transaction"/, html)) == 53
+    assert html =~ "Showing 50 of 50 matching changes"
+    assert html =~ "maya.chen@acme.example.com"
+    assert html =~ "ticket-sla-clock"
+    assert html =~ "customer_support_ticket_reply_translations"
+    assert html =~ "enterprise-support-translation-sync@integrations.acme.example.com"
+    refute html =~ "acme-enterprise-support-translation-sync-2026-05-26-apac-import-260491"
+    refute html =~ "Show IDs and links"
+    assert html =~ "No changes match these filters"
+    assert html =~ "Couldn’t load changes"
+    assert html =~ ~r/<button\b[^>]*\bdisabled\b[^>]*>.*?Retry search.*?<\/button>/s
+  end
+
+  test "Clipboard feedback shows a pinned toast and a real copy control" do
+    html = render_story(ThreadlinePhoenixWeb.Storybook.Groups.ClipboardFeedbackStory)
+    assert html =~ ~s|id="pinned"|
+    assert html =~ ~s|class="tl-toast tl-toast--success tl-copy-toast"|
+    assert html =~ ~r/>\s*Copied to clipboard\s*</
+    assert html =~ ~s|id="copy-a-reference"|
+    assert html =~ ~s|data-tl-copy="return-label-4521-東京-warehouse-04"|
+    assert html =~ ~s|data-tl-copy-toast-template="success"|
+  end
+
+  test "Audit changes section uses production rows for ordinary, composite key, and recovery states" do
+    html = render_story(ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory)
+    assert length(Regex.scan(~r/data-testid="transaction-change-row"/, html)) == 7
+    assert length(Regex.scan(~r/class="tl-meta tl-change__record"/, html)) == 4
+
+    assert html =~
+             ~r/id="acme-4816-status-captured"[^>]*>.*?<\/time>.*?id="acme-4816-status-record"[^>]*>.*?class="tl-change__fields tl-diff"/s
+
+    refute html =~ "Change details"
+
+    assert html =~ "2 audit changes"
+    assert html =~ "Copy record ID"
+    assert html =~ "Copy record key"
+    assert html =~ ~s|data-tl-copy="4816"|
+    assert html =~ ~s|data-tl-copy="4817"|
+    assert html =~ ~r/>\s*2026-05-26T14:31:08\.042Z\s*<\/time>/
+    assert html =~ ~r/>\s*2026-05-26T14:31:08\.254Z\s*<\/time>/
+    assert html =~ ~r/>\s*2026-05-26T14:31:08\.680Z\s*<\/time>/
+    assert html =~ "customer_support_ticket_reply_translations"
+    assert html =~ "返送用ラベル"
+    assert html =~ "No row-level changes captured"
+    assert html =~ "Transaction details unavailable"
+
+    assert html =~
+             ~s|href="/dev/storybook/user_flows/acme_4521_investigation#investigation-step-history"|
+  end
+
+  test "Phase269 shared investigation components cover navigation, filter, and drawer states" do
+    breadcrumbs = ThreadlinePhoenixWeb.Storybook.Components.Page.BreadcrumbsStory.variations()
+    [transaction, long_location, single_page] = breadcrumbs
+
+    transaction_html =
+      Phoenix.LiveViewTest.render_component(
+        &Threadline.OperatorSurface.UI.Page.breadcrumbs/1,
+        transaction.attributes
+      )
+
+    assert transaction_html =~ ~s|href="/audit/timeline?correlation_id=walk-acme-4521-close"|
+    assert transaction_html =~ ~s|aria-current="page">Transaction</span>|
+    assert length(Regex.scan(~r/<a\b/, transaction_html)) == 1
+
+    long_html =
+      Phoenix.LiveViewTest.render_component(
+        &Threadline.OperatorSurface.UI.Page.breadcrumbs/1,
+        long_location.attributes
+      )
+
+    assert long_html =~ "customer_support_ticket_replies_archive"
+    assert length(Regex.scan(~r/<a\b/, long_html)) == 2
+    assert single_page.id == :single_page
+
+    filters = ThreadlinePhoenixWeb.Storybook.Components.Page.ActiveFiltersStory.variations()
+    [combined, default_window, invalid_actor, long_request_id] = filters
+
+    combined_html =
+      Phoenix.LiveViewTest.render_component(
+        &Threadline.OperatorSurface.Live.TimelineLive.Filters.active_filter_summary/1,
+        combined.attributes
+      )
+
+    assert combined_html =~ "Time window"
+    assert combined_html =~ "Remove request or job ID filter"
+    assert combined_html =~ "Remove actor filter"
+    assert combined_html =~ "ticket_replies"
+    assert combined_html =~ "req_4521_reply_and_close"
+    assert length(Regex.scan(~r/class="tl-filter-chip__remove"/, combined_html)) == 4
+
+    default_html =
+      Phoenix.LiveViewTest.render_component(
+        &Threadline.OperatorSurface.Live.TimelineLive.Filters.active_filter_summary/1,
+        default_window.attributes
+      )
+
+    assert default_html =~ "Last 24 hours (default)"
+    refute default_html =~ "tl-filter-chip__remove"
+
+    invalid_actor_html =
+      Phoenix.LiveViewTest.render_component(
+        &Threadline.OperatorSurface.Live.TimelineLive.Filters.active_filter_summary/1,
+        invalid_actor.attributes
+      )
+
+    assert invalid_actor_html =~ "Requested filters"
+    assert invalid_actor_html =~ "Not applied"
+    assert invalid_actor_html =~ "Actor type"
+    assert long_request_id.attributes.filters_raw["correlation_id"] =~ "req_4521"
+
+    drawer_story = ThreadlinePhoenixWeb.Storybook.Components.Overlays.RowHistoryDrawerStory
+    drawer_variations = drawer_story.variations()
+
+    for variation <- drawer_variations do
+      html =
+        Phoenix.LiveViewTest.render_component(
+          &Threadline.OperatorSurface.Live.RowHistoryView.drawer/1,
+          variation.attributes
+        )
+
+      assert html =~ ~s|data-testid="row-history-drawer"|
+    end
+
+    [ordinary, empty_timeline, unavailable, invalid_time, deleted, long_values] =
+      drawer_variations
+
+    ordinary_html =
+      Phoenix.LiveViewTest.render_component(
+        &Threadline.OperatorSurface.Live.RowHistoryView.drawer/1,
+        ordinary.attributes
+      )
+
+    assert ordinary_html =~ "new return label"
+    assert ordinary_html =~ "Row timeline"
+    assert ordinary_html =~ "[REDACTED]"
+    refute ordinary_html =~ "row-history-timeline-event"
+    refute ordinary_html =~ "data-tl-initial-focus"
+
+    empty_html =
+      Phoenix.LiveViewTest.render_component(
+        &Threadline.OperatorSurface.Live.RowHistoryView.drawer/1,
+        empty_timeline.attributes
+      )
+
+    assert empty_html =~ "did not exist at the selected time"
+    assert empty_html =~ "Row timeline"
+
+    unavailable_html =
+      Phoenix.LiveViewTest.render_component(
+        &Threadline.OperatorSurface.Live.RowHistoryView.drawer/1,
+        unavailable.attributes
+      )
+
+    refute unavailable_html =~ "Retry row history"
+    refute unavailable_html =~ "tl-empty__actions"
+    assert unavailable_html =~ "tl-row-history-drawer__error"
+    assert unavailable_html =~ "timeline-context-loss"
+    refute unavailable_html =~ "Row timeline"
+
+    invalid_html =
+      Phoenix.LiveViewTest.render_component(
+        &Threadline.OperatorSurface.Live.RowHistoryView.drawer/1,
+        invalid_time.attributes
+      )
+
+    assert invalid_html =~ "This snapshot time is invalid"
+    refute invalid_html =~ "View latest snapshot"
+    refute invalid_html =~ "row-history-latest-snapshot"
+
+    deleted_html =
+      Phoenix.LiveViewTest.render_component(
+        &Threadline.OperatorSurface.Live.RowHistoryView.drawer/1,
+        deleted.attributes
+      )
+
+    assert deleted_html =~ "This row snapshot was deleted"
+    assert deleted_html =~ "tl-row-history-drawer__snapshot-note"
+
+    long_html =
+      Phoenix.LiveViewTest.render_component(
+        &Threadline.OperatorSurface.Live.RowHistoryView.drawer/1,
+        long_values.attributes
+      )
+
+    assert long_html =~ "customer_support_ticket_replies_archive"
+    assert long_html =~ ~s|data-tl-copy="return-label-4521-東京-warehouse-04"|
+    assert long_html =~ ~s|aria-label="Copy delivery_reference"|
+    refute long_html =~ ~s|aria-label="Copy internal_note_body"|
+    refute long_html =~ "Show full"
+    assert long_html =~ ~s|aria-label="Copy customer_support_message_body"|
+    assert long_html =~ ~s|role="tooltip"|
+    assert long_html =~ "requested a replacement from the carrier."
+  end
+
   test "Phase261 Acme investigation flow shows each core step with a production screen" do
     story_path = "user_flows/acme_4521_investigation.story.exs"
     story_source = story_file!(story_path)
@@ -2487,9 +2700,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     story = ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory
     doc = source_doc(story)
 
-    assert doc =~ "ReplyDock"
+    assert doc =~ "Acme ticket #4521"
     assert doc =~ "ticket #4521"
-    assert doc =~ "return label"
+    assert doc =~ "request or job ID"
 
     route_order = [
       "route.home",
@@ -2542,7 +2755,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              ~s|[storybookRouteForSourceRef("catalog-acme-4521-investigation-flow")]: {|
 
     for marker <- [
-          "purpose: \"Investigate a missing return label\"",
+          "purpose: \"Investigate Acme ticket #4521\"",
           "provenance: \"scenario.acme-4521-investigation\"",
           "limitation: \"Static screens use deterministic fixtures; they do not exercise mounted navigation, authorization, or database reads.\""
         ] do
@@ -2550,16 +2763,57 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     html = render_story(story)
-    assert html =~ "req_4521_reply_and_close"
-    assert html =~ "maya.chen@replydock.example"
+    assert html =~ "walk-acme-4521-close"
+    assert html =~ "closer@acme.example.com"
+    assert html =~ "closing this out."
     assert html =~ "[REDACTED]"
+    assert html =~ "Open transaction"
+
+    [_, _, timeline_step, transaction_step, reply_step] =
+      String.split(
+        html,
+        ~r/<section id="investigation-step-(?:relaydesk|timeline|transaction|history)"/
+      )
+
+    assert timeline_step =~ "Select the <strong>UPDATE</strong> on <code>tickets</code>"
+    assert transaction_step =~ "Check <strong>Actor</strong>"
+    assert transaction_step =~ "2 audit changes"
+    assert transaction_step =~ ~s|aria-label="Copy body after value"|
+    refute transaction_step =~ ~s|aria-label="Copy internal_note_body after value"|
+    assert transaction_step =~ "ticket status change from <strong>open</strong>"
+    assert transaction_step =~ "to <strong>closed</strong>"
+    assert transaction_step =~ "Select <strong>Row history</strong>"
+    assert reply_step =~ "read the <code>body</code> field"
+    assert html =~ "Row history"
+    assert length(Regex.scan(~r/data-testid="row-history-link"/, html)) == 1
+    assert html =~ ~s|href="#investigation-step-transaction"|
+    assert html =~ ~s|href="#investigation-step-history"|
+    assert html =~ ~s|href="#investigation-step-timeline"|
+    assert html =~ "Read-only support access"
+    refute html =~ "Time window"
+    assert Regex.match?(~r/<button\b[^>]*\bdisabled(?:\s|>|=)[^>]*>\s*Apply/s, html)
+
+    assert html =~ ~r/<details[^>]*tl-timeline-more-filters[^>]*\bopen\b/
+    refute html =~ "Apply filters"
+
     assert length(Regex.scan(~r/data-threadline-screen-preview=\"true\"/, html)) == 3
+    ids = Regex.scan(~r/<[^>]+\bid=\"([^\"]+)\"/, html, capture: :all_but_first) |> List.flatten()
+    assert length(ids) == length(Enum.uniq(ids))
+
+    assert html =~ ~s|href="#investigation-step-relaydesk"|
+    assert html =~ ~s|href="#investigation-step-timeline">Acme ticket #4521 timeline</a>|
+    assert story_source =~ "RelayDesk’s demo shortcut supplies the"
+    refute html =~ "Find it in the support handoff or request logs"
+    refute html =~ "Dates use UTC. Without a range"
+    assert story_source =~ "preview_transaction_path=\"#"
+    assert story_source =~ "Select <strong>Row history</strong>"
 
     assert story_source =~
-             "Search Timeline using the ticket’s correlation ID. The reply and ticket update were recorded together."
+             ~s|<li><a href="#investigation-step-timeline">Find the ticket update</a></li>|
 
-    assert story_source =~ ~s|<li><a href="#investigation-step-timeline">Search Timeline</a></li>|
-    assert story_source =~ ~s|<h2 class="psb-user-flow__step-title">Search Timeline</h2>|
+    assert html =~
+             ~s|class="psb-example-anchor" href="#investigation-step-timeline">Find the ticket update</a>|
+
     refute story_source =~ "InvestigationPreview.home"
     refute story_source =~ "investigation-step-home"
     refute Regex.match?(~r/<[^>]+\sdata-phx-main(?:\s|=|>)/, html)
@@ -2580,7 +2834,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert flows_index.folder_open?()
 
     assert ThreadlinePhoenixWeb.Storybook.UserFlowsIndex.entry("acme_4521_investigation") ==
-             [name: "Investigate a missing return label", index: 0]
+             [name: "Investigate Acme ticket #4521", index: 0]
   end
 
   defp render_acme_4521_story(theme) do
@@ -2900,12 +3154,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "Export job history uses the production section for ready, running, failed, and unavailable jobs" do
     story = ThreadlinePhoenixWeb.Storybook.Sections.ExportJobHistoryStory
     html = render_story(story)
-    assert html =~ "Ready to hand off"
+    assert html =~ "Ready to download"
     assert html =~ "Processing"
-    assert html =~ "Export failed."
+    assert html =~ "Failed"
     assert html =~ "Completed"
     assert html =~ "File unavailable"
-    assert html =~ "Reopen the source search"
+    assert html =~ "Search recent exports"
+    refute html =~ "View in Timeline"
     assert length(Regex.scan(~r/>\s*Download export\s*</, html)) == 1
     assert html =~ ~r/<a\b[^>]*href="\/audit\/exports\/download\/[^"]+"[^>]*\binert\b/
     assert html =~ ~s(data-tl-copy-toast)
@@ -2997,42 +3252,66 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "class=\"psb-user-flow__step-title\""
     assert html =~ "class=\"psb-user-flow__description\""
     assert html =~ "Download export"
-    assert html =~ "Reopen source search"
-    assert html =~ "inactive download and navigation controls"
+    assert html =~ "View in Timeline"
     assert html =~ ~r/<a\b[^>]*href="\/audit\/exports\/download\/[^"]+"[^>]*\binert\b/
-    assert html =~ "up to five recent jobs, newest first"
+    refute html =~ "View actor activity"
+    refute html =~ "Requested by"
+    refute html =~ "This is a preview."
 
-    first_title = :binary.match(html, "Review recent jobs</h2>") |> elem(0)
-    first_description = :binary.match(html, "up to five recent jobs") |> elem(0)
-    first_screen = :binary.match(html, "data-threadline-screen-preview=\"true\"") |> elem(0)
-    second_title = :binary.match(html, "Choose a next action</h2>") |> elem(0)
-    second_description = :binary.match(html, "Completed describes the job.") |> elem(0)
-
-    second_screen =
-      :binary.match(html, "data-threadline-storybook-preview=\"true\"",
-        scope: {second_description, byte_size(html) - second_description}
+    [_, open, review, retry] =
+      String.split(
+        html,
+        ~r/<section id="export-flow-step-(?:open|review|retry)"/
       )
-      |> elem(0)
 
-    assert first_title < first_description
-    assert first_description < first_screen
-    assert first_screen < second_title
-    assert second_title < second_description
-    assert second_description < second_screen
-    assert length(Regex.scan(~r/data-threadline-screen-preview="true"/, html)) == 1
+    for step <- [open, review, retry] do
+      assert step =~ ~s|data-threadline-screen-preview="true"|
+      assert step =~ ~s|class="tl-export-job"|
+    end
+
+    refute html =~ "export-flow-details"
+    assert review =~ "Search recent exports"
+    assert review =~ ~r/<input[^>]*type="search"[^>]*value="4521"[^>]*readonly/
+    assert open =~ ~r/<input[^>]*type="search"/
+    refute open =~ ~r/<input[^>]*type="search"[^>]*readonly/
+
+    assert length(Regex.scan(~r/data-tl-export-match="[^"]*walk-acme-4521-close[^"]*"/, review)) ==
+             1
+
+    assert length(Regex.scan(~r/data-testid="export-job"/, open)) == 4
+    assert length(Regex.scan(~r/data-testid="export-job"/, review)) == 1
+    refute review =~ "Preparing"
+    refute review =~ "Needs attention"
+    assert retry =~ ~s(aria-label="Breadcrumb")
+    assert review =~ ~s(<header id="export-flow-step-action">)
+    assert review =~ "Download export"
+    refute review =~ ~s(aria-label="Breadcrumb")
+    assert retry =~ "If the export fails"
+    refute List.first(String.split(html, "</nav>")) =~ "#export-flow-step-retry"
+    assert open =~ "Export changes"
+    assert review =~ "Ready to download"
+    assert review =~ "to save the CSV for your support lead"
+    assert retry =~ "ran out of space while saving the CSV"
+    assert retry =~ "This restores the original filters."
+    refute retry =~ ":enospc"
+    assert retry =~ "Export failed."
+    assert retry =~ "walk-acme-4521-close"
+    refute retry =~ "Download export"
 
     assert story_source =~ "def render(assigns)"
     assert story_source =~ "Components.job_history"
     assert story_source =~ ".operator_screen"
     assert story_source =~ "UI.Page.page_header"
-    assert story_source =~ "static_preview={true}"
+    assert story_source =~ "static_preview"
     refute story_source =~ "<div></div>"
     assert index_source =~ ~s|entry("operator_export_status")|
 
     assert ThreadlinePhoenixWeb.Storybook.UserFlowsIndex.entry("operator_export_status") ==
-             [name: "Review export status", index: 2]
+             [name: "Download an investigation export", index: 2]
 
-    assert normalized_doc =~ "Find a ticket closure export"
+    assert normalized_doc =~
+             "Your support lead asked what changed when Acme ticket #4521 was closed"
+
     assert byte_size(normalized_doc) < 140
 
     inventory = Jason.decode!(File.read!(@storybook_inventory_path))
@@ -3377,6 +3656,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     story_cases = [
       {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory, "Proven"},
+      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.HistoryStory, "Running"},
+      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.InvalidSelectionStory,
+       "This evidence link is incomplete"},
+      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.LongReferenceStory,
+       "north-america-warehouse"},
       {
         ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory,
         "No Threadline evidence for this selection"
@@ -3440,9 +3724,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory)
 
     assert ordinary_html =~ "walk-retention-offboarded-co"
-    assert ordinary_html =~ "Snapshot recorded at"
+    assert ordinary_html =~ "Recorded"
     assert ordinary_html =~ "Threadline writer via record_retention_run"
-    assert ordinary_html =~ "does not independently establish purge completion"
+    assert ordinary_html =~ "A verdict applies to the saved snapshot."
 
     for canary <-
           ~w(private-evidence-actor-270 private-evidence-provenance-270 private-evidence-detail-270),

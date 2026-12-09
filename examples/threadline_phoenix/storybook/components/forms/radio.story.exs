@@ -45,7 +45,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.RadioStory do
 
     long_options = [
       {"Ticket history and internal notes for compliance review", "long-audit-context"},
-      {"Retours et remboursements · équipe de Montréal", "unicode-subject"}
+      {"Retours et remboursements, équipe de Montréal", "unicode-subject"}
     ]
 
     [

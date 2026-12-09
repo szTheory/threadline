@@ -7,6 +7,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ToastStory do
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
   def doc, do: nil
+
+  def source_doc do
+    """
+    [Clipboard feedback](/dev/storybook/groups/clipboard_feedback) shows the confirmation
+    pinned open and after copying a value.
+    [Toast notifications](/dev/storybook/groups/toast_notifications#two-notifications) shows
+    two distinct messages arriving in the same corner.
+    """
+  end
+
   def function, do: &UI.Overlay.toast/1
 
   def imports do

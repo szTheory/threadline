@@ -5,7 +5,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.ReadFailureStory do
   alias ThreadlinePhoenixWeb.Storybook.EvidencePreview
 
   def doc do
-    "Evidence could not be read for the selected retention-run reference."
+    "Threadline couldn’t load the saved result for this cleanup."
   end
 
   def source_doc do

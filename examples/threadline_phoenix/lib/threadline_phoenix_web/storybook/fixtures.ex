@@ -48,7 +48,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     "null_fields" => %{previous: nil, current: "policy.retention_window_days", rendered: "null"},
     "mixed_severity" => [
       %{label: "Coverage", severity: "success", count: 18},
-      %{label: "Retention", severity: "warning", count: 2},
+      %{label: "Audit cleanup", severity: "warning", count: 2},
       %{label: "Redaction", severity: "danger", count: 1}
     ],
     "permission_denied" => %{
@@ -63,7 +63,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       local: "2026-06-26 21:12 America/New_York"
     },
     "disabled" => %{disabled: true, reason: "Refresh is disabled while source is reconnecting"},
-    "error" => %{title: "Could not load audit data", logs_label: "operator logs"},
+    "error" => %{title: "Could not load audit data", logs_label: "application logs"},
     "empty" => %{title: "No audit changes yet", count: 0},
     "zero_count" => %{count: 0, label: "0 matching changes"}
   }
@@ -105,6 +105,93 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
               name: "body",
               before_value: "(absent)",
               after_value: "I've sent a new return label. Give it a few minutes to arrive."
+            },
+            %{name: "internal_note_body", before_value: "(absent)", after_value: "[REDACTED]"}
+          ]
+        },
+        %{
+          table: "tickets",
+          operation: :update,
+          fields: [%{name: "status", before_value: "open", after_value: "closed"}]
+        }
+      ]
+    }
+  end
+
+  @doc false
+  def support_shift_timeline_changes do
+    scenarios = [
+      {"close", %{type: :user, id: "maya.chen@acme.example.com"},
+       [{"ticket_replies", "insert"}, {"tickets", "update"}]},
+      {"escalate", %{type: :user, id: "luis.ortega@acme.example.com"},
+       [{"ticket_assignments", "insert"}, {"tickets", "update"}, {"ticket_tags", "insert"}]},
+      {"purge-staged-attachments", %{type: :job, id: "staged-attachment-retention"},
+       List.duplicate({"ticket_attachments", "delete"}, 4)},
+      {nil, %{type: :system, id: "ticket-sla-clock"}, [{"ticket_sla_deadlines", "update"}]}
+    ]
+
+    for shift <- 0..4,
+        {{request, actor, changes}, batch} <- Enum.with_index(scenarios),
+        {{table, op}, row} <- Enum.with_index(changes) do
+      ticket = 4572 - shift * 4 - batch
+      event = 100 + shift * 10 + batch
+      captured_at = DateTime.add(~U[2026-05-26 18:47:00Z], -(shift * 37 + batch * 7), :minute)
+
+      {"shift-#{event}-#{row}",
+       %{
+         transaction_id:
+           "82af14ca-42b0-4cee-a983-#{String.pad_leading(to_string(event), 12, "0")}",
+         op: op,
+         table_schema: "public",
+         table_name: table,
+         table_pk: %{"id" => if(table == "tickets", do: ticket, else: ticket * 10 + row)},
+         captured_at: captured_at,
+         transaction: %{
+           actor_ref: actor,
+           action: request && %{correlation_id: "acme-#{ticket}-#{request}"}
+         }
+       }}
+    end
+  end
+
+  def imported_support_timeline_change do
+    {"imported-support-reply",
+     %{
+       transaction_id: "35cd2144-adad-42f0-8c4e-a2a9fc5426c4",
+       op: "update",
+       table_schema: "public",
+       table_name: "customer_support_ticket_reply_translations",
+       table_pk: %{"reply_id" => 260_491, "locale" => "ja-JP"},
+       captured_at: ~U[2026-05-26 18:52:11Z],
+       transaction: %{
+         actor_ref: %{
+           type: :service_account,
+           id: "enterprise-support-translation-sync@integrations.acme.example.com"
+         },
+         action: %{
+           correlation_id:
+             "acme-enterprise-support-translation-sync-2026-05-26-apac-import-260491"
+         }
+       }
+     }}
+  end
+
+  def seeded_acme_4521_close_transaction do
+    %{
+      ticket: "Acme ticket #4521",
+      audit_action: "ticket_replied_and_closed",
+      actor: "closer@acme.example.com",
+      correlation: "walk-acme-4521-close",
+      transaction_id: "ba526824-0f20-40c6-a1e0-996bd9ede650",
+      changes: [
+        %{
+          table: "ticket_replies",
+          operation: :insert,
+          fields: [
+            %{
+              name: "body",
+              before_value: "(absent)",
+              after_value: "Thanks — we're closing this out."
             },
             %{name: "internal_note_body", before_value: "(absent)", after_value: "[REDACTED]"}
           ]
@@ -175,7 +262,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       permission: sample("permission_denied"),
       loading: %{reason: :loading},
       stale: sample("stale"),
-      source_down: %{reason: :source_down, logs_label: "operator logs"},
+      source_down: %{reason: :source_down, logs_label: "application logs"},
       redacted: %{reason: :redacted},
       pruned: %{reason: :pruned, as_of: "2026-06-01"},
       error: sample("error"),
@@ -423,23 +510,42 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         do: operation_id("export/completed-downloadable"),
         else: operation_id("static/export/#{scene}/#{status}")
 
+    query_params =
+      case {scene, status} do
+        {:many, "queued"} -> %{"correlation_id" => "walk-acme-4587-return-label"}
+        {:many, "pending"} -> %{"table" => "ticket_assignments"}
+        {:many, "running"} -> %{"table" => "ticket_replies"}
+        _ -> %{"correlation_id" => Manifest.correlation_id(:acme_4521_close)}
+      end
+
+    requested_minutes =
+      case status do
+        "completed" -> -21
+        "failed" -> -46
+        "queued" -> -2
+        "pending" -> -4
+        "running" -> -12
+      end
+
+    requested_at = DateTime.add(epoch, requested_minutes, :minute)
+
+    started_at =
+      if status in ["completed", "failed", "running"], do: DateTime.add(requested_at, 1, :minute)
+
+    completed_at = if status in ["completed", "failed"], do: DateTime.add(started_at, 2, :minute)
+
     %Threadline.Governance.ExportJob{
       id: id,
       status: status,
-      query_params: %{"correlation_id" => Manifest.correlation_id(:acme_4521_close)},
+      query_params: query_params,
       actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: Manifest.user_id(:admin)},
       file_path:
         if(status == "completed", do: "static-example-not-a-created-file.csv", else: nil),
-      error_message: if(status == "failed", do: "Static failed delivery projection", else: nil),
-      started_at:
-        if(status in ["completed", "failed", "running"],
-          do: DateTime.add(epoch, -20, :minute),
-          else: nil
-        ),
-      completed_at:
-        if(status in ["completed", "failed"], do: DateTime.add(epoch, -18, :minute), else: nil),
+      error_message: if(status == "failed", do: inspect({:storage_error, :enospc}), else: nil),
+      started_at: started_at,
+      completed_at: completed_at,
       expires_at: nil,
-      inserted_at: epoch,
+      inserted_at: requested_at,
       updated_at: epoch
     }
   end
@@ -562,7 +668,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           ),
         latest_completed:
           if(is_nil(latest_completed),
-            do: "No completed run yet",
+            do: "No completed cleanup yet",
             else:
               Threadline.OperatorSurface.Presentation.human_time(latest_completed.completed_at)
           ),

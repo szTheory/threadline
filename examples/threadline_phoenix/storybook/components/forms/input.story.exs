@@ -16,7 +16,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.InputStory do
       header: MarkdownRenderer.markdown_to_html("Text input component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        Timeline uses text inputs for a Correlation ID, a saved search name, or a table name.
+        Timeline uses text inputs for a Request or job ID, a saved search name, or a table name.
         Each preview shows a separate text field, with its label and any inline validation.
         Checkbox, Select, Textarea, and Date and time have their own stories.
         """)
@@ -38,7 +38,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.InputStory do
   end
 
   def variations do
-    correlation = %{name: "filter[correlation_id]", label: "Correlation ID", maxlength: 256}
+    correlation = %{name: "filter[correlation_id]", label: "Request or job ID", maxlength: 256}
     refs = Fixtures.replydock_correlation_refs()
 
     [
@@ -69,7 +69,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.InputStory do
       },
       %Variation{
         id: :disabled,
-        description: "Correlation ID unavailable while reconnecting",
+        description: "Request or job ID unavailable while reconnecting",
         attributes: Map.merge(correlation, %{value: refs.ordinary, disabled: true})
       },
       %Variation{

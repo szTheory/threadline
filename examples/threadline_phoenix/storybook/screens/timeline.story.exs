@@ -2,24 +2,26 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.TimelineStory do
   use PhoenixStorybook.Story, :page
 
   alias ThreadlinePhoenixWeb.Storybook.InvestigationPreview
+  alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
   def doc do
-    "Follow the reply and status change for ReplyDock ticket #4521."
+    "Review the audit search opened by the RelayDesk shortcut for Acme ticket #4521."
   end
 
   def source_doc do
     """
-    A static Timeline preview for the ReplyDock ticket #4521 investigation. The operator starts
-    on Timeline after the compatibility root redirect; the correlation filter shows two changes
-    recorded together. The ReplyDock preview's `req_4521_reply_and_close` value is illustrative;
-    the mounted Acme seed uses `walk-acme-4521-close`. Edit the filters or use Look up a record to
-    try the fields. These controls stay in the preview and perform no database query or navigation.
+    A static Timeline screen for the canonical Acme #4521 investigation. The RelayDesk demo
+    shortcut searches all dates for request or job ID `walk-acme-4521-close`. Edit the filters
+    or use Look up a record to try the fields. The preview controls perform no database query or navigation.
     """
   end
 
   def render(assigns) do
     ~H"""
-    <InvestigationPreview.timeline id_prefix="timeline-screen" />
+    <InvestigationPreview.timeline
+      id_prefix="timeline-screen"
+      fixture={Fixtures.seeded_acme_4521_close_transaction()}
+    />
     """
   end
 end

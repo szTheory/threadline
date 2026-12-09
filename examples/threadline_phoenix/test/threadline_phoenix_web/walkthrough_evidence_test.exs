@@ -25,7 +25,7 @@ defmodule ThreadlinePhoenixWeb.WalkthroughEvidenceTest do
 
       retention_conn = admin_conn() |> get(~p"/audit/policy/retention")
       retention_html = html_response(retention_conn, 200)
-      assert retention_html =~ "Review evidence"
+      assert retention_html =~ "Saved cleanup results"
       assert retention_html =~ ~s|href="/audit/evidence?subject=retention_run"|
       refute retention_html =~ "subject_ref_json="
 
@@ -36,7 +36,7 @@ defmodule ThreadlinePhoenixWeb.WalkthroughEvidenceTest do
         |> get(~p"/audit/evidence?#{%{subject: "retention_run"}}")
 
       subject_evidence_html = html_response(subject_evidence_conn, 200)
-      assert subject_evidence_html =~ "Evidence scope"
+      assert subject_evidence_html =~ "Audit cleanup"
       assert subject_evidence_html =~ "retention_run"
 
       evidence_conn =
@@ -89,7 +89,7 @@ defmodule ThreadlinePhoenixWeb.WalkthroughEvidenceTest do
       policy_conn = admin_conn() |> get(~p"/audit/policy/redaction")
       policy_html = html_response(policy_conn, 200)
       assert policy_html =~ "Redaction policy"
-      assert policy_html =~ "Compare the configured redaction policy"
+      assert policy_html =~ "Redaction drift detected"
       assert policy_html =~ "Drift detected"
 
       {tx_id, reply_pk} = hero_4521_close_reply_ids!()

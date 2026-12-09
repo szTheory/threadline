@@ -17,9 +17,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
       body:
         MarkdownRenderer.markdown_to_html("""
         These variations show the production Detail Header with the ReplyDock transaction fixture.
-        The title remains the short page term; actor, action, and correlation identify the record.
+        The title remains the short page term; actor, action, and request or job IDentify the record.
 
-        The ReplyDock fixture supplies the transaction metadata. Click a correlation ID to copy
+        The ReplyDock fixture supplies the transaction metadata. Click a request or job ID to copy
         its complete value. Expand a truncated ID to inspect it in place. The Timeline link
         points to a local preview anchor.
         """)
@@ -57,7 +57,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
         slots: [
           "<:metadata key=\"Actor\">#{transaction.actor}</:metadata>",
           "<:metadata key=\"Action\">#{transaction.audit_action}</:metadata>",
-          "<:metadata key=\"Correlation ID\"><Threadline.OperatorSurface.UI.Display.ref value=\"#{transaction.correlation}\" kind=\"correlation\" copy_label=\"Copy correlation ID\" inline /></:metadata>"
+          "<:metadata key=\"Request or job ID\"><Threadline.OperatorSurface.UI.Display.ref value=\"#{transaction.correlation}\" kind=\"correlation\" copy_label=\"Copy request or job ID\" inline /></:metadata>"
         ]
       },
       %Variation{
@@ -71,10 +71,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
       },
       %Variation{
         id: :long_reference,
-        description: "Copy a long correlation ID",
+        description: "Copy a long request or job ID",
         attributes: %{title: "Transaction"},
         slots: [
-          "<:metadata key=\"Correlation ID\"><Threadline.OperatorSurface.UI.Display.ref value=\"#{long_correlation}\" kind=\"correlation\" copy_label=\"Copy correlation ID\" inline /></:metadata>"
+          "<:metadata key=\"Request or job ID\"><Threadline.OperatorSurface.UI.Display.ref value=\"#{long_correlation}\" kind=\"correlation\" copy_label=\"Copy request or job ID\" inline /></:metadata>"
         ]
       }
     ]

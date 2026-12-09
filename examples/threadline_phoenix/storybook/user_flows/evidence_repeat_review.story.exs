@@ -1,12 +1,10 @@
 defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory do
   use PhoenixStorybook.Story, :page
 
-  import ThreadlinePhoenixWeb.Storybook.Wrapper
-
   alias ThreadlinePhoenixWeb.Storybook.{EvidenceFixtures, EvidencePreview}
 
   def doc do
-    "Open Evidence from the selected Offboarded Co reference and return from its proof history."
+    "A teammate shares a link to the Offboarded Co cleanup result. Check whether the result changed since it was first recorded."
   end
 
   def source_doc do
@@ -22,6 +20,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory do
 
     ## Evidence screen examples
 
+    - [Evidence history](/dev/storybook/screens/evidence/history)
+    - [Incomplete evidence link](/dev/storybook/screens/evidence/invalid_selection)
+    - [Long cleanup reference](/dev/storybook/screens/evidence/long_reference)
+    - [Saved evidence result section](/dev/storybook/sections/saved_evidence)
     - [Ordinary selected snapshot](/dev/storybook/screens/evidence/ordinary)
     - [No matching evidence](/dev/storybook/screens/evidence/no_match)
     - [Repository read failure](/dev/storybook/screens/evidence/read_failure)
@@ -37,7 +39,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory do
 
   def render(assigns) do
     latest_fixture = EvidenceFixtures.ordinary()
-    history_fixture = Map.update!(latest_fixture, :request, &Map.put(&1, :mode, :history))
+    history_fixture = EvidenceFixtures.history()
 
     assigns = assign(assigns, latest_fixture: latest_fixture, history_fixture: history_fixture)
 
@@ -45,17 +47,17 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory do
     <div class="psb-user-flow" data-storybook-guide>
       <nav aria-label="Repeat Evidence review steps">
         <ol class="psb-user-flow__steps">
-          <li><a href="#evidence-repeat-step-latest">Open the selected reference</a></li>
-          <li><a href="#evidence-repeat-step-history">Review proof history</a></li>
+          <li><a href="#evidence-repeat-step-latest">Read the shared result</a></li>
+          <li><a href="#evidence-repeat-step-history">Compare saved results</a></li>
           <li><a href="#evidence-repeat-step-return">Return to latest</a></li>
         </ol>
       </nav>
 
       <section id="evidence-repeat-step-latest" class="psb-user-flow__step" aria-labelledby="evidence-repeat-title-latest">
         <header>
-          <h2 id="evidence-repeat-title-latest" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-repeat-step-latest">Open the selected reference</a></h2>
+          <h2 id="evidence-repeat-title-latest" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-repeat-step-latest">Read the shared result</a></h2>
           <p class="psb-user-flow__description">
-            Start from the Evidence URL with the Offboarded Co reference already selected. Confirm the full reference before reviewing the recorded verdict.
+            The shared link already identifies the Offboarded Co cleanup. The latest result says it completed.
           </p>
         </header>
         <EvidencePreview.screen fixture={@latest_fixture} id_prefix="evidence-repeat-latest" />
@@ -63,9 +65,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory do
 
       <section id="evidence-repeat-step-history" class="psb-user-flow__step" aria-labelledby="evidence-repeat-title-history">
         <header>
-          <h2 id="evidence-repeat-title-history" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-repeat-step-history">Review proof history</a></h2>
+          <h2 id="evidence-repeat-title-history" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-repeat-step-history">Compare saved results</a></h2>
           <p class="psb-user-flow__description">
-            Open history for this exact subject and reference. Compare the recorded entries in their saved order.
+            The earlier result says the cleanup was running. The newer result records completion for the same cleanup.
           </p>
         </header>
         <EvidencePreview.screen fixture={@history_fixture} id_prefix="evidence-repeat-history" />
@@ -75,7 +77,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceRepeatReviewStory do
         <header>
           <h2 id="evidence-repeat-title-return" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-repeat-step-return">Return to latest</a></h2>
           <p class="psb-user-flow__description">
-            Select <strong>Back to latest for Retention run</strong> to return to the same subject and reference.
+            In Admin, <strong>Back to latest evidence</strong> returns to the newest result for this cleanup.
           </p>
         </header>
         <EvidencePreview.screen fixture={@latest_fixture} id_prefix="evidence-repeat-return" />

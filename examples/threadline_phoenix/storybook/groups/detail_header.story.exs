@@ -14,7 +14,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.DetailHeaderStory do
     Detail Header group
 
     The transaction header and the changed reply share the ReplyDock ticket #4521 fixture.
-    Click the correlation ID to copy it. Its full value is available on hover.
+    Click the request or job ID to copy it. Its full value is available on hover.
 
     Fixture identity: `#{sample.story_id}`; fixture key: `#{sample.fixture_key}`.
     The example uses local fixture values and does not read a mounted record.
@@ -40,8 +40,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.DetailHeaderStory do
         <UI.Page.detail_header title={@transaction.ticket}>
           <:metadata key="Actor">{@transaction.actor}</:metadata>
           <:metadata key="Action"><code>{@transaction.audit_action}</code></:metadata>
-          <:metadata key="Correlation ID">
-            <UI.Display.ref value={@correlation} kind="correlation" copy_label="Copy correlation ID" inline />
+          <:metadata key="Request or job ID">
+            <UI.Display.ref value={@correlation} kind="correlation" copy_label="Copy request or job ID" inline />
           </:metadata>
         </UI.Page.detail_header>
         <UI.Display.card>

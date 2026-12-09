@@ -37,7 +37,6 @@ defmodule ThreadlinePhoenixWeb.PageController do
       brand: "RelayDesk",
       admin_email: Manifest.user_email(:admin),
       password: Manifest.demo_seed_password(),
-      acme_correlation_id: Manifest.correlation_id(:acme_4521_close),
       hero_ticket_number: Manifest.ticket_number(:hero_close),
       mailbox_path: "/dev/mailbox"
     }
@@ -78,13 +77,10 @@ defmodule ThreadlinePhoenixWeb.PageController do
         label: "Threadline admin",
         path: "/audit",
         detail: "Open the scoped support audit workspace."
-      },
-      %{
-        label: "Acme incident timeline",
-        path: "/audit/timeline?correlation_id=#{Manifest.correlation_id(:acme_4521_close)}",
-        detail: "Jump to the seeded incident inside your allowed organization."
       }
-    ] ++ mailbox_links()
+    ] ++
+      if(org_id == Manifest.org_id(:acme), do: [acme_timeline_link()], else: []) ++
+      mailbox_links()
   end
 
   defp quick_links(_operator_user), do: mailbox_links()
@@ -104,11 +100,7 @@ defmodule ThreadlinePhoenixWeb.PageController do
         path: "/audit",
         detail: "Start at the operator command center."
       },
-      %{
-        label: "Acme incident timeline",
-        path: "/audit/timeline?correlation_id=#{Manifest.correlation_id(:acme_4521_close)}",
-        detail: "Jump to ticket ##{Manifest.ticket_number(:hero_close)} and its captured changes."
-      },
+      acme_timeline_link(),
       %{
         label: "Evidence vault",
         path: "/audit/evidence",
@@ -125,6 +117,14 @@ defmodule ThreadlinePhoenixWeb.PageController do
         detail: "Check trigger coverage for the RelayDesk support tables."
       }
     ]
+  end
+
+  defp acme_timeline_link do
+    %{
+      label: "Acme ticket ##{Manifest.ticket_number(:hero_close)} timeline",
+      path: "/audit/timeline?" <> URI.encode_query(Manifest.acme_close_timeline_filters()),
+      detail: "Open the audit search for the reply and close."
+    }
   end
 
   defp mailbox_links do

@@ -7,12 +7,50 @@ defmodule ThreadlinePhoenixWeb.Storybook.EvidenceFixtures do
 
   @doc false
   def ordinary do
+    from_records([evidence_record()])
+  end
+
+  @doc false
+  def history do
+    completed = evidence_record()
+
+    started = %{
+      completed
+      | id: "d13a45c7-7143-43a8-b7d7-90ea1c750b0f",
+        summary_status: "running",
+        detail: %{},
+        recorded_at: DateTime.add(completed.recorded_at, -90, :second)
+    }
+
+    from_records([completed, started], :history)
+  end
+
+  @doc false
+  def long_reference do
     record = evidence_record()
 
+    reference =
+      record.subject_ref
+      |> Map.delete("org_slug")
+      |> Map.put("run_id", "walk-retention-" <> String.duplicate("north-america-warehouse-", 7))
+
+    from_records([%{record | subject_ref: reference}])
+  end
+
+  @doc false
+  def invalid_selection do
+    fixture(
+      form_error: "This evidence link is incomplete. Open Evidence again to choose a record."
+    )
+  end
+
+  defp from_records([record | _] = records, mode \\ :latest) do
     fixture(
       evidence_enabled: true,
-      request: selected_request(record.subject_ref),
-      groups: [%{title: "retention_run", rows: [EvidenceLive.presentation_row(record)]}]
+      request: %{selected_request(record.subject_ref) | mode: mode},
+      groups: [
+        %{title: record.subject, rows: Enum.map(records, &EvidenceLive.presentation_row/1)}
+      ]
     )
   end
 
@@ -46,6 +84,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.EvidenceFixtures do
         base_path: "/audit",
         evidence_enabled: true,
         exports_enabled: false,
+        request: %{subject: nil, subject_ref: nil, mode: :latest},
         form_error: nil,
         groups: [],
         read_unavailable: false

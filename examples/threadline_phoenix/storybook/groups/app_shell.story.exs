@@ -4,7 +4,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.AppShellStory do
   import ThreadlinePhoenixWeb.Storybook.Wrapper
   alias Threadline.OperatorSurface.UI
 
-  def doc, do: "The Threadline top bar and navigation, with full and limited record access."
+  def doc,
+    do: "The Threadline top bar and navigation for admin and organization-scoped support access."
 
   def render(assigns) do
     ~H"""
@@ -23,8 +24,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.AppShellStory do
           <UI.Page.page_header title="Exports" />
         </.operator_screen>
       </section>
-      <section id="limited-access" class="psb-user-flow__step">
-        <h2 class="psb-user-flow__step-title">Limited record access</h2>
+      <section id="support-access" class="psb-user-flow__step">
+        <h2 class="psb-user-flow__step-title">Read-only support access</h2>
+        <p class="psb-user-flow__description">
+          Read-only access to audit history for the support person’s organization. Admin-only areas
+          are hidden because this account cannot open them.
+        </p>
         <.operator_screen current={:timeline} id_prefix="shell-scoped" scoped>
           <UI.Page.page_header title="Timeline" />
         </.operator_screen>

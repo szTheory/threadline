@@ -46,15 +46,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.ComboboxStory do
     ]
 
     long_options = [
-      {"Maya Chen · North America support and carrier escalations",
+      {"Maya Chen (North America support and carrier escalations)",
        "maya.chen@replydock.example"},
-      {"Élodie Martin · Retours et remboursements", "elodie.martin@replydock.example"}
+      {"Élodie Martin (Retours et remboursements)", "elodie.martin@replydock.example"}
     ]
 
     [
       %Variation{
         id: :populated,
-        description: "Support operator selected",
+        description: "Support person selected",
         attributes: %{
           id: "combobox-story-single-populated",
           name: combobox.name,

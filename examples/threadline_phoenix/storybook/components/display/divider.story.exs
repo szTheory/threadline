@@ -16,7 +16,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.DividerStory do
       body:
         MarkdownRenderer.markdown_to_html("""
         These variations render the production `Threadline.OperatorSurface.UI.Display.divider/1`
-        element. The contextual example uses labels from the Retention window screen.
+        element. The contextual example uses labels from the Audit cleanup screen.
 
         The divider is decorative; adjacent content supplies the meaning.
         """)
@@ -53,7 +53,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.DividerStory do
         template: """
         <.threadline_preview theme_mode="storybook" surface="transparent">
           <div class="tl-stack" style="inline-size: min(22rem, calc(100vw - 4rem)); max-inline-size: 100%;">
-            <span>Retention window</span>
+            <span>Audit cleanup</span>
             <.psb-variation />
             <span>Retention preview</span>
           </div>

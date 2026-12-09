@@ -1,8 +1,6 @@
 defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
   use PhoenixStorybook.Story, :page
 
-  import ThreadlinePhoenixWeb.Storybook.Wrapper
-
   alias ThreadlinePhoenixWeb.Storybook.{
     EvidenceFixtures,
     EvidencePreview,
@@ -11,7 +9,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
   }
 
   def doc do
-    "Start at Retention, choose the exact Offboarded Co run, and review its proof history."
+    "Your app keeps audit history for a fixed period. Check whether a cleanup finished and find the saved result if you need to share it."
   end
 
   def source_doc do
@@ -30,6 +28,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
 
     ## Evidence screen examples
 
+    - [Evidence history](/dev/storybook/screens/evidence/history)
+    - [Incomplete evidence link](/dev/storybook/screens/evidence/invalid_selection)
+    - [Long cleanup reference](/dev/storybook/screens/evidence/long_reference)
+    - [Saved evidence result section](/dev/storybook/sections/saved_evidence)
     - [Ordinary selected snapshot](/dev/storybook/screens/evidence/ordinary)
     - [No matching evidence](/dev/storybook/screens/evidence/no_match)
     - [Repository read failure](/dev/storybook/screens/evidence/read_failure)
@@ -52,7 +54,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
       )
 
     latest_fixture = EvidenceFixtures.ordinary()
-    history_fixture = Map.update!(latest_fixture, :request, &Map.put(&1, :mode, :history))
+    history_fixture = EvidenceFixtures.history()
 
     assigns =
       assign(assigns,
@@ -63,30 +65,34 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
 
     ~H"""
     <div class="psb-user-flow" data-storybook-guide>
-      <nav aria-label="First-time Evidence review steps">
+      <nav aria-label="Retention evidence walkthrough">
         <ol class="psb-user-flow__steps">
-          <li><a href="#evidence-first-step-retention">Start in Retention</a></li>
-          <li><a href="#evidence-first-step-select">Choose the exact run</a></li>
-          <li><a href="#evidence-first-step-history">Review proof history</a></li>
+          <li><a href="#evidence-first-step-retention">Find the cleanup record</a></li>
+          <li><a href="#evidence-first-step-select">See what it reported</a></li>
+          <li><a href="#evidence-first-step-history">Look for earlier results</a></li>
         </ol>
       </nav>
 
       <section id="evidence-first-step-retention" class="psb-user-flow__step" aria-labelledby="evidence-first-title-retention">
         <header>
-          <h2 id="evidence-first-title-retention" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-retention">Start in Retention</a></h2>
+          <h2 id="evidence-first-title-retention" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-retention">Find the cleanup record</a></h2>
           <p class="psb-user-flow__description">
-            Select <strong>Review evidence</strong>. This handoff chooses the <strong>Retention run</strong> subject,
-            not a particular run.
+            If your app schedules cleanup, it deletes older audit history in the background.
+            <strong>Completed</strong> tells you this cleanup finished.
+            <strong>Saved cleanup results</strong> opens the results your app has saved for audit cleanups.
+            Your app chooses what to save, so the Cleanup ID in this table does not open a result by itself.
+            To share this one, <a href="#evidence-first-step-select">choose the Offboarded Co result</a> in that list.
           </p>
         </header>
-        <RetentionPreview.screen scene={@retention_scene} />
+        <RetentionPreview.screen scene={@retention_scene} show_deletion={false} />
       </section>
 
       <section id="evidence-first-step-select" class="psb-user-flow__step" aria-labelledby="evidence-first-title-select">
         <header>
-          <h2 id="evidence-first-title-select" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-select">Choose the exact run</a></h2>
+          <h2 id="evidence-first-title-select" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-select">See what it reported</a></h2>
           <p class="psb-user-flow__description">
-            In latest Evidence, select the Offboarded Co reference shown here. The recorded verdict applies only to this snapshot.
+            The saved result says <strong>Completed</strong>. The time below tells you when Threadline saved that result. To confirm which records were deleted,
+            you’d need to check separately.
           </p>
         </header>
         <EvidencePreview.screen fixture={@latest_fixture} id_prefix="evidence-first-select" />
@@ -94,9 +100,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
 
       <section id="evidence-first-step-history" class="psb-user-flow__step" aria-labelledby="evidence-first-title-history">
         <header>
-          <h2 id="evidence-first-title-history" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-history">Review proof history</a></h2>
+          <h2 id="evidence-first-title-history" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-history">Look for earlier results</a></h2>
           <p class="psb-user-flow__description">
-            Open proof history for the selected reference. Use <strong>Back to latest for Retention run</strong> to return to that same reference.
+            The first result shows the cleanup was still running. The later result says it completed.
           </p>
         </header>
         <EvidencePreview.screen fixture={@history_fixture} id_prefix="evidence-first-history" />

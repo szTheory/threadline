@@ -92,9 +92,7 @@ defmodule ThreadlinePhoenixWeb.PageHTML do
           <p class="rd-kicker">Golden path</p>
           <h2 id="rd-walk-title">What to click first</h2>
           <p>
-            The seeded incident is Acme ticket <strong>{@demo.hero_ticket_number}</strong>.
-            It uses correlation id <code>{@demo.acme_correlation_id}</code>, which is the fastest
-            way to see Threadline connect a support workflow to the underlying database changes.
+            Follow Acme ticket <strong>{@demo.hero_ticket_number}</strong> from RelayDesk to the audit trail.
           </p>
         </div>
         <div class="rd-flow">
@@ -106,7 +104,7 @@ defmodule ThreadlinePhoenixWeb.PageHTML do
           <div>
             <span>2</span>
             <strong>Open the timeline</strong>
-            <p>Follow the Acme incident link to land on filtered audit activity.</p>
+            <p>Use the Acme ticket shortcut under Quick links.</p>
           </div>
           <div>
             <span>3</span>

@@ -7,7 +7,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.Exports.DeniedStory do
   alias Threadline.OperatorSurface.Unsupported
 
   def doc do
-    "The operator lacks permission to view export history."
+    "This account does not have access to export history."
   end
 
   def source_doc do

@@ -6,7 +6,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.Exports.EmptyStory do
   alias Threadline.OperatorSurface.Live.ExportStatusLive.Components
 
   def doc do
-    "The operator hasn’t requested an export yet."
+    "No export has been requested yet."
   end
 
   def source_doc do

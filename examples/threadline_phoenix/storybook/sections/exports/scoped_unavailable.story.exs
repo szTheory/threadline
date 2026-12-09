@@ -5,7 +5,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.Exports.ScopedUnavailableStory
   alias Threadline.OperatorSurface.Live.ExportStatusLive.Components
 
   def doc do
-    "Export history is unavailable with limited record access."
+    "Export history is unavailable in this read-only support view."
   end
 
   def source_doc do
@@ -16,7 +16,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.Exports.ScopedUnavailableStory
     `source-exports-scoped-unavailable` and `source-exports-scoped-screen`.
 
     State: a scoped Export session cannot inspect background job history because jobs do not
-    persist host scope. The operator can return to Timeline and use the existing scope-aware CSV,
+    persist host scope. A support person can return to Timeline and use the existing scope-aware CSV,
     JSON, or NDJSON downloads. This is distinct from a completed job with no file and from Export
     capability denial.
 

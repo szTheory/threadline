@@ -39,9 +39,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.LabelStory do
     [
       %Variation{
         id: :ordinary,
-        description: "Label for Timeline's Correlation ID filter.",
+        description: "Label for Timeline's Request or job ID filter.",
         attributes: %{for: "storybook-label-target-ordinary"},
-        slots: ["Correlation ID"],
+        slots: ["Request or job ID"],
         template: label_template("storybook-label-target-ordinary")
       }
     ]

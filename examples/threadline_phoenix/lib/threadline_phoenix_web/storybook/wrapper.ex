@@ -63,6 +63,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Wrapper do
         static_preview={@static_preview}
         script={@script}
         scoped={@scoped}
+        scope={if @scoped, do: %{access: :support_read_only}, else: nil}
         id_prefix={@id_prefix}
       >
         <%= render_slot(@inner_block) %>

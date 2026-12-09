@@ -5,7 +5,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory do
   alias ThreadlinePhoenixWeb.Storybook.EvidencePreview
 
   def doc do
-    "No recorded Evidence matches this retention-run reference."
+    "There’s no saved result for the selected cleanup."
   end
 
   def source_doc do

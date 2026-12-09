@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.OrdinaryStory do
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "A generated estimate and the latest completed run."
+    "Review the last cleanup and see the estimate for deleting older history."
   end
 
   def source_doc do

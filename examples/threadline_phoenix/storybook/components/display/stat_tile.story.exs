@@ -39,7 +39,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.StatTileStory do
     ordinary = Fixtures.operations_retention(:ordinary).retention_summary
     many = Fixtures.operations_retention(:many).retention_summary
     large = Fixtures.operations_retention(:long_text).retention_summary
-    rows_deleted = "Recorded rows deleted in finished runs"
+    rows_deleted = "Rows reported deleted"
 
     [
       %Variation{

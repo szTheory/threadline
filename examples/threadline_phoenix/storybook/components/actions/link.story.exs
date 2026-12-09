@@ -15,8 +15,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory do
       header: MarkdownRenderer.markdown_to_html("Link component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        Links tell operators what they can open. Use a short destination label and put any
-        identifier in a separate reference when the operator needs to inspect or copy it.
+        Links show support people where they can go. Use a short destination label and put any
+        identifier in a separate reference when they need to inspect or copy it.
 
         This preview opens the Retention screen with a failed run in Storybook.
         """)

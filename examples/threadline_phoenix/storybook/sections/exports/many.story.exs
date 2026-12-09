@@ -18,8 +18,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.Exports.ManyStory do
     Mounted owners: `proof-exports-1` and `proof-exports-2`.
 
     The deterministic fixture contains five jobs across its existing readiness
-    groups. The shared production history renderer shows the matching count and
-    statuses; this static preview does not create export jobs or files.
+    groups. Search filters the visible fixture rows. The preview does not create
+    export jobs or files.
     """
   end
 
@@ -27,11 +27,13 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.Exports.ManyStory do
     assigns = assign(assigns, :scene, Fixtures.operations_exports(:many))
 
     ~H"""
+    <Threadline.OperatorSurface.Script.js />
     <.threadline_preview theme_mode="storybook" inset>
       <ExportStatusLive.Components.job_history
         id="operation-exports-many"
         job_groups={@scene.job_groups}
         base_path={@scene.base_path}
+        static_preview
       />
     </.threadline_preview>
     """

@@ -48,7 +48,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.StackStory do
         attributes: %{gap: "stack"},
         slots: [
           "<strong>Retention preview</strong>",
-          "<div><Threadline.OperatorSurface.UI.Actions.button variant=\"secondary\">Preview retention</Threadline.OperatorSurface.UI.Actions.button></div>"
+          "<div><Threadline.OperatorSurface.UI.Actions.button variant=\"secondary\">Estimate deletions</Threadline.OperatorSurface.UI.Actions.button></div>"
         ]
       },
       %Variation{
@@ -57,7 +57,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.StackStory do
         attributes: %{gap: "section"},
         slots: [
           "<section><strong>Retention preview</strong><p>All eligible history in the worker's configured Threadline audit store is included.</p></section>",
-          "<section><strong>No retention runs</strong><p>A run will appear here after a confirmed prune or scheduled retention operation.</p></section>"
+          "<section><strong>No cleanups recorded</strong><p>Scheduled and manually started cleanups will appear here.</p></section>"
         ]
       },
       %Variation{
@@ -65,16 +65,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.StackStory do
         description: "Two Timeline filters",
         attributes: %{gap: "inline"},
         slots: [
-          "<Threadline.OperatorSurface.UI.Form.field id=\"stack-correlation\" type=\"text\" name=\"filter[correlation_id]\" label=\"Correlation ID\" value=\"#{transaction.correlation}\" />",
+          "<Threadline.OperatorSurface.UI.Form.field id=\"stack-correlation\" type=\"text\" name=\"filter[correlation_id]\" label=\"Request or job ID\" value=\"#{transaction.correlation}\" />",
           "<Threadline.OperatorSurface.UI.Form.field id=\"stack-table\" type=\"text\" name=\"filter[table]\" label=\"Table\" value=\"tickets\" />"
         ]
       },
       %Variation{
         id: :tight,
-        description: "Correlation ID and value",
+        description: "Request or job ID and value",
         attributes: %{gap: "tight"},
         slots: [
-          "<span class=\"tl-card__meta\">Correlation ID</span>",
+          "<span class=\"tl-card__meta\">Request or job ID</span>",
           "<code>#{transaction.correlation}</code>"
         ]
       }

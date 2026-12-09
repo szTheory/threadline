@@ -60,7 +60,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory do
             The recorded row changes belong to this Audit Transaction.
           </div>
           <div id="storybook-panel-actor" role="tabpanel" aria-labelledby="storybook-tab-actor" tabindex="0">
-            The support operator initiated this action.
+            A support person initiated this action.
           </div>
           """)
       },
@@ -82,7 +82,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory do
             The selected panel shows recorded row changes.
           </div>
           <div id="storybook-panel-actor-alternate" role="tabpanel" aria-labelledby="storybook-tab-actor-alternate" tabindex="0">
-            The support operator initiated this action.
+            A support person initiated this action.
           </div>
           """)
       },

@@ -16,6 +16,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory do
       body:
         MarkdownRenderer.markdown_to_html("""
         Use a short page title. Place descriptions and related actions below it.
+
+        Give each screen one main heading. Use the section heading for a distinct
+        group of content, row headings for individual records, and quieter text for
+        identifiers and timestamps. See the [Acme transaction screen](/dev/storybook/screens/transactions/acme_4521_excerpt)
+        for these roles together.
         """)
     }
   end

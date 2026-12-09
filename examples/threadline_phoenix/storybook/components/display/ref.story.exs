@@ -47,17 +47,17 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.RefStory do
           value: refs.ordinary,
           kind: "correlation",
           inline: true,
-          copy_label: "Copy correlation ID"
+          copy_label: "Copy request or job ID"
         }
       },
       %Variation{
         id: :long_id,
-        description: "Long correlation ID",
+        description: "Long request or job ID",
         attributes: %{
           value: refs.long,
           kind: "correlation",
           inline: true,
-          copy_label: "Copy correlation ID"
+          copy_label: "Copy request or job ID"
         }
       },
       %Variation{
@@ -67,7 +67,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.RefStory do
           value: refs.non_ascii,
           kind: "correlation",
           inline: true,
-          copy_label: "Copy correlation ID"
+          copy_label: "Copy request or job ID"
         }
       },
       %Variation{

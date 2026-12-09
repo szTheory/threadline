@@ -2,61 +2,83 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory do
   use PhoenixStorybook.Story, :page
 
   alias ThreadlinePhoenixWeb.Storybook.InvestigationPreview
+  alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
   def doc do
-    "A shopper’s ticket closed before their return label arrived. Find who closed ReplyDock ticket #4521 and what they told the shopper."
+    "Find out who closed Acme ticket #4521 and what reply they saved."
   end
 
   def source_doc do
     """
-    A shopper says their ticket was closed before their return label arrived. You’re reviewing
-    ticket #4521 in ReplyDock, a fictional inbox for customer support teams. Find who closed
-    the ticket and what they told the shopper. The static ReplyDock preview uses illustrative
-    values, including `req_4521_reply_and_close`; it is separate from the mounted Acme seed's
-    `walk-acme-4521-close` correlation and performs no lookup or database read.
+    A customer asks what support told them when Acme ticket #4521 was closed. RelayDesk’s demo shortcut supplies the
+    request or job ID `walk-acme-4521-close`. Timeline finds changes for that ID across all dates.
+    The audit UI does not resolve the host application's ticket number into an audit query.
+    This static flow mirrors the shortcut and recorded changes. Its record ID is a visual fixture.
     """
   end
 
   def render(assigns) do
     ~H"""
-    <div class="psb-user-flow psb-investigation-flow" aria-label="Missing return label investigation">
+    <div class="psb-user-flow psb-investigation-flow" aria-label="Acme ticket #4521 investigation">
       <nav aria-label="Investigation steps">
         <ol class="psb-user-flow__steps">
-          <li><a href="#investigation-step-timeline">Search Timeline</a></li>
+          <li><a href="#investigation-step-relaydesk">Start in RelayDesk</a></li>
+          <li><a href="#investigation-step-timeline">Find the ticket update</a></li>
           <li><a href="#investigation-step-transaction">Inspect the transaction</a></li>
-          <li><a href="#investigation-step-history">Check the reply history</a></li>
+          <li><a href="#investigation-step-history">Read the saved reply</a></li>
         </ol>
       </nav>
 
-      <section id="investigation-step-timeline" class="psb-user-flow__step">
+      <section id="investigation-step-relaydesk" class="psb-user-flow__step">
         <header>
-          <h2 class="psb-user-flow__step-title">Search Timeline</h2>
+          <h2 class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#investigation-step-relaydesk">Start in RelayDesk</a></h2>
           <p class="psb-user-flow__description">
-            Search Timeline using the ticket’s correlation ID. The reply and ticket update were recorded together.
+            A customer asks what support told them when ticket #4521 was closed.
+            Under Quick links in RelayDesk, open <a href="#investigation-step-timeline">Acme ticket #4521 timeline</a>.
           </p>
         </header>
-        <InvestigationPreview.timeline id_prefix="investigation-timeline" />
+      </section>
+
+      <section id="investigation-step-timeline" class="psb-user-flow__step">
+        <header>
+          <h2 class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#investigation-step-timeline">Find the ticket update</a></h2>
+          <p class="psb-user-flow__description">
+            The shortcut opens Timeline and runs the search for you. Select the <strong>UPDATE</strong> on <code>tickets</code> to see what changed.
+          </p>
+        </header>
+        <InvestigationPreview.timeline
+          id_prefix="investigation-timeline"
+          fixture={Fixtures.seeded_acme_4521_close_transaction()}
+          preview_transaction_path="#investigation-step-transaction"
+        />
       </section>
 
       <section id="investigation-step-transaction" class="psb-user-flow__step">
         <header>
-          <h2 class="psb-user-flow__step-title">Inspect the transaction</h2>
+          <h2 class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#investigation-step-transaction">Inspect the transaction</a></h2>
           <p class="psb-user-flow__description">
-            Verify that support agent Maya Chen recorded the reply and closed the ticket in the same transaction.
+            Check <strong>Actor</strong> to see who closed the ticket. Under <strong>2 audit changes</strong>,
+            you’ll see the saved reply and the ticket status change from <strong>open</strong> to <strong>closed</strong>.
+            Select <strong>Row history</strong> on the reply to see what was saved.
           </p>
         </header>
-        <InvestigationPreview.transaction id_prefix="investigation-transaction" />
+        <InvestigationPreview.transaction
+          id_prefix="investigation-transaction"
+          fixture={Fixtures.seeded_acme_4521_close_transaction()}
+          timeline_href="#investigation-step-timeline"
+          row_history_href="#investigation-step-history"
+        />
       </section>
 
       <section id="investigation-step-history" class="psb-user-flow__step">
         <header>
-          <h2 class="psb-user-flow__step-title">Check the reply history</h2>
+          <h2 class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#investigation-step-history">Read the saved reply</a></h2>
           <p class="psb-user-flow__description">
-            Read the reply Maya saved. She told the shopper she’d sent a new label. The reply
-            records what she said, while email delivery would need its own evidence.
+            In <strong>Snapshot</strong>, read the <code>body</code> field to see what support wrote.
+            To confirm the customer received it, check the email delivery records.
           </p>
         </header>
-        <InvestigationPreview.row_history_drawer id_prefix="investigation-history" />
+        <InvestigationPreview.row_history_drawer id_prefix="investigation-history" fixture={Fixtures.seeded_acme_4521_close_transaction()} timeline_href="#investigation-step-timeline" />
       </section>
     </div>
     """

@@ -43,7 +43,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.FieldStory do
         description: "The label and input used together in a Timeline field",
         attributes: %{
           name: "filter[correlation_id]",
-          label: "Correlation ID",
+          label: "Request or job ID",
           value: Fixtures.replydock_correlation_refs().ordinary
         }
       }

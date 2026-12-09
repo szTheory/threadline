@@ -148,7 +148,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
   end
 
   defp correlation_column do
-    ~s|<:col :let={row} label="Correlation ID"><code>{row.correlation}</code></:col>|
+    ~s|<:col :let={row} label="Request or job ID"><code>{row.correlation}</code></:col>|
   end
 
   defp repeated_label_rows do
@@ -203,7 +203,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
       %{
         key: "replydock-#{index}",
         operation: change.operation |> Atom.to_string() |> String.capitalize(),
-        record: "#{change.table} · ticket:4521",
+        record: "#{change.table} (ticket #4521)",
         operation_variant: if(change.operation == :insert, do: "success", else: "info"),
         actor: transaction.actor,
         severity: "neutral",

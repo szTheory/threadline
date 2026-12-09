@@ -13,7 +13,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.ErrorStory do
       header: MarkdownRenderer.markdown_to_html("Error component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        An inline error tells the operator how to fix a specific field. Pair it with
+        An inline error tells a support person how to fix a specific field. Pair it with
         an invalid input and connect it through `aria-describedby`. Use an alert for
         feedback about the page or operation as a whole.
         """)

@@ -81,6 +81,22 @@ defmodule ThreadlinePhoenixWeb.OperatorSurfaceTest do
     assert html_response(conn, 200) =~ "Transaction not found"
   end
 
+  test "RelayDesk's Acme ticket shortcut opens Timeline with only the seeded request ID", %{
+    conn: conn
+  } do
+    user = user_fixture(email: "admin@example.com")
+    authenticated_conn = login_via_sigra(conn, user)
+    home = authenticated_conn |> get("/") |> html_response(200)
+
+    path = "/audit/timeline?correlation_id=walk-acme-4521-close"
+    assert home =~ "Acme ticket #4521 timeline"
+    assert home =~ ~s(href="#{path}")
+
+    timeline = authenticated_conn |> get(path) |> html_response(200)
+    assert timeline =~ "walk-acme-4521-close"
+    refute timeline =~ "Time window"
+  end
+
   test "theme choices submit immediately and retain the filtered local return", %{conn: conn} do
     user = user_fixture(email: "admin@example.com")
     org = organization_fixture()
@@ -275,7 +291,8 @@ defmodule ThreadlinePhoenixWeb.OperatorSurfaceTest do
         |> get("/audit/transactions/#{tx_id}/history/ticket_replies/#{reply_pk}")
 
       html = html_response(conn, 200)
-      assert html =~ "Row history: ticket_replies / #{String.slice(reply_pk, 0, 14)}"
+      assert html =~ "Row history: ticket_replies"
+      assert html =~ ~s|data-tl-copy="#{reply_pk}"|
       refute html =~ "not mapped to an Ecto schema"
 
       Repo.query!(Tables.truncate_sql(), [])

@@ -27,8 +27,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.FullValueStory do
     [
       %Variation{
         id: :correlation_id,
-        description: "Inspect a long correlation ID",
-        attributes: %{value: refs.long, label: "correlation ID"}
+        description: "Inspect a long request or job ID",
+        attributes: %{value: refs.long, label: "request or job ID"}
       },
       %Variation{
         id: :request_context,

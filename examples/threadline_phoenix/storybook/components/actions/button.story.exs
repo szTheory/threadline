@@ -84,7 +84,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.ButtonStory do
         id: :danger,
         description: "Destructive action",
         attributes: %{variant: "danger"},
-        slots: ["Prune now"]
+        slots: ["Permanently delete"]
       },
       %Variation{
         id: :disabled,

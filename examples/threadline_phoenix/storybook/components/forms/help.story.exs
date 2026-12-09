@@ -14,7 +14,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.HelpStory do
       header: MarkdownRenderer.markdown_to_html("Help component variations"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        Use help text below an input to tell the operator what to enter or how the field works.
+        Use help text below an input to tell a support person what to enter or how the field works.
         Both Timeline fields connect to the help text through `aria-describedby`.
         """)
     }
@@ -29,7 +29,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.HelpStory do
   def template do
     help_template(
       :ordinary,
-      "Correlation ID",
+      "Request or job ID",
       "correlation_id",
       "text",
       Fixtures.replydock_correlation_refs().ordinary
@@ -40,7 +40,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.HelpStory do
     [
       %Variation{
         id: :ordinary,
-        description: "Where to find a Correlation ID",
+        description: "Where to find a Request or job ID",
         slots: ["Use the ID from the request, job, or integration you want to trace."]
       },
       %Variation{

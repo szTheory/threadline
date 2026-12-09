@@ -6,14 +6,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
 
   alias Threadline.OperatorSurface.Components.UnsupportedView
   alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components
-  alias Threadline.OperatorSurface.{UI, Unsupported}
+  alias Threadline.OperatorSurface.Unsupported
 
   attr(:scene, :map, required: true)
+  attr(:show_deletion, :boolean, default: true)
 
   def screen(assigns) do
     ~H"""
     <.operator_screen
       current={:retention}
+      evidence_enabled={is_binary(@scene.retention_actions.evidence_path)}
       policy_enabled={@scene.scene != :denied}
       id_prefix={@scene.table_id}
     >
@@ -28,27 +30,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
           preview={@scene.preview}
           preview_state={@scene.preview_state}
           runs_state={runs_state(@scene)}
-          retention_summary={@scene.retention_summary}
           retention_actions={@scene.retention_actions}
           runs={@scene.runs}
           runs_count={@scene.runs_count}
           default_limit={@scene.default_limit}
           streamed={@scene.streamed}
           table_id={@scene.table_id}
+          show_deletion={@show_deletion}
           static_preview
-        >
-          <:preview_action>
-            <UI.Actions.button variant={if @scene.preview_state == :ready, do: "secondary", else: "primary"} disabled>
-              {if @scene.preview_state == :ready, do: "Refresh estimate", else: "Preview retention"}
-            </UI.Actions.button>
-          </:preview_action>
-          <:review_action>
-            <UI.Actions.button variant="primary" disabled>Review and confirm</UI.Actions.button>
-          </:review_action>
-          <:refresh_action>
-            <UI.Actions.button disabled>Refresh retention history</UI.Actions.button>
-          </:refresh_action>
-        </Components.retention_page>
+        />
       <% end %>
     </.operator_screen>
     """

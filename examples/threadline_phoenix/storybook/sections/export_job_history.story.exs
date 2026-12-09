@@ -5,11 +5,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.ExportJobHistoryStory do
   alias Threadline.OperatorSurface.Live.ExportStatusLive.Components
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
-  def doc, do: "Check which exports can be downloaded and return to their source searches."
+  def doc, do: "Find a recent export and check whether it is ready to download."
 
   def source_doc do
     """
-    For `route.exports` and `job.operator-export-status`, the Exports screen (source-exports-6) renders `ExportStatusLive.Components.job_history/1` for authorized operators.
+    For `route.exports` and `job.operator-export-status`, the Exports screen (source-exports-6) renders `ExportStatusLive.Components.job_history/1` for authorized admins.
     The ready, preparing and failed, and unavailable examples use `Fixtures.operations_exports/1`.
     A completed job can have an unavailable file. Navigation and download links are inert in these
     static examples, which do not query the database or authorize access. The mounted flow is covered by proof-exports-1 and proof-exports-2.
@@ -28,6 +28,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.ExportJobHistoryStory do
     assigns = assign(assigns, :examples, examples)
 
     ~H"""
+    <Threadline.OperatorSurface.Script.js />
     <div class="psb-user-flow">
       <section :for={{id, title, fixture} <- @examples} id={id} class="psb-user-flow__step">
         <header>

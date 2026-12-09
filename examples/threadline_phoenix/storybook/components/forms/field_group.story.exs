@@ -17,13 +17,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.FieldGroupStory do
       body:
         MarkdownRenderer.markdown_to_html("""
         These variations render the production `UI.Form.field_group/1` around Timeline's search
-        fields. You can edit the Correlation ID and table or use the native table suggestions; the
+        fields. You can enter the request or job ID and table or use the native table suggestions; the
         static preview does not query or submit host data.
 
-        Fixture provenance: the Correlation ID and table names come from
+        Fixture provenance: the request ID and table names come from
         `Fixtures.replydock_correlation_refs().ordinary` and
         `Fixtures.acme_4521_transaction().changes`. The date range matches the ReplyDock
-        investigation preview. Both legends name the purpose of the group.
+        investigation preview: one UTC hour around the recorded close. Both legends name the
+        purpose of the group.
         """)
     }
   end
@@ -54,14 +55,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.FieldGroupStory do
       |> Enum.map(& &1.table)
       |> Enum.uniq()
 
-    from = "2026-05-26T00:00"
-    to = "2026-05-28T00:00"
+    from = "2026-05-26T14:00"
+    to = "2026-05-26T15:00"
 
     [
       %Variation{
         id: :ordinary,
         description: "Timeline search fields grouped under their shared date context.",
-        attributes: %{legend: "Search Timeline (dates in UTC)"},
+        attributes: %{legend: "Search Timeline"},
         slots: [
           timeline_fields("field-group-story-single-ordinary", correlation_id, tables, from, to)
         ]
@@ -92,7 +93,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.FieldGroupStory do
         id="#{prefix}-correlation-id"
         name="filter[correlation_id]"
         type="text"
-        label="Correlation ID"
+        label="Request or job ID"
         value="#{correlation_id}"
         class="tl-toolbar__field tl-toolbar__field--wide"
       />
@@ -113,7 +114,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.FieldGroupStory do
         id="#{prefix}-from"
         name="filter[from]"
         type="datetime-local"
-        label="From"
+        label="From (UTC)"
         value="#{from}"
         max="#{to}"
         class="tl-toolbar__field"
@@ -122,7 +123,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Forms.FieldGroupStory do
         id="#{prefix}-to"
         name="filter[to]"
         type="datetime-local"
-        label="To"
+        label="To (UTC)"
         value="#{to}"
         min="#{from}"
         class="tl-toolbar__field"
