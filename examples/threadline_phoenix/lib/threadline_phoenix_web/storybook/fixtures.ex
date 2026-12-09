@@ -690,11 +690,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   end
 
   @doc """
-  An Audit cleanup scene for how cleanup is set up: `:scheduled`, `:manual_only`
-  (no scheduled cleanup is running) or `:off` (retention is turned off).
+  An Audit cleanup scene for how cleanup is set up: `:scheduled`, `:stopped`
+  (turned on but the cleanup job is not running) or `:off` (retention is turned off).
   """
   def operations_retention_with_cleanup_mode(scene, mode)
-      when mode in [:scheduled, :manual_only, :off] do
+      when mode in [:scheduled, :stopped, :off] do
     scene
     |> operations_retention()
     |> Map.merge(%{cleanup_mode: mode, interval_label: if(mode == :scheduled, do: "hour")})

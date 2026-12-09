@@ -50,12 +50,28 @@ Decided 2026-12-09 (maintainer asked me to follow my recommendations):
   secondary entry in the sidebar and not on Home. Possible later naming
   cleanup: it sits under "Evidence & exports", which does not describe it.
 
-Also done 2026-12-09: the lede reports whether cleanup is scheduled (and how
-often), runs only when an administrator starts it, or is off, read from the
-retention policy and the running pruner; a "Check how cleanup is set up" flow
-covers all three; the five Audit cleanup flows live in one Storybook folder.
-Still missing: a flow for what to do after a failed cleanup, which needs the
-real recovery steps confirmed first.
+Also done 2026-12-09, after a persona review (administrator, DBA, compliance
+reviewer, support, adopting developer) and an adversarial review of the flows:
+
+- The lede reports whether cleanup is scheduled (and how often), turned on but
+  not running, or off, read from the retention policy and the running pruner.
+  When it is off or not running the page hides the estimate and start controls,
+  because they cannot work.
+- A failed run says what to do next. Batches delete independently, so rows
+  deleted before a failure stay deleted and the next cleanup continues.
+- Cleanup evidence is hidden when the host has recorded none.
+- Flows in the Audit cleanup folder: check that cleanup is working (merged from
+  two), find out why old changes are missing (claims corrected), start a cleanup,
+  and find the saved result for a cleanup. "Review the same evidence again" is
+  kept pending a decision to cut it; the review found its trigger invented.
+
+Open, needs a decision (backend or public API): run rows store no cutoff,
+trigger (scheduled or manual) or actor, so "what did run X delete and how far
+back does data go now" cannot be answered; the "Prune request accepted" message
+also appears when a request coalesces into an already-active run; a disabled
+cleanup with a supervised pruner (runtime config flip) records one failed
+"policy disabled" row per tick. The support persona's real entry point is an
+empty Timeline, not this page.
 
 Remaining limits: the start-cleanup confirmation dialog exists only in the
 mounted route, so its flow describes it without showing it; the saved-results

@@ -1224,14 +1224,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "on a schedule"
       end
 
-      test "the lede says so when no scheduled cleanup is running", %{conn: conn} do
+      test "the lede says so, and deletion is hidden, when the cleanup job is not running", %{
+        conn: conn
+      } do
         stop_supervised!(Pruner)
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "when an administrator starts a cleanup"
-        assert html =~ "No scheduled cleanup is running."
+        assert html =~ "t running, so Threadline is not deleting audit history."
+        assert html =~ "Your app needs to start the cleanup job."
         refute html =~ "every day"
+        refute html =~ "Estimate deletions"
       end
 
       test "the lede says so when cleanup is turned off", %{conn: conn} do
@@ -1242,6 +1245,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ "Cleanup is off, so Threadline is not deleting audit history."
         refute html =~ "older than"
+        refute html =~ "Estimate deletions"
       end
 
       test "saved results stay hidden when the host has not enabled Evidence", %{conn: conn} do
@@ -1254,15 +1258,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "See all cleanup evidence"
       end
 
-      test "shows an empty state when Evidence is enabled and nothing is saved", %{conn: conn} do
+      test "hides cleanup evidence when Evidence is enabled and nothing is recorded", %{
+        conn: conn
+      } do
         Application.put_env(:threadline, :test_allow_evidence, true)
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "Cleanup evidence"
-        assert html =~ "No cleanup evidence"
-        refute html =~ "separate from the log above"
-        assert html =~ "recorded any yet"
+        refute html =~ "Cleanup evidence"
+        refute html =~ "No cleanup evidence"
         refute html =~ "See all cleanup evidence"
       end
 

@@ -25,8 +25,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:cleanup_mode, :atom,
       default: nil,
-      values: [nil, :scheduled, :manual_only, :off],
-      doc: "Whether cleanup runs on a schedule, only when an administrator starts it, or is off"
+      values: [nil, :scheduled, :stopped, :off],
+      doc: "Whether cleanup runs on a schedule, is turned on but not running, or is off"
     )
 
     attr(:interval_label, :string,
@@ -53,8 +53,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <%= case @cleanup_mode do %>
               <% :off -> %>
                 Cleanup is off, so Threadline is not deleting audit history.
-              <% :manual_only -> %>
-                Threadline deletes audit history older than {@window_label || "your retention period"} when an administrator starts a cleanup. No scheduled cleanup is running.
+              <% :stopped -> %>
+                Cleanup isn't running, so Threadline is not deleting audit history. Your app needs to start the cleanup job.
               <% :scheduled -> %>
                 Threadline deletes audit history older than {@window_label || "your retention period"}, every {@interval_label} or when an administrator starts it.
               <% _ -> %>
@@ -97,7 +97,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <% end %>
         </section>
 
-        <section :if={@saved_results} class="tl-retention-section" aria-labelledby={"#{@table_id}-saved-title"}>
+        <section :if={@saved_results && @saved_results.state != :empty} class="tl-retention-section" aria-labelledby={"#{@table_id}-saved-title"}>
           <div class="tl-retention-section__header">
             <div>
               <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Cleanup evidence</h2>
@@ -150,11 +150,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   </:action>
                 </UI.Data.data_table>
               </div>
-            <% :empty -> %>
-              <UI.Data.empty_state variant="never" role="status">
-                <:title>No cleanup evidence</:title>
-                Your app hasn't recorded any yet.
-              </UI.Data.empty_state>
             <% :error -> %>
               <UI.Data.error_state>
                 <:title>Cleanup evidence could not be loaded</:title>
@@ -261,8 +256,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp safe_failure_category(_), do: "prune error"
 
     defp failure_summary(run) do
-      "Couldn’t finish: #{safe_failure_category(run.error_message)}."
+      "Couldn’t finish: #{safe_failure_category(run.error_message)}. #{failure_next_step(run.error_message)}"
     end
+
+    # What the operator can do next. Batches delete independently, so rows removed
+    # before a failure stay deleted and the next cleanup continues from there.
+    defp failure_next_step("invalid_policy"),
+      do: "The retention settings are invalid. Ask your developers to fix them."
+
+    defp failure_next_step("disabled"),
+      do: "Cleanup is turned off. Ask your developers to turn it on."
+
+    defp failure_next_step("Abandoned"), do: "It was interrupted. The next cleanup continues."
+
+    defp failure_next_step(_),
+      do: "Rows deleted so far stay deleted. The next cleanup continues."
 
     defp count_label(%{status: status}) when status in ["pending", "queued"], do: "Not started"
     defp count_label(%{deleted_count: nil}), do: "No deletion count recorded"

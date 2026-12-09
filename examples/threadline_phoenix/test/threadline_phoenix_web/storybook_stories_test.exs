@@ -3670,24 +3670,21 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert more.saved_results.more?
   end
 
-  test "the setup flow states the schedule, the missing schedule and the off state" do
-    html = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionSetupStory)
+  test "the health flow shows the schedule, a failure with its next step, and the off state" do
+    html = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory)
 
     assert html =~ "every hour or when an administrator starts it"
-    assert html =~ "No scheduled cleanup is running."
     assert html =~ "Cleanup is off, so Threadline is not deleting audit history."
+    assert html =~ "next cleanup continues"
+    refute html =~ "Estimate deletions"
   end
 
   test "Audit cleanup flows each cover one job with static, source-bound copy" do
     flows = [
-      {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionSetupStory,
-       "user_flows/audit_cleanup/retention_setup.story.exs",
-       ["Cleanup runs on a schedule", "No scheduled cleanup", "Cleanup is off"],
-       "does not change either"},
       {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory,
        "user_flows/audit_cleanup/retention_health_check.story.exs",
-       ["Read the latest cleanup", "Spot a failed cleanup", "Nothing has run"],
-       "does not read cleanup history"},
+       ["Cleanup is working", "A cleanup failed", "Cleanup is off"],
+       "a cleanup or change settings"},
       {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionMissingHistoryStory,
        "user_flows/audit_cleanup/retention_missing_history.story.exs",
        ["Check the retention period", "See when history was deleted"],

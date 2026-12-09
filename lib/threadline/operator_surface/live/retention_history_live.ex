@@ -358,6 +358,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               default_limit={@default_limit}
               window_label={@window_label}
               cleanup_mode={@cleanup_mode}
+              show_deletion={@cleanup_mode not in [:off, :stopped]}
               interval_label={@interval_label}
               saved_results={@saved_results}
             >
@@ -611,7 +612,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           _ -> nil
         end
 
-      mode = if mode == :scheduled and is_nil(interval_label), do: :manual_only, else: mode
+      mode = if mode == :scheduled and is_nil(interval_label), do: :stopped, else: mode
 
       socket
       |> assign(:window_label, window_label)

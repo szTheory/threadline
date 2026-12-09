@@ -47,6 +47,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory do
           <h2 id="retention-start-title-estimate" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#retention-start-step-estimate">Estimate the deletion</a></h2>
           <p class="psb-user-flow__description">
             <strong>Estimate deletions</strong> shows what a cleanup would remove. Nothing is deleted yet.
+            It isn't offered when cleanup is off.
           </p>
         </header>
         <RetentionPreview.screen scene={@idle} />

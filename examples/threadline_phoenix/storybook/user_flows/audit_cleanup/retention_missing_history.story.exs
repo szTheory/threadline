@@ -43,7 +43,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionMissingHistoryStory 
         <header>
           <h2 id="retention-missing-title-period" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#retention-missing-step-period">Check the retention period</a></h2>
           <p class="psb-user-flow__description">
-            Anything older than the period under the title has been deleted. Timeline and exports can't show it.
+            Cleanup deletes history older than the period under the title, and Timeline can't show it afterward.
+            If cleanup is off or failing, older history may still be there.
           </p>
         </header>
         <RetentionPreview.screen scene={@ordinary} show_deletion={false} />
