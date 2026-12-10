@@ -14,6 +14,17 @@ Phase253 carries the independently reviewed Familjen page headlines, intrinsic 8
 
 Phase253 also applies the existing mobile alert wrapping rules at every viewport width. Long unknown-table identifiers now wrap inside the warning at desktop widths while retaining the full message; no clipping or ellipsis hides the evidence. The golden and both pins change with that production CSS correction.
 
+Links inside compact tables now use the table text size instead of the body size, so an action link such as "View" matches its row. This adds one rule and changes no other.
+
+Retention tables share one fixed column grid so stacked tables (Recent cleanups, Cleanup evidence) line up. This adds the fixed layout and three column widths to `tl-table--retention`.
+
+Placeholders inside a retention section no longer carry the base empty-state margin or heading-size centered title. They align to the section edge, use table-scale type and the same hairline as the tables. The change is scoped to `tl-retention-section`; the shared empty-state rules are unchanged.
+
+The retention tables now fix only their first two column widths (22% and 15%), because the run table gained "Deleted before" and "Started by" columns and the other columns share the rest. The run table adds `tl-table--retention-runs` to fix columns three to five and leave the cleanup ID the remaining width. Recorded/Started and Outcome/Status still line up across the two tables.
+
+
+`tl-retention-disabled` is the hero empty state shown when automatic cleanup is off or not running: no base margin, larger vertical padding. The shared empty-state rules are unchanged.
+
 ## Updating
 
 Only an intentional change to the rendered CSS may update this file. Phase 239 changed decorative Home card kickers from accent styling to neutral tokens, as required by the approved UI contract. That historical responsive follow-up retained the 32px Home lead on mobile, wrapped long active-filter values in a compact rectangular treatment, and kept Timeline fact cards at two columns on tablet before restoring three columns on wide desktop. The current Phase251 heading change supersedes that historical 32px exception. Phase 240 keeps row-history and investigation evidence immediate and puts clipboard status in normal flow so success and recovery messages do not cover values or controls.

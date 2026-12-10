@@ -123,95 +123,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         main_class="tl-page"
       >
           <%= if @threadline_policy_enabled do %>
-            <UI.Page.page_header title="Redaction policy">
-              <:lede>Compare the configured redaction policy with deployed database trigger policy before relying on sensitive Timeline captures.</:lede>
-            </UI.Page.page_header>
-
-            <.schema_form schema={@schema_param} available_schemas={@available_schemas} />
-            <.policy_refresh :if={is_nil(@form_error)} />
-
-            <%= if @form_error do %>
-              <.render_invalid_schema schema={@schema_param} form_error={@form_error} base_path={@base_path} />
-            <% else %>
-              <.redaction_policy_summary
-                report={@report}
-                schema={@schema_param}
-                inspected_at={@inspected_at}
-                base_path={@base_path}
-                coverage_enabled={@threadline_coverage_enabled}
-                evidence_enabled={@threadline_evidence_enabled}
-              />
-
-              <%= for section <- @sections do %>
-                <section class={["tl-section", "tl-policy__section", section_modifier(section.status)]} data-testid="policy-section">
-                  <div class="tl-section__header tl-policy__section-header">
-                    <h3 class="tl-section__title"><%= section.title %> (<%= length(section.rows) %>)</h3>
-                  </div>
-
-                  <%= if section.rows == [] do %>
-                    <p class="tl-policy__empty"><%= empty_section_label(section.status, @report.tables == []) %></p>
-                  <% else %>
-                    <div class="tl-policy__rows">
-                      <%= for row <- section.rows do %>
-                        <details class={["tl-policy__row", row_modifier(row.status)]}>
-                          <summary class="tl-policy__summary">
-                            <div class="tl-policy__row-main">
-                              <span class="tl-policy__table"><%= row.table %></span>
-                              <span class={["tl-chip", Presentation.status_modifier(row.status)]}><%= status_label(row.status) %></span>
-                            </div>
-                            <p class="tl-policy__hint"><%= row.hint %></p>
-                            <%= if row.warning do %>
-                              <p class="tl-policy__warning"><%= row.warning %></p>
-                            <% end %>
-                            <div class="tl-policy__summary-actions">
-                              <.link navigate={timeline_table_path(@base_path, row.table_name, row.table_schema)} class="tl-button tl-button--compact tl-button--secondary">
-                                <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
-                                View activity
-                              </.link>
-                              <.link :if={@threadline_coverage_enabled and @base_path} navigate={coverage_path(@base_path, @schema_param)} class="tl-button tl-button--compact tl-button--ghost">
-                                <Threadline.OperatorSurface.Components.Icon.icon name={:shield} class="tl-button__icon" />
-                                Check coverage
-                              </.link>
-                            </div>
-                          </summary>
-
-                          <div class="tl-policy__details">
-                            <div class="tl-table-wrap">
-                              <table class="tl-table tl-table--policy tl-table--responsive">
-                                <thead>
-                                  <tr>
-                                    <th></th>
-                                    <th>Configured</th>
-                                    <th>Deployed</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  <tr>
-                                    <th scope="row" data-label="Field">Left out</th>
-                                    <td data-label="Configured" class={diff_cell_class(row, :config, :exclude)}><%= columns_label(row.configured.exclude) %></td>
-                                    <td data-label="Deployed" class={diff_cell_class(row, :deployed, :exclude)}><%= deployed_columns_label(row.deployed, :exclude) %></td>
-                                  </tr>
-                                  <tr>
-                                    <th scope="row" data-label="Field">Redacted</th>
-                                    <td data-label="Configured" class={diff_cell_class(row, :config, :mask)}><%= columns_label(row.configured.mask) %></td>
-                                    <td data-label="Deployed" class={diff_cell_class(row, :deployed, :mask)}><%= deployed_columns_label(row.deployed, :mask) %></td>
-                                  </tr>
-                                  <tr>
-                                    <th scope="row" data-label="Field">Replacement</th>
-                                    <td data-label="Configured" class={diff_cell_class(row, :config, :placeholder)}><%= placeholder_label(row.configured.mask_placeholder, row.configured.mask) %></td>
-                                    <td data-label="Deployed" class={diff_cell_class(row, :deployed, :placeholder)}><%= deployed_placeholder_label(row.deployed) %></td>
-                                  </tr>
-                                </tbody>
-                              </table>
-                            </div>
-                          </div>
-                        </details>
-                      <% end %>
-                    </div>
-                  <% end %>
-                </section>
-              <% end %>
-            <% end %>
+            <.inspection
+              report={@report}
+              schema={@schema_param}
+              available_schemas={@available_schemas}
+              form_error={@form_error}
+              inspected_at={@inspected_at}
+              base_path={@base_path}
+              coverage_enabled={@threadline_coverage_enabled}
+              evidence_enabled={@threadline_evidence_enabled}
+            />
           <% else %>
             <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
               descriptor={Unsupported.descriptor(:policy_redaction_unavailable)}
@@ -222,31 +143,155 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
-    defp policy_refresh(assigns) do
+    @doc false
+    attr(:report, :map, default: nil)
+    attr(:schema, :string, default: "public")
+    attr(:available_schemas, :list, default: [])
+    attr(:form_error, :string, default: nil)
+    attr(:inspected_at, :any, default: nil)
+    attr(:base_path, :string, default: nil)
+    attr(:coverage_enabled, :boolean, default: false)
+    attr(:evidence_enabled, :boolean, default: false)
+    attr(:open_policy_details, :boolean, default: false)
+    attr(:static_preview, :boolean, default: false)
+
+    def inspection(assigns) do
       ~H"""
-      <div class="tl-cluster tl-cluster--start tl-policy__refresh">
-        <button
-          type="button"
-          phx-click="refresh-policy-inspection"
-          phx-disable-with="Inspecting policy…"
-          class="tl-button tl-button--primary"
-        >
-          Refresh policy inspection
-        </button>
-      </div>
+      <UI.Page.page_header title="Redaction policy">
+        <:lede>Check whether installed database triggers match the redaction policy configured by your application.</:lede>
+      </UI.Page.page_header>
+
+      <.schema_form
+        schema={@schema}
+        available_schemas={@available_schemas}
+        static_preview={@static_preview}
+        refresh={is_nil(@form_error)}
+      />
+
+      <.inspection_results
+        report={@report}
+        schema={@schema}
+        form_error={@form_error}
+        inspected_at={@inspected_at}
+        base_path={@base_path}
+        coverage_enabled={@coverage_enabled}
+        evidence_enabled={@evidence_enabled}
+        open_policy_details={@open_policy_details}
+        static_preview={@static_preview}
+      />
       """
     end
+
+    @doc false
+    attr(:report, :map, default: nil)
+    attr(:schema, :string, default: "public")
+    attr(:form_error, :string, default: nil)
+    attr(:inspected_at, :any, default: nil)
+    attr(:base_path, :string, default: nil)
+    attr(:coverage_enabled, :boolean, default: false)
+    attr(:evidence_enabled, :boolean, default: false)
+    attr(:open_policy_details, :boolean, default: false)
+    attr(:static_preview, :boolean, default: false)
+
+    def inspection_results(assigns) do
+      sections = if assigns.report, do: build_sections(assigns.report), else: []
+      assigns = assign(assigns, :sections, sections)
+
+      ~H"""
+      <UI.Display.stack gap="section">
+      <%= if @form_error do %>
+        <.render_invalid_schema
+          schema={@schema}
+          form_error={@form_error}
+          base_path={@base_path}
+          static_preview={@static_preview}
+        />
+      <% else %>
+        <.redaction_policy_summary
+          report={@report}
+          schema={@schema}
+          inspected_at={@inspected_at}
+          base_path={@base_path}
+          coverage_enabled={@coverage_enabled}
+          evidence_enabled={@evidence_enabled}
+          static_preview={@static_preview}
+        />
+
+        <%= for section <- @sections do %>
+          <section class="tl-section tl-policy__section" data-testid="policy-section">
+            <div class="tl-section__header">
+              <h3 class="tl-section__title"><%= section.title %> (<%= length(section.rows) %>)</h3>
+            </div>
+
+              <div class="tl-policy__rows">
+                <%= for row <- section.rows do %>
+                  <details
+                    open={@open_policy_details}
+                    class={["tl-policy__row", row_modifier(row.status)]}
+                  >
+                    <summary class="tl-policy__summary">
+                      <div class="tl-policy__row-main">
+                        <span class="tl-policy__table"><%= row.table %></span>
+                        <UI.Display.badge variant={status_variant(row.status)}>{status_label(row.status)}</UI.Display.badge>
+                      </div>
+                      <p class="tl-policy__hint"><%= row.hint %></p>
+                      <%= if row.warning do %>
+                        <p class="tl-policy__warning"><%= row.warning %></p>
+                      <% end %>
+                    </summary>
+
+                    <div class="tl-policy__details">
+                      <p class="tl-policy__hint">Left out fields are omitted. Redacted fields use the configured replacement.</p>
+                      <div class="tl-table-wrap">
+                        <table class="tl-table tl-table--policy tl-table--responsive">
+                          <thead>
+                            <tr>
+                              <th scope="col">Policy</th>
+                              <th scope="col">Configured</th>
+                              <th scope="col">Deployed</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <th scope="row" data-label="Field">Left out</th>
+                              <td data-label="Configured" class={diff_cell_class(row, :config, :exclude)}><%= columns_label(row.configured.exclude) %></td>
+                              <td data-label="Deployed" class={diff_cell_class(row, :deployed, :exclude)}><%= deployed_columns_label(row.deployed, :exclude) %></td>
+                            </tr>
+                            <tr>
+                              <th scope="row" data-label="Field">Redacted</th>
+                              <td data-label="Configured" class={diff_cell_class(row, :config, :mask)}><%= columns_label(row.configured.mask) %></td>
+                              <td data-label="Deployed" class={diff_cell_class(row, :deployed, :mask)}><%= deployed_columns_label(row.deployed, :mask) %></td>
+                            </tr>
+                            <tr>
+                              <th scope="row" data-label="Field">Replacement</th>
+                              <td data-label="Configured" class={diff_cell_class(row, :config, :placeholder)}><%= placeholder_label(row.configured.mask_placeholder, row.configured.mask) %></td>
+                              <td data-label="Deployed" class={diff_cell_class(row, :deployed, :placeholder)}><%= deployed_placeholder_label(row.deployed) %></td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      <UI.Actions.link :if={@base_path} navigate={timeline_table_path(@base_path, row.table_name, row.table_schema)} inert={@static_preview}>
+                        View activity
+                      </UI.Actions.link>
+                    </div>
+                  </details>
+                <% end %>
+              </div>
+          </section>
+        <% end %>
+      <% end %>
+      </UI.Display.stack>
+      """
+    end
+
+    defp build_sections(%{tables: []}), do: []
 
     defp build_sections(report) do
       grouped = Map.new(report.grouped)
 
-      Enum.map(@section_defs, fn {status, title} ->
-        %{
-          status: status,
-          title: if(report.tables == [], do: "No configured policy to compare", else: title),
-          rows: Map.get(grouped, status, [])
-        }
-      end)
+      for {status, title} <- @section_defs, rows = Map.get(grouped, status, []), rows != [] do
+        %{title: title, rows: rows}
+      end
     end
 
     defp validate_schema(socket, schema) when is_binary(schema) do
@@ -368,44 +413,62 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:schema, :string, required: true)
     attr(:available_schemas, :list, default: [])
+    attr(:refresh, :boolean, required: true)
+    attr(:static_preview, :boolean, default: false)
 
     defp schema_form(assigns) do
+      assigns =
+        assign(
+          assigns,
+          :options,
+          Enum.map(schema_options(assigns.available_schemas, assigns.schema), &{&1, &1})
+        )
+
       ~H"""
-      <form phx-submit="select-schema" class="tl-schema-picker" aria-label="Redaction host schema">
-        <label class="tl-schema-picker__label" for="policy-redaction-schema">Host schema</label>
-        <select id="policy-redaction-schema" name="schema" class="tl-control tl-schema-picker__control">
-          <option :for={option <- schema_options(@available_schemas, @schema)} value={option} selected={option == @schema}>
-            <%= option %>
-          </option>
-        </select>
-        <button type="submit" class="tl-button tl-button--quiet-primary">Apply schema</button>
-      </form>
+      <.dynamic_tag tag_name={if @static_preview, do: "div", else: "form"} phx-submit={unless @static_preview, do: "select-schema"} class="tl-policy__controls" aria-label="Redaction host schema">
+        <div class="tl-policy__schema">
+          <UI.Form.label for="policy-redaction-schema">Host schema</UI.Form.label>
+          <UI.Form.input id="policy-redaction-schema" name="schema" type="select" options={@options} value={@schema} />
+        </div>
+        <UI.Display.cluster>
+          <UI.Actions.button type="submit" variant="primary" disabled={@static_preview}>Apply schema</UI.Actions.button>
+          <UI.Actions.button
+            :if={@refresh}
+            variant="secondary"
+            phx-click={unless @static_preview, do: "refresh-policy-inspection"}
+            phx-disable-with="Inspecting policy…"
+            disabled={@static_preview}
+          >
+            Refresh policy inspection
+          </UI.Actions.button>
+        </UI.Display.cluster>
+      </.dynamic_tag>
       """
     end
 
     attr(:schema, :string, required: true)
     attr(:form_error, :string, required: true)
     attr(:base_path, :string, required: true)
+    attr(:static_preview, :boolean, default: false)
 
     defp render_invalid_schema(assigns) do
       ~H"""
-      <div class="tl-alert tl-alert--error" role="alert">
+      <UI.Display.alert variant="error">
         <p>Could not load redaction policy for <%= @schema %>: <%= @form_error %></p>
         <p>Choose a schema from the list or use public schema.</p>
-        <.link navigate={policy_path(@base_path, "public")} class="tl-button tl-button--quiet-primary">
+        <.link navigate={policy_path(@base_path, "public")} inert={@static_preview} class="tl-button tl-button--secondary">
           Use public schema
         </.link>
-      </div>
+      </UI.Display.alert>
       """
     end
 
     defp redaction_policy_summary(%{report: nil} = assigns) do
       ~H"""
-      <section class="tl-alert tl-alert--error" role="alert" aria-label="Policy inspection unavailable">
+      <UI.Display.alert variant="error" aria-label="Policy inspection unavailable">
         <h2>Policy inspection unavailable</h2>
         <p>Policy inspection is unavailable for schema <%= @schema %>. Retry the inspection before treating policy as matched.</p>
-        <p>Host schema: <code><%= @schema %></code></p>
-      </section>
+      </UI.Display.alert>
       """
     end
 
@@ -429,11 +492,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           </h2>
         </header>
 
-        <p :if={@all_clear?} class="tl-policy__success">
-          Configured redaction policy matches deployed trigger policy for every introspected table. Continue to Evidence for the latest evidence record.
-        </p>
+        <div class="tl-policy__overview">
+          <p :if={@inspected_at} class="tl-policy__hint">
+            Inspected <time datetime={Presentation.exact_time(@inspected_at)}><%= Presentation.human_time(@inspected_at) %></time>
+          </p>
 
-        <p :if={@report.tables == []} class="tl-policy__empty">
+        <p :if={@report.tables == []} class="tl-policy__hint">
           No configured redaction policies were found for this inspection.
         </p>
 
@@ -445,45 +509,30 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <%= @report.unconfigured_deployed_count %> deployed <%= if @report.unconfigured_deployed_count == 1, do: "table has", else: "tables have" %> no configured policy to compare.
         </p>
 
-        <p class="tl-policy__source-note">Configured: host application policy. Deployed: current database trigger definition.</p>
-        <dl class="tl-policy__inspection-time">
-          <dt>Inspection completed at</dt>
-          <dd><time datetime={DateTime.to_iso8601(@inspected_at)}><%= DateTime.to_iso8601(@inspected_at) %></time></dd>
-        </dl>
-        <p class="tl-policy__hint">Left out fields are not recorded. Redacted fields use the configured replacement.</p>
-
         <p class="tl-policy__scope-note">
           This inspection compares current deployed trigger definitions only. It does not establish whether historical audit rows or downstream exports were redacted.
         </p>
 
-        <UI.Display.kv :if={!@empty?}>
-          <:item key="Host schema">
-            <code><%= @schema %></code>
-          </:item>
-          <:item key="Drift">
-            <span class={["tl-chip", if(@report.summary.drift_detected > 0, do: "tl-chip--warning", else: "tl-chip--success")]}>
-              <%= @report.summary.drift_detected %>
-            </span>
-          </:item>
-          <:item key="Introspection failures">
-            <span class={["tl-chip", if(@report.summary.could_not_introspect > 0, do: "tl-chip--warning", else: "tl-chip--success")]}>
-              <%= @report.summary.could_not_introspect %>
-            </span>
-          </:item>
-          <:item key="Deployed matches config">
-            <span class="tl-chip tl-chip--success"><%= @report.summary.config_matches_deployed %></span>
-          </:item>
-        </UI.Display.kv>
+        <dl :if={!@empty?} class="tl-policy__counts">
+          <div>
+            <dt>Tables with drift</dt>
+            <dd><%= @report.summary.drift_detected %></dd>
+          </div>
+          <div>
+            <dt>Could not inspect</dt>
+            <dd><%= @report.summary.could_not_introspect %></dd>
+          </div>
+          <div>
+            <dt>Match policy</dt>
+            <dd><%= @report.summary.config_matches_deployed %></dd>
+          </div>
+        </dl>
 
         <div :if={@actions != []} class="tl-cluster tl-cluster--start">
-          <.link
-            :for={action <- @actions}
-            navigate={action.path}
-            class="tl-button tl-button--compact tl-button--secondary"
-          >
-            <Threadline.OperatorSurface.Components.Icon.icon name={action.icon} class="tl-button__icon" />
+          <UI.Actions.link :for={action <- @actions} navigate={action.path} inert={@static_preview}>
             <%= action.label %>
-          </.link>
+          </UI.Actions.link>
+        </div>
         </div>
       </section>
       """
@@ -499,14 +548,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         if(assigns.coverage_enabled and assigns.base_path,
           do: %{
             path: coverage_path(assigns.base_path, assigns.schema),
-            icon: :shield,
             label: "Check coverage"
           }
         ),
         if(assigns.evidence_enabled and assigns.base_path,
           do: %{
             path: "#{assigns.base_path}/evidence?subject=redaction_policy",
-            icon: :evidence,
             label: "Review evidence"
           }
         )
@@ -514,9 +561,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> Enum.reject(&is_nil/1)
     end
 
-    defp section_modifier(:drift_detected), do: "tl-policy__section--drift"
-    defp section_modifier(:could_not_introspect), do: "tl-policy__section--introspect"
-    defp section_modifier(:config_matches_deployed), do: "tl-policy__section--match"
+    defp status_variant(:config_matches_deployed), do: "success"
+    defp status_variant(_status), do: "warning"
 
     defp row_modifier(:drift_detected), do: "tl-policy__row--drift"
     defp row_modifier(:could_not_introspect), do: "tl-policy__row--introspect"
@@ -525,17 +571,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp status_label(:drift_detected), do: "Drift detected"
     defp status_label(:could_not_introspect), do: "Could not inspect"
     defp status_label(:config_matches_deployed), do: "Deployed matches config"
-
-    defp empty_section_label(_status, true),
-      do: "No configured redaction policies were found for this inspection."
-
-    defp empty_section_label(status, false), do: empty_section_label(status)
-
-    defp empty_section_label(:drift_detected), do: "No redaction drift detected."
-    defp empty_section_label(:could_not_introspect), do: "All configured tables introspected."
-
-    defp empty_section_label(:config_matches_deployed),
-      do: "No matching deployed policy rows yet."
 
     defp columns_label([]), do: "none"
     defp columns_label(columns), do: Enum.join(columns, ", ")

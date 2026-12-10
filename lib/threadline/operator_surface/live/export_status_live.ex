@@ -25,19 +25,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @default_limit 100
     @evidence_context_keys ~w(source subject subject_ref_json mode)
 
-    def mount(_params, _session, socket) do
+    def mount(params, _session, socket) do
       socket =
         socket
         |> assign(:base_path, nil)
+        |> assign(:selected_job_id, params["job"])
         |> assign(:timeline_export_context, nil)
         |> assign(:evidence_export_context, nil)
         |> assign(:export_denied_descriptor, Unsupported.export_denied_descriptor())
         |> assign(:mutation_revision, nil)
         |> assign(:jobs_state, :loading)
-        |> assign_jobs(fetch_jobs(socket))
+        |> then(&assign_jobs(&1, fetch_jobs(&1)))
 
       socket =
-        if connected?(socket) and socket.assigns[:threadline_exports_enabled] do
+        if connected?(socket) and socket.assigns[:threadline_exports_enabled] and
+             not scoped_session?(socket) do
           schedule_refresh(socket)
         else
           socket
@@ -138,7 +140,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     def handle_info(:refresh, socket) do
-      if socket.assigns[:threadline_exports_enabled] do
+      if socket.assigns[:threadline_exports_enabled] and not scoped_session?(socket) do
         socket =
           socket
           |> schedule_refresh()
@@ -172,21 +174,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         main_class="tl-page"
       >
           <span hidden data-tl-mutation-revision={@mutation_revision}></span>
-          <%= if @threadline_exports_enabled do %>
+          <%= cond do %>
+          <% @threadline_exports_enabled && @selected_job_id && @jobs_state == :loaded -> %>
+            <%= case @jobs do %>
+              <% [job] -> %>
+                <Components.job_detail job={job} base_path={@base_path} />
+              <% [] -> %>
+                <UI.Page.page_header
+                  title="Export unavailable"
+                  breadcrumbs={[
+                    %{label: "Exports", href: "#{@base_path}/exports"},
+                    %{label: "Export details"}
+                  ]}
+                >
+                  <:lede>Choose another export from the list.</:lede>
+                </UI.Page.page_header>
+            <% end %>
+          <% @threadline_exports_enabled -> %>
             <UI.Page.page_header title="Exports">
               <:lede>
-                Download completed Timeline packets, or reopen the source search when an export needs another pass.
+                Download the files you requested from Timeline.
               </:lede>
             </UI.Page.page_header>
 
-            <div :if={Phoenix.Flash.get(@flash, :info)} class="tl-alert tl-alert--success" role="status">
+            <UI.Display.alert :if={Phoenix.Flash.get(@flash, :info)} variant="success">
               <%= Phoenix.Flash.get(@flash, :info) %>
-            </div>
-            <div :if={Phoenix.Flash.get(@flash, :error)} class="tl-alert tl-alert--error" role="alert">
+            </UI.Display.alert>
+            <UI.Display.alert :if={Phoenix.Flash.get(@flash, :error)} variant="error">
               <%= Phoenix.Flash.get(@flash, :error) %>
-            </div>
+            </UI.Display.alert>
 
-            <.workflow_summary workflow_summary={@workflow_summary} />
+            <.workflow_summary
+              :if={@workflow_summary}
+              workflow_summary={@workflow_summary}
+            />
 
             <%= if @timeline_export_context do %>
               <.timeline_context
@@ -203,42 +224,26 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <% end %>
 
             <%= if @jobs_state == :loading do %>
-              <p class="tl-status" role="status" aria-live="polite">Loading export jobs…</p>
+              <Components.history_loading />
+            <% else %>
+            <%= if @jobs_state == :scoped_unavailable do %>
+              <Components.scoped_history_unavailable base_path={@base_path} />
             <% else %>
             <%= if @jobs_state == :error do %>
-              <div class="tl-alert tl-alert--error" role="alert">
-                <%= if @jobs_error == :actor_unavailable do %>
-                  Export history is unavailable because this session has no identifiable actor.
-                <% else %>
-                  Export history could not be loaded. Your saved jobs are unchanged; try refreshing this page.
-                <% end %>
-                <button type="button" class="tl-button tl-button--secondary" phx-click="refresh_jobs">
-                  Refresh export history
-                </button>
-              </div>
+              <Components.history_error actor_unavailable={@jobs_error == :actor_unavailable} />
             <% else %>
             <%= if not @has_jobs do %>
-              <UI.Data.empty_state variant="never" role="status" icon={:history}>
-                <:title>No export jobs</:title>
-                Start an export from Timeline to see its status here.
-                <:actions>
-                  <.link navigate={"#{@base_path}/timeline"} class="tl-button tl-button--secondary">
-                    <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
-                    Open timeline
-                  </.link>
-                </:actions>
-              </UI.Data.empty_state>
+              <Components.history_empty base_path={@base_path} />
             <% else %>
               <Components.job_history
-                jobs_count={@jobs_count}
-                default_limit={@default_limit}
                 job_groups={@job_groups}
                 base_path={@base_path}
               />
             <% end %>
             <% end %>
             <% end %>
-          <% else %>
+            <% end %>
+          <% true -> %>
             <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
               descriptor={@export_denied_descriptor}
               base_path={@base_path}
@@ -326,11 +331,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   </:item>
                 </UI.Display.kv>
 
-                <div :if={@timeline_export_context.status == :invalid} class="tl-alert tl-alert--error" role="alert">
+                <UI.Display.alert :if={@timeline_export_context.status == :invalid} variant="error">
                   <strong>Timeline export context could not be applied.</strong>
                   Fix the Timeline filters, then carry them to Exports again.
                   <span><%= @timeline_export_context.error %></span>
-                </div>
+                </UI.Display.alert>
               </section>
       """
     end
@@ -369,32 +374,44 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   </:item>
                 </UI.Display.kv>
 
-                <div :if={@evidence_export_context.status == :invalid} class="tl-alert tl-alert--error" role="alert">
+                <UI.Display.alert :if={@evidence_export_context.status == :invalid} variant="error">
                   <strong>Evidence context could not be applied.</strong>
                   Return to Evidence, then carry the Evidence context to Exports again.
                   <span><%= @evidence_export_context.error %></span>
-                </div>
+                </UI.Display.alert>
               </section>
       """
     end
 
     defp fetch_jobs(socket) do
       if socket.assigns[:threadline_exports_enabled] do
-        repo = resolve_repo(socket)
-        actor_ref = socket.assigns[:threadline_actor_ref]
-
-        if ActorRef.identifiable?(actor_ref) do
-          jobs =
-            from(j in ExportJob,
-              where: j.actor_ref == ^actor_ref,
-              order_by: [desc: j.inserted_at],
-              limit: @default_limit
-            )
-            |> repo.all(storage_opts(socket))
-
-          {:ok, jobs}
+        if scoped_session?(socket) do
+          {:error, :scoped_unavailable}
         else
-          {:error, :actor_unavailable}
+          repo = resolve_repo(socket)
+          actor_ref = socket.assigns[:threadline_actor_ref]
+
+          if ActorRef.identifiable?(actor_ref) do
+            query = from(j in ExportJob, where: j.actor_ref == ^actor_ref)
+
+            case socket.assigns[:selected_job_id] do
+              nil ->
+                recent = from(j in query, order_by: [desc: j.inserted_at], limit: @default_limit)
+                {:ok, recent |> repo.all(storage_opts(socket))}
+
+              id ->
+                case Ecto.UUID.cast(id) do
+                  {:ok, uuid} ->
+                    selected = from(j in query, where: j.id == ^uuid)
+                    {:ok, selected |> repo.all(storage_opts(socket))}
+
+                  :error ->
+                    {:ok, []}
+                end
+            end
+          else
+            {:error, :actor_unavailable}
+          end
         end
       else
         {:ok, []}
@@ -431,6 +448,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         Application.get_env(:threadline, :ecto_repos, []) |> List.first() || Threadline.Repo
     end
 
+    defp scoped_session?(socket) do
+      scope_assigned?(socket.assigns)
+    end
+
+    defp scope_assigned?(assigns) do
+      not is_nil(assigns[:threadline_scope]) or not is_nil(assigns[:threadline_export_scope])
+    end
+
     defp storage_opts(_socket), do: StorageSchema.repo_opts(storage_schema: StorageSchema.get())
 
     defp assign_jobs(socket, {:ok, jobs}) do
@@ -449,7 +474,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp assign_jobs(socket, {:error, reason}) do
       socket
-      |> assign(:jobs_state, :error)
+      |> assign(
+        :jobs_state,
+        if(reason == :scoped_unavailable, do: :scoped_unavailable, else: :error)
+      )
       |> assign(:jobs_error, reason)
       |> assign(:jobs, [])
       |> assign(:job_groups, [])
@@ -463,25 +491,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp export_workflow_summary(assigns) do
-      context_workflow_summary(assigns) || jobs_workflow_summary(Map.get(assigns, :jobs, []))
+      if scope_assigned?(assigns) do
+        nil
+      else
+        context_workflow_summary(assigns)
+      end
     end
 
     defp context_workflow_summary(assigns) do
       cond do
-        assigns[:jobs_state] == :loading ->
-          %{
-            title: "Export history is loading",
-            body: "Your saved export jobs are being read for this actor.",
-            status: "Loading"
-          }
-
-        assigns[:jobs_state] == :error ->
-          %{
-            title: "Export history is unavailable",
-            body: "The saved export history could not be read. Try refreshing to check it again.",
-            status: "Read failed"
-          }
-
         match?(%{status: :invalid}, assigns[:timeline_export_context]) ->
           %{
             title: "Timeline context needs attention",
@@ -507,48 +525,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           nil
       end
     end
-
-    defp jobs_workflow_summary(jobs) do
-      ready_count = Enum.count(jobs, &Presentation.export_downloadable?/1)
-      processing_count = Enum.count(jobs, &(Presentation.export_readiness(&1) == :preparing))
-      attention_count = Enum.count(jobs, &(Presentation.export_readiness(&1) == :needs_attention))
-
-      cond do
-        ready_count > 0 ->
-          %{
-            title: "Completed exports are ready",
-            body: "#{ready_count} #{export_job_noun(ready_count)} can be downloaded now.",
-            status: "Download ready"
-          }
-
-        processing_count > 0 ->
-          %{
-            title: "Exports are processing",
-            body:
-              "#{processing_count} #{export_job_noun(processing_count)} queued or running. Reopen the source search from each job if filters need another pass.",
-            status: "Processing"
-          }
-
-        attention_count > 0 ->
-          %{
-            title: "Exports need attention",
-            body:
-              "#{attention_count} #{export_job_noun(attention_count)} failed. Reopen the source search, adjust filters, and queue a new export.",
-            status: "Review failed jobs"
-          }
-
-        true ->
-          %{
-            title: "No downloads ready",
-            body:
-              "Queue an export from Timeline, then return here to download the completed packet.",
-            status: "No export jobs"
-          }
-      end
-    end
-
-    defp export_job_noun(1), do: "export job"
-    defp export_job_noun(_count), do: "export jobs"
 
     defp group_jobs(jobs) do
       jobs
@@ -652,13 +628,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp parse_evidence_subject_ref(nil), do: {:ok, nil}
     defp parse_evidence_subject_ref(""), do: {:ok, nil}
 
-    defp parse_evidence_subject_ref(payload) do
+    defp parse_evidence_subject_ref(payload) when is_binary(payload) do
       case Jason.decode(payload) do
         {:ok, value} when is_map(value) -> {:ok, value}
         {:ok, _other} -> {:error, "subject_ref_json must decode to a JSON object."}
         {:error, error} -> {:error, "Invalid subject_ref_json: #{Exception.message(error)}"}
       end
     end
+
+    defp parse_evidence_subject_ref(_payload),
+      do: {:error, "subject_ref_json must be a JSON object encoded as a string."}
 
     defp parse_evidence_mode("latest"), do: {:ok, :latest}
     defp parse_evidence_mode("history"), do: {:ok, :history}

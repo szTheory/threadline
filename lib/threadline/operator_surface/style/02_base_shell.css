@@ -53,10 +53,11 @@
 
   /* Skip-to-content link: visually hidden until focused, then the first
    * tab stop jumps keyboard / screen-reader users past the nav to <main>. */
-  .tl-skip-link {
+  .threadline-ui a.tl-skip-link {
     position: absolute;
     left: var(--tl-space-2);
-    top: calc(-1 * var(--tl-space-12));
+    top: var(--tl-space-2);
+    clip-path: inset(50%);
     z-index: var(--tl-z-toast);
     padding: var(--tl-space-2) var(--tl-space-3);
     border-radius: var(--tl-radius-md);
@@ -66,8 +67,8 @@
     text-decoration: none;
   }
 
-  .tl-skip-link:focus {
-    top: var(--tl-space-2);
+  .threadline-ui a.tl-skip-link:focus {
+    clip-path: none;
   }
 
   .tl-sr-only {
@@ -100,6 +101,15 @@
     overflow: auto;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  pre.tl-code {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding: var(--tl-space-3) var(--tl-space-4);
+    border-radius: var(--tl-radius-md);
+    background: var(--tl-color-surface-raised);
+    color: var(--tl-color-text);
   }
 
   .threadline-ui {
@@ -171,11 +181,17 @@
     display: none;
   }
 
-  .threadline-ui[data-tl-theme="light"] .tl-topbar__brand-logo--dark {
+  .threadline-ui[data-tl-theme="light"] .tl-topbar__brand-logo--dark,
+  html.psb:not(.psb\:dark)
+    .threadline-ui[data-tl-theme="storybook"]
+    .tl-topbar__brand-logo--dark {
     display: none;
   }
 
-  .threadline-ui[data-tl-theme="light"] .tl-topbar__brand-logo--light {
+  .threadline-ui[data-tl-theme="light"] .tl-topbar__brand-logo--light,
+  html.psb:not(.psb\:dark)
+    .threadline-ui[data-tl-theme="storybook"]
+    .tl-topbar__brand-logo--light {
     display: block;
   }
 
@@ -210,6 +226,14 @@
     color: var(--tl-color-muted);
     font-size: var(--tl-font-size-xs);
     font-variant-numeric: tabular-nums;
+  }
+
+  .tl-topbar__scope {
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-sm);
+    line-height: var(--tl-line-metadata);
+    text-align: end;
+    white-space: normal;
   }
 
   .tl-shell-nav {
@@ -340,13 +364,6 @@
   .tl-theme-picker__option:focus-visible {
     outline: 2px solid var(--tl-color-border-focus);
     outline-offset: 2px;
-  }
-
-  .tl-shell-nav__overview {
-    display: grid;
-    min-width: 0;
-    padding-bottom: var(--tl-space-2);
-    border-bottom: 1px solid var(--tl-color-border);
   }
 
   .tl-shell-nav__label {

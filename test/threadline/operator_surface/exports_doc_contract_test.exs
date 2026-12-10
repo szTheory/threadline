@@ -234,21 +234,21 @@ defmodule Threadline.OperatorSurface.ExportsDocContractTest do
   # ---- EXPO-05: count-line + truncation banner literals (D-17, D-18) ----
 
   describe "count-line and truncation banner literals (D-17, D-18)" do
-    test "TimelineLive renders the count status line wrapper class" do
+    test "TimelineLive uses the shared pager to render the count status" do
       src = SourceFamily.read!(@lv_path)
-      assert String.contains?(src, "tl-status")
+      assert src =~ "<UI.Page.pager"
     end
 
     test "TimelineLive renders the band-1 informational banner literal at >5,000" do
       src = SourceFamily.read!(@lv_path)
       assert String.contains?(src, "Large export — will stream in chunks.")
-      assert String.contains?(src, "tl-alert--info")
+      assert src =~ ~s(<UI.Display.alert variant="info">)
     end
 
     test "TimelineLive renders the band-2 warning banner literal at >=10,001" do
       src = SourceFamily.read!(@lv_path)
       assert String.contains?(src, "Truncated to first 10,000 rows.")
-      assert String.contains?(src, "tl-alert--warning")
+      assert src =~ ~s(<UI.Display.alert variant="warning" role="alert">)
     end
 
     test "TimelineLive uses cap: 10_001 in count_matching (matches controller cap; allows '10,000+' approximation)" do

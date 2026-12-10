@@ -92,7 +92,7 @@ defmodule Threadline.GettingStartedSaasDocContractTest do
     assert String.contains?(doc, "incident drill-down: auth is included")
     assert String.contains?(doc, "tenancy rules still belong to the")
     assert String.contains?(doc, "host app")
-    assert String.contains?(doc, "support operators return an opaque host-owned scope")
+    assert String.contains?(doc, "support staff return an opaque host-owned scope")
     assert String.contains?(doc, "export_authorize_fn")
     assert String.contains?(doc, "`scope_query_fn` narrows timeline, actor, transaction,")
     assert String.contains?(doc, "row-history, and as-of queries to that scope")

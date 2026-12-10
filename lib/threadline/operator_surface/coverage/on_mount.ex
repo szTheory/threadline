@@ -10,6 +10,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @default_interval 30_000
     @floor_interval 5_000
 
+    # The landing alias redirects before rendering a coverage snapshot.
+    def on_mount(
+          _opts,
+          _params,
+          _session,
+          %{view: Threadline.OperatorSurface.Live.StartLive} = socket
+        ),
+        do: {:cont, socket}
+
     def on_mount(_opts, _params, _session, socket) do
       if Map.get(socket.assigns, :threadline_coverage_enabled, false) do
         interval = poll_interval!(socket)

@@ -186,21 +186,12 @@ test.describe("operator motion contracts with default motion", () => {
     await login(page);
   });
 
-  test("Home card and signature thread use named keyframes and locked durations", async ({
-    page,
-  }) => {
+  test("Timeline record lookup opens without entrance motion", async ({ page }) => {
     await page.goto("/audit");
-
-    const card = page.locator(".tl-home__card").first();
-    const cardStyle = await computedStyle(card);
-    expect(cardStyle.animationName).toBe("tl-rise-in");
-    expect(cardStyle.animationDuration).toBe("0.18s");
-
-    const primaryCard = page.locator(".tl-home__card--primary").first();
-    const signatureThreadStyle = await computedStyle(primaryCard, "::before");
-    expect(signatureThreadStyle.animationName).toBe("tl-thread-draw");
-    expect(signatureThreadStyle.animationDuration).toBe("0.24s");
-    expect(signatureThreadStyle.animationDelay).toBe("0.12s");
+    const lookup = page.locator(".tl-timeline-record-lookup");
+    await lookup.locator("summary").click();
+    await expect(lookup.locator("form")).toBeVisible();
+    expect((await computedStyle(lookup)).animationName).toBe("none");
   });
 
   test("row-history evidence stays immediate across as-of LiveView patches", async ({ page }) => {
@@ -234,13 +225,10 @@ test.describe("operator motion contracts with default motion", () => {
     await expectNoEntranceMotion(evidenceCard);
 
     await page.goto("/audit/timeline?correlation_id=walk-acme-4521-close");
-    const actorHref = await page
-      .getByTestId("timeline-row")
-      .first()
-      .getByTitle("View actor activity")
-      .getAttribute("href");
-    expect(actorHref).not.toBeNull();
-    await page.goto(actorHref!);
+    await page.getByTestId("timeline-row").first().getByTestId("transaction-link").click();
+    await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+/);
+    await page.locator('.tl-detail-header__meta a[href^="/audit/actors/"]').first().click();
+    await expect(page).toHaveURL(/\/audit\/actors\//);
 
     const transactionRow = page.locator("#transactions-list > .tl-change").first();
     await expect(transactionRow).toBeVisible();
@@ -391,33 +379,23 @@ test.describe("operator motion contracts with reduced motion", () => {
     await page.getByRole("button", { name: "Refresh policy inspection", exact: true }).click();
     await expect(row.getByText("Deployed matches config", { exact: true })).toBeVisible();
   });
-  test("Home motion collapses animation durations and signature thread delay", async ({
-    page,
-  }) => {
+  test("Timeline record lookup opens immediately with reduced motion", async ({ page }) => {
     await page.goto("/audit");
-
-    const cardStyle = await computedStyle(page.locator(".tl-home__card").first());
-    expect(cardStyle.animationName).toBe("tl-rise-in");
-    expect(cardStyle.animationDuration).toBe("0.001s");
-
-    const signatureThreadStyle = await computedStyle(
-      page.locator(".tl-home__card--primary").first(),
-      "::before",
-    );
-    expect(signatureThreadStyle.animationName).toBe("tl-thread-draw");
-    expect(signatureThreadStyle.animationDuration).toBe("0.001s");
-    expect(signatureThreadStyle.animationDelay).toBe("0s");
+    const lookup = page.locator(".tl-timeline-record-lookup");
+    await lookup.locator("summary").click();
+    await expect(lookup.locator("form")).toBeVisible();
+    expect((await computedStyle(lookup)).animationName).toBe("none");
   });
 
   test("retention confirmation remains immediate and usable with reduced motion", async ({ page }) => {
-    await page.goto("/audit/policy/retention");
+    await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    const prune = page.getByRole("button", { name: "Preview retention", exact: true });
+    const prune = page.getByRole("button", { name: "Estimate deletions", exact: true });
     await prune.focus();
     await page.keyboard.press("Enter");
     await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
 
-    const dialog = page.getByRole("dialog", { name: "Prune retained audit data?" });
+    const dialog = page.getByRole("dialog", { name: "Permanently delete old audit history?" });
     const modal = page.locator("#prune-confirm-content");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("textbox", { name: "Policy name to confirm" })).toBeFocused();
@@ -429,7 +407,7 @@ test.describe("operator motion contracts with reduced motion", () => {
 
     await page.keyboard.press("Escape");
     await expect(page.locator("#prune-confirm")).toBeHidden();
-    await expect(prune).toBeFocused();
+    await expect(page.getByRole("button", { name: "Review and confirm", exact: true })).toBeFocused();
     await expect(page.getByText("Prune request accepted", { exact: false })).toHaveCount(0);
   });
 

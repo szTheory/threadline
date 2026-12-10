@@ -181,7 +181,7 @@ test.describe("operator surface screenshots", () => {
     await capture(page, testInfo, "redaction");
 
     await page.goto("/audit/policy/retention");
-    await expect(page.getByRole("heading", { name: "Retention window" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
     await capture(page, testInfo, "retention");
 
     await page.goto("/audit/exports");

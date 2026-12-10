@@ -427,7 +427,7 @@ test.describe("Phase 177 UAT #4 — reconnect/offline CSS contract", () => {
 
       const button = document.createElement("button");
       button.setAttribute("data-tl-mutating", "");
-      button.textContent = "Prune now";
+      button.textContent = "Permanently delete";
       root.prepend(button);
 
       const read = () => ({

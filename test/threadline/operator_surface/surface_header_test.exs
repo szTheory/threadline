@@ -51,7 +51,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       html = render_header()
 
       assert nav_root_count(html) == 1
-      assert html =~ ~s|href="/audit"|
+      assert html =~ ~s|href="/audit/timeline"|
       assert html =~ ~s|class="tl-topbar__brand"|
       assert html =~ ~s|aria-label="Threadline Admin home"|
       assert Regex.scan(~r/aria-label="Threadline Admin home"/, html) |> length() == 1
@@ -64,12 +64,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ ~s|aria-controls="tl-shell-nav-panel"|
       assert html =~ ">Audit navigation</summary>"
       assert html =~ ~s|id="tl-shell-nav-panel"|
-      assert html =~ ~s|class="tl-shell-nav__overview"|
-      assert html =~ ~s|data-testid="operator-nav-overview"|
+      refute html =~ ~s|class="tl-shell-nav__overview"|
+      refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ~s|data-testid="operator-scope"|
-      assert html =~ "Scoped view"
+      assert html =~ "Scoped access"
       assert html =~ "public: 0 audited"
-      assert_before(html, ~s|data-testid="operator-nav-overview"|, ~s|id="tl-shell-nav-find"|)
 
       for {id, label} <- [
             {"tl-shell-nav-find", "Investigate"},
@@ -84,7 +83,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ ">#{old_label}</h2>"
       end
 
-      assert_nav_href(html, :start, "/audit")
       assert_nav_href(html, :timeline, "/audit/timeline")
       assert_nav_href(html, :coverage, "/audit/coverage")
       assert_nav_href(html, :evidence, "/audit/evidence")
@@ -95,6 +93,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       for page <- [:timeline, :coverage, :evidence, :policy, :retention, :exports] do
         assert html =~ ~s|data-testid="operator-nav-#{page}"|
       end
+    end
+
+    test "support scope explains the read-only organization view and hidden admin areas" do
+      html =
+        render_header(%{
+          scope: %{access: :support_read_only},
+          coverage_enabled: false,
+          policy_enabled: false,
+          evidence_enabled: false,
+          exports_enabled: false
+        })
+
+      assert html =~ "Read-only support access"
+      assert html =~ "records in your organization"
+      assert html =~ "Coverage, Evidence, Redaction, Retention, and Exports"
+      refute html =~ ~s|data-testid="operator-nav-coverage"|
+      refute html =~ ~s|data-testid="operator-nav-exports"|
     end
 
     test "supplied lockups preserve source geometry and colors without duplicate names" do
@@ -156,7 +171,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     test "uses current atom as the single aria-current source" do
-      for page <- [:start, :timeline, :coverage, :evidence, :policy, :retention, :exports] do
+      for page <- [:timeline, :coverage, :evidence, :policy, :retention, :exports] do
         html = render_header(%{current: page})
         tag = nav_tag!(html, page)
 
@@ -166,16 +181,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
-    test "start current marks Overview active and keeps Home on the brand link" do
-      html = render_header(%{current: :start})
-      tag = nav_tag!(html, :start)
+    test "Timeline current marks the landing active and keeps the brand on Timeline" do
+      html = render_header(%{current: :timeline})
+      tag = nav_tag!(html, :timeline)
 
-      assert html =~ ~s|class="tl-topbar__brand" href="/audit"|
+      assert html =~ ~s|class="tl-topbar__brand" href="/audit/timeline"|
       assert aria_current_count(html) == 1
       assert tag =~ ~s|aria-current="page"|
       assert tag =~ "tl-shell-nav__item--active"
 
-      for page <- [:timeline, :coverage, :evidence, :policy, :retention, :exports] do
+      for page <- [:coverage, :evidence, :policy, :retention, :exports] do
         refute nav_tag!(html, page) =~ "tl-shell-nav__item--active"
       end
     end
@@ -195,7 +210,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ ~s|data-testid="operator-nav-group-readiness"|
       refute html =~ ">Audit readiness</h2>"
       refute html =~ "All tables captured"
-      assert html =~ ~s|data-testid="operator-nav-overview"|
+      refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ">Investigate</h2>"
       assert html =~ ">Evidence & exports</h2>"
       assert html =~ ~s|data-testid="operator-nav-exports"|
@@ -204,7 +219,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       html = render_header(%{evidence_enabled: false})
 
       refute html =~ ~s|data-testid="operator-nav-evidence"|
-      assert html =~ ~s|data-testid="operator-nav-overview"|
+      refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ~s|data-testid="operator-nav-policy"|
       assert html =~ ~s|data-testid="operator-nav-retention"|
       assert html =~ ~s|data-testid="operator-nav-exports"|
@@ -214,7 +229,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       refute html =~ ~s|data-testid="operator-nav-policy"|
       refute html =~ ~s|data-testid="operator-nav-retention"|
-      assert html =~ ~s|data-testid="operator-nav-overview"|
+      refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ~s|data-testid="operator-nav-evidence"|
       assert html =~ ~s|data-testid="operator-nav-exports"|
       assert_preserved_affordances(html)
@@ -222,7 +237,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       html = render_header(%{exports_enabled: false})
 
       refute html =~ ~s|data-testid="operator-nav-exports"|
-      assert html =~ ~s|data-testid="operator-nav-overview"|
+      refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ~s|data-testid="operator-nav-evidence"|
       assert html =~ ~s|data-testid="operator-nav-policy"|
       assert html =~ ~s|data-testid="operator-nav-retention"|
@@ -277,10 +292,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       render_component(&SurfaceHeader.surface_header/1, assigns)
     end
 
-    defp nav_tag!(html, :start) do
-      tag_by_test_id!(html, "operator-nav-overview")
-    end
-
     defp nav_tag!(html, page) do
       tag_by_test_id!(html, "operator-nav-#{page}")
     end
@@ -315,10 +326,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp assert_preserved_affordances(html) do
-      assert html =~ ~s|class="tl-topbar__brand" href="/audit"|
+      assert html =~ ~s|class="tl-topbar__brand" href="/audit/timeline"|
       assert html =~ ~s|aria-label="Threadline Admin home"|
       assert html =~ ~s|href="#tl-main"|
-      assert html =~ ~s|data-testid="operator-nav-overview"|
+      assert html =~ ~s|data-testid="operator-nav-timeline"|
+      refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ~s|data-testid="operator-scope"|
     end
 
@@ -368,17 +380,5 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp rendered_paths(body),
       do: Regex.scan(~r/<path\b[^>]*\/>/, body, capture: :first) |> List.flatten()
-
-    defp assert_before(html, first, second) do
-      first_index = :binary.match(html, first)
-      second_index = :binary.match(html, second)
-
-      assert first_index != :nomatch
-      assert second_index != :nomatch
-
-      {first_offset, _} = first_index
-      {second_offset, _} = second_index
-      assert first_offset < second_offset
-    end
   end
 end

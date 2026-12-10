@@ -1,0 +1,78 @@
+{
+  "route": "/dev/storybook/data_display/data_table",
+  "documentation": {
+    "purpose": {
+      "text": "Data Display component guide",
+      "outsideThreadlineTheme": true
+    },
+    "docBody": {
+      "text": "Browse one production component at a time. Each component story has its own fixture provenance, operational limit, and separately linkable meaningful variations.\n\nFixture provenance: individual component stories use deterministic Storybook fixtures. This guide is documentation only; static previews do not query host data or establish mounted permissions, route behavior, pagination, or refresh.\n\nReference and metadata\n\nReference\nKey Value\nCode Block\n\nPage controls\n\nPage Header\nPager\nToolbar\nDetail Header\nTabs\nSegmented Control\n\nData components\n\nData Table\nData Panel",
+      "provenance": "individual component stories use deterministic Storybook fixtures",
+      "limitation": "This guide is documentation only; static previews do not query host data or establish mounted permissions, route behavior, pagination, or refresh.",
+      "outsideThreadlineTheme": true
+    }
+  },
+  "links": [
+    "/dev/storybook/components/display/ref",
+    "/dev/storybook/components/display/kv",
+    "/dev/storybook/components/display/code_block",
+    "/dev/storybook/components/page/page_header",
+    "/dev/storybook/components/page/pager",
+    "/dev/storybook/components/page/toolbar",
+    "/dev/storybook/components/page/detail_header",
+    "/dev/storybook/components/page/tabs",
+    "/dev/storybook/components/page/segmented_control",
+    "/dev/storybook/components/data/data_table",
+    "/dev/storybook/components/data/data_panel"
+  ],
+  "viewports": [
+    {
+      "width": 320,
+      "shellMode": "light",
+      "documentWidth": 320,
+      "documentScrollWidth": 320,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-06-stale-coverage-guide-20261118-r2-data-display-guide-320-light-png"
+    },
+    {
+      "width": 320,
+      "shellMode": "dark",
+      "documentWidth": 320,
+      "documentScrollWidth": 320,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-06-stale-coverage-guide-20261118-r2-data-display-guide-320-dark-png"
+    },
+    {
+      "width": 375,
+      "shellMode": "light",
+      "documentWidth": 375,
+      "documentScrollWidth": 375,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-06-stale-coverage-guide-20261118-r2-data-display-guide-375-light-png"
+    },
+    {
+      "width": 375,
+      "shellMode": "dark",
+      "documentWidth": 375,
+      "documentScrollWidth": 375,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-06-stale-coverage-guide-20261118-r2-data-display-guide-375-dark-png"
+    },
+    {
+      "width": 1280,
+      "shellMode": "light",
+      "documentWidth": 1280,
+      "documentScrollWidth": 1280,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-06-stale-coverage-guide-20261118-r2-data-display-guide-1280-light-png"
+    },
+    {
+      "width": 1280,
+      "shellMode": "dark",
+      "documentWidth": 1280,
+      "documentScrollWidth": 1280,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-06-stale-coverage-guide-20261118-r2-data-display-guide-1280-dark-png"
+    }
+  ]
+}

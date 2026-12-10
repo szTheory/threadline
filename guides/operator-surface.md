@@ -289,7 +289,10 @@ Auth and authorization are unaffected; add the missing map entry on `threadline_
 After mounting `/audit`, verify the boundary before you treat the surface as
 ready:
 
-1. Visit `/audit` as an allowed admin and confirm the timeline loads.
+1. Visit `/audit` as an allowed admin and confirm it redirects to `/audit/timeline`.
+   Timeline opens with the last 24 hours when the URL has no filters. Clear
+   both date fields to search across all dates. Use **Record history** to
+   look up a known record by table and id when the host configures table mappings.
 2. Hit an export URL without the required host auth and confirm you get `403`
    rather than a redirect loop.
 3. Run `mix threadline.health.coverage` and compare it with `/audit/coverage`.
@@ -501,7 +504,8 @@ Disabling an embed never breaks a screen: fonts fall back to the system stack, a
 
 ## Retention preview and confirmation
 
-On `/audit/policy/retention`, **Preview retention** reads candidate counts without
+**Start a cleanup** on `/audit/policy/retention` opens `/audit/policy/retention/new`.
+There, **Estimate deletions** reads candidate counts without
 starting a prune. The counts are sequential estimates for the configured worker store,
 not an atomic promise of how many rows a later run will delete. They are transient
 and are not saved as the run's outcome. The operator's or tenant's query scope does
@@ -509,7 +513,7 @@ not narrow this global worker store.
 
 After a ready preview, **Review and confirm** opens the confirmation dialog. Read
 the scope and estimates, then type the exact displayed policy name before using
-**Prune now**. An empty or incorrect name does not start or audit a prune.
+**Permanently delete**. An empty or incorrect name does not start or audit a prune.
 **Keep audit data** or Escape cancels; a later attempt requires a new preview.
 
 If the worker restarts, its target or policy changes, or a target mismatch is

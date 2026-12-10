@@ -1,0 +1,32 @@
+{
+  "route": "/dev/storybook/states/data_state",
+  "fixtureMarker": "Browse each production state separately.",
+  "ownerLinks": [
+    "/dev/storybook/states/loading",
+    "/dev/storybook/states/no_data",
+    "/dev/storybook/states/permission",
+    "/dev/storybook/states/unavailable",
+    "/dev/storybook/states/redacted",
+    "/dev/storybook/states/pruned",
+    "/dev/storybook/states/fallback",
+    "/dev/storybook/components/data/empty_state",
+    "/dev/storybook/components/data/error_state",
+    "/dev/storybook/components/data/stale_banner",
+    "/dev/storybook/components/display/kv",
+    "/dev/storybook/components/page/pager",
+    "/dev/storybook/components/data/data_table"
+  ],
+  "productPreviewCount": 0,
+  "nativeDocumentation": {
+    "purpose": {
+      "text": "State renderer guide",
+      "outsideThreadlineTheme": true
+    },
+    "docBody": {
+      "text": "UI.Data.data_state/1 dispatches to focused stories so each state can be reviewed and linked independently. These links document static production-renderer examples; they do not exercise mounted authorization, database reads, refresh, or host state.",
+      "provenance": "static production-renderer examples",
+      "limitation": "they do not exercise mounted authorization, database reads, refresh, or host state.",
+      "outsideThreadlineTheme": true
+    }
+  }
+}

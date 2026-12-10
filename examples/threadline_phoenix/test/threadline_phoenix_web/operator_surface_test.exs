@@ -44,10 +44,17 @@ defmodule ThreadlinePhoenixWeb.OperatorSurfaceTest do
 
     user = user_fixture(email: "admin@example.com")
 
-    admin_html =
+    landing =
       conn
       |> login_via_sigra(user)
-      |> get("/audit")
+      |> get("/audit?from=")
+
+    assert redirected_to(landing) == "/audit/timeline?from="
+
+    admin_html =
+      landing
+      |> recycle()
+      |> get(redirected_to(landing))
       |> html_response(200)
 
     assert admin_html =~ ~s|href="/images/threadline-admin-favicon.svg"|
@@ -74,6 +81,22 @@ defmodule ThreadlinePhoenixWeb.OperatorSurfaceTest do
     assert html_response(conn, 200) =~ "Transaction not found"
   end
 
+  test "RelayDesk's Acme ticket shortcut opens Timeline with only the seeded request ID", %{
+    conn: conn
+  } do
+    user = user_fixture(email: "admin@example.com")
+    authenticated_conn = login_via_sigra(conn, user)
+    home = authenticated_conn |> get("/") |> html_response(200)
+
+    path = "/audit/timeline?correlation_id=walk-acme-4521-close"
+    assert home =~ "Acme ticket #4521 timeline"
+    assert home =~ ~s(href="#{path}")
+
+    timeline = authenticated_conn |> get(path) |> html_response(200)
+    assert timeline =~ "walk-acme-4521-close"
+    refute timeline =~ "Time window"
+  end
+
   test "theme choices submit immediately and retain the filtered local return", %{conn: conn} do
     user = user_fixture(email: "admin@example.com")
     org = organization_fixture()
@@ -90,7 +113,7 @@ defmodule ThreadlinePhoenixWeb.OperatorSurfaceTest do
           {"to", to |> DateTime.to_iso8601() |> String.slice(0..15)}
         ])
 
-    initial_conn = get(authenticated_conn, "/audit")
+    initial_conn = get(authenticated_conn, path)
     initial_html = html_response(initial_conn, 200)
 
     assert initial_html =~ ~s|data-tl-theme="dark"|
@@ -110,7 +133,7 @@ defmodule ThreadlinePhoenixWeb.OperatorSurfaceTest do
         assert get_session(posted_conn, :tl_theme) == theme
         assert %{value: ^theme} = posted_conn.resp_cookies["tl_theme"]
 
-        persisted_conn = posted_conn |> recycle() |> get("/audit")
+        persisted_conn = posted_conn |> recycle() |> get(path)
         persisted_html = html_response(persisted_conn, 200)
         assert persisted_html =~ ~s|data-tl-theme="#{theme}"|
         persisted_conn
@@ -125,7 +148,7 @@ defmodule ThreadlinePhoenixWeb.OperatorSurfaceTest do
     membership_fixture(org, user_id: to_string(user.id), role: "agent")
 
     authenticated_conn = login_via_sigra(conn, user)
-    form_conn = get(authenticated_conn, "/audit")
+    form_conn = get(authenticated_conn, "/audit/timeline?from=")
     csrf = csrf_token!(html_response(form_conn, 200))
 
     invalid_conn =
@@ -157,7 +180,7 @@ defmodule ThreadlinePhoenixWeb.OperatorSurfaceTest do
     membership_fixture(org, user_id: to_string(user.id), role: "agent")
 
     authenticated_conn = login_via_sigra(conn, user)
-    form_conn = get(authenticated_conn, "/audit")
+    form_conn = get(authenticated_conn, "/audit/timeline?from=")
     _csrf = csrf_token!(html_response(form_conn, 200))
 
     assert_raise Plug.CSRFProtection.InvalidCSRFTokenError, fn ->
@@ -268,7 +291,8 @@ defmodule ThreadlinePhoenixWeb.OperatorSurfaceTest do
         |> get("/audit/transactions/#{tx_id}/history/ticket_replies/#{reply_pk}")
 
       html = html_response(conn, 200)
-      assert html =~ "Row history: ticket_replies / #{String.slice(reply_pk, 0, 14)}"
+      assert html =~ "Row history: ticket_replies"
+      assert html =~ ~s|data-tl-copy="#{reply_pk}"|
       refute html =~ "not mapped to an Ecto schema"
 
       Repo.query!(Tables.truncate_sql(), [])

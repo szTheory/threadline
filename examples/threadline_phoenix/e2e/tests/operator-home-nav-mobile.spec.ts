@@ -8,11 +8,6 @@ test.use({ viewport: { width: 375, height: 812 }, isMobile: true });
 
 const destinations = [
   {
-    label: "Overview",
-    testId: "operator-nav-overview",
-    path: "/audit",
-  },
-  {
     label: "Timeline",
     testId: "operator-nav-timeline",
     path: "/audit/timeline",
@@ -33,7 +28,7 @@ const destinations = [
     path: "/audit/policy/redaction",
   },
   {
-    label: "Retention",
+    label: "Audit cleanup",
     testId: "operator-nav-retention",
     path: "/audit/policy/retention",
   },
@@ -41,7 +36,6 @@ const destinations = [
 ];
 
 const representativeScreens = [
-  "/audit",
   "/audit/timeline",
   "/audit/coverage",
   "/audit/evidence",
@@ -103,9 +97,7 @@ async function expectHeaderDestinationsReachable(page: Page) {
   }
   await expect(nav).toBeVisible();
 
-  const overview = page.getByTestId("operator-nav-overview");
-  await expectReachable(overview);
-  await expect(overview).toHaveAttribute("href", "/audit");
+  await expect(page.getByTestId("operator-nav-overview")).toHaveCount(0);
 
   for (const group of ["Investigate", "Audit readiness", "Evidence & exports"]) {
     await expectReachable(
@@ -124,12 +116,12 @@ async function expectPath(page: Page, path: string) {
   await expect.poll(() => new URL(page.url()).pathname).toBe(path);
 }
 
-test.describe("operator Home orientation mobile UAT", () => {
+test.describe("operator Timeline landing mobile UAT", () => {
   test.beforeEach(async ({ page }) => {
     await login(page);
   });
 
-  test("home exposes orientation cards, health, resume, and workflow launchers", async ({
+  test("Timeline retains saved searches and direct lookup from the landing page", async ({
     page,
   }) => {
     const savedSearches = [
@@ -143,16 +135,16 @@ test.describe("operator Home orientation mobile UAT", () => {
     for (const savedSearch of savedSearches) {
       await page.goto(`/audit/timeline?${savedSearch.query}`);
       await expectLiveViewConnected(page);
-      await page.getByRole("button", { name: "Filters", exact: true }).click();
-      const filters = page.getByRole("dialog", { name: "Filters and handoff" });
-      await expect(filters).toBeVisible();
-      await filters
+      await page.getByRole("button", { name: "Search tools", exact: true }).click();
+      const tools = page.getByRole("dialog", { name: "Search tools" });
+      await expect(tools).toBeVisible();
+      await tools
         .locator("#save-view-form")
         .getByLabel("Saved search name")
         .fill(savedSearch.name);
-      await filters.getByRole("button", { name: "Save search", exact: true }).click();
+      await tools.getByRole("button", { name: "Save search", exact: true }).click();
       await expect(
-        filters.getByRole("button", {
+        tools.getByRole("button", {
           name: `Apply saved search ${savedSearch.name}`,
           exact: true,
         }),
@@ -160,83 +152,24 @@ test.describe("operator Home orientation mobile UAT", () => {
     }
 
     await page.goto("/audit");
+    await expectPath(page, "/audit/timeline");
     await expectLiveViewConnected(page);
-    await expect(page.getByTestId("operator-nav-overview")).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    await expect(page.getByTestId("operator-nav-timeline")).toHaveAttribute("aria-current", "page");
 
     const main = page.locator("#tl-main");
-    await expect(
-      main.getByRole("heading", { name: "Follow what happened." }),
-    ).toBeVisible();
+    const lookup = main.locator(".tl-timeline-record-lookup");
+    await lookup.locator("summary").click();
+    await expect(lookup.getByLabel("Table")).toBeVisible();
+    await expect(lookup.getByLabel("Record id")).toBeVisible();
+    await expect(lookup.getByRole("button", { name: "Open record history" })).toBeVisible();
+    await lookup.locator("summary").click();
 
-    await expect(
-      main.getByText("Timeline", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      main.getByRole("heading", { name: "Find what changed" }),
-    ).toBeVisible();
-    await expect(
-      main.getByRole("link", { name: "Open the timeline" }),
-    ).toBeVisible();
-
-    await expect(
-      main.getByText("Coverage", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      main.getByRole("heading", { name: "Check audit readiness" }),
-    ).toBeVisible();
-    await expect(
-      main.getByRole("link", { name: "Check coverage" }),
-    ).toBeVisible();
-
-    await expect(
-      main.getByText("Evidence & exports", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      main.getByRole("heading", { name: "Use evidence and exports" }),
-    ).toBeVisible();
-    for (const action of ["Evidence", "Redaction", "Retention", "Exports"]) {
-      await expect(
-        main.getByRole("link", { name: action, exact: true }),
-      ).toBeVisible();
+    await main.getByRole("button", { name: "Search tools", exact: true }).click();
+    const tools = page.getByRole("dialog", { name: "Search tools" });
+    for (const { name } of savedSearches) {
+      await expect(tools.getByRole("button", { name: `Apply saved search ${name}`, exact: true })).toBeVisible();
     }
-
-    const health = main.getByRole("status", { name: "System health" });
-    await expect(health).toBeVisible();
-    await expect(health.getByText("System health")).toBeVisible();
-
-    await expect(
-      main.getByRole("heading", { name: "Pick up where you left off" }),
-    ).toBeVisible();
-    await expect(
-      main.getByRole("link", { name: savedSearches[0].name, exact: true }),
-    ).toBeVisible();
-    await expect(
-      main.getByRole("link", { name: savedSearches[1].name, exact: true }),
-    ).toBeVisible();
-
-    await expect(
-      main.locator("#tl-record-lookup").getByLabel("Table"),
-    ).toBeVisible();
-    await expect(
-      main.locator("#tl-record-lookup").getByLabel("Record id"),
-    ).toBeVisible();
-    await expect(
-      main
-        .locator("#tl-record-lookup")
-        .getByRole("button", { name: "Open row history" }),
-    ).toBeVisible();
-
-    await expect(
-      main.locator("#tl-correlation-lookup").getByLabel("Correlation id"),
-    ).toBeVisible();
-    await expect(
-      main
-        .locator("#tl-correlation-lookup")
-        .getByRole("button", { name: "Open the timeline" }),
-    ).toBeVisible();
+    await tools.getByRole("button", { name: "Close", exact: true }).click();
 
     await expectMobileLayoutViewport(page);
     await expectNoHorizontalOverflow(page);
@@ -255,12 +188,12 @@ test.describe("operator Home orientation mobile UAT", () => {
     }
   });
 
-  test("home header nav activates every enabled destination", async ({
+  test("Timeline navigation activates every enabled destination", async ({
     page,
   }) => {
     for (const destination of destinations) {
       await page.goto("/audit");
-      await expectPath(page, "/audit");
+      await expectPath(page, "/audit/timeline");
       await expectLiveViewConnected(page);
 
       const shell = page.getByTestId("operator-nav-shell");

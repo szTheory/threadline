@@ -1,0 +1,73 @@
+{
+  "route": "/dev/storybook/forms/field",
+  "fixtureMarker": "Audit Action",
+  "errorSummary": "There is a problem with this filter\n  \n  \n    \n      Choose an Audit Action before continuing.\n    \n      Choose a valid retention policy before confirming.",
+  "errors": [
+    {
+      "id": "storybook-error-summary",
+      "text": "There is a problem with this filter\nChoose an Audit Action before continuing.\nChoose a valid retention policy before confirming.",
+      "className": "tl-error tl-error-summary ",
+      "fieldContainer": "tl-stack tl-stack--section",
+      "rect": {
+        "x": 288,
+        "y": -3,
+        "width": 944,
+        "height": 142.59375
+      },
+      "fieldRect": {
+        "x": 288,
+        "y": -3,
+        "width": 944,
+        "height": 855.328125
+      }
+    },
+    {
+      "id": "retention-reason-error",
+      "text": "Choose a valid retention policy before confirming.",
+      "className": "tl-error ",
+      "fieldContainer": "tl-field tl-field--error",
+      "rect": {
+        "x": 288,
+        "y": 382.578125,
+        "width": 944,
+        "height": 14.390625
+      },
+      "fieldRect": {
+        "x": 288,
+        "y": 303.1875,
+        "width": 944,
+        "height": 93.78125
+      }
+    },
+    {
+      "id": "manual-subject-error",
+      "text": "Choose an Audit Action before continuing.",
+      "className": "tl-error ",
+      "fieldContainer": "tl-field",
+      "rect": {
+        "x": 288,
+        "y": 528.5625,
+        "width": 944,
+        "height": 14.390625
+      },
+      "fieldRect": {
+        "x": 288,
+        "y": 428.96875,
+        "width": 944,
+        "height": 113.984375
+      }
+    }
+  ],
+  "nativeDocumentation": {
+    "purpose": {
+      "text": "Form variation groups",
+      "outsideThreadlineTheme": true
+    },
+    "docBody": {
+      "text": "The UI-SPEC form vocabulary maps to the current private Threadline.OperatorSurface.UI source. fixture provenance: static ugly samples plus an allowlisted Threadline.OperatorSurface.StressFixtures error sample. accessibility notes: label/help text/error text are connected by ids, error summary receives focus, radio and switch stay native, and combobox degrades to a text input. Theme support: threadline_preview renders .threadline-ui with data-tl-theme.\n\nThese static examples are controls that do not submit to or change the host application.\n\nCovered forms: UI.field and input default branch, UI.label, UI.help, UI.error, UI.error_summary, UI.field_group, checkbox, UI.radio, UI.switch, select, textarea, and UI.combobox. Ugly cases covered: long_id, long_string, non_ascii, null_fields, mixed_severity, permission_denied, stale, reconnecting, pagination_boundary, timezone_boundary, disabled, error, empty, zero_count. Scope decisions: D-182-08, D-182-10, D-182-13, D-182-15, D-182-16, D-182-17, D-182-23, D-182-24, and D-182-25.",
+      "provenance": "Threadline.OperatorSurface.StressFixtures",
+      "limitation": "These static examples are controls that do not submit to or change the host application.",
+      "outsideThreadlineTheme": true
+    }
+  }
+}

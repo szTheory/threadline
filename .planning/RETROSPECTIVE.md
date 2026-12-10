@@ -2,9 +2,69 @@
 
 *Living document updated after each milestone.*
 
+## Milestone: v1.52 — Task-coherent UI craft: Export lifecycle
+
+**Completed:** 2026-11-19 (local planning milestone; audit `tech_debt`)
+**Phases:** 2 | **Plans:** 2 | **Tasks:** 5 | **Requirements:** 7/7
+
+### What was built
+
+- Made export outcomes and next actions distinct across shared presentation and focused PhoenixStorybook stories.
+- Verified the selected export task from committed Timeline filters through protected download and exact return.
+- Preserved the distinction between static story evidence and mounted authorization, refresh, download, and navigation behavior.
+
+### What worked
+
+- The canonical journey inventory kept the new catalog entries tied to existing jobs, routes, fixtures, sources, states, and proof owners.
+- Focused mounted browser owners established the real task flow without repeating the full historical browser suite.
+- A final live Storybook check traced the reported dark presentation to the browser's persisted mode preference. Selecting Light updated the Storybook root class and Threadline tokens without restarting the app or changing the component.
+
+### Key lessons
+
+1. Before diagnosing a dark Storybook preview as stale CSS or a theme defect, check the selected mode and live `html.psb` / `html.psb:dark` class, then confirm Threadline tokens follow it. A saved browser preference can explain an otherwise correct switcher.
+2. A hard refresh cannot replace CSS already compiled into a running BEAM application. When a stylesheet change is not served, verify the checkout and running app first; restart only the task-owned app when the VM is demonstrably serving the old compiled module. Preserve shared preview services during review.
+3. Keep the UI program job-first across components, groups, screen states, and flows. Use maintainer feedback to steer quality and backlog order; automate behavior proof at the route and component boundaries that own it.
+
+### Limits
+
+- No full root suite, full 144-case browser owner, package release, tag, push, or publication was performed for this milestone.
+- The audit retains the existing advisory and evidence limits; these do not block the completed export task.
+- Total session time and token use were not measured.
+
+## Milestone: v1.53 — Actor History task craft
+
+**Completed:** 2026-11-20 (local planning milestone; audit `tech_debt`; `override_closeout` for two acknowledged carry-forward seeds)
+**Phases:** 2 | **Plans:** 2 | **Tasks:** 3 | **Requirements:** 9/9
+
+### What was built
+
+- Clarified Actor History across shared production components, realistic screen states, native PhoenixStorybook entries, and the canonical journey inventory.
+- Verified the mounted actor-to-transaction-to-Actor-History-to-filtered-Timeline task with focused keyboard and responsive evidence.
+- Reconciled inventory source/fixture links and recorded honest proof limits for the maximum-window story and exact copy announcement.
+
+### What worked
+
+- The canonical journey inventory remained the single traceability source for jobs, routes, fixtures, states, renderers, and proof owners.
+- Separating Storybook presentation claims from mounted routing and authorization claims kept the catalog useful without overstating behavior.
+- The independent integration review caught stale source and fixture references and unsupported loading/partial-result claims before closeout.
+
+### Key lessons
+
+1. Apply the approved brand and Impeccable judgment from individual components through groups, screen states, and complete user flows. Reuse shared components and meaningful variants; review hierarchy, spacing, alignment, affordances, domain language, and realistic data together.
+2. Empty and error states should share a coherent system; show actions only when the current state can perform them. Timeline markers should align with their content rows as the number of items grows.
+3. Use PhoenixStorybook as the live visual iteration surface and check its selected theme and live root class before diagnosing stale CSS. A hard refresh cannot replace CSS embedded in a running BEAM module; first confirm the serving checkout and VM, then restart only the task-owned app when old compiled code is established.
+4. Fablebook examples can inspire Threadline's adopter scenarios, including sensitive-data stress cases, but they are not a white-label target. Add or rename fictional adopters only when a concrete job gains better coverage; keep ordinary data separate from stress cases and avoid unsupported compliance claims.
+
+### Limits
+
+- The audit is `tech_debt`: Nyquist validation records are missing for both phases, the recorded Storybook receipt covers six of seven current routes, and the exact newly added `Copied.` announcement assertion has no execution receipt because Chromium did not launch.
+- No full root suite, full 144-case browser owner, real-zoom study, or human-comprehension study is claimed. No package release, tag, push, or publication occurred.
+- Two backlog seeds were acknowledged for carry-forward; their source statuses remain unchanged. The acknowledged items are not claimed fixed.
+- Total session time and token use were not measured.
+
 ## Milestone: v1.0 — MVP
 
-**Shipped:** 2026-04-23  
+**Shipped:** 2026-04-23
 **Phases:** 4 | **Plans:** 10
 
 ### What was built
@@ -43,7 +103,7 @@
 
 ## Milestone: v1.1 — GitHub, CI, and Hex
 
-**Shipped:** 2026-04-23  
+**Shipped:** 2026-04-23
 **Phases:** 4 | **Plans:** 7
 
 ### What was built
@@ -82,7 +142,7 @@
 
 ## Milestone: v1.2 — Before-values & developer tooling
 
-**Shipped:** 2026-04-23  
+**Shipped:** 2026-04-23
 **Phases:** 3 | **Plans:** 6
 
 ### What was built
@@ -121,7 +181,7 @@
 
 ## Milestone: v1.3 — Production adoption (redaction, retention, export)
 
-**Shipped:** 2026-04-23  
+**Shipped:** 2026-04-23
 **Phases:** 3 | **Plans:** 6
 
 ### What was built
@@ -159,7 +219,7 @@
 
 ## Milestone: v1.5 — Adoption feedback loop
 
-**Shipped:** 2026-04-23  
+**Shipped:** 2026-04-23
 **Phases:** 2 | **Plans:** — (integrator-led; evidence in `PLAN.md` / `VERIFICATION.md`)
 
 ### What was built
@@ -198,7 +258,7 @@
 
 ## Milestone: v1.6 — Host staging / pooler parity
 
-**Shipped:** 2026-04-24  
+**Shipped:** 2026-04-24
 **Phases:** 1 | **Plans:** 2
 
 ### What was built
@@ -236,7 +296,7 @@
 
 ## Milestone: v1.7 — Reference integration for SaaS
 
-**Shipped:** 2026-04-24  
+**Shipped:** 2026-04-24
 **Phases:** 3 | **Plans:** 5
 
 ### What was built
@@ -263,7 +323,7 @@
 
 ## Milestone: v1.22 — Policy / Evidence Plane
 
-**Shipped:** 2026-05-27  
+**Shipped:** 2026-05-27
 **Phases:** 9 | **Plans:** 18
 
 ### What was built
@@ -312,7 +372,7 @@
 
 ## Milestone: v1.21 — Scoped Support / Operator Proof
 
-**Shipped:** 2026-05-25  
+**Shipped:** 2026-05-25
 **Phases:** 10 | **Plans:** 21
 
 ### What was built
@@ -363,7 +423,7 @@
 
 ## Milestone: v1.8 — Close the support loop
 
-**Shipped:** 2026-04-24  
+**Shipped:** 2026-04-24
 **Phases:** 3 | **Plans:** 5
 
 ### What was built
@@ -401,7 +461,7 @@
 
 ## Milestone: v1.9 — Production confidence at volume
 
-**Shipped:** 2026-04-24  
+**Shipped:** 2026-04-24
 **Phases:** 3 | **Plans:** 6
 
 ### What was built
@@ -438,7 +498,7 @@
 
 ## Milestone: v1.10 — Support-grade exploration primitives
 
-**Shipped:** 2026-04-24  
+**Shipped:** 2026-04-24
 **Phases:** 6 | **Plans (with SUMMARY):** 4
 
 ### What was built
@@ -474,6 +534,36 @@
 
 ---
 
+## Milestone: v1.54 — Redaction inspection task craft
+
+**Completed:** 2026-11-23 (local planning milestone; audit `tech_debt`)
+**Phases:** 1 | **Plans:** 4 | **Tasks:** 6 | **Requirements:** 5/5
+
+### What was built
+
+- Shaped the existing Redaction inspection task around current field-rule comparison, with distinct missing-trigger handoff and unreadable/invalid outcomes.
+- Added production-rendered PhoenixStorybook screens, component variations and a read-only task guide connected through the canonical journey inventory.
+- Closed with selected mounted schema/recheck, browser keyboard/theme/viewport, and final focused copy/style evidence at their recorded scopes.
+
+### What worked
+
+- Accepted presentation decisions, mounted behavior, static stories and browser observations remained separate evidence sources.
+- Independent source review found three cleanup issues; curated warning copy and safe fallback were retained while unused Redaction inputs, fixture values and selectors were removed. The final review was clean.
+- The bounded final selected mounted case and four CSS byte-lock checks passed after stale expectations were aligned with current copy and HTML escaping.
+
+### Key lessons
+
+1. Keep missing trigger installation separate from field-rule comparison. Route recording setup to the existing Coverage job and keep parser readability as its own state.
+2. Test rendered HTML using the current escaped output and scenario boundary. A no-trigger handoff assertion belongs to the no-trigger scenario, not every combined mismatch/unreadable state.
+3. Carry parser findings as explicit bounded seeds when the current phase is presentation and inspection; do not silently widen the parser's behavior or verification scope during closeout.
+
+### Limits
+
+- The audit remains `tech_debt`: Phase 266 verification is 9/9 with one retained presentation-acceptance override, Nyquist coverage is partial, and five descriptorless autonomous prohibition flags remain unresolved.
+- Focused run #104 passed five selected tests with 30 excluded. The later fixture-only cleanup received source-search, format and diff checks but no additional runtime receipt. No full mounted, Storybook, root-suite, broad browser, screenshot, 1440×900, zoom, clipboard or comprehensive accessibility pass is claimed.
+- Startup's export-cleanup UPDATE affected-row count remains unknown. The multiple-exclusion parser issue is carried in SEED-009 and was not reproduced or changed in this milestone.
+- Total session time and token use were not measured.
+
 ## Cross-milestone trends
 
 ### Process evolution
@@ -492,6 +582,7 @@
 | v1.9 | 3 | Ops-at-volume docs: telemetry + health narrative, audit indexing cookbook + doc contract, retention-at-scale + discovery hub |
 | v1.10 | 6 | Exploration primitives (`ChangeDiff`, txn-scoped listing, routing docs) + milestone-audit hygiene phases |
 | v1.24 | 3 | Audited write-path helper + reference adoption + 0.5.x adopter/doc truth |
+| v1.54 | 1 | Redaction inspection task, native production-rendered catalog, bounded mounted/browser evidence; parser issue carried as SEED-009 |
 
 ### Cumulative quality
 
@@ -509,6 +600,7 @@
 | v1.9 | + audit indexing doc contract | Doc-only milestone; default CI path unchanged; operator narrative locked to shipped **`Threadline.Telemetry`** names |
 | v1.10 | + composed query→`change_diff` test path | Exploration API surface + audit-unblock phases; **`FLOW-TEST-01`** locks JSON/API integrator path in CI |
 | v1.24 | + `audit_transaction_test.exs`, `audit_doc_contract_test.exs`, `evidence_cli_doc_contract_test.exs`, `adoption_pilot_doc_contract_test.exs` | Helper integration tests + doc contracts lock write path and 0.5.x evaluator truth |
+| v1.54 | Selected mounted, browser and CSS byte-lock checks | Full owners and broad accessibility remain unclaimed; phase verification keeps its presentation override and partial Nyquist status |
 
 ### Top lessons (verified across milestones)
 
@@ -523,12 +615,13 @@
 9. v1.9 — When **`milestone.complete` CLI** fails, still run **`git rm .planning/REQUIREMENTS.md`** at close so **`/gsd-new-milestone`** starts from a clean requirements slot.
 10. v1.10 — Run **`/gsd-audit-milestone`** before close when the milestone ships **library + doc + CI** evidence together; archive the audit file beside requirements.
 11. v1.24 — Split **library helper**, **reference adoption**, and **doc truth** into separate phases; closeout doc-contract gates catch evaluator-facing drift that code-only refactors miss.
+12. v1.54 — Keep missing-trigger setup separate from rule comparison, and preserve parser readability issues as explicit carried work rather than broadening closeout scope.
 
 ---
 
 ## Milestone: v1.23 — Realistic-Demo Walkthrough
 
-**Shipped:** 2026-05-27  
+**Shipped:** 2026-05-27
 **Phases:** 7 (104–110) | **Plans:** 24
 
 ### What was built
@@ -556,7 +649,7 @@
 
 ## Milestone: v1.24 — Audited Write Path & Adopter Truth
 
-**Shipped:** 2026-05-27  
+**Shipped:** 2026-05-27
 **Phases:** 3 (111–113) | **Plans:** 11
 
 ### What was built
@@ -595,7 +688,7 @@
 
 ## Milestone: v1.25 — Adopter-Ready Release & First-Hour Truth
 
-**Shipped:** 2026-05-28  
+**Shipped:** 2026-05-28
 **Phases:** 5 (114–118) | **Plans:** 11 | **Tasks:** 33
 
 ### What was built
@@ -636,7 +729,7 @@
 
 ## Milestone: v1.26 — Auth Lane Breadth
 
-**Shipped:** 2026-05-28  
+**Shipped:** 2026-05-28
 **Phases:** 3 (119–121) | **Plans:** 6 | **Tasks:** 11
 
 ### What was built
@@ -704,7 +797,7 @@
 
 ## Milestone: v1.27 — Distribution & First-Hour Finish
 
-**Shipped:** 2026-05-28  
+**Shipped:** 2026-05-28
 **Phases:** 6 (122–127) | **Plans:** 15 | **Tasks:** 44
 
 ### What was built
@@ -771,7 +864,7 @@
 
 ## Milestone: v1.29 — First-Hour Parity
 
-**Shipped:** 2026-05-29  
+**Shipped:** 2026-05-29
 **Phases:** 4 (128–130.1) | **Plans:** 8 | **Tasks:** 24
 
 ### What was built
@@ -812,7 +905,7 @@
 
 ## Milestone: v1.30 — Adoption Evidence Automation
 
-**Shipped:** 2026-05-29  
+**Shipped:** 2026-05-29
 **Phases:** 3 | **Plans:** -
 
 ### What was built
@@ -1134,7 +1227,7 @@ First-class light mode for the operator surface without disturbing the dark defa
 
 ## Milestone: v1.41 — Green, Clean, and Honest
 
-**Shipped:** 2026-09-24  
+**Shipped:** 2026-09-24
 **Phases:** 10 (198–207) | **Plans:** 153
 
 ### What was built
@@ -1170,7 +1263,7 @@ First-class light mode for the operator surface without disturbing the dark defa
 
 ## Milestone: v1.42 — Capture Correctness for Real Table Shapes
 
-**Shipped:** 2026-09-26 (released as 0.11.0)  
+**Shipped:** 2026-09-26 (released as 0.11.0)
 **Phases:** 6 (208–213) | **Plans:** 30
 
 ### What was built
@@ -1214,7 +1307,7 @@ First-class light mode for the operator surface without disturbing the dark defa
 
 ## Milestone: v1.43 — Supply Chain, CI Economy and Repo Hygiene
 
-**Shipped:** 2026-09-30 (released as 0.11.1 and 0.11.2)  
+**Shipped:** 2026-09-30 (released as 0.11.1 and 0.11.2)
 **Phases:** 10 (214–223) | **Plans:** 52
 
 ### What was built
@@ -1263,7 +1356,7 @@ First-class light mode for the operator surface without disturbing the dark defa
 
 ## Milestone: v1.47 — Release on autopilot
 
-**Shipped:** 2026-10-29 (no package release; Hex stays at 1.1.0)  
+**Shipped:** 2026-10-29 (no package release; Hex stays at 1.1.0)
 **Phases:** 5 (244–247, plus inserted gap phase 247.1) | **Plans:** 66
 
 ### What was built
@@ -1342,8 +1435,222 @@ First-class light mode for the operator surface without disturbing the dark defa
 
 Actual final browser report durations are317.890s desktop/263.130s mobile, with no retries/flakes/unexpected results. No total-session, whole-workflow speedup or token-cost percentage is inferred. Measured archive-contract and input-volume observations remain in the [detailed retained retrospective](research/2026-11-12-autonomous-run-retrospective.md). No speculative cache, concurrency or dependency change was introduced.
 
+## Milestone: v1.49 — Storybook-led Core Investigation UI
+
+**Completed:** 2026-11-16 (planning milestone; no package release)
+**Phases:** 3 | **Plans:** 4 | **Requirements:** 7/7
+
+### What was built
+
+- Mapped the existing Acme #4521 investigation job to its routes, ordinary fixture, actors/access, renderer candidates and proof limits.
+- Added a static Storybook Transaction excerpt composed from production renderers, while keeping real route/query/return/focus behavior with the mounted journey.
+- Verified the retained mounted flow and source-bound evidence, with visual-evidence limits and carry-forwards recorded in the archive.
+- The maintainer reviewed the UI, supplied screenshots and authorized a multi-milestone continuation; one bounded Storybook preview/overlay quick task followed separately.
+
+### What worked
+
+- Reusing the canonical job and fixture kept the first Storybook slice task-coherent and avoided a parallel screen inventory.
+- Separating static rendering claims from mounted behavior preserved clear security and product boundaries.
+- Reviewing current source before treating screenshots as proof prevented old preview captures from becoming false evidence of today's output.
+- Archiving the complete phase tree and recording approved carry-forwards made the next slice's scope legible.
+
+### What was inefficient
+
+- The retained responsive Storybook receipt predated a later preview CSS change, so it could not establish the current browser output.
+- The Acme Storybook excerpt does not yet match the final mounted Transaction correlation hierarchy; this is an explicit fidelity warning for later UI review.
+- A retained screenshot stops before the bottom of its second card; it supports only the visible content and viewport that it actually contains.
+
+### Patterns established
+
+- Treat PhoenixStorybook as a static component/state catalog; keep navigation, authorization, query behavior, focus return, database reads and mutations with mounted owners.
+- Check the served revision and assets before interpreting visual evidence; bind screenshots to source, fixture, state, theme, viewport and zoom.
+- Continue the UI as bounded JTBD milestones with maintainer feedback and small quick-cleanup work between cycles.
+
+### Key lessons
+
+1. A green story contract or correct asset reference does not prove the browser served the expected output; verify the rendered page.
+2. Do not call a job missing until the catalog has been checked. Exports and Retention already had stories; Coverage readiness is the next distinct missing job.
+3. Keep old images as reports of the state they captured, and recapture only after confirming the current checkout and asset custody.
+4. Carry-forward acknowledgment preserves an issue and its trigger; it does not fix it or justify expanding the current milestone.
+
+### Cost observations
+
+- Model mix and total session usage: not instrumented in this planning archive.
+- Verification receipts were reviewed from phase artifacts; no fresh browser, runtime, tests, CI or screenshot capture was started during closeout.
+- No package release, remote push or Git tag was produced.
+
+## Milestone: v1.50 — Storybook Brand Foundation and Coverage Readiness
+
+**Completed:** 2026-11-17 (planning milestone; no package release; `override_closeout`)
+**Phases:** 2 | **Plans:** 5 | **Tasks:** 4 | **Requirements:** 6/6
+
+### What Was Built
+
+- Corrected the served Storybook preview through shared production styles, including the Foundation body role and Modal trigger; a bounded quick task then applied the approved Familjen Grotesk heading token to both Coverage headings.
+- Added one deterministic static Coverage readiness story that shares the production verdict presenter and links its fixture, route, job and proof limits to the canonical inventory.
+- Retained focused source-bound r12 captures at four widths and distinguished the static example from mounted authorization, database reads, selection, refresh and navigation.
+
+### What Worked
+
+- Cheap source contracts and identity checks caught boundary mistakes before the bounded browser run. The selected r12 run used the existing locked browser cache and completed with retries disabled.
+- Keeping the static fixture and live route on the same presentation component avoided duplicate UI while leaving behavior with the mounted LiveView.
+- Independent code, security, UI and integration reviews made the handoff concrete; the UI findings remain explicit and bounded for maintainer review.
+
+### What Was Inefficient
+
+- Phase 257's verification digest includes selected Phase 258 artifacts. Later Phase 258 report edits made the earlier report stale, requiring a final Phase 257 refresh after downstream artifacts were frozen.
+- The GSD generic lifecycle still routes Phase 258's autonomous 5/5 product result to `human_needed` because six engine annotations are unresolved. The supported milestone override was needed; manually changing verifier status would have hidden those flags.
+- The first final browser setup attempt (r11) exited before any selected case ran while Chromium installation stalled. The retry (r12) used the installed locked cache and completed successfully.
+
+### Patterns Established
+
+- Freeze cross-phase documents before refreshing verification, then query `init.manager` and verification status immediately before archive.
+- Run cheap source, formatting and repository-hygiene checks before longer runtime/browser work; avoid repeating the historical non-green full root suite when focused owners cover the change.
+- Preserve engine flags exactly and record the supported closeout override separately from product verification.
+
+### Key Lessons
+
+1. Verify upstream fingerprints after all downstream artifacts are final; a passed report can become stale when its covered-file list crosses phase boundaries.
+2. Check the GSD readiness projection early enough to identify schema/status mismatches, then use the documented closeout route without inventing UAT or rewriting a verifier's verdict.
+3. Treat r11 as a failed setup attempt with zero cases, not as a test iteration; resolve the tool/cache bottleneck before retrying.
+4. End the milestone at the requested design review and do not select the next UI slice before feedback is captured.
+
+### Cost Observations
+
+- No full root suite, fresh broad CI, package release or remote push was run. Focused owners and r12 browser proof are recorded in the phase archive.
+- No total-session speedup or cost percentage is inferred.
+
+## Milestone: v1.51 — PhoenixStorybook Catalog Structure and Granularity
+
+**Completed:** 2026-11-19 (local planning milestone; `verified_closeout`, audit `tech_debt`)
+**Phases:** 3 | **Plans:** 22 | **Tasks:** 32 | **Requirements:** 8/8
+
+### What Was Built
+
+- Structured the PhoenixStorybook catalog across six native levels: individual components and variations, named groups, screens, and user flows.
+- Reconciled all 86 authored story paths through the canonical journey inventory; static examples remain separate from mounted routing, authorization, reads, refresh, downloads, focus, and mutation owners.
+- Completed the documentation and preview boundary across the catalog, including the Acme #4521 flow with five ordered steps.
+
+### What Worked
+
+- Cheap source, inventory, formatting, and browser-list preflights caught issues before another long browser run.
+- After the initial browser run exposed eight failures, fixes were limited to the three navigation waits and one Dropdown race; targeted reruns covered the affected cases without repeating the full 144-case owner.
+- Ordinary guide checks wrote local artifacts. The explicit Foundation capture verified clean-source identity and routed its receipt to the owning phase archive.
+- Independent phase verification, security review, code review, and the cross-phase integration check provided distinct evidence before closeout.
+
+### What Was Inefficient
+
+- The first 24-minute browser run started before source was frozen. It produced eight failures: four dirty-source receipt checks, three navigation waits, and one Dropdown transition race. Source freeze and cheap preflights are now explicit before long runs.
+- A first ordinary browser attempt could not start Chromium in the sandbox; the same bounded check succeeded with the approved browser launch. The setup failure is retained in the run log.
+- The complete 144-case browser owner and historical full root suite were not rerun during closeout; the audit records this limit alongside targeted and clean-source results.
+
+### Patterns Established
+
+- Freeze the source revision before a long browser run; retain every invocation and its exit status, including failed setup attempts.
+- Route ordinary review artifacts locally. Require explicit phase-owned receipts only for captured evidence, with serving identity tied to a clean source revision.
+- Fix the known failure class, then rerun the affected cases; do not repeat a broad owner without evidence that its unchanged cases need it.
+- Hand-check GSD state and roadmap projections after lifecycle commands; archive movement can complete while project-specific status still needs reconciliation.
+
+### Key Lessons
+
+1. A source freeze plus cheap preflights would have prevented the dirty-source receipt failures in the first 24-minute run.
+2. Preserve the distinction between local diagnostic output and phase-owned captured evidence so routine checks do not create false custody failures.
+3. Targeted reruns are useful when the failure scope is established and the full owner is expensive; keep the untouched full-suite limitation visible.
+4. Stop at the maintainer review boundary, then use feedback and current evidence to rank the next milestone.
+
+### Cost Observations
+
+- Model mix, total sessions, and cost were not instrumented in this planning archive.
+- The first browser owner took about 24 minutes; closeout used five selected guide checks, 41 helper tests, and one explicit Foundation capture instead of another 144-case run.
+- No historical full root suite, package release, or remote push was performed. The configured v1.51 Git tag is local.
+
+## Milestone: v1.56 — Redaction inspection correctness
+
+**Completed:** 2026-12-05 (local planning milestone; `verified_closeout`, audit passed)
+**Phases:** 1 | **Plans:** 1 | **Tasks:** 2 | **Requirements:** 3/3
+
+### What Was Built
+
+- Generated INSERT and UPDATE parsing now splits at the actual outer UPDATE separator, compares complete branch-local exclusion lists, and leaves malformed or disagreeing definitions unreadable.
+- Added a generated-DDL negative control that removes only the outer separator while leaving nested primary-key `ELSE` branches intact.
+- Archived the phase, requirements, roadmap, and passed milestone audit. Created the local planning tag `v1.56`; no package release or push occurred.
+
+### What Worked
+
+- The focused presenter owner exercised generated matches, drift, ambiguity, and the real outer-boundary mutation without starting an application or database.
+- Independent source review found the nested `ELSE` ambiguity; the added negative control reproduced that specific false match before the narrow parser correction.
+- Source review, phase verification, Nyquist validation, the threat register, integration trace, and milestone audit left clear, separately linked evidence.
+
+### What Was Inefficient
+
+- The first parser correction split on a nested per-primary-key `ELSE`. Review exposed that the tests needed to retain those nested branches while mutating only the emitted outer boundary.
+- GSD counted zero tasks in its archive summary despite the plan summary recording two. The archive index was corrected from the source artifact.
+- Several evidence links and verification fingerprints referenced the pre-archive phase path. They were updated after archival, and the canonical verifier status was checked again without rerunning tests.
+
+### Patterns Established
+
+- Build generated-SQL tests from the production generator, then mutate the exact structural marker whose presence is required; keep misleading nested syntax in the negative control.
+- Hand-check GSD phase counts, moved paths, verification status, and project-specific state after milestone archive operations.
+
+### Key Lessons
+
+1. A substring can appear in nested generated branches and still fail to prove the outer operation boundary exists. Assert the boundary that the generator emits.
+2. After archiving, update internal links and covered-file paths before relying on a phase verifier's status; a move can make otherwise unchanged evidence stale.
+3. Keep archive statistics sourced from the phase summary when generic milestone tooling cannot parse a project-specific task count.
+
+### Cost Observations
+
+- The final focused presenter run covered 22 tests with 0 failures; `mix verify.format` passed. No full suite, PostgreSQL, app, browser, hosted CI, package release, or remote push was run.
+- Model mix, session count, elapsed time, and total token use were not measured.
+
+## Milestone: v1.57 — Evidence review
+
+**Completed:** 2026-12-08 (local planning milestone; `override_closeout`, audit `tech_debt`)
+**Phases:** 1 | **Plans:** 3 | **Tasks:** 3 | **Requirements:** 6/6
+
+### What Was Built
+
+- Added a production-rendered Evidence review slice for the Offboarded Co retention-run record, with populated, no-match, read-failure, and host-capability-disabled stories.
+- Preserved the subject and exact reference across proof-history navigation and return-to-latest, with first-time and repeat paths linked through the canonical journey inventory.
+- Added one bounded Evidence-only browser receipt for light/dark presentation, 320px reflow, keyboard operation, and exact-reference navigation.
+
+### What Worked
+
+- Upstream domain, source, security, integration, and product review established a coherent boundary before implementation: keep the Retention handoff generic, require explicit record selection, and describe `Proven` only as a recorded snapshot result.
+- A minimal authorized local fixture supported one synthetic snapshot and one browser run without implying a real purge or broad runtime behavior.
+- Cheap inventory/source ownership checks and focused mounted checks kept Storybook composition separate from actual authorization, reads, Retry, and navigation claims.
+- No new dependency was needed.
+
+### What Was Inefficient
+
+- Several early browser invocations failed in setup before reaching product behavior; those receipts were retained and the single authorized final Evidence run was separately bounded.
+- The broader Storybook/source owner results still contain unrelated failures and one stale Redaction walkthrough assertion. Two review-fix results lack retained raw logs; all four limits remain in the audit rather than being presented as Evidence product failures.
+- GSD archive preserved stale active-phase metadata and left active roadmap detail in place. A manual state/roadmap review caught and corrected both before final closeout.
+
+### Patterns Established
+
+- Preserve exact subject and reference context through history navigation when the operator's task concerns one record.
+- Let Storybook demonstrate production rendering while mounted owners prove authorization, database reads, and navigation.
+- Separate setup failures from behavior evidence, but do not treat them as permission to repeat a capped run.
+
+### Key Lessons
+
+1. A recorded `Proven` verdict describes the stored snapshot. It does not independently establish a real purge, capture completeness, or the absence of other activity.
+2. Build fixture and evidence-owner readiness checks before consuming a narrowly authorized browser run; preserve the run boundary even when earlier setup attempts failed.
+3. After GSD archival, hand-check current phase pointers, active roadmap size, archive links, and acknowledgement counts before creating the local tag.
+
+### Cost Observations
+
+- The final browser owner passed 1 test with retries disabled. No full test suite, full browser suite, hosted CI, production behavior, or real purge was exercised.
+- The audit retains four non-blocking evidence-owner issues. No new dependency was added.
+- Model mix, elapsed time, total sessions, and token use were not measured.
+
 ## Cross-Milestone Trends
 
+- v1.57 reinforces that exact record context must survive proof-history navigation, and that a synthetic retention snapshot cannot be generalized into a claim about a real purge.
+- v1.51 shows that source freeze and cheap browser preflights should precede expensive evidence runs; route ordinary artifacts locally and reserve phase-owned receipts for explicit captures.
+
+- v1.49 confirms that Storybook visual evidence must bind to the served source/assets and show the content under review; a stale or cropped screenshot cannot establish the current rendered state.
 - v1.47 shows that release automation needs the commit-type discipline to hold up: a correct pipeline still opened an empty, red release PR because a CI-only change used a releasable type. It also shows pre-registered replays can replace paid measurement rounds.
 - v1.43 shows that measure-first also works as a way to decline work: the SEED-006 classifier was closed on data, and a phase that did not move the critical path took no credit for it. It also showed that release hygiene is part of shipping: a correct fix under a non-releasable squash subject never reaches adopters.
 - v1.42 shows the value of landing a milestone within days of finishing it: the release came out exactly as proposed, and PR CI (fresh database) caught what local gates could not.
@@ -1358,3 +1665,4 @@ Actual final browser report durations are317.890s desktop/263.130s mobile, with 
 - **Commit keystone source in the wave it's verified.** v1.36's Finding F1 (entangled uncommitted `style.ex`) echoes the recurring "verified-live but source-pending" hazard — it hides doc-contract drift and makes quality gates green only against a dirty tree. Treat a clean-checkout green as the bar.
 - Brand and UI milestones now need the same evidence discipline as backend milestones: source artifacts, direct-render checks, explicit deferred rollout boundaries, and archive-ready verification.
 - Public-surface rollout should start from fresh requirements even when source guidance is approved; approval is not implementation scope.
+- Cross-phase verification fingerprints need a final dependency-ordered refresh; detect staleness before a milestone archive rather than rediscovering it after phase completion.

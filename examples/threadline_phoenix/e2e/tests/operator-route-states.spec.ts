@@ -20,10 +20,11 @@ test.beforeEach(async ({ page }, info) => {
       info.title === "Phase250 fonts and brand boundaries" && info.project.name === "desktop-chromium") return;
   if ([
     "Evidence keeps selected subject/reference through latest and proof-history navigation",
+    "Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
     "Timeline delayed query exposes pending then real empty result with a long unbroken filter",
     "Timeline export reaches protected download and returns to its committed search",
     "Timeline keeps populated query identity while an applied replacement is pending",
-    "Home correlation lookup keeps destination identity while navigation is pending",
+    "Timeline correlation filter keeps destination identity while navigation is pending",
     "real host denial under Acme support is distinct from busy and disabled",
     "saved searches keep canonical sharing, long summaries, and destructive actions reachable",
     "saved search actions stay in bounds at verified 200% browser zoom",
@@ -38,9 +39,27 @@ test.beforeEach(async ({ page }, info) => {
     "Redaction inspection distinguishes a missing empty-policy trigger from unreadable deployment",
     "Retention confirmation focus and cancel preserve state; Chromium touch navigation works",
   ].includes(info.title)) return;
+  if (
+    info.title === "Phase251 Coverage availability boundaries" &&
+    process.env.THREADLINE_PHASE258_ENABLE_COVERAGE_AVAILABILITY === "1" &&
+    ["desktop-chromium", "desktop-chromium-light"].includes(info.project.name)
+  ) return;
   if (info.title.startsWith("offline Exports ")) return;
   test.skip(process.env.THREADLINE_E2E_EVIDENCE !== "1" || !["desktop-chromium", "desktop-chromium-light"].includes(info.project.name), "Bounded evidence lanes only");
 });
+
+function moreTimelineFilters(page: Page) {
+  return page.locator("#timeline-filters .tl-timeline-more-filters");
+}
+
+async function openTimelineFilters(page: Page) {
+  const details = moreTimelineFilters(page);
+  if ((await details.getAttribute("open")) === null) {
+    await details.locator("summary", { hasText: /^More filters$/ }).click();
+  }
+  await expect(details).toHaveAttribute("open", "");
+  return details;
+}
 
 async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -208,7 +227,7 @@ if (["fonts-loaded", "fonts-disabled"].includes(process.env.THREADLINE_PHASE250_
             await expect(fallback.locator(".threadline-ui").first()).toHaveAttribute("data-tl-theme", lane);
             const blocked = await loadFaces(fallback);
             expect(blocked).toHaveLength(4); expect(blocked.every((face) => face.status === "error")).toBe(true);
-            await expect(fallback.getByRole("heading", { name: "Investigate audit activity", exact: true })).toBeVisible();
+            await expect(fallback.getByRole("heading", { name: "Timeline", exact: true })).toBeVisible();
             await expect(fallback.locator(".tl-ref .tl-secondary-ref").first()).toBeVisible();
             await expectNoHorizontalOverflow(fallback);
             await capturePhase250GateObservation(fallback, browser, info, "fonts-loaded", { lane, width, mode: "test-controlled font-src-none", blockedFaces: blocked, readableFallback: "visible heading, original ID and controls remain in bounded layout" });
@@ -247,7 +266,7 @@ test("Redaction policy comparison stays safe, keyboard-operable, and responsive"
   const refresh = main.getByRole("button", { name: "Refresh policy inspection", exact: true });
   await expect(refresh).toBeVisible();
   await expect(
-    main.getByRole("region", { name: "Redaction policy posture" }).getByText("Host schema", { exact: true }),
+    main.getByLabel("Host schema", { exact: true }),
   ).toBeVisible();
   await expect(main.getByText("This inspection compares current deployed trigger definitions only.")).toBeVisible();
   await expect(main.getByText(/does not establish whether historical audit rows or downstream exports were redacted/)).toBeVisible();
@@ -917,8 +936,8 @@ test("Copy feedback fits long URLs and redacted values stay non-copyable", async
   const correlation = `copy-long-${"x".repeat(180)}`;
   const appliedUrl = `/audit/timeline?table=ticket_replies&correlation_id=${encodeURIComponent(correlation)}`;
   await page.goto(appliedUrl);
-  await page.getByRole("button", { name: "Filters", exact: true }).click();
-  const drawer = page.getByRole("dialog", { name: "Filters and handoff" });
+  await page.getByRole("button", { name: "Search tools", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "Search tools" });
   const copySearch = drawer.getByRole("button", { name: "Copy search URL", exact: true });
   await expect(copySearch).toHaveAttribute("data-tl-copy", appliedUrl);
   await expect(copyStatus(copySearch)).toHaveCount(1);
@@ -1010,8 +1029,8 @@ test("Exports seeded pending, failed, completed, unavailable and invalid context
     : undefined;
   await page.goto("/audit/exports");
   const jobs = page.getByTestId("export-jobs");
-  for (const heading of ["Ready to hand off", "Preparing", "Needs attention", "Unavailable"]) await expect(jobs.getByRole("heading", { name: heading, exact: true })).toBeVisible();
-  await expect(jobs.getByText("Export failed.").first()).toBeVisible();
+  for (const heading of ["Ready to download", "Preparing", "Needs attention", "Unavailable"]) await expect(jobs.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+  await expect(jobs.getByText("Failed", { exact: true }).first()).toBeVisible();
   await expect(jobs.getByRole("link", { name: "Download export" }).first()).toBeVisible();
   if (evidence) await evidence.capture("state.exports.seeded", "/audit/exports", "seeded-pending-failed-completed-unavailable", { stateSource: "Demo.Seed.Exports synthetic jobs; not a newly completed mutation" });
   await page.goto("/audit/exports?subject_type=invalid&subject_ref_json=%7B");
@@ -1030,15 +1049,18 @@ test("Timeline export reaches protected download and returns to its committed se
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page.locator("#timeline-filters")).toBeVisible();
 
-  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByRole("button", { name: "Search tools", exact: true }).click();
   await page.getByRole("button", { name: "Export changes", exact: true }).click();
   await expect(page).toHaveURL(/\/audit\/exports(?:\?|$)/);
   await expect(page.getByText("Export queued. You can follow its status here.", { exact: true })).toBeVisible();
 
   const jobs = page.getByTestId("export-jobs");
-  const sourceReturn = jobs.getByRole("link", { name: "Reopen source search", exact: true }).first();
+  await jobs.getByRole("searchbox", { name: "Search recent exports" }).fill(correlation);
+  await jobs.getByRole("link", { name: "Timeline export for ticket replies", exact: true }).first().click();
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Exports" })).toBeVisible();
+  const sourceReturn = page.getByRole("link", { name: "View in Timeline", exact: true });
   await expect(sourceReturn).toHaveAttribute("href", `/audit/timeline?table=ticket_replies&correlation_id=${correlation}`);
-  const download = jobs.getByRole("link", { name: "Download export", exact: true }).first();
+  const download = page.getByRole("link", { name: "Download export", exact: true });
   await expect(download).toBeVisible({ timeout: 60_000 });
   await expect(download).toHaveAttribute("target", "_blank");
 
@@ -1063,7 +1085,7 @@ test("Evidence keeps selected subject/reference through latest and proof-history
 
   const latestCard = page
     .locator(".tl-record-card")
-    .filter({ has: page.locator('code[title*="walk-retention-offboarded-co"]') });
+    .filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
   await expect(latestCard).toHaveCount(1);
   const referenceCode = latestCard.locator("code.tl-secondary-ref");
   const selectedReference = await referenceCode.getAttribute("data-tl-copy");
@@ -1071,8 +1093,8 @@ test("Evidence keeps selected subject/reference through latest and proof-history
   expect(JSON.parse(selectedReference!).run_id).toBe("walk-retention-offboarded-co");
 
   const latestLabels = latestCard.locator(".tl-record-card__title > span");
-  await expect(latestLabels.nth(0)).toHaveText("Proven");
-  await expect(latestLabels.nth(1)).toHaveText("Completed");
+  await expect(latestLabels.nth(0)).toHaveText("Completed");
+  await expect(latestLabels.nth(1)).toHaveText("Proven");
   const history = latestCard.getByRole("link", { name: "View proof history", exact: true });
   const historyHref = await history.getAttribute("href");
   expect(historyHref).not.toBeNull();
@@ -1084,13 +1106,14 @@ test("Evidence keeps selected subject/reference through latest and proof-history
 
   await history.click();
   await expect.poll(() => page.url()).toMatch(/\/audit\/evidence\?.*mode=history/);
-  await expect(page.getByText("Viewing append-only proof history for one evidence subject reference.")).toBeVisible();
-  await expect(page.locator(".tl-evidence__workflow-summary code.tl-secondary-ref")).toHaveAttribute("data-tl-copy", selectedReference!);
+  await expect(page.getByText("Evidence history")).toBeVisible();
+  await expect(page.locator(".tl-evidence__selection code.tl-secondary-ref")).toHaveAttribute("data-tl-copy", selectedReference!);
   const historyLabels = await page.locator(".tl-record-card__title").allTextContents();
   const normalizedLabels = historyLabels.map((label) => label.replace(/\s+/g, " ").trim());
-  expect(normalizedLabels).toEqual(expect.arrayContaining(["Proven Completed", "Proven Running", "Proven Queued"]));
-  await expect(page.getByTestId("evidence-claim-boundary")).toContainText("recorded snapshot");
-  await expect(page.getByTestId("evidence-claim-boundary")).toContainText("do not establish overall capture completeness");
+  expect(normalizedLabels).toEqual(expect.arrayContaining(["Completed Proven", "Running Proven", "Queued Proven"]));
+  await expect(page.getByTestId("evidence-claim-boundary")).toContainText(
+    "It does not verify what happened, whether capture was complete, or whether other activity occurred",
+  );
 
   const renderedHistory = await page.locator("#tl-main").evaluate((root) => {
     const values = [root.textContent ?? ""];
@@ -1113,8 +1136,7 @@ test("Evidence keeps selected subject/reference through latest and proof-history
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page.getByRole("heading", { name: "No Threadline evidence for this selection", exact: true })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "No evidence was recorded for this subject and reference. This does not establish whether other activity occurred." })).toBeVisible();
-  const selectedContext = page.locator(".tl-evidence__workflow-summary code.tl-secondary-ref");
-  await expect(selectedContext).toHaveAttribute("title", serializedLongReference);
+  const selectedContext = page.locator(".tl-evidence__selection code.tl-secondary-ref");
   await expect(selectedContext).toHaveAttribute("data-tl-copy", serializedLongReference);
   await expect(page.locator(".tl-record-card")).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
@@ -1136,6 +1158,93 @@ test("Evidence keeps selected subject/reference through latest and proof-history
     await expect(support.locator("#tl-main")).not.toContainText("Evidence is unavailable for this selection. Retry the read");
   } finally {
     await supportContext.close();
+  }
+});
+
+test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes", async ({ page }) => {
+  await login(page);
+  await page.setViewportSize({ width: 320, height: 900 });
+
+  const expectedReference = {
+    run_id: "walk-retention-offboarded-co",
+    org_slug: "offboarded-co",
+    organization_id: "93cba30e-e2d5-5d95-9c50-7023f4c3eda5",
+  };
+  const expectVisibleKeyboardFocus = async (target: Locator) => {
+    await expect(target).toBeFocused();
+    const focus = await target.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        visible: element.matches(":focus-visible"),
+        ring:
+          style.boxShadow !== "none" ||
+          (style.outlineStyle !== "none" && style.outlineWidth !== "0px"),
+      };
+    });
+    expect(focus.visible).toBe(true);
+    expect(focus.ring).toBe(true);
+  };
+
+  for (const theme of ["dark", "light"] as const) {
+    await page.goto("/audit/evidence");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+
+    const shell = page.getByTestId("operator-nav-shell");
+    const panel = shell.locator(".tl-shell-nav__panel");
+    if (!(await panel.isVisible())) await shell.locator(".tl-shell-nav__toggle").click();
+    const themeButton = page
+      .getByTestId("operator-nav-group-theme")
+      .getByRole("button", { name: theme === "dark" ? "Dark" : "Light", exact: true });
+    await themeButton.click();
+    await expect(page.locator(".threadline-ui")).toHaveAttribute("data-tl-theme", theme);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+    const latestCard = page
+      .locator(".tl-record-card")
+      .filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
+    await expect(latestCard).toHaveCount(1);
+    const selectedReference = await latestCard.locator("code.tl-secondary-ref").getAttribute("data-tl-copy");
+    expect(selectedReference).not.toBeNull();
+    expect(JSON.parse(selectedReference!)).toEqual(expectedReference);
+
+    const history = latestCard.getByRole("link", { name: "View proof history", exact: true });
+    await phase250FocusByKeyboard(page, history);
+    await expectVisibleKeyboardFocus(history);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => new URL(page.url()).searchParams.get("mode")).toBe("history");
+    const historyUrl = new URL(page.url());
+    expect(historyUrl.pathname).toBe("/audit/evidence");
+    expect(historyUrl.searchParams.get("subject")).toBe("retention_run");
+    expect(historyUrl.searchParams.get("subject_ref_json")).toBe(selectedReference);
+
+    const latest = page.getByRole("link", { name: "Back to latest evidence", exact: true });
+    await expect(latest).toBeVisible();
+    await phase250FocusByKeyboard(page, latest);
+    await expectVisibleKeyboardFocus(latest);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => new URL(page.url()).searchParams.get("mode")).toBe("latest");
+    const latestUrl = new URL(page.url());
+    expect(latestUrl.pathname).toBe("/audit/evidence");
+    expect(latestUrl.searchParams.get("subject")).toBe("retention_run");
+    expect(latestUrl.searchParams.get("subject_ref_json")).toBe(selectedReference);
+
+    const longReference = JSON.stringify({ run_id: `missing-evidence-${"x".repeat(140)}` });
+    await page.goto(
+      `/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(longReference)}`,
+    );
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+    await expect(
+      page.getByRole("heading", { name: "No Threadline evidence for this selection", exact: true }),
+    ).toBeVisible();
+    const longReferenceValue = page.locator(".tl-evidence__selection code.tl-secondary-ref");
+    await expect(longReferenceValue).toHaveAttribute("title", longReference);
+    await expect(longReferenceValue).toHaveAttribute("data-tl-copy", longReference);
+    await expect(longReferenceValue).toHaveText(/^.{15}\.\.\..{15}$/);
+    const fullReferenceDisclosure = page.locator(
+      ".tl-evidence__selection details.tl-ref__disclosure",
+    );
+    await expect(fullReferenceDisclosure.locator("summary")).toContainText("Show full subject ref");
+    await expect(fullReferenceDisclosure.locator(".tl-value__full")).toHaveText(longReference);
+    await expectNoHorizontalOverflow(page);
   }
 });
 
@@ -1161,6 +1270,7 @@ test("Timeline delayed query exposes pending then real empty result with a long 
   const tableFilter = page.locator("#filter-table");
   const correlationFilter = page.locator("#filter-correlation-id");
   await tableFilter.fill(longTable);
+  await openTimelineFilters(page);
   await correlationFilter.fill(longCorrelation);
   hold = true;
   await page.locator("#timeline-filters").getByRole("button", { name: "Apply", exact: true }).click();
@@ -1174,7 +1284,7 @@ test("Timeline delayed query exposes pending then real empty result with a long 
   await expect(page.getByTestId("timeline-row")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "No changes match these filters", exact: true })).toBeVisible();
   await expect(page.locator("#tl-main")).toContainText("Try a wider date range or adjust the filters, then apply again.");
-  await expect(page.locator(".tl-timeline-fact").filter({ hasText: "Matching changes" })).toContainText("0");
+  await expect(page.locator(".tl-pager__range")).toHaveCount(0);
   await expect(page.locator("nav.tl-pager")).toHaveCount(0);
   await expect(tableFilter).toHaveValue(longTable);
   await expect(correlationFilter).toHaveValue(longCorrelation);
@@ -1187,7 +1297,7 @@ test("Timeline delayed query exposes pending then real empty result with a long 
   const controlsFit = async () => page.evaluate(() => {
     const form = document.querySelector<HTMLElement>("#timeline-filters")!;
     const viewportWidth = window.innerWidth;
-    const controls = Array.from(form.querySelectorAll<HTMLElement>("input, button, a"));
+    const controls = Array.from(form.querySelectorAll<HTMLElement>("input, select, button, a"));
     return {
       shellFits: document.documentElement.scrollWidth <= viewportWidth,
       viewportWidth,
@@ -1253,6 +1363,7 @@ test("Timeline delayed query exposes pending then real empty result with a long 
   expect(narrowControls.controls.every((control) => control.visible && control.inside)).toBe(true);
   await expect(tableFilter).toBeVisible();
   await expect(correlationFilter).toBeVisible();
+  await expectNoHorizontalOverflow(page);
   await expect(tableFilter).toHaveValue(longTable);
   await expect(correlationFilter).toHaveValue(longCorrelation);
   if (e) {
@@ -1280,7 +1391,7 @@ test("Timeline keeps populated query identity while an applied replacement is pe
   await expect(page.getByTestId("timeline-row").first()).toBeVisible();
   const queryARowCount = await page.getByTestId("timeline-row").count();
   expect(queryARowCount).toBe(1);
-  await expect(page.locator(".tl-timeline-fact").filter({ hasText: "Matching changes" })).toContainText("1");
+  await expect(page.locator(".tl-pager__range")).toContainText("Showing 1 of 1 matching changes");
   await expect(page.locator(".tl-filter-summary")).toContainText(queryA);
   await expect(page.locator("#filter-table")).toHaveValue("ticket_replies");
   await expect(page.locator("#filter-from")).toHaveValue("2020-01-01T00:00");
@@ -1301,7 +1412,8 @@ test("Timeline keeps populated query identity while an applied replacement is pe
 
   const queryB = "timeline-query-b-" + "x".repeat(215);
   expect(queryB).toHaveLength(232);
-  await page.locator("#filter-correlation-id").fill(queryB);
+  const details = await openTimelineFilters(page);
+  await details.getByLabel("Request or job ID", { exact: true }).fill(queryB);
   hold = true;
   const apply = page.locator("#timeline-filters").getByRole("button", { name: "Apply", exact: true });
   await apply.click();
@@ -1340,12 +1452,13 @@ test("Timeline keeps populated query identity while an applied replacement is pe
   expect(committedUrl.searchParams.get("to")).toBe("2099-01-01T00:00");
   expect(committedUrl.searchParams.get("table")).toBe("ticket_replies");
   expect(committedUrl.searchParams.get("correlation_id")).toBe(queryB);
-  await expect(page.locator(".tl-timeline-fact").filter({ hasText: "Matching changes" })).toContainText("0");
+  await expect(page.locator(".tl-pager__range")).toHaveCount(0);
 
   await page.setViewportSize({ width: 375, height: 900 });
   await expect(page.getByTestId("timeline-row")).toHaveCount(0);
   await expect(page.locator("#filter-table")).toBeVisible();
   await expect(page.locator("#filter-correlation-id")).toBeVisible();
+  await expectNoHorizontalOverflow(page);
   const narrowOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(narrowOverflow).toBe(false);
   const completedApply = page.locator("#timeline-filters").getByRole("button", { name: "Apply", exact: true });
@@ -1353,7 +1466,7 @@ test("Timeline keeps populated query identity while an applied replacement is pe
   await expect(completedApply.locator("svg")).toHaveCount(1);
 });
 
-test("Home correlation lookup keeps destination identity while navigation is pending", async ({ page }) => {
+test("Timeline correlation filter keeps destination identity while navigation is pending", async ({ page }) => {
   let hold = false;
   let held: { server: WebSocketRoute; message: string | Buffer } | undefined;
   await page.routeWebSocket(/\/live\/websocket/, (ws) => {
@@ -1365,26 +1478,43 @@ test("Home correlation lookup keeps destination identity while navigation is pen
   });
 
   await login(page);
-  await page.goto("/audit");
+  const initial = new URLSearchParams({
+    from: "2020-01-01T00:00",
+    to: "2099-01-01T00:00",
+    table: "tickets",
+    correlation_id: "walk-acme-4521-close",
+  });
+  await page.goto(`/audit?${initial.toString()}`);
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+  await expect(page).toHaveURL(/\/audit\/timeline\?/);
+  expect(new URL(page.url()).searchParams.get("from")).toBe("2020-01-01T00:00");
+  expect(new URL(page.url()).searchParams.get("to")).toBe("2099-01-01T00:00");
+  expect(new URL(page.url()).searchParams.get("correlation_id")).toBe("walk-acme-4521-close");
 
-  const form = page.locator("#tl-correlation-lookup");
-  const correlation = "walk-acme-4521-close";
-  const input = form.getByLabel("Correlation id");
+  const form = page.locator("#timeline-filters");
+  const correlation = "walk-acme-4521-close-pending";
+  const details = await openTimelineFilters(page);
+  const input = details.getByLabel("Request or job ID", { exact: true });
   await input.fill(correlation);
   hold = true;
-  await form.getByRole("button", { name: "Open the timeline", exact: true }).click();
+  await form.getByRole("button", { name: "Apply", exact: true }).click();
   await expect.poll(() => Boolean(held)).toBe(true);
 
   await expect(form).toHaveClass(/phx-submit-loading/);
   await expect(input).toHaveValue(correlation);
-  await expect(form.getByRole("button", { name: "Open the timeline", exact: true })).toBeVisible();
-  await expect(page).toHaveURL(/\/audit\/?$/);
+  await expect(form.getByRole("button", { name: "Applying filters…", exact: true })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("correlation_id")).toBe("walk-acme-4521-close");
   await expect(page.getByRole("alert")).toHaveCount(0);
 
   hold = false;
   held!.server.send(held!.message);
   await expect(page).toHaveURL(/\/audit\/timeline\?/);
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("correlation_id"))
+    .toBe(correlation);
+  expect(new URL(page.url()).searchParams.get("from")).toBe("2020-01-01T00:00");
+  expect(new URL(page.url()).searchParams.get("to")).toBe("2099-01-01T00:00");
+  expect(new URL(page.url()).searchParams.get("table")).toBe("tickets");
   await expect(page.locator("#filter-correlation-id")).toHaveValue(correlation);
   await expect(page.locator(".tl-filter-summary")).toContainText(correlation);
 });
@@ -1413,7 +1543,7 @@ for (const input of ["pointer", "Enter", "Space"] as const) {
     const revisionMarker = page.locator("[data-tl-mutation-revision]");
     await expect(revisionMarker).toHaveAttribute("data-tl-mutation-revision", /.+/);
     const revision = await revisionMarker.getAttribute("data-tl-mutation-revision");
-    const jobCount = () => page.getByRole("link", { name: "Reopen source search", exact: true }).count();
+    const jobCount = () => page.getByTestId("export-job").count();
     const initialCount = await jobCount();
 
     await main.focus();
@@ -1465,15 +1595,19 @@ for (const input of ["pointer", "Enter", "Space"] as const) {
 
 test("Retention confirmation focus and cancel preserve state; Chromium touch navigation works", async ({ page, browser }, info) => {
   await login(page);
+  // The cleanup log lives on the history page; the estimate and confirmation on their own screen.
   await page.goto("/audit/policy/retention");
-  const preview = page.getByRole("button", { name: "Preview retention", exact: true });
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+  const initialRows = await page.locator("#retention-runs tr").count();
+  expect(initialRows).toBeGreaterThan(0);
+  await page.getByRole("link", { name: "Start a cleanup", exact: true }).click();
+  await expect(page).toHaveURL(/\/policy\/retention\/new$/);
+  const preview = page.getByRole("button", { name: "Estimate deletions", exact: true });
   const open = page.getByRole("button", { name: "Review and confirm", exact: true });
   const prepare = async () => { await preview.click(); await expect(page.getByTestId("retention-preview")).toBeVisible(); };
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const revisionMarker = page.locator("[data-tl-mutation-revision]");
   await expect(revisionMarker).toHaveAttribute("data-tl-mutation-revision", /.+/);
-  const initialRows = await page.locator("#retention-runs tr").count();
-  expect(initialRows).toBeGreaterThan(0);
   await prepare();
   await open.focus();
   await page.keyboard.press("Enter");
@@ -1481,16 +1615,15 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveAttribute("role", "dialog");
   await expect(dialog).toHaveAttribute("aria-modal", "true");
-  await expect(page.locator("#prune-confirm-title")).toHaveText("Prune retained audit data?");
+  await expect(page.locator("#prune-confirm-title")).toHaveText("Permanently delete old audit history?");
   await expect(dialog).toHaveAttribute("aria-labelledby", "prune-confirm-title");
   await expect(dialog).toHaveAttribute("aria-describedby", "prune-confirm-description");
   const confirmation = dialog.getByRole("textbox", { name: "Policy name to confirm" });
   await expect(confirmation).toBeFocused();
   await expect(confirmation).toHaveAttribute("required", "");
-  await dialog.getByRole("button", { name: "Prune now", exact: true }).click();
+  await dialog.getByRole("button", { name: "Permanently delete", exact: true }).click();
   await expect(dialog).toBeVisible();
   await expect(confirmation).toBeFocused();
-  await expect(page.locator("#retention-runs tr")).toHaveCount(initialRows);
   for (let tab = 0; tab < 4; tab += 1) {
     await page.keyboard.press("Tab");
     await expect.poll(() => dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
@@ -1499,7 +1632,6 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   await expect(dialog).toBeHidden();
   await expect(preview).toBeFocused();
   await expect(page.getByTestId("retention-preview")).toHaveCount(0);
-  await expect(page.locator("#retention-runs tr")).toHaveCount(initialRows);
   await expect(page.getByText("Prune request accepted", { exact: false })).toHaveCount(0);
 
   await prepare();
@@ -1509,6 +1641,9 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   await expect(dialog).toBeHidden();
   await expect(preview).toBeFocused();
   await expect(page.getByTestId("retention-preview")).toHaveCount(0);
+
+  // Neither cancel path recorded a cleanup.
+  await page.getByRole("link", { name: "Audit cleanup", exact: true }).first().click();
   await expect(page.locator("#retention-runs tr")).toHaveCount(initialRows);
 
   const touchContext = await browser.newContext({ baseURL: new URL(page.url()).origin, viewport: { width: 375, height: 900 }, hasTouch: true, reducedMotion: "reduce", colorScheme: info.project.name.endsWith("light") ? "light" : "dark" });
@@ -1521,9 +1656,9 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
     await expect(toggle).toBeVisible();
     await toggle.tap();
     await expect(touch.locator(".tl-shell-nav__panel")).toBeVisible();
-    await touch.goto("/audit/policy/retention");
+    await touch.goto("/audit/policy/retention/new");
     await expect(touch.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await touch.getByRole("button", { name: "Preview retention", exact: true }).tap();
+    await touch.getByRole("button", { name: "Estimate deletions", exact: true }).tap();
     await expect(touch.getByTestId("retention-preview")).toBeVisible();
     await touch.getByRole("button", { name: "Review and confirm", exact: true }).tap();
     const touchDialog = touch.getByRole("dialog");
@@ -1533,7 +1668,7 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
         if (/auto|scroll/.test(getComputedStyle(element).overflowY) && element.scrollHeight > element.clientHeight) element.scrollTop = 0;
       }
     });
-    const heading = touchDialog.getByRole("heading", { name: "Prune retained audit data?", exact: true });
+    const heading = touchDialog.getByRole("heading", { name: "Permanently delete old audit history?", exact: true });
     await expect(heading).toBeVisible();
     // The heading is content, not a touch target; the real control tap below proves reachability.
     await touchDialog.getByRole("button", { name: "Keep audit data", exact: true }).tap();
@@ -1578,11 +1713,13 @@ test("saved searches keep canonical sharing, long summaries, and destructive act
 
   // Edits that have not been applied remain drafts; sharing still describes the URL query.
   await page.locator("#filter-table").fill("draft_table_should_not_be_shared");
-  await page.locator("#filter-correlation-id").fill("draft-correlation-should-not-be-shared");
+  const details = await openTimelineFilters(page);
+  const requestId = details.getByLabel("Request or job ID", { exact: true });
+  await requestId.fill("draft-correlation-should-not-be-shared");
 
-  const filters = page.getByRole("button", { name: "Filters", exact: true });
-  await filters.click();
-  const drawer = page.getByRole("dialog", { name: "Filters and handoff" });
+  const toolsButton = page.getByRole("button", { name: "Search tools", exact: true });
+  await toolsButton.click();
+  const drawer = page.getByRole("dialog", { name: "Search tools" });
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole("region", { name: "Saved searches" })).toBeVisible();
   await expect(drawer).toContainText("This URL shares the applied filters. Results and access are determined by the receiving host.");
@@ -1602,10 +1739,11 @@ test("saved searches keep canonical sharing, long summaries, and destructive act
   // Change the committed query, then resume the saved search through Timeline validation.
   await drawer.getByRole("button", { name: "Close", exact: true }).click();
   await expect(drawer).toBeHidden();
-  await page.locator("#filter-correlation-id").fill("replacement-correlation");
+  await openTimelineFilters(page);
+  await requestId.fill("replacement-correlation");
   await page.locator("#timeline-filters").getByRole("button", { name: "Apply", exact: true }).click();
   await expect(page).toHaveURL(/correlation_id=replacement-correlation/);
-  await filters.click();
+  await toolsButton.click();
   await expect(drawer).toBeVisible();
   await drawer.getByRole("button", { name: `Apply saved search ${name}`, exact: true }).click();
   await expect.poll(() => {
@@ -1650,8 +1788,8 @@ test("saved search actions stay in bounds at verified 200% browser zoom", async 
     const zoom = await setAndReadTabZoom(context, page);
     expect(zoom.zoomFactor).toBe(2);
 
-    await page.getByRole("button", { name: "Filters", exact: true }).click();
-    const drawer = page.getByRole("dialog", { name: "Filters and handoff" });
+    await page.getByRole("button", { name: "Search tools", exact: true }).click();
+    const drawer = page.getByRole("dialog", { name: "Search tools" });
     await expect(drawer).toBeVisible();
     await drawer.locator("#save-view-form").getByLabel("Saved search name").fill(name);
     await drawer.getByRole("button", { name: "Save search", exact: true }).click();
@@ -1675,12 +1813,14 @@ test("actor and correlation pivots re-enter Timeline with only their supported f
   await page.goto("/audit/timeline?correlation_id=walk-acme-4521-close");
   await expect(page.getByTestId("timeline-row").first()).toBeVisible();
 
-  const row = page.getByTestId("timeline-row").first();
-  const correlationLink = row.getByTitle("View correlated changes in Timeline");
-  const actorLink = row.getByTitle("View actor activity");
+  await page.getByTestId("timeline-row").first().getByTestId("transaction-link").click();
+  const header = page.locator(".tl-transaction__detail-header");
+  const correlationLink = header.getByRole("link", { name: "Open timeline", exact: true });
+  const actorLink = header.getByRole("link", { name: "Actor timeline", exact: true });
   const correlationHref = await correlationLink.getAttribute("href");
   const actorHref = await actorLink.getAttribute("href");
-  expect(correlationHref).toMatch(/^\/audit\/timeline\?correlation_id=/);
+  expect(correlationHref).toMatch(/^\/audit\/timeline\?/);
+  expect(new URL(correlationHref!, page.url()).searchParams.get("correlation_id")).toBe("walk-acme-4521-close");
   expect(actorHref).toMatch(/^\/audit\/actors\/(?:user|admin|service_account|job|system)\//);
 
   await correlationLink.click();
@@ -1748,7 +1888,8 @@ test("Phase251 Timeline and saved-view guards", async ({ page }) => {
   await page.goto(original);
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page.getByTestId("timeline-row").first()).toBeVisible();
-  await page.locator("#filter-correlation-id").fill("phase251-no-match");
+  const requestFilters = await openTimelineFilters(page);
+  await requestFilters.getByLabel("Request or job ID", { exact: true }).fill("phase251-no-match");
   await page.locator("#timeline-filters").getByRole("button", { name: "Apply", exact: true }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get("correlation_id")).toBe("phase251-no-match");
   await page.reload();
@@ -1763,8 +1904,8 @@ test("Phase251 Timeline and saved-view guards", async ({ page }) => {
   await expect.poll(() => new URL(page.url()).searchParams.get("correlation_id")).toBe("phase251-no-match");
   await page.goto(original);
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-  await page.getByRole("button", { name: "Filters", exact: true }).click();
-  let drawer = page.getByRole("dialog", { name: "Filters and handoff" });
+  await page.getByRole("button", { name: "Search tools", exact: true }).click();
+  let drawer = page.getByRole("dialog", { name: "Search tools" });
   const name = `Phase251 saved selection ${randomUUID()}`;
   await drawer.locator("#save-view-form").getByLabel("Saved search name").fill(name);
   await drawer.getByRole("button", { name: "Save search", exact: true }).click();
@@ -1793,8 +1934,8 @@ test("Phase251 Timeline and saved-view guards", async ({ page }) => {
       expect(updated).toContain(id!);
       await page.reload();
       await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-      await page.getByRole("button", { name: "Filters", exact: true }).click();
-      drawer = page.getByRole("dialog", { name: "Filters and handoff" });
+      await page.getByRole("button", { name: "Search tools", exact: true }).click();
+      drawer = page.getByRole("dialog", { name: "Search tools" });
       await drawer.getByRole("button", { name: `Apply saved search ${name}`, exact: true }).click();
       await expect(drawer.getByRole("alert").filter({ hasText: message })).toBeVisible();
       expect(new URL(page.url()).searchParams.get("correlation_id")).toBe("walk-acme-4521-close");
@@ -1802,16 +1943,16 @@ test("Phase251 Timeline and saved-view guards", async ({ page }) => {
     sql(`UPDATE threadline.threadline_saved_views SET filters = '{}'::jsonb WHERE id = '${id}'::uuid`);
     await page.reload();
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await page.getByRole("button", { name: "Filters", exact: true }).click();
-    drawer = page.getByRole("dialog", { name: "Filters and handoff" });
+    await page.getByRole("button", { name: "Search tools", exact: true }).click();
+    drawer = page.getByRole("dialog", { name: "Search tools" });
     await drawer.getByRole("button", { name: `Apply saved search ${name}`, exact: true }).click();
     await expect.poll(() => new URL(page.url()).search).toBe("?from=");
     await page.reload();
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expect.poll(() => new URL(page.url()).search).toBe("?from=");
     await expectNoHorizontalOverflow(page);
-    await page.getByRole("button", { name: "Filters", exact: true }).click();
-    drawer = page.getByRole("dialog", { name: "Filters and handoff" });
+    await page.getByRole("button", { name: "Search tools", exact: true }).click();
+    drawer = page.getByRole("dialog", { name: "Search tools" });
     await drawer.getByRole("button", { name: `Delete ${name}`, exact: true }).click();
     const confirmation = page.getByRole("dialog", { name: "Delete saved search", exact: true });
     const keep = confirmation.getByRole("button", { name: "Keep saved search", exact: true });
@@ -1940,28 +2081,28 @@ test("Phase251 Evidence recorded provenance", async ({ page, browser }) => {
   await page.goto("/audit/evidence");
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const main = page.locator("#tl-main");
-  await expect(main.getByText("Snapshot recorded at", { exact: true }).first()).toBeVisible();
-  await expect(main).toContainText("caller-overridable recorded metadata, not verified or authenticated identity");
-  const card = main.locator(".tl-record-card").filter({ has: page.locator('code[title*="walk-retention-offboarded-co"]') });
+  await expect(main.locator(".tl-evidence__recorded").first()).toBeVisible();
+  await expect(main).toContainText("The caller supplies these details. They do not verify who recorded the result.");
+  const card = main.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
   await expect(card).toHaveCount(1);
-  await expect(card).toContainText("Recorded provenance");
+  await expect(card).toContainText("Recorded");
   const selectedReference = await card.locator("code.tl-secondary-ref").getAttribute("data-tl-copy");
   expect(selectedReference).not.toBeNull();
   await card.getByRole("link", { name: "View proof history", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/mode=history/);
   await expect(main.locator(".tl-record-card")).toHaveCount(3);
-  await expect(main.locator(".tl-evidence__workflow-summary code.tl-secondary-ref")).toHaveAttribute("title", selectedReference!);
-  await expect(main).toContainText("Append-only history");
+  await expect(main.locator(".tl-evidence__selection code.tl-secondary-ref")).toHaveAttribute("data-tl-copy", selectedReference!);
+  await expect(main).toContainText("Evidence history");
   await expectNoHorizontalOverflow(page);
   const ref = JSON.stringify({ run_id: "missing-" + "x".repeat(180) });
   const selection = `/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(ref)}`;
   await page.goto(selection);
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(main.getByRole("heading", { name: "No Threadline evidence for this selection", exact: true })).toBeVisible();
-  const selected = main.locator(".tl-evidence__workflow-summary code.tl-secondary-ref");
-  await expect(selected).toHaveAttribute("title", ref);
-  await selected.locator("..").getByRole("button", { name: "Copy subject ref", exact: true }).focus();
+  const selected = main.locator(".tl-evidence__selection code.tl-secondary-ref");
+  await expect(selected).toHaveAttribute("data-tl-copy", ref);
+  await main.locator(".tl-evidence__selection").getByRole("button", { name: "Copy reference", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect.poll(() => page.evaluate(() => (window as any).__phase251CopyCounter.lastValue)).toBe(ref);
   await expectNoHorizontalOverflow(page);
@@ -2017,20 +2158,20 @@ test("Phase252 Retention preview requires fresh deliberate confirmation after re
   let blockReconnect = false;
   let connections = 0;
   await page.routeWebSocket(/\/live\/websocket/, (socket) => { connections += 1; if (blockReconnect) socket.close(); else socket.connectToServer(); });
-  await login(page); await page.goto("/audit/policy/retention");
+  await login(page); await page.goto("/audit/policy/retention/new");
   const liveRoot = page.locator("[data-phx-main]");
   await expect(liveRoot).toHaveClass(/phx-connected/);
   const revision = page.locator("[data-tl-mutation-revision]");
   await expect(revision).toHaveAttribute("data-tl-mutation-revision", /.+/);
   const originalRevision = await revision.getAttribute("data-tl-mutation-revision");
-  const prepare = async () => { await page.getByRole("button", { name: "Preview retention", exact: true }).click(); await expect(page.getByTestId("retention-preview")).toBeVisible(); await page.getByRole("button", { name: "Review and confirm", exact: true }).click(); await expect(page.getByRole("dialog")).toBeVisible(); };
+  const prepare = async () => { await page.getByRole("button", { name: "Estimate deletions", exact: true }).click(); await expect(page.getByTestId("retention-preview")).toBeVisible(); await page.getByRole("button", { name: "Review and confirm", exact: true }).click(); await expect(page.getByRole("dialog")).toBeVisible(); };
   await prepare();
   await page.getByRole("textbox", { name: "Policy name to confirm" }).fill("default");
   blockReconnect = true;
   await page.evaluate(() => (window as any).liveSocket.disconnect());
   await expect(liveRoot).toHaveClass(/phx-(loading|error|client-error)/);
   await expect(page.locator(".tl-reconnect-banner")).toBeVisible();
-  const submit = page.getByRole("button", { name: "Prune now", exact: true });
+  const submit = page.getByRole("button", { name: "Permanently delete", exact: true });
   await expect(submit).toBeDisabled();
   const box = await submit.boundingBox(); expect(box).toBeTruthy();
   await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
@@ -2053,7 +2194,7 @@ test("Phase252 Retention preview requires fresh deliberate confirmation after re
   expect(phase252MutationState()).toEqual(before);
   await page.getByRole("textbox", { name: "Policy name to confirm" }).fill("default");
   expect(phase252MutationState()).toEqual(before);
-  await page.getByRole("button", { name: "Prune now", exact: true }).click();
+  await page.getByRole("button", { name: "Permanently delete", exact: true }).click();
   await expect.poll(() => phase252MutationState().requests).toBe(before.requests + 1);
   await expect.poll(() => phase252MutationState().run_rows.length).toBe(before.run_rows.length + 1);
   const originalIds = new Set(before.run_rows.map((run) => run.id));
@@ -2070,6 +2211,6 @@ test("Phase252 Retention preview requires fresh deliberate confirmation after re
   expect(request.actor_ref.id).toBeTruthy();
   const row = page.locator(`#runs-${run.id}`);
   await expect(row.getByText("Completed", { exact: true })).toBeVisible();
-  await expect(row.locator("td[data-label='Deleted Rows']")).toHaveText(String(run.deleted_count));
+  await expect(row.locator("td[data-label='Rows deleted']")).toHaveText(String(run.deleted_count));
   expect(run.started_at).toBeTruthy(); expect(run.completed_at).toBeTruthy();
 });

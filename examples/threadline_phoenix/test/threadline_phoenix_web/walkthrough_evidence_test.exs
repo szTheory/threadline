@@ -23,8 +23,23 @@ defmodule ThreadlinePhoenixWeb.WalkthroughEvidenceTest do
       subject_ref = retention_run_subject_ref()
       run_id = subject_ref["run_id"]
 
+      retention_conn = admin_conn() |> get(~p"/audit/policy/retention")
+      retention_html = html_response(retention_conn, 200)
+      assert retention_html =~ "Cleanup evidence"
+      assert retention_html =~ "View evidence for offboarded-co"
+
+      # The Evidence subject view lists every saved cleanup result. The admin chooses
+      # the seeded Offboarded Co run there by its exact reference.
+      subject_evidence_conn =
+        retention_conn
+        |> get(~p"/audit/evidence?#{%{subject: "retention_run"}}")
+
+      subject_evidence_html = html_response(subject_evidence_conn, 200)
+      assert subject_evidence_html =~ "Audit cleanup"
+      assert subject_evidence_html =~ "retention_run"
+
       evidence_conn =
-        admin_conn()
+        subject_evidence_conn
         |> get(
           ~p"/audit/evidence?#{%{subject: "retention_run", subject_ref_json: Jason.encode!(subject_ref)}}"
         )
@@ -73,7 +88,7 @@ defmodule ThreadlinePhoenixWeb.WalkthroughEvidenceTest do
       policy_conn = admin_conn() |> get(~p"/audit/policy/redaction")
       policy_html = html_response(policy_conn, 200)
       assert policy_html =~ "Redaction policy"
-      assert policy_html =~ "Compare the configured redaction policy"
+      assert policy_html =~ "Redaction drift detected"
       assert policy_html =~ "Drift detected"
 
       {tx_id, reply_pk} = hero_4521_close_reply_ids!()

@@ -330,10 +330,19 @@ Both transport faces share the same telemetry event
 result vocabulary, and the same `:threadline_scope` assign semantics.
 
 For background exports, keep one actor-owned Threadline download route keyed by
-the export job ID. Local storage resolves to `send_file` behind that boundary;
-adapter-backed storage resolves `download_url/2` only after authorization. This
-preserves one operator action while letting the host keep ownership of Oban
-supervision and external storage infrastructure.
+the export job ID. Background export jobs do not persist a host scope identity.
+Scoped sessions cannot inspect background export history or download generated
+files, even when the job ActorRef matches. The protected download route returns
+the existing opaque `404 Export not found` response in that case; an ActorRef
+match identifies the initiator but does not establish host scope ownership.
+Unscoped requests retain the actor-owned download route and its existing
+ownership, readiness, expiry, and storage checks. Scoped synchronous CSV, JSON,
+and NDJSON downloads continue applying the host's `scope_query_fn`.
+
+Local storage resolves to `send_file` behind that boundary; adapter-backed
+storage resolves `download_url/2` only after authorization. This preserves one
+operator action while letting the host keep ownership of Oban supervision and
+external storage infrastructure.
 
 ## Canonical references
 

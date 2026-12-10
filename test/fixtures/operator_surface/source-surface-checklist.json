@@ -255,7 +255,7 @@
         {
           "path": "lib/threadline/operator_surface/live/coverage_live.ex",
           "kind": "control",
-          "anchor": "navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--quiet-primary\">",
+          "anchor": "navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--secondary\">",
           "occurrence": 1
         }
       ],
@@ -268,7 +268,7 @@
         {
           "path": "lib/threadline/operator_surface/live/coverage_live.ex",
           "kind": "control",
-          "anchor": "navigate={timeline_table_path(@base_path, table, @schema_param)} class=\"tl-button tl-button--compact tl-button--quiet-primary\">",
+          "anchor": "navigate={timeline_table_path(@base_path, table, @schema_param)} class=\"tl-button tl-button--compact tl-button--ghost\">",
           "occurrence": 1
         }
       ],
@@ -768,7 +768,7 @@
         {
           "path": "lib/threadline/operator_surface/ui/overlay.ex",
           "kind": "control",
-          "anchor": "phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}.tl-overlay-visible\")}",
+          "anchor": "phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}\")}",
           "occurrence": 1
         }
       ],
@@ -839,7 +839,7 @@
         {
           "path": "lib/threadline/operator_surface/ui/overlay.ex",
           "kind": "control",
-          "anchor": "phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}.tl-overlay-visible\")}",
+          "anchor": "phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}\")}",
           "occurrence": 2
         }
       ],
@@ -1060,7 +1060,7 @@
         {
           "path": "lib/threadline/operator_surface/live/policy_redaction_live.ex",
           "kind": "control",
-          "anchor": "navigate={policy_path(@base_path, \"public\")} class=\"tl-button tl-button--quiet-primary\">",
+          "anchor": "navigate={policy_path(@base_path, \"public\")} inert={@static_preview} class=\"tl-button tl-button--secondary\">",
           "occurrence": 1
         }
       ],
@@ -1638,7 +1638,7 @@
         {
           "path": "lib/threadline/operator_surface/components/surface_header.ex",
           "kind": "control",
-          "anchor": "href={\"#{@base_path}/policy/retention\"} current={@current} page={:retention}>Retention</.nav_link>",
+          "anchor": "href={\"#{@base_path}/policy/retention\"} current={@current} page={:retention}>Audit cleanup</.nav_link>",
           "occurrence": 1
         }
       ],
@@ -1755,7 +1755,7 @@
         {
           "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex",
           "kind": "control",
-          "anchor": "href={\"#{@timeline_path}?#{@filter_query}\"} class=\"tl-button tl-button--secondary\">",
+          "anchor": "href={\"#{@timeline_path}?#{@filter_query}\"} class=\"tl-button tl-button--secondary tl-button--compact\">",
           "occurrence": 1
         }
       ],
@@ -1831,7 +1831,7 @@
       "kind": "control",
       "anchors": [
         {
-          "path": "lib/threadline/operator_surface/live/timeline_live.ex",
+          "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex",
           "kind": "control",
           "anchor": "patch={@timeline_path} class=\"tl-button tl-button--secondary\">",
           "occurrence": 1
@@ -4540,6 +4540,32 @@
           "path": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
           "kind": "state",
           "anchor": "test(\"light/system Playwright lane includes only the bounded Storybook smoke\"",
+          "occurrence": 1
+        }
+      ],
+      "exclusion": ""
+    },
+    {
+      "id": "state.probe.acme-4521-full-width",
+      "kind": "state",
+      "anchors": [
+        {
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
+          "kind": "state",
+          "anchor": "test(\"Acme #4521 transaction preview uses full Storybook content width at the shell breakpoint\"",
+          "occurrence": 1
+        }
+      ],
+      "exclusion": ""
+    },
+    {
+      "id": "state.phase258.coverage-mounted",
+      "kind": "state",
+      "anchors": [
+        {
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
+          "kind": "state",
+          "anchor": "test(\"Phase258 Coverage mounted verdict evidence\"",
           "occurrence": 1
         }
       ],

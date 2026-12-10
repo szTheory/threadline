@@ -99,6 +99,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         exports_enabled={@threadline_exports_enabled}
         current={:timeline}
         scoped={not is_nil(assigns[:threadline_scope])}
+        scope={assigns[:threadline_scope]}
         script
         main_class="tl-page"
       >
@@ -182,7 +183,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <UI.Page.detail_header title={actor_detail_title(@actor_ref)}>
               <:metadata key="Kind"><%= @actor_ref.type %></:metadata>
               <:metadata :if={@actor_ref.id} key="Actor id">
-                <UI.Display.ref value={@actor_ref.id} kind="actor" copy_label="Copy actor id" />
+                <UI.Display.ref value={@actor_ref.id} kind="actor" copy_label="Copy actor id" inline />
               </:metadata>
               <:metadata key="Window"><%= actor_window_label(@time_window_hours) %></:metadata>
               <:metadata key="Transactions"><%= actor_transaction_count(@shown_count) %></:metadata>

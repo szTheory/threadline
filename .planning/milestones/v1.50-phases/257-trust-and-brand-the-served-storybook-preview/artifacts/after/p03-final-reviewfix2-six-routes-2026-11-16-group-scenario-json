@@ -1,0 +1,10 @@
+{
+  "route": "/dev/storybook/groups/operator_groups",
+  "fixtureMarker": "Recurring operator groups",
+  "modalLink": {
+    "text": "Review the modal interaction",
+    "href": "/dev/storybook/overlays/modal"
+  },
+  "unrelatedModalPanels": 0,
+  "unrelatedDialogs": 0
+}

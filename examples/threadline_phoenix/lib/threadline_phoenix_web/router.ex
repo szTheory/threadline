@@ -16,6 +16,67 @@ storybook_routes =
       scope "/", ThreadlinePhoenixWeb do
         pipe_through(:browser)
 
+        get("/dev/storybook/screens/home/ordinary", PageController, :storybook_timeline)
+
+        get(
+          "/dev/storybook/components/data/export_job_history",
+          PageController,
+          :storybook_export_history
+        )
+
+        get(
+          "/dev/storybook/components/data/coverage_verdict",
+          PageController,
+          :storybook_coverage_readiness
+        )
+
+        for {old, destination} <- [
+              {"/screens/coverage", "/sections/coverage_verdict"},
+              {"/screens/coverage/tracked_ready", "/sections/coverage_verdict#tracked-ready"},
+              {"/screens/exports", "/screens/exports/ordinary"},
+              {"/screens/redaction", "/screens/redaction/ordinary"},
+              {"/screens/exports/denied", "/sections/exports/denied"},
+              {"/screens/exports/empty", "/sections/exports/empty"},
+              {"/screens/exports/error", "/sections/exports/error"},
+              {"/screens/exports/loading", "/sections/exports/loading"},
+              {"/screens/exports/long_text", "/sections/exports/long_text"},
+              {"/screens/exports/many", "/sections/exports/many"},
+              {"/screens/exports/partial", "/sections/export_job_history#unavailable"},
+              {"/screens/exports/scoped_unavailable", "/sections/exports/scoped_unavailable"},
+              {"/screens/exports/zero", "/sections/exports/empty"},
+              {"/screens/redaction/drift", "/sections/redaction_inspection#drift"},
+              {"/screens/redaction/partial", "/sections/redaction_inspection#partial"},
+              {"/screens/redaction/no_policy", "/sections/redaction_inspection#no_policy"},
+              {"/screens/redaction/unavailable", "/sections/redaction_inspection#unavailable"},
+              {"/screens/redaction/invalid_schema",
+               "/sections/redaction_inspection#invalid_schema"},
+              {"/sections/exports/partial", "/sections/export_job_history#unavailable"},
+              {"/sections/exports/zero", "/sections/exports/empty"},
+              {"/foundations/index", "/screens/timeline"},
+              {"/states/data_state", "/sections/timeline_results"},
+              {"/states/loading", "/sections/exports/loading"},
+              {"/states/no_data", "/components/data/data_panel#no-data"},
+              {"/states/fallback", "/components/data/data_panel#error"},
+              {"/states/permission", "/sections/exports/denied"},
+              {"/states/unavailable", "/components/data/data_panel#error"},
+              {"/states/redacted", "/screens/redaction/ordinary"},
+              {"/states/pruned", "/screens/retention/ordinary"},
+              {"/components/data/loading_state", "/sections/exports/loading"},
+              {"/components/data/error_state", "/components/data/data_panel#error"},
+              {"/components/data/empty_state", "/components/data/data_panel#no-data"},
+              {"/groups/data_panel", "/components/data/data_panel"},
+              {"/groups/modal_destructive", "/components/overlays/modal"},
+              {"/groups/offline", "/components/overlays/reconnect_banner#reconnecting"},
+              {"/groups/permission_denied", "/sections/exports/denied"},
+              {"/groups/toolbar", "/components/page/toolbar"},
+              {"/sections/timeline_record_lookup_validation",
+               "/sections/timeline_record_lookup#validation"}
+            ] do
+          get("/dev/storybook" <> old, PageController, :storybook_retired,
+            assigns: %{storybook_destination: "/dev/storybook" <> destination}
+          )
+        end
+
         live_storybook("/dev/storybook",
           backend_module: ThreadlinePhoenixWeb.Storybook,
           assets_path: "/dev/storybook/assets"

@@ -21,7 +21,35 @@
 
 ## Unreleased — highlights
 
-_Nothing yet for the next release._
+Audit cleanup in Threadline Admin has its own **Start a cleanup** screen, records
+who started each cleanup and how far back it reached, and says what to do after a
+failed cleanup. The capture layer and supported dependency ranges are unchanged.
+
+### Breaking changes
+
+None to the supported capture, semantics or public mount APIs. Cleanup history
+now reads three columns that existing installs do not have yet; see the required
+action.
+
+### Required action
+
+- Installs that already have the cleanup history table: run
+  `mix threadline.gen.retention_run_provenance`, then `mix ecto.migrate`, before
+  deploying. The migration is additive and safe to repeat. New installs get it
+  from `mix threadline.install`. Until the columns exist, reading cleanup history
+  fails. See the
+  [upgrade guidance](guides/upgrade-path.md#current-unreleased-admin-changes).
+
+### Changed
+
+- **Start a cleanup** is always at the top of Audit cleanup. Estimating and
+  confirming a cleanup happen on `/policy/retention/new` (a new route in the
+  mounted Admin router); confirming returns to the history.
+- A failed newest cleanup shows when the next one runs and offers **Run cleanup
+  again**; a failed row shows how many rows it deleted before it stopped.
+- Evidence for a cleanup keeps Audit cleanup selected in the sidebar and adds a
+  breadcrumb back. Evidence pages show recording details inline instead of
+  behind a disclosure.
 
 ## [1.2.0] - 2026-11-14
 

@@ -1,0 +1,10 @@
+{
+  "command": "elixir -r examples/threadline_phoenix/tmp/phase-259/p04/logs/phase259_tap_formatter.exs -S mix test test/threadline_phoenix_web/storybook_stories_test.exs:520 --formatter Phase259TapFormatter --no-color",
+  "exitCode": 2,
+  "output": "1..1\nnot ok 1 - test Groups, Patterns, and Acme keep native documentation outside product compositions\n  # 1) test Groups, Patterns, and Acme keep native documentation outside product compositions (ThreadlinePhoenixWeb.StorybookStoriesTest)\n  #      test/threadline_phoenix_web/storybook_stories_test.exs:520\n  #      groups/operator_groups.story.exs must identify its purpose in native Storybook documentation\n  #      code: for {module, path, purpose, documentation_markers, preview_annotations, product_markers} <- stories do\n  #      stacktrace:\n  #        test/threadline_phoenix_web/storybook_stories_test.exs:553: anonymous fn/2 in ThreadlinePhoenixWeb.StorybookStoriesTest.\"test Groups, Patterns, and Acme keep native documentation outside product compositions\"/1\n  #        (elixir 1.17.3) lib/enum.ex:2531: Enum.\"-reduce/3-lists^foldl/2-0-\"/3\n  #        test/threadline_phoenix_web/storybook_stories_test.exs:548: (test)\n",
+  "targetTest": "test Groups, Patterns, and Acme keep native documentation outside product compositions",
+  "targetFile": "storybook_stories_test.exs",
+  "expected": "the story purpose is present in native documentation and Storybook annotations are outside the themed preview",
+  "actual": "the target assertion reports that groups/operator_groups.story.exs does not identify its purpose in native documentation",
+  "semanticAssessment": "The named ExUnit test executed and failed on its first planned boundary assertion because the current Groups story purpose remains in the preview."
+}

@@ -7,6 +7,7 @@ defmodule Threadline.Retention.Pruner do
 
   alias Ecto.Adapters.SQL
   alias Threadline.Governance.RetentionRun
+  alias Threadline.Retention.Policy
   alias Threadline.StorageSchema
 
   @lock_key :erlang.phash2("threadline_retention_pruner")
@@ -54,10 +55,23 @@ defmodule Threadline.Retention.Pruner do
   end
 
   @doc false
-  def trigger_if_target(%{pid: pid} = target) when is_pid(pid),
-    do: call_target(pid, {:prune_if_target, target})
+  # Read-only: how often the supervised pruner runs and when it next runs, for the
+  # operator surface. The next time is for this process and resets when it restarts.
+  def schedule_snapshot do
+    case Process.whereis(__MODULE__) do
+      nil -> {:error, :not_started}
+      pid -> call_target(pid, :schedule_snapshot)
+    end
+  end
 
-  def trigger_if_target(_target), do: {:error, :unavailable}
+  @doc false
+  # `actor:` is the operator who confirmed the cleanup; the run row keeps it.
+  def trigger_if_target(target, opts \\ [])
+
+  def trigger_if_target(%{pid: pid} = target, opts) when is_pid(pid),
+    do: call_target(pid, {:prune_if_target, target, Keyword.get(opts, :actor)})
+
+  def trigger_if_target(_target, _opts), do: {:error, :unavailable}
 
   defp call_target(pid, message) do
     GenServer.call(pid, message)
@@ -69,7 +83,7 @@ defmodule Threadline.Retention.Pruner do
       # Losing acknowledgement does not retract a message from the original
       # worker or prove that its acceptance transaction did not commit.
       case message do
-        {:prune_if_target, _target} -> {:error, :acceptance_unknown}
+        {:prune_if_target, _target, _actor} -> {:error, :acceptance_unknown}
         _ -> {:error, :unavailable}
       end
   end
@@ -124,6 +138,7 @@ defmodule Threadline.Retention.Pruner do
      %{
        repo: repo,
        interval_ms: interval_ms,
+       next_run_at: next_run_at(interval_ms),
        sleep_ms: sleep_ms,
        storage_schema: storage_schema,
        storage_opts: storage_opts,
@@ -134,23 +149,38 @@ defmodule Threadline.Retention.Pruner do
   @impl true
   def handle_call(:target_snapshot, _from, state), do: {:reply, {:ok, target(state)}, state}
 
-  def handle_call({:prune_if_target, expected}, _from, state) do
+  def handle_call(:schedule_snapshot, _from, state),
+    do: {:reply, {:ok, %{interval_ms: state.interval_ms, next_run_at: state.next_run_at}}, state}
+
+  def handle_call({:prune_if_target, expected, actor}, _from, state) do
     reply =
-      if expected == target(state), do: accept_or_coalesce(state), else: {:error, :unavailable}
+      if expected == target(state),
+        do: accept_or_coalesce(state, "manual", actor),
+        else: {:error, :unavailable}
 
     {:reply, reply, state}
   end
 
   @impl true
   def handle_call(:prune, _from, state) do
-    {:reply, accept_or_coalesce(state), state}
+    reply =
+      case accept_or_coalesce(state, "manual") do
+        {:ok, :already_active} -> :ok
+        other -> other
+      end
+
+    {:reply, reply, state}
   end
 
   @impl true
   def handle_info(:run_purge, state) do
-    _ = accept_or_coalesce(state)
+    # A scheduled tick while retention is turned off would only record a failed
+    # "disabled" run every interval. An invalid policy still runs so that failure
+    # is recorded where the operator can see it.
+    _ = if not retention_turned_off?(), do: accept_or_coalesce(state, "scheduled")
+
     schedule_next(state.interval_ms)
-    {:noreply, state}
+    {:noreply, %{state | next_run_at: next_run_at(state.interval_ms)}}
   end
 
   def handle_info({:execute, run_id}, state) do
@@ -176,7 +206,7 @@ defmodule Threadline.Retention.Pruner do
     {:noreply, state}
   end
 
-  defp accept_or_coalesce(state) do
+  defp accept_or_coalesce(state, origin, actor \\ nil) do
     %{repo: repo, storage_schema: storage_schema, storage_opts: storage_opts} = state
 
     result =
@@ -206,7 +236,9 @@ defmodule Threadline.Retention.Pruner do
                 repo.insert!(
                   RetentionRun.changeset(%RetentionRun{}, %{
                     status: "queued",
-                    deleted_count: 0
+                    deleted_count: 0,
+                    origin: origin,
+                    actor_ref: actor
                   }),
                   storage_opts
                 )
@@ -223,7 +255,7 @@ defmodule Threadline.Retention.Pruner do
         :ok
 
       {:ok, {:active, _run}} ->
-        :ok
+        {:ok, :already_active}
 
       {:error, _reason} ->
         {:error, :unavailable}
@@ -235,6 +267,15 @@ defmodule Threadline.Retention.Pruner do
       )
 
       {:error, :unavailable}
+  end
+
+  defp retention_turned_off? do
+    match?(
+      %Policy{enabled: false},
+      Policy.resolve!(Application.get_env(:threadline, :retention) || [])
+    )
+  rescue
+    _error -> false
   end
 
   defp execute_when_lock_available(repo, run_id, sleep_ms, storage_schema, storage_opts) do
@@ -314,6 +355,10 @@ defmodule Threadline.Retention.Pruner do
 
   defp acceptance_lock_key(storage_schema) do
     :erlang.phash2({@acceptance_lock_prefix, storage_schema})
+  end
+
+  defp next_run_at(interval_ms) do
+    DateTime.utc_now() |> DateTime.add(interval_ms, :millisecond) |> DateTime.truncate(:second)
   end
 
   defp schedule_next(interval_ms) do

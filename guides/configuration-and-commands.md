@@ -105,6 +105,7 @@ configuration and dependencies.
 | `mix threadline.install` | Generate the migration that creates Threadline's audit schema. | `Mix.Tasks.Threadline.Install` |
 | `mix threadline.gen.triggers` | Generate an Ecto migration that installs capture triggers on selected host tables. | `Mix.Tasks.Threadline.Gen.Triggers` |
 | `mix threadline.gen.row_history_index` | Generate a non-blocking `CREATE INDEX CONCURRENTLY` migration that adds the row-history index to an install that predates it. | `Mix.Tasks.Threadline.Gen.RowHistoryIndex` |
+| `mix threadline.gen.retention_run_provenance` | Generate a migration that adds `origin` and `cutoff_at` to cleanup runs in an install that predates them. | `Mix.Tasks.Threadline.Gen.RetentionRunProvenance` |
 | `mix threadline.verify_coverage` | Fail a CI or deployment check when a table in `:verify_coverage` is missing, uncovered, or has an error-severity trigger finding. | `Mix.Tasks.Threadline.VerifyCoverage` |
 | `mix threadline.health.coverage` | View trigger coverage and findings, as a table or JSON. Viewer by default (exits 0); `--strict` turns `:error`-severity findings into exit 1. `--all-schemas` checks every reportable schema at once instead of one `--schema`. | `Mix.Tasks.Threadline.Health.Coverage` |
 | `mix threadline.continuity` | Inspect and establish the explicit starting boundary for capture in an existing database. | `Mix.Tasks.Threadline.Continuity` |

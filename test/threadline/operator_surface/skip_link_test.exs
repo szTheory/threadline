@@ -110,6 +110,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       case live(conn, path) do
         {:ok, _lv, html} -> html
         {:error, {:live_redirect, %{to: to}}} -> mount_html(conn, to)
+        {:error, {:redirect, %{to: to}}} -> mount_html(conn, to)
       end
     end
 

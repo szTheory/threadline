@@ -1,14 +1,142 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { relative, resolve } from "node:path";
 import test from "node:test";
 import { execFileSync } from "node:child_process";
 
 const root = resolve(import.meta.dirname, "../../../..");
 const fixturePath = resolve(root, "test/fixtures/operator_surface/route-inventory.json");
+const coverageVerdictCssPath = resolve(root, "lib/threadline/operator_surface/style/08_overlays_motion.css");
+const semanticInventoryPath = resolve(root, "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json");
+const semanticInventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
+const storybookResource = semanticInventory.resourceDispositions.find((resource: { id?: string }) => resource.id === "resource.storybook");
+if (!storybookResource) throw new Error("Missing canonical resource.storybook source relationships");
+const storybookSourceRefs: Array<{ id: string; path: string; locator: string }> = storybookResource.sourceRefs;
+const storybookSourceRef = (id: string) => {
+  const reference = storybookSourceRefs.find((candidate) => candidate.id === id);
+  if (!reference) throw new Error(`Missing canonical Storybook source reference ${id}`);
+  return reference;
+};
+const storybookSourcePaths = [...new Set(storybookSourceRefs.map((reference) => reference.path))];
+function authoredStoryPaths(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) return authoredStoryPaths(path);
+    return entry.isFile() && entry.name.endsWith(".story.exs") ? [relative(root, path).replaceAll("\\", "/")] : [];
+  }).sort();
+}
+const requiredExportStoryPaths = [
+  "examples/threadline_phoenix/storybook/sections/export_job_history.story.exs",
+  "examples/threadline_phoenix/storybook/sections/exports/scoped_unavailable.story.exs",
+  "examples/threadline_phoenix/storybook/user_flows/operator_export_status.story.exs",
+] as const;
+const requiredEvidenceStoryPaths = [
+  "examples/threadline_phoenix/storybook/screens/evidence/ordinary.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/no_match.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/read_failure.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/capability_disabled.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/history.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/invalid_selection.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/long_reference.story.exs",
+  "examples/threadline_phoenix/storybook/sections/saved_evidence.story.exs",
+  "examples/threadline_phoenix/storybook/user_flows/audit_cleanup/evidence_first_review.story.exs",
+] as const;
+type StoryCatalogInventory = {
+  surfaces?: Array<{
+    routeId?: string;
+    jobId?: string;
+    sourceRefs?: SemanticReference[];
+    proofRefs?: SemanticReference[];
+    uiCoverage?: Record<string, SemanticCoverage>;
+  }>;
+  resourceDispositions?: Array<{ id?: string; sourceRefs?: SemanticReference[]; proofRefs?: SemanticReference[] }>;
+  scenarios?: Array<{
+    id?: string;
+    selection?: { routeIds?: string[] };
+    fixtureRefs?: SemanticReference[];
+    sourceRefs?: SemanticReference[];
+  }>;
+  storybook?: Array<{ id?: string; path?: string; locator?: string; limitation?: string }>;
+};
+function exportStoryCatalogErrors(
+  authoredPaths: readonly string[],
+  inventory: StoryCatalogInventory,
+): string[] {
+  const errors: string[] = [];
+  const route = inventory.surfaces?.find((surface) => surface.routeId === "route.exports");
+  const catalog = inventory.resourceDispositions?.find((resource) => resource.id === "resource.storybook");
+
+  for (const path of requiredExportStoryPaths) {
+    if (!authoredPaths.includes(path)) errors.push(`missing required Export story ${path}`);
+    if (!route?.sourceRefs?.some((reference) => reference.path === path)) {
+      errors.push(`route.exports is missing Export story reference ${path}`);
+    }
+    if (!catalog?.sourceRefs?.some((reference) => reference.path === path)) {
+      errors.push(`resource.storybook is missing Export story reference ${path}`);
+    }
+  }
+
+  return errors;
+}
+function evidenceStoryCatalogErrors(
+  authoredPaths: readonly string[],
+  inventory: StoryCatalogInventory,
+): string[] {
+  const errors: string[] = [];
+  const route = inventory.surfaces?.find((surface) => surface.routeId === "route.evidence");
+  const catalog = inventory.resourceDispositions?.find((resource) => resource.id === "resource.storybook");
+  const scenario = inventory.scenarios?.find((candidate) => candidate.id === "scenario.offboarded-co-retention-boundary");
+
+  for (const path of requiredEvidenceStoryPaths) {
+    if (!authoredPaths.includes(path)) errors.push(`missing required Evidence story ${path}`);
+    if (!route?.sourceRefs?.some((reference) => reference.path === path)) {
+      errors.push(`route.evidence is missing Evidence story reference ${path}`);
+    }
+    if (!catalog?.sourceRefs?.some((reference) => reference.path === path)) {
+      errors.push(`resource.storybook is missing Evidence story reference ${path}`);
+    }
+  }
+
+  if (route?.jobId !== "job.operator-evidence-review") errors.push("route.evidence is not linked to the Evidence review job");
+  if (!scenario?.selection?.routeIds?.includes("route.evidence")) {
+    errors.push("Offboarded Co retention scenario is missing the Evidence review route");
+  }
+  if (!scenario?.fixtureRefs?.some((reference) =>
+    reference.path === "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/evidence_fixtures.ex" &&
+    reference.locator === "def ordinary do")) {
+    errors.push("Offboarded Co retention scenario is missing the Evidence Storybook fixture reference");
+  }
+
+  const loading = route?.uiCoverage?.loading;
+  if (loading?.disposition !== "not_applicable" || !loading.reason?.includes("synchronously in handle_params/3")) {
+    errors.push("Evidence loading coverage must explain that the route reads synchronously in handle_params/3");
+  }
+
+  if (!route?.proofRefs?.some((reference) => reference.path === "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts")) {
+    errors.push("route.evidence is missing its mounted route-state proof owner");
+  }
+  if (!route?.proofRefs?.some((reference) =>
+    reference.id === "proof-evidence-keyboard-320" &&
+    reference.path === "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts" &&
+    reference.locator === "test(\"Evidence review stays keyboard-operable at 320 CSS pixels in both themes\"")) {
+    errors.push("route.evidence is missing its exact keyboard/theme/320px browser proof locator");
+  }
+  if (!catalog?.sourceRefs?.some((reference) =>
+    reference.id === "catalog-evidence-source-contract-owner" &&
+    reference.path === "examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts" &&
+    reference.locator === "Evidence flows and screens have canonical source ownership")) {
+    errors.push("resource.storybook is missing its Evidence source-contract proof owner");
+  }
+
+  return errors;
+}
+const coverageStorySourcePath = resolve(root, storybookSourceRef("operations-coverage-readiness").path);
+const coverageLiveComponentsPath = resolve(root, "lib/threadline/operator_surface/live/coverage_live/components.ex");
+const coverageVerdictCss = readFileSync(coverageVerdictCssPath, "utf8");
+const coverageStorySource = readFileSync(coverageStorySourcePath, "utf8");
+const coverageLiveComponents = readFileSync(coverageLiveComponentsPath, "utf8");
 const router = readFileSync(resolve(root, "lib/threadline/operator_surface/router.ex"), "utf8");
 const routerPaths = [...router.matchAll(/live\("([^"]+)"/g)].map((m) => m[1]).sort();
-const semanticInventoryPath = resolve(root, "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json");
 const activeRequirementsPath = ".planning/REQUIREMENTS.md";
 const archivedV148RequirementsPath = ".planning/milestones/v1.48-REQUIREMENTS.md";
 const adm06RequirementLocator = "**ADM-06**: Ordinary fictional help-desk scenarios have internally consistent organizations, actors, records, actions, transactions, chronology and return paths while retaining stable private fixture identities.";
@@ -29,21 +157,23 @@ const semanticSourcePaths = [
   "lib/threadline/operator_surface/live/row_history_component.ex",
   "lib/threadline/operator_surface/live/actor_live.ex",
   "lib/threadline/operator_surface/live/coverage_live.ex",
+  "lib/threadline/operator_surface/live/coverage_live/components.ex",
   "lib/threadline/operator_surface/live/evidence_live.ex",
   "lib/threadline/operator_surface/live/export_status_live.ex",
+  "lib/threadline/operator_surface/unsupported.ex",
+  "lib/threadline/operator_surface/components/unsupported_view.ex",
   "lib/threadline/operator_surface/live/policy_redaction_live.ex",
   "lib/threadline/operator_surface/live/retention_history_live.ex",
   "lib/threadline/operator_surface/live/retention_history_live/components.ex",
   "lib/threadline/operator_surface/live/export_status_live/components.ex",
-  "examples/threadline_phoenix/storybook/operations/exports.story.exs",
-  "examples/threadline_phoenix/storybook/operations/retention.story.exs",
-  "examples/threadline_phoenix/storybook/index.exs",
+  ...storybookSourcePaths,
   "lib/threadline/operator_surface/controllers/theme_controller.ex",
   "lib/threadline/operator_surface/controllers/export_controller.ex",
   "lib/threadline/operator_surface/fonts.ex",
   "lib/threadline/operator_surface/components/logo.ex",
   "lib/threadline/operator_surface/components/surface_header.ex",
   "examples/threadline_phoenix/e2e/tests/operator-timeline-investigation-flow.spec.ts",
+  "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
   "examples/threadline_phoenix/e2e/tests/operator-earned-flows.spec.ts",
   "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts",
   "examples/threadline_phoenix/e2e/tests/operator-transaction-evidence.spec.ts",
@@ -52,9 +182,12 @@ const semanticSourcePaths = [
   "examples/threadline_phoenix/e2e/tests/operator-accessibility.spec.ts",
   "examples/threadline_phoenix/e2e/tests/operator-features.spec.ts",
   "examples/threadline_phoenix/e2e/tests/operator-page-capture.spec.ts",
+  "examples/threadline_phoenix/e2e/tests/operator-shell-home.spec.ts",
+  "lib/threadline/operator_surface/live/timeline_live/record_lookup.ex",
   "test/fixtures/operator_surface/route-inventory.json",
   "examples/threadline_phoenix/test/threadline_phoenix_web/operator_surface_test.exs",
   "test/threadline/operator_surface/controllers/export_controller_test.exs",
+  "test/threadline/operator_surface/live/export_status_live_test.exs",
   "test/threadline/operator_surface/transaction_live_test.exs",
   "test/threadline/operator_surface/live/row_history_live_test.exs",
   "test/threadline/operator_surface/row_history_component_test.exs",
@@ -72,7 +205,6 @@ const semanticSourcePaths = [
   "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/retention_tail.ex",
   "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/retention_runs.ex",
   "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/exports.ex",
-  "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
   "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
   "examples/threadline_phoenix/test/threadline_phoenix_web/operator_surface_test.exs",
   "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json",
@@ -227,6 +359,9 @@ type SemanticInventory = {
   carryDispositions?: CarryDisposition[];
 };
 const uiCriteria = ["empty", "loading", "error", "populated", "partial", "overflow", "zero-one-many", "long-text"];
+const routeSpecificUiCriteria: Record<string, string[]> = {
+  "route.exports": ["scoped-unavailable"],
+};
 const expectedSupportDisposition: Record<string, string> = {
   "route.home": "read_only_scoped",
   "route.timeline": "read_only_scoped",
@@ -239,6 +374,7 @@ const expectedSupportDisposition: Record<string, string> = {
   "route.exports": "unavailable",
   "route.redaction": "unavailable",
   "route.retention": "unavailable",
+  "route.retention-start": "unavailable",
   "seam.theme": "host_policy",
   "seam.exports.changes-csv": "admin_only",
   "seam.exports.changes-json": "admin_only",
@@ -271,7 +407,7 @@ const routeSpecificCoverage: Record<string, Record<string, RouteCoverageRule>> =
       { id: "source-txn-not-found-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "if @not_found do" },
       { id: "source-txn-unavailable-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "if @unavailable do" },
       { id: "source-txn-empty-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "if Enum.empty?(@bundle.changes) do" },
-      { id: "source-txn-list-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "<.change_list\n                changes={@streams.changes}\n                base_path={@base_path}\n                timeline_context_query={@timeline_context_query}\n              />" },
+      { id: "source-txn-list-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "<.change_list\n                changes={@streams.changes}\n                all_changes={@bundle.changes}\n                count={length(@bundle.changes)}\n                base_path={@base_path}\n                timeline_context_query={@timeline_context_query}\n              />" },
     ], reasonIncludes: "no partial-result branch" },
     overflow: { disposition: "not_applicable", sourceRefIds: ["source-route-transaction-9", "source-route-transaction-12"], sourceOwners: [
       { id: "source-route-transaction-9", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "handle_event(\"prev-page\", _, socket) do" },
@@ -279,7 +415,7 @@ const routeSpecificCoverage: Record<string, Record<string, RouteCoverageRule>> =
     ], reasonIncludes: "handlers return the socket unchanged" },
     "zero-one-many": { disposition: "not_applicable", sourceRefIds: ["source-txn-empty-branch", "source-txn-list-branch"], sourceOwners: [
       { id: "source-txn-empty-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "if Enum.empty?(@bundle.changes) do" },
-      { id: "source-txn-list-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "<.change_list\n                changes={@streams.changes}\n                base_path={@base_path}\n                timeline_context_query={@timeline_context_query}\n              />" },
+      { id: "source-txn-list-branch", path: "lib/threadline/operator_surface/live/transaction_live.ex", locator: "<.change_list\n                changes={@streams.changes}\n                all_changes={@bundle.changes}\n                count={length(@bundle.changes)}\n                base_path={@base_path}\n                timeline_context_query={@timeline_context_query}\n              />" },
     ], reasonIncludes: "no one-versus-many count state" },
     "long-text": { disposition: "mapped", sourceRefIds: ["source-txn-state-long"], proofRefIds: ["proof-txn-state-long"], descriptionIncludes: "long diff values" },
   },
@@ -289,7 +425,7 @@ const routeSpecificCoverage: Record<string, Record<string, RouteCoverageRule>> =
     error: { disposition: "mapped", sourceRefIds: ["source-row-state-error", "source-row-state-outage"], proofRefIds: ["proof-row-state-error", "proof-row-state-outage"], descriptionIncludes: "schema errors and read outages" },
     populated: { disposition: "mapped", sourceRefIds: ["source-row-state-populated", "source-row-sorted-snapshot", "source-row-state-sorted-snapshot"], proofRefIds: ["proof-row-state-populated", "proof-row-state-sorted-snapshot"], sourceOwners: [
       { id: "source-row-state-populated", path: "test/threadline/operator_surface/live/row_history_live_test.exs", locator: "test \"first-class row-history route renders its semantic shell without a transaction id\"" },
-      { id: "source-row-sorted-snapshot", path: "lib/threadline/operator_surface/live/row_history_component.ex", locator: "defp snapshot_rows(snapshot) do" },
+      { id: "source-row-sorted-snapshot", path: "lib/threadline/operator_surface/live/row_history_view.ex", locator: "defp snapshot_rows(snapshot) do" },
       { id: "source-row-state-sorted-snapshot", path: "test/threadline/operator_surface/row_history_component_test.exs", locator: "test \"renders sorted snapshot rows with shared semantic value tokens\"" },
     ], proofOwners: [
       { id: "proof-row-state-populated", path: "test/threadline/operator_surface/live/row_history_live_test.exs", locator: "test \"first-class row-history route renders its semantic shell without a transaction id\"" },
@@ -311,6 +447,40 @@ const routeSpecificCoverage: Record<string, Record<string, RouteCoverageRule>> =
     "long-text": { disposition: "not_applicable", sourceRefIds: ["source-drawer-state-long"], reasonIncludes: "no dedicated long-text proof" },
   },
 };
+
+function exactCssRule(source: string, selector: string): string | undefined {
+  const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return source.match(new RegExp(`(?:^|\\n)\\s*${escapedSelector}\\s*\\{[^}]*\\}`))?.[0];
+}
+
+function coverageHeadingRoleErrors(verdictCss: string, verdictSource = coverageLiveComponents): string[] {
+  const errors: string[] = [];
+  if (!/<h2 class="tl-coverage-verdict__title">/.test(verdictSource)) {
+    errors.push("Coverage verdict source must contain the shared title h2 class");
+  }
+
+  const verdictRule = exactCssRule(verdictCss, ".tl-coverage-verdict__title");
+  const requiredDeclarations = [
+    ["font-family", "font-family: var(--tl-font-heading);"],
+    ["font-size", "font-size: var(--tl-font-size-title);"],
+    ["font-weight", "font-weight: var(--tl-weight-strong);"],
+    ["line-height", "line-height: var(--tl-line-heading);"],
+    ["letter-spacing", "letter-spacing: -0.01em;"],
+  ] as const;
+  for (const [property, declaration] of requiredDeclarations) {
+    if (!verdictRule?.includes(declaration)) {
+      errors.push(`Coverage verdict title must set approved ${property}`);
+    }
+  }
+  return errors;
+}
+
+function replaceCssRule(source: string, selector: string, declaration: string, replacement: string): string {
+  const rule = exactCssRule(source, selector);
+  assert.ok(rule, `Expected exact CSS rule for ${selector}`);
+  assert.ok(rule.includes(declaration), `Expected ${selector} to contain ${declaration}`);
+  return source.replace(rule, rule.replace(declaration, replacement));
+}
 
 function semanticInventoryErrors(
   inventory: SemanticInventory,
@@ -426,7 +596,11 @@ function semanticInventoryErrors(
     if (uiCriteria.some((criterion) => !coverage[criterion])) {
       errors.push(`missing U1 state coverage for ${surface.routeId ?? "<missing>"}`);
     }
-    if (Object.keys(coverage).some((criterion) => !uiCriteria.includes(criterion))) {
+    const routeSpecificCriteria = routeSpecificUiCriteria[surface.routeId ?? ""] ?? [];
+    if (routeSpecificCriteria.some((criterion) => !coverage[criterion])) {
+      errors.push(`missing route-specific state coverage for ${surface.routeId ?? "<missing>"}`);
+    }
+    if (Object.keys(coverage).some((criterion) => !uiCriteria.includes(criterion) && !routeSpecificCriteria.includes(criterion))) {
       errors.push(`unknown U1 state coverage for ${surface.routeId ?? "<missing>"}`);
     }
     for (const [criterion, entry] of Object.entries(coverage)) {
@@ -527,6 +701,8 @@ function semanticInventoryErrors(
     }
   }
 
+  errors.push(...coverageStoryContractErrors(inventory, sources));
+
   if (journeySurfaces.length !== investigationRouteIds.length ||
       journeySurfaces.map((surface) => surface.routeId).some((routeId, index) => routeId !== investigationRouteIds[index])) {
     errors.push("Acme #4521 journey route order");
@@ -602,7 +778,7 @@ function semanticInventoryErrors(
     if (scenarioFixtures.some((ref) => ref.path?.includes("stress_fixtures") || ref.path?.includes("storybook/fixtures"))) {
       errors.push("ordinary #4521 scenario substituted a stress fixture");
     }
-    if (!scenarioProofs.some((proof) => proof.path?.endsWith("operator-earned-flows.spec.ts") && proof.locator?.includes("Home record lookup reaches first-class row history"))) {
+    if (!scenarioProofs.some((proof) => proof.path?.endsWith("operator-earned-flows.spec.ts") && proof.locator?.includes("Timeline record lookup reaches row history and returns to its query"))) {
       errors.push("Acme #4521 return-context proof owner");
     }
     const criteria = scenario.stateCriteria ?? {};
@@ -878,11 +1054,109 @@ function semanticInventoryErrors(
   return errors;
 }
 
-test("route inventory exactly matches the independently read eleven router paths", () => {
+function coverageStoryContractErrors(inventory: SemanticInventory, sources: Record<string, string>) {
+  const errors: string[] = [];
+  const storyPath = storybookSourceRef("operations-coverage-readiness").path;
+  const fixturePath = storybookSourceRef("operations-pure-fixtures").path;
+  const componentPath = "lib/threadline/operator_surface/live/coverage_live/components.ex";
+  const browserPath = "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts";
+  const catalog = inventory.resourceDispositions?.find((resource) => resource.id === "resource.storybook");
+  const route = inventory.surfaces?.find((surface) => surface.routeId === "route.coverage");
+
+  const catalogLink = catalog?.sourceRefs?.find((reference) => reference.id === "operations-coverage-readiness");
+  if (catalogLink?.path !== storyPath || catalogLink.locator !== "Components.coverage_verdict") {
+    errors.push("missing or stale Coverage Storybook catalog link");
+  }
+
+  const expectedSources = [
+    { id: "source-coverage-story-ordinary", path: storyPath, locator: "Components.coverage_verdict" },
+    { id: "source-coverage-fixture-ordinary", path: fixturePath, locator: "def operations_coverage_readiness do" },
+    { id: "source-coverage-verdict", path: componentPath, locator: "def coverage_verdict(assigns)" },
+  ];
+  for (const expected of expectedSources) {
+    const actual = route?.sourceRefs?.find((reference) => reference.id === expected.id);
+    if (actual?.path !== expected.path || actual.locator !== expected.locator || !sources[expected.path]?.includes(expected.locator)) {
+      errors.push(`missing or stale Coverage source locator ${expected.id}`);
+    }
+  }
+
+  const proof = route?.proofRefs?.find((reference) => reference.id === "proof-coverage-story-static");
+  if (proof?.path !== browserPath ||
+      proof.locator !== "const observation = await collectCoverageStoryEvidence(page, testInfo, story, evidenceTarget);" ||
+      !proof.kind?.toLowerCase().includes("owner") ||
+      proof.owner !== "operator-storybook.spec.ts" ||
+      !sources[browserPath]?.includes(proof.locator ?? "")) {
+    errors.push("missing or stale Coverage static story proof owner");
+  }
+  const limitation = proof?.limitation ?? "";
+  const liveBehaviorClaim = /\b(?:proves?|establishes?|demonstrates?)\b.{0,80}\b(?:live|mounted)\b/i.test(limitation);
+  const disclaimsLiveBehavior = /\b(?:does not|doesn't|cannot|never|not)\b.{0,50}\b(?:prove|establish|demonstrate)\b/i.test(limitation);
+  if (!/static/i.test(limitation) || (liveBehaviorClaim && !disclaimsLiveBehavior)) {
+    errors.push("Coverage static story proof overclaims live behavior");
+  }
+
+  const populated = route?.uiCoverage?.populated;
+  if (!populated?.description?.includes("fixture.coverage-readiness-ordinary") ||
+      !populated.description.includes("coverage-capable admin") ||
+      !populated.description.includes("selected-schema readiness") ||
+      !populated.description.includes("tracked-ready") ||
+      !expectedSources.every(({ id }) => populated.sourceRefIds?.includes(id)) ||
+      !populated.sourceRefIds?.includes("source-coverage-6") ||
+      !populated.proofRefIds?.includes("proof-coverage-2") ||
+      !populated.proofRefIds?.includes("proof-coverage-story-static")) {
+    errors.push("Coverage populated state is not linked to its bounded static story");
+  }
+
+  return errors;
+}
+
+test("Coverage verdict retains the approved shared heading metrics", () => {
+  const verdictSelector = ".tl-coverage-verdict__title";
+  const requiredDeclarations = [
+    ["font-family", "font-family: var(--tl-font-heading);", "font-family: var(--tl-font-family);"],
+    ["font-size", "font-size: var(--tl-font-size-title);", "font-size: var(--tl-font-size-body);"],
+    ["font-weight", "font-weight: var(--tl-weight-strong);", "font-weight: var(--tl-weight-regular);"],
+    ["line-height", "line-height: var(--tl-line-heading);", "line-height: var(--tl-line-body);"],
+    ["letter-spacing", "letter-spacing: -0.01em;", "letter-spacing: 0;"],
+  ] as const;
+
+  assert.deepEqual(coverageHeadingRoleErrors(coverageVerdictCss), []);
+
+  const verdictWithoutTitle = coverageLiveComponents.replace(
+    '<h2 class="tl-coverage-verdict__title">',
+    '<h3 class="tl-coverage-verdict__title">',
+  );
+  assert.ok(coverageHeadingRoleErrors(coverageVerdictCss, verdictWithoutTitle)
+    .includes("Coverage verdict source must contain the shared title h2 class"));
+
+  for (const [property, declaration, substitute] of requiredDeclarations) {
+    const expectedError = `Coverage verdict title must set approved ${property}`;
+    const verdictWithRemovedMetric = replaceCssRule(coverageVerdictCss, verdictSelector, declaration, "");
+    assert.ok(coverageHeadingRoleErrors(verdictWithRemovedMetric).includes(expectedError), `removing ${property} is rejected`);
+
+    const verdictWithSubstitutedMetric = replaceCssRule(coverageVerdictCss, verdictSelector, declaration, substitute);
+    assert.ok(coverageHeadingRoleErrors(verdictWithSubstitutedMetric).includes(expectedError), `substituting ${property} is rejected`);
+  }
+});
+
+test("Coverage readiness is documented by one component story under Sections", () => {
+  const docSource = coverageStorySource.match(/def source_doc do([\s\S]*?)\n  end/)?.[1] ?? "";
+  const template = coverageStorySource.match(/def template do([\s\S]*?)\n  end/)?.[1] ?? "";
+
+  assert.match(docSource, /route\.coverage/);
+  assert.match(docSource, /job\.operator-coverage-readiness/);
+  assert.match(docSource, /fixture\.coverage-readiness-ordinary/);
+  assert.match(coverageStorySource, /def function, do: &Components\.coverage_verdict\/1/);
+  assert.match(template, /<\.psb-variation\s*\/>/);
+  assert.doesNotMatch(template, /<\.operator_screen\b|<h[1-6]\b|<p\b/i);
+  assert.equal(existsSync(resolve(root, "examples/threadline_phoenix/storybook/screens/coverage/tracked_ready.story.exs")), false);
+});
+
+test("route inventory exactly matches the independently read twelve router paths", () => {
   const fixture = existsSync(fixturePath) ? JSON.parse(readFileSync(fixturePath, "utf8")) : { routes: [] };
-  assert.equal(routerPaths.length, 11);
+  assert.equal(routerPaths.length, 12);
   assert.deepEqual(fixture.routes.map((r: { pattern: string }) => r.pattern).sort(), routerPaths);
-  assert.equal(new Set(fixture.routes.map((r: { id: string }) => r.id)).size, 11);
+  assert.equal(new Set(fixture.routes.map((r: { id: string }) => r.id)).size, 12);
   for (const route of fixture.routes) {
     assert.ok(route.seedResolution && route.role && route.scope);
   }
@@ -901,7 +1175,139 @@ for (const shell of [...new Set(["bash", ...(existsSync("/bin/bash") ? ["/bin/ba
   });
 }
 
-test("Acme #4521 investigation links Home, Timeline, transaction, drawer, and direct row history", () => {
+test("Storybook native hierarchy covers every authored story and splits operation scenes", () => {
+  const storybookRoot = resolve(root, "examples/threadline_phoenix/storybook");
+  const rootIndex = readFileSync(resolve(root, storybookSourceRef("storybook-root-index").path), "utf8");
+  const rootFolders = [...rootIndex.matchAll(/entry\("([^"]+)"\)/g)].map((match) => match[1]);
+  assert.deepEqual(rootFolders, ["user_flows", "screens", "sections", "groups", "components"]);
+
+  const authoredPaths = authoredStoryPaths(storybookRoot);
+  const catalogStories = storybookSourceRefs.filter((reference) =>
+    reference.path.startsWith("examples/threadline_phoenix/storybook/") && reference.path.endsWith(".story.exs"),
+  );
+  const catalogPaths = catalogStories.map((reference) => reference.path).sort();
+  assert.deepEqual([...new Set(catalogPaths)].sort(), authoredPaths, "the canonical catalog must cover all current stories and no retired story paths");
+  assert.equal(authoredPaths.filter((path) => path.startsWith("examples/threadline_phoenix/storybook/groups/")).length, 5);
+  assert.equal(existsSync(resolve(storybookRoot, "screens/home")), false);
+  assert.equal(existsSync(resolve(storybookRoot, "operations/exports.story.exs")), false);
+  assert.equal(existsSync(resolve(storybookRoot, "operations/retention.story.exs")), false);
+
+  for (const [name, routeId, fixtureFunction, surfaceName] of [
+    ["export", "route.exports", "operations_exports", "exports"],
+    ["retention", "route.retention", "operations_retention", "retention"],
+  ] as const) {
+    const catalogPrefix = `catalog-${name}-screen-`;
+    const surfacePrefix = `source-${surfaceName}-screen-`;
+    const catalogScenes = catalogStories.filter((reference) => reference.id.startsWith(catalogPrefix));
+    const surface = semanticInventory.surfaces.find((candidate: SemanticSurface) => candidate.routeId === routeId);
+    assert.ok(surface, `missing mounted ${name} route inventory`);
+    const surfaceScenes = (surface.sourceRefs ?? []).filter((reference: SemanticReference) => reference.id?.startsWith(surfacePrefix));
+    const catalogByScene = new Map(catalogScenes.map((reference) => [reference.id.slice(catalogPrefix.length), reference]));
+    const surfaceByScene = new Map(surfaceScenes.map((reference: SemanticReference) => [reference.id!.slice(surfacePrefix.length), reference]));
+    assert.equal(catalogScenes.length, name === "export" ? 8 : 9, `${name} links each distinct named state`);
+    assert.deepEqual([...catalogByScene.keys()].sort(), [...surfaceByScene.keys()].sort());
+    for (const [scene, catalogReference] of catalogByScene) {
+      const fixtureOrRenderer = name === "export" && scene === "error"
+        ? "Components.history_error"
+        : `Fixtures.${fixtureFunction}(:${scene.replaceAll("-", "_")})`;
+      assert.equal(catalogReference.locator, fixtureOrRenderer);
+      assert.deepEqual(
+        { path: surfaceByScene.get(scene)?.path, locator: surfaceByScene.get(scene)?.locator },
+        { path: catalogReference.path, locator: catalogReference.locator },
+        `${name} mounted route inventory points to the corresponding focused story for ${scene}`,
+      );
+    }
+  }
+});
+
+test("Export stories and task guide survive independent source and inventory omissions", () => {
+  const storybookRoot = resolve(root, "examples/threadline_phoenix/storybook");
+  const authored = authoredStoryPaths(storybookRoot);
+  const inventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
+
+  assert.deepEqual(exportStoryCatalogErrors(authored, inventory), []);
+
+  for (const requiredPath of requiredExportStoryPaths) {
+    assert.ok(
+      exportStoryCatalogErrors(authored.filter((path) => path !== requiredPath), inventory)
+        .includes(`missing required Export story ${requiredPath}`),
+      `authored-story omission must fail for ${requiredPath} while the inventory remains intact`,
+    );
+
+    const missingInventoryReference = structuredClone(inventory);
+    const exports = missingInventoryReference.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.exports");
+    const storybook = missingInventoryReference.resourceDispositions.find((resource: SemanticResource) => resource.id === "resource.storybook");
+    exports.sourceRefs = exports.sourceRefs.filter((reference: SemanticReference) => reference.path !== requiredPath);
+    storybook.sourceRefs = storybook.sourceRefs.filter((reference: SemanticReference) => reference.path !== requiredPath);
+    assert.notDeepEqual(
+      exportStoryCatalogErrors(authored, missingInventoryReference),
+      [],
+      `inventory-reference omission must fail for ${requiredPath}`,
+    );
+
+    assert.notDeepEqual(
+      exportStoryCatalogErrors(authored.filter((path) => path !== requiredPath), missingInventoryReference),
+      [],
+      `joint source and inventory omission must fail for ${requiredPath}`,
+    );
+  }
+});
+
+test("Evidence flows and screens have canonical source ownership", () => {
+  const storybookRoot = resolve(root, "examples/threadline_phoenix/storybook");
+  const authored = authoredStoryPaths(storybookRoot);
+  const inventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
+
+  assert.deepEqual(evidenceStoryCatalogErrors(authored, inventory), []);
+
+  const scenario = inventory.scenarios.find((candidate: SemanticScenario) => candidate.id === "scenario.offboarded-co-retention-boundary");
+  const sourceContract = inventory.resourceDispositions
+    .find((resource: SemanticResource) => resource.id === "resource.storybook")
+    ?.sourceRefs?.find((reference: SemanticReference) => reference.id === "catalog-evidence-source-contract-owner");
+  assert.ok(scenario);
+  assert.ok(sourceContract);
+  assert.equal(sourceContract.path, "examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts");
+  assert.equal(sourceContract.locator, "Evidence flows and screens have canonical source ownership");
+  assert.match(sourceContract.limitation ?? "", /source links only; no mounted navigation, authorization, data read, or focus proof/);
+
+  const flowPaths = requiredEvidenceStoryPaths.filter((path) => path.includes("/user_flows/"));
+  for (const flowPath of flowPaths) {
+    const source = readFileSync(resolve(root, flowPath), "utf8");
+    assert.match(source, /retention_run/);
+    assert.match(source, /static presentation only/);
+    assert.match(source, /does not navigate,\s*authorize, read\s*repository data, or manage focus/);
+    assert.notDeepEqual(
+      evidenceStoryCatalogErrors(authored.filter((path) => path !== flowPath), inventory),
+      [],
+      `authored-story omission must fail for ${flowPath} while inventory remains intact`,
+    );
+  }
+});
+
+test("Export scoped-unavailable state stays distinct and source-linked", () => {
+  const route = semanticInventory.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.exports");
+  assert.ok(route);
+  assert.ok(route.states.some((state: string) => state.includes("Scoped background history unavailable")));
+
+  const coverage = route.uiCoverage["scoped-unavailable"];
+  assert.match(coverage.description, /distinct from empty history and capability denial/);
+  assert.deepEqual(coverage.sourceRefIds, [
+    "source-exports-scoped-unavailable",
+    "source-exports-scoped-screen",
+    "source-exports-flow-guide",
+  ]);
+  assert.deepEqual(coverage.proofRefIds, [
+    "proof-exports-scoped-general-mounted",
+    "proof-exports-scoped-export-mounted",
+    "proof-exports-scoped-story-render",
+  ]);
+
+  for (const proofId of coverage.proofRefIds) {
+    assert.ok(route.proofRefs.some((proof: SemanticReference) => proof.id === proofId));
+  }
+});
+
+test("Acme #4521 investigation links the entry redirect, Timeline, transaction, drawer, and direct row history", () => {
   const inventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
   const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
   assert.deepEqual(semanticInventoryErrors(inventory, fixture, semanticSources), []);
@@ -917,6 +1323,37 @@ test("Acme #4521 investigation links Home, Timeline, transaction, drawer, and di
   const absentProof = structuredClone(inventory);
   absentProof.surfaces[0].proofRefs[0].locator = "test(\"missing proof owner\")";
   assert.ok(semanticInventoryErrors(absentProof, fixture, semanticSources).some((error) => error.startsWith("invalid proof locator")));
+});
+
+test("Coverage static story links reject missing, stale, and live-overclaiming evidence", () => {
+  const inventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
+  const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
+  assert.deepEqual(semanticInventoryErrors(inventory, fixture, semanticSources), []);
+
+  const missingCatalogLink = structuredClone(inventory);
+  const catalog = missingCatalogLink.resourceDispositions.find((entry: SemanticResource) => entry.id === "resource.storybook");
+  catalog.sourceRefs = catalog.sourceRefs.filter((reference: SemanticReference) => reference.id !== "operations-coverage-readiness");
+  assert.ok(semanticInventoryErrors(missingCatalogLink, fixture, semanticSources)
+    .includes("missing or stale Coverage Storybook catalog link"));
+
+  const staleRenderer = structuredClone(inventory);
+  const coverage = staleRenderer.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.coverage");
+  coverage.sourceRefs.find((reference: SemanticReference) => reference.id === "source-coverage-verdict").locator = "def stale_verdict(assigns)";
+  assert.ok(semanticInventoryErrors(staleRenderer, fixture, semanticSources)
+    .includes("missing or stale Coverage source locator source-coverage-verdict"));
+
+  const staleFixture = structuredClone(inventory);
+  const coverageFixture = staleFixture.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.coverage");
+  coverageFixture.sourceRefs.find((reference: SemanticReference) => reference.id === "source-coverage-fixture-ordinary").locator = "def stale_coverage_fixture do";
+  assert.ok(semanticInventoryErrors(staleFixture, fixture, semanticSources)
+    .includes("missing or stale Coverage source locator source-coverage-fixture-ordinary"));
+
+  const overclaimedProof = structuredClone(inventory);
+  const coverageProof = overclaimedProof.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.coverage");
+  coverageProof.proofRefs.find((reference: SemanticReference) => reference.id === "proof-coverage-story-static").limitation =
+    "This proves live mounted Coverage behavior and actual host readiness.";
+  assert.ok(semanticInventoryErrors(overclaimedProof, fixture, semanticSources)
+    .includes("Coverage static story proof overclaims live behavior"));
 });
 
 test("ordinary #4521 selection resolves the corrected seed through one maintainer recipe", () => {
@@ -954,7 +1391,7 @@ test("ordinary scenario mapping rejects missing source, proof, return, and ordin
   assert.ok(semanticInventoryErrors(missingProof, fixture, semanticSources).some((error) => error.includes("source, fixture, and proof ownership")));
 
   const missingReturn = structuredClone(inventory);
-  missingReturn.scenarios[0].proofRefs = missingReturn.scenarios[0].proofRefs.filter((proof: SemanticReference) => !proof.locator?.includes("Home record lookup reaches first-class row history"));
+  missingReturn.scenarios[0].proofRefs = missingReturn.scenarios[0].proofRefs.filter((proof: SemanticReference) => proof.id !== "proof-4521-return");
   assert.ok(semanticInventoryErrors(missingReturn, fixture, semanticSources).includes("Acme #4521 return-context proof owner"));
 
   const missingAcmeFixtureId = structuredClone(inventory);
@@ -1079,7 +1516,7 @@ test("named scenarios reject missing state links, duplicate-label identities, un
   assert.ok(semanticInventoryErrors(missingState, fixture, semanticSources).includes("missing U2 criteria for scenario.acme-4521-investigation"));
 
   const repeatedIdentity = structuredClone(inventory);
-  repeatedIdentity.scenarios.find((candidate: SemanticScenario) => candidate.id === "scenario.state-duplicate-labels").duplicateLabelExamples[1].identity = "synthetic_change(1)";
+  repeatedIdentity.scenarios.find((candidate: SemanticScenario) => candidate.id === "scenario.state-duplicate-labels").duplicateLabelExamples[1].identity = "imported_reply(1)";
   assert.ok(semanticInventoryErrors(repeatedIdentity, fixture, semanticSources).includes("duplicate-label fixture identities are not distinct"));
 
   const unsafePath = structuredClone(inventory);
@@ -1132,7 +1569,7 @@ test("all independently declared operator routes and HTTP seams have semantic id
     ...liveIds,
     ...fixture.items.filter((item: { kind: string }) => item.kind === "seam").map((item: { id: string }) => item.id),
   ].sort();
-  assert.equal(expectedIds.length, 16);
+  assert.equal(expectedIds.length, 17);
   assert.deepEqual(inventory.surfaces.map((surface: { id: string }) => surface.id).sort(), expectedIds);
   assert.deepEqual(
     inventory.surfaces.filter((surface: SemanticSurface) => surface.surfaceType === "http")
@@ -1170,6 +1607,14 @@ test("semantic identities and source ownership survive reordered declarations; m
   const missingU1 = structuredClone(inventory);
   delete missingU1.surfaces[0].uiCoverage.populated;
   assert.ok(semanticInventoryErrors(missingU1, fixture, semanticSources).includes("missing U1 state coverage for route.home"));
+
+  const missingScopedExportState = structuredClone(inventory);
+  delete missingScopedExportState.surfaces.find((surface: SemanticSurface) => surface.routeId === "route.exports")
+    .uiCoverage["scoped-unavailable"];
+  assert.ok(
+    semanticInventoryErrors(missingScopedExportState, fixture, semanticSources)
+      .includes("missing route-specific state coverage for route.exports"),
+  );
 
   const missingResourceOwner = structuredClone(inventory);
   missingResourceOwner.resourceDispositions[0].sourceRefs[0].locator = "missing brand asset owner";

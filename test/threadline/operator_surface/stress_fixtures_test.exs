@@ -276,7 +276,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
          [
            "Audit source is temporarily unavailable.",
            "This is not a permissions issue.",
-           "Retry, then check operator logs."
+           "Retry. If it fails again, check your application's logs."
          ]},
         {"state.unavailable-redacted",
          [
@@ -300,8 +300,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
          ]},
         {"page.retention.happy",
          [
-           "Retention window status names the permanent pruning consequence",
-           "review before running another prune"
+           "Audit cleanup requires confirmation before permanently deleting audit history"
          ]},
         {"group.modal-destructive.current",
          [

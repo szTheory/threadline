@@ -1,0 +1,2 @@
+Attempt: MIX_ENV=test mix verify.format (root).
+The Mix process completed with an empty log, but the zsh wrapper failed while assigning to its read-only special variable `status`, so no terminal exit status was recorded. The check is being rerun with bash and a non-reserved `rc` variable.

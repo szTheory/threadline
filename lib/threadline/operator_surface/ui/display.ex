@@ -26,17 +26,39 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
     @doc false
     attr(:variant, :string, default: "info", values: ~w(info warning success error))
+    attr(:icon, :atom, default: nil)
+    attr(:title, :string, default: nil, doc: "A short bold first line: what happened.")
+    attr(:role, :string, default: nil)
     attr(:class, :any, default: nil)
     attr(:rest, :global)
     slot(:inner_block, required: true)
 
+    slot(:action,
+      doc:
+        "One next step as a button or link-button. Sits beside the message, below it on narrow screens."
+    )
+
     def alert(assigns) do
       ~H"""
-      <div class={["tl-alert", "tl-alert--#{@variant}", @class]} role="alert" {@rest}>
-        <%= render_slot(@inner_block) %>
+      <div
+        class={["tl-alert", "tl-alert--#{@variant}", @action != [] && "tl-alert--with-action", @class]}
+        role={@role || if(@variant == "error", do: "alert", else: "status")}
+        {@rest}
+      >
+        <Icon.icon name={@icon || alert_icon(@variant)} class="tl-alert__icon" />
+        <div class="tl-alert__body">
+          <p :if={@title} class="tl-alert__title">{@title}</p>
+          {render_slot(@inner_block)}
+        </div>
+        <div :if={@action != []} class="tl-alert__action">{render_slot(@action)}</div>
       </div>
       """
     end
+
+    defp alert_icon("error"), do: :error
+    defp alert_icon("warning"), do: :warning
+    defp alert_icon("success"), do: :success
+    defp alert_icon(_), do: :info
 
     @doc false
     attr(:class, :any, default: nil)
@@ -54,9 +76,9 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
     def spinner(assigns) do
       ~H"""
-      <svg class={["tl-spinner", @class]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" {@rest}>
-        <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
-        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+      <svg class={["tl-spinner", @class]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true" focusable="false" {@rest}>
+        <circle cx="12" cy="12" r="9" stroke-opacity="0.24" />
+        <path d="M12 3a9 9 0 0 1 9 9" />
       </svg>
       """
     end
@@ -64,23 +86,27 @@ if Code.ensure_loaded?(Phoenix.Component) do
     @doc false
     attr(:src, :string, required: true)
     attr(:alt, :string, default: "")
+    attr(:tooltip_id, :string, default: nil)
     attr(:class, :any, default: nil)
     attr(:rest, :global)
 
     def avatar(assigns) do
       ~H"""
-      <img src={@src} alt={@alt} class={["tl-avatar", @class]} {@rest} />
+      <%= if @tooltip_id && @alt != "" do %>
+        <Threadline.OperatorSurface.UI.Overlay.tooltip id={@tooltip_id} class="tl-avatar-tooltip">
+          <:trigger>
+            <img src={@src} alt={@alt} class={["tl-avatar", @class]} tabindex="0" {@rest} />
+          </:trigger>
+          {@alt}
+        </Threadline.OperatorSurface.UI.Overlay.tooltip>
+      <% else %>
+        <img src={@src} alt={@alt} class={["tl-avatar", @class]} {@rest} />
+      <% end %>
       """
     end
 
     @doc false
     attr(:class, :any, default: nil)
-
-    attr(:variant, :string,
-      default: nil,
-      values: [nil, "danger", "warning", "success", "info", "signal"]
-    )
-
     attr(:rest, :global)
     slot(:title)
     slot(:meta)
@@ -89,7 +115,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
     def card(assigns) do
       ~H"""
-      <div class={["tl-card", @variant && "tl-card--#{@variant}", @class]} {@rest}>
+      <div class={["tl-card", @class]} {@rest}>
         <div :if={@title != [] || @meta != []} class="tl-card__header">
           <h3 :if={@title != []} class="tl-card__title"><%= render_slot(@title) %></h3>
           <div :if={@meta != []} class="tl-card__meta"><%= render_slot(@meta) %></div>
@@ -117,7 +143,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
     end
 
     @doc false
-    attr(:justify, :string, default: "start", values: ~w(start between end))
+    attr(:justify, :string, default: "start", values: ~w(start end))
     attr(:class, :any, default: nil)
     attr(:rest, :global)
     slot(:inner_block, required: true)
@@ -139,17 +165,29 @@ if Code.ensure_loaded?(Phoenix.Component) do
     )
 
     attr(:label, :string, required: true)
-    attr(:value, :string, required: true)
+    attr(:value, :any, default: nil)
+    attr(:numeric, :boolean, default: false)
     attr(:rest, :global)
+    slot(:value_content)
+    slot(:inner_block)
 
     def stat_tile(assigns) do
       ~H"""
       <div class={["tl-card--metric", @class]} data-status={@status} {@rest}>
-        <div class="tl-card__metric-label"><%= @label %></div>
-        <div class="tl-card__metric"><%= @value %></div>
+        <span class="tl-card__metric-label">{@label}</span>
+        <strong class={["tl-card__metric", (@numeric || is_number(@value)) && "tl-card__metric--number"]}>
+          {format_stat_value(@value) || render_slot(@value_content)}
+        </strong>
+        {render_slot(@inner_block)}
       </div>
       """
     end
+
+    defp format_stat_value(value) when is_integer(value) do
+      value |> Integer.to_string() |> String.replace(~r/\B(?=(?:\d{3})+(?!\d))/, ",")
+    end
+
+    defp format_stat_value(value), do: value
 
     @doc false
     # Forensic copy affordance. The single call-site API that
@@ -161,10 +199,18 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
     attr(:kind, :string,
       default: nil,
-      doc: "uuid|correlation|arn|actor|hash|path|email|url|timestamp — drives per-kind truncation"
+      doc:
+        "uuid|correlation|arn|actor|hash|path|email|url|timestamp|table — drives per-kind truncation"
     )
 
     attr(:copy_label, :string, required: true, doc: "Specific aria-label; no default")
+    attr(:inline, :boolean, default: false)
+
+    attr(:display_value, :string,
+      default: nil,
+      doc: "Optional shorter visible label for inline copy"
+    )
+
     attr(:class, :any, default: nil)
     attr(:rest, :global)
 
@@ -172,16 +218,25 @@ if Code.ensure_loaded?(Phoenix.Component) do
       kind = Presentation.kind_from_string(assigns.kind)
       r = Presentation.ref(assigns.value, kind: kind)
 
-      full_label =
-        assigns.copy_label
-        |> String.replace_prefix("Copy ", "")
-        |> String.downcase()
+      full_label = String.replace_prefix(assigns.copy_label, "Copy ", "")
+      full_label = if assigns.inline, do: full_label, else: String.downcase(full_label)
 
-      assigns = assign(assigns, r: r, full_label: full_label)
+      visible =
+        if assigns.inline && assigns.display_value,
+          do: Presentation.ref(assigns.display_value, kind: kind).visible,
+          else: r.visible
+
+      assigns = assign(assigns, r: r, full_label: full_label, visible: visible)
 
       ~H"""
+      <%= if @inline do %>
+        <.inline_copy :if={Script.enabled?() and @r.full != ""} value={@r.full} label={@copy_label} class={@class} {@rest}>
+          <code class="tl-secondary-ref" data-tl-copy={@r.full}><%= @visible %></code>
+        </.inline_copy>
+        <code :if={!Script.enabled?() or @r.full == ""} class={["tl-secondary-ref", @class]} {@rest}><%= if is_nil(@value), do: "null", else: @r.full %></code>
+      <% else %>
       <span class={["tl-ref", @class]} {@rest}>
-        <code class="tl-secondary-ref" title={@r.full} data-tl-copy={@r.full}><%= if Script.enabled?(), do: @r.visible, else: @r.full %></code>
+        <code class="tl-secondary-ref" title={@r.full} data-tl-copy={@r.full}><%= if Script.enabled?(), do: @visible, else: @r.full %></code>
         <button
           :if={Script.enabled?()}
           type="button"
@@ -201,8 +256,9 @@ if Code.ensure_loaded?(Phoenix.Component) do
           aria-atomic="true"
         ></span>
       </span>
+      <% end %>
       <.full_value
-        :if={Script.enabled?() && @r.visible != @r.full}
+        :if={Script.enabled?() && !@inline && @r.full != "" && @visible != @r.full}
         value={@r.full}
         label={@full_label}
         class="tl-ref__disclosure"
@@ -213,12 +269,44 @@ if Code.ensure_loaded?(Phoenix.Component) do
     @doc false
     attr(:value, :string, required: true)
     attr(:label, :string, required: true)
+    attr(:hint, :string, default: nil)
     attr(:class, :any, default: nil)
+    attr(:rest, :global)
+    slot(:inner_block, required: true)
+
+    def inline_copy(assigns) do
+      ~H"""
+      <button
+        :if={Script.enabled?() && @value not in [nil, ""]}
+        type="button"
+        class={["tl-ref__inline", @class]}
+        data-tl-copy={@value}
+        data-tl-copy-toast
+        aria-label={@label}
+        title={@hint || @value}
+        {@rest}
+      >
+        {render_slot(@inner_block)}
+      </button>
+      <%= if !Script.enabled?() || @value in [nil, ""] do %>
+        {render_slot(@inner_block)}
+      <% end %>
+      """
+    end
+
+    @doc false
+    attr(:value, :string, required: true)
+    attr(:label, :string, required: true)
+    attr(:class, :any, default: nil)
+    attr(:rest, :global)
 
     def full_value(assigns) do
       ~H"""
-      <details class={["tl-full-value", @class]}>
-        <summary>Show full <%= @label %></summary>
+      <details class={["tl-full-value", @class]} {@rest}>
+        <summary class="tl-button tl-button--ghost tl-disclosure-button">
+          <Icon.icon name={:chevron_down} class="tl-button__icon" />
+          <span>Show full {@label}</span>
+        </summary>
         <code class="tl-value__full"><%= @value %></code>
       </details>
       """
@@ -227,6 +315,8 @@ if Code.ensure_loaded?(Phoenix.Component) do
     @doc false
     attr(:token, :map, required: true)
     attr(:label, :string, required: true)
+    attr(:tooltip_id, :string, default: nil)
+    attr(:copy_value, :string, default: nil)
 
     def value(assigns) do
       redacted = assigns.token.modifier == "tl-value--redacted"
@@ -234,8 +324,35 @@ if Code.ensure_loaded?(Phoenix.Component) do
       assigns = assign(assigns, :safe_title, safe_title)
 
       ~H"""
-      <span class={["tl-value", @token.modifier]} title={@safe_title}><%= @token.text %></span>
-      <.full_value :if={@safe_title} value={@safe_title} label={@label} />
+      <%= if @tooltip_id && @safe_title do %>
+        <%= if Script.enabled?() do %>
+          <Threadline.OperatorSurface.UI.Overlay.tooltip id={@tooltip_id} class="tl-value-tooltip">
+            <:trigger :let={tooltip_id}>
+              <.inline_copy
+                value={@safe_title}
+                label={"Copy " <> @label}
+                hint=""
+                aria-describedby={tooltip_id}
+              >
+                <span class={["tl-value", @token.modifier]}>{@token.text}</span>
+              </.inline_copy>
+            </:trigger>
+            <code class="tl-value__full">{@safe_title}</code>
+          </Threadline.OperatorSurface.UI.Overlay.tooltip>
+        <% else %>
+          <span class={["tl-value tl-value__full", @token.modifier]}>{@safe_title}</span>
+        <% end %>
+      <% else %>
+        <.inline_copy
+          value={if @token.modifier != "tl-value--redacted", do: @copy_value}
+          label={"Copy " <> @label}
+          hint="Copy to clipboard"
+          aria-description={@token.text}
+        >
+          <span class={["tl-value", @token.modifier]} title={@safe_title}><%= @token.text %></span>
+        </.inline_copy>
+        <.full_value :if={@safe_title} value={@safe_title} label={@label} />
+      <% end %>
       """
     end
 
@@ -263,12 +380,13 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
     @doc false
     attr(:class, :any, default: nil)
+    attr(:text, :string, default: nil)
     attr(:rest, :global)
-    slot(:inner_block, required: true)
+    slot(:inner_block)
 
     def code_block(assigns) do
       ~H"""
-      <pre class={["tl-code", @class]} {@rest}><code><%= render_slot(@inner_block) %></code></pre>
+      <pre class={["tl-code", @class]} {@rest}><code>{@text || render_slot(@inner_block)}</code></pre>
       """
     end
   end

@@ -31,6 +31,37 @@ defmodule Threadline.OperatorSurface.Presentation do
   def exact_time(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
 
   @spec checked_label(DateTime.t() | nil) :: String.t()
+  @doc """
+  Plain-language label for a whole-second duration, such as `90 days` or `36 hours`.
+  Uses the largest unit that divides the duration exactly.
+  """
+  def duration_label(seconds) when is_integer(seconds) and seconds > 0 do
+    cond do
+      rem(seconds, 86_400) == 0 -> pluralize(div(seconds, 86_400), "day")
+      rem(seconds, 3_600) == 0 -> pluralize(div(seconds, 3_600), "hour")
+      rem(seconds, 60) == 0 -> pluralize(div(seconds, 60), "minute")
+      true -> pluralize(seconds, "second")
+    end
+  end
+
+  def duration_label(_seconds), do: nil
+
+  @doc """
+  Reads a recurring interval for "every ..." copy: `"hour"`, `"15 minutes"`.
+  """
+  @spec interval_label(term()) :: String.t() | nil
+  def interval_label(seconds) when is_integer(seconds) and seconds > 0 do
+    case duration_label(seconds) do
+      "1 " <> unit -> unit
+      label -> label
+    end
+  end
+
+  def interval_label(_seconds), do: nil
+
+  defp pluralize(1, unit), do: "1 #{unit}"
+  defp pluralize(count, unit), do: "#{count} #{unit}s"
+
   def checked_label(nil), do: "Not checked yet"
 
   def checked_label(%DateTime{} = ts) do
@@ -40,7 +71,8 @@ defmodule Threadline.OperatorSurface.Presentation do
       seconds < 5 -> "Checked just now"
       seconds < 60 -> "Checked #{seconds}s ago"
       seconds < 3_600 -> "Checked #{div(seconds, 60)}m ago"
-      true -> "Checked #{div(seconds, 3_600)}h ago"
+      seconds < 86_400 -> "Checked #{div(seconds, 3_600)}h ago"
+      true -> "Checked #{human_time(ts)}"
     end
   end
 
@@ -80,10 +112,19 @@ defmodule Threadline.OperatorSurface.Presentation do
   # interned at compile time — UI.Display.ref/1 resolves a kind STRING against this list
   # instead of String.to_existing_atom/1, which would raise for a kind whose atom
   # had not yet been referenced at runtime (e.g. :correlation, :arn, :actor, :email).
-  @ref_kinds [:uuid, :correlation, :arn, :actor, :hash, :path, :email, :url, :timestamp]
+  @ref_kinds [:uuid, :correlation, :arn, :actor, :hash, :path, :email, :url, :timestamp, :table]
 
   @type ref_kind ::
-          :uuid | :correlation | :arn | :actor | :hash | :path | :email | :url | :timestamp
+          :uuid
+          | :correlation
+          | :arn
+          | :actor
+          | :hash
+          | :path
+          | :email
+          | :url
+          | :timestamp
+          | :table
 
   @spec kinds() :: nonempty_list(ref_kind())
   def kinds, do: @ref_kinds
@@ -115,6 +156,9 @@ defmodule Threadline.OperatorSurface.Presentation do
 
       :hash ->
         truncate_middle(full, 24, tail_min: 8)
+
+      :table ->
+        truncate_middle(full, 30)
 
       :path ->
         truncate_tail(full, 42)
@@ -261,24 +305,25 @@ defmodule Threadline.OperatorSurface.Presentation do
 
   @spec export_summary(map() | nil) :: String.t()
   def export_summary(params) when is_map(params) do
-    pairs = query_pairs(params)
+    scope =
+      cond do
+        table = params["table"] || params[:table] ->
+          String.replace(table, "_", " ")
 
-    cond do
-      table = params["table"] || params[:table] ->
-        "#{table} export"
+        correlation = params["correlation_id"] || params[:correlation_id] ->
+          truncate_middle(correlation, 36)
 
-      correlation = params["correlation_id"] || params[:correlation_id] ->
-        "Timeline export for #{truncate_middle(correlation, 28)}"
+        query_pairs(params) == [] ->
+          "all changes"
 
-      pairs == [] ->
-        "Full timeline export"
+        true ->
+          "filtered changes"
+      end
 
-      true ->
-        "Filtered timeline export"
-    end
+    "Timeline export for #{scope}"
   end
 
-  def export_summary(_), do: "Timeline export"
+  def export_summary(_), do: export_summary(%{})
 
   @spec export_readiness(map(), keyword()) ::
           :ready | :preparing | :needs_attention | :unavailable
@@ -305,7 +350,7 @@ defmodule Threadline.OperatorSurface.Presentation do
   @spec export_readiness_title(map(), keyword()) :: String.t()
   def export_readiness_title(job, opts \\ []) do
     case export_readiness(job, opts) do
-      :ready -> "Ready to hand off"
+      :ready -> "Ready to download"
       :preparing -> "Preparing"
       :needs_attention -> "Needs attention"
       :unavailable -> "Unavailable"
@@ -327,7 +372,7 @@ defmodule Threadline.OperatorSurface.Presentation do
 
   @doc """
   Returns **action**-shaped copy for an export job's next step
-  ("Download export", "Preparing download", "Reopen source search", "Export
+  ("Download export", "Preparing download", "View in Timeline", "Export
   expired", "File unavailable").
 
   This is deliberately distinct from `export_status_label/2`, which renders
@@ -348,7 +393,7 @@ defmodule Threadline.OperatorSurface.Presentation do
         "Preparing download"
 
       :needs_attention ->
-        "Reopen source search"
+        "View in Timeline"
 
       :unavailable ->
         if status == "completed" and expired?(expires_at, opts),
@@ -429,6 +474,14 @@ defmodule Threadline.OperatorSurface.Presentation do
   end
 
   def value_token(value), do: value_token_string(to_string(value), "tl-value--string")
+
+  @doc false
+  def copyable_value(%{modifier: modifier})
+      when modifier in ~w(tl-value--redacted tl-value--omitted tl-value--absent tl-value--null),
+      do: nil
+
+  def copyable_value(%{title: title}) when is_binary(title), do: title
+  def copyable_value(%{text: text}), do: text
 
   # Truncate long machine values at about 56 characters, keeping the
   # complete value in :title so the rendered copy affordance can recover it.

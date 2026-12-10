@@ -186,7 +186,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                     <div class="tl-flex tl-gap-4 tl-flex-wrap">
                       <Threadline.OperatorSurface.UI.Actions.button>Default</Threadline.OperatorSurface.UI.Actions.button>
                       <Threadline.OperatorSurface.UI.Actions.button variant="primary">Primary</Threadline.OperatorSurface.UI.Actions.button>
-                      <Threadline.OperatorSurface.UI.Actions.button variant="quiet-primary">Quiet Primary</Threadline.OperatorSurface.UI.Actions.button>
                       <Threadline.OperatorSurface.UI.Actions.button variant="danger">Danger</Threadline.OperatorSurface.UI.Actions.button>
                       <Threadline.OperatorSurface.UI.Actions.button variant="ghost">Ghost</Threadline.OperatorSurface.UI.Actions.button>
                       <Threadline.OperatorSurface.UI.Actions.icon_button>X</Threadline.OperatorSurface.UI.Actions.icon_button>
@@ -258,7 +257,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                         </:actions>
                       </Threadline.OperatorSurface.UI.Display.card>
                       
-                      <Threadline.OperatorSurface.UI.Display.stat_tile label="Total Users" value="1,234" />
+                      <Threadline.OperatorSurface.UI.Display.stat_tile label="Rows reported deleted" value={1234} />
                     </div>
                   </div>
       """
@@ -286,11 +285,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       <Threadline.OperatorSurface.UI.Display.ref
                         value="chg_00000000-0000-4000-8000-000000000176/correlation/abcdef0123456789"
                         kind="correlation"
-                        copy_label="Copy correlation id"
+                        copy_label="Copy request or job ID"
                       />
 
                       <Threadline.OperatorSurface.UI.Display.kv>
-                        <:item key="Correlation">corr-176</:item>
+                        <:item key="Request or job ID">corr-176</:item>
                         <:item key="Actor">operator@example.invalid</:item>
                       </Threadline.OperatorSurface.UI.Display.kv>
 
@@ -382,8 +381,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                     <h4>Overlays & Disclosures</h4>
                     <div class="tl-flex tl-gap-4 tl-flex-wrap">
                       <Threadline.OperatorSurface.UI.Overlay.tooltip id="stress-tooltip">
-                        <:trigger>
-                          <Threadline.OperatorSurface.UI.Actions.button>Hover Tooltip</Threadline.OperatorSurface.UI.Actions.button>
+                        <:trigger :let={description_id}>
+                          <Threadline.OperatorSurface.UI.Actions.button aria-describedby={description_id}>Hover Tooltip</Threadline.OperatorSurface.UI.Actions.button>
                         </:trigger>
                         Tooltip content
                       </Threadline.OperatorSurface.UI.Overlay.tooltip>
@@ -412,10 +411,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       Accordion inner content
                     </Threadline.OperatorSurface.UI.Overlay.accordion>
                     
-                    <Threadline.OperatorSurface.UI.Page.tabs>
-                      <:tab active>Tab 1</:tab>
-                      <:tab>Tab 2</:tab>
+                    <Threadline.OperatorSurface.UI.Page.tabs aria-label="Audit details">
+                      <:tab id="stress-changes-tab" controls="stress-changes-panel" active>Tab 1</:tab>
+                      <:tab id="stress-evidence-tab" controls="stress-evidence-panel">Tab 2</:tab>
                     </Threadline.OperatorSurface.UI.Page.tabs>
+                    <div id="stress-changes-panel" role="tabpanel" aria-labelledby="stress-changes-tab" tabindex="0">Row changes</div>
+                    <div id="stress-evidence-panel" role="tabpanel" aria-labelledby="stress-evidence-tab" tabindex="0">Evidence</div>
 
                     <Threadline.OperatorSurface.UI.Page.segmented_control>
                       <:segment active>Seg 1</:segment>

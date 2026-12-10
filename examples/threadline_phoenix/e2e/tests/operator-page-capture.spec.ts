@@ -36,7 +36,7 @@ const BREAKPOINTS = [1280] as const;
 
 // Card / panel selector set for the card-nesting-depth DOM walk.
 const CARD_SELECTOR =
-  '.tl-home__card, .tl-home__earned-panel, [class*="-panel"], [class*="-card"]';
+  '[class*="-panel"], [class*="-card"]';
 
 // The themed operator root (token/theme source) and the content region we clip to.
 const ROOT = ".threadline-ui[data-tl-theme]";

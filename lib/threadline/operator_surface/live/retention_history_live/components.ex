@@ -2,70 +2,332 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   defmodule Threadline.OperatorSurface.Live.RetentionHistoryLive.Components do
     @moduledoc false
     use Phoenix.Component
+    alias Threadline.OperatorSurface.Live.EvidenceLive
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
 
-    attr(:retention_summary, :map, required: true)
+    attr(:runs_state, :atom, required: true)
     attr(:retention_actions, :map, required: true)
+    attr(:runs, :any, required: true)
+    attr(:runs_count, :integer, required: true)
+    attr(:default_limit, :integer, required: true)
+    attr(:streamed, :boolean, default: true)
+    attr(:table_id, :string, default: "retention-runs")
+    attr(:static_preview, :boolean, default: false)
+
+    attr(:show_deletion, :boolean,
+      default: true,
+      doc: "Offer to start a cleanup (the button and the failed-row shortcut)"
+    )
+
+    attr(:start_path, :string, default: nil, doc: "Where Start a cleanup leads")
+
+    attr(:window_label, :string,
+      default: nil,
+      doc: "Retention window in plain words, such as `90 days`; nil when unknown"
+    )
+
+    attr(:cleanup_mode, :atom,
+      default: nil,
+      values: [nil, :scheduled, :stopped, :off],
+      doc: "Whether cleanup runs on a schedule, is turned on but not running, or is off"
+    )
+
+    attr(:interval_label, :string,
+      default: nil,
+      doc: "How often scheduled cleanup runs, such as `hour`; only used when scheduled"
+    )
+
+    attr(:next_run_label, :string,
+      default: nil,
+      doc:
+        "When the next scheduled cleanup runs, such as `Today, 3:00 PM UTC`; only used when scheduled"
+    )
+
+    attr(:latest_failure_id, :string,
+      default: nil,
+      doc:
+        "Id of the newest cleanup when it failed, else nil. Only that row shows what to do next."
+    )
+
+    attr(:saved_results, :map,
+      default: nil,
+      doc:
+        "nil hides the section. Otherwise `%{state: :loaded | :empty | :error, rows: [...], more?: boolean}`. The \"See all\" link shows only when `more?` is true."
+    )
+
+    slot(:notice)
+    slot(:refresh_action)
+
+    def retention_page(assigns) do
+      ~H"""
+      <div class="tl-retention-page">
+        <UI.Page.page_header title="Audit cleanup">
+          <:actions :if={@show_deletion and @start_path}>
+            <button :if={@static_preview} type="button" class="tl-button tl-button--primary">Start a cleanup</button>
+            <.link :if={!@static_preview} navigate={@start_path} class="tl-button tl-button--primary">Start a cleanup</.link>
+          </:actions>
+        </UI.Page.page_header>
+
+        <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
+
+        <UI.Data.empty_state
+          :if={@cleanup_mode in [:off, :stopped]}
+          icon={:archive}
+          class="tl-retention-disabled"
+          role="status"
+          data-testid="retention-disabled"
+        >
+          <:title>
+            <%= if @cleanup_mode == :off, do: "Automatic cleanup is off", else: "Automatic cleanup isn't running" %>
+          </:title>
+          <%= if @cleanup_mode == :off do %>
+            Audit history keeps growing until you turn cleanup on in your app configuration.
+          <% else %>
+            Audit history keeps growing until your app starts the cleanup job.
+          <% end %>
+        </UI.Data.empty_state>
+
+        <.settings_section cleanup_mode={@cleanup_mode} window_label={@window_label} interval_label={@interval_label} next_run_label={@next_run_label} table_id={@table_id} />
+
+        <.cleanups_section
+          :if={not (@runs_state == :empty and @cleanup_mode in [:off, :stopped])}
+          runs_state={@runs_state}
+          runs={@runs}
+          runs_count={@runs_count}
+          default_limit={@default_limit}
+          streamed={@streamed}
+          table_id={@table_id}
+          latest_failure_id={@latest_failure_id}
+          next_run_label={@next_run_label}
+          show_deletion={@show_deletion}
+          start_path={@start_path}
+          static_preview={@static_preview}
+          refresh_action={@refresh_action}
+        />
+
+        <.evidence_section
+          :if={@saved_results && @saved_results.state != :empty}
+          saved_results={@saved_results}
+          retention_actions={@retention_actions}
+          static_preview={@static_preview}
+          table_id={@table_id}
+        />
+      </div>
+      """
+    end
+
+    attr(:preview, :map, default: nil)
+    attr(:preview_state, :atom, required: true)
+    attr(:history_path, :string, required: true)
+    attr(:static_preview, :boolean, default: false)
+    attr(:window_label, :string, default: nil)
+    slot(:notice)
+    slot(:preview_action)
+    slot(:review_action)
+
+    @doc "Its own screen: estimate what a cleanup would delete, then confirm to run it."
+    def start_cleanup_page(assigns) do
+      ~H"""
+      <div class="tl-retention-page">
+        <UI.Page.page_header
+          title="Start a cleanup"
+          breadcrumbs={[%{label: "Audit cleanup", href: @history_path, inert: @static_preview}, %{label: "Start a cleanup"}]}
+        >
+          <:lede>
+            <span data-testid="retention-scope">Deletes audit history older than {@window_label || "your retention period"} for all tenants. Estimate first, then confirm.</span>
+          </:lede>
+        </UI.Page.page_header>
+
+        <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
+
+        <div class="tl-retention-section tl-retention-section--deletion">
+          <div :if={@preview_state != :ready and @preview_action != []} class="tl-page__actions">{render_slot(@preview_action)}</div>
+          <.retention_preview preview={@preview} state={@preview_state} />
+          <div :if={@preview_state == :ready and @review_action != []} class="tl-page__actions">{render_slot(@review_action)}</div>
+        </div>
+      </div>
+      """
+    end
+
+    attr(:cleanup_mode, :atom, default: nil)
+    attr(:window_label, :string, default: nil)
+    attr(:interval_label, :string, default: nil)
+    attr(:next_run_label, :string, default: nil)
+    attr(:table_id, :string, required: true)
+
+    defp settings_section(assigns) do
+      ~H"""
+        <section :if={@cleanup_mode == :scheduled or (is_nil(@cleanup_mode) and @window_label)} class="tl-retention-section" aria-labelledby={"#{@table_id}-settings-title"}>
+          <div class="tl-retention-section__header">
+            <div>
+              <h2 id={"#{@table_id}-settings-title"} class="tl-retention-section__title">Settings</h2>
+              <p class="tl-retention-section__description">Set in your app's configuration.</p>
+            </div>
+          </div>
+          <UI.Display.kv data-testid="retention-settings">
+            <:item :if={@cleanup_mode == :scheduled} key="Automatic cleanup">
+              <span class="tl-chip tl-chip--success">On</span>
+            </:item>
+            <:item :if={@window_label} key="Keeps history for">{@window_label}</:item>
+            <:item :if={@cleanup_mode == :scheduled and @interval_label} key="Runs">
+              Every {@interval_label}
+            </:item>
+            <:item :if={@cleanup_mode == :scheduled and @next_run_label} key="Next cleanup">
+              {@next_run_label}
+            </:item>
+          </UI.Display.kv>
+        </section>
+      """
+    end
+
+    attr(:runs_state, :atom, required: true)
+    attr(:runs, :any, required: true)
+    attr(:runs_count, :integer, required: true)
+    attr(:default_limit, :integer, required: true)
+    attr(:streamed, :boolean, required: true)
+    attr(:table_id, :string, required: true)
+    attr(:latest_failure_id, :string, default: nil)
+    attr(:next_run_label, :string, default: nil)
+    attr(:show_deletion, :boolean, default: false)
+    attr(:start_path, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
+    attr(:refresh_action, :list, default: [])
+
+    defp cleanups_section(assigns) do
+      ~H"""
+        <section
+          class="tl-retention-section"
+          aria-labelledby={"#{@table_id}-history-title"}
+        >
+          <div class="tl-retention-section__header">
+            <div>
+              <h2 id={"#{@table_id}-history-title"} class="tl-retention-section__title">Recent cleanups</h2>
+              <p class="tl-retention-section__description">Logged by Threadline each time a cleanup runs.</p>
+            </div>
+          </div>
+          <%= case @runs_state do %>
+            <% :loading -> %>
+              <UI.Data.loading_state>Loading cleanup history…</UI.Data.loading_state>
+            <% :error -> %>
+              <UI.Data.error_state>
+                <:title>Cleanup history could not be loaded</:title>
+                Refresh to check the saved results.
+                <:actions :if={@refresh_action != []}>{render_slot(@refresh_action)}</:actions>
+              </UI.Data.error_state>
+            <% :empty -> %>
+              <UI.Data.empty_state variant="never" role="status">
+                <:title>No cleanups recorded</:title>
+                Scheduled and manually started cleanups will appear here.
+              </UI.Data.empty_state>
+            <% :loaded -> %>
+              <.run_history
+                runs={@runs}
+                runs_count={@runs_count}
+                default_limit={@default_limit}
+                streamed={@streamed}
+                table_id={@table_id}
+                latest_failure_id={@latest_failure_id}
+                next_run_label={@next_run_label}
+                show_deletion={@show_deletion}
+                start_path={@start_path}
+                static_preview={@static_preview}
+              />
+          <% end %>
+        </section>
+      """
+    end
+
+    attr(:saved_results, :map, required: true)
+    attr(:retention_actions, :map, required: true)
+    attr(:static_preview, :boolean, default: false)
+    attr(:table_id, :string, required: true)
+
+    defp evidence_section(assigns) do
+      ~H"""
+        <section class="tl-retention-section" aria-labelledby={"#{@table_id}-saved-title"}>
+          <div class="tl-retention-section__header">
+            <div>
+              <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Cleanup evidence</h2>
+              <p :if={@saved_results.state == :loaded} class="tl-retention-section__description">
+                Recorded by your app, separate from the cleanup log.
+              </p>
+            </div>
+            <UI.Actions.link
+              :if={@retention_actions.evidence_path && Map.get(@saved_results, :more?, false)}
+              navigate={@retention_actions.evidence_path}
+              inert={@static_preview}
+            >
+              See all cleanup evidence
+            </UI.Actions.link>
+          </div>
+          <%= case @saved_results.state do %>
+            <% :loaded -> %>
+              <div class="tl-table-wrap" data-testid="retention-saved-results">
+                <UI.Data.data_table
+                  class="tl-table--retention tl-table--compact tl-table--sticky"
+                  rows={@saved_results.rows}
+                  row_id={fn row -> "retention-saved-#{row.id}" end}
+                >
+                  <:col :let={row} label="Recorded">
+                    <time datetime={Presentation.exact_time(row.recorded_at)} title={Presentation.exact_time(row.recorded_at)}>
+                      {Presentation.human_time(row.recorded_at)}
+                    </time>
+                  </:col>
+                  <:col :let={row} label="Outcome">
+                    <span class={["tl-chip", Presentation.status_modifier(row.summary_status)]}>{Presentation.status_label(row.summary_status)}</span>
+                  </:col>
+                  <:col :let={row} label="Reference">
+                    <UI.Display.ref
+                      value={row.subject_ref}
+                      display_value={EvidenceLive.reference_label(row.subject_ref)}
+                      title={row.subject_ref_json}
+                      inline
+                      copy_label="Copy reference"
+                    />
+                  </:col>
+                  <:action :let={row}>
+                    <UI.Actions.link
+                      :if={@retention_actions.evidence_path}
+                      navigate={saved_result_path(@retention_actions.evidence_path, row)}
+                      inert={@static_preview}
+                      aria-label={"View evidence for #{EvidenceLive.reference_label(row.subject_ref)}"}
+                    >
+                      View evidence
+                    </UI.Actions.link>
+                  </:action>
+                </UI.Data.data_table>
+              </div>
+            <% :error -> %>
+              <UI.Data.error_state>
+                <:title>Cleanup evidence could not be loaded</:title>
+                Refresh to try again.
+              </UI.Data.error_state>
+          <% end %>
+        </section>
+      """
+    end
+
     attr(:runs, :any, required: true)
     attr(:runs_count, :integer, required: true)
     attr(:default_limit, :integer, required: true)
 
     attr(:streamed, :boolean, default: true)
     attr(:table_id, :string, default: "retention-runs")
+    attr(:latest_failure_id, :string, default: nil)
+    attr(:next_run_label, :string, default: nil)
+    attr(:show_deletion, :boolean, default: false)
+    attr(:start_path, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
 
     def run_history(assigns) do
       ~H"""
-              <section class="tl-summary-grid" aria-label="Retention window health">
-                <div class="tl-card--metric">
-                  <span class="tl-card__metric-label">Latest run</span>
-                  <strong class="tl-card__metric"><%= @retention_summary.latest_status %></strong>
-                </div>
-                <div class="tl-card--metric">
-                  <span class="tl-card__metric-label">Latest completed run</span>
-                  <strong class="tl-card__metric"><%= @retention_summary.latest_completed %></strong>
-                </div>
-                <div class="tl-card--metric">
-                  <span class="tl-card__metric-label">Recorded rows deleted in finished runs</span>
-                  <strong class="tl-card__metric"><%= if is_nil(@retention_summary.total_deleted), do: "Not recorded", else: @retention_summary.total_deleted %></strong>
-                  <p class="tl-hint">Active runs are excluded. Failed-run counts are last recorded checkpoints and may be incomplete.</p>
-                  <p :if={@retention_summary.missing_deletion_counts > 0 and not is_nil(@retention_summary.total_deleted)} class="tl-hint" data-testid="retention-missing-count-note">
-                    Known recorded counts only; <%= @retention_summary.missing_deletion_counts %> <%= if @retention_summary.missing_deletion_counts == 1, do: "run has", else: "runs have" %> no deletion count.
-                  </p>
-                </div>
-                <div class="tl-card--metric" data-status={if @retention_summary.failure_count > 0, do: "danger"}>
-                  <span class="tl-card__metric-label">Failures</span>
-                  <strong class="tl-card__metric">
-                    <%= if @retention_summary.first_failed_dom_id do %>
-                      <a href={"##{@retention_summary.first_failed_dom_id}"} class="tl-link tl-link--deep"><%= @retention_summary.failure_count %></a>
-                    <% else %>
-                      <%= @retention_summary.failure_count %>
-                    <% end %>
-                  </strong>
-                </div>
-              </section>
-
-              <%!-- Signal-to-chrome rule: no status alert and no
-              "destructive action" self-label here. The stat cards above already carry
-              latest status + failure count (with a danger state and a deep link), and
-              the type-to-confirm prune modal delivers the destructive warning at the
-              point of action — restating either as banner prose is chrome. --%>
-
-
-              <%!-- Retention is a recent-only, low-volume view, not a keyset pager.
-                    Report the actual rendered count
-                    (never over-claim against a short table) and, when the cap is hit,
-                    interpolate the real @default_limit rather than a hardcoded literal. --%>
-              <p class="tl-status" role="status" aria-live="polite">
-                <%= if @runs_count >= @default_limit do %>
-                  Showing the most recent <%= @default_limit %> retention runs (newest first).
-                <% else %>
-                  Showing the most recent <%= @runs_count %> <%= if @runs_count == 1, do: "retention run", else: "retention runs" %> (newest first).
-                <% end %>
+              <p :if={@runs_count >= @default_limit} class="tl-hint tl-retention-run-count">
+                Showing the latest <%= @default_limit %> cleanups.
               </p>
               <div class="tl-table-wrap" data-testid="retention-runs-table">
                 <UI.Data.data_table
-                  class="tl-table--retention tl-table--compact tl-table--sticky"
+                  class="tl-table--retention tl-table--retention-runs tl-table--compact tl-table--sticky"
                   rows={if @streamed, do: nil, else: @runs}
                   stream={if @streamed, do: @runs, else: nil}
                   tbody_id={@table_id}
@@ -73,38 +335,58 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   row_status={fn {_dom_id, run} -> run.status end}
                   data-testid="retention-runs-table-el"
                 >
-                  <:col :let={{_dom_id, run}} label="Run">
-                    <UI.Display.ref value={"retention_run/#{run.id}"} kind="actor" copy_label="Copy retention run id" />
-                  </:col>
-                  <:col :let={{_dom_id, run}} label="Status">
-                    <span class={["tl-chip", Presentation.status_modifier(run.status)]}><%= Presentation.status_label(run.status) %></span>
-                  </:col>
-                  <:col :let={{_dom_id, run}} label="Deleted Rows"><%= count_label(run) %></:col>
-                  <:col :let={{_dom_id, run}} label="Duration"><%= duration_label(run.duration_ms) %></:col>
-                  <:col :let={{_dom_id, run}} label="Outcome">
-                    <%= if run.status == "failed" do %>
-                      <span class="tl-retention-failure">
-                        <%= failure_summary(run) %>
-                      </span>
-                    <% else %>
-                      <span class="tl-muted">No additional outcome details</span>
-                    <% end %>
-                  </:col>
-                  <:col :let={{_dom_id, run}} label="Date">
+                  <:col :let={{_dom_id, run}} label="Started">
                     <%= if run.started_at do %>
                       <time datetime={Presentation.exact_time(run.started_at)} title={Presentation.exact_time(run.started_at)}>
-                        <%= Presentation.human_time(run.started_at) %>
+                        {Presentation.human_time(run.started_at)}
                       </time>
                     <% else %>
                       <span class="tl-muted">No start time recorded</span>
                     <% end %>
                   </:col>
-                  <:action :let={{_dom_id, _run}}>
-                    <.link :if={@retention_actions.evidence_path} navigate={@retention_actions.evidence_path} class="tl-button tl-button--compact tl-button--secondary">
-                      <Threadline.OperatorSurface.Components.Icon.icon name={:evidence} class="tl-button__icon" />
-                      Review evidence
-                    </.link>
-                  </:action>
+                  <:col :let={{_dom_id, run}} label="Status">
+                    <div class="tl-retention-status">
+                      <span class={["tl-chip", Presentation.status_modifier(run.status)]}>{Presentation.status_label(run.status)}</span>
+                      <span :if={run.status == "failed"} class="tl-hint">{failure_summary(run)}</span>
+                      <span :if={run.status == "failed" and run.id == @latest_failure_id} class="tl-hint tl-retention-follow-up">
+                        {failure_follow_up(run, @next_run_label)}
+                      </span>
+                      <% again? = run.status == "failed" and run.id == @latest_failure_id and @show_deletion and @start_path && retryable?(run) %>
+                      <button :if={again? and @static_preview} type="button" class="tl-button tl-button--secondary tl-button--compact">Run cleanup again</button>
+                      <.link :if={again? and !@static_preview} navigate={@start_path} class="tl-button tl-button--secondary tl-button--compact">Run cleanup again</.link>
+                    </div>
+                  </:col>
+                  <:col :let={{_dom_id, run}} label="Rows deleted">
+                    <%= if is_nil(run.deleted_count) and run.status not in ["pending", "queued"] do %>
+                      <span class="tl-muted">Not recorded</span>
+                    <% else %>
+                      {count_label(run)}
+                    <% end %>
+                  </:col>
+                  <:col :let={{_dom_id, run}} label="Deleted before">
+                    <%= if run.cutoff_at do %>
+                      <time datetime={Presentation.exact_time(run.cutoff_at)} title={Presentation.exact_time(run.cutoff_at)}>
+                        {cutoff_date_label(run)}
+                      </time>
+                    <% else %>
+                      <span class="tl-muted">Not recorded</span>
+                    <% end %>
+                  </:col>
+                  <:col :let={{_dom_id, run}} label="Started by">
+                    <%= if started_by = started_by_label(run) do %>
+                      {started_by}
+                    <% else %>
+                      <span class="tl-muted">Not recorded</span>
+                    <% end %>
+                  </:col>
+                  <:col :let={{_dom_id, run}} label="Cleanup ID">
+                    <UI.Display.ref
+                      value={"retention_run/#{run.id}"}
+                      display_value={Presentation.truncate_middle(run.id, 24)}
+                      inline
+                      copy_label="Copy cleanup ID"
+                    />
+                  </:col>
                 </UI.Data.data_table>
               </div>
       """
@@ -115,49 +397,69 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def retention_preview(assigns) do
       ~H"""
-      <p :if={@state == :loading} role="status">Previewing retention estimates…</p>
-      <p :if={@state == :error} class="tl-alert tl-alert--error" role="alert">Retention preview is unavailable. No counts are shown and a prune cannot be started from this view. Refresh the history and try the preview again; if it keeps failing, contact your administrator.</p>
-      <section :if={@state == :ready and @preview} class="tl-card" data-testid="retention-preview" aria-label="Retention preview">
-        <h2 class="tl-card__title">Retention preview</h2>
-        <dl>
-          <dt>Estimated AuditChange candidates</dt><dd><%= @preview.result.deleted_changes %></dd>
-          <dt>Estimated empty AuditTransaction candidates</dt>
-          <dd :if={@preview.policy.delete_empty_transactions}><%= @preview.result.deleted_transactions %></dd>
-          <dd :if={not @preview.policy.delete_empty_transactions}>Empty-transaction cleanup is disabled, so empty AuditTransaction candidates are not included in this estimate.</dd>
-        </dl>
-        <p>Preview generated at <time datetime={DateTime.to_iso8601(@preview.generated_at)}><%= Calendar.strftime(@preview.generated_at, "%Y-%m-%d %H:%M:%S.%f") %> UTC</time>.</p>
-        <p>All eligible history in the worker's configured Threadline audit store is included. The current user or tenant scope does not narrow this estimate.</p>
-        <p>These counts are sequential estimates, not a snapshot. History and settings may change before the run. The worker recomputes its cutoff later; batch limits apply to the run, not these counts. Actual removals may differ.</p>
-      </section>
+      <p :if={@state == :loading} class="tl-hint" role="status">Estimating deletions…</p>
+      <UI.Display.alert :if={@state == :error} variant="error">
+        Deletion estimate is unavailable. Try the preview again or contact your administrator if it keeps failing.
+      </UI.Display.alert>
+      <p :if={@state == :ready and @preview} class="tl-retention-estimate" data-testid="retention-preview">
+        Estimated audit changes to delete: <strong>{@preview.result.deleted_changes}</strong>
+      </p>
       """
     end
 
-    defp safe_failure_category("prune_error"), do: "prune error"
-    defp safe_failure_category("invalid_policy"), do: "invalid policy"
-    defp safe_failure_category("disabled"), do: "policy disabled"
-    defp safe_failure_category("Abandoned"), do: "abandoned"
-    defp safe_failure_category(_), do: "prune error"
+    # Opens one saved result in Evidence. The base path already selects the subject.
+    defp saved_result_path(evidence_path, row) do
+      separator = if String.contains?(evidence_path, "?"), do: "&", else: "?"
 
-    defp failure_summary(run) do
-      outcome =
-        if is_nil(run.deleted_count) do
-          "No deletion count was recorded before this failure."
-        else
-          noun = if run.deleted_count == 1, do: "row", else: "rows"
-
-          "Last recorded count: #{run.deleted_count} #{noun}. Counts from failed runs may be incomplete."
-        end
-
-      "Retention prune failed (#{safe_failure_category(run.error_message)}). #{outcome} Review this run and resolve the reported category before starting another prune."
+      evidence_path <>
+        separator <> URI.encode_query(%{"subject_ref_json" => row.subject_ref_json})
     end
+
+    defp safe_failure_category("prune_error"), do: "error while deleting"
+    defp safe_failure_category("invalid_policy"), do: "invalid retention settings"
+    defp safe_failure_category("disabled"), do: "cleanup was off"
+    defp safe_failure_category("Abandoned"), do: "interrupted"
+    defp safe_failure_category(_), do: "error while deleting"
+
+    defp started_by_label(%{origin: "scheduled"}), do: "Automatic"
+
+    defp started_by_label(%{origin: "manual", actor_ref: %{type: type, id: id}})
+         when not is_nil(id),
+         do: "#{type}/#{id}"
+
+    defp started_by_label(%{origin: "manual"}), do: "Manual"
+    defp started_by_label(_run), do: nil
+
+    # Date only: the exact time is in the tooltip. The year shows only when it
+    # differs from the year the cleanup ran, so recent rows stay short.
+    defp cutoff_date_label(%{cutoff_at: cutoff, started_at: %DateTime{} = started})
+         when started.year == cutoff.year,
+         do: Calendar.strftime(cutoff, "%b %-d")
+
+    defp cutoff_date_label(%{cutoff_at: cutoff}), do: Calendar.strftime(cutoff, "%b %-d, %Y")
+
+    defp failure_summary(run), do: "Couldn’t finish: #{safe_failure_category(run.error_message)}."
+
+    # What the operator can do next. Batches delete independently, so rows removed
+    # before a failure stay deleted and the next cleanup continues from there.
+    # What the person looking at the newest failed row can do about it.
+    defp failure_follow_up(%{error_message: "invalid_policy"}, _next),
+      do: "Ask your developers to fix the retention settings."
+
+    defp failure_follow_up(%{error_message: "disabled"}, _next),
+      do: "Ask your developers to turn cleanup on."
+
+    defp failure_follow_up(_run, nil), do: "The next cleanup continues from here."
+    defp failure_follow_up(_run, next), do: "Next cleanup #{next} continues from here."
+
+    defp retryable?(%{error_message: category}),
+      do: category not in ["invalid_policy", "disabled"]
 
     defp count_label(%{status: status}) when status in ["pending", "queued"], do: "Not started"
     defp count_label(%{deleted_count: nil}), do: "No deletion count recorded"
     defp count_label(%{status: "running", deleted_count: count}), do: "#{count} recorded so far"
-    defp count_label(%{status: "failed", deleted_count: count}), do: "#{count} last recorded"
+    defp count_label(%{status: "failed", deleted_count: 0}), do: "0"
+    defp count_label(%{status: "failed", deleted_count: count}), do: "#{count} before it stopped"
     defp count_label(%{deleted_count: count}), do: count
-
-    defp duration_label(nil), do: "No duration recorded"
-    defp duration_label(value), do: "#{value}ms"
   end
 end

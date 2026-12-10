@@ -12,28 +12,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:policy_enabled, :boolean, default: false)
     attr(:evidence_enabled, :boolean, default: false)
     attr(:exports_enabled, :boolean, default: false)
+    attr(:theme_picker_enabled, :boolean, default: true)
+    attr(:static_preview, :boolean, default: false)
+    attr(:id_prefix, :string, default: "tl")
     attr(:current, :atom, default: nil)
     attr(:scoped, :boolean, default: false)
+    attr(:scope, :any, default: nil)
     attr(:theme, :string, default: "dark")
 
     def surface_header(assigns) do
+      {scope_label, scope_description} = scope_copy(assigns[:scope])
+
+      assigns =
+        assigns
+        |> assign(:scope_label, scope_label)
+        |> assign(:scope_description, scope_description)
+
       ~H"""
-      <a class="tl-skip-link" href="#tl-main">Skip to main content</a>
+      <a class="tl-skip-link" href={"##{@id_prefix}-main"}>Skip to main content</a>
       <header class="tl-topbar" data-testid="operator-header">
-        <a class="tl-topbar__brand" href={@base_path || "#"} aria-label="Threadline Admin home">
+        <a class="tl-topbar__brand" href={timeline_path(@base_path)} inert={@static_preview} aria-label="Threadline Admin home">
           <Threadline.OperatorSurface.Components.Logo.compact />
         </a>
         <div class="tl-topbar__status">
         <span
           :if={@scoped}
-          class="tl-chip tl-chip--info"
+          class="tl-topbar__scope"
           data-testid="operator-scope"
-          title="Results are limited to the records you are authorized to see."
-        >Scoped view</span>
+          title={@scope_description}
+        ><%= @scope_label %></span>
         <%= if @coverage_enabled do %>
           <a
             class={["tl-chip", if(@error || not last_checked?(@coverage) || coverage_count(@coverage, :uncovered_count) > 0, do: "tl-chip--warning", else: "tl-chip--muted")]}
             href={coverage_href(@base_path, @coverage_schema)}
+            inert={@static_preview}
             data-testid="coverage-status"
             data-coverage-schema={@coverage_schema}
             title={if @coverage_schema, do: "Coverage scope: schema #{@coverage_schema}. Other schemas were not inspected.", else: "No selected-schema coverage inspection is confirmed."}
@@ -48,47 +60,39 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       </header>
       <nav class="tl-shell-nav" data-testid="operator-nav-shell" aria-label="Audit navigation">
         <details class="tl-shell-nav__disclosure">
-          <summary class="tl-shell-nav__toggle" aria-controls="tl-shell-nav-panel">Audit navigation</summary>
+          <summary class="tl-shell-nav__toggle" aria-controls={"#{@id_prefix}-shell-nav-panel"}>Audit navigation</summary>
         </details>
-        <div id="tl-shell-nav-panel" class="tl-shell-nav__panel">
-          <div class="tl-shell-nav__overview">
-            <.nav_link
-              href={home_path(@base_path)}
-              current={@current}
-              page={:start}
-              test_id="operator-nav-overview"
-            >Overview</.nav_link>
-          </div>
+        <div id={"#{@id_prefix}-shell-nav-panel"} class="tl-shell-nav__panel">
           <section
             class="tl-shell-nav__group"
-            aria-labelledby="tl-shell-nav-find"
+            aria-labelledby={"#{@id_prefix}-shell-nav-find"}
             data-testid="operator-nav-group-investigate"
           >
-            <h2 id="tl-shell-nav-find" class="tl-shell-nav__label">Investigate</h2>
-            <.nav_link href={timeline_path(@base_path)} current={@current} page={:timeline}>Timeline</.nav_link>
+            <h2 id={"#{@id_prefix}-shell-nav-find"} class="tl-shell-nav__label">Investigate</h2>
+            <.nav_link href={timeline_path(@base_path)} inert={@static_preview} current={@current} page={:timeline}>Timeline</.nav_link>
           </section>
           <section
             :if={@coverage_enabled}
             class="tl-shell-nav__group"
-            aria-labelledby="tl-shell-nav-verify"
+            aria-labelledby={"#{@id_prefix}-shell-nav-verify"}
             data-testid="operator-nav-group-readiness"
           >
-            <h2 id="tl-shell-nav-verify" class="tl-shell-nav__label">Audit readiness</h2>
-            <.nav_link href={"#{@base_path}/coverage"} current={@current} page={:coverage}>Coverage</.nav_link>
+            <h2 id={"#{@id_prefix}-shell-nav-verify"} class="tl-shell-nav__label">Audit readiness</h2>
+            <.nav_link href={"#{@base_path}/coverage"} inert={@static_preview} current={@current} page={:coverage}>Coverage</.nav_link>
           </section>
           <section
             :if={@evidence_enabled or @policy_enabled or @exports_enabled}
             class="tl-shell-nav__group"
-            aria-labelledby="tl-shell-nav-prove"
+            aria-labelledby={"#{@id_prefix}-shell-nav-prove"}
             data-testid="operator-nav-group-evidence"
           >
-            <h2 id="tl-shell-nav-prove" class="tl-shell-nav__label">Evidence & exports</h2>
-            <.nav_link :if={@evidence_enabled} href={"#{@base_path}/evidence"} current={@current} page={:evidence}>Evidence</.nav_link>
-            <.nav_link :if={@policy_enabled} href={"#{@base_path}/policy/redaction"} current={@current} page={:policy}>Redaction</.nav_link>
-            <.nav_link :if={@policy_enabled} href={"#{@base_path}/policy/retention"} current={@current} page={:retention}>Retention</.nav_link>
-            <.nav_link :if={@exports_enabled} href={"#{@base_path}/exports"} current={@current} page={:exports}>Exports</.nav_link>
+            <h2 id={"#{@id_prefix}-shell-nav-prove"} class="tl-shell-nav__label">Evidence & exports</h2>
+            <.nav_link :if={@evidence_enabled} href={"#{@base_path}/evidence"} inert={@static_preview} current={@current} page={:evidence}>Evidence</.nav_link>
+            <.nav_link :if={@policy_enabled} href={"#{@base_path}/policy/redaction"} inert={@static_preview} current={@current} page={:policy}>Redaction</.nav_link>
+            <.nav_link :if={@policy_enabled} href={"#{@base_path}/policy/retention"} inert={@static_preview} current={@current} page={:retention}>Audit cleanup</.nav_link>
+            <.nav_link :if={@exports_enabled} href={"#{@base_path}/exports"} inert={@static_preview} current={@current} page={:exports}>Exports</.nav_link>
           </section>
-          <.theme_picker base_path={@base_path} theme={@theme} />
+          <.theme_picker :if={@theme_picker_enabled} base_path={@base_path} theme={@theme} id_prefix={@id_prefix} />
         </div>
       </nav>
       """
@@ -96,18 +100,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:base_path, :string, required: true)
     attr(:theme, :string, required: true)
+    attr(:id_prefix, :string, default: "tl")
 
     defp theme_picker(assigns) do
       ~H"""
           <section
             class="tl-shell-nav__group tl-theme-picker"
-            aria-labelledby="tl-shell-nav-theme"
+            aria-labelledby={"#{@id_prefix}-shell-nav-theme"}
             data-testid="operator-nav-group-theme"
           >
             <form action={"#{@base_path}/theme"} method="post" class="tl-theme-picker__form">
               <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
               <fieldset class="tl-theme-picker__options">
-                <legend id="tl-shell-nav-theme" class="tl-shell-nav__label">Theme</legend>
+                <legend id={"#{@id_prefix}-shell-nav-theme"} class="tl-shell-nav__label">Theme</legend>
                 <button
                   class="tl-theme-picker__option"
                   type="submit"
@@ -157,12 +162,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:current, :atom, default: nil)
     attr(:page, :atom, required: true)
     attr(:test_id, :string, default: nil)
+    attr(:inert, :boolean, default: false)
     slot(:inner_block, required: true)
 
     defp nav_link(assigns) do
       ~H"""
       <a
         href={@href || "#"}
+        inert={@inert}
         class={["tl-shell-nav__item", @current == @page && "tl-shell-nav__item--active"]}
         aria-current={if @current == @page, do: "page", else: nil}
         data-testid={@test_id || "operator-nav-#{@page}"}
@@ -171,9 +178,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       </a>
       """
     end
-
-    defp home_path(base_path) when is_binary(base_path), do: base_path
-    defp home_path(_), do: "#"
 
     defp timeline_path(base_path) when is_binary(base_path), do: "#{base_path}/timeline"
     defp timeline_path(_), do: "#"
@@ -213,5 +217,22 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp last_checked?(%{last_checked_at: %DateTime{}}), do: true
     defp last_checked?(_), do: false
+
+    defp scope_copy(%{access: :support_read_only}) do
+      {
+        "Read-only support access",
+        "You can view audit history for records in your organization. Admin-only areas such as Coverage, Evidence, Redaction, Retention, and Exports are hidden for this account."
+      }
+    end
+
+    defp scope_copy(%{"access" => "support_read_only"}),
+      do: scope_copy(%{access: :support_read_only})
+
+    defp scope_copy(_scope) do
+      {
+        "Scoped access",
+        "Your host application restricts which audit records this account can view."
+      }
+    end
   end
 end

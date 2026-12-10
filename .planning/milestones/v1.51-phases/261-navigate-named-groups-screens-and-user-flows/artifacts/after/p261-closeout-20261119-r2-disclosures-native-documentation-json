@@ -1,0 +1,6 @@
+{
+  "route": "/dev/storybook/components/guides/overlays",
+  "purpose": "Overlay component directory",
+  "text": "Open one production component at a time. Each component story owns its variations, fixture notes, and local preview controls:\n\nToast\nReconnect Banner\nTooltip\nPopover\nDropdown\nAccordion\nModal\nDrawer\n\nTabs and Segmented Control are page controls with their own focused stories: Tabs and Segmented Control.\n\nStorybook documentation only. These static component previews use deterministic Storybook content. They do not establish mounted authorization, keyboard focus lifecycle, host routing, refresh, exports, or mutations.",
+  "threadlinePreviewCount": 0
+}

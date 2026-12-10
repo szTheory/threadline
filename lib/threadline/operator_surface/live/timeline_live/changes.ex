@@ -11,89 +11,82 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:changes, :any, required: true)
     attr(:cursor, :any, default: nil)
     attr(:base_path, :string, required: true)
-    attr(:timeline_path, :string, required: true)
-    attr(:schemas, :map, default: nil)
     attr(:filters_raw, :map, default: %{})
     attr(:filter_query, :string, default: "")
+    attr(:static_preview, :boolean, default: false)
+    attr(:preview_transaction_path, :string, default: nil)
+    attr(:preview_transaction_links, :boolean, default: false)
+    attr(:id, :string, default: "timeline-rows")
 
     def change_list(assigns) do
       ~H"""
-      <section class="tl-change-list" id="timeline-rows" phx-update="stream"
+      <section class="tl-change-list tl-timeline-results" id={@id} phx-update="stream"
                phx-viewport-bottom={@cursor && "next-page"}
                data-testid="operator-timeline">
-        <div :for={{dom_id, change} <- @changes} id={dom_id} class={["tl-change", Helpers.op_row_modifier(change.op)]} data-testid="timeline-row">
+        <div :for={{dom_id, change} <- @changes} id={dom_id} class="tl-change tl-timeline-row" data-testid="timeline-row">
+          <% transaction_path = transaction_link_path(assigns, change.transaction_id) %>
+          <% transaction_inert? = @static_preview and is_nil(@preview_transaction_path) %>
           <div class="tl-change__summary">
+            <% actor = Helpers.actor_ref(change) %>
             <div class="tl-change__meta">
               <span class={["tl-change__op", Presentation.operation_modifier(change.op)]}><%= Presentation.operation_label(change.op) %></span>
-              <span
-                class="tl-change__table tl-secondary-ref"
-                title={Helpers.table_ref(change).title}
-                data-tl-copy={Helpers.table_ref(change).title}
-              >
-                <%= Helpers.table_ref(change).visible %>
-              </span>
-              <span
-                :if={Threadline.OperatorSurface.Script.enabled?()}
-                class="tl-copy-status"
-                data-tl-copy-status
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-              ></span>
+              <UI.Display.ref value={Helpers.table_ref(change).title} kind="table" class="tl-change__table" copy_label="Copy table name" inline />
               <time class="tl-change__time" datetime={Presentation.exact_time(change.captured_at)} title={Presentation.exact_time(change.captured_at)}>
                 <%= Presentation.human_time(change.captured_at) %>
               </time>
             </div>
-            <div class="tl-meta">
-              <span>
-                Actor
-                <%= if Helpers.actor_label(change) != "unknown" do %>
-                  <UI.Display.ref value={Helpers.actor_label(change)} kind="actor" copy_label="Copy actor ref" />
-                  <a
-                    :if={path = Helpers.actor_path(@base_path, change)}
-                    href={path}
-                    class="tl-link tl-link--deep"
-                    title="View actor activity"
-                  >
-                    <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
-                    Actor timeline
-                  </a>
-                <% else %>
-                  <code><%= Helpers.actor_label(change) %></code>
+            <dl class="tl-timeline-row__actor">
+              <dt class={if match?({"user", _}, actor), do: "tl-sr-only"}>{actor_type_label(actor)}</dt>
+              <dd>
+                <%= case actor do %>
+                  <% {kind, actor_id} when is_binary(actor_id) -> %>
+                    <UI.Display.ref value={"#{kind}/#{actor_id}"} display_value={actor_id} kind="actor" copy_label="Copy actor ref" inline />
+                  <% {"anonymous", nil} -> %>
+                    <span>Anonymous</span>
+                  <% nil -> %>
+                    <span>Unknown</span>
                 <% end %>
-              </span>
-              <span :if={Helpers.correlation_id(change)}>
-                Correlation
-                <UI.Display.ref value={Helpers.correlation_id(change)} kind="correlation" copy_label="Copy correlation id" />
-                <a href={Helpers.correlation_path(@timeline_path, Helpers.correlation_id(change))} class="tl-link tl-link--deep" title="View correlated changes in Timeline">
-                  <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
-                  Timeline
-                </a>
-              </span>
-              <span :if={row_id = Helpers.routeable_row_ref(change)}>
-                Row
-                <UI.Display.ref value={row_id} kind="uuid" copy_label="Copy row id" />
-              </span>
-            </div>
-            <div class="tl-change__actions">
-              <a href={Helpers.transaction_path(@base_path, change.transaction_id, @filters_raw, @filter_query == "from=")} class="tl-button tl-button--compact tl-button--secondary" data-testid="transaction-link">
-                <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
-                Open transaction
-              </a>
-              <a
-                :if={row_history_path = Helpers.safe_row_history_path(@base_path, change, @schemas, @filters_raw, @filter_query == "from=")}
-                href={row_history_path}
-                class="tl-button tl-button--compact tl-button--secondary"
-                data-testid="timeline-row-history-link"
-              >
-                <Threadline.OperatorSurface.Components.Icon.icon name={:history} class="tl-button__icon" />
-                Row history
-              </a>
-            </div>
+              </dd>
+            </dl>
+            <a
+              :if={transaction_path}
+              href={transaction_path}
+              inert={transaction_inert?}
+              class="tl-timeline-row__transaction"
+              aria-label="Open transaction"
+              title="Open transaction"
+              data-tl-row-transaction={!transaction_inert?}
+              data-testid="transaction-link"
+            >
+              <Threadline.OperatorSurface.Components.Icon.icon name={:chevron_right} class="tl-button__icon" />
+            </a>
           </div>
         </div>
       </section>
       """
     end
+
+    defp transaction_link_path(_assigns, nil), do: nil
+
+    defp transaction_link_path(%{static_preview: true, preview_transaction_path: path}, _id)
+         when is_binary(path),
+         do: path
+
+    defp transaction_link_path(%{static_preview: true, preview_transaction_links: false}, _id),
+      do: nil
+
+    defp transaction_link_path(assigns, id),
+      do:
+        Helpers.transaction_path(
+          assigns.base_path,
+          id,
+          assigns.filters_raw,
+          assigns.filter_query == "from="
+        )
+
+    defp actor_type_label({kind, id}) when is_binary(id),
+      do: kind |> String.replace("_", " ") |> String.capitalize()
+
+    defp actor_type_label(_), do: "Actor"
   end
 end

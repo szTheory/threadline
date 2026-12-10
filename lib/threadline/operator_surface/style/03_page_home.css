@@ -14,13 +14,6 @@
     padding-bottom: 0;
   }
 
-  /* Operator Home — task launcher (surface root). */
-  .tl-home {
-    max-width: 1000px;
-    margin: 0 auto;
-    justify-self: center;
-  }
-
   .tl-home__hero {
     padding: var(--tl-space-6) 0 var(--tl-space-4);
   }
@@ -42,220 +35,6 @@
     line-height: var(--tl-line-body);
   }
 
-  .tl-home__health {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--tl-space-2);
-    margin: var(--tl-space-5) 0 0;
-  }
-
-  .tl-home__health-label {
-    font-family: var(--tl-font-mono);
-    font-size: var(--tl-font-size-xs);
-    font-weight: var(--tl-weight-medium);
-    letter-spacing: var(--tl-tracking-caps);
-    text-transform: uppercase;
-    color: var(--tl-color-muted);
-  }
-
-  .tl-home__cards {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--tl-space-4);
-  }
-
-  .tl-home__card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--tl-space-3);
-    padding: var(--tl-space-5);
-    background: var(--tl-color-surface);
-    border: 1px solid var(--tl-color-border);
-    border-radius: var(--tl-radius-lg);
-    box-shadow: var(--tl-shadow-subtle);
-    animation: tl-rise-in var(--tl-motion-base) var(--tl-ease-out) both;
-  }
-
-  .tl-home__cards > .tl-home__card:nth-child(2) {
-    animation-delay: var(--tl-motion-stagger);
-  }
-
-  .tl-home__cards > .tl-home__card:nth-child(3) {
-    animation-delay: calc(var(--tl-motion-stagger) * 2);
-  }
-
-  .tl-home__card--primary {
-    position: relative;
-    overflow: hidden;
-    grid-column: 1 / -1;
-    background:
-      linear-gradient(180deg, var(--tl-color-accent-wash), transparent 64%),
-      var(--tl-color-surface-raised);
-    border-color: var(--tl-color-border-strong);
-  }
-
-  /* Signature: a Signal-Cyan "thread" draws across the top of the front door. */
-  .tl-home__card--primary::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--tl-color-signal), transparent 80%);
-    transform: scaleX(0);
-    transform-origin: left center;
-    animation: tl-thread-draw var(--tl-motion-slow) var(--tl-ease-out) 120ms both;
-  }
-
-  .tl-home__card-kicker {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tl-control-height-compact);
-    padding: 0 var(--tl-space-2);
-    border: 1px solid var(--tl-color-border);
-    border-radius: var(--tl-radius-md);
-    background: var(--tl-color-surface-hover);
-    font-size: var(--tl-font-size-xs);
-    font-weight: var(--tl-weight-strong);
-    line-height: var(--tl-line-label);
-    color: var(--tl-color-muted);
-  }
-
-  .tl-home__card-title {
-    margin: 0;
-    font-size: var(--tl-font-size-title);
-    line-height: var(--tl-line-heading);
-    font-weight: var(--tl-weight-medium);
-    color: var(--tl-color-text);
-  }
-
-  .tl-home__card-body {
-    margin: 0;
-    max-width: 58ch;
-    color: var(--tl-color-muted);
-    font-size: var(--tl-font-size-ui);
-    line-height: var(--tl-line-body);
-  }
-
-  .tl-home__card > .tl-button,
-  .tl-home__card-links {
-    margin-top: auto;
-  }
-
-  .tl-home__card-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--tl-space-2);
-    width: 100%;
-    align-items: stretch;
-  }
-
-  .tl-home__prove-controls,
-  .tl-home__prove-handoff {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--tl-space-2);
-  }
-
-  .tl-home__prove-handoff {
-    padding-left: var(--tl-space-3);
-    border-left: 1px solid var(--tl-color-border);
-  }
-
-  .tl-home__handoff-label {
-    font-family: var(--tl-font-mono);
-    font-size: var(--tl-font-size-xs);
-    font-weight: var(--tl-weight-medium);
-    letter-spacing: var(--tl-tracking-caps);
-    text-transform: uppercase;
-    color: var(--tl-color-muted);
-  }
-
-  .tl-home__resume {
-    margin-top: var(--tl-space-6);
-    display: grid;
-    gap: var(--tl-space-1);
-  }
-
-  .tl-home__resume-empty {
-    margin: 0;
-    max-width: 56ch;
-    color: var(--tl-color-muted);
-    font-size: var(--tl-font-size-ui);
-    line-height: var(--tl-line-body);
-  }
-
-  .tl-home__section-title {
-    margin: 0;
-    font-size: var(--tl-font-size-heading);
-    line-height: var(--tl-line-heading);
-    font-weight: var(--tl-weight-strong);
-  }
-
-  .tl-home__section-lede {
-    margin: 0;
-    color: var(--tl-color-muted);
-    font-size: var(--tl-font-size-ui);
-  }
-
-  .tl-home__views {
-    list-style: none;
-    margin: var(--tl-space-2) 0 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--tl-space-2);
-  }
-
-  .tl-home__view {
-    text-decoration: none;
-  }
-
-  .tl-home__earned-flow {
-    margin-top: var(--tl-space-6);
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--tl-space-3);
-  }
-
-  .tl-home__earned-panel {
-    min-width: 0;
-    display: grid;
-    gap: var(--tl-space-3);
-    padding: var(--tl-panel-padding);
-    border: 1px solid var(--tl-color-border);
-    border-radius: var(--tl-radius-lg);
-    background: var(--tl-color-surface-raised);
-    box-shadow: var(--tl-shadow-subtle);
-  }
-
-  .tl-home__earned-copy {
-    min-width: 0;
-    display: grid;
-    gap: var(--tl-space-1);
-  }
-
-  .tl-home__earned-form {
-    min-width: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--tl-space-3);
-  }
-
-  .tl-home__earned-form .tl-button {
-    flex: 0 0 auto;
-  }
-
-  .tl-home__earned-panel .tl-alert {
-    margin: 0;
-  }
-
   .tl-page__header {
     display: block;
     flex-wrap: wrap;
@@ -274,7 +53,19 @@
     text-wrap: balance;
   }
 
-  .tl-page__lede,
+  .tl-page__header:has(> .tl-page__actions) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tl-page__lede {
+    margin: 0;
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-body);
+    line-height: var(--tl-line-body);
+    text-wrap: pretty;
+  }
+
   .tl-page__meta {
     margin: 0;
     color: var(--tl-color-muted);
@@ -425,34 +216,157 @@
   }
 
 
-  /* Retention disclosures are body prose; identifier elision stays on one line
-     inside the existing bounded table scroll owner. */
-  [data-testid="retention-scope"] .tl-card__body {
-    margin: 0;
-    font-size: var(--tl-font-size-body);
-    line-height: var(--tl-line-body);
-  }
-
-  .tl-table--retention .tl-ref > .tl-secondary-ref {
+  .tl-table--retention .tl-chip {
     white-space: nowrap;
   }
 
-  /* Let the already shortened reference use the whole mobile card width. */
-  .tl-table--retention td[data-label="Run"] {
-    grid-template-columns: minmax(0, 1fr);
+  /* One column grid for every retention table, so stacked tables line up. */
+  .tl-table--retention {
+    table-layout: fixed;
   }
 
-  [data-testid="retention-preview"] > :where(h2, p, dl),
-  [data-testid="retention-preview"] :where(dt, dd) {
+  .tl-table--retention th:nth-child(1) {
+    inline-size: 22%;
+  }
+
+  .tl-table--retention th:nth-child(2) {
+    inline-size: 15%;
+  }
+
+  /* The run table has more columns than the evidence table; the last one (the
+     cleanup ID) takes what remains so it stays on one line. */
+  .tl-table--retention-runs th:nth-child(1) {
+    inline-size: 17%;
+  }
+
+  .tl-table--retention-runs th:nth-child(2) {
+    inline-size: 27%;
+  }
+
+  .tl-table--retention-runs th:nth-child(3) {
+    inline-size: 11%;
+  }
+
+  .tl-table--retention-runs th:nth-child(4) {
+    inline-size: 10%;
+  }
+
+  .tl-table--retention-runs th:nth-child(5) {
+    inline-size: 14%;
+  }
+
+  .tl-table--retention-runs td[data-label="Cleanup ID"] {
+    white-space: nowrap;
+  }
+
+  .tl-retention-status {
+    display: grid;
+    justify-items: start;
+    gap: var(--tl-space-1);
+  }
+
+  .tl-retention-status .tl-hint {
     margin: 0;
   }
 
-  [data-testid="retention-preview"] dd + dt {
-    margin-block-start: var(--tl-space-2);
+  .tl-retention-status .tl-retention-follow-up {
+    color: var(--tl-color-text);
+  }
+
+  .tl-retention-status .tl-button {
+    margin-block-start: var(--tl-space-1);
+  }
+
+  /* Let the shortened cleanup ID use the full mobile row. */
+  .tl-table--retention td[data-label="Cleanup ID"] {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tl-transaction .tl-detail-header__title {
     font-size: var(--tl-font-size-body);
     line-height: var(--tl-line-body);
     font-family: var(--tl-font-family);
+  }
+
+  .tl-retention-page {
+    display: grid;
+    gap: var(--tl-space-6);
+    min-inline-size: 0;
+  }
+
+  .tl-retention-page > .tl-page__header {
+    margin: 0;
+  }
+
+  .tl-retention-page__notice,
+  .tl-retention-section {
+    display: grid;
+    gap: var(--tl-space-3);
+    min-inline-size: 0;
+  }
+
+  .tl-retention-section--deletion {
+    justify-items: start;
+  }
+
+  .tl-retention-section__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--tl-space-2) var(--tl-space-4);
+  }
+
+  .tl-retention-section__title {
+    margin: 0;
+    color: var(--tl-color-text);
+    font-family: var(--tl-font-heading);
+    font-size: 1.25rem;
+    font-weight: var(--tl-weight-strong);
+    line-height: var(--tl-line-heading);
+  }
+
+  /* A placeholder inside a section follows the section's own edge and spacing
+     (the section grid already gaps it), reads at table scale, and uses the same
+     hairline as the tables beside it. */
+  .tl-retention-section .tl-empty {
+    margin: 0;
+    padding: var(--tl-space-4);
+    border: 0;
+    background: var(--tl-color-surface-raised);
+    text-align: start;
+  }
+
+  .tl-retention-section .tl-empty__title {
+    margin-bottom: var(--tl-space-1);
+    font-size: var(--tl-font-size-body);
+    line-height: var(--tl-line-body);
+  }
+
+  .tl-retention-section .tl-empty__body {
+    font-size: var(--tl-font-size-dense);
+  }
+
+  /* The hero for a disabled feature sits at the page edge like the sections
+     beside it, with room to read as the page's only content. */
+  .tl-empty.tl-retention-disabled {
+    margin: 0;
+    padding-block: var(--tl-space-12);
+  }
+
+  .tl-retention-section__description {
+    max-inline-size: 65ch;
+    margin: var(--tl-space-1) 0 0;
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-sm);
+  }
+
+  .tl-retention-estimate,
+  .tl-retention-run-count {
+    margin: 0;
+  }
+
+  .tl-retention-estimate strong {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
