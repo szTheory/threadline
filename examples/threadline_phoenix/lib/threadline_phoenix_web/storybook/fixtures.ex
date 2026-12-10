@@ -566,18 +566,31 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     alias ThreadlinePhoenix.Demo.Manifest
     epoch = Manifest.epoch()
 
-    ordinary = %Threadline.Governance.RetentionRun{
-      id: operation_id("retention_run/completed-small"),
-      status: "completed",
-      deleted_count: 14,
-      duration_ms: 320,
-      origin: "scheduled",
-      cutoff_at: DateTime.add(epoch, -32, :day),
-      started_at: DateTime.add(epoch, -2, :day),
-      completed_at: DateTime.add(DateTime.add(epoch, -2, :day), 1, :second),
-      inserted_at: epoch,
-      updated_at: epoch
-    }
+    # The demo schedule runs hourly on the hour; `epoch` is the newest scheduled run.
+    run = fn id, status, started_at, attrs ->
+      struct!(
+        Threadline.Governance.RetentionRun,
+        Map.merge(
+          %{
+            id: id,
+            status: status,
+            origin: "scheduled",
+            started_at: started_at,
+            completed_at: DateTime.add(started_at, 1, :second),
+            cutoff_at: DateTime.add(started_at, -30, :day),
+            inserted_at: started_at,
+            updated_at: started_at
+          },
+          attrs
+        )
+      )
+    end
+
+    ordinary =
+      run.(operation_id("retention_run/completed-small"), "completed", epoch, %{
+        deleted_count: 14,
+        duration_ms: 320
+      })
 
     runs =
       case scene do
@@ -598,24 +611,38 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           ]
 
         :many ->
+          # Newest first: the latest scheduled run failed after deleting some rows,
+          # an administrator ran one by hand, and an earlier run found nothing to delete.
           [
-            ordinary,
-            %{
-              ordinary
-              | id: operation_id("static/retention/failed"),
-                status: "failed",
-                deleted_count: nil,
-                origin: "manual",
-                actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"},
-                cutoff_at: DateTime.add(epoch, -31, :day),
-                error_message: "prune_error"
-            },
-            %{
-              ordinary
-              | id: operation_id("retention_run/completed-large"),
+            run.(operation_id("static/retention/failed"), "failed", epoch, %{
+              deleted_count: 4_200,
+              duration_ms: 38_000,
+              completed_at: DateTime.add(epoch, 38, :second),
+              error_message: "prune_error"
+            }),
+            run.(
+              operation_id("retention_run/completed-hourly"),
+              "completed",
+              DateTime.add(epoch, -1, :hour),
+              %{deleted_count: 312, duration_ms: 4_210}
+            ),
+            run.(
+              operation_id("retention_run/completed-large"),
+              "completed",
+              DateTime.add(epoch, -78, :minute),
+              %{
                 deleted_count: 18_342,
-                duration_ms: 9_120
-            }
+                duration_ms: 9_120,
+                origin: "manual",
+                actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"}
+              }
+            ),
+            run.(
+              operation_id("retention_run/completed-empty"),
+              "completed",
+              DateTime.add(epoch, -2, :hour),
+              %{deleted_count: 0, duration_ms: 410}
+            )
           ]
 
         :long_text ->
@@ -686,7 +713,13 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       window_label: "30 days",
       cleanup_mode: :scheduled,
       interval_label: "hour",
-      next_run_label: "Today, 1:00 PM UTC",
+      next_run_label:
+        Threadline.OperatorSurface.Presentation.human_time(DateTime.add(epoch, 1, :hour)),
+      latest_failure:
+        case runs do
+          [%{status: "failed", error_message: category} | _] -> category
+          _ -> nil
+        end,
       saved_results: nil,
       streamed: false,
       table_id: prefix,
@@ -706,7 +739,13 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     |> Map.merge(%{
       cleanup_mode: mode,
       interval_label: if(mode == :scheduled, do: "hour"),
-      next_run_label: if(mode == :scheduled, do: "Today, 1:00 PM UTC")
+      next_run_label:
+        if(mode == :scheduled,
+          do:
+            Threadline.OperatorSurface.Presentation.human_time(
+              DateTime.add(ThreadlinePhoenix.Demo.Manifest.epoch(), 1, :hour)
+            )
+        )
     })
   end
 

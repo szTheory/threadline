@@ -458,13 +458,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert has_element?(
                  view,
                  "#runs-#{missing.id} td[data-label='Rows deleted']",
-                 "No deletion count recorded"
+                 "Not recorded"
                )
 
         assert has_element?(
                  view,
                  "#runs-#{missing.id} td[data-label='Status']",
-                 "Couldn’t finish: prune error."
+                 "Couldn’t finish: error while deleting."
                )
 
         refute has_element?(
@@ -680,7 +680,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           assert has_element?(
                    view,
                    "#runs-#{run.id} td[data-label='Status']",
-                   "Couldn’t finish: prune error."
+                   "Couldn’t finish: error while deleting."
                  )
         end
       end
@@ -703,7 +703,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "Couldn’t finish: prune error."
+        assert html =~ "Couldn’t finish: error while deleting."
         assert html =~ "1 last recorded"
 
         refute html =~ "secret host"
@@ -856,7 +856,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert has_element?(view, "#runs-#{completed.id}", "Completed")
         assert has_element?(view, "#runs-#{failed.id}", "Failed")
-        assert html =~ "No deletion count recorded"
+        assert html =~ "Not recorded"
         refute html =~ "No duration recorded"
       end
 
@@ -1318,6 +1318,93 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "Keeps history for"
         refute html =~ "Next cleanup"
         refute html =~ "Estimate deletions"
+      end
+
+      test "a failed latest cleanup says what happens next and offers to start one", %{conn: conn} do
+        now = DateTime.utc_now()
+
+        Repo.insert!(
+          %RetentionRun{
+            status: "completed",
+            deleted_count: 5,
+            started_at: DateTime.add(now, -2, :hour),
+            inserted_at: DateTime.add(now, -2, :hour) |> DateTime.truncate(:second),
+            origin: "scheduled"
+          },
+          repo_opts()
+        )
+
+        Repo.insert!(
+          %RetentionRun{
+            status: "failed",
+            deleted_count: 4200,
+            error_message: "prune_error",
+            started_at: now,
+            inserted_at: DateTime.truncate(now, :second),
+            origin: "scheduled"
+          },
+          repo_opts()
+        )
+
+        {:ok, _view, html} = live_retention(conn)
+
+        assert html =~ "retention-latest-failure"
+        assert html =~ "The latest cleanup failed."
+        assert html =~ "Rows it already deleted stay deleted"
+        assert html =~ "Start a cleanup"
+        assert html =~ "4200 last recorded"
+      end
+
+      test "an older failure does not raise the notice once a later cleanup completed", %{
+        conn: conn
+      } do
+        now = DateTime.utc_now()
+
+        Repo.insert!(
+          %RetentionRun{
+            status: "failed",
+            deleted_count: 0,
+            error_message: "prune_error",
+            started_at: DateTime.add(now, -2, :hour),
+            inserted_at: DateTime.add(now, -2, :hour) |> DateTime.truncate(:second),
+            origin: "scheduled"
+          },
+          repo_opts()
+        )
+
+        Repo.insert!(
+          %RetentionRun{
+            status: "completed",
+            deleted_count: 7,
+            started_at: now,
+            inserted_at: DateTime.truncate(now, :second),
+            origin: "scheduled"
+          },
+          repo_opts()
+        )
+
+        {:ok, _view, html} = live_retention(conn)
+
+        refute html =~ "The latest cleanup failed."
+        assert html =~ "Couldn’t finish: error while deleting."
+      end
+
+      test "invalid retention settings are not fixable from the page", %{conn: conn} do
+        Repo.insert!(
+          %RetentionRun{
+            status: "failed",
+            deleted_count: 0,
+            error_message: "invalid_policy",
+            started_at: DateTime.utc_now(),
+            origin: "scheduled"
+          },
+          repo_opts()
+        )
+
+        {:ok, _view, html} = live_retention(conn)
+
+        assert html =~ "Ask your developers to fix them"
+        refute html =~ "continues at the next cleanup"
       end
 
       test "a hero says so when cleanup is turned off", %{conn: conn} do

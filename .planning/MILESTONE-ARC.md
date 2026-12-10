@@ -78,6 +78,19 @@ that joins an active run says so instead of "Prune request accepted", and a
 disabled supervised pruner no longer records a failed "policy disabled" row per
 tick. The support persona's real entry point is an empty Timeline, not this page.
 
+Failure handling (2026-12-09): a failed latest cleanup now raises a notice
+with what happens next and a link to Start a cleanup (invalid settings point
+to developers instead). A dash was misleading: a failed run that deleted
+nothing records 0 and a partial failure records how many it deleted, so "Not
+recorded" now appears only for rows with no count at all. Fixtures use an
+hourly schedule, a manual run, a zero-deleted run and a partial failure.
+
+Candidate, not built: a storage view for audit data (size by table, oldest
+change, growth) so the cleanup decision and "Estimate deletions" sit beside
+how much space audit history uses. It would read `pg_total_relation_size`
+per Threadline table; open questions are privileges, per-tenant attribution
+and whether it belongs in the Admin or in Postgres tooling.
+
 Remaining limits: the start-cleanup confirmation dialog exists only in the
 mounted route, so its flow describes it without showing it; the saved-results
 error state is covered by the Storybook fixture and a scene-shape check, not a

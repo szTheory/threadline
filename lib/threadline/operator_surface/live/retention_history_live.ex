@@ -48,6 +48,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:mutation_revision, nil)
         |> assign(:runs_state, :loading)
         |> assign(:runs_count, 0)
+        |> assign(:latest_failure, nil)
         |> assign(:default_limit, @default_limit)
         |> assign_cleanup_status()
         |> assign(:saved_results, nil)
@@ -369,6 +370,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               show_deletion={@cleanup_mode not in [:off, :stopped]}
               interval_label={@interval_label}
               next_run_label={@next_run_label}
+              latest_failure={@latest_failure}
               saved_results={@saved_results}
             >
               <:notice :if={Phoenix.Flash.get(@flash, :error) || Phoenix.Flash.get(@flash, :info)}>
@@ -656,12 +658,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> assign(:prune_submitting, Enum.any?(runs, &(&1.status in ["queued", "running"])))
       |> assign(:runs_state, if(runs == [], do: :empty, else: :loaded))
       |> assign(:runs_count, length(runs))
+      |> assign(:latest_failure, latest_failure(runs))
       |> assign(:default_limit, @default_limit)
     end
 
     defp assign_runs(socket, {:error, _reason}) do
       assign(socket, :runs_state, :error)
     end
+
+    # Runs arrive newest first. Only a failure that is still the latest word on
+    # cleanup gets the page-level notice; older failures stay in the table.
+    defp latest_failure([%{status: "failed", error_message: category} | _]),
+      do: category || "prune_error"
+
+    defp latest_failure(_runs), do: nil
 
     defp mutation_revision do
       System.unique_integer([:positive, :monotonic])

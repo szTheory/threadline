@@ -59,8 +59,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory do
         <header>
           <h2 id="retention-health-title-failed" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#retention-health-step-failed">A cleanup failed</a></h2>
           <p class="psb-user-flow__description">
-            A failed row says why. Rows already deleted stay deleted, and the next cleanup continues where it stopped.
-            An administrator can start one now. If cleanups keep failing, ask your developers to check the app logs.
+            When the latest cleanup fails, the page says what happens next and links to Start a cleanup.
+            Rows deleted shows how many it deleted before it stopped.
           </p>
         </header>
         <RetentionPreview.screen scene={@failed} />

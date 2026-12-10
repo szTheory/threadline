@@ -40,6 +40,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         "When the next scheduled cleanup runs, such as `Today, 3:00 PM UTC`; only used when scheduled"
     )
 
+    attr(:latest_failure, :string,
+      default: nil,
+      doc:
+        "Failure category of the newest cleanup when it failed (`prune_error`, `invalid_policy`, `Abandoned`), else nil. Shows what to do next."
+    )
+
     attr(:saved_results, :map,
       default: nil,
       doc:
@@ -58,6 +64,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         </UI.Page.page_header>
 
         <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
+
+        <UI.Display.alert
+          :if={@latest_failure && @cleanup_mode in [:scheduled, nil]}
+          variant="warning"
+          data-testid="retention-latest-failure"
+        >
+          <strong>The latest cleanup failed.</strong>
+          {failure_next_step(@latest_failure)}<span :if={@latest_failure != "invalid_policy" and @next_run_label}> The next one runs {@next_run_label}.</span>
+          <a :if={@show_deletion and @latest_failure != "invalid_policy"} class="tl-link" href={"##{@table_id}-start"}>Start a cleanup</a>
+        </UI.Display.alert>
 
         <UI.Data.empty_state
           :if={@cleanup_mode in [:off, :stopped]}
@@ -194,12 +210,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <% end %>
         </section>
 
-        <section :if={@show_deletion} class="tl-retention-section tl-retention-section--deletion" aria-labelledby={"#{@table_id}-prune-title"}>
+        <section :if={@show_deletion} id={"#{@table_id}-start"} class="tl-retention-section tl-retention-section--deletion" aria-labelledby={"#{@table_id}-prune-title"}>
           <div class="tl-retention-section__header">
             <div>
               <h2 id={"#{@table_id}-prune-title"} class="tl-retention-section__title">Start a cleanup</h2>
               <p class="tl-retention-section__description" data-testid="retention-scope">
-                Deletes audit history older than {@window_label || "your retention period"} for all tenants, after you review an estimate.
+                Estimate what a cleanup would delete, then confirm to run it. Covers audit history older than {@window_label || "your retention period"} for all tenants.
               </p>
             </div>
           </div>
@@ -250,7 +266,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   </:col>
                   <:col :let={{_dom_id, run}} label="Rows deleted">
                     <%= if is_nil(run.deleted_count) and run.status not in ["pending", "queued"] do %>
-                      <span aria-hidden="true">—</span><span class="tl-sr-only">No deletion count recorded</span>
+                      <span class="tl-muted">Not recorded</span>
                     <% else %>
                       {count_label(run)}
                     <% end %>
@@ -261,14 +277,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                         {cutoff_date_label(run)}
                       </time>
                     <% else %>
-                      <span aria-hidden="true">—</span><span class="tl-sr-only">Not recorded</span>
+                      <span class="tl-muted">Not recorded</span>
                     <% end %>
                   </:col>
                   <:col :let={{_dom_id, run}} label="Started by">
                     <%= if started_by = started_by_label(run) do %>
                       {started_by}
                     <% else %>
-                      <span aria-hidden="true">—</span><span class="tl-sr-only">Not recorded</span>
+                      <span class="tl-muted">Not recorded</span>
                     <% end %>
                   </:col>
                   <:col :let={{_dom_id, run}} label="Cleanup ID">
@@ -307,11 +323,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         separator <> URI.encode_query(%{"subject_ref_json" => row.subject_ref_json})
     end
 
-    defp safe_failure_category("prune_error"), do: "prune error"
-    defp safe_failure_category("invalid_policy"), do: "invalid policy"
-    defp safe_failure_category("disabled"), do: "policy disabled"
-    defp safe_failure_category("Abandoned"), do: "abandoned"
-    defp safe_failure_category(_), do: "prune error"
+    defp safe_failure_category("prune_error"), do: "error while deleting"
+    defp safe_failure_category("invalid_policy"), do: "invalid retention settings"
+    defp safe_failure_category("disabled"), do: "cleanup was off"
+    defp safe_failure_category("Abandoned"), do: "interrupted"
+    defp safe_failure_category(_), do: "error while deleting"
 
     defp started_by_label(%{origin: "scheduled"}), do: "Automatic"
 
@@ -330,22 +346,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp cutoff_date_label(%{cutoff_at: cutoff}), do: Calendar.strftime(cutoff, "%b %-d, %Y")
 
-    defp failure_summary(run) do
-      "Couldn’t finish: #{safe_failure_category(run.error_message)}. #{failure_next_step(run.error_message)}"
-    end
+    defp failure_summary(run), do: "Couldn’t finish: #{safe_failure_category(run.error_message)}."
 
     # What the operator can do next. Batches delete independently, so rows removed
     # before a failure stay deleted and the next cleanup continues from there.
     defp failure_next_step("invalid_policy"),
-      do: "The retention settings are invalid. Ask your developers to fix them."
+      do: "Its retention settings are invalid. Ask your developers to fix them."
 
     defp failure_next_step("disabled"),
-      do: "Cleanup is turned off. Ask your developers to turn it on."
+      do: "Cleanup was turned off. Ask your developers to turn it on."
 
-    defp failure_next_step("Abandoned"), do: "It was interrupted. The next cleanup continues."
+    defp failure_next_step("Abandoned"),
+      do: "It was interrupted and continues at the next cleanup."
 
     defp failure_next_step(_),
-      do: "Rows deleted so far stay deleted. The next cleanup continues."
+      do: "Rows it already deleted stay deleted, and it continues at the next cleanup."
 
     defp count_label(%{status: status}) when status in ["pending", "queued"], do: "Not started"
     defp count_label(%{deleted_count: nil}), do: "No deletion count recorded"

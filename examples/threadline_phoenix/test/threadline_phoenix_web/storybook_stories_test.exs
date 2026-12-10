@@ -1914,8 +1914,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "many",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.ManyStory,
-        ["Completed", "Failed", "No deletion count recorded"],
-        ["three history rows", "two completed runs", "one failed run"]
+        ["Completed", "Failed", "The latest cleanup failed", "4200 last recorded"],
+        ["four history rows", "failed after deleting", "found nothing to delete"]
       },
       {
         "long_text",
@@ -2037,11 +2037,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert zero.preview.result.deleted_transactions == 0
 
     many = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:many)
-    assert many.runs_count == 3
-    assert many.retention_summary.total_deleted == 18_356
-    assert many.retention_summary.missing_deletion_counts == 1
+    assert many.runs_count == 4
+    assert many.retention_summary.total_deleted == 22_854
+    assert many.retention_summary.missing_deletion_counts == 0
     assert many.retention_summary.failure_count == 1
-    assert Enum.count(many.runs, fn {_dom_id, run} -> run.status == "completed" end) == 2
+    assert many.latest_failure == "prune_error"
+    assert Enum.count(many.runs, fn {_dom_id, run} -> run.status == "completed" end) == 3
     assert Enum.count(many.runs, fn {_dom_id, run} -> run.status == "failed" end) == 1
     assert many.preview_state == :idle
     assert is_nil(many.preview)
@@ -3675,10 +3676,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert html =~ "Every hour"
     assert html =~ "Next cleanup"
-    assert html =~ "Today, 1:00 PM UTC"
+    assert html =~ "1:00 PM UTC"
     assert html =~ "Audit history keeps growing until you turn cleanup on"
-    assert html =~ "next cleanup continues"
-    assert html =~ "ask your developers to check the app logs"
+    assert html =~ "The latest cleanup failed"
+    assert html =~ "Start a cleanup"
   end
 
   test "a static retention preview that shows deletion also shows its controls" do

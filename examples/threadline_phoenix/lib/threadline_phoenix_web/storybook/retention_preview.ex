@@ -41,6 +41,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
           cleanup_mode={Map.get(@scene, :cleanup_mode)}
           interval_label={Map.get(@scene, :interval_label)}
           next_run_label={Map.get(@scene, :next_run_label)}
+          latest_failure={Map.get(@scene, :latest_failure)}
           saved_results={Map.get(@scene, :saved_results)}
           static_preview
         >
