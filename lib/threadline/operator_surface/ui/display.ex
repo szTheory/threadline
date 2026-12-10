@@ -27,20 +27,30 @@ if Code.ensure_loaded?(Phoenix.Component) do
     @doc false
     attr(:variant, :string, default: "info", values: ~w(info warning success error))
     attr(:icon, :atom, default: nil)
+    attr(:title, :string, default: nil, doc: "A short bold first line: what happened.")
     attr(:role, :string, default: nil)
     attr(:class, :any, default: nil)
     attr(:rest, :global)
     slot(:inner_block, required: true)
 
+    slot(:action,
+      doc:
+        "One next step as a button or link-button. Sits beside the message, below it on narrow screens."
+    )
+
     def alert(assigns) do
       ~H"""
       <div
-        class={["tl-alert", "tl-alert--#{@variant}", @class]}
+        class={["tl-alert", "tl-alert--#{@variant}", @action != [] && "tl-alert--with-action", @class]}
         role={@role || if(@variant == "error", do: "alert", else: "status")}
         {@rest}
       >
         <Icon.icon name={@icon || alert_icon(@variant)} class="tl-alert__icon" />
-        <div class="tl-alert__body">{render_slot(@inner_block)}</div>
+        <div class="tl-alert__body">
+          <p :if={@title} class="tl-alert__title">{@title}</p>
+          {render_slot(@inner_block)}
+        </div>
+        <div :if={@action != []} class="tl-alert__action">{render_slot(@action)}</div>
       </div>
       """
     end

@@ -40,10 +40,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         "When the next scheduled cleanup runs, such as `Today, 3:00 PM UTC`; only used when scheduled"
     )
 
-    attr(:latest_failure, :string,
+    attr(:latest_failure_id, :string,
       default: nil,
       doc:
-        "Failure category of the newest cleanup when it failed (`prune_error`, `invalid_policy`, `Abandoned`), else nil. Shows what to do next."
+        "Id of the newest cleanup when it failed, else nil. Only that row shows what to do next."
     )
 
     attr(:saved_results, :map,
@@ -64,16 +64,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         </UI.Page.page_header>
 
         <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
-
-        <UI.Display.alert
-          :if={@latest_failure && @cleanup_mode in [:scheduled, nil]}
-          variant="warning"
-          data-testid="retention-latest-failure"
-        >
-          <strong>The latest cleanup failed.</strong>
-          {failure_next_step(@latest_failure, @next_run_label)}
-          <a :if={@show_deletion and @latest_failure != "invalid_policy"} class="tl-link" href={"##{@table_id}-start"}>Start a cleanup</a>
-        </UI.Display.alert>
 
         <UI.Data.empty_state
           :if={@cleanup_mode in [:off, :stopped]}
@@ -145,6 +135,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 default_limit={@default_limit}
                 streamed={@streamed}
                 table_id={@table_id}
+                latest_failure_id={@latest_failure_id}
+                next_run_label={@next_run_label}
+                show_deletion={@show_deletion}
               />
           <% end %>
         </section>
@@ -233,6 +226,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:streamed, :boolean, default: true)
     attr(:table_id, :string, default: "retention-runs")
+    attr(:latest_failure_id, :string, default: nil)
+    attr(:next_run_label, :string, default: nil)
+    attr(:show_deletion, :boolean, default: false)
 
     def run_history(assigns) do
       ~H"""
@@ -262,6 +258,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                     <div class="tl-retention-status">
                       <span class={["tl-chip", Presentation.status_modifier(run.status)]}>{Presentation.status_label(run.status)}</span>
                       <span :if={run.status == "failed"} class="tl-hint">{failure_summary(run)}</span>
+                      <span :if={run.status == "failed" and run.id == @latest_failure_id} class="tl-hint tl-retention-follow-up">
+                        {failure_follow_up(run, @next_run_label)}
+                      </span>
+                      <a
+                        :if={run.status == "failed" and run.id == @latest_failure_id and @show_deletion and retryable?(run)}
+                        class="tl-button tl-button--secondary tl-button--compact"
+                        href={"##{@table_id}-start"}
+                      >
+                        Start a cleanup now
+                      </a>
                     </div>
                   </:col>
                   <:col :let={{_dom_id, run}} label="Rows deleted">
@@ -350,26 +356,24 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     # What the operator can do next. Batches delete independently, so rows removed
     # before a failure stay deleted and the next cleanup continues from there.
-    defp failure_next_step("invalid_policy", _next),
-      do: "Its retention settings are invalid. Ask your developers to fix them."
+    # What the person looking at the newest failed row can do about it.
+    defp failure_follow_up(%{error_message: "invalid_policy"}, _next),
+      do: "Ask your developers to fix the retention settings."
 
-    defp failure_next_step("disabled", _next),
-      do: "Cleanup was turned off. Ask your developers to turn it on."
+    defp failure_follow_up(%{error_message: "disabled"}, _next),
+      do: "Ask your developers to turn cleanup on."
 
-    defp failure_next_step("Abandoned", next),
-      do: "It was interrupted and continues at the next cleanup#{next_suffix(next)}."
+    defp failure_follow_up(_run, nil), do: "The next cleanup continues from here."
+    defp failure_follow_up(_run, next), do: "Next cleanup #{next} continues from here."
 
-    defp failure_next_step(_category, next),
-      do:
-        "Rows it already deleted stay deleted, and it continues at the next cleanup#{next_suffix(next)}."
-
-    defp next_suffix(nil), do: ""
-    defp next_suffix(label), do: " (#{label})"
+    defp retryable?(%{error_message: category}),
+      do: category not in ["invalid_policy", "disabled"]
 
     defp count_label(%{status: status}) when status in ["pending", "queued"], do: "Not started"
     defp count_label(%{deleted_count: nil}), do: "No deletion count recorded"
     defp count_label(%{status: "running", deleted_count: count}), do: "#{count} recorded so far"
-    defp count_label(%{status: "failed", deleted_count: count}), do: "#{count} last recorded"
+    defp count_label(%{status: "failed", deleted_count: 0}), do: "0"
+    defp count_label(%{status: "failed", deleted_count: count}), do: "#{count} before it stopped"
     defp count_label(%{deleted_count: count}), do: count
   end
 end

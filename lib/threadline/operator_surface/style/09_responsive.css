@@ -97,6 +97,17 @@
 
   }
 
+  @media (max-width: 40rem) {
+    .tl-alert--with-action {
+      grid-template-columns: var(--tl-space-5) minmax(0, 1fr);
+    }
+
+    .tl-alert__action {
+      grid-column: 2;
+      padding-inline-start: 0;
+    }
+  }
+
   @media (max-width: 767px) {
     .tl-shell-nav:has(.tl-shell-nav__disclosure[open]) {
       position: static;

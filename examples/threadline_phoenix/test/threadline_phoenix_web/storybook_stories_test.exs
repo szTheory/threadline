@@ -361,7 +361,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            ~w(info warning danger success accent muted)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.AlertStory,
            "components/display/alert.story.exs", :alert,
-           ~w(info warning success error long_text)a},
+           ~w(info warning success error with_action error_with_action long_text)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.DividerStory,
            "components/display/divider.story.exs", :divider, ~w(default labeled_context)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.SpinnerStory,
@@ -1914,7 +1914,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "many",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.ManyStory,
-        ["Completed", "Failed", "The latest cleanup failed", "4200 last recorded"],
+        ["Completed", "Failed", "Start a cleanup now", "4200 before it stopped"],
         ["four history rows", "failed after deleting", "found nothing to delete"]
       },
       {
@@ -2041,7 +2041,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert many.retention_summary.total_deleted == 22_854
     assert many.retention_summary.missing_deletion_counts == 0
     assert many.retention_summary.failure_count == 1
-    assert many.latest_failure == "prune_error"
+    assert is_binary(many.latest_failure_id)
     assert Enum.count(many.runs, fn {_dom_id, run} -> run.status == "completed" end) == 3
     assert Enum.count(many.runs, fn {_dom_id, run} -> run.status == "failed" end) == 1
     assert many.preview_state == :idle
@@ -3678,8 +3678,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "Next cleanup"
     assert html =~ "1:00 PM UTC"
     assert html =~ "Audit history keeps growing until you turn cleanup on"
-    assert html =~ "The latest cleanup failed"
-    assert html =~ "Start a cleanup"
+    assert html =~ "continues from here"
+    assert html =~ "Start a cleanup now"
   end
 
   test "a static retention preview that shows deletion also shows its controls" do

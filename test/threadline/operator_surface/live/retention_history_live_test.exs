@@ -674,7 +674,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           assert has_element?(
                    view,
                    "#runs-#{run.id} td[data-label='Rows deleted']",
-                   "#{count} last recorded"
+                   "#{count} before it stopped"
                  )
 
           assert has_element?(
@@ -704,7 +704,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live_retention(conn)
 
         assert html =~ "Couldn’t finish: error while deleting."
-        assert html =~ "1 last recorded"
+        assert html =~ "1 before it stopped"
 
         refute html =~ "secret host"
         refute html =~ "injected database detail"
@@ -1348,11 +1348,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "retention-latest-failure"
-        assert html =~ "The latest cleanup failed."
-        assert html =~ "Rows it already deleted stay deleted"
-        assert html =~ "Start a cleanup"
-        assert html =~ "4200 last recorded"
+        assert html =~ "continues from here"
+        assert html =~ "Start a cleanup now"
+        assert html =~ "4200 before it stopped"
       end
 
       test "an older failure does not raise the notice once a later cleanup completed", %{
@@ -1385,7 +1383,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        refute html =~ "The latest cleanup failed."
+        refute html =~ "continues from here"
+        refute html =~ "Start a cleanup now"
         assert html =~ "Couldn’t finish: error while deleting."
       end
 
@@ -1403,8 +1402,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "Ask your developers to fix them"
-        refute html =~ "continues at the next cleanup"
+        assert html =~ "Ask your developers to fix the retention settings"
+        refute html =~ "Start a cleanup now"
       end
 
       test "a hero says so when cleanup is turned off", %{conn: conn} do

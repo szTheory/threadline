@@ -983,16 +983,24 @@
 
   /* The run table has more columns than the evidence table; the last one (the
      cleanup ID) takes what remains so it stays on one line. */
-  .tl-table--retention-runs th:nth-child(3) {
-    inline-size: 10%;
+  .tl-table--retention-runs th:nth-child(1) {
+    inline-size: 17%;
   }
 
-  .tl-table--retention-runs th:nth-child(4) {
+  .tl-table--retention-runs th:nth-child(2) {
+    inline-size: 27%;
+  }
+
+  .tl-table--retention-runs th:nth-child(3) {
     inline-size: 11%;
   }
 
+  .tl-table--retention-runs th:nth-child(4) {
+    inline-size: 10%;
+  }
+
   .tl-table--retention-runs th:nth-child(5) {
-    inline-size: 16%;
+    inline-size: 14%;
   }
 
   .tl-table--retention-runs td[data-label="Cleanup ID"] {
@@ -1007,6 +1015,14 @@
 
   .tl-retention-status .tl-hint {
     margin: 0;
+  }
+
+  .tl-retention-status .tl-retention-follow-up {
+    color: var(--tl-color-text);
+  }
+
+  .tl-retention-status .tl-button {
+    margin-block-start: var(--tl-space-1);
   }
 
   /* Let the shortened cleanup ID use the full mobile row. */
@@ -2496,6 +2512,31 @@
     height: var(--tl-space-5);
     margin-block-start: calc((1lh - var(--tl-space-5)) / 2);
     color: var(--tl-alert-tone);
+  }
+
+  .tl-alert__title {
+    margin: 0;
+    font-weight: var(--tl-weight-strong);
+  }
+
+  .tl-alert__title + * {
+    margin-block-start: var(--tl-space-1);
+    color: var(--tl-color-muted);
+  }
+
+  .tl-alert--with-action {
+    grid-template-columns: var(--tl-space-5) minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .tl-alert--with-action > .tl-alert__icon {
+    align-self: start;
+  }
+
+  .tl-alert__action {
+    display: flex;
+    gap: var(--tl-space-2);
+    padding-inline-start: var(--tl-space-2);
   }
 
   .tl-alert__body > :first-child:is(p, h2, h3) {
@@ -5907,6 +5948,17 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+  }
+
+  @media (max-width: 40rem) {
+    .tl-alert--with-action {
+      grid-template-columns: var(--tl-space-5) minmax(0, 1fr);
+    }
+
+    .tl-alert__action {
+      grid-column: 2;
+      padding-inline-start: 0;
+    }
   }
 
   @media (max-width: 767px) {

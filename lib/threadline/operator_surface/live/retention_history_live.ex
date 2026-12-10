@@ -48,7 +48,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:mutation_revision, nil)
         |> assign(:runs_state, :loading)
         |> assign(:runs_count, 0)
-        |> assign(:latest_failure, nil)
+        |> assign(:latest_failure_id, nil)
         |> assign(:default_limit, @default_limit)
         |> assign_cleanup_status()
         |> assign(:saved_results, nil)
@@ -370,7 +370,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               show_deletion={@cleanup_mode not in [:off, :stopped]}
               interval_label={@interval_label}
               next_run_label={@next_run_label}
-              latest_failure={@latest_failure}
+              latest_failure_id={@latest_failure_id}
               saved_results={@saved_results}
             >
               <:notice :if={Phoenix.Flash.get(@flash, :error) || Phoenix.Flash.get(@flash, :info)}>
@@ -658,7 +658,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> assign(:prune_submitting, Enum.any?(runs, &(&1.status in ["queued", "running"])))
       |> assign(:runs_state, if(runs == [], do: :empty, else: :loaded))
       |> assign(:runs_count, length(runs))
-      |> assign(:latest_failure, latest_failure(runs))
+      |> assign(:latest_failure_id, latest_failure_id(runs))
       |> assign(:default_limit, @default_limit)
     end
 
@@ -667,11 +667,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     # Runs arrive newest first. Only a failure that is still the latest word on
-    # cleanup gets the page-level notice; older failures stay in the table.
-    defp latest_failure([%{status: "failed", error_message: category} | _]),
-      do: category || "prune_error"
-
-    defp latest_failure(_runs), do: nil
+    # cleanup gets a next step in its row; older failures keep just their reason.
+    defp latest_failure_id([%{status: "failed", id: id} | _]), do: id
+    defp latest_failure_id(_runs), do: nil
 
     defp mutation_revision do
       System.unique_integer([:positive, :monotonic])

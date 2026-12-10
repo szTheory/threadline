@@ -19,8 +19,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.ManyStory do
     The deterministic fixture contains four history rows, newest first: a
     scheduled run that failed after deleting 4,200 rows, an hourly run that
     deleted 312, a manual run that deleted 18,342, and an earlier run that
-    found nothing to delete. The page says what happens after the latest
-    failure. These values are static fixture data,
+    found nothing to delete. The newest row says what happens next.
+    These values are static fixture data,
     not SQL results or new run outcomes. This page performs no query, prune,
     scheduling, refresh, or mutation, and constructs no destructive
     confirmation target.

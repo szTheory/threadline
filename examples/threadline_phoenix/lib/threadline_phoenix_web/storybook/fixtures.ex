@@ -715,9 +715,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       interval_label: "hour",
       next_run_label:
         Threadline.OperatorSurface.Presentation.human_time(DateTime.add(epoch, 1, :hour)),
-      latest_failure:
+      latest_failure_id:
         case runs do
-          [%{status: "failed", error_message: category} | _] -> category
+          [%{status: "failed", id: id} | _] -> id
           _ -> nil
         end,
       saved_results: nil,
