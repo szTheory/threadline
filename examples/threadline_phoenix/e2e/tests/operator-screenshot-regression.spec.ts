@@ -142,7 +142,7 @@ test.describe("operator screenshot regression guard", () => {
   test("Retention safety hierarchy stays stable", async ({ page }) => {
     await page.goto("/audit/policy/retention");
     await expect(page.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Estimate deletions", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Start a cleanup", exact: true })).toBeVisible();
     await expectOperatorScreenshot(page, "retention");
   });
 });

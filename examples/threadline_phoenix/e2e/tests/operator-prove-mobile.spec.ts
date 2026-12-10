@@ -83,8 +83,8 @@ test.describe("operator evidence and exports mobile UAT", () => {
   test("retention dense state keeps context before destructive prune and targetable failures", async ({
     page,
   }, testInfo) => {
-    await page.goto("/audit/policy/retention");
-    await expect(page.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
+    await page.goto("/audit/policy/retention/new");
+    await expect(page.getByRole("heading", { name: "Start a cleanup" })).toBeVisible();
     if (process.env.THREADLINE_PHASE253_CONTROLLED_CLIPBOARD === "1") {
       const input = await page.evaluate(() => ({ width: innerWidth, height: innerHeight, touchPoints: navigator.maxTouchPoints, noHover: matchMedia("(hover: none)").matches, clock: new Date().toISOString() }));
       expect(input).toMatchObject({ width: 375, height: 900, noHover: true });
@@ -120,6 +120,8 @@ test.describe("operator evidence and exports mobile UAT", () => {
     await modal.getByRole("button", { name: "Keep audit data" }).tap();
     await expect(page.getByRole("button", { name: "Review and confirm", exact: true })).toBeFocused();
 
+    await page.goto("/audit/policy/retention");
+    await expect(page.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
     const failedRow = page.getByTestId("retention-runs-table").locator('tr[data-status="failed"]').first();
     await expect(failedRow).toBeVisible();
     await expect(failedRow).toContainText("Failed");

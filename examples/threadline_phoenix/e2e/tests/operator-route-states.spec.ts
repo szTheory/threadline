@@ -1595,15 +1595,19 @@ for (const input of ["pointer", "Enter", "Space"] as const) {
 
 test("Retention confirmation focus and cancel preserve state; Chromium touch navigation works", async ({ page, browser }, info) => {
   await login(page);
+  // The cleanup log lives on the history page; the estimate and confirmation on their own screen.
   await page.goto("/audit/policy/retention");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+  const initialRows = await page.locator("#retention-runs tr").count();
+  expect(initialRows).toBeGreaterThan(0);
+  await page.getByRole("link", { name: "Start a cleanup", exact: true }).click();
+  await expect(page).toHaveURL(/\/policy\/retention\/new$/);
   const preview = page.getByRole("button", { name: "Estimate deletions", exact: true });
   const open = page.getByRole("button", { name: "Review and confirm", exact: true });
   const prepare = async () => { await preview.click(); await expect(page.getByTestId("retention-preview")).toBeVisible(); };
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const revisionMarker = page.locator("[data-tl-mutation-revision]");
   await expect(revisionMarker).toHaveAttribute("data-tl-mutation-revision", /.+/);
-  const initialRows = await page.locator("#retention-runs tr").count();
-  expect(initialRows).toBeGreaterThan(0);
   await prepare();
   await open.focus();
   await page.keyboard.press("Enter");
@@ -1620,7 +1624,6 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   await dialog.getByRole("button", { name: "Permanently delete", exact: true }).click();
   await expect(dialog).toBeVisible();
   await expect(confirmation).toBeFocused();
-  await expect(page.locator("#retention-runs tr")).toHaveCount(initialRows);
   for (let tab = 0; tab < 4; tab += 1) {
     await page.keyboard.press("Tab");
     await expect.poll(() => dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
@@ -1629,7 +1632,6 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   await expect(dialog).toBeHidden();
   await expect(preview).toBeFocused();
   await expect(page.getByTestId("retention-preview")).toHaveCount(0);
-  await expect(page.locator("#retention-runs tr")).toHaveCount(initialRows);
   await expect(page.getByText("Prune request accepted", { exact: false })).toHaveCount(0);
 
   await prepare();
@@ -1639,6 +1641,9 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   await expect(dialog).toBeHidden();
   await expect(preview).toBeFocused();
   await expect(page.getByTestId("retention-preview")).toHaveCount(0);
+
+  // Neither cancel path recorded a cleanup.
+  await page.getByRole("link", { name: "Audit cleanup", exact: true }).first().click();
   await expect(page.locator("#retention-runs tr")).toHaveCount(initialRows);
 
   const touchContext = await browser.newContext({ baseURL: new URL(page.url()).origin, viewport: { width: 375, height: 900 }, hasTouch: true, reducedMotion: "reduce", colorScheme: info.project.name.endsWith("light") ? "light" : "dark" });
@@ -1651,7 +1656,7 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
     await expect(toggle).toBeVisible();
     await toggle.tap();
     await expect(touch.locator(".tl-shell-nav__panel")).toBeVisible();
-    await touch.goto("/audit/policy/retention");
+    await touch.goto("/audit/policy/retention/new");
     await expect(touch.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await touch.getByRole("button", { name: "Estimate deletions", exact: true }).tap();
     await expect(touch.getByTestId("retention-preview")).toBeVisible();
@@ -2153,7 +2158,7 @@ test("Phase252 Retention preview requires fresh deliberate confirmation after re
   let blockReconnect = false;
   let connections = 0;
   await page.routeWebSocket(/\/live\/websocket/, (socket) => { connections += 1; if (blockReconnect) socket.close(); else socket.connectToServer(); });
-  await login(page); await page.goto("/audit/policy/retention");
+  await login(page); await page.goto("/audit/policy/retention/new");
   const liveRoot = page.locator("[data-phx-main]");
   await expect(liveRoot).toHaveClass(/phx-connected/);
   const revision = page.locator("[data-tl-mutation-revision]");

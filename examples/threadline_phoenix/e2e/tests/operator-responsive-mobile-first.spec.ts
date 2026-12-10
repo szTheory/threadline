@@ -523,7 +523,7 @@ async function assertRetention(page: Page, viewportWidth: number) {
   await expect(page.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recent cleanups" })).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Estimate deletions", exact: true }),
+    page.getByRole("link", { name: "Start a cleanup", exact: true }),
   ).toBeVisible();
   await expectResponsiveTable(
     page.getByTestId("retention-runs-table"),
@@ -664,7 +664,7 @@ for (const viewport of viewports) {
 test("Phase253 intended host parent contains ordinary and retention jobs", async ({ page }, testInfo) => {
   await login(page);
   const observations = [];
-  for (const path of ["/audit/timeline?table=ticket_replies", "/audit/policy/retention"]) {
+  for (const path of ["/audit/timeline?table=ticket_replies", "/audit/policy/retention/new"]) {
     for (const dimensions of [{ viewport: 1280, parent: 900 }, { viewport: 1280, parent: 640 }, { viewport: 320, parent: 320 }]) {
       await page.setViewportSize({ width: dimensions.viewport, height: 900 });
       await page.goto(path);

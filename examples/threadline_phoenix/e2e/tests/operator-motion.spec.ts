@@ -388,7 +388,7 @@ test.describe("operator motion contracts with reduced motion", () => {
   });
 
   test("retention confirmation remains immediate and usable with reduced motion", async ({ page }) => {
-    await page.goto("/audit/policy/retention");
+    await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const prune = page.getByRole("button", { name: "Estimate deletions", exact: true });
     await prune.focus();

@@ -396,7 +396,7 @@ async function expectVisibleWithPruneState(locator: Locator, page: Page) {
 }
 
 async function openPruneModal(page: Page) {
-  await page.goto("/audit/policy/retention");
+  await page.goto("/audit/policy/retention/new");
 
   const liveRoot = page.locator(LIVE_ROOT).first();
   await expect(liveRoot).toHaveClass(/phx-connected/);

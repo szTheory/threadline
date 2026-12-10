@@ -672,7 +672,7 @@ test.describe("operator accessibility baseline", () => {
       page.getByRole("group", { name: "Actor activity window" }),
     ).toBeVisible();
 
-    await page.goto("/audit/policy/retention");
+    await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]").first()).toHaveClass(
       /phx-connected/,
     );
@@ -842,6 +842,8 @@ test.describe("operator accessibility baseline", () => {
       const history = page.locator("#retention-runs");
       await expect(history).toBeVisible();
       await expect(history).toContainText(/Completed|Queued|No cleanups recorded/);
+      await page.goto("/audit/policy/retention/new");
+      await expect(root).toHaveClass(/phx-connected/);
       const prune = page.getByRole("button", { name: "Estimate deletions", exact: true });
       for (const width of [320, 375, 768, 1280]) {
         await page.setViewportSize({ width, height: 900 });
@@ -1386,7 +1388,7 @@ test.describe("operator accessibility baseline", () => {
       contentType: "text/plain",
     });
 
-    await page.goto("/audit/policy/retention");
+    await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await page.getByRole("button", { name: "Estimate deletions", exact: true }).click();
     await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
@@ -1476,7 +1478,7 @@ test.describe("operator accessibility baseline", () => {
   });
 
   test("Phase253 page headlines use served heading font", async ({ page }, testInfo) => {
-    await page.goto("/audit/policy/retention");
+    await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await page.getByRole("button", { name: "Estimate deletions", exact: true }).click();
     const compact = page.getByTestId("retention-preview");

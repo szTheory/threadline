@@ -85,6 +85,17 @@ nothing records 0 and a partial failure records how many it deleted, so "Not
 recorded" now appears only for rows with no count at all. Fixtures use an
 hourly schedule, a manual run, a zero-deleted run and a partial failure.
 
+Structure (2026-12-09): estimating and confirming a cleanup moved to its own
+screen, `/audit/policy/retention/new` (a `live_action` on the history LiveView),
+opened by a permanent "Start a cleanup" button; the failed newest row offers
+"Run cleanup again" because a cleanup has no resume, a new one finishes the old.
+Cleanup evidence (`subject=retention_run`) keeps the sidebar on Audit cleanup and
+shows an Audit cleanup > Evidence breadcrumb; Evidence itself stays a top-level
+page because it also holds redaction and export evidence. The "Recording details"
+and "Show full reference" disclosures were removed. Playwright specs now open
+`/new` for the estimate flow but were NOT run locally (Playwright CLI not
+installed) and the retention screenshot baseline will differ.
+
 Candidate, not built: a storage view for audit data (size by table, oldest
 change, growth) so the cleanup decision and "Estimate deletions" sit beside
 how much space audit history uses. It would read `pg_total_relation_size`

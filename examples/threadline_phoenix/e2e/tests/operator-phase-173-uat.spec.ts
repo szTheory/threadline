@@ -119,7 +119,7 @@ test.describe("Phase 173 UAT #2 — overlay dismissal, focus, stacking", () => {
     page,
   }) => {
     await login(page);
-    await page.goto("/audit/policy/retention");
+    await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]").first()).toHaveClass(
       /phx-connected/,
     );
