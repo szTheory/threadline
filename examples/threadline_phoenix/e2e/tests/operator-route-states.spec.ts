@@ -2080,7 +2080,7 @@ test("Phase251 Evidence recorded provenance", async ({ page, browser }) => {
   await expect(main).toContainText("The caller supplies these details. They do not verify who recorded the result.");
   const card = main.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
   await expect(card).toHaveCount(1);
-  await expect(card).toContainText("Recording details");
+  await expect(card).toContainText("Recorded");
   const selectedReference = await card.locator("code.tl-secondary-ref").getAttribute("data-tl-copy");
   expect(selectedReference).not.toBeNull();
   await card.getByRole("link", { name: "View proof history", exact: true }).focus();

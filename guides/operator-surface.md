@@ -504,7 +504,8 @@ Disabling an embed never breaks a screen: fonts fall back to the system stack, a
 
 ## Retention preview and confirmation
 
-On `/audit/policy/retention`, **Estimate deletions** reads candidate counts without
+**Start a cleanup** on `/audit/policy/retention` opens `/audit/policy/retention/new`.
+There, **Estimate deletions** reads candidate counts without
 starting a prune. The counts are sequential estimates for the configured worker store,
 not an atomic promise of how many rows a later run will delete. They are transient
 and are not saved as the run's outcome. The operator's or tenant's query scope does

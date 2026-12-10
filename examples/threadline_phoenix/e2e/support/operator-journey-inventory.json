@@ -603,6 +603,259 @@
       }
     },
     {
+      "id": "route.retention-start",
+      "routeId": "route.retention-start",
+      "jobId": "job.operator-retention-operations",
+      "job": "Estimate what a cleanup would delete, then confirm to start it",
+      "journeyOrder": null,
+      "renderer": {
+        "module": "Threadline.OperatorSurface.Live.RetentionHistoryLive",
+        "path": "lib/threadline/operator_surface/live/retention_history_live.ex",
+        "locator": "defmodule Threadline.OperatorSurface.Live.RetentionHistoryLive"
+      },
+      "sourceRefs": [
+        {
+          "path": "lib/threadline/operator_surface/router.ex",
+          "locator": "live(\"/policy/retention/new\", RetentionHistoryLive,",
+          "id": "source-retention-start-2"
+        },
+        {
+          "id": "source-retention-start-cleanup-history",
+          "path": "examples/threadline_phoenix/storybook/sections/cleanup_history.story.exs",
+          "locator": "defmodule ThreadlinePhoenixWeb.Storybook.Sections.CleanupHistoryStory",
+          "kind": "storybook-section"
+        },
+        {
+          "id": "source-retention-start-3",
+          "path": "lib/threadline/operator_surface/router.ex",
+          "locator": "live(\"/policy/retention/new\","
+        },
+        {
+          "id": "source-retention-start-4",
+          "path": "examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex",
+          "locator": "def my_authorize_fn(%{assigns: assigns}) do"
+        },
+        {
+          "id": "source-retention-start-5",
+          "path": "examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex",
+          "locator": "def scope_operator_query(query, _scope, _context), do: where(query, [], false)"
+        },
+        {
+          "id": "source-retention-start-6",
+          "path": "lib/threadline/operator_surface/live/retention_history_live.ex",
+          "locator": "handle_event(\"open_prune_modal\", _params, socket) do"
+        },
+        {
+          "id": "source-retention-start-7",
+          "path": "examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex",
+          "locator": "def my_policy_authorize_fn(%{assigns: assigns}) do"
+        },
+        {
+          "id": "source-retention-start-8",
+          "path": "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts",
+          "locator": "test(\"Retention confirmation focus and cancel preserve state; Chromium touch navigation works\""
+        },
+        {
+          "id": "source-retention-start-9",
+          "path": "examples/threadline_phoenix/e2e/tests/operator-features.spec.ts",
+          "locator": "test(\"retention history shows the full run lifecycle\""
+        },
+        {
+          "id": "source-retention-start-preview",
+          "path": "lib/threadline/operator_surface/live/retention_history_live.ex",
+          "locator": "handle_event(\"preview_retention\", _params, socket) do"
+        },
+        {
+          "id": "source-retention-start-preview-completion",
+          "path": "lib/threadline/operator_surface/live/retention_history_live.ex",
+          "locator": "handle_async({:retention_preview, request}, outcome, socket) do"
+        },
+        {
+          "id": "source-retention-start-target-guard",
+          "path": "lib/threadline/operator_surface/live/retention_history_live.ex",
+          "locator": "Pruner.trigger_if_target(preview.target,"
+        },
+        {
+          "id": "source-retention-start-screen-ordinary",
+          "path": "examples/threadline_phoenix/storybook/screens/retention/ordinary.story.exs",
+          "locator": "Fixtures.operations_retention(:ordinary)"
+        },
+        {
+          "id": "source-retention-start-screen-empty",
+          "path": "examples/threadline_phoenix/storybook/screens/retention/empty.story.exs",
+          "locator": "Fixtures.operations_retention(:empty)"
+        },
+        {
+          "id": "source-retention-start-screen-loading",
+          "path": "examples/threadline_phoenix/storybook/screens/retention/loading.story.exs",
+          "locator": "Fixtures.operations_retention(:loading)"
+        },
+        {
+          "id": "source-retention-start-screen-error",
+          "path": "examples/threadline_phoenix/storybook/screens/retention/error.story.exs",
+          "locator": "Fixtures.operations_retention(:error)"
+        },
+        {
+          "id": "source-retention-start-screen-denied",
+          "path": "examples/threadline_phoenix/storybook/screens/retention/denied.story.exs",
+          "locator": "Fixtures.operations_retention(:denied)"
+        },
+        {
+          "id": "source-retention-start-screen-partial",
+          "path": "examples/threadline_phoenix/storybook/screens/retention/partial.story.exs",
+          "locator": "Fixtures.operations_retention(:partial)"
+        },
+        {
+          "id": "source-retention-start-screen-zero",
+          "path": "examples/threadline_phoenix/storybook/screens/retention/zero.story.exs",
+          "locator": "Fixtures.operations_retention(:zero)"
+        },
+        {
+          "id": "source-retention-start-screen-many",
+          "path": "examples/threadline_phoenix/storybook/screens/retention/many.story.exs",
+          "locator": "Fixtures.operations_retention(:many)"
+        },
+        {
+          "id": "source-retention-start-screen-long-text",
+          "path": "examples/threadline_phoenix/storybook/screens/retention/long_text.story.exs",
+          "locator": "Fixtures.operations_retention(:long_text)"
+        },
+        {
+          "id": "source-retention-start-shared-history",
+          "path": "lib/threadline/operator_surface/live/retention_history_live/components.ex",
+          "locator": "def run_history(assigns)"
+        },
+        {
+          "id": "source-retention-start-shared-preview",
+          "path": "lib/threadline/operator_surface/live/retention_history_live/components.ex",
+          "locator": "def retention_preview(assigns)"
+        },
+        {
+          "id": "source-retention-start-no-replay",
+          "path": "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts",
+          "locator": "test(\"Phase252 Retention preview requires fresh deliberate confirmation after reconnect\""
+        }
+      ],
+      "proofRefs": [
+        {
+          "id": "proof-retention-start-1",
+          "kind": "scenario-owner",
+          "path": "examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts",
+          "locator": "test(\"Phase252 Retention preview requires fresh deliberate confirmation after reconnect\"",
+          "owner": "operator-route-states.spec.ts",
+          "limitation": "Explicit private owned-mutation lane observes unchanged audit/run rows while offline and after reconnect, then one deliberate typed confirmation and recorded run. Focus/cancel has its separate source-retention-8 owner. This does not claim hosted, native clipboard or full-suite proof."
+        },
+        {
+          "id": "proof-retention-start-2",
+          "kind": "scenario-owner",
+          "path": "examples/threadline_phoenix/e2e/tests/operator-features.spec.ts",
+          "locator": "test(\"retention history shows the full run lifecycle\"",
+          "owner": "operator-features.spec.ts",
+          "limitation": "Proof owner locator only; this plan does not run browser tests or claim a fresh mounted-route, accessibility, or visual receipt."
+        }
+      ],
+      "access": {
+        "authentication": "Host my_authorize_fn requires a current authenticated operator; absent or unmatched users are rejected.",
+        "capability": "Retention shares the host policy authorization callback and is unavailable to support readers.",
+        "organizationScope": "Retention mutations and history are not available to organization-scoped support readers in this host.",
+        "supportDisposition": "unavailable"
+      },
+      "actions": [
+        "Preview read-only consequences",
+        "Open, cancel, and confirm a server-held preview"
+      ],
+      "states": [
+        "No estimate yet",
+        "Estimate ready",
+        "Busy or disabled prune action",
+        "Denied or failed mutation and successful outcome"
+      ],
+      "surfaceType": "liveview",
+      "routePattern": "/policy/retention/new",
+      "uiCoverage": {
+        "empty": {
+          "disposition": "mapped",
+          "description": "empty run history",
+          "sourceRefIds": [
+            "source-retention-start-6"
+          ],
+          "proofRefIds": [
+            "proof-retention-start-1"
+          ]
+        },
+        "loading": {
+          "disposition": "mapped",
+          "description": "scheduled refresh and submission in flight",
+          "sourceRefIds": [
+            "source-retention-start-6"
+          ],
+          "proofRefIds": [
+            "proof-retention-start-2"
+          ]
+        },
+        "error": {
+          "disposition": "mapped",
+          "description": "denied and failed outcomes remain distinct with recovery",
+          "sourceRefIds": [
+            "source-retention-start-6"
+          ],
+          "proofRefIds": [
+            "proof-retention-start-2"
+          ]
+        },
+        "populated": {
+          "disposition": "mapped",
+          "description": "ordinary retention lifecycle",
+          "sourceRefIds": [
+            "source-retention-start-6"
+          ],
+          "proofRefIds": [
+            "proof-retention-start-2"
+          ]
+        },
+        "partial": {
+          "disposition": "mapped",
+          "description": "busy state preserves existing rows and prevents duplicate submit",
+          "sourceRefIds": [
+            "source-retention-start-6"
+          ],
+          "proofRefIds": [
+            "proof-retention-start-2"
+          ]
+        },
+        "overflow": {
+          "disposition": "mapped",
+          "description": "long run metadata and large history table",
+          "sourceRefIds": [
+            "source-retention-start-6"
+          ],
+          "proofRefIds": [
+            "proof-retention-start-2"
+          ]
+        },
+        "zero-one-many": {
+          "disposition": "mapped",
+          "description": "zero, one and many runs",
+          "sourceRefIds": [
+            "source-retention-start-6"
+          ],
+          "proofRefIds": [
+            "proof-retention-start-2"
+          ]
+        },
+        "long-text": {
+          "disposition": "mapped",
+          "description": "long organization, actor, and status labels",
+          "sourceRefIds": [
+            "source-retention-start-6"
+          ],
+          "proofRefIds": [
+            "proof-retention-start-2"
+          ]
+        }
+      }
+    },
+    {
       "id": "seam.exports.changes-csv",
       "routeId": "seam.exports.changes-csv",
       "surfaceType": "http",

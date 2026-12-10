@@ -71,9 +71,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def handle_params(_params, uri, socket) do
       uri_parsed = URI.parse(uri)
-      base_path = (uri_parsed.path || "") |> String.replace_suffix("/policy/retention", "")
-      {:noreply, assign(socket, :base_path, base_path)}
+
+      base_path =
+        (uri_parsed.path || "")
+        |> String.replace_suffix("/new", "")
+        |> String.replace_suffix("/policy/retention", "")
+
+      socket = assign(socket, :base_path, base_path)
+
+      # There is nothing to start while cleanup is off or its job is not running.
+      if socket.assigns.live_action == :new and socket.assigns.cleanup_mode in [:off, :stopped] do
+        {:noreply, push_navigate(socket, to: history_path(socket))}
+      else
+        {:noreply, socket}
+      end
     end
+
+    defp history_path(socket), do: "#{socket.assigns.base_path}/policy/retention"
 
     # Type-to-confirm prune with full server-side enforcement.
     #
@@ -120,13 +134,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         # back so the operator follows persisted state rather than a flash claim.
         Process.send_after(self(), :refresh, 500)
 
+        # Follow the new cleanup where the log lives.
         {:noreply,
          socket
          |> clear_preview()
-         |> load_runs()
          |> assign(:prune_modal_open, false)
          |> assign(:prune_confirmation_error, nil)
-         |> put_flash(:info, accepted_message(accepted))}
+         |> put_flash(:info, accepted_message(accepted))
+         |> push_navigate(to: history_path(socket))}
       else
         {:error, :not_started} ->
           {:noreply,
@@ -357,45 +372,59 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       >
           <span hidden data-tl-mutation-revision={@mutation_revision}></span>
           <%= if @threadline_policy_enabled do %>
-            <Components.retention_page
-              preview={@preview}
-              preview_state={@preview_state}
-              runs_state={@runs_state}
-              retention_actions={@retention_actions}
-              runs={@streams.runs}
-              runs_count={@runs_count}
-              default_limit={@default_limit}
-              window_label={@window_label}
-              cleanup_mode={@cleanup_mode}
-              show_deletion={@cleanup_mode not in [:off, :stopped]}
-              interval_label={@interval_label}
-              next_run_label={@next_run_label}
-              latest_failure_id={@latest_failure_id}
-              saved_results={@saved_results}
-            >
-              <:notice :if={Phoenix.Flash.get(@flash, :error) || Phoenix.Flash.get(@flash, :info)}>
-                <UI.Display.alert :if={Phoenix.Flash.get(@flash, :error)} variant="error">
-                  {Phoenix.Flash.get(@flash, :error)}
-                </UI.Display.alert>
-                <UI.Display.alert :if={Phoenix.Flash.get(@flash, :info)} variant="success">
-                  {Phoenix.Flash.get(@flash, :info)}
-                </UI.Display.alert>
-              </:notice>
-              <:preview_action>
-                <button type="button" class="tl-button tl-button--secondary" phx-click="preview_retention" disabled={@preview_state == :loading or @prune_submitting} data-tl-mutating data-tl-server-disabled={if(@preview_state == :loading or @prune_submitting, do: "true", else: "false")} phx-disable-with="Generating preview…">
-                  Estimate deletions
-                </button>
-              </:preview_action>
-              <:review_action>
-                <button id="review-audit-deletion" phx-mounted={JS.focus()} type="button" class="tl-button tl-button--primary" phx-click={JS.push_focus(to: "#review-audit-deletion") |> JS.push("open_prune_modal")} disabled={@prune_submitting}>Review and confirm</button>
-              </:review_action>
-              <:refresh_action>
-                <button type="button" class="tl-button tl-button--secondary" phx-click="refresh_runs">
-                  <Threadline.OperatorSurface.Components.Icon.icon name={:refresh} class="tl-button__icon" />
-                  Refresh cleanup history
-                </button>
-              </:refresh_action>
-            </Components.retention_page>
+            <%= if @live_action == :new do %>
+              <Components.start_cleanup_page
+                preview={@preview}
+                preview_state={@preview_state}
+                window_label={@window_label}
+                history_path={"#{@base_path}/policy/retention"}
+              >
+                <:notice :if={Phoenix.Flash.get(@flash, :error)}>
+                  <UI.Display.alert variant="error">
+                    {Phoenix.Flash.get(@flash, :error)}
+                  </UI.Display.alert>
+                </:notice>
+                <:preview_action>
+                  <button type="button" class="tl-button tl-button--secondary" phx-click="preview_retention" disabled={@preview_state == :loading or @prune_submitting} data-tl-mutating data-tl-server-disabled={if(@preview_state == :loading or @prune_submitting, do: "true", else: "false")} phx-disable-with="Generating preview…">
+                    Estimate deletions
+                  </button>
+                </:preview_action>
+                <:review_action>
+                  <button id="review-audit-deletion" phx-mounted={JS.focus()} type="button" class="tl-button tl-button--primary" phx-click={JS.push_focus(to: "#review-audit-deletion") |> JS.push("open_prune_modal")} disabled={@prune_submitting}>Review and confirm</button>
+                </:review_action>
+              </Components.start_cleanup_page>
+            <% else %>
+              <Components.retention_page
+                runs_state={@runs_state}
+                retention_actions={@retention_actions}
+                runs={@streams.runs}
+                runs_count={@runs_count}
+                default_limit={@default_limit}
+                window_label={@window_label}
+                cleanup_mode={@cleanup_mode}
+                show_deletion={@cleanup_mode not in [:off, :stopped]}
+                start_path={"#{@base_path}/policy/retention/new"}
+                interval_label={@interval_label}
+                next_run_label={@next_run_label}
+                latest_failure_id={@latest_failure_id}
+                saved_results={@saved_results}
+              >
+                <:notice :if={Phoenix.Flash.get(@flash, :error) || Phoenix.Flash.get(@flash, :info)}>
+                  <UI.Display.alert :if={Phoenix.Flash.get(@flash, :error)} variant="error">
+                    {Phoenix.Flash.get(@flash, :error)}
+                  </UI.Display.alert>
+                  <UI.Display.alert :if={Phoenix.Flash.get(@flash, :info)} variant="success">
+                    {Phoenix.Flash.get(@flash, :info)}
+                  </UI.Display.alert>
+                </:notice>
+                <:refresh_action>
+                  <button type="button" class="tl-button tl-button--secondary" phx-click="refresh_runs">
+                    <Threadline.OperatorSurface.Components.Icon.icon name={:refresh} class="tl-button__icon" />
+                    Refresh cleanup history
+                  </button>
+                </:refresh_action>
+              </Components.retention_page>
+            <% end %>
 
             <%!-- Type-to-confirm modal. The operator types the
                   policy NAME (the object's own identifier) to confirm; the

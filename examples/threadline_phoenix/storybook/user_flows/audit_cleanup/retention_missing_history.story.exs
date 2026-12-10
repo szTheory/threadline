@@ -47,7 +47,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionMissingHistoryStory 
             If cleanup is off or failing, older history may still be there.
           </p>
         </header>
-        <RetentionPreview.screen scene={@ordinary} show_deletion={false} />
+        <RetentionPreview.screen scene={@ordinary} />
       </section>
 
       <section id="retention-missing-step-runs" class="psb-user-flow__step" aria-labelledby="retention-missing-title-runs">
@@ -57,7 +57,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionMissingHistoryStory 
             <strong>Started</strong> shows when each cleanup ran. The page doesn't list which records it deleted.
           </p>
         </header>
-        <RetentionPreview.screen scene={@many} show_deletion={false} />
+        <RetentionPreview.screen scene={@many} />
       </section>
     </div>
     """

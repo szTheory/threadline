@@ -14,7 +14,8 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
     attr(:breadcrumbs, :list,
       default: [],
-      doc: "Ordered location trail; each item is a map %{label: ..., href: nil | binary}"
+      doc:
+        "Ordered location trail; each item is a map %{label: ..., href: nil | binary, inert: boolean}"
     )
 
     attr(:class, :any, default: nil)
@@ -64,6 +65,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
           <%= if crumb[:href] && idx < @last_index do %>
             <a
               href={crumb[:href]}
+              inert={crumb[:inert]}
               class="tl-link tl-link--back"
             ><%= crumb[:label] %></a>
           <% else %>

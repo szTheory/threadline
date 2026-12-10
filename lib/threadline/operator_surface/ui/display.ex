@@ -206,11 +206,6 @@ if Code.ensure_loaded?(Phoenix.Component) do
     attr(:copy_label, :string, required: true, doc: "Specific aria-label; no default")
     attr(:inline, :boolean, default: false)
 
-    attr(:disclose, :boolean,
-      default: false,
-      doc: "Show the complete value below a truncated inline reference"
-    )
-
     attr(:display_value, :string,
       default: nil,
       doc: "Optional shorter visible label for inline copy"
@@ -263,7 +258,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
       </span>
       <% end %>
       <.full_value
-        :if={Script.enabled?() && (!@inline || @disclose) && @r.full != "" && @visible != @r.full}
+        :if={Script.enabled?() && !@inline && @r.full != "" && @visible != @r.full}
         value={@r.full}
         label={@full_label}
         class="tl-ref__disclosure"

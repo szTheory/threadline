@@ -87,6 +87,14 @@
       "seedResolution": "Manifest.evidence_run_id(:offboarded_retention)",
       "role": "seeded-admin",
       "scope": "isolated-local-demo-database"
+    },
+    {
+      "id": "route.retention-start",
+      "pattern": "/policy/retention/new",
+      "path": "/audit/policy/retention/new",
+      "seedResolution": "Manifest.evidence_run_id(:offboarded_retention)",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database"
     }
   ],
   "extraStates": [

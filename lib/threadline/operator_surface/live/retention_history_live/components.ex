@@ -6,8 +6,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
 
-    attr(:preview, :map, default: nil)
-    attr(:preview_state, :atom, required: true)
     attr(:runs_state, :atom, required: true)
     attr(:retention_actions, :map, required: true)
     attr(:runs, :any, required: true)
@@ -16,7 +14,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:streamed, :boolean, default: true)
     attr(:table_id, :string, default: "retention-runs")
     attr(:static_preview, :boolean, default: false)
-    attr(:show_deletion, :boolean, default: true)
+
+    attr(:show_deletion, :boolean,
+      default: true,
+      doc: "Offer to start a cleanup (the button and the failed-row shortcut)"
+    )
+
+    attr(:start_path, :string, default: nil, doc: "Where Start a cleanup leads")
 
     attr(:window_label, :string,
       default: nil,
@@ -53,14 +57,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     )
 
     slot(:notice)
-    slot(:preview_action)
-    slot(:review_action)
     slot(:refresh_action)
 
     def retention_page(assigns) do
       ~H"""
       <div class="tl-retention-page">
         <UI.Page.page_header title="Audit cleanup">
+          <:actions :if={@show_deletion and @start_path}>
+            <button :if={@static_preview} type="button" class="tl-button tl-button--primary">Start a cleanup</button>
+            <.link :if={!@static_preview} navigate={@start_path} class="tl-button tl-button--primary">Start a cleanup</.link>
+          </:actions>
         </UI.Page.page_header>
 
         <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
@@ -82,6 +88,76 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <% end %>
         </UI.Data.empty_state>
 
+        <.settings_section cleanup_mode={@cleanup_mode} window_label={@window_label} interval_label={@interval_label} next_run_label={@next_run_label} table_id={@table_id} />
+
+        <.cleanups_section
+          :if={not (@runs_state == :empty and @cleanup_mode in [:off, :stopped])}
+          runs_state={@runs_state}
+          runs={@runs}
+          runs_count={@runs_count}
+          default_limit={@default_limit}
+          streamed={@streamed}
+          table_id={@table_id}
+          latest_failure_id={@latest_failure_id}
+          next_run_label={@next_run_label}
+          show_deletion={@show_deletion}
+          start_path={@start_path}
+          static_preview={@static_preview}
+          refresh_action={@refresh_action}
+        />
+
+        <.evidence_section
+          :if={@saved_results && @saved_results.state != :empty}
+          saved_results={@saved_results}
+          retention_actions={@retention_actions}
+          static_preview={@static_preview}
+          table_id={@table_id}
+        />
+      </div>
+      """
+    end
+
+    attr(:preview, :map, default: nil)
+    attr(:preview_state, :atom, required: true)
+    attr(:history_path, :string, required: true)
+    attr(:static_preview, :boolean, default: false)
+    attr(:window_label, :string, default: nil)
+    slot(:notice)
+    slot(:preview_action)
+    slot(:review_action)
+
+    @doc "Its own screen: estimate what a cleanup would delete, then confirm to run it."
+    def start_cleanup_page(assigns) do
+      ~H"""
+      <div class="tl-retention-page">
+        <UI.Page.page_header
+          title="Start a cleanup"
+          breadcrumbs={[%{label: "Audit cleanup", href: @history_path, inert: @static_preview}, %{label: "Start a cleanup"}]}
+        >
+          <:lede>
+            <span data-testid="retention-scope">Deletes audit history older than {@window_label || "your retention period"} for all tenants. Estimate first, then confirm.</span>
+          </:lede>
+        </UI.Page.page_header>
+
+        <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
+
+        <div class="tl-retention-section tl-retention-section--deletion">
+          <div :if={@preview_state != :ready and @preview_action != []} class="tl-page__actions">{render_slot(@preview_action)}</div>
+          <.retention_preview preview={@preview} state={@preview_state} />
+          <div :if={@preview_state == :ready and @review_action != []} class="tl-page__actions">{render_slot(@review_action)}</div>
+        </div>
+      </div>
+      """
+    end
+
+    attr(:cleanup_mode, :atom, default: nil)
+    attr(:window_label, :string, default: nil)
+    attr(:interval_label, :string, default: nil)
+    attr(:next_run_label, :string, default: nil)
+    attr(:table_id, :string, required: true)
+
+    defp settings_section(assigns) do
+      ~H"""
         <section :if={@cleanup_mode == :scheduled or (is_nil(@cleanup_mode) and @window_label)} class="tl-retention-section" aria-labelledby={"#{@table_id}-settings-title"}>
           <div class="tl-retention-section__header">
             <div>
@@ -102,9 +178,25 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             </:item>
           </UI.Display.kv>
         </section>
+      """
+    end
 
+    attr(:runs_state, :atom, required: true)
+    attr(:runs, :any, required: true)
+    attr(:runs_count, :integer, required: true)
+    attr(:default_limit, :integer, required: true)
+    attr(:streamed, :boolean, required: true)
+    attr(:table_id, :string, required: true)
+    attr(:latest_failure_id, :string, default: nil)
+    attr(:next_run_label, :string, default: nil)
+    attr(:show_deletion, :boolean, default: false)
+    attr(:start_path, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
+    attr(:refresh_action, :list, default: [])
+
+    defp cleanups_section(assigns) do
+      ~H"""
         <section
-          :if={not (@runs_state == :empty and @cleanup_mode in [:off, :stopped])}
           class="tl-retention-section"
           aria-labelledby={"#{@table_id}-history-title"}
         >
@@ -138,11 +230,22 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 latest_failure_id={@latest_failure_id}
                 next_run_label={@next_run_label}
                 show_deletion={@show_deletion}
+                start_path={@start_path}
+                static_preview={@static_preview}
               />
           <% end %>
         </section>
+      """
+    end
 
-        <section :if={@saved_results && @saved_results.state != :empty} class="tl-retention-section" aria-labelledby={"#{@table_id}-saved-title"}>
+    attr(:saved_results, :map, required: true)
+    attr(:retention_actions, :map, required: true)
+    attr(:static_preview, :boolean, default: false)
+    attr(:table_id, :string, required: true)
+
+    defp evidence_section(assigns) do
+      ~H"""
+        <section class="tl-retention-section" aria-labelledby={"#{@table_id}-saved-title"}>
           <div class="tl-retention-section__header">
             <div>
               <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Cleanup evidence</h2>
@@ -202,21 +305,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               </UI.Data.error_state>
           <% end %>
         </section>
-
-        <section :if={@show_deletion} id={"#{@table_id}-start"} class="tl-retention-section tl-retention-section--deletion" aria-labelledby={"#{@table_id}-prune-title"}>
-          <div class="tl-retention-section__header">
-            <div>
-              <h2 id={"#{@table_id}-prune-title"} class="tl-retention-section__title">Start a cleanup</h2>
-              <p class="tl-retention-section__description" data-testid="retention-scope">
-                Estimate what a cleanup would delete, then confirm to run it. Covers audit history older than {@window_label || "your retention period"} for all tenants.
-              </p>
-            </div>
-          </div>
-          <div :if={@preview_state != :ready and @preview_action != []} class="tl-page__actions">{render_slot(@preview_action)}</div>
-          <.retention_preview preview={@preview} state={@preview_state} />
-          <div :if={@preview_state == :ready and @review_action != []} class="tl-page__actions">{render_slot(@review_action)}</div>
-        </section>
-      </div>
       """
     end
 
@@ -229,6 +317,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:latest_failure_id, :string, default: nil)
     attr(:next_run_label, :string, default: nil)
     attr(:show_deletion, :boolean, default: false)
+    attr(:start_path, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
 
     def run_history(assigns) do
       ~H"""
@@ -261,13 +351,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       <span :if={run.status == "failed" and run.id == @latest_failure_id} class="tl-hint tl-retention-follow-up">
                         {failure_follow_up(run, @next_run_label)}
                       </span>
-                      <a
-                        :if={run.status == "failed" and run.id == @latest_failure_id and @show_deletion and retryable?(run)}
-                        class="tl-button tl-button--secondary tl-button--compact"
-                        href={"##{@table_id}-start"}
-                      >
-                        Start a cleanup now
-                      </a>
+                      <% again? = run.status == "failed" and run.id == @latest_failure_id and @show_deletion and @start_path && retryable?(run) %>
+                      <button :if={again? and @static_preview} type="button" class="tl-button tl-button--secondary tl-button--compact">Run cleanup again</button>
+                      <.link :if={again? and !@static_preview} navigate={@start_path} class="tl-button tl-button--secondary tl-button--compact">Run cleanup again</.link>
                     </div>
                   </:col>
                   <:col :let={{_dom_id, run}} label="Rows deleted">

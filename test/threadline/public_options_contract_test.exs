@@ -48,6 +48,7 @@ defmodule Threadline.PublicOptionsContractTest do
     "LIVE /exports",
     "LIVE /policy/redaction",
     "LIVE /policy/retention",
+    "LIVE /policy/retention/new",
     "LIVE /rows/:table/:record_id",
     "LIVE /transactions/:id",
     "LIVE /transactions/:id/history/:table/:record_id",

@@ -1174,8 +1174,7 @@
   }
 
   .tl-evidence__reference,
-  .tl-evidence__history-action,
-  .tl-evidence__details {
+  .tl-evidence__history-action {
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
@@ -1187,15 +1186,9 @@
   }
 
   .tl-evidence__recorded,
-  .tl-evidence__details,
   .tl-evidence__note {
     color: var(--tl-color-muted);
     font-size: var(--tl-font-size-sm);
-  }
-
-  .tl-evidence__details summary {
-    inline-size: fit-content;
-    cursor: pointer;
   }
 
   .tl-evidence__note {

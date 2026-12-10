@@ -76,7 +76,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
             Match one to the cleanup by its recorded time, then choose <strong>View evidence</strong>.
           </p>
         </header>
-        <RetentionPreview.screen scene={@retention_scene} show_deletion={false} />
+        <RetentionPreview.screen scene={@retention_scene} />
       </section>
 
       <section id="evidence-first-step-select" class="psb-user-flow__step" aria-labelledby="evidence-first-title-select">

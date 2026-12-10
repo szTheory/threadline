@@ -75,7 +75,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         policy_enabled={@threadline_policy_enabled}
         evidence_enabled={@threadline_evidence_enabled}
         exports_enabled={@threadline_exports_enabled}
-        current={:evidence}
+        current={nav_current(@request)}
         main_class="tl-page"
         script
       >
@@ -92,6 +92,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
+    # Cleanup evidence belongs to Audit cleanup: the sidebar stays on it and a
+    # breadcrumb leads back. Evidence for other subjects keeps its own place.
+    @doc false
+    def nav_current(%{subject: "retention_run"}), do: :retention
+    def nav_current(_request), do: :evidence
+
+    defp evidence_breadcrumbs(%{subject: "retention_run", mode: mode}, base_path, static_preview) do
+      [
+        %{label: "Audit cleanup", href: "#{base_path}/policy/retention", inert: static_preview},
+        %{label: if(mode == :history, do: "Evidence history", else: "Evidence")}
+      ]
+    end
+
+    defp evidence_breadcrumbs(_request, _base_path, _static_preview), do: []
+
     @doc false
     attr(:evidence_enabled, :boolean, default: true)
     attr(:base_path, :string, default: nil)
@@ -106,7 +121,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <%= if @evidence_enabled do %>
         <div class="tl-evidence">
-          <UI.Page.page_header title={if @request.mode == :history, do: "Evidence history", else: "Evidence"} />
+          <UI.Page.page_header
+            title={if @request.mode == :history, do: "Evidence history", else: "Evidence"}
+            breadcrumbs={evidence_breadcrumbs(@request, @base_path, @static_preview)}
+          />
 
           <.evidence_navigation
             base_path={@base_path}
@@ -117,7 +135,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
           <div :if={@request.subject_ref && (@request.mode == :history or @groups == [])} class="tl-evidence__selection">
             <strong>{evidence_subject_label(@request.subject)}</strong>
-            <UI.Display.ref value={@request.subject_ref} display_value={reference_label(@request.subject_ref)} copy_label="Copy reference" title={Jason.encode!(@request.subject_ref)} inline disclose />
+            <UI.Display.ref value={@request.subject_ref} display_value={reference_label(@request.subject_ref)} copy_label="Copy reference" title={Jason.encode!(@request.subject_ref)} inline />
           </div>
 
           <.evidence_results
@@ -132,6 +150,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <p :if={@groups != []} class="tl-hint tl-evidence__note" data-testid="evidence-claim-boundary">
             A verdict applies to the saved snapshot. It does not verify what happened, whether capture was complete, or whether other activity occurred.
           </p>
+          <p :if={@groups != []} class="tl-hint tl-evidence__note" data-testid="evidence-provenance-boundary">The caller supplies these details. They do not verify who recorded the result.</p>
         </div>
       <% else %>
         <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
@@ -222,18 +241,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           </h3>
           <p class="tl-evidence__recorded">
             Recorded <time datetime={Presentation.exact_time(@row.recorded_at)} title={Presentation.exact_time(@row.recorded_at)}>{Presentation.human_time(@row.recorded_at)}</time>
+            · {@row.recorded_provenance}
           </p>
           <div :if={@show_reference} class="tl-evidence__reference">
-            <UI.Display.ref value={@row.subject_ref} display_value={reference_label(@row.subject_ref)} copy_label="Copy reference" title={@row.subject_ref_json} inline disclose />
+            <UI.Display.ref value={@row.subject_ref} display_value={reference_label(@row.subject_ref)} copy_label="Copy reference" title={@row.subject_ref_json} inline />
           </div>
           <div :if={@history_path} class="tl-evidence__history-action">
             <.link patch={@history_path} inert={@static_preview} class="tl-link tl-link--deep">View proof history</.link>
           </div>
-          <details class="tl-evidence__details">
-            <summary>Recording details</summary>
-            <p>{@row.recorded_provenance}</p>
-            <p data-testid="evidence-provenance-boundary">The caller supplies these details. They do not verify who recorded the result.</p>
-          </details>
         </div>
       </article>
       """

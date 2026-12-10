@@ -374,6 +374,7 @@ const expectedSupportDisposition: Record<string, string> = {
   "route.exports": "unavailable",
   "route.redaction": "unavailable",
   "route.retention": "unavailable",
+  "route.retention-start": "unavailable",
   "seam.theme": "host_policy",
   "seam.exports.changes-csv": "admin_only",
   "seam.exports.changes-json": "admin_only",
@@ -1151,11 +1152,11 @@ test("Coverage readiness is documented by one component story under Sections", (
   assert.equal(existsSync(resolve(root, "examples/threadline_phoenix/storybook/screens/coverage/tracked_ready.story.exs")), false);
 });
 
-test("route inventory exactly matches the independently read eleven router paths", () => {
+test("route inventory exactly matches the independently read twelve router paths", () => {
   const fixture = existsSync(fixturePath) ? JSON.parse(readFileSync(fixturePath, "utf8")) : { routes: [] };
-  assert.equal(routerPaths.length, 11);
+  assert.equal(routerPaths.length, 12);
   assert.deepEqual(fixture.routes.map((r: { pattern: string }) => r.pattern).sort(), routerPaths);
-  assert.equal(new Set(fixture.routes.map((r: { id: string }) => r.id)).size, 11);
+  assert.equal(new Set(fixture.routes.map((r: { id: string }) => r.id)).size, 12);
   for (const route of fixture.routes) {
     assert.ok(route.seedResolution && route.role && route.scope);
   }
@@ -1568,7 +1569,7 @@ test("all independently declared operator routes and HTTP seams have semantic id
     ...liveIds,
     ...fixture.items.filter((item: { kind: string }) => item.kind === "seam").map((item: { id: string }) => item.id),
   ].sort();
-  assert.equal(expectedIds.length, 16);
+  assert.equal(expectedIds.length, 17);
   assert.deepEqual(inventory.surfaces.map((surface: { id: string }) => surface.id).sort(), expectedIds);
   assert.deepEqual(
     inventory.surfaces.filter((surface: SemanticSurface) => surface.surfaceType === "http")

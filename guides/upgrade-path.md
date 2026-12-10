@@ -167,7 +167,8 @@ mount should use `adopter_acknowledges_unauthenticated: true`; the value must be
 authentication. Reuse the same host-owned callback for LiveView and HTTP export
 requests, as shown in [the authorization guide](operator-surface.md#security-and-authorization-fail-closed-default).
 
-**Retention.** On `/audit/policy/retention`, start with **Estimate deletions**,
+**Retention.** **Start a cleanup** on `/audit/policy/retention` opens `/audit/policy/retention/new`.
+There, start with **Estimate deletions**,
 then **Review and confirm**. Enter the exact displayed policy name before
 **Permanently delete**. Empty or incorrect input does not start or audit a prune;
 **Keep audit data** or Escape cancels and requires a new preview next time.

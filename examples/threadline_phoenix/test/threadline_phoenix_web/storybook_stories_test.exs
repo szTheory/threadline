@@ -1914,7 +1914,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "many",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.ManyStory,
-        ["Completed", "Failed", "Start a cleanup now", "4200 before it stopped"],
+        ["Completed", "Failed", "Run cleanup again", "4200 before it stopped"],
         ["four history rows", "failed after deleting", "found nothing to delete"]
       },
       {
@@ -3679,17 +3679,21 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "1:00 PM UTC"
     assert html =~ "Audit history keeps growing until you turn cleanup on"
     assert html =~ "continues from here"
-    assert html =~ "Start a cleanup now"
+    assert html =~ "Run cleanup again"
   end
 
-  test "a static retention preview that shows deletion also shows its controls" do
+  test "the start flow shows the entry point and its own screen with static controls" do
     health = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory)
     start = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory)
 
-    # The failed step shows deletion so an administrator can start another cleanup.
-    assert health =~ "Estimate deletions"
+    # Audit cleanup offers Start a cleanup; a failed row offers to run it again.
+    assert health =~ "Start a cleanup"
+    assert health =~ "Run cleanup again"
+
+    # Estimating and confirming live on their own screen.
     assert start =~ "Estimate deletions"
     assert start =~ "Review and confirm"
+    refute health =~ "Estimate deletions"
 
     # Static controls carry no handlers.
     refute start =~ "phx-click=\"preview_retention\""

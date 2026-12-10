@@ -2,7 +2,7 @@ defmodule Threadline.OperatorSurface.EvidenceContract do
   @moduledoc false
   @ui ~w(page actions form overlay data display)
   @router "lib/threadline/operator_surface/router.ex"
-  @routes ~w(/ /timeline /transactions/:id /rows/:table/:record_id /transactions/:id/history/:table/:record_id /actors/:kind/:id /coverage /evidence /exports /policy/redaction /policy/retention)
+  @routes ~w(/ /timeline /transactions/:id /rows/:table/:record_id /transactions/:id/history/:table/:record_id /actors/:kind/:id /coverage /evidence /exports /policy/redaction /policy/retention /policy/retention/new)
   @control ~r/\b(?:phx-(?!(?:debounce|key|target|update|value-[a-z-]+)=)[a-z-]+|data-tl-copy|navigate|patch|href|action)=(?:"[^"\n]*"|\{[^\n]*)/
   @probe ~r/\btest(?:\.skip|\.fixme)?\(\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)/
 

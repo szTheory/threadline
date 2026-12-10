@@ -52,14 +52,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory do
             The newest row is the latest cleanup: <strong>Completed</strong> means it finished.
           </p>
         </header>
-        <RetentionPreview.screen scene={@ordinary} show_deletion={false} />
+        <RetentionPreview.screen scene={@ordinary} />
       </section>
 
       <section id="retention-health-step-failed" class="psb-user-flow__step" aria-labelledby="retention-health-title-failed">
         <header>
           <h2 id="retention-health-title-failed" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#retention-health-step-failed">A cleanup failed</a></h2>
           <p class="psb-user-flow__description">
-            The failed row says why, when the next cleanup runs, and offers to start one now.
+            The failed row says why and when the next cleanup runs. Running a cleanup again finishes what it left.
             Rows deleted shows how many it deleted before it stopped.
           </p>
         </header>
@@ -73,7 +73,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory do
             Nothing is deleted until your developers turn cleanup on, so the page offers no way to start one.
           </p>
         </header>
-        <RetentionPreview.screen scene={@off} show_deletion={false} />
+        <RetentionPreview.screen scene={@off} />
       </section>
     </div>
     """

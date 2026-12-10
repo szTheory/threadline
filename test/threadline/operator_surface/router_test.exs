@@ -297,6 +297,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                     Threadline.OperatorSurface.Live.PolicyRedactionLive, :index},
                    {"/threadline/policy/retention",
                     Threadline.OperatorSurface.Live.RetentionHistoryLive, :index},
+                   {"/threadline/policy/retention/new",
+                    Threadline.OperatorSurface.Live.RetentionHistoryLive, :new},
                    {"/threadline/rows/:table/:record_id",
                     Threadline.OperatorSurface.Live.RowHistoryLive, :show},
                    {"/threadline/timeline", Threadline.OperatorSurface.Live.TimelineLive, :index},

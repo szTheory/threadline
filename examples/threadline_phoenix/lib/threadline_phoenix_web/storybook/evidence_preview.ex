@@ -14,7 +14,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.EvidencePreview do
   def screen(assigns) do
     ~H"""
     <.operator_screen
-      current={:evidence}
+      current={EvidenceLive.nav_current(@fixture.request)}
       evidence_enabled={@fixture.evidence_enabled}
       policy_enabled
       exports_enabled={@fixture.exports_enabled}

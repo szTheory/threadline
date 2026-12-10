@@ -122,6 +122,25 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert disabled =~ "direct-copy-ref"
       end
 
+      test "cleanup evidence sits under Audit cleanup, other evidence keeps its own place", %{
+        conn: conn
+      } do
+        cleanup =
+          URI.encode_query(%{
+            "subject" => "retention_run",
+            "subject_ref_json" => Jason.encode!(%{"org_slug" => "acme"})
+          })
+
+        {:ok, _view, html} = live(conn, "/audit/evidence?#{cleanup}")
+        assert html =~ ~s(aria-label="Breadcrumb")
+        assert html =~ ~s(href="/audit/policy/retention")
+        refute html =~ "Show full reference"
+        refute html =~ "Recording details"
+
+        {:ok, _view, plain} = live(conn, "/audit/evidence")
+        refute plain =~ ~s(aria-label="Breadcrumb")
+      end
+
       test "every supported exact recorded writer pair is bounded by its subject", %{conn: conn} do
         subjects =
           ~w(redaction_policy trigger_coverage retention_run retention_policy export_delivery support_scope_posture)
@@ -148,7 +167,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             })
 
           {:ok, _view, html} = live(conn, "/audit/evidence?#{query}")
-          assert html =~ "Recording details"
           assert html =~ "Threadline writer via record_#{subject}"
           assert html =~ "Recorded"
 
