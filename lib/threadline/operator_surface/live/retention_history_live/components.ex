@@ -71,7 +71,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           data-testid="retention-latest-failure"
         >
           <strong>The latest cleanup failed.</strong>
-          {failure_next_step(@latest_failure)}<span :if={@latest_failure != "invalid_policy" and @next_run_label}> The next one runs {@next_run_label}.</span>
+          {failure_next_step(@latest_failure, @next_run_label)}
           <a :if={@show_deletion and @latest_failure != "invalid_policy"} class="tl-link" href={"##{@table_id}-start"}>Start a cleanup</a>
         </UI.Display.alert>
 
@@ -350,17 +350,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     # What the operator can do next. Batches delete independently, so rows removed
     # before a failure stay deleted and the next cleanup continues from there.
-    defp failure_next_step("invalid_policy"),
+    defp failure_next_step("invalid_policy", _next),
       do: "Its retention settings are invalid. Ask your developers to fix them."
 
-    defp failure_next_step("disabled"),
+    defp failure_next_step("disabled", _next),
       do: "Cleanup was turned off. Ask your developers to turn it on."
 
-    defp failure_next_step("Abandoned"),
-      do: "It was interrupted and continues at the next cleanup."
+    defp failure_next_step("Abandoned", next),
+      do: "It was interrupted and continues at the next cleanup#{next_suffix(next)}."
 
-    defp failure_next_step(_),
-      do: "Rows it already deleted stay deleted, and it continues at the next cleanup."
+    defp failure_next_step(_category, next),
+      do:
+        "Rows it already deleted stay deleted, and it continues at the next cleanup#{next_suffix(next)}."
+
+    defp next_suffix(nil), do: ""
+    defp next_suffix(label), do: " (#{label})"
 
     defp count_label(%{status: status}) when status in ["pending", "queued"], do: "Not started"
     defp count_label(%{deleted_count: nil}), do: "No deletion count recorded"
