@@ -125,6 +125,7 @@
 7401 test/threadline/operator_surface/live/retention_history_live_test.exs
 513 test/threadline/operator_surface/live/row_history_live_test.exs
 930 test/threadline/operator_surface/live/start_live_test.exs
+300 test/threadline/operator_surface/live/timeline_filter_summary_test.exs
 3530 test/threadline/operator_surface/live/timeline_live_test.exs
 591 test/threadline/operator_surface/page_header_test.exs
 25 test/threadline/operator_surface/pager_test.exs

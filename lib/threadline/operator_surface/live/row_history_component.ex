@@ -162,11 +162,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp as_of_path(history_path, %DateTime{} = as_of),
       do: as_of_path(history_path, DateTime.to_iso8601(as_of))
 
-    defp as_of_path(history_path, as_of) when is_binary(as_of) or is_nil(as_of) do
+    defp as_of_path(history_path, as_of) when is_binary(as_of) do
       uri = URI.parse(history_path)
       params = if uri.query, do: URI.decode_query(uri.query), else: %{}
       origin_query = timeline_origin_query(params)
-      as_of_query = if as_of in [nil, ""], do: "", else: URI.encode_query(%{"as_of" => as_of})
+      as_of_query = if as_of == "", do: "", else: URI.encode_query(%{"as_of" => as_of})
       query = Enum.reject([origin_query, as_of_query], &(&1 == "")) |> Enum.join("&")
       path = uri.path || history_path
 

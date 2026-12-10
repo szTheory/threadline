@@ -177,7 +177,7 @@ defmodule Threadline.Retention.Pruner do
     # A scheduled tick while retention is turned off would only record a failed
     # "disabled" run every interval. An invalid policy still runs so that failure
     # is recorded where the operator can see it.
-    unless retention_turned_off?(), do: accept_or_coalesce(state, "scheduled")
+    _ = if not retention_turned_off?(), do: accept_or_coalesce(state, "scheduled")
 
     schedule_next(state.interval_ms)
     {:noreply, %{state | next_run_at: next_run_at(state.interval_ms)}}

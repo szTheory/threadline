@@ -166,6 +166,7 @@
 1384 test/threadline/operator_surface/live/retention_history_live_test.exs
 194 test/threadline/operator_surface/live/row_history_live_test.exs
 895 test/threadline/operator_surface/live/start_live_test.exs
+300 test/threadline/operator_surface/live/timeline_filter_summary_test.exs
 4714 test/threadline/operator_surface/live/timeline_live_test.exs
 12462 test/threadline/operator_surface/operator_evidence_contract_test.exs
 25399 test/threadline/operator_surface/operator_surface_fixture_contract_test.exs

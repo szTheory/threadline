@@ -654,7 +654,7 @@ When CI or release/CD finishes, inspect job durations and the measured critical
 path for duplicate setup/proofs, slow checks and avoidable waits. Propose or make
 low-risk changes only when evidence supports them, preserving coverage, required
 checks and failure visibility; record before/after timings when a follow-up run
-can prove the effect. See the [verification and efficiency policy](.planning/conventions/research-verification-and-efficiency.md).
+can prove the effect.
 
 ### Removed CI proofs and what still catches them
 

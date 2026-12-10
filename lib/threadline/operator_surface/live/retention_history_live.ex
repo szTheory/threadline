@@ -670,11 +670,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         %{enabled: false, window_seconds: seconds} ->
           {Presentation.duration_label(seconds), :off}
 
-        %{window_seconds: seconds} when is_integer(seconds) ->
+        %{window_seconds: seconds} ->
           {Presentation.duration_label(seconds), :scheduled}
-
-        _ ->
-          {nil, nil}
       end
     rescue
       _error -> {nil, nil}
