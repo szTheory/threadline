@@ -382,7 +382,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   <:col :let={{_dom_id, run}} label="Cleanup ID">
                     <UI.Display.ref
                       value={"retention_run/#{run.id}"}
-                      display_value={Presentation.truncate_middle(run.id, 24)}
+                      display_value={Presentation.truncate_middle(run.id, 14)}
                       inline
                       copy_label="Copy cleanup ID"
                     />
