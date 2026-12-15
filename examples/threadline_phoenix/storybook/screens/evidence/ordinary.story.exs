@@ -5,7 +5,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory do
   alias ThreadlinePhoenixWeb.Storybook.EvidencePreview
 
   def doc do
-    "See the saved result for the Offboarded Co cleanup."
+    "Open the saved result of a cleanup to check or share it."
   end
 
   def source_doc do

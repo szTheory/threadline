@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.LoadingStory do
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "The estimate is still loading."
+    "Wait while Threadline counts what a cleanup would delete."
   end
 
   def source_doc do

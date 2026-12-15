@@ -5,7 +5,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.TimelineStory do
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
   def doc do
-    "Review the audit search opened by the RelayDesk shortcut for Acme ticket #4521."
+    "See what changed on Acme ticket #4521, opened from a RelayDesk shortcut."
   end
 
   def source_doc do

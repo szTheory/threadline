@@ -6,7 +6,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory do
   alias Threadline.OperatorSurface.Live.PolicyRedactionLive
 
   def doc do
-    "Compare the redaction policy with the triggers installed on each table."
+    "Check that redaction covers every table you audit."
   end
 
   def source_doc do

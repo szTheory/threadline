@@ -7,7 +7,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Exports.OrdinaryStory do
   alias Threadline.OperatorSurface.Live.ExportStatusLive
 
   def doc do
-    "A completed Timeline export is ready to download."
+    "Download a finished Timeline export."
   end
 
   def source_doc do

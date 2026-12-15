@@ -5,7 +5,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.ReadFailureStory do
   alias ThreadlinePhoenixWeb.Storybook.EvidencePreview
 
   def doc do
-    "Threadline couldn’t load the saved result for this cleanup."
+    "See what shows when a saved result can’t load."
   end
 
   def source_doc do

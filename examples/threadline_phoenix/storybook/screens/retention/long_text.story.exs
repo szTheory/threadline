@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.LongTextStory do
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "Review how long table names and run references wrap."
+    "Check that long table names and cleanup IDs stay readable."
   end
 
   def source_doc do

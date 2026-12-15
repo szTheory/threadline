@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.DeniedStory do
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "This account does not have access to Retention."
+    "See what an account without access sees on Audit cleanup."
   end
 
   def source_doc do

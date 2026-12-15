@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.PartialStory do
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "Review a run with only some of its details available."
+    "Read a cleanup when some of its details weren’t recorded."
   end
 
   def source_doc do

@@ -3,7 +3,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.InvalidSelectionStory 
 
   alias ThreadlinePhoenixWeb.Storybook.{EvidenceFixtures, EvidencePreview}
 
-  def doc, do: "Understand why an incomplete evidence link cannot open a saved result."
+  def doc, do: "See what shows when a link is missing the cleanup it should open."
 
   def source_doc,
     do:

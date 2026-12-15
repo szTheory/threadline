@@ -87,7 +87,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
       %Variation{
         id: :mixed_severity,
         description:
-          "Capture coverage, retention runs, and redaction checks need different follow-up.",
+          "Capture coverage, audit cleanups, and redaction checks need different follow-up.",
         attributes:
           table_attributes(
             "mixed-severity",

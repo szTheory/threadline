@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.ErrorStory do
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "The retention preview or history couldn’t load."
+    "See what Audit cleanup shows when cleanup history can’t load."
   end
 
   def source_doc do

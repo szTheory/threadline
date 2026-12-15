@@ -5,7 +5,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CapabilityDisabledStor
   alias ThreadlinePhoenixWeb.Storybook.EvidencePreview
 
   def doc do
-    "This host hasn’t enabled Evidence."
+    "See what shows when your app hasn’t turned on saved results."
   end
 
   def source_doc do

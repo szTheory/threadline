@@ -41,9 +41,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory do
     [
       %Variation{
         id: :retention_runs,
-        description: "Open retention run history",
+        description: "Open cleanup history",
         attributes: %{href: "/dev/storybook/screens/retention/many"},
-        slots: ["Review retention runs"]
+        slots: ["See recent cleanups"]
       }
     ]
   end

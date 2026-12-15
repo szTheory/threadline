@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.EmptyStory do
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "There are no retention runs to review."
+    "See Audit cleanup before any cleanup has run."
   end
 
   def source_doc do

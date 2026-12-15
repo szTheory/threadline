@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.ManyStory do
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "Compare recent retention runs and their outcomes."
+    "See which cleanups finished, which stopped, and what to do next."
   end
 
   def source_doc do

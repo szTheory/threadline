@@ -3,7 +3,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.HistoryStory do
 
   alias ThreadlinePhoenixWeb.Storybook.{EvidenceFixtures, EvidencePreview}
 
-  def doc, do: "Compare the two saved results for the same Offboarded Co cleanup."
+  def doc, do: "See every saved result for one cleanup."
 
   def source_doc,
     do: "Static fixture from EvidenceFixtures.history/0 rendered by EvidenceLive.presentation/1."

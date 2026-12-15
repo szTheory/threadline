@@ -5,7 +5,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory do
   alias ThreadlinePhoenixWeb.Storybook.EvidencePreview
 
   def doc do
-    "There’s no saved result for the selected cleanup."
+    "See what shows when a cleanup has no saved result."
   end
 
   def source_doc do

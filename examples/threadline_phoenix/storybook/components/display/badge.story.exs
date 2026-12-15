@@ -40,10 +40,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.BadgeStory do
 
   def variations do
     [
-      {:info, "Retention run in progress", Presentation.status_label(:running)},
+      {:info, "Audit cleanup in progress", Presentation.status_label(:running)},
       {:warning, "Deployed redaction policy unavailable", "Could not inspect"},
       {:danger, "Table missing audit capture", Presentation.status_label(:uncovered)},
-      {:success, "Retention run completed", Presentation.status_label(:completed)},
+      {:success, "Audit cleanup completed", Presentation.status_label(:completed)},
       {:accent, "Correlation label", "Correlated"},
       {:muted, "Coverage summary", "public: 3 audited"}
     ]

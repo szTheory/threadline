@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.ZeroStory do
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "No audit changes qualify for pruning in this window."
+    "See a cleanup that found nothing old enough to delete."
   end
 
   def source_doc do
