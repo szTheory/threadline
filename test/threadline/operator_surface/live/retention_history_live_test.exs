@@ -509,9 +509,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         on_exit(fn -> Application.put_env(:threadline, :test_allow_policy, true) end)
 
         {:ok, _view, html} = live_retention(conn)
-        assert html =~ "Audit cleanup unavailable"
-        assert html =~ "Audit cleanup is unavailable in this support lane"
-        assert html =~ "This is not a permissions issue."
+        assert html =~ "Audit cleanup isn’t turned on"
+        assert html =~ "Your app hasn’t enabled Audit cleanup"
         assert html =~ "mix threadline.retention.purge --dry-run"
         refute html =~ "Permanently delete"
       end

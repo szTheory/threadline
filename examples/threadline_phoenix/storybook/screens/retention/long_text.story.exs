@@ -29,7 +29,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.LongTextStory do
 
     ~H"""
     <RetentionPreview.screen scene={@scene} />
-    <RetentionPreview.start_screen scene={@scene} />
     """
   end
 end

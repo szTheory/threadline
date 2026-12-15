@@ -4517,13 +4517,14 @@ async function exercisePhase261CatalogRoute(
       if (story.routeKey.startsWith("screens/retention/")) {
         const retentionPreview = page.locator("[data-threadline-screen-preview] .threadline-ui");
         await expect(retentionPreview).toHaveAttribute("data-tl-theme", "storybook");
-        if (story.routeKey !== "screens/retention/denied") {
+        if (["screens/retention/zero", "screens/retention/loading"].includes(story.routeKey)) {
+          await expect(retentionPreview.getByRole("heading", { name: "Start a cleanup" })).toBeVisible();
+        } else if (story.routeKey !== "screens/retention/denied") {
           await expect(retentionPreview.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
           await expect(retentionPreview.getByRole("heading", { name: "Recent cleanups" })).toBeVisible();
         }
         switch (story.routeKey) {
           case "screens/retention/ordinary":
-            await expect(retentionPreview).toContainText("Estimated audit changes to delete");
             await expect(retentionPreview).toContainText("Completed");
             break;
           case "screens/retention/empty":
@@ -4536,13 +4537,12 @@ async function exercisePhase261CatalogRoute(
             await expect(retentionPreview.getByRole("alert").filter({ hasText: "Cleanup history could not be loaded" })).toBeVisible();
             break;
           case "screens/retention/denied":
-            await expect(retentionPreview).toContainText("Audit cleanup is unavailable in this support lane");
+            await expect(retentionPreview).toContainText("Audit cleanup isn’t turned on");
             break;
           case "screens/retention/partial":
             await expect(retentionPreview).toContainText("Not started");
             break;
           case "screens/retention/zero":
-            await expect(retentionPreview.getByRole("heading", { name: "No cleanups recorded", exact: true })).toBeVisible();
             await expect(retentionPreview).toContainText("Estimated audit changes to delete");
             break;
           case "screens/retention/many":

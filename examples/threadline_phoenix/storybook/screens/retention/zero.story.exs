@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.ZeroStory do
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "See a cleanup that found nothing old enough to delete."
+    "See what Start a cleanup shows when nothing is old enough to delete."
   end
 
   def source_doc do
@@ -28,7 +28,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.ZeroStory do
     assigns = assign(assigns, :scene, Fixtures.operations_retention(:zero))
 
     ~H"""
-    <RetentionPreview.screen scene={@scene} />
     <RetentionPreview.start_screen scene={@scene} />
     """
   end

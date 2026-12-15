@@ -27,7 +27,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.LoadingStory do
     assigns = assign(assigns, :scene, Fixtures.operations_retention(:loading))
 
     ~H"""
-    <RetentionPreview.screen scene={@scene} />
     <RetentionPreview.start_screen scene={@scene} />
     """
   end

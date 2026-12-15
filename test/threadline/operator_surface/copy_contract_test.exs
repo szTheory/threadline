@@ -268,8 +268,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
          "Redaction policy status is unavailable in this support lane"},
         {:evidence_unavailable, "Evidence unavailable",
          "Evidence is unavailable in this support lane"},
-        {:retention_unavailable, "Audit cleanup unavailable",
-         "Audit cleanup is unavailable in this support lane"}
+        {:retention_unavailable, "Audit cleanup isn’t turned on",
+         "Your app hasn’t enabled Audit cleanup"}
       ]
 
       for {key, title, body} <- descriptor_expectations do
@@ -279,7 +279,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert descriptor.title == title
         assert html =~ title
         assert html =~ body
-        assert html =~ "This is not a permissions issue."
+        # Audit cleanup says in plain words that the app hasn't turned it on.
+        if key != :retention_unavailable, do: assert(html =~ "This is not a permissions issue.")
         refute html =~ "Unsupported View"
       end
 

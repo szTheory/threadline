@@ -216,7 +216,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 <:actions :if={@refresh_action != []}>{render_slot(@refresh_action)}</:actions>
               </UI.Data.error_state>
             <% :empty -> %>
-              <UI.Data.empty_state variant="never" role="status">
+              <UI.Data.empty_state variant="never" role="status" icon={:history}>
                 <:title>No cleanups recorded</:title>
                 Scheduled and manually started cleanups will appear here.
               </UI.Data.empty_state>

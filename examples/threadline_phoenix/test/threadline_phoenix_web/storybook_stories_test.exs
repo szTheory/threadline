@@ -1849,7 +1849,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "ordinary",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.OrdinaryStory,
-        ["Estimated audit changes to delete", "Completed"],
+        ["Recent cleanups", "Completed"],
         ["completed run that deleted 14 audit changes", "separate estimate for the next run"]
       },
       {
@@ -1867,7 +1867,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "error",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.ErrorStory,
-        ["Deletion estimate is unavailable", "Cleanup history could not be loaded"],
+        ["Cleanup history could not be loaded"],
         [
           "static projection",
           "not a saved failed run",
@@ -1879,7 +1879,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "denied",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.DeniedStory,
-        ["Audit cleanup is unavailable in this support lane"],
+        ["Audit cleanup isn’t turned on"],
         [
           "illustration",
           "not an authorization decision",
@@ -1908,7 +1908,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "zero",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.ZeroStory,
-        ["Estimated audit changes to delete", "0", "No cleanups recorded"],
+        ["Estimated audit changes to delete", "0"],
         ["separate review route", "zero-count fixture", "zero preview candidates"]
       },
       {
@@ -1920,7 +1920,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "long_text",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.LongTextStory,
-        ["Estimated audit changes to delete", "9999999999", long_id],
+        ["9999999999", long_id],
         ["complete", "long_id", "without abbreviation"]
       }
     ]
@@ -1935,7 +1935,15 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for {scene, module, content_markers, documentation_markers} <- stories do
       source = story_file!("screens/retention/#{scene}.story.exs")
       assert source =~ "Fixtures.operations_retention(:#{scene})"
-      assert source =~ "<RetentionPreview.screen scene={@scene} />"
+      # One story shows exactly one screen: Start a cleanup for its own two
+      # states, the Audit cleanup page for everything else.
+      if scene in ["zero", "loading"] do
+        assert source =~ "<RetentionPreview.start_screen scene={@scene} />"
+        refute source =~ "<RetentionPreview.screen scene={@scene} />"
+      else
+        assert source =~ "<RetentionPreview.screen scene={@scene} />"
+        refute source =~ "start_screen"
+      end
 
       refute source =~ "Repo."
       refute source =~ "Demo.Seed"
@@ -1972,7 +1980,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       assert html =~ ~s|data-tl-theme="storybook"|
       assert html =~ ~s|class="tl-page"|
 
-      if scene != "denied" do
+      if scene in ["zero", "loading"] do
+        assert html =~ "Start a cleanup"
+        refute html =~ "Recent cleanups"
+      end
+
+      if scene not in ["denied", "zero", "loading"] do
         assert html =~ "Audit cleanup"
         assert html =~ "Start a cleanup"
         assert html =~ "Recent cleanups"

@@ -29,10 +29,10 @@ defmodule Threadline.OperatorSurface.Unsupported do
       fallback_kind: :generic
     },
     retention_unavailable: %{
-      title: "Audit cleanup unavailable",
+      title: "Audit cleanup isn’t turned on",
       body:
-        "Audit cleanup is unavailable in this support lane. This is not a permissions issue. To estimate deletions, run the command below from the host app.",
-      fallback_label: "Try instead",
+        "Your app hasn’t enabled Audit cleanup. To see what a cleanup would delete, run this command in your app.",
+      fallback_label: "Run in your app",
       fallback_value: "mix threadline.retention.purge --dry-run",
       fallback_kind: :operational
     }

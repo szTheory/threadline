@@ -1079,20 +1079,6 @@
      hairline as the tables beside it. */
   .tl-retention-section .tl-empty {
     margin: 0;
-    padding: var(--tl-space-4);
-    border: 0;
-    background: var(--tl-color-surface-raised);
-    text-align: start;
-  }
-
-  .tl-retention-section .tl-empty__title {
-    margin-bottom: var(--tl-space-1);
-    font-size: var(--tl-font-size-body);
-    line-height: var(--tl-line-body);
-  }
-
-  .tl-retention-section .tl-empty__body {
-    font-size: var(--tl-font-size-dense);
   }
 
   /* The hero for a disabled feature sits at the page edge like the sections

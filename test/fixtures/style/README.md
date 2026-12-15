@@ -23,6 +23,8 @@ Placeholders inside a retention section no longer carry the base empty-state mar
 The retention tables now fix only their first two column widths (22% and 15%), because the run table gained "Deleted before" and "Started by" columns and the other columns share the rest. The run table adds `tl-table--retention-runs` to fix columns three to five and leave the cleanup ID the remaining width. Recorded/Started and Outcome/Status still line up across the two tables.
 
 
+Empty placeholders inside a retention section use the standard empty state (centered, dashed border, icon). Only the outer margin is removed so the box lines up with the table above it.
+
 The retention tables lower the shared table minimum width from 720px to 40rem, so the Cleanups table fits the content area of a 1280px window instead of scrolling sideways.
 
 `tl-retention-disabled` is the hero empty state shown when automatic cleanup is off or not running: no base margin, larger vertical padding. The shared empty-state rules are unchanged.
