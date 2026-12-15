@@ -120,9 +120,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                record_id
              ]
 
-      assert drawer |> LazyHTML.query(".tl-secondary-ref") |> LazyHTML.attribute("title") == [
-               record_id
-             ]
+      assert drawer
+             |> LazyHTML.query("button[aria-label='Copy row id']")
+             |> LazyHTML.attribute("title") == [record_id]
     end
 
     test "uses explicit close and history paths when supplied" do
@@ -230,10 +230,42 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ ~s|tl-diff__arrow|
       refute html =~ "-&gt;"
 
-      assert Regex.run(
-               ~r/<dt class="tl-kv__key">closed_at<\/dt>.*<dt class="tl-kv__key">email<\/dt>.*<dt class="tl-kv__key">id<\/dt>.*<dt class="tl-kv__key">name<\/dt>.*<dt class="tl-kv__key">updated_at<\/dt>/s,
-               html
-             )
+      keys =
+        html
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("dt.tl-kv__key")
+        |> Enum.map(&LazyHTML.text/1)
+
+      assert keys == ~w(closed_at email id name updated_at)
+    end
+
+    test "shows the full snapshot value when embedded scripts are off" do
+      previous = Application.get_env(:threadline, :operator_surface_embed_scripts)
+      Application.put_env(:threadline, :operator_surface_embed_scripts, false)
+
+      on_exit(fn ->
+        if is_nil(previous),
+          do: Application.delete_env(:threadline, :operator_surface_embed_scripts),
+          else: Application.put_env(:threadline, :operator_surface_embed_scripts, previous)
+      end)
+
+      value = "The replacement label is ready. Please use it to return the package by Friday."
+
+      html =
+        render_component(&Threadline.OperatorSurface.Live.RowHistoryView.drawer/1, %{
+          id: "snapshot-without-scripts",
+          table: "ticket_replies",
+          record_id: "reply-4521",
+          close_path: nil,
+          history_path: "/audit/rows/ticket_replies/reply-4521",
+          snapshot_result: {:ok, %{"body" => value}},
+          as_of_dt: ~U[2026-05-26 14:30:00Z],
+          static_preview: true
+        })
+
+      assert html =~ value
+      refute html =~ ~s|data-tl-copy="#{value}"|
+      refute html =~ ~s|role="tooltip"|
     end
 
     test "keeps row-history scope_query_fn applied to history and snapshot lookup" do
@@ -296,7 +328,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           as_of: nil
         })
 
-      assert (html |> String.split(~s|class="tl-change__op"|) |> length()) - 1 == 250
+      assert html |> LazyHTML.from_fragment() |> LazyHTML.query(".tl-change__op") |> Enum.count() ==
+               250
     end
 
     defp insert_transaction(attrs) do

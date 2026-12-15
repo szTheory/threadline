@@ -58,9 +58,8 @@ defmodule Threadline.Query.FilterParams do
     end
   end
 
-  # Canonical key order for query-string rendering. Shared by TimelineLive
-  # (self-patches, saved-view apply) and StartLive (Home recent/saved fast-path)
-  # so every surface produces byte-identical timeline URLs from a raw filter map.
+  # Canonical key order shared by Timeline patches, saved searches, and links
+  # carrying the current filters into another screen.
   @canonical_key_order ~w(from to table_schema table actor_kind actor_id correlation_id)
 
   @doc """

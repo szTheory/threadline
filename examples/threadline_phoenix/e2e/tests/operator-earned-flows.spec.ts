@@ -1,5 +1,6 @@
-import { chromium, expect, Page, test } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { chromium, expect, Locator, Page, TestInfo, test } from "@playwright/test";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { installControlledClipboard, seedPaths } from "../support/operator-browser-evidence.js";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -20,6 +21,7 @@ const rowTable = "ticket_replies";
 const investigationTitle = "Acme 4521 whole investigation";
 const investigationFrom = "2020-01-01T00:00";
 const investigationTo = "2099-01-01T00:00";
+const investigationResponsiveWidths = [320, 375, 767, 768, 769] as const;
 const demoManifest = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../DEMO-MANIFEST.md"), "utf8");
 const closerId = demoManifest.match(/^\| Acme closer \| `closer@acme\.example\.com` \| `([^`]+)` \|$/m)?.[1];
 if (!closerId) throw new Error("DEMO-MANIFEST.md does not declare the Acme closer identity");
@@ -47,6 +49,421 @@ async function expectNoHorizontalOverflow(page: Page) {
   });
 
   expect(overflow).toBeLessThanOrEqual(1);
+}
+
+async function expectNonObscuredFocused(locator: Locator, page: Page) {
+  await expect(locator).toBeFocused();
+  await expect(locator).toBeInViewport({ ratio: 1 });
+  const focusEvidence = await locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const hit = document.elementFromPoint(
+      rect.left + Math.min(rect.width / 2, Math.max(1, rect.width - 1)),
+      rect.top + Math.min(rect.height / 2, Math.max(1, rect.height - 1)),
+    );
+
+    return {
+      focusRing:
+        style.boxShadow !== "none" ||
+        (style.outlineStyle !== "none" && style.outlineWidth !== "0px"),
+      hitTag: hit?.tagName ?? null,
+      rect: {
+        bottom: rect.bottom,
+        height: rect.height,
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        width: rect.width,
+      },
+      visible:
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.top >= 0 &&
+        rect.left >= 0 &&
+        rect.bottom <= window.innerHeight + 1 &&
+        rect.right <= window.innerWidth + 1 &&
+        !!hit &&
+        (hit === element || element.contains(hit)),
+    };
+  });
+
+  expect(focusEvidence.focusRing, JSON.stringify(focusEvidence)).toBe(true);
+  expect(
+    focusEvidence.visible,
+    `expected visible, non-obscured focus: ${JSON.stringify(focusEvidence)}`,
+  ).toBe(true);
+}
+
+async function focusByKeyboard(page: Page, locator: Locator, startFrom?: Locator, maxTabs = 40) {
+  await expect(locator).toBeVisible();
+  if (startFrom) {
+    await expect(startFrom).toBeVisible();
+    await startFrom.focus();
+    await page.keyboard.press("Tab");
+  }
+  for (let index = 0; index < maxTabs; index += 1) {
+    if (await locator.evaluate((element) => element === document.activeElement)) return;
+    await page.keyboard.press("Tab");
+  }
+  await expect(locator).toBeFocused();
+}
+
+async function openTimelineMoreFilters(form: Locator) {
+  const more = form.locator(".tl-timeline-more-filters");
+  if ((await more.getAttribute("open")) === null) {
+    await more.getByText("More filters", { exact: true }).click();
+  }
+  await expect(more.getByLabel("Request or job ID", { exact: true })).toBeVisible();
+  return more;
+}
+
+async function openRecordHistoryFromLookup(
+  page: Page,
+  recordId: string,
+  { keyboard = false } = {},
+) {
+  const summary = page.locator(".tl-timeline-record-lookup summary");
+  if (keyboard) {
+    await summary.scrollIntoViewIfNeeded();
+    await focusByKeyboard(page, summary);
+    await expectNonObscuredFocused(summary, page);
+    await page.keyboard.press("Enter");
+  } else {
+    await summary.click();
+  }
+
+  const form = page.locator("#tl-record-lookup");
+  await expect(form).toBeVisible();
+  await form.getByLabel("Table", { exact: true }).selectOption(rowTable);
+  const record = form.getByLabel("Record id", { exact: true });
+  await record.fill(recordId);
+  const submit = form.getByRole("button", { name: "Open record history" });
+  if (keyboard) {
+    await focusByKeyboard(page, submit, record);
+    await expectNonObscuredFocused(submit, page);
+    await page.keyboard.press("Enter");
+  } else {
+    await submit.click();
+  }
+  await expectPath(page, `/audit/rows/${rowTable}/${recordId}`);
+  await expectLiveViewConnected(page);
+  return new URL(page.url());
+}
+
+async function measureMountedContentAtWidths(
+  page: Page,
+  owner: Locator,
+  selectors: string[],
+  label: string,
+  testInfo: TestInfo,
+) {
+  const originalViewport = page.viewportSize();
+  expect(originalViewport, `${label} needs a measured viewport`).not.toBeNull();
+  await expect(owner).toBeVisible();
+
+  const measurements = [];
+
+  for (const width of investigationResponsiveWidths) {
+    await page.setViewportSize({ width, height: 900 });
+    const measurement = await owner.evaluate(
+      (root, args) => {
+        const rect = (element: Element) => {
+          const bounds = element.getBoundingClientRect();
+          return {
+            bottom: bounds.bottom,
+            height: bounds.height,
+            left: bounds.left,
+            right: bounds.right,
+            top: bounds.top,
+            width: bounds.width,
+          };
+        };
+        const isClipping = (value: string) =>
+          ["auto", "clip", "hidden", "scroll"].includes(value);
+        const targets = args.selectors.flatMap((selector) =>
+          Array.from(root.querySelectorAll<HTMLElement>(selector)).map((element) => {
+            const bounds = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            const textRects = Array.from(range.getClientRects()).map((textRect) => ({
+              bottom: textRect.bottom,
+              height: textRect.height,
+              left: textRect.left,
+              right: textRect.right,
+              top: textRect.top,
+              width: textRect.width,
+            }));
+            const clippingAncestors = [];
+
+            for (let ancestor: HTMLElement | null = element; ancestor; ancestor = ancestor.parentElement) {
+              const ancestorStyle = getComputedStyle(ancestor);
+              const clipsX = isClipping(ancestorStyle.overflowX);
+              // Vertical scrolling is a supported way to inspect long changes and history.
+              // Only non-scrollable vertical clipping is a baseline defect.
+              const clipsY = ["clip", "hidden"].includes(ancestorStyle.overflowY);
+              if (!clipsX && !clipsY) continue;
+
+              const ancestorRect = ancestor.getBoundingClientRect();
+              const contentLeft = ancestorRect.left + ancestor.clientLeft;
+              const contentTop = ancestorRect.top + ancestor.clientTop;
+              const contentRight = contentLeft + ancestor.clientWidth;
+              const contentBottom = contentTop + ancestor.clientHeight;
+              const clipped = textRects.some((textRect) =>
+                (clipsX && (textRect.left < contentLeft - 1 || textRect.right > contentRight + 1)) ||
+                (clipsY && (textRect.top < contentTop - 1 || textRect.bottom > contentBottom + 1)),
+              );
+
+              if (clipped) {
+                clippingAncestors.push({
+                  className: typeof ancestor.className === "string" ? ancestor.className : "",
+                  id: ancestor.id || null,
+                  overflowX: ancestorStyle.overflowX,
+                  overflowY: ancestorStyle.overflowY,
+                  rect: rect(ancestor),
+                });
+              }
+            }
+
+            return {
+              className: typeof element.className === "string" ? element.className : "",
+              clippingAncestors,
+              computed: {
+                overflowWrap: style.overflowWrap,
+                textOverflow: style.textOverflow,
+                whiteSpace: style.whiteSpace,
+                wordBreak: style.wordBreak,
+              },
+              rect: rect(element),
+              scroll: {
+                clientHeight: element.clientHeight,
+                clientWidth: element.clientWidth,
+                scrollHeight: element.scrollHeight,
+                scrollWidth: element.scrollWidth,
+              },
+              selector: args.selectors.find((selector) => element.matches(selector)),
+              text: (element.textContent ?? "").trim().replace(/\\s+/g, " "),
+              textRects,
+            };
+          }),
+        );
+        const rootStyle = getComputedStyle(root);
+        const rootRect = root.getBoundingClientRect();
+
+        return {
+          document: {
+            clientWidth: document.documentElement.clientWidth,
+            horizontalOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            scrollWidth: document.documentElement.scrollWidth,
+          },
+          label: args.label,
+          owner: {
+            rect: rect(root),
+            scroll: {
+              clientWidth: root.clientWidth,
+              scrollWidth: root.scrollWidth,
+            },
+            withinViewport: rootRect.left >= -1 && rootRect.right <= window.innerWidth + 1,
+            xOverflow: rootStyle.overflowX,
+          },
+          targets,
+          viewport: { height: window.innerHeight, width: window.innerWidth },
+        };
+      },
+      { label, selectors },
+    );
+
+    expect(measurement.targets.length, `${label} measurement at ${width}px`).toBeGreaterThan(0);
+    expect(
+      Number.isFinite(measurement.document.horizontalOverflow),
+      `${label} document overflow measurement at ${width}px must be finite`,
+    ).toBe(true);
+    expect.soft(
+      measurement.document.horizontalOverflow,
+      `VISUAL BASELINE [${label}] document horizontal overflow at ${width}px: ${JSON.stringify(measurement.document)}`,
+    ).toBeLessThanOrEqual(1);
+    expect.soft(
+      measurement.owner.withinViewport,
+      `VISUAL BASELINE [${label}] owner bounds at ${width}px: ${JSON.stringify(measurement.owner)}`,
+    ).toBe(true);
+    for (const selector of selectors) {
+      const elements = owner.locator(selector);
+      const count = await elements.count();
+      expect.soft(
+        count,
+        `VISUAL BASELINE [${label}] responsive content presence ${selector} at ${width}px`,
+      ).toBeGreaterThan(0);
+
+      for (let index = 0; index < count; index += 1) {
+        await expect.soft(
+          elements.nth(index),
+          `VISUAL BASELINE [${label}] responsive content visibility ${selector} #${index + 1} at ${width}px`,
+        ).toBeVisible();
+      }
+    }
+    for (const target of measurement.targets) {
+      expect.soft(
+        target.text.trim().length,
+        `VISUAL BASELINE [${label}] responsive text content ${target.selector} at ${width}px: ${JSON.stringify(target)}`,
+      ).toBeGreaterThan(0);
+      expect.soft(
+        target.textRects.length,
+        `VISUAL BASELINE [${label}] responsive text layout ${target.selector} at ${width}px: ${JSON.stringify(target)}`,
+      ).toBeGreaterThan(0);
+      expect.soft(
+        target.clippingAncestors,
+        `VISUAL BASELINE [${label}] text clipping at ${width}px: ${JSON.stringify(target)}`,
+      ).toEqual([]);
+    }
+    measurements.push(measurement);
+  }
+
+  await testInfo.attach(`${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-responsive-geometry`, {
+    body: Buffer.from(`${JSON.stringify({ label, measurements }, null, 2)}\n`),
+    contentType: "application/json",
+  });
+  await page.setViewportSize(originalViewport!);
+}
+
+async function measureCorrelationContrastAcrossThemes(page: Page, testInfo: TestInfo) {
+  const root = page.locator(".threadline-ui").first();
+  const correlation = root.locator(
+    ".tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref",
+  );
+  await expect(root).toBeVisible();
+  await expect(correlation).toBeVisible();
+  await expect(correlation).toHaveText(closeCorrelation);
+
+  const originalTheme = await root.getAttribute("data-tl-theme");
+  const originalSystemScheme = await page.evaluate(() =>
+    matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
+  );
+  expect(originalTheme).not.toBeNull();
+
+  const scenarios = [
+    { preference: "dark", system: "dark", expected: "dark" },
+    { preference: "light", system: "dark", expected: "light" },
+    { preference: "system", system: "dark", expected: "dark" },
+    { preference: "system", system: "light", expected: "light" },
+  ] as const;
+  const measurements = [];
+
+  try {
+    for (const scenario of scenarios) {
+      await page.emulateMedia({ colorScheme: scenario.system });
+      await root.evaluate((element, preference) => element.setAttribute("data-tl-theme", preference), scenario.preference);
+      await page.evaluate(() => new Promise<void>((resolveFrame) => requestAnimationFrame(() => resolveFrame())));
+
+      const measurement = await correlation.evaluate((element) => {
+        type RGB = { r: number; g: number; b: number; a: number };
+        const parseColor = (value: string): RGB => {
+          const channels = value.match(/[\d.]+/g)?.map(Number);
+          if (!channels || channels.length < 3) throw new Error(`Cannot parse computed color: ${value}`);
+          return { r: channels[0]!, g: channels[1]!, b: channels[2]!, a: channels[3] ?? 1 };
+        };
+        const composite = (foreground: RGB, background: RGB): RGB => {
+          const alpha = foreground.a + background.a * (1 - foreground.a);
+          if (alpha === 0) return { r: 0, g: 0, b: 0, a: 0 };
+          return {
+            r: (foreground.r * foreground.a + background.r * background.a * (1 - foreground.a)) / alpha,
+            g: (foreground.g * foreground.a + background.g * background.a * (1 - foreground.a)) / alpha,
+            b: (foreground.b * foreground.a + background.b * background.a * (1 - foreground.a)) / alpha,
+            a: alpha,
+          };
+        };
+        const channels = (color: RGB) => [color.r, color.g, color.b].map((channel) => {
+          const srgb = channel / 255;
+          return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+        });
+        const luminance = (color: RGB) => {
+          const [r, g, b] = channels(color);
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+        };
+
+        const foregroundStyle = getComputedStyle(element);
+        const foreground = parseColor(foregroundStyle.color);
+        const ancestors: Array<{ element: Element; background: string; opacity: string; image: string }> = [];
+        for (let ancestor: Element | null = element; ancestor; ancestor = ancestor.parentElement) {
+          const style = getComputedStyle(ancestor);
+          ancestors.push({
+            element: ancestor,
+            background: style.backgroundColor,
+            opacity: style.opacity,
+            image: style.backgroundImage,
+          });
+          if (ancestor.classList.contains("threadline-ui")) break;
+        }
+        const layers = ancestors.map(({ element: ancestor, background, opacity, image }) => ({
+          background,
+          className: typeof ancestor.className === "string" ? ancestor.className : "",
+          id: ancestor.id || null,
+          image,
+          opacity,
+        }));
+        if (!ancestors.some(({ element: ancestor }) => ancestor.classList.contains("threadline-ui"))) {
+          throw new Error("Correlation contrast measurement did not reach the mounted Threadline surface");
+        }
+        for (const layer of layers) {
+          if (Number(layer.opacity) !== 1) throw new Error(`Unexpected opacity in measured text/background stack: ${JSON.stringify(layer)}`);
+          if (layer.image !== "none") throw new Error(`Unexpected background image in measured text/background stack: ${JSON.stringify(layer)}`);
+        }
+
+        let background: RGB = { r: 0, g: 0, b: 0, a: 0 };
+        for (const layer of [...ancestors].reverse()) background = composite(parseColor(layer.background), background);
+        if (background.a < 0.999) throw new Error(`Measured background did not resolve to opaque: ${JSON.stringify(layers)}`);
+        const foregroundOnBackground = composite(foreground, background);
+        const foregroundLuminance = luminance(foregroundOnBackground);
+        const backgroundLuminance = luminance(background);
+        const ratio = (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+          (Math.min(foregroundLuminance, backgroundLuminance) + 0.05);
+
+        return {
+          background: `rgb(${Math.round(background.r)}, ${Math.round(background.g)}, ${Math.round(background.b)})`,
+          backgroundLayers: layers,
+          colorScheme: getComputedStyle(document.querySelector(".threadline-ui")!).colorScheme,
+          foreground: foregroundStyle.color,
+          fontSize: foregroundStyle.fontSize,
+          fontWeight: foregroundStyle.fontWeight,
+          ratio,
+          ratioDisplay: Math.round(ratio * 100) / 100,
+          text: element.textContent?.trim() ?? "",
+        };
+      });
+
+      expect(measurement.colorScheme, `${scenario.preference}/${scenario.system} computed color scheme`).toBe(scenario.expected);
+      expect(measurement.ratio, `${scenario.preference}/${scenario.system} contrast: ${JSON.stringify(measurement)}`).toBeGreaterThanOrEqual(4.5);
+      measurements.push({ ...scenario, ...measurement });
+    }
+  } finally {
+    await page.emulateMedia({ colorScheme: originalSystemScheme });
+    await root.evaluate((element, preference) => element.setAttribute("data-tl-theme", preference!), originalTheme);
+  }
+
+  const testPath = fileURLToPath(import.meta.url);
+  const repoRoot = resolve(dirname(testPath), "../../../../");
+  const stylePath = resolve(repoRoot, "lib/threadline/operator_surface/style/08_overlays_motion.css");
+  const result = {
+    measuredAt: new Date().toISOString(),
+    source: {
+      style: { path: "lib/threadline/operator_surface/style/08_overlays_motion.css", sha256: createHash("sha256").update(readFileSync(stylePath)).digest("hex") },
+      test: { path: "examples/threadline_phoenix/e2e/tests/operator-earned-flows.spec.ts", sha256: createHash("sha256").update(readFileSync(testPath)).digest("hex") },
+    },
+    viewport: page.viewportSize(),
+    selector: ".tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref",
+    measurements,
+  };
+  const outputDirectory = resolve(dirname(testPath), "../../tmp/phase-256");
+  mkdirSync(outputDirectory, { recursive: true });
+  const outputPath = resolve(outputDirectory, `correlation-contrast-${Date.now()}.json`);
+  writeFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`, { flag: "wx" });
+  await testInfo.attach("mounted-correlation-contrast.json", {
+    body: Buffer.from(`${JSON.stringify(result, null, 2)}\n`),
+    contentType: "application/json",
+  });
+  await testInfo.attach("mounted-correlation-contrast-path.txt", {
+    body: Buffer.from(`${outputPath}\n`),
+    contentType: "text/plain",
+  });
 }
 
 async function expectPath(page: Page, path: string) {
@@ -131,8 +548,11 @@ test.describe("operator earned-flow browser UAT", () => {
     if (pairHalf !== undefined && pairHalf !== "before" && pairHalf !== "after") {
       throw new Error("Selected paired capture requires an explicit before/after half");
     }
+    const currentPair = process.env.THREADLINE_INVESTIGATION_PAIR_CONTRACT === "mounted-256";
+    if (currentPair && pairHalf) test.setTimeout(300_000);
     // Ordinary CI exercises the seeded job; historical capture custody is opt-in.
     const half = pairHalf ?? "after";
+    const currentJourney = pairHalf === undefined || currentPair;
     const snapshot = pairHalf ? readInvestigationMaterialization().snapshot : undefined;
     if (snapshot) {
       const [action] = snapshot.actions as Array<Record<string, any>>;
@@ -147,8 +567,28 @@ test.describe("operator earned-flow browser UAT", () => {
     }
 
     const timelineUrl = investigationSearch();
-    await page.goto(timelineUrl);
-    await expectLiveViewConnected(page);
+    if (currentJourney) {
+      await page.goto("/audit");
+      // The compatibility root now lands directly on the Timeline query.
+      // Keep the historical `home` checkpoint name so paired evidence remains comparable.
+      await expectPath(page, "/audit/timeline");
+      await expectLiveViewConnected(page);
+      if (pairHalf) await captureInvestigationCheckpoint(page, browser, info, "home", "home-start");
+
+      const filters = page.locator("#timeline-filters");
+      await expect(filters).toBeVisible();
+      await filters.locator("#filter-from").fill(investigationFrom);
+      await filters.locator("#filter-to").fill(investigationTo);
+      await filters.locator("#filter-table").fill(rowTable);
+      const more = await openTimelineMoreFilters(filters);
+      await more.getByLabel("Request or job ID", { exact: true }).fill(closeCorrelation);
+      await filters.getByRole("button", { name: "Apply", exact: true }).click();
+      await expect(page).toHaveURL(new URL(timelineUrl, page.url()).toString());
+      await expectLiveViewConnected(page);
+    } else {
+      await page.goto(timelineUrl);
+      await expectLiveViewConnected(page);
+    }
     const actualUrl = new URL(page.url());
     expect(actualUrl.pathname + actualUrl.search).toBe(timelineUrl);
     await expect(page.locator("#filter-from")).toHaveValue(investigationFrom);
@@ -157,7 +597,6 @@ test.describe("operator earned-flow browser UAT", () => {
     await expect(page.locator("#filter-correlation-id")).toHaveValue(closeCorrelation);
 
     const selectedRow = page.getByTestId("timeline-row")
-      .filter({ hasText: closeCorrelation })
       .filter({ hasText: rowTable });
     await expect(selectedRow).toHaveCount(1);
     await expect(selectedRow).toContainText("INSERT");
@@ -205,6 +644,24 @@ test.describe("operator earned-flow browser UAT", () => {
     const replyChange = snapshot?.changes.find((change: any) => change.table_name === rowTable) as any ?? await changeIdentity(rowTable);
     const ticketChange = snapshot?.changes.find((change: any) => change.table_name === "tickets") as any ?? await changeIdentity("tickets");
     if (pairHalf) await captureInvestigationCheckpoint(page, browser, info, "transaction", "transaction-detail");
+    if (currentJourney) {
+      await measureMountedContentAtWidths(
+        page,
+        page.locator("#tl-main"),
+        [
+          ".tl-detail-header__title",
+          ".tl-detail-header__meta .tl-kv__row",
+          ".tl-change__heading",
+          ".tl-change__table",
+          ".tl-kv__key",
+          ".tl-diff__axis-label",
+          ".tl-value",
+        ],
+        "Transaction",
+        info,
+      );
+      if (!pairHalf) await measureCorrelationContrastAcrossThemes(page, info);
+    }
 
     const replyRow = transactionRows.filter({ hasText: rowTable });
     await expect(replyRow).toContainText("Thanks — we're closing this out.");
@@ -249,22 +706,77 @@ test.describe("operator earned-flow browser UAT", () => {
     await expectPath(page, `/audit/transactions/${transaction.id}`);
     await expectLiveViewConnected(page);
 
-    if (half === "after") {
+    if (half === "after" || currentPair) {
       const transactionReplyRow = page.getByTestId("transaction-change-row").filter({ hasText: rowTable });
       const transactionReplyHistoryLink = transactionReplyRow.getByTestId("row-history-link");
       const transactionReplyHistoryHref = await transactionReplyHistoryLink.getAttribute("href");
       expect(transactionReplyHistoryHref).not.toBeNull();
       const transactionReplyHistoryUrl = new URL(transactionReplyHistoryHref!, page.url());
       expect(transactionReplyHistoryUrl.pathname).toBe(`/audit/transactions/${transaction.id}/history/${rowTable}/${replyChange.table_pk.id}`);
-      await transactionReplyHistoryLink.click();
+      if (currentJourney) {
+        expect(transactionReplyHistoryUrl.searchParams.get("origin")).toBe("timeline");
+        for (const key of ["from", "to", "table", "correlation_id"] as const) {
+          expect(transactionReplyHistoryUrl.searchParams.get(key)).toBe(
+            new URL(timelineUrl, page.url()).searchParams.get(key),
+          );
+        }
+        await transactionReplyHistoryLink.scrollIntoViewIfNeeded();
+        await focusByKeyboard(page, transactionReplyHistoryLink);
+        await expectNonObscuredFocused(transactionReplyHistoryLink, page);
+        await page.keyboard.press("Enter");
+      } else {
+        await transactionReplyHistoryLink.click();
+      }
       await expectPath(page, transactionReplyHistoryUrl.pathname);
+      await expect(page).toHaveURL(transactionReplyHistoryUrl.toString());
       await expectLiveViewConnected(page);
       const strictHistory = page.getByTestId("row-history-drawer");
       await expect(strictHistory).toBeVisible();
+      const transactionHistoryDialog = strictHistory.getByRole("dialog", { name: /Row history/ });
+      await expect(transactionHistoryDialog).toBeVisible();
+      await expect(transactionHistoryDialog).toHaveAttribute("aria-modal", "true");
+      const transactionHistoryClose = transactionHistoryDialog.getByRole("link", { name: "Close", exact: true });
+      await expectNonObscuredFocused(transactionHistoryClose, page);
       await expect(strictHistory).toContainText("Row timeline");
       await expect(strictHistory).toContainText("Thanks — we're closing this out.");
       await expect(strictHistory).toContainText("[REDACTED]");
       if (pairHalf) await captureInvestigationCheckpoint(page, browser, info, "reply-history", "transaction-origin-reply-history");
+      if (currentJourney) {
+        await measureMountedContentAtWidths(
+          page,
+          strictHistory,
+          [
+            ".tl-subview__title",
+            ".tl-subview__timeline li",
+            ".tl-subview__timeline time",
+            "label",
+            ".tl-kv__key",
+            ".tl-value",
+          ],
+          "Transaction history drawer",
+          info,
+        );
+      }
+
+      const transactionHistorySnapshot = transactionHistoryDialog.getByLabel("View snapshot at");
+      if (currentJourney) {
+        await focusByKeyboard(page, transactionHistorySnapshot);
+        await expectNonObscuredFocused(transactionHistorySnapshot, page);
+        await transactionHistorySnapshot.fill("2026-05-26T14:31");
+        await expect
+          .poll(() => new URL(page.url()).searchParams.get("as_of"))
+          .toBe("2026-05-26T14:31:00Z");
+        await expectLiveViewConnected(page);
+        await expectNonObscuredFocused(transactionHistorySnapshot, page);
+        const patchedHistoryUrl = new URL(page.url());
+        expect(patchedHistoryUrl.pathname).toBe(transactionReplyHistoryUrl.pathname);
+        expect(patchedHistoryUrl.searchParams.get("origin")).toBe("timeline");
+        for (const key of ["from", "to", "table", "correlation_id"] as const) {
+          expect(patchedHistoryUrl.searchParams.get(key)).toBe(
+            new URL(timelineUrl, page.url()).searchParams.get(key),
+          );
+        }
+      }
 
       const historyCopy = strictHistory.locator(`.tl-ref button[data-tl-copy="${replyChange.table_pk.id}"]`).first();
       await expect(historyCopy).toBeVisible();
@@ -280,9 +792,12 @@ test.describe("operator earned-flow browser UAT", () => {
       await expect(historyCopy).toBeFocused();
       expect(await page.evaluate(() => (window as any).__threadlinePhase250Clipboard.fallbackCalls)).toBe(0);
 
-      await strictHistory.getByRole("link", { name: "Close", exact: true }).click();
-      await expectPath(page, `/audit/transactions/${transaction.id}`);
+      if (currentJourney) await transactionHistoryClose.press("Enter");
+      else await transactionHistoryClose.click();
+      await expectPath(page, transactionUrl.pathname);
+      await expect(page).toHaveURL(transactionUrl.toString());
       await expectLiveViewConnected(page);
+      if (currentJourney) await expectNonObscuredFocused(transactionReplyHistoryLink, page);
       const openTimeline = page.getByRole("link", { name: "Open timeline", exact: true }).first();
       await expect(openTimeline).toBeVisible();
       await openTimeline.click();
@@ -294,9 +809,77 @@ test.describe("operator earned-flow browser UAT", () => {
         await expect(page.locator(selector)).toHaveValue(expected);
       }
       const restoredRow = page.getByTestId("timeline-row")
-        .filter({ hasText: closeCorrelation })
         .filter({ hasText: rowTable });
       await expect(restoredRow).toHaveCount(1);
+
+      if (currentJourney) {
+        const rowHistoryUrl = await openRecordHistoryFromLookup(page, replyChange.table_pk.id, {
+          keyboard: true,
+        });
+        expect(rowHistoryUrl.searchParams.get("origin")).toBe("timeline");
+        for (const key of ["from", "to", "table", "correlation_id"] as const) {
+          expect(rowHistoryUrl.searchParams.get(key)).toBe(
+            new URL(timelineUrl, page.url()).searchParams.get(key),
+          );
+        }
+        const rowHistoryDrawer = page.getByTestId("row-history-drawer");
+        const rowHistoryDialog = rowHistoryDrawer.getByRole("dialog", { name: /Row history/ });
+        await expect(rowHistoryDrawer).toBeVisible();
+        await expect(rowHistoryDialog).toBeVisible();
+        await expect(rowHistoryDialog).toHaveAttribute("aria-modal", "true");
+        const rowHistoryClose = rowHistoryDialog.getByRole("link", { name: "Close", exact: true });
+        await expect(rowHistoryClose).toBeFocused();
+        await expect(rowHistoryDrawer).toContainText("Thanks — we're closing this out.");
+        await expect(rowHistoryDrawer).toContainText("[REDACTED]");
+        await expect(rowHistoryDrawer.locator("h3")).toHaveAttribute(
+          "title",
+          `${rowTable} / ${replyChange.table_pk.id}`,
+        );
+        if (pairHalf) await captureInvestigationCheckpoint(page, browser, info, "row-history", "first-class-row-history");
+
+        await measureMountedContentAtWidths(
+          page,
+          rowHistoryDrawer,
+          [
+            ".tl-subview__title",
+            ".tl-subview__timeline li",
+            ".tl-subview__timeline time",
+            "label",
+            ".tl-kv__key",
+            ".tl-value",
+          ],
+          "First-class row history drawer",
+          info,
+        );
+        const rowHistorySnapshot = rowHistoryDialog.getByLabel("View snapshot at");
+        await focusByKeyboard(page, rowHistorySnapshot);
+        await expectNonObscuredFocused(rowHistorySnapshot, page);
+        await rowHistorySnapshot.fill("2026-05-26T14:31");
+        await expect
+          .poll(() => new URL(page.url()).searchParams.get("as_of"))
+          .toBe("2026-05-26T14:31:00Z");
+        await expectLiveViewConnected(page);
+        await expectNonObscuredFocused(rowHistorySnapshot, page);
+        const selectedRowHistoryUrl = new URL(page.url());
+        expect(selectedRowHistoryUrl.pathname).toBe(rowHistoryUrl.pathname);
+        expect(selectedRowHistoryUrl.searchParams.get("origin")).toBe("timeline");
+        for (const key of ["from", "to", "table", "correlation_id"] as const) {
+          expect(selectedRowHistoryUrl.searchParams.get(key)).toBe(
+            new URL(timelineUrl, page.url()).searchParams.get(key),
+          );
+        }
+
+        await rowHistoryClose.press("Enter");
+        await expectPath(page, "/audit/timeline");
+        await expect(page).toHaveURL(expectedTimelineUrl);
+        await expectLiveViewConnected(page);
+        const returnedTimelineUrl = new URL(page.url());
+        expect(returnedTimelineUrl.searchParams.has("origin")).toBe(false);
+        expect(returnedTimelineUrl.searchParams.has("as_of")).toBe(false);
+        for (const [selector, expected] of [["#filter-from", investigationFrom], ["#filter-to", investigationTo], ["#filter-table", rowTable], ["#filter-correlation-id", closeCorrelation]] as const) {
+          await expect(page.locator(selector)).toHaveValue(expected);
+        }
+      }
     } else {
 
       // Legacy before evidence records the routes the current UI actually supports.
@@ -315,6 +898,7 @@ test.describe("operator earned-flow browser UAT", () => {
       const restoredRow = page.getByTestId("timeline-row")
         .filter({ hasText: closeCorrelation })
         .filter({ hasText: rowTable });
+      // The historical capture half runs against the archived Timeline shortcut.
       const historyLink = restoredRow.getByTestId("timeline-row-history-link");
       const historyHref = await historyLink.getAttribute("href");
       expect(historyHref).not.toBeNull();
@@ -356,7 +940,7 @@ test.describe("operator earned-flow browser UAT", () => {
       await expect(page.locator("#filter-correlation-id")).toHaveValue(closeCorrelation);
     }
 
-    if (half === "before") {
+    if (half === "before" && !currentPair) {
       const copy = page.locator(`.tl-ref button[data-tl-copy="${replyChange.table_pk.id}"]`).first();
       await expect(copy).toBeVisible();
       await copy.focus();
@@ -394,39 +978,40 @@ test.describe("operator earned-flow browser UAT", () => {
         copyStatus: "Copied.",
         keyboardActivation: true,
         filtersRestored,
-        navigationMode: half === "before" ? "legacy-before" : "strict-after",
-        copyContext: half === "before" ? "timeline" : "transaction-history",
-        returnMode: half === "before" ? "browser-back" : "ui-links",
+        navigationMode: currentPair || half === "after" ? "strict-after" : "legacy-before",
+        copyContext: currentPair || half === "after" ? "transaction-history" : "timeline",
+        returnMode: currentPair || half === "after" ? "ui-links" : "browser-back",
       };
       await captureInvestigationHalf(page, browser, info, journey);
     }
   });
 
-  test("Home record lookup reaches first-class row history", async ({
+  test("Timeline record lookup reaches row history and returns to its query", async ({
     page,
   }) => {
     const ticketReplyRecordId = await discoverTicketReplyRecordId(page);
 
     await page.goto("/audit");
+    await expectPath(page, "/audit/timeline");
     await expectLiveViewConnected(page);
 
-    const form = page.locator("#tl-record-lookup");
-    await expect(form).toBeVisible();
-    await expect(form.getByLabel("Table")).toBeVisible();
-    await expect(form.getByLabel("Record id")).toBeVisible();
-    await form
-      .locator('select[name="record_lookup[table]"]')
-      .selectOption(rowTable);
-    await form
-      .locator('input[name="record_lookup[record_id]"]')
-      .fill(ticketReplyRecordId);
-    await form.getByRole("button", { name: "Open row history" }).click();
-
-    await expectPath(page, `/audit/rows/${rowTable}/${ticketReplyRecordId}`);
+    const rowHistoryUrl = await openRecordHistoryFromLookup(page, ticketReplyRecordId);
+    expect(rowHistoryUrl.searchParams.get("origin")).toBe("timeline");
+    const committedFrom = rowHistoryUrl.searchParams.get("from");
+    const committedTo = rowHistoryUrl.searchParams.get("to");
+    expect(committedFrom).toBeTruthy();
+    expect(committedTo).toBeTruthy();
     const drawer = page.getByTestId("row-history-drawer");
     await expect(drawer).toBeVisible();
     await expect(drawer.getByText("Row history:")).toBeVisible();
     await expectNoHorizontalOverflow(page);
+
+    await drawer.getByRole("link", { name: "Close", exact: true }).click();
+    await expectPath(page, "/audit/timeline");
+    const returnUrl = new URL(page.url());
+    expect(returnUrl.searchParams.get("from")).toBe(committedFrom);
+    expect(returnUrl.searchParams.get("to")).toBe(committedTo);
+    expect(returnUrl.searchParams.has("origin")).toBe(false);
   });
 
   test("direct first-class row-history route opens without a transaction first", async ({
@@ -447,6 +1032,7 @@ test.describe("operator earned-flow browser UAT", () => {
   test("Timeline-origin row history preserves committed filters and safe return", async ({
     page,
   }) => {
+    const ticketReplyRecordId = await discoverTicketReplyRecordId(page);
     const from = "2020-01-01T00:00";
     const to = "2099-01-01T00:00";
     await page.goto(
@@ -454,23 +1040,12 @@ test.describe("operator earned-flow browser UAT", () => {
     );
     await expectLiveViewConnected(page);
 
-    const rowHistoryLink = page
-      .getByTestId("timeline-row")
-      .filter({ hasText: rowTable })
-      .first()
-      .getByTestId("timeline-row-history-link");
-    await expect(rowHistoryLink).toBeVisible();
-    const href = await rowHistoryLink.getAttribute("href");
-    expect(href).not.toBeNull();
-    const rowHistoryUrl = new URL(href!, page.url());
+    const rowHistoryUrl = await openRecordHistoryFromLookup(page, ticketReplyRecordId);
     expect(rowHistoryUrl.searchParams.get("origin")).toBe("timeline");
     expect(rowHistoryUrl.searchParams.get("from")).toBe(from);
     expect(rowHistoryUrl.searchParams.get("to")).toBe(to);
     expect(rowHistoryUrl.searchParams.get("table")).toBe(rowTable);
 
-    await rowHistoryLink.click();
-    await expectPath(page, rowHistoryUrl.pathname);
-    await expectLiveViewConnected(page);
     const drawer = page.getByTestId("row-history-drawer");
     await expect(drawer).toBeVisible();
 
@@ -513,6 +1088,7 @@ test.describe("operator earned-flow browser UAT", () => {
         timeout: 30_000,
       });
 
+      const ticketReplyRecordId = await discoverTicketReplyRecordId(page);
       await page.goto(
         new URL(
           `/audit/timeline?table=${encodeURIComponent(rowTable)}&correlation_id=${encodeURIComponent(closeCorrelation)}`,
@@ -523,13 +1099,7 @@ test.describe("operator earned-flow browser UAT", () => {
       const zoom = await setAndReadTabZoom(context, page);
       expect(zoom.zoomFactor).toBe(2);
 
-      const rowHistoryLink = page
-        .getByTestId("timeline-row")
-        .filter({ hasText: rowTable })
-        .first()
-        .getByTestId("timeline-row-history-link");
-      await expect(rowHistoryLink).toBeVisible();
-      await rowHistoryLink.click();
+      await openRecordHistoryFromLookup(page, ticketReplyRecordId);
       await expect(page.getByTestId("row-history-drawer")).toBeVisible();
       const drawerZoom = await setAndReadTabZoom(context, page);
       expect(drawerZoom.tabId).toBe(zoom.tabId);
@@ -595,27 +1165,48 @@ test.describe("operator earned-flow browser UAT", () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test("Home correlation lookup lands on Timeline correlation filter", async ({
+  test("Timeline correlation filter applies within the selected time window", async ({
     page,
   }) => {
     await page.goto("/audit");
+    await expectPath(page, "/audit/timeline");
     await expectLiveViewConnected(page);
 
-    const form = page.locator("#tl-correlation-lookup");
-    await expect(form).toBeVisible();
-    await expect(form.getByLabel("Correlation id")).toBeVisible();
-    await form
-      .locator('input[name="correlation[correlation_id]"]')
-      .fill(closeCorrelation);
-    await form.getByRole("button", { name: "Open the timeline" }).click();
+    const form = page.locator("#timeline-filters");
+    await form.getByLabel("From (UTC)", { exact: true }).fill("2020-01-01T00:00");
+    await form.getByLabel("To (UTC)", { exact: true }).fill("2099-01-01T00:00");
+    const more = await openTimelineMoreFilters(form);
+    const requestId = more.locator("#filter-correlation-id");
+    await requestId.fill(closeCorrelation);
+    await form.getByRole("button", { name: "Apply", exact: true }).click();
 
-    await expectPath(page, "/audit/timeline");
-    expect(new URL(page.url()).searchParams.get("correlation_id")).toBe(
-      closeCorrelation,
-    );
-    await expect(page.locator("#filter-correlation-id")).toHaveValue(
-      closeCorrelation,
-    );
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("from"))
+      .toBe("2020-01-01T00:00");
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("to"))
+      .toBe("2099-01-01T00:00");
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("correlation_id"))
+      .toBe(closeCorrelation);
+    await expect(requestId).toHaveValue(closeCorrelation);
+    await expect(requestId).toBeVisible();
+    await expect(page.locator(".tl-filter-summary")).toContainText(closeCorrelation);
+    await expect(page.getByTestId("timeline-row").filter({ hasText: rowTable }).first()).toBeVisible();
+
+    // Correlation-only URLs span all dates, which matters when a request and
+    // its async work are separated in time. Keep that distinct from the
+    // explicit date window applied above.
+    await page.goto(`/audit?correlation_id=${encodeURIComponent(closeCorrelation)}`);
+    await expect(page).toHaveURL(/\/audit\/timeline\?correlation_id=/);
+    await expectLiveViewConnected(page);
+    const allDatesUrl = new URL(page.url());
+    expect(allDatesUrl.searchParams.get("correlation_id")).toBe(closeCorrelation);
+    expect(allDatesUrl.searchParams.has("from")).toBe(false);
+    expect(allDatesUrl.searchParams.has("to")).toBe(false);
+    await expect(page.locator(".tl-filter-summary")).toContainText("All dates");
+    await expect(page.locator(".tl-filter-summary")).toContainText(closeCorrelation);
+    await expect(page.getByTestId("timeline-row").filter({ hasText: rowTable }).first()).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
 
@@ -629,15 +1220,15 @@ test.describe("operator earned-flow browser UAT", () => {
     );
     await expectLiveViewConnected(page);
 
-    await expect(page.locator("#filter-correlation-id")).toHaveValue(
-      closeCorrelation,
-    );
+    const more = page.locator("#timeline-filters .tl-timeline-more-filters");
+    await expect(more.getByLabel("Request or job ID", { exact: true })).toHaveValue(closeCorrelation);
+    await expect(more.getByLabel("Request or job ID", { exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: "Filters" }).click();
-    const filterDrawer = page.getByRole("dialog", { name: "Filters and handoff" });
-    await expect(filterDrawer).toBeVisible();
+    await page.getByRole("button", { name: "Search tools", exact: true }).click();
+    const tools = page.getByRole("dialog", { name: "Search tools" });
+    await expect(tools).toBeVisible();
 
-    const carry = filterDrawer.getByRole("link", { name: "Carry to Exports" });
+    const carry = tools.getByRole("link", { name: "Carry to Exports" });
     await expect(carry).toBeVisible();
     await expect(carry).toHaveAttribute("href", /\/audit\/exports\?/);
     await carry.click();

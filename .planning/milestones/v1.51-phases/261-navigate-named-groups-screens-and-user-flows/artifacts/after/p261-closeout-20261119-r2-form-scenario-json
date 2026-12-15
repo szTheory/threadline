@@ -1,0 +1,28 @@
+{
+  "route": "/dev/storybook/components/guides/forms",
+  "fixtureMarker": "Form component guide",
+  "focusedFormLinks": [
+    "/dev/storybook/components/forms/label",
+    "/dev/storybook/components/forms/help",
+    "/dev/storybook/components/forms/error",
+    "/dev/storybook/components/forms/input",
+    "/dev/storybook/components/forms/field",
+    "/dev/storybook/components/forms/error_summary",
+    "/dev/storybook/components/forms/field_group",
+    "/dev/storybook/components/forms/radio",
+    "/dev/storybook/components/forms/switch",
+    "/dev/storybook/components/forms/combobox"
+  ],
+  "nativeDocumentation": {
+    "purpose": {
+      "text": "Form component guide",
+      "outsideThreadlineTheme": true
+    },
+    "docBody": {
+      "text": "Open each production form component on its own Storybook entry to inspect the supported controls and their separately named variations:\n\nLabel\nHelp\nError\nInput\nField\nError Summary\nField Group\nRadio\nSwitch\nCombobox\n\nfixture provenance: Each linked entry identifies its exact production form renderer and fixture. Storybook documentation only. The guide is documentation only; static component examples do not submit or validate host form data.",
+      "provenance": "Each linked entry identifies its exact production form renderer and fixture.",
+      "limitation": "Storybook documentation only. The guide is documentation only; static component examples do not submit or validate host form data.",
+      "outsideThreadlineTheme": true
+    }
+  }
+}

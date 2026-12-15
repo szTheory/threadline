@@ -3,10 +3,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @moduledoc false
     use Phoenix.LiveView
 
-    # The timeline owns forms for its primary query controls (the filter toolbar)
-    # and for saving the current search.
+    # The timeline owns query filters, direct record lookup, and saved searches.
     Module.register_attribute(__MODULE__, :ui_form_policy, persist: true)
-    @ui_form_policy {:has_forms, "filter toolbar and saved-search form"}
+    @ui_form_policy {:has_forms, "filter toolbar, record lookup, and saved searches"}
 
     import Ecto.Query
 
@@ -15,6 +14,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Live.TimelineLive.Changes
     alias Threadline.OperatorSurface.Live.TimelineLive.Filters
     alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
+    alias Threadline.OperatorSurface.Live.TimelineLive.RecordLookup
     alias Threadline.OperatorSurface.UI
     alias Threadline.Query
     alias Threadline.Query.ExportReads
@@ -64,6 +64,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:repo, repo)
         |> assign(:scope, scope)
         |> assign(:audited_tables, audited_tables)
+        |> assign(:record_tables, RecordLookup.tables(socket.assigns[:threadline_schemas]))
+        |> assign(:record_lookup, %{table: "", record_id: "", error: nil})
         |> assign(:saved_views, saved_views)
         |> assign(:saved_search_error, nil)
         |> assign(:pending_delete_view, nil)
@@ -408,6 +410,39 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     def handle_event(
+          "open-row-history",
+          %{"record_lookup" => %{"table" => raw_table, "record_id" => raw_id}},
+          socket
+        )
+        when is_binary(raw_table) and is_binary(raw_id) do
+      table = String.trim(raw_table)
+      record_id = String.trim(raw_id)
+
+      error =
+        cond do
+          table == "" -> "Choose a table to open record history."
+          table not in socket.assigns.record_tables -> "Choose a table from the list."
+          record_id == "" -> "Enter a record id."
+          true -> nil
+        end
+
+      if error do
+        {:noreply,
+         assign(socket, :record_lookup, %{table: raw_table, record_id: raw_id, error: error})}
+      else
+        %{base_path: base_path, filters_raw: filters, filter_query: query} = socket.assigns
+        path = Helpers.row_history_path(base_path, table, record_id, filters, query == "from=")
+
+        {:noreply, push_navigate(socket, to: path)}
+      end
+    end
+
+    def handle_event("open-row-history", _params, socket) do
+      lookup = %{socket.assigns.record_lookup | error: "Choose a table and enter a record id."}
+      {:noreply, assign(socket, :record_lookup, lookup)}
+    end
+
+    def handle_event(
           "request_background_export",
           _params,
           %{assigns: %{form_error: error}} = socket
@@ -534,72 +569,59 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         exports_enabled={@threadline_exports_enabled}
         current={:timeline}
         scoped={not is_nil(assigns[:threadline_scope])}
+        scope={assigns[:threadline_scope]}
         script
         main_class="tl-page tl-page--intro"
       >
           <span hidden data-tl-mutation-revision={@mutation_revision}></span>
-          <Filters.timeline_command
+        <Filters.timeline_command
+          filters_raw={@filters_raw}
+          audited_tables={@audited_tables}
+          form_error={@form_error}
+          timeline_path={@timeline_path}
+        >
+          <:lookup>
+            <RecordLookup.lookup tables={@record_tables} lookup={@record_lookup} />
+          </:lookup>
+        </Filters.timeline_command>
+
+        <section aria-label="Timeline results">
+          <Filters.results_feedback
+            form_error={@form_error}
+            query_error={@query_error}
+            timeline_path={@timeline_path}
+            filter_query={@filter_query}
+            empty_changes={Enum.empty?(@streams.changes.inserts)}
+            unknown_table_attempted={@unknown_table_attempted}
             filters_raw={@filters_raw}
             audited_tables={@audited_tables}
             match_count={@match_count}
-            form_error={@form_error}
-            coverage={assigns[:threadline_coverage]}
-            timeline_path={@timeline_path}
           />
 
-        <Filters.query_feedback
-          form_error={@form_error}
-          query_error={@query_error}
-          timeline_path={@timeline_path}
-          filter_query={@filter_query}
-          empty_changes={Enum.empty?(@streams.changes.inserts)}
-          unknown_table_attempted={@unknown_table_attempted}
-          filters_raw={@filters_raw}
-          audited_tables={@audited_tables}
-          match_count={@match_count}
-        />
-
-        <Changes.change_list
-          changes={@streams.changes}
-          cursor={@cursor}
-          base_path={@base_path}
-          timeline_path={@timeline_path}
-          schemas={assigns[:threadline_schemas]}
-          filters_raw={@filters_raw}
-          filter_query={@filter_query}
-        />
-        <UI.Page.pager
-          shown={@shown_count}
-          match_count={@match_count}
-          has_older={@cursor != nil}
-          has_newer={false}
-          older_event="next-page"
-          newer_event={nil}
-        />
-        <UI.Data.empty_state
-          :if={is_nil(@form_error) and not @query_error and @cursor == nil and Enum.empty?(@streams.changes.inserts)}
-          variant={Helpers.timeline_empty_variant(@filters_raw, @future_window_empty)}
-          role="status"
-          icon={Helpers.timeline_empty_icon(@filters_raw, @future_window_empty)}
-        >
-          <:title>
-            <%= if field_filtered_query?(@filters_raw) and not @future_window_empty, do: "No changes match these filters", else: Helpers.timeline_empty_title(@filters_raw, @future_window_empty) %>
-          </:title>
-          <%= if field_filtered_query?(@filters_raw) and not @future_window_empty do %>
-            Try a wider date range or adjust the filters, then apply again.
-            <span :if={@scope}>Scoped views only show records you are authorized to see.</span>
-          <% else %>
-            <%= Helpers.timeline_empty_body(@filters_raw, @future_window_empty) %>
-          <% end %>
-          <:actions>
-            <.link patch={@timeline_path} class="tl-button tl-button--secondary">
-              <Threadline.OperatorSurface.Components.Icon.icon name={:filter_x} class="tl-button__icon" />
-              <%= Helpers.timeline_empty_action_label(@filters_raw, @future_window_empty) %>
-            </.link>
-          </:actions>
-        </UI.Data.empty_state>
+          <Changes.change_list
+            changes={@streams.changes}
+            cursor={@cursor}
+            base_path={@base_path}
+            filters_raw={@filters_raw}
+            filter_query={@filter_query}
+          />
+          <UI.Page.pager
+            :if={@shown_count > 0}
+            shown={@shown_count}
+            match_count={@match_count}
+            has_older={@cursor != nil}
+            has_newer={false}
+            older_event={if @cursor, do: "next-page"}
+            newer_event={nil}
+          />
+          <Filters.results_empty
+            :if={is_nil(@form_error) and not @query_error and @cursor == nil and Enum.empty?(@streams.changes.inserts)}
+            timeline_path={@timeline_path}
+            filters_raw={@filters_raw}
+            future_window_empty={@future_window_empty}
+          />
+        </section>
         <Filters.timeline_filter_drawer
-          filters_raw={@filters_raw}
           coverage_enabled={@threadline_coverage_enabled}
           evidence_enabled={@threadline_evidence_enabled}
           exports_enabled={@threadline_exports_enabled}
@@ -636,7 +658,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <p id="saved-search-delete-confirm-description" class="tl-modal__body">
           Delete saved search “<%= @view.name %>”? This removes it from your saved searches.
         </p>
-        <div :if={@error} class="tl-alert tl-alert--error" role="alert"><%= @error %></div>
+        <UI.Display.alert :if={@error} variant="error"><%= @error %></UI.Display.alert>
         <div class="tl-modal__actions">
           <button type="button" class="tl-button tl-button--secondary" phx-click="close-delete-view">
             Keep saved search
@@ -683,13 +705,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         [id: id, actor_ref: actor_ref],
         storage_opts(socket)
       )
-    end
-
-    defp field_filtered_query?(filters_raw) do
-      Enum.any?(["table_schema", "table", "actor_kind", "actor_id", "correlation_id"], fn key ->
-        value = Map.get(filters_raw, key)
-        is_binary(value) and value != ""
-      end)
     end
 
     defp scope_aware_opts(socket) do

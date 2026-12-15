@@ -13,16 +13,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def default_window_hours, do: @default_window_hours
 
     @doc false
-    def actor_label(%{transaction: %{actor_ref: %{type: type, id: id}}}) when not is_nil(id),
-      do: "#{type}/#{id}"
-
-    def actor_label(%{transaction: %{actor_ref: %{"type" => type, "id" => id}}})
-        when not is_nil(id),
-        do: "#{type}/#{id}"
-
-    def actor_label(_), do: "unknown"
-
-    @doc false
     def actor_path(base_path, change) when is_binary(base_path) do
       case actor_ref(change) do
         {type, id} when is_binary(type) and is_binary(id) and id != "" ->
@@ -35,14 +25,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def actor_path(_base_path, _change), do: nil
 
-    defp actor_ref(%{transaction: %{actor_ref: %{type: type, id: id}}}) when not is_nil(id),
+    @doc false
+    def actor_ref(%{transaction: %{actor_ref: %{type: type, id: id}}}) when not is_nil(id),
       do: {to_string(type), to_string(id)}
 
-    defp actor_ref(%{transaction: %{actor_ref: %{"type" => type, "id" => id}}})
-         when not is_nil(id),
-         do: {to_string(type), to_string(id)}
+    def actor_ref(%{transaction: %{actor_ref: %{"type" => type, "id" => id}}})
+        when not is_nil(id),
+        do: {to_string(type), to_string(id)}
 
-    defp actor_ref(_), do: nil
+    def actor_ref(%{transaction: %{actor_ref: %{type: :anonymous}}}), do: {"anonymous", nil}
+    def actor_ref(%{transaction: %{actor_ref: %{"type" => "anonymous"}}}), do: {"anonymous", nil}
+    def actor_ref(_), do: nil
 
     @doc false
     def correlation_id(%{transaction: %{action: %{correlation_id: correlation_id}}})
@@ -108,15 +101,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       with {table, record_id} <- routeable_row_identity(change),
            route_table when is_binary(route_table) <-
              row_history_route_table(schemas, table, host_table_schema(change)) do
-        path = "#{base_path}/rows/#{encode_segment(route_table)}/#{encode_segment(record_id)}"
-
-        query =
-          case timeline_origin_query(filters_raw, preserve_empty_from?) do
-            {:ok, query} -> query
-            :error -> ""
-          end
-
-        if query == "", do: path, else: path <> "?" <> query
+        row_history_path(base_path, route_table, record_id, filters_raw, preserve_empty_from?)
       else
         _ ->
           nil
@@ -126,8 +111,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def safe_row_history_path(_base_path, _change, _schemas, _filters_raw, _preserve_empty_from?),
       do: nil
 
+    @doc false
+    def row_history_path(base_path, table, record_id, filters_raw, preserve_empty_from?) do
+      path = "#{base_path}/rows/#{encode_segment(table)}/#{encode_segment(record_id)}"
+
+      case timeline_origin_query(filters_raw, preserve_empty_from?) do
+        {:ok, query} -> path <> "?" <> query
+        :error -> path
+      end
+    end
+
     @timeline_filter_keys ~w(from to table_schema table actor_kind actor_id correlation_id)
     @unsupported_filters "These Timeline filters are not supported. Update the filters before applying them."
+    @inverted_window "Choose an end time on or after the start time."
 
     # Validate the original UI/stored input before normalization can discard it.
     # The shared parser deliberately keeps its unknown-key-dropping contract.
@@ -142,6 +138,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         true ->
           with {:ok, filters} <- FilterParams.parse(params),
+               :ok <- validate_timeline_window(filters[:from], filters[:to]),
                :ok <- validate_timeline_filters(filters) do
             {:ok, filters}
           else
@@ -151,6 +148,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     def validate_ui_filter_input(_params), do: {:error, @unsupported_filters}
+
+    defp validate_timeline_window(%DateTime{} = from, %DateTime{} = to) do
+      if DateTime.compare(from, to) == :gt, do: {:error, @inverted_window}, else: :ok
+    end
+
+    defp validate_timeline_window(_from, _to), do: :ok
 
     @doc false
     def retained_timeline_context(%{} = params) do
@@ -321,21 +324,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # - At/above the cap (10_001) → "10,000+" so the UI does not imply an exact count
     # - Below the cap → exact integer with thousands separators
     @doc false
-    def format_count(count) when is_integer(count) do
-      if count >= 10_001 do
-        "10,000+"
-      else
-        count
-        |> Integer.to_string()
-        |> String.reverse()
-        |> String.codepoints()
-        |> Enum.chunk_every(3)
-        |> Enum.map_join(",", &Enum.join/1)
-        |> String.reverse()
-      end
-    end
-
-    @doc false
     def filter_window_summary(%{} = raw) do
       from_raw = Map.get(raw, "from", "")
       to_raw = Map.get(raw, "to", "")
@@ -377,15 +365,87 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def active_filter_pairs(_), do: []
 
     @doc false
+    def removable_filter_entries(%{} = raw) do
+      actor_kind = filter_text(raw, "actor_kind")
+      actor_id = filter_text(raw, "actor_id")
+
+      actor_entries =
+        case {actor_kind, actor_id} do
+          {"", ""} ->
+            []
+
+          {"anonymous", _} ->
+            [{"actor", "Actor", "Anonymous"}]
+
+          {kind, id} when is_binary(kind) and kind != "" and is_binary(id) and id != "" ->
+            [{"actor", "Actor", "#{id} (#{kind})"}]
+
+          {kind, ""} when is_binary(kind) and kind != "" ->
+            [{"actor", "Actor type", kind}]
+
+          {"", id} when is_binary(id) and id != "" ->
+            [{"actor", "Actor ID", id}]
+        end
+
+      table_entries =
+        Enum.flat_map([{"table_schema", "Schema"}, {"table", "Table"}], fn {key, label} ->
+          case Map.get(raw, key) do
+            value when is_binary(value) and value != "" -> [{key, label, value}]
+            _ -> []
+          end
+        end)
+
+      request_entries =
+        case Map.get(raw, "correlation_id") do
+          value when is_binary(value) and value != "" ->
+            [{"correlation_id", "Request or job ID", value}]
+
+          _ ->
+            []
+        end
+
+      table_entries ++ actor_entries ++ request_entries
+    end
+
+    def removable_filter_entries(_), do: []
+
+    defp filter_text(raw, key) do
+      case Map.get(raw, key) do
+        value when is_binary(value) -> value
+        _ -> ""
+      end
+    end
+
+    @doc false
+    def remove_filter_path(base_path, filters_raw, key)
+        when is_binary(base_path) and is_map(filters_raw) and is_binary(key) do
+      next_filters =
+        case key do
+          "window" -> Map.drop(filters_raw, ["from", "to"])
+          "actor" -> Map.drop(filters_raw, ["actor_kind", "actor_id"])
+          "actor_kind" -> Map.drop(filters_raw, ["actor_kind", "actor_id"])
+          "actor_id" -> Map.drop(filters_raw, ["actor_kind", "actor_id"])
+          _ -> Map.delete(filters_raw, key)
+        end
+
+      case FilterParams.canonical_query(next_filters) do
+        "" -> base_path
+        query -> base_path <> "?" <> query
+      end
+    end
+
+    def remove_filter_path(_base_path, _filters_raw, _key), do: nil
+
+    @doc false
     def saved_search_summary(%{} = filters_raw) do
       filters_summary =
         filters_raw
         |> active_filter_pairs()
-        |> Enum.map_join(" · ", fn {label, value} -> "#{label}: #{value}" end)
+        |> Enum.map_join(", ", fn {label, value} -> "#{label}: #{value}" end)
 
       [filter_window_summary(filters_raw).detail, filters_summary]
       |> Enum.reject(&(&1 in [nil, ""]))
-      |> Enum.join(" · ")
+      |> Enum.join(", ")
     end
 
     def saved_search_summary(_), do: "Timeline filters"
@@ -393,7 +453,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @doc false
     def advanced_filter_count(%{} = raw) do
       raw
-      |> Map.take(["table_schema", "actor_kind", "actor_id"])
+      |> Map.take(["table_schema", "correlation_id"])
       |> Enum.count(fn {_key, value} -> is_binary(value) and value != "" end)
     end
 
@@ -418,7 +478,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp parse_window_datetime(_), do: {:error, :invalid_datetime}
 
-    defp partial_window_summary("", ""), do: default_window_summary()
+    defp partial_window_summary("", "") do
+      %{label: "All dates", detail: "No date filter applied", title: "No date filter applied"}
+    end
 
     defp partial_window_summary(from_raw, "") when is_binary(from_raw) do
       case parse_window_datetime(from_raw) do
@@ -481,11 +543,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp filter_label("table_schema"), do: "host schema"
     defp filter_label("actor_kind"), do: "actor kind"
     defp filter_label("actor_id"), do: "actor id"
-    defp filter_label("correlation_id"), do: "correlation id"
+    defp filter_label("correlation_id"), do: "request or job ID"
     defp filter_label(key), do: key
 
     @doc false
     def invalid_filter_message(@unsupported_filters), do: @unsupported_filters
+    def invalid_filter_message(@inverted_window), do: @inverted_window
+
+    def invalid_filter_message("actor id is required for non-anonymous actors"),
+      do: "Enter an actor ID to apply this filter."
+
+    def invalid_filter_message("actor kind is required when actor id is present"),
+      do: "Choose an actor kind to apply this filter."
 
     def invalid_filter_message(message) do
       target = invalid_filter_target(message)
@@ -495,12 +564,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp invalid_filter_target(message) when is_binary(message) do
       cond do
-        String.contains?(message, "correlation_id") -> "correlation id"
+        String.contains?(message, "correlation_id") -> "request or job ID"
         String.contains?(message, "actor_kind") -> "actor kind"
         String.contains?(message, "actor_id") -> "actor id"
         String.contains?(message, "table_schema") -> "host schema"
         String.contains?(message, "table") -> "table"
-        String.contains?(message, "from") or String.contains?(message, "to") -> "time window"
+        String.starts_with?(message, "invalid datetime:") -> "time window"
         true -> "named"
       end
     end
@@ -568,7 +637,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       case timeline_empty_reason(raw, future_window_empty) do
         :future_window -> "No captured changes in this time window"
         :first_run -> "No captured changes in this window"
-        :filtered -> "No captured changes match this window"
+        :filtered -> "No changes match these filters"
       end
     end
 
@@ -582,7 +651,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           "No audit changes were captured in this window. Reset to last 24h or widen the time range."
 
         :filtered ->
-          "Widen the time range, or clear the table filter to search every audited table. Scoped views only show records you are authorized to see."
+          "Try a wider date range or adjust the filters, then apply again."
       end
     end
 
@@ -593,18 +662,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         _ -> "Clear filters"
       end
     end
-
-    @doc false
-    def coverage_warning?(%{uncovered_count: count}) when is_integer(count), do: count > 0
-    def coverage_warning?(_), do: false
-
-    @doc false
-    def coverage_summary(%{uncovered_count: count}) when is_integer(count) and count > 0 do
-      "#{count} need capture"
-    end
-
-    def coverage_summary(%{uncovered_count: 0}), do: "All captured"
-    def coverage_summary(_), do: "Not enabled"
 
     @doc false
     def op_row_modifier(op) do

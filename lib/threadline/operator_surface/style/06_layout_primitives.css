@@ -1,34 +1,18 @@
-  /* Canonical card primitive. New surfaces use `.tl-card` + slots; the older
-     `.tl-summary-card` / `.tl-job` / `.tl-record-card` share its visual language
-     (surface-raised, radius-lg, inset border + subtle shadow, optional status stripe). */
+  .tl-divider {
+    inline-size: 100%;
+    margin: 0;
+    border: 0;
+    border-block-start: 1px solid var(--tl-color-border);
+  }
+
   .tl-card {
     display: grid;
     gap: var(--tl-space-3);
     min-width: 0;
     padding: var(--tl-panel-padding);
+    border: 1px solid var(--tl-color-border);
     border-radius: var(--tl-radius-lg);
-    background: var(--tl-color-surface-raised);
-    box-shadow: var(--tl-shadow-border), var(--tl-shadow-subtle);
-  }
-
-  .tl-card--danger {
-    box-shadow: inset var(--tl-status-stripe-width) 0 0 var(--tl-color-danger), var(--tl-shadow-border), var(--tl-shadow-subtle);
-  }
-
-  .tl-card--warning {
-    box-shadow: inset var(--tl-status-stripe-width) 0 0 var(--tl-color-warning-border), var(--tl-shadow-border), var(--tl-shadow-subtle);
-  }
-
-  .tl-card--success {
-    box-shadow: inset var(--tl-status-stripe-width) 0 0 var(--tl-color-success-text), var(--tl-shadow-border), var(--tl-shadow-subtle);
-  }
-
-  .tl-card--info {
-    box-shadow: inset var(--tl-status-stripe-width) 0 0 var(--tl-color-info-text), var(--tl-shadow-border), var(--tl-shadow-subtle);
-  }
-
-  .tl-card--signal {
-    box-shadow: inset var(--tl-status-stripe-width) 0 0 var(--tl-color-signal), var(--tl-shadow-border), var(--tl-shadow-subtle);
+    background: var(--tl-color-surface);
   }
 
   .tl-card__header {
@@ -61,8 +45,17 @@
     min-width: 0;
     margin: 0;
     color: var(--tl-color-muted);
-    font-size: var(--tl-font-size-label);
+    font-size: var(--tl-font-size-body);
     line-height: var(--tl-line-body);
+    overflow-wrap: anywhere;
+  }
+
+  .tl-card__body > p:first-child {
+    margin-block-start: 0;
+  }
+
+  .tl-card__body > p:last-child {
+    margin-block-end: 0;
   }
 
   .tl-card__actions {
@@ -70,6 +63,41 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--tl-space-2);
+  }
+
+  .tl-spinner {
+    display: inline-block;
+    width: var(--tl-space-5);
+    height: var(--tl-space-5);
+    flex: 0 0 auto;
+    vertical-align: middle;
+    color: var(--tl-color-accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tl-spinner > path {
+      animation: tl-spin var(--tl-motion-spin) linear infinite;
+      transform-origin: center;
+      transform-box: view-box;
+    }
+  }
+
+  @keyframes tl-spin {
+    to { transform: rotate(1turn); }
+  }
+
+  .tl-avatar {
+    display: inline-block;
+    width: var(--tl-space-10);
+    height: var(--tl-space-10);
+    flex: 0 0 auto;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+  }
+
+  .tl-avatar-tooltip .tl-tooltip::after {
+    inset-inline-start: calc((var(--tl-space-10) - var(--tl-space-2)) / 2);
   }
 
   /*
@@ -111,10 +139,6 @@
     justify-content: flex-start;
   }
 
-  .tl-cluster--between {
-    justify-content: space-between;
-  }
-
   .tl-cluster--end {
     justify-content: flex-end;
   }
@@ -151,31 +175,28 @@
     min-width: 0;
   }
 
-  /*
-   * toolbar — search/filter/sort row. Built on the cluster mechanism so it
-   * wraps at narrow widths. `is-disabled` is the affordance (pointer-events
-   * off + dimming); the page also sets the HTML `disabled` attr on the real
-   * controls for enforcement. The reduced-motion blanket needs no
-   * special handling here (no motion).
-   */
-  .tl-toolbar {
-    gap: var(--tl-gap-inline);
+  .tl-toolbar.tl-cluster {
+    display: grid;
+    align-items: stretch;
+  }
+
+  .tl-toolbar.tl-cluster > .tl-toolbar__actions {
+    justify-content: flex-end;
   }
 
   .tl-toolbar.is-disabled {
     pointer-events: none;
-    opacity: 0.55;
   }
 
   /*
    * detail_header — title + metadata kv + actions. Rhythm: <h2> title,
    * actions clustered to the trailing edge on the same top row, kv metadata a
-   * --tl-space-6 break below.
+   * smaller break before the metadata rows.
    */
   .tl-detail-header {
     display: flex;
     flex-direction: column;
-    gap: var(--tl-space-6);
+    gap: var(--tl-space-4);
     min-width: 0;
   }
 
@@ -201,49 +222,59 @@
     flex: 0 0 auto;
   }
 
-  /*
-   * Metric card — the compact "label + big number" summary tile.
-   * Canonical density variant of the card; status via [data-status]
-   * (the shared stripe contract). Self-sufficient: used standalone as
-   * .tl-card--metric (not composed with .tl-card) so its dense padding
-   * is not overridden by the full card's slot layout.
-   */
+  /* Flat summary item. Keep the label attached to the value and reserve
+     semantic color for the value that carries the status. */
   .tl-card--metric {
     display: grid;
+    align-content: start;
     gap: var(--tl-space-1);
     min-width: 0;
-    padding: var(--tl-space-3) var(--tl-space-4);
-    border-radius: var(--tl-radius-lg);
-    background: var(--tl-color-surface-raised);
-    box-shadow: var(--tl-shadow-border), var(--tl-shadow-subtle);
+    padding-block: var(--tl-space-3);
+    border-block-start: 1px solid var(--tl-color-border);
+    overflow-wrap: anywhere;
   }
 
-  .tl-card--metric[data-status="danger"] {
-    box-shadow: inset var(--tl-status-stripe-width) 0 0 var(--tl-color-danger), var(--tl-shadow-border), var(--tl-shadow-subtle);
+  .tl-card--metric[data-status="danger"] .tl-card__metric {
+    color: var(--tl-color-danger);
   }
 
-  .tl-card--metric[data-status="warning"] {
-    box-shadow: inset var(--tl-status-stripe-width) 0 0 var(--tl-color-warning-border), var(--tl-shadow-border), var(--tl-shadow-subtle);
+  .tl-card--metric[data-status="warning"] .tl-card__metric {
+    color: var(--tl-color-warning-text);
   }
 
-  .tl-card--metric[data-status="success"] {
-    box-shadow: inset var(--tl-status-stripe-width) 0 0 var(--tl-color-success-text), var(--tl-shadow-border), var(--tl-shadow-subtle);
+  .tl-card--metric[data-status="success"] .tl-card__metric {
+    color: var(--tl-color-success-text);
   }
 
-  .tl-card--metric[data-status="info"] {
-    box-shadow: inset var(--tl-status-stripe-width) 0 0 var(--tl-color-info-text), var(--tl-shadow-border), var(--tl-shadow-subtle);
+  .tl-card--metric[data-status="info"] .tl-card__metric {
+    color: var(--tl-color-info-text);
+  }
+
+  .tl-card--metric[data-status] .tl-card__metric .tl-link {
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .tl-card--metric > .tl-hint {
+    margin: 0;
   }
 
   .tl-card__metric-label {
     color: var(--tl-color-muted);
-    font-size: var(--tl-font-size-label);
-    line-height: var(--tl-line-label);
+    font-size: var(--tl-font-size-sm);
+    line-height: var(--tl-line-metadata);
   }
 
   .tl-card__metric {
-    font-size: var(--tl-font-size-heading);
+    font-size: var(--tl-space-5);
     line-height: var(--tl-line-heading);
     font-variant-numeric: tabular-nums;
+  }
+
+  .tl-card__metric--number {
+    font-size: var(--tl-font-size-heading);
   }
 
   .tl-viewport {
@@ -280,6 +311,116 @@
 
   .tl-change:hover {
     background: var(--tl-color-surface-raised);
+  }
+
+  .tl-timeline-results {
+    container: tl-timeline-results / inline-size;
+    margin-block-start: var(--tl-space-6);
+    border: 0;
+    border-block: 1px solid var(--tl-color-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .tl-timeline-results:empty {
+    border: 0;
+  }
+
+  .tl-timeline-row {
+    position: relative;
+    padding: var(--tl-space-3) var(--tl-space-2);
+    box-shadow: none;
+    transition-property: background-color;
+  }
+
+  .tl-timeline-row:has(.tl-timeline-row__transaction) .tl-change__meta {
+    padding-inline-end: calc(var(--tl-space-8) + var(--tl-space-3));
+  }
+
+  .tl-timeline-row-navigation .tl-timeline-row:has([data-tl-row-transaction]) {
+    cursor: pointer;
+  }
+
+  .threadline-ui .tl-timeline-row__transaction {
+    position: absolute;
+    inset-block-start: var(--tl-space-2);
+    inset-inline-end: var(--tl-space-2);
+    display: grid;
+    place-items: center;
+    inline-size: var(--tl-space-8);
+    block-size: var(--tl-space-8);
+    border-radius: var(--tl-radius-sm);
+  }
+
+  .tl-timeline-row:hover .tl-timeline-row__transaction:not([inert]),
+  .tl-timeline-row__transaction:focus-visible {
+    background: var(--tl-color-accent-soft);
+  }
+
+  .tl-timeline-row .tl-change__summary {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--tl-space-1) var(--tl-space-5);
+  }
+
+  .tl-timeline-row .tl-change__meta {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    justify-items: start;
+    align-items: baseline;
+    row-gap: var(--tl-space-1);
+  }
+
+  .tl-timeline-row .tl-change__time {
+    grid-column: 2;
+  }
+
+  .tl-timeline-row .tl-change__table {
+    padding-inline: 0;
+    background: transparent;
+  }
+
+  .tl-timeline-row__actor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    min-inline-size: 0;
+    gap: 0 var(--tl-space-2);
+    margin: 0;
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-sm);
+  }
+
+  .tl-timeline-row__actor dd {
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @container tl-timeline-results (min-width: 42rem) {
+    .tl-timeline-row:has(.tl-timeline-row__transaction) {
+      padding-inline-end: calc(var(--tl-space-8) + var(--tl-space-3));
+    }
+
+    .tl-timeline-row:has(.tl-timeline-row__transaction) .tl-change__meta {
+      padding-inline-end: 0;
+    }
+
+    .tl-timeline-row .tl-change__summary {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      align-items: baseline;
+    }
+
+    .tl-timeline-row .tl-change__meta {
+      grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 10rem);
+    }
+
+    .tl-timeline-row .tl-change__time {
+      grid-column: 3;
+    }
+
   }
 
   .tl-change--insert {
@@ -441,10 +582,15 @@
     line-height: var(--tl-line-label);
   }
 
-  .tl-transaction__breadcrumbs span::before {
+  .tl-transaction__breadcrumbs > :not(:first-child)::before {
     content: "/";
     margin-right: var(--tl-space-2);
     color: var(--tl-color-border-strong);
+  }
+
+  .tl-transaction__breadcrumbs > .tl-link {
+    font-size: inherit;
+    line-height: inherit;
   }
 
   /*
@@ -504,6 +650,20 @@
     vertical-align: top;
   }
 
+  .tl-table--responsive th {
+    background: var(--tl-color-surface-raised);
+  }
+
+  .tl-table--responsive td {
+    color: var(--tl-color-text);
+  }
+
+  .tl-table--responsive td > .tl-chip {
+    justify-self: start;
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
+  }
+
   .tl-table--compact th,
   .tl-table--compact td {
     padding-top: var(--tl-row-padding-compact);
@@ -532,6 +692,10 @@
   .tl-table--compact .tl-table__code,
   .tl-table--compact code {
     font-size: var(--tl-font-size-dense);
+  }
+
+  .tl-table--compact .tl-link {
+    font-size: inherit;
   }
 
   .tl-table__date,
@@ -586,29 +750,23 @@
     color: var(--tl-color-muted);
   }
 
-  .tl-job-list {
+  .tl-export-history {
     display: grid;
-    gap: var(--tl-space-3);
-    margin: var(--tl-space-4) 0;
+    gap: var(--tl-space-5);
+    min-inline-size: 0;
   }
 
   .tl-job-group {
     display: grid;
-    gap: var(--tl-space-3);
-    margin: var(--tl-space-4) 0;
-    padding: var(--tl-space-3);
-    border: 1px solid var(--tl-color-border);
-    border-radius: var(--tl-radius-lg);
-    background: var(--tl-color-surface);
+    gap: var(--tl-space-2);
+    min-inline-size: 0;
   }
 
   .tl-job-group__header {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    align-items: baseline;
     gap: var(--tl-space-2);
-    min-width: 0;
     color: var(--tl-color-muted);
     font-size: var(--tl-font-size-label);
     line-height: var(--tl-line-label);
@@ -617,8 +775,8 @@
   .tl-job-group__title {
     margin: 0;
     color: var(--tl-color-text);
-    font-size: var(--tl-font-size-heading);
-    line-height: var(--tl-line-heading);
+    font-size: var(--tl-font-size-body);
+    line-height: var(--tl-line-body);
     font-weight: var(--tl-weight-strong);
   }
 

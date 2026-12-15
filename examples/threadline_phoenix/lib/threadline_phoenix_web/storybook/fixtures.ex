@@ -2,6 +2,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   @moduledoc false
 
   alias Threadline.OperatorSurface.StressFixtures
+  alias Threadline.OperatorSurface.Coverage.Snapshot
 
   @theme_modes ~w(dark light system)
 
@@ -35,27 +36,19 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     "zero_count" => "state.empty"
   }
 
-  @group_story_allowlist %{
-    "data_panel" => "group.data-panel.current",
-    "detail_header" => "group.detail-header.current",
-    "modal_destructive" => "group.modal-destructive.current",
-    "offline" => "group.offline.current",
-    "permission_denied" => "group.permission-denied.current",
-    "toolbar" => "group.toolbar.current"
-  }
+  @group_story_allowlist %{"detail_header" => "group.detail-header.current"}
 
   @samples %{
     "long_id" =>
-      "chg_00000000-0000-4000-8000-182182182182/correlation/" <>
-        String.duplicate("threadline-", 8),
+      "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113",
     "long_string" =>
-      "Audit Transaction retained 147 Audit Changes after a support operator reopened " <>
-        "the incident and requested an Evidence export for a second reviewer.",
-    "non_ascii" => "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
+      "The first return label expired before the customer could print it. " <>
+        "Maya Chen reopened ticket #4521 and requested a replacement from the carrier.",
+    "non_ascii" => "Le transporteur a confirmé le retour de la commande 東京-42 à 09:45.",
     "null_fields" => %{previous: nil, current: "policy.retention_window_days", rendered: "null"},
     "mixed_severity" => [
       %{label: "Coverage", severity: "success", count: 18},
-      %{label: "Retention", severity: "warning", count: 2},
+      %{label: "Audit cleanup", severity: "warning", count: 2},
       %{label: "Redaction", severity: "danger", count: 1}
     ],
     "permission_denied" => %{
@@ -70,7 +63,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       local: "2026-06-26 21:12 America/New_York"
     },
     "disabled" => %{disabled: true, reason: "Refresh is disabled while source is reconnecting"},
-    "error" => %{title: "Could not load audit data", logs_label: "operator logs"},
+    "error" => %{title: "Could not load audit data", logs_label: "application logs"},
     "empty" => %{title: "No audit changes yet", count: 0},
     "zero_count" => %{count: 0, label: "0 matching changes"}
   }
@@ -86,6 +79,131 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
   @doc false
   def sample(case_name) when is_binary(case_name), do: Map.fetch!(@samples, case_name)
+
+  @doc false
+  def replydock_correlation_refs do
+    %{
+      ordinary: acme_4521_transaction().correlation,
+      long: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8",
+      non_ascii: "req_東京_42_再開"
+    }
+  end
+
+  @doc false
+  def acme_4521_transaction do
+    %{
+      ticket: "ReplyDock ticket #4521",
+      audit_action: "ticket_replied_and_closed",
+      actor: "maya.chen@replydock.example",
+      correlation: "req_4521_reply_and_close",
+      changes: [
+        %{
+          table: "ticket_replies",
+          operation: :insert,
+          fields: [
+            %{
+              name: "body",
+              before_value: "(absent)",
+              after_value: "I've sent a new return label. Give it a few minutes to arrive."
+            },
+            %{name: "internal_note_body", before_value: "(absent)", after_value: "[REDACTED]"}
+          ]
+        },
+        %{
+          table: "tickets",
+          operation: :update,
+          fields: [%{name: "status", before_value: "open", after_value: "closed"}]
+        }
+      ]
+    }
+  end
+
+  @doc false
+  def support_shift_timeline_changes do
+    scenarios = [
+      {"close", %{type: :user, id: "maya.chen@acme.example.com"},
+       [{"ticket_replies", "insert"}, {"tickets", "update"}]},
+      {"escalate", %{type: :user, id: "luis.ortega@acme.example.com"},
+       [{"ticket_assignments", "insert"}, {"tickets", "update"}, {"ticket_tags", "insert"}]},
+      {"purge-staged-attachments", %{type: :job, id: "staged-attachment-retention"},
+       List.duplicate({"ticket_attachments", "delete"}, 4)},
+      {nil, %{type: :system, id: "ticket-sla-clock"}, [{"ticket_sla_deadlines", "update"}]}
+    ]
+
+    for shift <- 0..4,
+        {{request, actor, changes}, batch} <- Enum.with_index(scenarios),
+        {{table, op}, row} <- Enum.with_index(changes) do
+      ticket = 4572 - shift * 4 - batch
+      event = 100 + shift * 10 + batch
+      captured_at = DateTime.add(~U[2026-05-26 18:47:00Z], -(shift * 37 + batch * 7), :minute)
+
+      {"shift-#{event}-#{row}",
+       %{
+         transaction_id:
+           "82af14ca-42b0-4cee-a983-#{String.pad_leading(to_string(event), 12, "0")}",
+         op: op,
+         table_schema: "public",
+         table_name: table,
+         table_pk: %{"id" => if(table == "tickets", do: ticket, else: ticket * 10 + row)},
+         captured_at: captured_at,
+         transaction: %{
+           actor_ref: actor,
+           action: request && %{correlation_id: "acme-#{ticket}-#{request}"}
+         }
+       }}
+    end
+  end
+
+  def imported_support_timeline_change do
+    {"imported-support-reply",
+     %{
+       transaction_id: "35cd2144-adad-42f0-8c4e-a2a9fc5426c4",
+       op: "update",
+       table_schema: "public",
+       table_name: "customer_support_ticket_reply_translations",
+       table_pk: %{"reply_id" => 260_491, "locale" => "ja-JP"},
+       captured_at: ~U[2026-05-26 18:52:11Z],
+       transaction: %{
+         actor_ref: %{
+           type: :service_account,
+           id: "enterprise-support-translation-sync@integrations.acme.example.com"
+         },
+         action: %{
+           correlation_id:
+             "acme-enterprise-support-translation-sync-2026-05-26-apac-import-260491"
+         }
+       }
+     }}
+  end
+
+  def seeded_acme_4521_close_transaction do
+    %{
+      ticket: "Acme ticket #4521",
+      audit_action: "ticket_replied_and_closed",
+      actor: "closer@acme.example.com",
+      correlation: "walk-acme-4521-close",
+      transaction_id: "ba526824-0f20-40c6-a1e0-996bd9ede650",
+      changes: [
+        %{
+          table: "ticket_replies",
+          operation: :insert,
+          fields: [
+            %{
+              name: "body",
+              before_value: "(absent)",
+              after_value: "Thanks — we're closing this out."
+            },
+            %{name: "internal_note_body", before_value: "(absent)", after_value: "[REDACTED]"}
+          ]
+        },
+        %{
+          table: "tickets",
+          operation: :update,
+          fields: [%{name: "status", before_value: "open", after_value: "closed"}]
+        }
+      ]
+    }
+  end
 
   @doc false
   def group_story_ids, do: @group_story_allowlist |> Map.values() |> Enum.sort()
@@ -109,7 +227,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   @doc false
   def component_assigns("primitives") do
     %{
-      button: %{primary_label: "Open Audit Transaction", disabled_label: "Refresh disabled"},
+      button: %{disabled_label: "Refresh export history"},
       icon_button: %{label: "Copy Audit Change reference"},
       link: %{href: "/audit", label: "Return to Timeline"},
       badge: %{variants: ~w(info warning danger success neutral)},
@@ -131,7 +249,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       switch: %{name: "show_stale", label: "Show stale Timeline entries", checked: true},
       select: %{name: "severity", options: ["info", "warning", "danger"]},
       textarea: %{name: "reason", value: sample("non_ascii")},
-      combobox: %{name: "actor", value: "support.operator@example.invalid"},
+      combobox: %{name: "actor", value: "maya.chen@replydock.example"},
       disabled: sample("disabled"),
       stress: stress_assigns("error")
     }
@@ -144,7 +262,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       permission: sample("permission_denied"),
       loading: %{reason: :loading},
       stale: sample("stale"),
-      source_down: %{reason: :source_down, logs_label: "operator logs"},
+      source_down: %{reason: :source_down, logs_label: "application logs"},
       redacted: %{reason: :redacted},
       pruned: %{reason: :pruned, as_of: "2026-06-01"},
       error: sample("error"),
@@ -156,25 +274,172 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
-  def component_assigns("foundations") do
-    %{
-      themes: theme_modes(),
-      density: ~w(compact default spacious),
-      radius: ~w(3px 4px 6px 8px),
-      motion: ~w(120ms 180ms 240ms),
-      typography_sample: sample("non_ascii"),
-      long_string: sample("long_string")
-    }
-  end
-
   def component_assigns(:primitives), do: component_assigns("primitives")
   def component_assigns(:forms), do: component_assigns("forms")
   def component_assigns(:states), do: component_assigns("states")
-  def component_assigns(:foundations), do: component_assigns("foundations")
 
   @doc false
   def operation_cases,
     do: [:ordinary, :empty, :loading, :error, :denied, :partial, :zero, :many, :long_text]
+
+  @doc false
+  def operations_coverage_readiness do
+    %{
+      schema: "public",
+      fixture_id: "fixture.coverage-readiness-ordinary",
+      represented_state: "tracked-ready",
+      audience: "coverage-capable admin",
+      purpose: "selected-schema readiness",
+      snapshot:
+        Snapshot.from_coverage(
+          [
+            {:covered, "tickets"},
+            {:covered, "ticket_replies"},
+            {:covered, "organizations"},
+            {:expected_uncovered, "schema_migrations"}
+          ],
+          last_checked_at: ~U[2026-05-26 14:30:00Z]
+        )
+    }
+  end
+
+  @doc false
+  def redaction_inspection(:ordinary) do
+    configured_tables = %{
+      "delivery_attempts" => %{
+        exclude: ["debug_payload"],
+        mask: ["recipient_email"],
+        mask_placeholder: "[REDACTED]"
+      },
+      "delivery_stops" => %{
+        exclude: ["internal_note"],
+        mask: ["recipient_email"],
+        mask_placeholder: "[REDACTED]"
+      }
+    }
+
+    deployed_rows =
+      configured_tables
+      |> Enum.sort_by(&elem(&1, 0))
+      |> Enum.map(fn {table, policy} ->
+        %{
+          table: table,
+          trigger_name: "threadline_audit_#{table}",
+          function_name: "threadline_capture_changes_#{table}",
+          function_language: "plpgsql",
+          function_source:
+            Threadline.Capture.TriggerSQL.install_function_for_table(table,
+              exclude: policy.exclude,
+              mask: policy.mask,
+              mask_placeholder: policy.mask_placeholder
+            )
+        }
+      end)
+
+    report =
+      Threadline.Policy.RedactionPresenter.build_report(configured_tables, deployed_rows)
+      |> Map.put(:unconfigured_deployed_count, 0)
+
+    %{
+      report: report,
+      schema: "public",
+      available_schemas: ["public"],
+      form_error: nil,
+      inspected_at: ThreadlinePhoenix.Demo.Manifest.epoch(),
+      base_path: "/audit",
+      coverage_enabled: true,
+      evidence_enabled: true
+    }
+  end
+
+  @doc false
+  def redaction_inspection(scene)
+      when scene in [:drift, :partial, :no_policy, :unavailable, :invalid_schema] do
+    configured_tables =
+      case scene do
+        :drift ->
+          %{"delivery_stops" => redaction_fixture_policy("delivery_stops")}
+
+        :partial ->
+          %{
+            "delivery_attempts" => redaction_fixture_policy("delivery_attempts"),
+            "delivery_stops" => redaction_fixture_policy("delivery_stops")
+          }
+
+        _ ->
+          %{}
+      end
+
+    deployed_rows =
+      case scene do
+        :partial ->
+          [
+            redaction_fixture_deployed_row(
+              "delivery_attempts",
+              configured_tables["delivery_attempts"]
+            ),
+            %{
+              table: "delivery_stops",
+              trigger_name: "threadline_audit_delivery_stops",
+              function_name: "threadline_capture_changes_delivery_stops",
+              function_language: "sql",
+              function_source: "private function source sentinel"
+            }
+          ]
+
+        _ ->
+          []
+      end
+
+    report =
+      if scene in [:unavailable, :invalid_schema] do
+        nil
+      else
+        Threadline.Policy.RedactionPresenter.build_report(configured_tables, deployed_rows)
+        |> Map.put(:unconfigured_deployed_count, 0)
+      end
+
+    schema =
+      case scene do
+        :unavailable -> "support"
+        :invalid_schema -> "missing"
+        _ -> "public"
+      end
+
+    %{
+      report: report,
+      schema: schema,
+      available_schemas: ["public", "support"],
+      form_error: if(scene == :invalid_schema, do: "Choose a schema from the list.", else: nil),
+      inspected_at: if(report, do: ThreadlinePhoenix.Demo.Manifest.epoch(), else: nil),
+      base_path: "/audit",
+      coverage_enabled: true,
+      evidence_enabled: true
+    }
+  end
+
+  defp redaction_fixture_policy("delivery_attempts") do
+    %{exclude: ["debug_payload"], mask: ["recipient_email"], mask_placeholder: "[REDACTED]"}
+  end
+
+  defp redaction_fixture_policy("delivery_stops") do
+    %{exclude: ["internal_note"], mask: ["recipient_email"], mask_placeholder: "[REDACTED]"}
+  end
+
+  defp redaction_fixture_deployed_row(table, policy) do
+    %{
+      table: table,
+      trigger_name: "threadline_audit_#{table}",
+      function_name: "threadline_capture_changes_#{table}",
+      function_language: "plpgsql",
+      function_source:
+        Threadline.Capture.TriggerSQL.install_function_for_table(table,
+          exclude: policy.exclude,
+          mask: policy.mask,
+          mask_placeholder: policy.mask_placeholder
+        )
+    }
+  end
 
   @doc false
   def operations_exports(scene)
@@ -195,11 +460,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           [operation_export(scene, "completed")]
 
         :partial ->
-          [
-            operation_export(scene, "completed")
-            |> Map.put(:file_path, nil)
-            |> Map.put(:started_at, nil)
-          ]
+          [Map.put(operation_export(scene, "completed"), :file_path, nil)]
 
         :many ->
           Enum.map(
@@ -249,23 +510,42 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         do: operation_id("export/completed-downloadable"),
         else: operation_id("static/export/#{scene}/#{status}")
 
+    query_params =
+      case {scene, status} do
+        {:many, "queued"} -> %{"correlation_id" => "walk-acme-4587-return-label"}
+        {:many, "pending"} -> %{"table" => "ticket_assignments"}
+        {:many, "running"} -> %{"table" => "ticket_replies"}
+        _ -> %{"correlation_id" => Manifest.correlation_id(:acme_4521_close)}
+      end
+
+    requested_minutes =
+      case status do
+        "completed" -> -21
+        "failed" -> -46
+        "queued" -> -2
+        "pending" -> -4
+        "running" -> -12
+      end
+
+    requested_at = DateTime.add(epoch, requested_minutes, :minute)
+
+    started_at =
+      if status in ["completed", "failed", "running"], do: DateTime.add(requested_at, 1, :minute)
+
+    completed_at = if status in ["completed", "failed"], do: DateTime.add(started_at, 2, :minute)
+
     %Threadline.Governance.ExportJob{
       id: id,
       status: status,
-      query_params: %{"correlation_id" => Manifest.correlation_id(:acme_4521_close)},
+      query_params: query_params,
       actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: Manifest.user_id(:admin)},
       file_path:
         if(status == "completed", do: "static-example-not-a-created-file.csv", else: nil),
-      error_message: if(status == "failed", do: "Static failed delivery projection", else: nil),
-      started_at:
-        if(status in ["completed", "failed", "running"],
-          do: DateTime.add(epoch, -20, :minute),
-          else: nil
-        ),
-      completed_at:
-        if(status in ["completed", "failed"], do: DateTime.add(epoch, -18, :minute), else: nil),
+      error_message: if(status == "failed", do: inspect({:storage_error, :enospc}), else: nil),
+      started_at: started_at,
+      completed_at: completed_at,
       expires_at: nil,
-      inserted_at: epoch,
+      inserted_at: requested_at,
       updated_at: epoch
     }
   end
@@ -286,16 +566,31 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     alias ThreadlinePhoenix.Demo.Manifest
     epoch = Manifest.epoch()
 
-    ordinary = %Threadline.Governance.RetentionRun{
-      id: operation_id("retention_run/completed-small"),
-      status: "completed",
-      deleted_count: 14,
-      duration_ms: 320,
-      started_at: DateTime.add(epoch, -2, :day),
-      completed_at: DateTime.add(DateTime.add(epoch, -2, :day), 1, :second),
-      inserted_at: epoch,
-      updated_at: epoch
-    }
+    # The demo schedule runs hourly on the hour; `epoch` is the newest scheduled run.
+    run = fn id, status, started_at, attrs ->
+      struct!(
+        Threadline.Governance.RetentionRun,
+        Map.merge(
+          %{
+            id: id,
+            status: status,
+            origin: "scheduled",
+            started_at: started_at,
+            completed_at: DateTime.add(started_at, 1, :second),
+            cutoff_at: DateTime.add(started_at, -30, :day),
+            inserted_at: started_at,
+            updated_at: started_at
+          },
+          attrs
+        )
+      )
+    end
+
+    ordinary =
+      run.(operation_id("retention_run/completed-small"), "completed", epoch, %{
+        deleted_count: 14,
+        duration_ms: 320
+      })
 
     runs =
       case scene do
@@ -316,21 +611,38 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           ]
 
         :many ->
+          # Newest first: the latest scheduled run failed after deleting some rows,
+          # an administrator ran one by hand, and an earlier run found nothing to delete.
           [
-            ordinary,
-            %{
-              ordinary
-              | id: operation_id("static/retention/failed"),
-                status: "failed",
-                deleted_count: nil,
-                error_message: "prune_error"
-            },
-            %{
-              ordinary
-              | id: operation_id("retention_run/completed-large"),
+            run.(operation_id("static/retention/failed"), "failed", epoch, %{
+              deleted_count: 4_200,
+              duration_ms: 38_000,
+              completed_at: DateTime.add(epoch, 38, :second),
+              error_message: "prune_error"
+            }),
+            run.(
+              operation_id("retention_run/completed-hourly"),
+              "completed",
+              DateTime.add(epoch, -1, :hour),
+              %{deleted_count: 312, duration_ms: 4_210}
+            ),
+            run.(
+              operation_id("retention_run/completed-large"),
+              "completed",
+              DateTime.add(epoch, -78, :minute),
+              %{
                 deleted_count: 18_342,
-                duration_ms: 9_120
-            }
+                duration_ms: 9_120,
+                origin: "manual",
+                actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"}
+              }
+            ),
+            run.(
+              operation_id("retention_run/completed-empty"),
+              "completed",
+              DateTime.add(epoch, -2, :hour),
+              %{deleted_count: 0, duration_ms: 410}
+            )
           ]
 
         :long_text ->
@@ -388,7 +700,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           ),
         latest_completed:
           if(is_nil(latest_completed),
-            do: "No completed run yet",
+            do: "No completed cleanup yet",
             else:
               Threadline.OperatorSurface.Presentation.human_time(latest_completed.completed_at)
           ),
@@ -398,11 +710,65 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         first_failed_dom_id: first_failed && "#{prefix}-#{first_failed.id}"
       },
       retention_actions: %{evidence_path: nil},
+      window_label: "30 days",
+      cleanup_mode: :scheduled,
+      interval_label: "hour",
+      next_run_label:
+        Threadline.OperatorSurface.Presentation.human_time(DateTime.add(epoch, 1, :hour)),
+      latest_failure_id:
+        case runs do
+          [%{status: "failed", id: id} | _] -> id
+          _ -> nil
+        end,
+      saved_results: nil,
       streamed: false,
       table_id: prefix,
       preview_state: preview_state,
       preview: preview
     }
+  end
+
+  @doc """
+  An Audit cleanup scene for how cleanup is set up: `:scheduled`, `:stopped`
+  (turned on but the cleanup job is not running) or `:off` (retention is turned off).
+  """
+  def operations_retention_with_cleanup_mode(scene, mode)
+      when mode in [:scheduled, :stopped, :off] do
+    scene
+    |> operations_retention()
+    |> Map.merge(%{
+      cleanup_mode: mode,
+      interval_label: if(mode == :scheduled, do: "hour"),
+      next_run_label:
+        if(mode == :scheduled,
+          do:
+            Threadline.OperatorSurface.Presentation.human_time(
+              DateTime.add(ThreadlinePhoenix.Demo.Manifest.epoch(), 1, :hour)
+            )
+        )
+    })
+  end
+
+  @doc """
+  An Audit cleanup scene for a host that has Evidence enabled. `state` is the
+  Cleanup evidence section state: `:loaded`, `:empty` or `:error`. Pass `more?: true`
+  when the host has saved more results than the page shows.
+  """
+  def operations_retention_with_saved_results(scene, state \\ :loaded, opts \\ [])
+      when state in [:loaded, :empty, :error] do
+    rows =
+      if state == :loaded,
+        do: ThreadlinePhoenixWeb.Storybook.EvidenceFixtures.saved_cleanup_results(),
+        else: []
+
+    scene
+    |> operations_retention()
+    |> put_in([:retention_actions, :evidence_path], "/audit/evidence?subject=retention_run")
+    |> Map.put(:saved_results, %{
+      state: state,
+      rows: rows,
+      more?: Keyword.get(opts, :more?, false)
+    })
   end
 
   defp operation_id(key) do

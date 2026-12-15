@@ -1,41 +1,163 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.48
-status: completed
-stopped_at: Phase 253 complete — all phases complete
-last_updated: "2026-11-14T05:22:44.000Z"
-last_activity: 2026-11-14
-last_activity_desc: v1.48 remains complete; v1.2.0 GitHub release is tagged and Hex publication awaits approval
-state_head: 93d57ddbd1a4f8e12ddd74055708e3c2c440d9e6
+milestone: v1.57
+milestone_name: Evidence review
+status: Awaiting maintainer design review
+stopped_at: Resumed 2026-12-09. Storybook restored on port 4100. Evidence first-review feedback is open (see MILESTONE-ARC.md); label and copy change uncommitted. Awaiting further maintainer feedback.
+last_updated: "2026-12-09T19:08:04.543Z"
+last_activity: 2026-12-09
+last_activity_desc: Phase 270 learnings extracted; Evidence flow design feedback in progress
+state_head: b5724ea26fd6ae520cd25e39dc048e624f6b95e5
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 36
-  completed_plans: 36
-milestone_name: "Threadline Admin: brand and complete journeys"
+  total_phases: 1
+  completed_phases: 1
+  total_plans: 3
+  completed_plans: 3
+  percent: 100
+closeout_type: override_closeout
 current_phase: null
+current_phase_name: null
 ---
 
 # Project State: Threadline
 
-## Project reference
+## Project Reference
 
-See [PROJECT](PROJECT.md), updated 2026-11-14 after the v1.2.0 GitHub release and post-release CI baseline. Core value remains durable row-change capture linked to actor/intent/context through host-owned triggers.
+See [PROJECT](PROJECT.md), the archived [v1.57 requirements](milestones/v1.57-REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The [v1.57 audit](milestones/v1.57-MILESTONE-AUDIT.md) retains closeout findings and proof limits.
 
-## Current position
+**Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
+**Current focus:** Maintainer design feedback on the completed v1.57 Storybook slice; no next milestone selected
 
-v1.48 Threadline Admin is complete and archived: 6/6 phases, 36/36 plan contributions, 34/34 requirements. PR #105 merged as `b9dba172`; repair PR #107 merged as `5fcac23`. Release PR #106 squash-merged as `93d57ddb`; GitHub published tag/release v1.2.0. Main CI passed all 17 jobs on that SHA in [run 43558647541](https://github.com/szTheory/threadline/actions/runs/43558647541). [Closeout](milestones/v1.48-CLOSEOUT.md) retains completion evidence and limits. No new milestone is selected; v1.48 stays closed.
+## Current Position
 
-## Retained lessons and boundaries
+Phase: Milestone v1.57 complete
+Plan: —
+Status: Awaiting maintainer design review
+Last activity: 2026-12-09 — Phase 270 learnings extracted; Evidence flow design feedback in progress
 
-The requested [run retrospective](research/2026-11-12-autonomous-run-retrospective.md) and [living retrospective](RETROSPECTIVE.md) retain real failures, applied process improvements and measured limits. No global runtime/token/CI speedup is claimed. All owned apps/isolated PostgreSQL are stopped; raw proof/data/cache and the unrelated maintainer tool-version edit are preserved.
+## Performance Metrics
 
-The approved repair and first natural release handoff are complete. REL-01 is observed: #106 carried its own Unreleased prose, the release pin-sync ran, and required CI passed on the final release head. #106 is now merged and GitHub has tag/release v1.2.0. The Release workflow verified green CI on main, then paused at the required `production-hex` reviewer gate; Hex still lists 1.1.0. Publishing remains a separate maintainer decision. The min/latest CI partition weights were refreshed locally from the last three main-run timing artifacts; they need to reach main before CI can verify whether ratios return to target. Flake issue #90 remains open until the scheduled detector confirms the Playwright setup fix. Full evidence and limits are in [REL-01](milestones/v1.47-phases/247.1-close-gap-rel-01-rel-02-releasable-type-guard-and-release-pr/247.1-REL01-EVIDENCE.md). No full-root/default-browser/localrealzoom/native-clipboard/foreground window is renewed. Existing non-authoritative descriptor/edge and inherited design/sampling observations remain disclosed in the archive.
+v1.55: 2 phases, 2 plans, and 6 tasks are complete. Phase 267's plan measured 112 minutes; Phase 268 duration, total session/runtime and token use are not measured. Phase 267 receipts: mounted Export 32 tests, Storybook 47 tests, source/catalog 19 tests. Phase 268 receipts: selected LiveView 13/35, controller 18/32, and integration-doc contract 9; bounded regression files passed with LiveView 35, Storybook 47, and route/source 19 tests. `mix verify.format` passed. No full-root suite, browser suite, screenshots or hosted CI result is claimed; no GitHub CI timing comparison was made.
 
-## Open-artifact audit
+Historical context only: v1.53 completed two phases, two plans, and three tasks. Total elapsed time and token use were not measured; do not infer them from partial plan timings. Focused mounted-flow, accessibility, and Storybook checks and their limits are recorded in its archive. The full root suite and full 144-case browser owner were not rerun. In v1.54, Plan 266-01 completed its ordinary production-rendered Redaction story and mounted zero-count proof. The historical Storybook owner receipt recorded 43 tests and 0 failures; the mounted owner receipt recorded 20 tests and 0 failures. Its first attempt selected `public` and failed on unrelated deployed trigger rows; the cases were isolated in the existing `support` schema helper under one renewed run authorization. These receipts are not fresh v1.55 proof and do not establish that missing catalog files exist today. No product defect is established by that historical test setup failure.
+**Per-Plan Metrics:**
 
-Current open items: 0. New acknowledgments/overrides: 0. The scanner retains 78 prior historical acknowledgments across earlier work; none is newly accepted or claimed fixed here. REL-01 is observed in its evidence file rather than hidden in this count.
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 266 P01 | 121m | 2 tasks | 16 files |
+| Phase 266 P02 | 24m | 2 tasks | 10 files |
+| Phase 266 P03 | not fully measured; at least 34m from first preserved commit | 2 tasks | 8 files |
+| Phase 267 P01 | 112m | 3 tasks | 10 files |
+| Phase 268 P01 | not measured | 3 tasks | 6 files |
 
-## Next actor
+## Accumulated Context
 
-The maintainer is the next actor for the `production-hex` approval; no publish was performed. The weight refresh is local and must be pushed through a reviewed PR before post-refresh CI can validate it. Then confirm the Hex version and monitor the next scheduled Flake Detection run plus three post-refresh min/latest ratios. Keep milestone candidates provisional until those signals land; do not reopen v1.48.
+### Decisions
+
+- [Phase 269]: Scope the correction to the Redaction inspection parser and database-free presenter regressions using generated trigger definitions. Preserve actual drift and unreadable results. Keep Evidence review on the rolling UI roadmap and the CLI/API proposal dormant.
+- [Phase 267]: Keep EXP-05, STORY-04, STORY-05, TRACE-02, and VERIFY-02 together as one complete Export presentation/catalog capability. Use current production renderers and deterministic fixtures, the existing Storybook rendering owner, and the omission-sensitive source/catalog owner. Run affected mounted Export checks only when production-visible changes need them. Fresh proof belongs to v1.55 and does not refresh archived verdicts.
+- [Phase 268]: Until background jobs persist a host-verifiable scope and workers reapply scope predicates, scoped sessions fail closed for background history and downloads; unscoped actor-owned jobs and scoped synchronous exports retain their existing contract.
+- The maintainer selected v1.55 Export lifecycle source/catalog reconciliation on 2026-11-25. Keep v1.52–v1.54 archived; implement only the Export readiness/denial presentation and two planned stories with current inventory and source-bound proof. Actor History and Redaction remain later candidates. Preserve `backup/ui-stash-20261125`; never restore it wholesale, push it, or delete it. Continue phase numbering from 266 to 267; the GSD initializer's `latest_completed_milestone` projection is stale and reported v1.51.
+- The maintainer selected v1.54 and authorized autonomous delivery through local milestone closeout. Phase 266 owns RED-01–05 for the existing `/audit/policy/redaction` inspection only; all prior phases through 265 are archived. The stale initializer history projection must not reset phase numbering.
+- Review existing zero-count copy before changing it. Add faithful native screen/state and flow stories plus direct mounted configured-schema zero-count assertions; preserve admin authorization, no-policy/unreadable/invalid distinctions and no-leak proof. Keep ordinary fixtures separate from canaries/stress data.
+- Preserve policy semantics/SQL, capture and public API/route contracts. Historical scrubbing, downstream-export/compliance claims, broad tenant renames, parallel registries and dependency/advisory work are outside v1.54.
+- PhoenixStorybook is the live visual iteration surface. Keep story metadata outside `.threadline-ui`, previews bound to shared production renderers, and mounted claims with mounted tests. Check the saved Storybook mode and live root class before diagnosing dark previews.
+- The UI program spans multiple milestones. Apply approved-brand and Impeccable judgment from component through complete flow; reuse shared components and meaningful variants; review task language, hierarchy, alignment, affordances, plausible data, and state-specific actions. Maintainer review is design steering, not manual behavior UAT.
+- Fablebook books are scenario inspiration, not a white-label target. Add or rename adopter examples only when a concrete job benefits; keep ordinary fictional data separate from sensitive-data stress cases and make no compliance claims. Custom SVG icons remain evidence-gated.
+- v1.52 Export lifecycle is complete and archived with an audit of `tech_debt`, 7/7 requirements, 8/8 expected integration links, and one complete flow. No release, push, or publication occurred.
+- [Phase 266, superseded at final review on 2026-11-22]: The initial plan preserved empty zero-count headings. The accepted final Redaction view omits empty status groups and shows configured rules directly; current requirements and verification govern.
+- [Phase 266]: Isolate configured zero-count mounted cases in the existing support schema so unrelated public-schema triggers cannot affect counts.
+- [Phase 266]: Keep loading feedback on the existing refresh control; do not create a static pending-result story that implies a request.
+- [Phase 266]: Add distinct Redaction screen stories through the existing production inspection renderer, without policy or route changes.
+- [Phase 266, superseded at final review on 2026-11-22]: The original no-policy summary and zero-count-category treatment gave way to the accepted quiet healthy view. Keep the current status and scope wording from the active requirements.
+- [Phase 266]: Offer Audit coverage only as the contextual next step when an installed trigger is missing; keep coverage health claims separate from field-rule comparison.
+- [Phase 266]: Treat missing trigger installation as an Audit coverage setup job; compare Redaction field rules only when an installed trigger exists. Keep actual rule differences visible and offer Coverage as a separate, contextual handoff for missing triggers.
+- [Phase 266]: PhoenixStorybook's full preview canvas follows the selected Threadline app surface and grows with long story content; status-callout fills and Storybook chrome remain separate. The maintainer accepted the presentation on 2026-11-22. The later selected desktop Chromium receipt verifies bounded light/dark, 390×844/1280×900 overflow, accessible names/alert semantics, keyboard focus and refresh activation; it does not cover 1440×900, every theme/viewport pair, screenshots or comprehensive accessibility. See [canvas surface research](research/2026-11-22-storybook-canvas-surface.md) and the archived verification.
+- [Phase 266]: Browser attempts #95–98 are recorded in [WINDOWS.md](WINDOWS.md). The reviewed inventory digest gate passed on #96–98; #96 could not launch Chromium under the default sandbox, #97 exposed a stale test expectation, and #98 passed the selected case. The renewed bounded run is consumed. Full mounted/Storybook/root/browser suites, screenshots, zoom, clipboard and foreground limits remain unchanged.
+- [Phase 266]: Curate user-facing domain terms and canonical operator jobs, authorized actors, flows, states, fixtures, and proof in place. Use the existing journey inventory as the catalog source, promote only source-supported high-signal terms to GLOSSARY.md, and apply the first-time comprehension review before later screens are presented. See [operator-language-and-journey-curation.md](conventions/operator-language-and-journey-curation.md).
+- [Phase 266]: Keep the routine healthy Redaction view quiet: no success alert or repeated matching heading/count. Show issue states first and the configured rules directly; qualify each table name with its audited-table schema. Keep a live schema selector only when multiple choices exist, and do not create a general schema inventory without a source-supported operator job.
+- [Phase 266]: Do not equate a LiveView WebSocket with live database refresh. This route queries on entry, schema change, and explicit recheck; it has no polling or PubSub subscription. Omit “Last checked” because it does not change the operator's decision and could suggest automatic freshness.
+
+### Pending Todos
+
+- Keep Actor History follow-up visible on the rolling roadmap.
+- v1.54 is complete at its recorded scope: configured-rule meaning, distinct production-rendered states, the native task guide, mounted schema/recheck receipts and selected browser evidence. No policy defect, leak or compliance outcome is claimed.
+- Keep domain-clear adopter scenarios as a later candidate. Do not rename Acme or Globex without mapping a concrete job and expected coverage benefit.
+
+### Blockers and Concerns
+
+- During Phase 268 source research, a read-only agent accidentally invoked bare `pg_isready`, which defaults to the forbidden shared port 5432. The agent reported this was readiness-only; it ran no SQL queries or mutations. No further database probes are authorized. Preserve the existing 5432 stop; any later task checks must use the existing task-owned port 5433 only.
+- Do not probe or use shared PostgreSQL port 5432. A historical Phase 259 migration reached it with unknown effects; a later readiness probe made no mutation. Neither event authorizes inspection, rollback, or reuse. Use only the existing isolated task-owned database on port 5433 for database checks.
+- Keep the current PhoenixStorybook server on port 4100 and isolated Postgres service on port 5433 running; do not stop or duplicate the preview while continuing this work.
+- The current preview serves the revised catalog from the example application. The production app shell is documented as a pattern and stays within each embedded preview during catalog scrolling. Exports and Redaction use the shared production screen components. Coverage readiness and table findings, Redaction comparisons, and Export history outcomes are documented in their owning sections. Timeline’s record lookup is separate from its search filters and editable in the preview.
+- The affected root operator tests, example Storybook tests, inventory contracts, and selected desktop and mobile browser checks passed. These checks include all authored screens and user flows, clipboard behavior for fixture references, and responsive table and shell behavior. They do not establish a full-suite or hosted CI result.
+- The preview startup logged the export-cleanup UPDATE against the isolated database on port 5433. No affected-row count was requested. Keep the preview available for review.
+- The explicitly authorized bounded browser window is now consumed. Previously consumed full-root, default-browser, local-real-zoom, native-clipboard and foreground stops remain consumed; none is renewed by this closeout.
+- Historical root-suite failures remain unresolved and the v1.51 full 144-case browser owner was not rerun. Do not claim a current full-suite pass.
+- The separate release-train patch updates Plug to 1.20.4 in root, bench and example locks; Phoenix LiveView to 1.2.14 in root and 1.1.34 in the example; and retains `phoenix_template` 1.0.4 for the Elixir 1.15 floor. `mix verify.deps_audit` reports no blocking findings; the example-only `idna` 7.1.0 finding remains nonblocking. Keep this dependency work outside v1.54.
+- v1.51's below-threshold security findings, visual recommendations, and historical advisories remain as recorded in its archive. They do not automatically enter v1.54.
+
+## Deferred Items
+
+| Category | Item | Status | Deferred At | Milestone |
+| --- | --- | --- | --- | --- |
+| Verification | Phase 258 remains `human_needed` with product score 5/5 and six unresolved annotations; acknowledgment did not clear flags. | Preserved | 2026-11-17 | v1.50 |
+| UI/evidence | Home badge count unit, lower Transaction fields omitted from matched evidence, and CleanupTask connection timeout without demonstrated loss. | Acknowledged; original triggers retained in [audit](milestones/v1.49-MILESTONE-AUDIT.md) | 2026-11-16 | v1.49 |
+| Startup | Export CleanupTask can log PostgreSQL 42P01 before migrations; investigate startup ordering separately. | Acknowledged | 2026-11-19 | v1.51 |
+| Verification/dependencies | Shape-fixture module redefinition warnings and existing lock-selected medium advisories. | Acknowledged | 2026-11-19 | v1.51 |
+| Operator UI backlog | SEED-008 carry items acknowledged for future job-level re-triage; seed status remains active and original findings are not claimed current or fixed. | Acknowledged for carry-forward | 2026-11-20 | v1.53 |
+| Scenario portfolio | Domain-clear adopter/scenario proposal acknowledged for later, job-led evaluation; seed remains dormant and no broad Acme/Globex rename is authorized. | Acknowledged for carry-forward | 2026-11-20 | v1.53 |
+| quick_tasks | 261120-n8n-align-storybook-variation-contract-expec | halted; superseded by Quick 261120-o20 | 2026-11-22 | v1.54 |
+| quick_tasks | 261120-nrt-align-remaining-storybook-variation-expe | halted; superseded by Quick 261120-o20 | 2026-11-22 | v1.54 |
+| seeds | SEED-009 | dormant; carried forward for parser investigation | 2026-11-22 | v1.54 |
+| seeds | SEED-009 | closed by Phase 269's verified generated-policy parser correction | 2026-12-05 | v1.56 |
+| deferred_items | 266/deferred-items.md: multiple-exclusion parser finding | acknowledged; retained in SEED-009 | 2026-11-22 | v1.54 |
+| seeds | SEED-261125-gbu CLI/API proposal | dormant; acknowledged for carry-forward | 2026-12-05 | v1.55 |
+| deferred_items | Phase 270: non-blocking broad owner failures, stale Redaction sibling assertion, and attributed receipt limits. | Acknowledged for carry-forward; original phase evidence remains explicit | 2026-12-08 | v1.57 |
+
+The v1.53 closeout scan found zero open items and retained 85 acknowledgments (two newly acknowledged seeds and 83 carried forward). Historical details remain in the milestone archives; no item is claimed fixed.
+
+The v1.54 pre-close scan acknowledged four records: two halted predecessor quick tasks superseded by Quick 261120-o20, the then-dormant SEED-009 parser finding, and its Phase 266 deferred entry. SEED-009 was closed by the verified Phase 269 correction in v1.56; the v1.54 acknowledgement row remains historical. The scan was clear with 89 total acknowledgments (four new, 85 carried forward).
+
+The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through `audit-open acknowledge`, then reported zero open items and 90 acknowledged total (one newly acknowledged, 89 carried forward). The four audit tech-debt findings remain documented and are not claimed fixed.
+
+## Session Continuity
+
+Last session: 2026-12-09T19:00:39.807Z
+
+Stopped at: Resumed 2026-12-09. Storybook restored on port 4100. Evidence first-review feedback is open (see MILESTONE-ARC.md); label and copy change uncommitted. Awaiting further maintainer feedback.
+
+Resume from the [milestone assessment](threads/2026-12-07-milestone-next-step-v1.57-assessment.md),
+[selection note](research/2026-12-07-evidence-review-milestone-selection.md),
+and [primary-source research](research/2026-12-07-evidence-review-primary-sources.md).
+
+## Next Actor
+
+The maintainer reviews the live PhoenixStorybook Evidence stories and gives
+design feedback. After that feedback is captured, the GSD orchestrator re-ranks
+the rolling UI candidates; no next milestone is preselected. Preserve the
+existing post-archive UI, catalog, test, and planning edits, safety stops, and
+preview/database protections.
+
+### Scope Limits and Carry-forwards
+
+- The two planned Export Storybook deliverables from v1.52 have been restored through the bounded v1.55 presentation, inventory links, and fresh source/story proof. The Actor History and Redaction gaps remain carried forward. All three prior archives remain closed; no bulk restore was performed.
+
+- At v1.54 closeout, Phase 266 recorded a scoped 9/9 verifier result with one retained maintainer-acceptance override; the current verifier status is stale. Attempt 98 covers only the selected desktop Chromium case at its asserted themes and 390×844/1280×900 checks. No 1440×900, screenshots, full browser, full mounted, full Storybook, root suite, comprehensive accessibility, zoom or clipboard result is claimed.
+- SEED-009 tracked the generated-trigger multiple-exclusion parser issue and was closed by Phase 269 in v1.56; its [phase verification](milestones/v1.56-phases/269-redaction-inspection-correctness/269-VERIFICATION.md) records the fix and limits.
+- Cleanup disposition: no phase directories remained to archive. By maintainer direction, retain five upstream-gone branches whose tips contain commits not reachable from `HEAD` or a tag, and leave 12 quick-task directories unarchived because their milestone ownership is not recorded.
+- Automatic export-cleanup UPDATE affected-row counts remain unknown; no cleanup-table query was made. The isolated browser database is gone and the ignored export checksum is unchanged.
+- Do not use shared PostgreSQL port 5432. The separate release-train dependency patch and all pre-existing security/verification debt remain as recorded elsewhere.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261120-o20 | Retrieve Empty State and Error State variations by ID | 2026-11-20 | 9c316c0e | [261120-o20-retrieve-existing-empty-state-and-error-](./quick/261120-o20-retrieve-existing-empty-state-and-error-/) |
+| 261125-wy7 | Catalog scoped Export history unavailable state | 2026-11-26 | 30404de5 | [261125-wy7-add-scoped-unavailable-state-to-export-f](./quick/261125-wy7-add-scoped-unavailable-state-to-export-f/) |
+
+## Operator Next Steps
+
+- Review the live PhoenixStorybook Evidence stories using the routes handed off in chat.
+- After design feedback is captured, re-rank candidates before starting `$gsd-new-milestone`.
+- No next milestone is selected; no user action beyond the design review is needed before that ranking.

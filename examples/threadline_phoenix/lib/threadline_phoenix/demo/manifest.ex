@@ -144,6 +144,11 @@ defmodule ThreadlinePhoenix.Demo.Manifest do
   @doc "Semantic correlation id for anchor incidents."
   def correlation_id(:acme_4521_close), do: @correlation_acme_close
 
+  @doc "Timeline filters supplied by the demo’s Acme ticket shortcut."
+  def acme_close_timeline_filters do
+    %{"correlation_id" => correlation_id(:acme_4521_close)}
+  end
+
   @doc "Fixed evidence run id for org Y retention walkthrough proof."
   def evidence_run_id(:offboarded_retention), do: @evidence_run_offboarded
 

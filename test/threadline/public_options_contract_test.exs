@@ -13,6 +13,10 @@ defmodule Threadline.PublicOptionsContractTest do
       flags: ~w(output format json_format max_rows dry_run table from to actor_json),
       aliases: %{"o" => "output"}
     },
+    "threadline.gen.retention_run_provenance" => %{
+      flags: ~w(migrations_path repo),
+      aliases: %{"r" => "repo"}
+    },
     "threadline.gen.row_history_index" => %{
       flags: ~w(migrations_path repo),
       aliases: %{"r" => "repo"}
@@ -44,6 +48,7 @@ defmodule Threadline.PublicOptionsContractTest do
     "LIVE /exports",
     "LIVE /policy/redaction",
     "LIVE /policy/retention",
+    "LIVE /policy/retention/new",
     "LIVE /rows/:table/:record_id",
     "LIVE /transactions/:id",
     "LIVE /transactions/:id/history/:table/:record_id",

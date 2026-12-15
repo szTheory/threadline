@@ -1,0 +1,7 @@
+# Deferred Items — Phase 266
+
+- [x] Resolved: the Phase 265 Storybook variations and test contract are aligned. The full Storybook owner passed with 43 tests and 0 failures after ID-based Empty State and Error State lookups plus the authorized expected-ID additions. See Quick 261120-o20 summary and commit 9c316c0e. Plan 266-01 Task 2 may now resume.
+- [x] Resolved: Plan 266-01 Task 2's first mounted owner run selected `public`, where deployed trigger rows from other fixtures invalidated two exact-table assertions before the zero-count copy checks. Under the maintainer's one-run recovery authorization, both cases moved to the existing isolated `support` schema; only its helper-created trigger is dropped for the missing-trigger case. The final mounted owner passed (20 tests, 0 failures); no product defect was established. Broken-windows entry 70 is fixed.
+
+- [ ] Investigate a false unreadable result in the policy presenter for generated triggers with multiple exclusions. A database-free check using the project's trigger generator and `RedactionPresenter.build_report/2` matched with one exclusion and returned `:could_not_introspect` with two. In the two-exclusion case the presenter reported ambiguous fragment repetition. The generated rule sets in this example came from the same configuration. The finding concerns what inspection can recognize. Assess the parser separately with generated fixtures and existing safety proofs before changing it.
+  status: acknowledged

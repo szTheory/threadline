@@ -1,0 +1,597 @@
+/* Override PhoenixStorybook's shell width and padding utilities. */
+body.psb > [data-phx-main] > header.psb {
+  inset-inline: 0;
+  width: auto !important;
+}
+
+#psb-live-container {
+  inset-inline-end: 0;
+  width: auto !important;
+  padding-inline: clamp(1rem, 2vw, 2rem) !important;
+}
+
+.psb-folder-link {
+  flex: 1;
+}
+
+.psb-folder-link:hover,
+.psb-folder-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+#psb-story-live:has(.psb-folder-directory) h2 > [id^="story-icon-"] {
+  display: none;
+}
+
+#psb-story-live > :has(> .psb-folder-directory) {
+  margin-block-start: 0;
+}
+
+.psb-folder-directory ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-folder-directory a {
+  display: block;
+  inline-size: fit-content;
+  padding-block: 0.375rem;
+  color: var(--psb-color-indigo-700);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+html.psb.psb\:dark .psb-folder-directory a {
+  color: var(--psb-color-sky-400);
+}
+
+.psb-folder-directory a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Flow notes stay in PhoenixStorybook's host surface. Product previews retain
+   their own Threadline shell and typography. */
+.psb-user-flow {
+  display: grid;
+  gap: 1.75rem;
+  max-width: 84rem;
+  padding-block: 0.5rem 2rem;
+  color: #0F1728;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+html.psb.psb\:dark .psb-user-flow {
+  color: #D7DEEA;
+}
+
+.psb-user-flow__summary,
+.psb-user-flow__description {
+  max-width: 68ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.psb-user-flow__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.psb-user-flow__steps a {
+  color: #1557C0;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.psb-user-flow__examples {
+  list-style: none;
+  padding: 0;
+}
+
+.psb-user-flow__steps a:hover {
+  text-decoration-thickness: 2px;
+}
+
+html.psb.psb\:dark .psb-user-flow__steps a {
+  color: #4F8CFF;
+}
+
+.psb-user-flow__step {
+  display: grid;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #C9D3E2;
+  scroll-margin-top: 1.5rem;
+}
+
+html.psb.psb\:dark .psb-user-flow__step {
+  border-top-color: #23304A;
+}
+
+.psb-user-flow__step-title {
+  margin: 0 0 0.4rem;
+  color: #0F1728;
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+html.psb.psb\:dark .psb-user-flow__step-title {
+  color: #D7DEEA;
+}
+
+.psb-user-flow__step-title > .psb-example-anchor {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 0.15em;
+}
+
+.psb-example-anchor:hover,
+.psb-example-anchor:focus-visible {
+  text-decoration: underline;
+}
+
+.psb-investigation-flow [data-threadline-screen-preview] {
+  min-width: 0;
+}
+
+.psb-investigation-flow .psb-user-flow__step {
+  scroll-margin-block-start: 5rem;
+}
+
+/* Use the app preview as the drawer's viewport, including the app navigation. */
+.psb-investigation-flow [data-threadline-screen-preview] > .threadline-ui:has(.psb-static-drawer) {
+  isolation: isolate;
+}
+
+.psb-investigation-flow .psb-static-drawer__context {
+  box-sizing: border-box;
+  min-block-size: 34rem;
+}
+
+.psb-investigation-flow .psb-static-drawer .tl-drawer-container {
+  position: absolute !important;
+  inset: var(--tl-header-height-mobile) 0 0 !important;
+  display: block !important;
+  z-index: 1 !important;
+}
+
+.psb-investigation-flow .psb-static-drawer .tl-drawer-scrim {
+  display: block !important;
+}
+
+.psb-investigation-flow .psb-static-drawer .tl-drawer-wrapper {
+  position: absolute !important;
+  inset: 0 !important;
+  justify-content: flex-end;
+}
+
+.psb-investigation-flow .psb-static-drawer .tl-drawer {
+  box-sizing: border-box;
+  width: min(var(--tl-drawer-width), 100%);
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  border-radius: 0;
+}
+
+@media (min-width: 1280px) {
+  .psb-investigation-flow .psb-static-drawer .tl-drawer-container {
+    top: var(--tl-header-height) !important;
+  }
+}
+
+/* Give the preview most of the space beside the sidebar. The grid overrides
+   take precedence over PhoenixStorybook's layout utilities in the app layer. */
+.psb [id^="story-variations-"] {
+  container: threadline-story-variations / inline-size;
+}
+
+.psb .psb-variation-block > :is([class~="psb:lg:col-span-2"], [class~="psb:lg:col-span-3"]) {
+  grid-column: 1 / -1 !important;
+  min-inline-size: 0;
+}
+
+.psb .psb-variation-block > [id$="-code"] pre {
+  overflow-wrap: anywhere;
+}
+
+@container threadline-story-variations (min-width: 46rem) {
+  .psb .psb-variation-block:has(> [class~="psb:lg:col-span-2"]) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) !important;
+  }
+
+  .psb .psb-variation-block > :not([id$="-component"], [id$="-code"]) {
+    grid-column: 1 / -1 !important;
+  }
+
+  .psb .psb-variation-block > [class~="psb:lg:col-span-2"] {
+    grid-column: 1 !important;
+    margin-block-start: 0 !important;
+  }
+
+  .psb .psb-variation-block > [class~="psb:lg:col-span-3"] {
+    grid-column: 2 !important;
+  }
+}
+
+/* Keep each interactive dialog inside its own Storybook preview. Paint
+   containment gives the production fixed overlay a local canvas to fill, while
+   the reserved height keeps the trigger in normal flow and avoids reflow. */
+.psb .psb-variation-block > [id$="-component"]:has(.tl-storybook-contained-dialog) {
+  align-self: start !important;
+}
+
+.psb .tl-storybook-contained-dialog {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  contain: layout paint;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-block-size: 24rem !important;
+  padding: var(--tl-space-3);
+}
+
+.psb .psb-variation-block > [id$="-component"] .threadline-ui:has(.tl-storybook-contained-dialog) {
+  width: 100% !important;
+}
+
+.psb .tl-storybook-contained-dialog .tl-modal-container,
+.psb .tl-storybook-contained-dialog .tl-drawer-container {
+  position: absolute !important;
+  inset: 0 !important;
+}
+
+.psb .tl-storybook-contained-dialog .tl-modal-wrapper {
+  box-sizing: border-box !important;
+  height: 100% !important;
+  padding: var(--tl-space-3) !important;
+}
+
+.psb .tl-storybook-contained-dialog .tl-modal {
+  box-sizing: border-box !important;
+  inline-size: min(var(--tl-modal-width, 560px), 100%) !important;
+  max-inline-size: 100% !important;
+  max-block-size: calc(100% - var(--tl-space-6)) !important;
+}
+
+.psb .tl-storybook-contained-dialog .tl-drawer-wrapper {
+  inset-block: 0 !important;
+  inset-inline: clamp(1rem, 12%, 3rem) 0 !important;
+  justify-content: flex-end;
+}
+
+.psb .tl-storybook-contained-dialog .tl-drawer {
+  box-sizing: border-box !important;
+  inline-size: min(var(--tl-drawer-width), 100%) !important;
+  max-inline-size: 100% !important;
+  block-size: 100% !important;
+  max-block-size: 100% !important;
+}
+
+/* Inset isolated samples on their branded canvas. Native variations own
+   their inset at the outer canvas so component templates stay centered. */
+.psb .tl-storybook-preview--inset,
+.psb .psb-variation-block > [id$="-component"] {
+  --threadline-storybook-inset: clamp(0.75rem, 3%, 1.5rem);
+  box-sizing: border-box;
+}
+
+.psb .tl-storybook-preview--inset {
+  padding: var(--threadline-storybook-inset);
+}
+
+.psb .psb-button-narrow-example {
+  inline-size: 6.5rem;
+  max-inline-size: 100%;
+}
+
+.psb .psb-variation-block > [id$="-component"] {
+  display: flex !important;
+  min-height: 14rem;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: var(--threadline-storybook-inset) !important;
+  background-color: #0B1020 !important;
+  border-color: #23304A !important;
+  box-shadow: none !important;
+  color: #D7DEEA !important;
+}
+
+.psb .psb-variation-block > [id$="-component"] .psb-sandbox {
+  width: 100% !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+.psb .psb-variation-block > [id$="-component"] .threadline-ui {
+  width: fit-content !important;
+  min-width: min(100%, 18rem) !important;
+  max-width: 100% !important;
+}
+
+.psb .psb-variation-block > [id$="-component"] .tl-storybook-preview {
+  display: grid;
+  width: 100%;
+  min-height: 10rem;
+  max-width: 100%;
+  place-items: center;
+}
+
+.psb .psb-variation-block > [id$="-component"] .tl-storybook-toast {
+  min-height: 16rem;
+}
+
+html.psb:not(.psb\:dark) .psb .psb-variation-block > [id$="-component"] {
+  background-color: #F7F9FC !important;
+  border-color: #C9D3E2 !important;
+  color: #0F1728 !important;
+}
+
+.psb .psb-variation-block > [id$="-component"]:has(.tl-storybook-drawer-preview) {
+  padding-block: 0 !important;
+  padding-inline-end: 0 !important;
+}
+
+.psb .tl-storybook-contained-dialog.tl-storybook-drawer-preview {
+  min-block-size: 48rem !important;
+}
+
+.psb .psb-variation-block > [id$="-component"]:has(.tl-storybook-row-history-preview) {
+  overflow: hidden;
+  padding: 0 !important;
+}
+
+.psb .tl-storybook-contained-dialog.tl-storybook-row-history-preview {
+  min-block-size: max(38rem, 75svh) !important;
+  padding: 0;
+}
+
+.psb .psb-variation-block > [id$="-component"] .threadline-ui:has(
+  :is(.tl-storybook-anchored, .tl-storybook-toast, .tl-storybook-accordion)
+) {
+  width: min(23rem, 100%) !important;
+}
+
+.psb .psb-variation-block > [id$="-component"] .tl-storybook-anchored {
+  min-block-size: 16rem;
+  align-content: start;
+  justify-items: stretch;
+  padding: var(--tl-space-3);
+}
+
+.tl-storybook-anchored :is(.tl-tooltip-wrapper, .tl-overlay-anchor) {
+  inline-size: 100% !important;
+}
+
+.tl-storybook-anchored :is(.tl-tooltip, .tl-popover, .tl-shadow-popover) {
+  max-inline-size: 100% !important;
+}
+
+.tl-storybook-anchored :is(.tl-popover, .tl-shadow-popover) {
+  max-block-size: 12rem !important;
+}
+
+.tl-storybook-accordion > [role="group"] {
+  inline-size: 100%;
+}
+
+.psb .psb-variation-block > [id$="-component"] .threadline-ui:has(.tl-storybook-layout-row) {
+  width: min(30rem, 100%) !important;
+}
+
+.psb .psb-variation-block > [id$="-component"] .threadline-ui:has(.tl-storybook-layout-row > .tl-pager) {
+  width: min(38rem, 100%) !important;
+}
+
+.psb .psb-variation-block > [id$="-component"] .threadline-ui:has(.tl-storybook-alert, .tl-storybook-card, .tl-storybook-detail-header) {
+  width: min(38rem, 100%) !important;
+}
+
+.psb .psb-variation-block > [id$="-component"] .threadline-ui:has(.tl-storybook-stack) {
+  width: min(28rem, 100%) !important;
+}
+
+.psb .tl-storybook-stack section p {
+  margin: var(--tl-space-1) 0 0;
+  color: var(--tl-color-muted);
+}
+
+.psb .psb-variation-block > [id$="-component"] .threadline-ui:has(.tl-storybook-data-table) {
+  width: 100% !important;
+}
+
+.psb .tl-storybook-data-table > .tl-table-wrap {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+@media (min-width: 1280px) {
+  .tl-storybook-data-table td[data-label="Before"] {
+    min-inline-size: 7.25rem;
+  }
+}
+
+.tl-storybook-data-table :is(td[data-label="Before"], td[data-label="After"]) {
+  white-space: pre-line;
+}
+
+.tl-storybook-field-message > .tl-field {
+  inline-size: min(26rem, 100%);
+}
+
+.psb .psb-variation-block > [id$="-component"] .threadline-ui:has(.tl-storybook-textarea) {
+  inline-size: min(30rem, 100%) !important;
+}
+
+.psb .psb-variation-block > [id$="-component"]:has(.tl-storybook-field-group) {
+  align-self: start !important;
+  min-block-size: 0;
+}
+
+.psb .psb-variation-block > [id$="-component"] .threadline-ui:has(.tl-storybook-field-group) {
+  inline-size: min(35rem, 100%) !important;
+}
+
+.psb .psb-variation-block > [id$="-component"] .tl-storybook-field-group {
+  min-block-size: 0;
+}
+
+.psb .psb-variation-block:has(.tl-storybook-field-group) > [id$="-code"] {
+  align-self: start;
+  max-block-size: 22rem;
+  overflow: auto;
+}
+
+.tl-storybook-field-group .tl-filter-group__legend {
+  margin-block-end: var(--tl-space-2);
+}
+
+.tl-storybook-layout-row > :is(.tl-cluster, .tl-card--metric, .tl-full-value, .tl-kv, .tl-page__header, .tl-pager, .tl-toolbar) {
+  inline-size: 100%;
+}
+
+.tl-storybook-layout-row > .tl-storybook-layout-row--narrow {
+  max-inline-size: 17rem;
+  justify-self: start;
+}
+
+.psb .psb-variation-block > [id$="-component"] .tl-storybook-detail-header {
+  justify-items: stretch;
+}
+
+.psb .threadline-ui:has(.tl-storybook-reference, .tl-storybook-detail-header) {
+  position: relative !important;
+}
+
+.psb .tl-storybook-reference {
+  display: grid;
+  min-block-size: 10rem;
+  place-items: center;
+}
+
+.psb .psb-variation-block > [id$="-component"]:has(.tl-storybook-reference, .tl-storybook-detail-header) {
+  position: relative;
+}
+
+.psb .psb-variation-block > [id$="-component"] .threadline-ui:has(.tl-storybook-reference) {
+  position: static !important;
+  width: 100% !important;
+}
+
+.psb .psb-variation-block > [id$="-component"] .threadline-ui:has(.tl-storybook-detail-header) {
+  position: static !important;
+}
+
+.psb .threadline-ui:has(> .tl-storybook-preview > :is(.tl-export-history, .tl-transaction__changes), > :is(.tl-storybook-row-history-preview, .tl-storybook-clipboard-feedback)) {
+  position: relative;
+}
+
+.psb .threadline-ui:has(.tl-storybook-reference, .tl-storybook-detail-header, > .tl-storybook-preview > :is(.tl-export-history, .tl-transaction__changes), > :is(.tl-storybook-row-history-preview, .tl-storybook-clipboard-feedback)) .tl-copy-toast {
+  position: absolute !important;
+}
+
+.psb .threadline-ui:has(> .tl-storybook-row-history-preview) {
+  isolation: isolate;
+}
+
+.psb .threadline-ui:has(> .tl-storybook-transaction-summary) {
+  position: relative;
+}
+
+.psb .threadline-ui:has(> .tl-storybook-transaction-summary) > .tl-copy-toast {
+  position: absolute !important;
+}
+
+.psb .tl-storybook-tooltip-pinned > .tl-tooltip {
+  display: block !important;
+}
+
+.psb .tl-storybook-clipboard-feedback {
+  min-block-size: 9rem;
+}
+
+.tl-storybook-toast {
+  position: relative;
+  min-block-size: 14rem;
+}
+
+.tl-storybook-toast > :is(.tl-toast, .tl-toast-stack) {
+  position: absolute !important;
+  max-inline-size: calc(100% - var(--tl-space-8));
+}
+
+.tl-storybook-toast--stack {
+  min-block-size: 19rem;
+}
+
+/* Keep isolated controls compact vertically. */
+.psb .psb-variation-block > [id$="-component"]:has(.tl-toolbar__saved-item),
+.psb .psb-variation-block > [id$="-component"]:has(.tl-storybook-preview > .tl-chip) {
+  align-self: start !important;
+  block-size: fit-content;
+  min-height: 0 !important;
+}
+
+.psb .psb-variation-block > [id$="-component"]:has(.tl-toolbar__saved-item) {
+  justify-self: center;
+  inline-size: min(100%, 26rem);
+}
+
+.psb .psb-variation-block:has(.tl-toolbar__saved-item) .tl-storybook-preview {
+  min-height: 7.5rem;
+}
+
+.psb .psb-variation-block .tl-storybook-preview:has(> .tl-chip) {
+  min-height: 5rem;
+}
+
+.psb .psb-variation-block > [id$="-component"]:has(.tl-storybook-data-state) {
+  align-self: start !important;
+  block-size: fit-content;
+  min-height: 0 !important;
+}
+
+.psb .psb-variation-block .tl-storybook-data-state {
+  min-height: 0;
+}
+
+/* The catalog owns scrolling. Keep the embedded application chrome with its preview.
+   These app-layer overrides take precedence over the embedded unlayered styles. */
+[data-threadline-screen-preview] > .threadline-ui {
+  position: relative;
+}
+
+[data-threadline-screen-preview] [data-threadline-preview-link] {
+  cursor: pointer;
+}
+
+[data-threadline-screen-preview] > .threadline-ui > .tl-copy-toast {
+  position: absolute !important;
+}
+
+[data-threadline-screen-preview] > .threadline-ui > :is(.tl-topbar, .tl-shell-nav) {
+  position: static !important;
+  z-index: auto !important;
+}
+
+[data-threadline-screen-preview] > .threadline-ui > .tl-topbar {
+  backdrop-filter: none !important;
+}
+
+[data-threadline-screen-preview] > .threadline-ui > .tl-shell-nav {
+  align-self: stretch !important;
+  height: auto !important;
+  overflow: visible !important;
+}

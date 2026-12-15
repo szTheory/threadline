@@ -29,7 +29,7 @@ defmodule Mix.Tasks.Threadline.Install do
 
   In an umbrella, run the task from the child app's directory.
 
-  The generated migration creates the `audit_transactions` and `audit_changes`
+  The generated migrations create the `audit_transactions` and `audit_changes`
   tables plus the `threadline_capture_changes()` PL/pgSQL trigger function.
 
   Run `mix ecto.migrate` after generation to apply the migration.
@@ -49,7 +49,9 @@ defmodule Mix.Tasks.Threadline.Install do
     {"_threadline_semantics_schema.exs", "Threadline semantics schema migration",
      &Threadline.Semantics.Migration.migration_content/0},
     {"_threadline_governance_schema.exs", "Threadline governance schema migration",
-     &Threadline.Governance.Migration.migration_content/0}
+     &Threadline.Governance.Migration.migration_content/0},
+    {"_threadline_retention_run_provenance.exs", "Threadline retention run provenance migration",
+     &Threadline.Governance.RetentionRunProvenanceMigration.migration_content/0}
   ]
 
   @impl Mix.Task

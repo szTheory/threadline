@@ -223,14 +223,51 @@ defmodule Threadline.Policy.RedactionPresenter do
   end
 
   defp parse_excludes(source) do
-    matches =
-      Regex.scan(~r/v_data_after := v_data_after - '([^']+)';/, source, capture: :all_but_first)
+    with {:ok, {insert_arm, update_arm}} <- generated_exclusion_arms(source),
+         {:ok, all_exclusions} <- exclusion_fragments(source),
+         {:ok, insert_exclusions} <- exclusion_fragments(insert_arm),
+         {:ok, update_exclusions} <- exclusion_fragments(update_arm),
+         true <- all_exclusions == insert_exclusions ++ update_exclusions do
+      insert_policy = Enum.sort(insert_exclusions)
+      update_policy = Enum.sort(update_exclusions)
 
-    case bucket_fragment_occurrences(matches) do
-      {:ok, []} -> {:ok, []}
-      {:ok, values} -> {:ok, values |> List.flatten() |> Enum.sort()}
+      if insert_policy == update_policy do
+        {:ok, insert_policy}
+      else
+        {:error, :ambiguous_fragment_repetition}
+      end
+    else
+      false -> {:error, :ambiguous_fragment_repetition}
       {:error, _} = error -> error
     end
+  end
+
+  defp generated_exclusion_arms(source) do
+    with {:ok, {_before_insert, after_insert_marker}} <-
+           split_generated_marker(source, "ELSIF TG_OP = 'INSERT' THEN"),
+         {:ok, {insert_arm, after_insert}} <-
+           split_generated_marker(after_insert_marker, "v_changed_fields := NULL;"),
+         {:ok, {before_update_end, _after_update_end}} <-
+           split_generated_marker(after_insert, "SELECT array_agg(n.key ORDER BY n.key)"),
+         {:ok, {_before_update, update_arm}} <-
+           split_generated_marker(before_update_end, "\n  ELSE\n") do
+      {:ok, {insert_arm, update_arm}}
+    end
+  end
+
+  defp split_generated_marker(source, marker) do
+    case String.split(source, marker, parts: 3) do
+      [before, after_marker] -> {:ok, {before, after_marker}}
+      _ -> {:error, :ambiguous_fragment_repetition}
+    end
+  end
+
+  defp exclusion_fragments(source) do
+    matches =
+      Regex.scan(~r/v_data_after := v_data_after - '([^']+)';/, source, capture: :all_but_first)
+      |> List.flatten()
+
+    {:ok, matches}
   end
 
   defp parse_masking(source) do

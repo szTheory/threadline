@@ -1,0 +1,77 @@
+{
+  "route": "/dev/storybook/overlays/disclosures",
+  "documentation": {
+    "purpose": {
+      "text": "Overlay component directory",
+      "outsideThreadlineTheme": true
+    },
+    "docBody": {
+      "text": "Open one production component at a time. Each component story owns its variations, fixture notes, and local preview controls:\n\nToast\nReconnect Banner\nTooltip\nPopover\nDropdown\nAccordion\nModal\nDrawer\n\nTabs and Segmented Control are page controls with their own focused stories: Tabs and Segmented Control.\n\nThese static component previews use deterministic Storybook content. They do not establish mounted authorization, keyboard focus lifecycle, host routing, refresh, exports, or mutations.",
+      "provenance": "deterministic Storybook content",
+      "limitation": "They do not establish mounted authorization, keyboard focus lifecycle, host routing, refresh, exports, or mutations.",
+      "outsideThreadlineTheme": true
+    }
+  },
+  "ownerLinks": [
+    "/dev/storybook/components/overlays/toast",
+    "/dev/storybook/components/overlays/reconnect_banner",
+    "/dev/storybook/components/overlays/tooltip",
+    "/dev/storybook/components/overlays/popover",
+    "/dev/storybook/components/overlays/dropdown",
+    "/dev/storybook/components/overlays/accordion",
+    "/dev/storybook/overlays/modal",
+    "/dev/storybook/overlays/drawer",
+    "/dev/storybook/components/page/tabs",
+    "/dev/storybook/components/page/segmented_control"
+  ],
+  "viewports": [
+    {
+      "width": 320,
+      "shellMode": "light",
+      "documentWidth": 320,
+      "documentScrollWidth": 320,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-09-task3-overlay-guide-r5-20261118-overlay-component-guide-320-light-png"
+    },
+    {
+      "width": 320,
+      "shellMode": "dark",
+      "documentWidth": 320,
+      "documentScrollWidth": 320,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-09-task3-overlay-guide-r5-20261118-overlay-component-guide-320-dark-png"
+    },
+    {
+      "width": 375,
+      "shellMode": "light",
+      "documentWidth": 375,
+      "documentScrollWidth": 375,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-09-task3-overlay-guide-r5-20261118-overlay-component-guide-375-light-png"
+    },
+    {
+      "width": 375,
+      "shellMode": "dark",
+      "documentWidth": 375,
+      "documentScrollWidth": 375,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-09-task3-overlay-guide-r5-20261118-overlay-component-guide-375-dark-png"
+    },
+    {
+      "width": 1280,
+      "shellMode": "light",
+      "documentWidth": 1280,
+      "documentScrollWidth": 1280,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-09-task3-overlay-guide-r5-20261118-overlay-component-guide-1280-light-png"
+    },
+    {
+      "width": 1280,
+      "shellMode": "dark",
+      "documentWidth": 1280,
+      "documentScrollWidth": 1280,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-09-task3-overlay-guide-r5-20261118-overlay-component-guide-1280-dark-png"
+    }
+  ]
+}

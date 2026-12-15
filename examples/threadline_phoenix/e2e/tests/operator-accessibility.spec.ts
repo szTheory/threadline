@@ -247,24 +247,14 @@ async function openOperatorNav(page: Page) {
 }
 
 async function openTimelineAdvancedFilters(page: Page) {
-  const disclosure = page.locator(".tl-filter-disclosure");
-  if ((await disclosure.count()) > 0) {
-    const open = await disclosure.evaluate((element) =>
-      element.hasAttribute("open"),
-    );
-    if (!open) {
-      await disclosure.locator("summary").click();
-    }
-    return;
+  const disclosure = page.locator("#timeline-filters .tl-timeline-more-filters");
+  if (!(await disclosure.evaluate((element) => element.hasAttribute("open")))) {
+    const summary = disclosure.locator("summary");
+    await expect(summary).toHaveText("More filters");
+    await summary.focus();
+    await page.keyboard.press("Enter");
   }
-
-  const drawer = page.locator("#timeline-filters-drawer");
-  if ((await drawer.count()) === 0 || (await drawer.isVisible())) {
-    return;
-  }
-
-  await page.getByRole("button", { name: "Filters" }).first().click();
-  await expect(drawer).toBeVisible();
+  await expect(disclosure).toHaveAttribute("open", "");
 }
 
 async function discoverTransactionAndRowHistory(page: Page) {
@@ -377,7 +367,7 @@ test.describe("operator accessibility baseline", () => {
     }
   });
 
-  test("exposes keyboard focus, skip link, nav state, and Home form names", async ({
+  test("exposes keyboard focus, skip link, nav state, and Timeline form names", async ({
     page,
   }) => {
     await page.goto("/audit");
@@ -394,33 +384,18 @@ test.describe("operator accessibility baseline", () => {
     const shellNav = page.getByTestId("operator-nav-shell");
     await expect(shellNav).toBeVisible();
     await expect(shellNav).toHaveAttribute("aria-label", "Audit navigation");
-    await expect(page.getByTestId("operator-nav-overview")).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(
-      page.getByRole("status", { name: "System health" }),
-    ).toBeVisible();
-
-    await expect(
-      page.locator("#tl-record-lookup").getByLabel("Table"),
-    ).toBeVisible();
-    await expect(
-      page.locator("#tl-record-lookup").getByLabel("Record id"),
-    ).toBeVisible();
-    await expect(
-      page
-        .locator("#tl-record-lookup")
-        .getByRole("button", { name: "Open row history" }),
-    ).toBeVisible();
-    await expect(
-      page.locator("#tl-correlation-lookup").getByLabel("Correlation id"),
-    ).toBeVisible();
-    await expect(
-      page
-        .locator("#tl-correlation-lookup")
-        .getByRole("button", { name: "Open the timeline" }),
-    ).toBeVisible();
+    await expect(page.getByTestId("operator-nav-overview")).toHaveCount(0);
+    const lookup = page.locator(".tl-timeline-record-lookup");
+    const recordLookupToggle = lookup.locator("summary");
+    await recordLookupToggle.focus();
+    await expectFocused(recordLookupToggle);
+    await page.keyboard.press("Enter");
+    await expect(lookup.getByLabel("Table")).toBeVisible();
+    await expect(lookup.getByLabel("Record id")).toBeVisible();
+    await expect(lookup.getByRole("button", { name: "Open record history" })).toBeVisible();
+    const filters = page.locator("#timeline-filters");
+    await expect(filters.getByLabel("Actor kind", { exact: true })).toBeVisible();
+    await expect(filters.getByLabel("Actor ID", { exact: true })).toBeVisible();
 
     await page.goto("/audit/timeline");
     await expect(page.locator("#filter-from")).toHaveValue(
@@ -575,14 +550,14 @@ test.describe("operator accessibility baseline", () => {
 
     const appearance = async () =>
       page.locator(".threadline-ui").evaluate((root) => {
-        const card = root.querySelector(".tl-home__card");
-        if (!(card instanceof HTMLElement)) throw new Error("Home card missing");
+        const filter = root.querySelector("#filter-table");
+        if (!(filter instanceof HTMLElement)) throw new Error("Timeline table input missing");
         const rootStyle = getComputedStyle(root);
-        const cardStyle = getComputedStyle(card);
+        const filterStyle = getComputedStyle(filter);
         return {
           background: rootStyle.backgroundColor,
           foreground: rootStyle.color,
-          border: cardStyle.borderTopColor,
+          border: filterStyle.borderTopColor,
         };
       });
 
@@ -602,7 +577,7 @@ test.describe("operator accessibility baseline", () => {
       "system",
     );
 
-    await page.getByRole("link", { name: "Open the timeline" }).click();
+    await page.getByTestId("operator-nav-timeline").click();
     await expect(page.locator(".threadline-ui")).toHaveAttribute(
       "data-tl-theme",
       "system",
@@ -649,7 +624,7 @@ test.describe("operator accessibility baseline", () => {
   }) => {
     await page.goto("/audit/timeline");
 
-    for (const label of ["From", "To", "Table", "Correlation id"]) {
+    for (const label of ["Table", "Actor kind", "Actor ID", "From (UTC)", "To (UTC)"]) {
       await expect(page.getByLabel(label, { exact: true })).toBeVisible();
     }
 
@@ -664,21 +639,30 @@ test.describe("operator accessibility baseline", () => {
     expect(timelineText).not.toMatch(/\bEXPLAIN\b/);
     expect(timelineText).not.toMatch(/\bPACKAGE\b/);
 
-    const correlationFilter = page
-      .getByLabel("Correlation id", {
-        exact: true,
-      })
-      .filter({ visible: true })
-      .first();
+    const actorFilter = page.getByLabel("Actor ID", { exact: true });
+    await actorFilter.focus();
+    await expectNonObscuredFocused(actorFilter, page);
+
+    const search = page.locator("#timeline-filters");
+    const correlationFilter = search.getByLabel("Request or job ID", { exact: true });
+    await expect(correlationFilter).toBeHidden();
+    await openTimelineAdvancedFilters(page);
+    await expect(correlationFilter).toBeVisible();
     await correlationFilter.focus();
     await expectNonObscuredFocused(correlationFilter, page);
+    await expect(search.getByLabel("Schema", { exact: true })).toBeVisible();
+    await expect(search.getByRole("button", { name: "Apply", exact: true })).toBeVisible();
 
-    await openTimelineAdvancedFilters(page);
-    for (const label of ["Actor kind", "Actor id"]) {
-      await expect(
-        page.getByLabel(label, { exact: true }).filter({ visible: true }),
-      ).toBeVisible();
-    }
+    const openTools = page.getByRole("button", { name: "Search tools", exact: true });
+    await openTools.click();
+    const tools = page.getByRole("dialog", { name: "Search tools", exact: true });
+    await expect(tools).toBeVisible();
+    await expect(tools.getByLabel("Schema", { exact: true })).toHaveCount(0);
+    await expect(tools.getByLabel("Request or job ID", { exact: true })).toHaveCount(0);
+    await expect(tools.getByRole("button", { name: /^Apply(?: filters| search)?$/ })).toHaveCount(0);
+    await tools.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(openTools).toBeFocused();
+    await expect(correlationFilter).toBeVisible();
 
     await page.goto(`/audit/actors/user/${leavingAgentId}`);
     await page.getByRole("button", { name: "30d" }).click();
@@ -688,12 +672,12 @@ test.describe("operator accessibility baseline", () => {
       page.getByRole("group", { name: "Actor activity window" }),
     ).toBeVisible();
 
-    await page.goto("/audit/policy/retention");
+    await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]").first()).toHaveClass(
       /phx-connected/,
     );
     const prune = page
-      .getByRole("button", { name: "Preview retention", exact: true });
+      .getByRole("button", { name: "Estimate deletions", exact: true });
     await expect(prune).toBeVisible();
     await prune.focus();
     await expectNonObscuredFocused(prune, page);
@@ -701,7 +685,7 @@ test.describe("operator accessibility baseline", () => {
     await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
     const pruneModal = page.locator("#prune-confirm");
     const pruneDialog = page.getByRole("dialog", {
-      name: "Prune retained audit data?",
+      name: "Permanently delete old audit history?",
     });
     await expect(pruneModal).toBeVisible();
     await expect(pruneDialog).toBeVisible();
@@ -711,10 +695,10 @@ test.describe("operator accessibility baseline", () => {
       "prune-confirm-description",
     );
     await expect(pruneModal).toContainText(
-      "This prune applies the configured retention policy globally to the configured Threadline storage schema",
+      "This cleanup applies to audit history across all tenants in this audit store",
     );
     await expect(pruneModal).toContainText(
-      "removes AuditChange rows strictly older than the policy cutoff",
+      "permanently deletes audit changes older than the policy cutoff",
     );
     await expect(
       pruneModal.getByText("Type the policy name “default” to confirm"),
@@ -752,7 +736,7 @@ test.describe("operator accessibility baseline", () => {
     const exportJobs = page.getByTestId("export-jobs");
 
     for (const label of [
-      "Ready to hand off",
+      "Ready to download",
       "Preparing",
       "Needs attention",
       "Unavailable",
@@ -769,15 +753,15 @@ test.describe("operator accessibility baseline", () => {
     await download.focus();
     await expectNonObscuredFocused(download, page);
 
-    const reopen = exportJobs
-      .getByRole("link", { name: "Reopen source search" })
+    const detail = exportJobs
+      .getByRole("link", { name: /Timeline export for/ })
       .first();
-    await expect(reopen).toBeVisible();
-    await reopen.focus();
-    await expectNonObscuredFocused(reopen, page);
+    await expect(detail).toBeVisible();
+    await detail.focus();
+    await expectNonObscuredFocused(detail, page);
 
     await expect(exportJobs.getByText(/Queued|Processing/).first()).toBeVisible();
-    await expect(exportJobs.getByText("Export failed.").first()).toBeVisible();
+    await expect(exportJobs.getByText("Failed", { exact: true }).first()).toBeVisible();
     await expect(
       // Anchored to the canonical rendered literal (export_status_live.ex:489,
       // "Export expired") — plan 198-25 fixed the "Expired" -> "Export expired"
@@ -832,9 +816,10 @@ test.describe("operator accessibility baseline", () => {
         const banner = page.locator(".tl-reconnect-banner");
         await expect(banner).toBeVisible();
         await expect(banner).toHaveAttribute("role", "status");
-        await expect(banner.locator(".tl-reconnect-banner__reconnecting")).toHaveText(
-          "Reconnecting. Actions will remain unavailable until current status is refreshed.",
+        await expect(banner.locator(".tl-reconnect-banner__lost")).toHaveText(
+          "Connection lost. Data may be out of date. Actions are paused.",
         );
+        await expect(banner.locator(".tl-reconnect-banner__reconnecting")).toBeHidden();
         await expect(queue).toBeDisabled();
         await expect(main).toBeVisible();
         await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe("tl-main");
@@ -856,8 +841,10 @@ test.describe("operator accessibility baseline", () => {
       await expect(root).toHaveClass(/phx-connected/);
       const history = page.locator("#retention-runs");
       await expect(history).toBeVisible();
-      await expect(history).toContainText(/Completed|Queued|No retention runs/);
-      const prune = page.getByRole("button", { name: "Preview retention", exact: true });
+      await expect(history).toContainText(/Completed|Queued|No cleanups recorded/);
+      await page.goto("/audit/policy/retention/new");
+      await expect(root).toHaveClass(/phx-connected/);
+      const prune = page.getByRole("button", { name: "Estimate deletions", exact: true });
       for (const width of [320, 375, 768, 1280]) {
         await page.setViewportSize({ width, height: 900 });
         await expect(page.locator(".threadline-ui").first()).toHaveAttribute("data-tl-theme", theme.toLowerCase());
@@ -873,9 +860,9 @@ test.describe("operator accessibility baseline", () => {
       await page.keyboard.press("Enter");
       await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
       const modal = page.locator("#prune-confirm");
-      const dialog = page.getByRole("dialog", { name: "Prune retained audit data?" });
+      const dialog = page.getByRole("dialog", { name: "Permanently delete old audit history?" });
       await expect(dialog).toBeVisible();
-      await expect(dialog).toContainText("This prune applies the configured retention policy globally");
+      await expect(dialog).toContainText("This cleanup applies to audit history across all tenants in this audit store");
       await expect(dialog.getByRole("textbox", { name: "Policy name to confirm" })).toBeFocused();
       const keepData = dialog.getByRole("button", { name: "Keep audit data", exact: true });
       await keepData.scrollIntoViewIfNeeded();
@@ -884,7 +871,7 @@ test.describe("operator accessibility baseline", () => {
       await keepData.focus();
       await page.keyboard.press("Enter");
       await expect(modal).toBeHidden();
-      await expect(prune).toBeFocused();
+      await expect(page.getByRole("button", { name: "Review and confirm", exact: true })).toBeFocused();
     }
   });
 
@@ -1125,7 +1112,12 @@ test.describe("operator accessibility baseline", () => {
 
     const tooltipTrigger = page.getByText("Hover Tooltip");
     await expect(tooltipTrigger).toBeVisible();
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "stress-tooltip");
+    await expect(page.locator("#stress-tooltip")).toBeHidden();
+    await tooltipTrigger.hover();
     await expect(page.getByRole("tooltip")).toContainText("Tooltip content");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#stress-tooltip")).toBeHidden();
 
     const errorSummary = page.getByRole("alert", {
       name: "There is a problem",
@@ -1325,38 +1317,38 @@ test.describe("operator accessibility baseline", () => {
     page,
   }, testInfo) => {
     await page.goto("/audit");
-    const homeSnapshot = await expectAriaSnapshotContains(
+    await page.locator(".tl-timeline-record-lookup summary").click();
+    const landingSnapshot = await expectAriaSnapshotContains(
       page.locator("#tl-main"),
       [
         '- main:',
-        'heading "Follow what happened."',
-        'status "System health"',
-        'link "Open the timeline"',
+        'heading "Timeline"',
+        'textbox "Actor ID"',
         'combobox "Table"',
         'textbox "Record id"',
-        'button "Open row history"',
+        'button "Open record history"',
       ],
       { depth: 6 },
     );
-    await testInfo.attach("home-main-aria-snapshot", {
-      body: homeSnapshot,
+    await testInfo.attach("timeline-landing-aria-snapshot", {
+      body: landingSnapshot,
       contentType: "text/plain",
     });
 
     await page.goto("/audit/timeline");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await openTimelineAdvancedFilters(page);
     const timelineSnapshot = await expectAriaSnapshotContains(
       page.locator("#tl-main"),
       [
-        'region "Investigate audit activity"',
-        'heading "Investigate audit activity" [level=1]',
+        'region "Timeline"',
+        'heading "Timeline" [level=1]',
         '- search:',
-        'group "Search"',
-        'textbox "From"',
-        'textbox "To"',
+        'group "Search Timeline"',
+        'textbox "From (UTC)"',
+        'textbox "To (UTC)"',
         'combobox "Table"',
-        'textbox "Correlation id"',
+        'combobox "Actor kind"',
+        'textbox "Actor ID"',
         'button "Apply"',
         'status:',
       ],
@@ -1364,6 +1356,17 @@ test.describe("operator accessibility baseline", () => {
     );
     await testInfo.attach("timeline-main-aria-snapshot", {
       body: timelineSnapshot,
+      contentType: "text/plain",
+    });
+
+    await openTimelineAdvancedFilters(page);
+    const moreFiltersSnapshot = await expectAriaSnapshotContains(
+      page.locator("#timeline-filters .tl-timeline-more-filters"),
+      ['textbox "Schema"', 'textbox "Request or job ID"'],
+      { depth: 6 },
+    );
+    await testInfo.attach("timeline-more-filters-aria-snapshot", {
+      body: moreFiltersSnapshot,
       contentType: "text/plain",
     });
 
@@ -1385,18 +1388,18 @@ test.describe("operator accessibility baseline", () => {
       contentType: "text/plain",
     });
 
-    await page.goto("/audit/policy/retention");
+    await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await page.getByRole("button", { name: "Preview retention", exact: true }).click();
+    await page.getByRole("button", { name: "Estimate deletions", exact: true }).click();
     await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
     const retentionSnapshot = await expectAriaSnapshotContains(
-      page.getByRole("dialog", { name: "Prune retained audit data?" }),
+      page.getByRole("dialog", { name: "Permanently delete old audit history?" }),
       [
-        'dialog "Prune retained audit data?"',
-        'heading "Prune retained audit data?" [level=2]',
+        'dialog "Permanently delete old audit history?"',
+        'heading "Permanently delete old audit history?" [level=2]',
         'textbox "Policy name to confirm"',
         'button "Keep audit data"',
-        'button "Prune now"',
+        'button "Permanently delete"',
       ],
       { depth: 5 },
     );
@@ -1475,13 +1478,13 @@ test.describe("operator accessibility baseline", () => {
   });
 
   test("Phase253 page headlines use served heading font", async ({ page }, testInfo) => {
-    await page.goto("/audit/policy/retention");
+    await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await page.getByRole("button", { name: "Preview retention", exact: true }).click();
-    const compact = page.getByTestId("retention-preview").getByRole("heading", { name: "Retention preview", exact: true });
+    await page.getByRole("button", { name: "Estimate deletions", exact: true }).click();
+    const compact = page.getByTestId("retention-preview");
     await expect(compact).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const title = page.getByRole("heading", { name: "Retention window", exact: true });
+    const title = page.getByRole("heading", { name: "Audit cleanup", exact: true });
     const font = async (locator: Locator) => locator.evaluate((el) => { const s = getComputedStyle(el); return { family: s.fontFamily, size: s.fontSize, weight: s.fontWeight, lineHeight: s.lineHeight }; });
     const headline = await font(title), dense = await font(compact);
     const face = (await page.locator("style").allTextContents()).join("\n").match(/@font-face\s*\{[^}]*font-family:\s*"Threadline Familjen Grotesk";[^}]*\}/)?.[0];
@@ -1519,7 +1522,7 @@ test.describe("operator accessibility baseline", () => {
     expect(focus.outlineWidth).toBeGreaterThanOrEqual(1);
     expect(focus.outlineColor).not.toBe("rgba(0, 0, 0, 0)");
     await discoverTransactionAndRowHistory(page);
-    const operation = page.locator(".tl-change__op").first();
+    const operation = page.locator(".tl-change__heading").first();
     await expect(operation).toBeVisible();
     await expect(operation).toHaveText(/insert|update|delete/i);
     await page.goto("/audit/policy/retention");
@@ -1574,7 +1577,7 @@ test.describe("operator accessibility baseline", () => {
 
     await page.goto("/audit/exports");
     for (const label of [
-      "Ready to hand off",
+      "Ready to download",
       "Preparing",
       "Needs attention",
       "Unavailable",

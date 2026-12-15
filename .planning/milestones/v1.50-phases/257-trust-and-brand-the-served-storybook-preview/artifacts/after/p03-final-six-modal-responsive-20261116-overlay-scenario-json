@@ -1,0 +1,36 @@
+{
+  "route": "/dev/storybook/overlays/modal",
+  "fixtureMarker": "Destructive confirmation modal",
+  "initialState": {
+    "openPanels": 0,
+    "trigger": "Review prune confirmation"
+  },
+  "openedState": {
+    "title": "Prune retention window permanently?",
+    "text": "Prune retention window permanently? Type default exactly. This static preview documents focus and keyboard expectations only. Audit Transaction chg_00000000-00...ine-threadline- Copy Show full inert modal reference Consequence Permanently deletes audit records older than the retention window. Confirmation text Cancel Prune records permanently",
+    "buttons": [
+      "\n    \n  \n\n    Copy\n  ",
+      "\n      Cancel\n    ",
+      "Prune records permanently"
+    ],
+    "confirmationValue": "default",
+    "url": "http://127.0.0.1:4002/dev/storybook/overlays/modal"
+  },
+  "closePaths": {
+    "cancel": {
+      "closed": true
+    },
+    "escape": {
+      "closed": true
+    },
+    "backdrop": {
+      "closed": true
+    }
+  },
+  "destructiveAction": {
+    "buttonUnwired": true,
+    "clicked": false
+  },
+  "openScreenshot": ".planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts/after/p03-final-six-modal-responsive-20261116-modal-open-after-png",
+  "responsiveLayout": ".planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts/after/p03-final-six-modal-responsive-20261116-modal-open-responsive-layout-after-json"
+}

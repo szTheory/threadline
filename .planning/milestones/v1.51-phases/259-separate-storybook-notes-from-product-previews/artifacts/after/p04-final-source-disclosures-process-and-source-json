@@ -1,0 +1,242 @@
+{
+  "route": "/dev/storybook/overlays/disclosures",
+  "baseUrl": "http://127.0.0.1:4002",
+  "expectedOrigin": "http://127.0.0.1:4002",
+  "actualUrl": "http://127.0.0.1:4002/dev/storybook/overlays/disclosures",
+  "actualOrigin": "http://127.0.0.1:4002",
+  "listener": {
+    "port": "4002",
+    "pids": [
+      "57689"
+    ],
+    "commandExitCode": 0,
+    "command": "beam.smp",
+    "commandError": null,
+    "cwdExitCode": 0,
+    "cwd": "examples/threadline_phoenix",
+    "cwdError": null
+  },
+  "candidate": {
+    "expectedRepositoryRoot": ".",
+    "actualRepositoryRoot": ".",
+    "gitRootExitCode": 0,
+    "revision": "2a9a82969a4698c59ac7ba33a321a202dec32abb",
+    "revisionExitCode": 0,
+    "branch": "gsd/phase-255-storybook-the-core-investigation",
+    "dirtyPaths": [
+      "M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p01-coverage-boundary-operations-coverage-readiness-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p01-coverage-tracer-operations-coverage-readiness-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p01-coverage-type-operations-coverage-readiness-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p02-overlays-drawer-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p02-overlays-overlay-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p02-overlays-tracer-drawer-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p02-overlays-tracer-overlay-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-foundations-forms-browser6-form-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-foundations-forms-browser6-foundation-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-foundations-forms-browser6-primitive-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-foundations-forms-tracer-postcommit-form-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-foundations-forms-tracer-postcommit-foundation-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-foundations-forms-tracer-postcommit-primitive-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-states-data-disclosures-data-display-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-states-data-disclosures-disclosures-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-states-data-disclosures-docs-data-display-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-states-data-disclosures-docs-disclosures-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-states-data-disclosures-docs-state-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-states-data-disclosures-postcommit-data-display-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-states-data-disclosures-postcommit-disclosures-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-states-data-disclosures-postcommit-state-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p03-states-data-disclosures-state-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p01-coverage-before-operations-coverage-readiness-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p02-overlays-before-drawer-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p02-overlays-before-overlay-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p02-overlays-before-r2-drawer-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p02-overlays-before-r2-overlay-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p02-overlays-before-r3-drawer-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p02-overlays-before-r3-overlay-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p03-existing-representatives-data-display-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p03-existing-representatives-form-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p03-existing-representatives-foundation-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p03-state-data-disclosure-pre-edit-data-display-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p03-state-data-disclosure-pre-edit-disclosures-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p03-state-data-disclosure-pre-edit-state-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p03-task1-preedit-form-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p03-task1-preedit-foundation-process-and-source-json",
+      " M .planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p03-task1-preedit-primitive-process-and-source-json",
+      " M examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
+      " M examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex",
+      " M examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs",
+      " M examples/threadline_phoenix/storybook/operations/exports.story.exs",
+      " M examples/threadline_phoenix/storybook/operations/retention.story.exs",
+      " M examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs"
+    ],
+    "sourceDigests": {
+      "brand/brand.json": "69cf81cbb3732e5b24973321b920fbd3113e642a4f13c0279fb038f5536e31e2",
+      "mix.exs": "a93124f5b23378d0f111dc4aaef3568a090d42044a63a82253a86dd63474aea4",
+      "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex": "a15f7d99ddae8619dd02c4b162cdbdb6cbbd9dd4cdc0cacfc6777bd4b6b358cd",
+      "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex": "d782184485e3513b89884040045083d75e5786c19f25abd4f03ba17302629452",
+      "examples/threadline_phoenix/lib/threadline_phoenix_web/router.ex": "96f19a6a0e82e72d88db98fe8cf32df4f06ab51333990be04dc3fd1328ccca6a",
+      "examples/threadline_phoenix/e2e/run-e2e.sh": "6c9bbaee00e33100a46ddf14a16b5cdf6abf2f2022497a4eef8bb4e3b3049d91",
+      "examples/threadline_phoenix/e2e/playwright.config.ts": "2f4e91bcf4acd897ce4b9136120913f1ada556f039df721e9142f3de8db49fa4",
+      "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts": "2c5ca6a7fca1f34afad8449224bea7c2966b1203470af57bf2ef17ee54f47c9a",
+      "lib/threadline/operator_surface/style.ex": "cb56338f070d8d3d6f9a9e8577e4ca758e9d44c529aaa6d365efeafa49dae18b",
+      "lib/threadline/operator_surface/fonts.ex": "7419b6295210458aae3c38629f3f4c5b1ff38469d4074d9eef17a7aba928406c",
+      "lib/threadline/operator_surface/style/01_tokens.css": "11a4c4f4f94b8268e0fd846fe80d90a7e283cbf6d48ed72b644cfe4345d10717",
+      "lib/threadline/operator_surface/style/02_base_shell.css": "3035c059e8f6f4d1f2d2f56032c4926b836d39b25dfd86a7d267b544ae92b523",
+      "lib/threadline/operator_surface/style/03_page_home.css": "9d38c0c87a2055efc93cfd6cbe378b20ad789311aac8b894d8416642190b4f01",
+      "lib/threadline/operator_surface/style/04_controls.css": "c3a8b0aa3f52fdfacd6274e1ad5d228d0b98d152cfee7de73ca45acf50ca18a5",
+      "lib/threadline/operator_surface/style/05_feedback.css": "0298a897c8cc999b6a542b477ec24414904ee52034140b1a7522f7a2e3fff00f",
+      "lib/threadline/operator_surface/style/06_layout_primitives.css": "4e2d1ffff7287a62131d71b75af381f5c9526fed6cc075ffa102b3e2c0878c3d",
+      "lib/threadline/operator_surface/style/07_find_detail.css": "443cf164eca6039e69c1629c64cabd3f3afc52a11a375bf7f80e63d91bd22625",
+      "lib/threadline/operator_surface/style/08_overlays_motion.css": "1c04c8a9ea5de3842fed6fc20c6f68a2a0c9ed2b0eda62f732cdf39f815a522a",
+      "lib/threadline/operator_surface/style/09_responsive.css": "67849258408b95db565a89982866a148eb6e242c18cba72b1d7814215e362650",
+      "examples/threadline_phoenix/storybook/data_display/data_table.story.exs": "eb6f058a7656351f89edd26c93d3b19a7f218b69b9221063e16469e3e25f6c91",
+      "examples/threadline_phoenix/storybook/forms/field.story.exs": "66ade4d6be44689f8a0bb626aa13cc3605178474a945faab835efdd7e19bc787",
+      "examples/threadline_phoenix/storybook/foundations/index.story.exs": "1ff2071c8c3c02663cc47ca1915f7474305c07749059bc79af23db589329ec58",
+      "examples/threadline_phoenix/storybook/states/data_state.story.exs": "7ceba94f52f1c86ee783040f1f50a7ceffe7e46009d20d4873e34b1035358efe",
+      "examples/threadline_phoenix/storybook/primitives/button.story.exs": "f33d467f10ef3f0820e624518bbc40b1ee9d5befde0c1dad33aab42ec97062cb",
+      "examples/threadline_phoenix/storybook/groups/operator_groups.story.exs": "4071f6a1c9be1aeb05b509bf243b8a87d6612b299d88191c62be715bde706645",
+      "examples/threadline_phoenix/storybook/operations/exports.story.exs": "3a2fc90606ee7107af10e6e65730b6fead79a959729785e32d923eafe31dc79d",
+      "examples/threadline_phoenix/storybook/overlays/modal.story.exs": "f90c693fd11969b24b4504bb098a475d767116757867eb188bf7fd1b0d6aac6b",
+      "examples/threadline_phoenix/storybook/overlays/drawer.story.exs": "2bf396b28cbc74930fcb81a5dfffa70ce27bae95a70244af85a8bb9aa724ad91",
+      "examples/threadline_phoenix/storybook/overlays/disclosures.story.exs": "69f496d2e1454b4d17586612cf00a23fb7c9d4f0f734bf571d65edb9d7567f14",
+      "examples/threadline_phoenix/storybook/patterns/operator_patterns.story.exs": "879f11de7ceba3e97eef2f4016de0b8c28404f7fcdbd735c4c5c8468cf148b24",
+      "examples/threadline_phoenix/storybook/patterns/acme_4521_transaction.story.exs": "369682633973e75acd019d127b286756a89c88f735047bb40ebe38ce69ba8113",
+      "examples/threadline_phoenix/storybook/operations/retention.story.exs": "0490827eea3d3c58c95391bb682f3e75a87d2585a264edfa6591315423ca67fb",
+      "brand/assets/fonts/web/FamiljenGrotesk-normal-400-700.woff2": "5c2a822104a1c4d658b6f070043548efbe19243aff2aab567494877056527f17",
+      "brand/assets/fonts/web/Geist-normal-400-700.woff2": "9b6f5ff45b278c744b5f379a2c4ecbaf858a842b8eaf82ac8d21b699ca16c608",
+      "brand/assets/fonts/web/IBMPlexMono-normal-400.woff2": "c36f509c0a8f9f85f29cb44bc8701d8a9e0b14c499e77a884f789ead7093a7ac",
+      "brand/assets/fonts/web/IBMPlexMono-normal-500.woff2": "a76f53ca6612e7b3828eec2311098675b7f9849ae4169a8bcef6302aec02a6c0"
+    },
+    "exampleRoot": "examples/threadline_phoenix"
+  },
+  "resources": [
+    {
+      "resourceType": "stylesheet",
+      "url": "http://127.0.0.1:4002/dev/storybook/assets/css/phoenix_storybook_fonts.css",
+      "status": 200,
+      "bytes": 11663,
+      "sha256": "e9e35ce7697582e7fd19a4d7e2e87bbf0cf87bee7fba7f7dba0358b029fe35ce"
+    },
+    {
+      "resourceType": "stylesheet",
+      "url": "http://127.0.0.1:4002/dev/storybook/assets/css/phoenix_storybook.css",
+      "status": 200,
+      "bytes": 59022,
+      "sha256": "d98b7fe48f6cf083a3e90a0ede348480d82886f0c6e5e0921d8903676cd86919"
+    },
+    {
+      "resourceType": "script",
+      "url": "http://127.0.0.1:4002/dev/storybook/assets/js-75bcbc7f68d3c09f9463e5d32883b855",
+      "status": 200,
+      "bytes": 309248,
+      "sha256": "7f330bf9dba1d5dc9b41494fc8f34833c572c1bb87711ef8d8e998e6bacd5be4"
+    },
+    {
+      "resourceType": "font",
+      "url": "http://127.0.0.1:4002/dev/storybook/assets/fonts/fa-solid-900.woff2",
+      "status": 200,
+      "bytes": 5420,
+      "sha256": "38d5c7ba1adc28bacbcd70a7ff2ef7a535bbe2c5716a95ea8ba62e3fed1071ad"
+    },
+    {
+      "resourceType": "font",
+      "url": "http://127.0.0.1:4002/dev/storybook/assets/fonts/fa-brands-400.woff2",
+      "status": 200,
+      "bytes": 2028,
+      "sha256": "c9256ca19a0247d686f816edec2dfd6af68df35571b7cc0a7a74527316bbf2fd"
+    }
+  ],
+  "phase259": {
+    "captureState": "after",
+    "captureId": "p04-final-source",
+    "sourceDigests": {
+      "examples/threadline_phoenix/storybook/foundations/index.story.exs": {
+        "present": true,
+        "sha256": "1ff2071c8c3c02663cc47ca1915f7474305c07749059bc79af23db589329ec58"
+      },
+      "examples/threadline_phoenix/storybook/primitives/button.story.exs": {
+        "present": true,
+        "sha256": "f33d467f10ef3f0820e624518bbc40b1ee9d5befde0c1dad33aab42ec97062cb"
+      },
+      "examples/threadline_phoenix/storybook/forms/field.story.exs": {
+        "present": true,
+        "sha256": "66ade4d6be44689f8a0bb626aa13cc3605178474a945faab835efdd7e19bc787"
+      },
+      "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs": {
+        "present": true,
+        "sha256": "b46f5f136f5c5793077243497a2505dca4c3d0a32abfde44d70992a5302218ec"
+      },
+      "examples/threadline_phoenix/storybook/overlays/modal.story.exs": {
+        "present": true,
+        "sha256": "f90c693fd11969b24b4504bb098a475d767116757867eb188bf7fd1b0d6aac6b"
+      },
+      "examples/threadline_phoenix/storybook/overlays/drawer.story.exs": {
+        "present": true,
+        "sha256": "2bf396b28cbc74930fcb81a5dfffa70ce27bae95a70244af85a8bb9aa724ad91"
+      },
+      "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex": {
+        "present": true,
+        "sha256": "a15f7d99ddae8619dd02c4b162cdbdb6cbbd9dd4cdc0cacfc6777bd4b6b358cd"
+      },
+      "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex": {
+        "present": true,
+        "sha256": "d782184485e3513b89884040045083d75e5786c19f25abd4f03ba17302629452"
+      },
+      "lib/threadline/operator_surface/live/coverage_live/components.ex": {
+        "present": true,
+        "sha256": "6f055125e56b63e977dc36f72c8696445ce13108ef46dc873baa08d725ff528a"
+      },
+      "lib/threadline/operator_surface/ui/overlay.ex": {
+        "present": true,
+        "sha256": "315be36b2f66c9bdfdad70f1f2ff75855527ce6c8e555e0365abff437647c29c"
+      },
+      "lib/threadline/operator_surface/style/08_overlays_motion.css": {
+        "present": true,
+        "sha256": "1c04c8a9ea5de3842fed6fc20c6f68a2a0c9ed2b0eda62f732cdf39f815a522a"
+      },
+      "lib/threadline/operator_surface/style/09_responsive.css": {
+        "present": true,
+        "sha256": "67849258408b95db565a89982866a148eb6e242c18cba72b1d7814215e362650"
+      },
+      "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs": {
+        "present": true,
+        "sha256": "16b9cdbf61c53e289177cc843307334c524777a79c17fe30fae95a573a2d56bc"
+      },
+      "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts": {
+        "present": true,
+        "sha256": "2c5ca6a7fca1f34afad8449224bea7c2966b1203470af57bf2ef17ee54f47c9a"
+      },
+      "examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts": {
+        "present": true,
+        "sha256": "c70f334f7977ea2aede9329917c5dfb6a8f17a84fbc78da11beb313b7fd616c5"
+      },
+      "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json": {
+        "present": true,
+        "sha256": "ec47b81626b88d761280c29380c23d3622dd55199823cbd5dae845c120e2c8ad"
+      }
+    },
+    "sourceOwners": [
+      "examples/threadline_phoenix/storybook/foundations/index.story.exs",
+      "examples/threadline_phoenix/storybook/primitives/button.story.exs",
+      "examples/threadline_phoenix/storybook/forms/field.story.exs",
+      "examples/threadline_phoenix/storybook/operations/coverage_readiness.story.exs",
+      "examples/threadline_phoenix/storybook/overlays/modal.story.exs",
+      "examples/threadline_phoenix/storybook/overlays/drawer.story.exs",
+      "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex",
+      "examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
+      "lib/threadline/operator_surface/live/coverage_live/components.ex",
+      "lib/threadline/operator_surface/ui/overlay.ex",
+      "lib/threadline/operator_surface/style/08_overlays_motion.css",
+      "lib/threadline/operator_surface/style/09_responsive.css",
+      "examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stories_test.exs",
+      "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
+      "examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts",
+      "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json"
+    ],
+    "limitations": [
+      "The static Storybook story proves production component composition and local visibility controls only.",
+      "Host routes retain real authorization, data operations and mounted focus lifecycle behavior.",
+      "Managed headless browser chrome zoom is not observable and is not inferred from device scale."
+    ]
+  }
+}

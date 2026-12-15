@@ -645,6 +645,7 @@ defmodule Threadline.MixProject do
           Mix.Tasks.Threadline.Install,
           Mix.Tasks.Threadline.Gen.Triggers,
           Mix.Tasks.Threadline.Gen.RowHistoryIndex,
+          Mix.Tasks.Threadline.Gen.RetentionRunProvenance,
           Mix.Tasks.Threadline.VerifyCoverage,
           Mix.Tasks.Threadline.Continuity,
           Mix.Tasks.Threadline.Retention.Purge,

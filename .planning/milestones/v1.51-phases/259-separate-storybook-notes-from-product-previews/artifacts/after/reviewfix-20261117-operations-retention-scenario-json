@@ -1,0 +1,125 @@
+{
+  "route": "/dev/storybook/operations/retention",
+  "fixtureMarker": "Estimated AuditChange candidates",
+  "staticRetentionScenes": [
+    {
+      "text": "Retention preview Estimated AuditChange candidates 14 Estimated empty AuditTransaction candidates 1 Preview generated at 2026-05-27 12:00:00.0 UTC. All eligible history in the worker's configured Threadline audit store is included. The current user or tenant scope does not narrow this estimate. These counts are sequential estimates, not a snapshot. History and settings may change before the run. The worker recomputes its cutoff later; batch limits apply to the run, not these counts. Actual removals may differ. Latest run Completed Latest completed run May 25, 12:00 PM UTC Recorded rows deleted in finished runs 14 Active runs are excluded. Failed-run counts are last recorded checkpoints and may be incomplete. Failures 0 Showing the most recent 1 retention run (newest first). Run Status Deleted Rows Duration Outcome Date retention_run/2...92-a68fe08e1d6f Copy Show full retention run id Completed 14 320ms No additional outcome details May 25, 12:00 PM UTC",
+      "statuses": [
+        {
+          "role": "status",
+          "text": "Showing the most recent 1 retention run (newest first)."
+        },
+        {
+          "role": "status",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "text": "No retention runs A run appears here after a confirmed prune or scheduled retention operation.",
+      "statuses": []
+    },
+    {
+      "text": "Loading audit changes… Previewing retention estimates…",
+      "statuses": [
+        {
+          "role": "status",
+          "text": "Loading audit changes…"
+        },
+        {
+          "role": "status",
+          "text": "Previewing retention estimates…"
+        }
+      ]
+    },
+    {
+      "text": "Retention preview is unavailable. No counts are shown and a prune cannot be started from this view. Refresh the history and try the preview again; if it keeps failing, contact your administrator. Retention history could not be loaded The saved runs are unchanged. Refresh to check their current status.",
+      "statuses": [
+        {
+          "role": "alert",
+          "text": "Retention preview is unavailable. No counts are shown and a prune cannot be started from this view. Refresh the history and try the preview again; if it keeps failing, contact your administrator."
+        },
+        {
+          "role": "alert",
+          "text": "Retention history could not be loaded The saved runs are unchanged. Refresh to check their current status."
+        }
+      ]
+    },
+    {
+      "text": "Retention preview is unavailable. No counts are shown and a prune cannot be started from this view. Refresh the history and try the preview again; if it keeps failing, contact your administrator. You do not have access to this audit data The audit data exists; your account needs audit:read.",
+      "statuses": [
+        {
+          "role": "alert",
+          "text": "Retention preview is unavailable. No counts are shown and a prune cannot be started from this view. Refresh the history and try the preview again; if it keeps failing, contact your administrator."
+        },
+        {
+          "role": "alert",
+          "text": "You do not have access to this audit data The audit data exists; your account needs audit:read."
+        }
+      ]
+    },
+    {
+      "text": "Retention preview Estimated AuditChange candidates 14 Estimated empty AuditTransaction candidates Empty-transaction cleanup is disabled, so empty AuditTransaction candidates are not included in this estimate. Preview generated at 2026-05-27 12:00:00.0 UTC. All eligible history in the worker's configured Threadline audit store is included. The current user or tenant scope does not narrow this estimate. These counts are sequential estimates, not a snapshot. History and settings may change before the run. The worker recomputes its cutoff later; batch limits apply to the run, not these counts. Actual removals may differ. Latest run Queued Latest completed run No completed run yet Recorded rows deleted in finished runs Not recorded Active runs are excluded. Failed-run counts are last recorded checkpoints and may be incomplete. Failures 0 Showing the most recent 1 retention run (newest first). Run Status Deleted Rows Duration Outcome Date retention_run/3...44-4f2eb2ca373d Copy Show full retention run id Queued Not started No duration recorded No additional outcome details No start time recorded",
+      "statuses": [
+        {
+          "role": "status",
+          "text": "Showing the most recent 1 retention run (newest first)."
+        },
+        {
+          "role": "status",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "text": "Retention preview Estimated AuditChange candidates 0 Estimated empty AuditTransaction candidates 0 Preview generated at 2026-05-27 12:00:00.0 UTC. All eligible history in the worker's configured Threadline audit store is included. The current user or tenant scope does not narrow this estimate. These counts are sequential estimates, not a snapshot. History and settings may change before the run. The worker recomputes its cutoff later; batch limits apply to the run, not these counts. Actual removals may differ. No retention runs A run appears here after a confirmed prune or scheduled retention operation.",
+      "statuses": []
+    },
+    {
+      "text": "Latest run Completed Latest completed run May 25, 12:00 PM UTC Recorded rows deleted in finished runs 18356 Active runs are excluded. Failed-run counts are last recorded checkpoints and may be incomplete. Known recorded counts only; 1 run has no deletion count. Failures 1 Showing the most recent 3 retention runs (newest first). Run Status Deleted Rows Duration Outcome Date retention_run/2...92-a68fe08e1d6f Copy Show full retention run id Completed 14 320ms No additional outcome details May 25, 12:00 PM UTC retention_run/1...24-471b7bdf3fff Copy Show full retention run id Failed No deletion count recorded 320ms Retention prune failed (prune error). No deletion count was recorded before this failure. Review this run and resolve the reported category before starting another prune. May 25, 12:00 PM UTC retention_run/b...74-9ac2049c75ce Copy Show full retention run id Completed 18342 9120ms No additional outcome details May 25, 12:00 PM UTC",
+      "statuses": [
+        {
+          "role": "status",
+          "text": "Showing the most recent 3 retention runs (newest first)."
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "text": "Retention preview Estimated AuditChange candidates 14 Estimated empty AuditTransaction candidates 1 Preview generated at 2026-05-27 12:00:00.0 UTC. All eligible history in the worker's configured Threadline audit store is included. The current user or tenant scope does not narrow this estimate. These counts are sequential estimates, not a snapshot. History and settings may change before the run. The worker recomputes its cutoff later; batch limits apply to the run, not these counts. Actual removals may differ. Latest run Completed Latest completed run May 25, 12:00 PM UTC Recorded rows deleted in finished runs 9999999999 Active runs are excluded. Failed-run counts are last recorded checkpoints and may be incomplete. Failures 0 Showing the most recent 1 retention run (newest first). Run Status Deleted Rows Duration Outcome Date retention_run/c...ine-threadline- Copy Show full retention run id Completed 9999999999 320ms No additional outcome details May 25, 12:00 PM UTC",
+      "statuses": [
+        {
+          "role": "status",
+          "text": "Showing the most recent 1 retention run (newest first)."
+        },
+        {
+          "role": "status",
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "nativeDocumentation": {
+    "purpose": {
+      "text": "Retention history and estimate scenes",
+      "outsideThreadlineTheme": true
+    },
+    "docBody": {
+      "text": "This page composes the shared Retention history and estimate renderers for the existing static scene IDs: ordinary, empty, loading, error, denied, partial, zero, many, long_text. Its owner is route.retention / job.operator-retention-operations, with source-retention-preview, source-retention-6, proof-retention-1, and proof-retention-2. Ordinary history uses the deterministic completed-small14-row record. scenario.offboarded-co-retention-boundary is a separate destructive-proof boundary, never executed by this page. Preview counts are static projections, not SQL results or recorded outcomes.\n\nStatic composition cannot establish permissions, SQL counts, persistence or reconnect safety. Destructive controls are absent and no confirmation target is constructed. The empty state is a static example, not a recorded run; the error state is also a static projection.",
+      "provenance": "completed-small14-row record",
+      "limitation": "Static composition cannot establish permissions, SQL counts, persistence or reconnect safety.",
+      "outsideThreadlineTheme": true
+    }
+  }
+}

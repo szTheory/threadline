@@ -43,9 +43,9 @@ defmodule Threadline.OperatorSurfaceDocContractTest do
     refute String.contains?(guide, "`Apply theme`")
 
     for boundary <- [
-          "Preview retention",
+          "Estimate deletions",
           "Review and confirm",
-          "Prune now",
+          "Permanently delete",
           "sequential estimates",
           "configured worker store",
           "Pruner.trigger/0",

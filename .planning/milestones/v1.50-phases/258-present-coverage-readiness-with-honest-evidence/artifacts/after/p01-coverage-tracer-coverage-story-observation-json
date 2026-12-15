@@ -1,0 +1,565 @@
+{
+  "route": "/dev/storybook/operations/coverage_readiness",
+  "fixtureId": "fixture.coverage-readiness-ordinary",
+  "representedState": "tracked-ready",
+  "observations": [
+    {
+      "viewport": {
+        "width": 375,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 375,
+        "scrollWidth": 375,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "theme": [
+        "dark"
+      ],
+      "verdictText": {
+        "count": 1,
+        "textMatches": true,
+        "visible": true,
+        "renderedText": "Ready for tracked tables Ready for tracked tables in public: 3 covered, 1 expected gaps excluded. Covered 3 Needs capture 0 Expected gaps 1 Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+        "box": {
+          "x": 16,
+          "y": 927.734375,
+          "width": 343,
+          "height": 451.125
+        },
+        "textRectCount": 18
+      },
+      "actualText": "Ready for tracked tables Ready for tracked tables in public: 3 covered, 1 expected gaps excluded. Covered 3 Needs capture 0 Expected gaps 1 Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+      "verdictContentRectangles": [
+        {
+          "className": "tl-coverage-verdict tl-coverage-verdict--tracked-ready",
+          "text": "Ready for tracked tables\nReady for tracked tables in public: 3 covered, 1 expected gaps excluded.\nCovered\n3\nNeeds capture\n0\nExpected gaps\n1\n\nExpected gaps are excluded from readine",
+          "rect": {
+            "x": 16,
+            "y": 927.734375,
+            "width": 343,
+            "height": 451.125,
+            "top": 927.734375,
+            "right": 359,
+            "bottom": 1378.859375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 944.734375,
+              "right": 205.265625,
+              "bottom": 969.125,
+              "left": 35,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            {
+              "top": 948.734375,
+              "right": 196.265625,
+              "bottom": 964.734375,
+              "left": 54,
+              "width": 142.265625,
+              "height": 16
+            },
+            {
+              "top": 981.125,
+              "right": 342,
+              "bottom": 1115.5,
+              "left": 35,
+              "width": 307,
+              "height": 134.375
+            },
+            {
+              "top": 979.125,
+              "right": 275.515625,
+              "bottom": 1015.125,
+              "left": 35,
+              "width": 240.515625,
+              "height": 36
+            },
+            {
+              "top": 1012.71875,
+              "right": 272.9375,
+              "bottom": 1048.71875,
+              "left": 35,
+              "width": 237.9375,
+              "height": 36
+            },
+            {
+              "top": 1046.3125,
+              "right": 299.71875,
+              "bottom": 1082.3125,
+              "left": 35,
+              "width": 264.71875,
+              "height": 36
+            },
+            {
+              "top": 1079.90625,
+              "right": 236.265625,
+              "bottom": 1115.90625,
+              "left": 35,
+              "width": 201.265625,
+              "height": 36
+            },
+            {
+              "top": 1127.5,
+              "right": 342,
+              "bottom": 1275.46875,
+              "left": 35,
+              "width": 307,
+              "height": 147.96875
+            },
+            {
+              "top": 1135.5,
+              "right": 95.984375,
+              "bottom": 1151.5,
+              "left": 48,
+              "width": 47.984375,
+              "height": 16
+            },
+            {
+              "top": 1152.890625,
+              "right": 65.859375,
+              "bottom": 1188.890625,
+              "left": 48,
+              "width": 17.859375,
+              "height": 36
+            },
+            {
+              "top": 1135.5,
+              "right": 260.375,
+              "bottom": 1151.5,
+              "left": 176,
+              "width": 84.375,
+              "height": 16
+            },
+            {
+              "top": 1152.890625,
+              "right": 195.125,
+              "bottom": 1188.890625,
+              "left": 176,
+              "width": 19.125,
+              "height": 36
+            },
+            {
+              "top": 1213.484375,
+              "right": 133.546875,
+              "bottom": 1229.484375,
+              "left": 48,
+              "width": 85.546875,
+              "height": 16
+            },
+            {
+              "top": 1230.875,
+              "right": 59.96875,
+              "bottom": 1266.875,
+              "left": 48,
+              "width": 11.96875,
+              "height": 36
+            },
+            {
+              "top": 1287.46875,
+              "right": 342,
+              "bottom": 1361.859375,
+              "left": 35,
+              "width": 307,
+              "height": 74.390625
+            },
+            {
+              "top": 1288.46875,
+              "right": 279.28125,
+              "bottom": 1309.46875,
+              "left": 35,
+              "width": 244.28125,
+              "height": 21
+            },
+            {
+              "top": 1313.265625,
+              "right": 172.5,
+              "bottom": 1334.265625,
+              "left": 35,
+              "width": 137.5,
+              "height": 21
+            },
+            {
+              "top": 1338.0625,
+              "right": 326.140625,
+              "bottom": 1359.0625,
+              "left": 35,
+              "width": 291.140625,
+              "height": 21
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__status tl-chip tl-chip--success",
+          "text": "Ready for tracked tables",
+          "rect": {
+            "x": 35,
+            "y": 944.734375,
+            "width": 170.265625,
+            "height": 24.390625,
+            "top": 944.734375,
+            "right": 205.265625,
+            "bottom": 969.125,
+            "left": 35
+          },
+          "textRects": [
+            {
+              "top": 948.734375,
+              "right": 196.265625,
+              "bottom": 964.734375,
+              "left": 54,
+              "width": 142.265625,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__title",
+          "text": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+          "rect": {
+            "x": 35,
+            "y": 981.125,
+            "width": 307,
+            "height": 134.375,
+            "top": 981.125,
+            "right": 342,
+            "bottom": 1115.5,
+            "left": 35
+          },
+          "textRects": [
+            {
+              "top": 979.125,
+              "right": 275.515625,
+              "bottom": 1015.125,
+              "left": 35,
+              "width": 240.515625,
+              "height": 36
+            },
+            {
+              "top": 1012.71875,
+              "right": 272.9375,
+              "bottom": 1048.71875,
+              "left": 35,
+              "width": 237.9375,
+              "height": 36
+            },
+            {
+              "top": 1046.3125,
+              "right": 299.71875,
+              "bottom": 1082.3125,
+              "left": 35,
+              "width": 264.71875,
+              "height": 36
+            },
+            {
+              "top": 1079.90625,
+              "right": 236.265625,
+              "bottom": 1115.90625,
+              "left": 35,
+              "width": 201.265625,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__next-step",
+          "text": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+          "rect": {
+            "x": 35,
+            "y": 1287.46875,
+            "width": 307,
+            "height": 74.390625,
+            "top": 1287.46875,
+            "right": 342,
+            "bottom": 1361.859375,
+            "left": 35
+          },
+          "textRects": [
+            {
+              "top": 1288.46875,
+              "right": 279.28125,
+              "bottom": 1309.46875,
+              "left": 35,
+              "width": 244.28125,
+              "height": 21
+            },
+            {
+              "top": 1313.265625,
+              "right": 172.5,
+              "bottom": 1334.265625,
+              "left": 35,
+              "width": 137.5,
+              "height": 21
+            },
+            {
+              "top": 1338.0625,
+              "right": 326.140625,
+              "bottom": 1359.0625,
+              "left": 35,
+              "width": 291.140625,
+              "height": 21
+            }
+          ]
+        }
+      ],
+      "clipping": [],
+      "screenshot": ".planning/phases/258-present-coverage-readiness-with-honest-evidence/artifacts/after/p01-coverage-tracer-coverage-story-375-png"
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 1280,
+        "scrollWidth": 1280,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "theme": [
+        "dark"
+      ],
+      "verdictText": {
+        "count": 1,
+        "textMatches": true,
+        "visible": true,
+        "renderedText": "Ready for tracked tables Ready for tracked tables in public: 3 covered, 1 expected gaps excluded. Covered 3 Needs capture 0 Expected gaps 1 Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+        "box": {
+          "x": 288,
+          "y": 553.375,
+          "width": 944,
+          "height": 256.359375
+        },
+        "textRectCount": 14
+      },
+      "actualText": "Ready for tracked tables Ready for tracked tables in public: 3 covered, 1 expected gaps excluded. Covered 3 Needs capture 0 Expected gaps 1 Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+      "verdictContentRectangles": [
+        {
+          "className": "tl-coverage-verdict tl-coverage-verdict--tracked-ready",
+          "text": "Ready for tracked tables\nReady for tracked tables in public: 3 covered, 1 expected gaps excluded.\nCovered\n3\nNeeds capture\n0\nExpected gaps\n1\n\nExpected gaps are excluded from readine",
+          "rect": {
+            "x": 288,
+            "y": 553.375,
+            "width": 944,
+            "height": 256.359375,
+            "top": 553.375,
+            "right": 1232,
+            "bottom": 809.734375,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 570.375,
+              "right": 477.265625,
+              "bottom": 594.765625,
+              "left": 307,
+              "width": 170.265625,
+              "height": 24.390625
+            },
+            {
+              "top": 574.375,
+              "right": 468.265625,
+              "bottom": 590.375,
+              "left": 326,
+              "width": 142.265625,
+              "height": 16
+            },
+            {
+              "top": 606.765625,
+              "right": 1215,
+              "bottom": 673.953125,
+              "left": 307,
+              "width": 908,
+              "height": 67.1875
+            },
+            {
+              "top": 604.765625,
+              "right": 1136.09375,
+              "bottom": 640.765625,
+              "left": 307,
+              "width": 829.09375,
+              "height": 36
+            },
+            {
+              "top": 638.359375,
+              "right": 435.515625,
+              "bottom": 674.359375,
+              "left": 307,
+              "width": 128.515625,
+              "height": 36
+            },
+            {
+              "top": 685.953125,
+              "right": 1215,
+              "bottom": 755.9375,
+              "left": 307,
+              "width": 908,
+              "height": 69.984375
+            },
+            {
+              "top": 693.953125,
+              "right": 367.984375,
+              "bottom": 709.953125,
+              "left": 320,
+              "width": 47.984375,
+              "height": 16
+            },
+            {
+              "top": 711.34375,
+              "right": 337.859375,
+              "bottom": 747.34375,
+              "left": 320,
+              "width": 17.859375,
+              "height": 36
+            },
+            {
+              "top": 693.953125,
+              "right": 532.375,
+              "bottom": 709.953125,
+              "left": 448,
+              "width": 84.375,
+              "height": 16
+            },
+            {
+              "top": 711.34375,
+              "right": 467.125,
+              "bottom": 747.34375,
+              "left": 448,
+              "width": 19.125,
+              "height": 36
+            },
+            {
+              "top": 693.953125,
+              "right": 661.546875,
+              "bottom": 709.953125,
+              "left": 576,
+              "width": 85.546875,
+              "height": 16
+            },
+            {
+              "top": 711.34375,
+              "right": 587.96875,
+              "bottom": 747.34375,
+              "left": 576,
+              "width": 11.96875,
+              "height": 36
+            },
+            {
+              "top": 767.9375,
+              "right": 1215,
+              "bottom": 792.734375,
+              "left": 307,
+              "width": 908,
+              "height": 24.796875
+            },
+            {
+              "top": 768.9375,
+              "right": 987.90625,
+              "bottom": 789.9375,
+              "left": 307,
+              "width": 680.90625,
+              "height": 21
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__status tl-chip tl-chip--success",
+          "text": "Ready for tracked tables",
+          "rect": {
+            "x": 307,
+            "y": 570.375,
+            "width": 170.265625,
+            "height": 24.390625,
+            "top": 570.375,
+            "right": 477.265625,
+            "bottom": 594.765625,
+            "left": 307
+          },
+          "textRects": [
+            {
+              "top": 574.375,
+              "right": 468.265625,
+              "bottom": 590.375,
+              "left": 326,
+              "width": 142.265625,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__title",
+          "text": "Ready for tracked tables in public: 3 covered, 1 expected gaps excluded.",
+          "rect": {
+            "x": 307,
+            "y": 606.765625,
+            "width": 908,
+            "height": 67.1875,
+            "top": 606.765625,
+            "right": 1215,
+            "bottom": 673.953125,
+            "left": 307
+          },
+          "textRects": [
+            {
+              "top": 604.765625,
+              "right": 1136.09375,
+              "bottom": 640.765625,
+              "left": 307,
+              "width": 829.09375,
+              "height": 36
+            },
+            {
+              "top": 638.359375,
+              "right": 435.515625,
+              "bottom": 674.359375,
+              "left": 307,
+              "width": 128.515625,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__next-step",
+          "text": "Expected gaps are excluded from readiness. Run mix threadline.verify_coverage, then refresh.",
+          "rect": {
+            "x": 307,
+            "y": 767.9375,
+            "width": 908,
+            "height": 24.796875,
+            "top": 767.9375,
+            "right": 1215,
+            "bottom": 792.734375,
+            "left": 307
+          },
+          "textRects": [
+            {
+              "top": 768.9375,
+              "right": 987.90625,
+              "bottom": 789.9375,
+              "left": 307,
+              "width": 680.90625,
+              "height": 21
+            }
+          ]
+        }
+      ],
+      "clipping": [],
+      "screenshot": ".planning/phases/258-present-coverage-readiness-with-honest-evidence/artifacts/after/p01-coverage-tracer-coverage-story-1280-png"
+    }
+  ],
+  "comparisonLimits": [
+    "This static Storybook route uses a supplied fixture, not the mounted route's database query.",
+    "The route shell and available behavior differ from the mounted baseline; no pixel-matched whole-page comparison is claimed."
+  ]
+}

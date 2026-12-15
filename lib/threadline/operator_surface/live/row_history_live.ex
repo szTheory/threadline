@@ -56,6 +56,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         evidence_enabled={@threadline_evidence_enabled}
         exports_enabled={@threadline_exports_enabled}
         current={:timeline}
+        scoped={not is_nil(assigns[:threadline_scope])}
+        scope={assigns[:threadline_scope]}
         script
         main_class="tl-page"
       >
@@ -71,7 +73,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <UI.Page.detail_header title={row_history_detail_title(@table, @record_id)}>
             <:metadata key="Table"><code><%= @table %></code></:metadata>
             <:metadata key="Row id">
-              <UI.Display.ref value={@record_id} copy_label="Copy row id" />
+              <UI.Display.ref value={@record_id} copy_label="Copy row id" inline />
             </:metadata>
             <:metadata :if={@as_of} key="Selected snapshot">
               <time datetime={Presentation.exact_time(@as_of)} title={Presentation.exact_time(@as_of)}>
@@ -121,7 +123,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp surface_root(path) when is_binary(path) do
       case Regex.run(~r/^(.*)\/rows\/[^\/]+\/[^\/]+$/, path) do
-        [_, root] when root != "" -> root
+        [_, root] -> root
         _ -> path
       end
     end

@@ -396,13 +396,13 @@ async function expectVisibleWithPruneState(locator: Locator, page: Page) {
 }
 
 async function openPruneModal(page: Page) {
-  await page.goto("/audit/policy/retention");
+  await page.goto("/audit/policy/retention/new");
 
   const liveRoot = page.locator(LIVE_ROOT).first();
   await expect(liveRoot).toHaveClass(/phx-connected/);
 
   const pruneButton = page
-    .getByRole("button", { name: "Preview retention", exact: true })
+    .getByRole("button", { name: "Estimate deletions", exact: true })
     .first();
   await expect(pruneButton).toBeVisible();
   await expect(pruneButton).toBeEnabled();

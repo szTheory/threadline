@@ -1,0 +1,44 @@
+{
+  "route": "/dev/storybook/overlays/drawer",
+  "fixtureMarker": "Open audit filters",
+  "initialState": {
+    "openPanels": 0,
+    "trigger": "Open audit filters"
+  },
+  "nativeDocumentation": {
+    "purpose": {
+      "text": null,
+      "count": 0,
+      "outsideThreadlineTheme": false
+    },
+    "docBody": {
+      "text": null,
+      "count": 0,
+      "outsideThreadlineTheme": false
+    },
+    "variation": {
+      "text": "Open the drawer to inspect focus entry and dismissal behavior.",
+      "count": 1,
+      "outsideThreadlineTheme": true
+    },
+    "note": {
+      "text": null,
+      "count": 0,
+      "outsideThreadlineTheme": false
+    }
+  },
+  "openedState": {
+    "title": "Audit filter drawer",
+    "action": "ticket.reopened",
+    "visibleLayers": 1,
+    "route": "http://127.0.0.1:4002/dev/storybook/overlays/drawer"
+  },
+  "closePaths": {
+    "applyFilters": {
+      "closed": true,
+      "routeUnchanged": true
+    }
+  },
+  "shellScreenshot": ".planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p02-overlays-before-r3-drawer-shell-preview-before-png",
+  "openScreenshot": ".planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/before/p02-overlays-before-r3-drawer-open-before-png"
+}

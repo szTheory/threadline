@@ -14,6 +14,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Live.StressLive.Paths
     alias Threadline.OperatorSurface.Live.StressLive.Sections
     alias Threadline.OperatorSurface.StressFixtures
+    alias Threadline.OperatorSurface.UI
 
     @category_allowlist StressFixtures.categories()
     @status_allowlist ~w(baseline current reserved)
@@ -124,9 +125,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       >
           <Sections.page_header clear_path={Paths.clear_path(@stress_path)} />
 
-          <section :if={@ledger_error} class="tl-alert tl-alert--error" role="alert">
+          <UI.Display.alert :if={@ledger_error} variant="error">
             Stress story could not render. Check the fixture shape, story assigns, and route gate, then rerun the audit.
-          </section>
+          </UI.Display.alert>
 
           <Sections.ledger_metrics selected_story={@selected_story} selected_entry={@selected_entry} />
 

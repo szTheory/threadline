@@ -17,6 +17,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
     attr(:fallback_label, :string, default: nil)
     attr(:fallback_value, :string, default: nil)
     attr(:base_path, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
 
     def unsupported_view(assigns) do
       descriptor = assigns[:descriptor] || %{}
@@ -37,7 +38,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
           <code><%= @fallback_value %></code>
         </p>
         <div :if={@base_path} class="tl-empty__actions">
-          <.link href={@base_path} class="tl-button tl-button--secondary">
+          <.link href={@base_path} inert={@static_preview} class="tl-button tl-button--secondary">
             <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_left} class="tl-button__icon" />
             Back to Timeline
           </.link>

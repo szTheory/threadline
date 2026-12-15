@@ -1,0 +1,944 @@
+{
+  "route": "/dev/storybook/foundations/index",
+  "renderedPreviews": [
+    {
+      "theme": "dark",
+      "inlineStyleCount": 2
+    },
+    {
+      "theme": "light",
+      "inlineStyleCount": 2
+    }
+  ],
+  "css": {
+    "declaredCascadeOrder": [
+      "01_tokens.css",
+      "02_base_shell.css",
+      "03_page_home.css",
+      "04_controls.css",
+      "05_feedback.css",
+      "06_layout_primitives.css",
+      "07_find_detail.css",
+      "08_overlays_motion.css",
+      "09_responsive.css"
+    ],
+    "localSha256": "45747c573d14aaff62dd64be361c2c8a5695f9e94549447bf008a08851a4e513",
+    "servedCopies": [
+      {
+        "theme": "dark",
+        "sha256": "45747c573d14aaff62dd64be361c2c8a5695f9e94549447bf008a08851a4e513",
+        "exactLocalMatch": true
+      },
+      {
+        "theme": "light",
+        "sha256": "45747c573d14aaff62dd64be361c2c8a5695f9e94549447bf008a08851a4e513",
+        "exactLocalMatch": true
+      }
+    ],
+    "exactMatch": true,
+    "matchingCopies": 2
+  },
+  "fonts": {
+    "localCssSha256": "a24e3e65370156d2959340d0efe487200033093feb5e1ce6ffdd7ed217964e29",
+    "faceCount": 4,
+    "faces": [
+      {
+        "family": "Threadline Familjen Grotesk",
+        "weight": "400 700",
+        "style": "normal",
+        "display": "swap",
+        "formatWoff2": true,
+        "asset": "FamiljenGrotesk-normal-400-700.woff2",
+        "servedSha256": "5c2a822104a1c4d658b6f070043548efbe19243aff2aab567494877056527f17",
+        "localSha256": "5c2a822104a1c4d658b6f070043548efbe19243aff2aab567494877056527f17",
+        "bytesMatch": true
+      },
+      {
+        "family": "Threadline Geist",
+        "weight": "400 700",
+        "style": "normal",
+        "display": "swap",
+        "formatWoff2": true,
+        "asset": "Geist-normal-400-700.woff2",
+        "servedSha256": "9b6f5ff45b278c744b5f379a2c4ecbaf858a842b8eaf82ac8d21b699ca16c608",
+        "localSha256": "9b6f5ff45b278c744b5f379a2c4ecbaf858a842b8eaf82ac8d21b699ca16c608",
+        "bytesMatch": true
+      },
+      {
+        "family": "Threadline IBM Plex Mono",
+        "weight": "400",
+        "style": "normal",
+        "display": "swap",
+        "formatWoff2": true,
+        "asset": "IBMPlexMono-normal-400.woff2",
+        "servedSha256": "c36f509c0a8f9f85f29cb44bc8701d8a9e0b14c499e77a884f789ead7093a7ac",
+        "localSha256": "c36f509c0a8f9f85f29cb44bc8701d8a9e0b14c499e77a884f789ead7093a7ac",
+        "bytesMatch": true
+      },
+      {
+        "family": "Threadline IBM Plex Mono",
+        "weight": "500",
+        "style": "normal",
+        "display": "swap",
+        "formatWoff2": true,
+        "asset": "IBMPlexMono-normal-500.woff2",
+        "servedSha256": "a76f53ca6612e7b3828eec2311098675b7f9849ae4169a8bcef6302aec02a6c0",
+        "localSha256": "a76f53ca6612e7b3828eec2311098675b7f9849ae4169a8bcef6302aec02a6c0",
+        "bytesMatch": true
+      }
+    ]
+  },
+  "expectedThemeColors": {
+    "dark": {
+      "--tl-color-bg": "#0B1020",
+      "--tl-color-surface": "#141B2D",
+      "--tl-color-text": "#D7DEEA",
+      "--tl-color-accent": "#4F8CFF",
+      "--tl-color-danger": "#FF8585"
+    },
+    "light": {
+      "--tl-color-bg": "#F7F9FC",
+      "--tl-color-surface": "#FFFFFF",
+      "--tl-color-text": "#0F1728",
+      "--tl-color-accent": "#1557C0",
+      "--tl-color-danger": "#A33434"
+    }
+  },
+  "rendered": {
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "visualViewportScale": 1,
+      "cssZoom": "1",
+      "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+    },
+    "threadlineThemes": [
+      "dark",
+      "light"
+    ],
+    "systemScheme": "light",
+    "storybook": {
+      "colorModeEnabled": "",
+      "selectedColorMode": "system"
+    },
+    "themeColors": {
+      "dark": {
+        "--tl-color-bg": "#0b1020",
+        "--tl-color-surface": "#141b2d",
+        "--tl-color-text": "#d7deea",
+        "--tl-color-accent": "#4f8cff",
+        "--tl-color-danger": "#ff8585"
+      },
+      "light": {
+        "--tl-color-bg": "#f7f9fc",
+        "--tl-color-surface": "#ffffff",
+        "--tl-color-text": "#0f1728",
+        "--tl-color-accent": "#1557c0",
+        "--tl-color-danger": "#a33434"
+      }
+    },
+    "roles": {
+      "heading": {
+        "text": "Follow what happened",
+        "className": "tl-page__title",
+        "fontFamily": "\"Threadline Familjen Grotesk\", \"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+        "fontSize": "28px",
+        "fontWeight": "600",
+        "lineHeight": "33.6px",
+        "fontVariantNumeric": "normal"
+      },
+      "body": {
+        "text": "A support operator reopened ticket:4521 after reviewing the history.",
+        "className": "",
+        "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24.8px",
+        "fontVariantNumeric": "normal"
+      },
+      "label": {
+        "text": "Recorded",
+        "className": "tl-chip tl-chip--success",
+        "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "600",
+        "lineHeight": "14.4px",
+        "fontVariantNumeric": "tabular-nums"
+      },
+      "identifier": {
+        "text": "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.",
+        "className": "",
+        "fontFamily": "\"Threadline IBM Plex Mono\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", monospace",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "19.5px",
+        "fontVariantNumeric": "normal"
+      },
+      "tabularRefs": []
+    },
+    "fontRequests": [
+      {
+        "family": "Threadline Familjen Grotesk",
+        "weight": 600,
+        "loaded": [
+          {
+            "family": "Threadline Familjen Grotesk",
+            "weight": "400 700",
+            "status": "loaded"
+          }
+        ]
+      },
+      {
+        "family": "Threadline Geist",
+        "weight": 400,
+        "loaded": [
+          {
+            "family": "Threadline Geist",
+            "weight": "400 700",
+            "status": "loaded"
+          }
+        ]
+      },
+      {
+        "family": "Threadline Geist",
+        "weight": 600,
+        "loaded": [
+          {
+            "family": "Threadline Geist",
+            "weight": "400 700",
+            "status": "loaded"
+          }
+        ]
+      },
+      {
+        "family": "Threadline IBM Plex Mono",
+        "weight": 400,
+        "loaded": [
+          {
+            "family": "Threadline IBM Plex Mono",
+            "weight": "400",
+            "status": "loaded"
+          }
+        ]
+      }
+    ],
+    "loadedFaces": [
+      {
+        "family": "Font Awesome 6 Pro",
+        "weight": "900",
+        "status": "loaded"
+      },
+      {
+        "family": "Font Awesome 6 Brands",
+        "weight": "400",
+        "status": "loaded"
+      },
+      {
+        "family": "Threadline Familjen Grotesk",
+        "weight": "400 700",
+        "status": "loaded"
+      },
+      {
+        "family": "Threadline Geist",
+        "weight": "400 700",
+        "status": "loaded"
+      },
+      {
+        "family": "Threadline IBM Plex Mono",
+        "weight": "400",
+        "status": "loaded"
+      },
+      {
+        "family": "Threadline IBM Plex Mono",
+        "weight": "500",
+        "status": "unloaded"
+      }
+    ],
+    "content": [
+      {
+        "theme": "dark",
+        "text": "Follow what happened\n\nReview the table, the record, what changed, who changed it and when.\n\nTypography and status samples\n\nA support operator reopened ticket:4521 after reviewing the history.\n\nRecorded\nActor\nActor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.\nIdentifier\nAudit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.\nThreadline.OperatorSurface.UI.Display.badge/1"
+      },
+      {
+        "theme": "light",
+        "text": "Audit history is available for this workspace.\nInformational"
+      }
+    ]
+  },
+  "externalResources": [
+    {
+      "resourceType": "stylesheet",
+      "url": "http://127.0.0.1:4231/assets/css/storybook.css?hash=4c7886826afa4e3f18b321e2fbc38ce4",
+      "status": 200,
+      "bytes": 136,
+      "sha256": "56a1594073a22cca1fc0abce201ec744bbee21c7afe57b279e20101bcc83bac2"
+    },
+    {
+      "resourceType": "stylesheet",
+      "url": "http://127.0.0.1:4231/dev/storybook/assets/css/phoenix_storybook_fonts.css",
+      "status": 200,
+      "bytes": 11663,
+      "sha256": "e9e35ce7697582e7fd19a4d7e2e87bbf0cf87bee7fba7f7dba0358b029fe35ce"
+    },
+    {
+      "resourceType": "stylesheet",
+      "url": "http://127.0.0.1:4231/dev/storybook/assets/css/phoenix_storybook.css",
+      "status": 200,
+      "bytes": 59022,
+      "sha256": "d98b7fe48f6cf083a3e90a0ede348480d82886f0c6e5e0921d8903676cd86919"
+    },
+    {
+      "resourceType": "script",
+      "url": "http://127.0.0.1:4231/dev/storybook/assets/js-75bcbc7f68d3c09f9463e5d32883b855",
+      "status": 200,
+      "bytes": 309248,
+      "sha256": "7f330bf9dba1d5dc9b41494fc8f34833c572c1bb87711ef8d8e998e6bacd5be4"
+    },
+    {
+      "resourceType": "font",
+      "url": "http://127.0.0.1:4231/dev/storybook/assets/fonts/fa-brands-400.woff2",
+      "status": 200,
+      "bytes": 2028,
+      "sha256": "c9256ca19a0247d686f816edec2dfd6af68df35571b7cc0a7a74527316bbf2fd"
+    },
+    {
+      "resourceType": "font",
+      "url": "http://127.0.0.1:4231/dev/storybook/assets/fonts/fa-solid-900.woff2",
+      "status": 200,
+      "bytes": 5420,
+      "sha256": "38d5c7ba1adc28bacbcd70a7ff2ef7a535bbe2c5716a95ea8ba62e3fed1071ad"
+    }
+  ],
+  "layout": {
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "visualViewportScale": 1,
+      "cssZoom": "1",
+      "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+    },
+    "document": {
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "scrollHeight": 900,
+      "horizontalOverflow": 0
+    },
+    "threadlineThemes": [
+      "dark",
+      "light"
+    ],
+    "storybook": {
+      "colorModeEnabled": "",
+      "selectedColorMode": "system",
+      "systemScheme": "light"
+    },
+    "targets": [
+      {
+        "theme": "dark",
+        "className": "tl-page__title",
+        "text": "Follow what happened",
+        "rect": {
+          "x": 288,
+          "y": 578,
+          "width": 385.015625,
+          "height": 33.59375,
+          "top": 578,
+          "right": 673.015625,
+          "bottom": 611.59375,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": 577,
+            "right": 566.921875,
+            "bottom": 612,
+            "left": 288,
+            "width": 278.921875,
+            "height": 35
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Familjen Grotesk\", \"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "28px",
+          "fontWeight": "600",
+          "lineHeight": "33.6px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "tl-page__lede",
+        "text": "Review the table, the record, what changed, who changed it and when.",
+        "rect": {
+          "x": 288,
+          "y": 615.59375,
+          "width": 385.015625,
+          "height": 14.390625,
+          "top": 615.59375,
+          "right": 673.015625,
+          "bottom": 629.984375,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": 614.59375,
+            "right": 673.015625,
+            "bottom": 630.59375,
+            "left": 288,
+            "width": 385.015625,
+            "height": 16
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "14.4px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "tl-card__title",
+        "text": "Typography and status samples",
+        "rect": {
+          "x": 304,
+          "y": 661.984375,
+          "width": 243.203125,
+          "height": 24.796875,
+          "top": 661.984375,
+          "right": 547.203125,
+          "bottom": 686.78125,
+          "left": 304
+        },
+        "textRects": [
+          {
+            "top": 662.984375,
+            "right": 547.203125,
+            "bottom": 683.984375,
+            "left": 304,
+            "width": 243.203125,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "600",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "",
+        "text": "A support operator reopened ticket:4521 after reviewing the history.",
+        "rect": {
+          "x": 304,
+          "y": 714.78125,
+          "width": 912,
+          "height": 24.796875,
+          "top": 714.78125,
+          "right": 1216,
+          "bottom": 739.578125,
+          "left": 304
+        },
+        "textRects": [
+          {
+            "top": 715.78125,
+            "right": 797.53125,
+            "bottom": 736.78125,
+            "left": 304,
+            "width": 493.53125,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "tl-kv__row",
+        "text": "Actor\nActor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
+        "rect": {
+          "x": 304,
+          "y": 781.78125,
+          "width": 912,
+          "height": 31.390625,
+          "top": 781.78125,
+          "right": 1216,
+          "bottom": 813.171875,
+          "left": 304
+        },
+        "textRects": [
+          {
+            "top": 789.78125,
+            "right": 484,
+            "bottom": 804.171875,
+            "left": 304,
+            "width": 180,
+            "height": 14.390625
+          },
+          {
+            "top": 788.78125,
+            "right": 333.8125,
+            "bottom": 804.78125,
+            "left": 304,
+            "width": 29.8125,
+            "height": 16
+          },
+          {
+            "top": 789.78125,
+            "right": 1216,
+            "bottom": 804.171875,
+            "left": 536,
+            "width": 680,
+            "height": 14.390625
+          },
+          {
+            "top": 788.78125,
+            "right": 1071.71875,
+            "bottom": 803.78125,
+            "left": 536,
+            "width": 535.71875,
+            "height": 15
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "tl-kv__key",
+        "text": "Actor",
+        "rect": {
+          "x": 304,
+          "y": 789.78125,
+          "width": 180,
+          "height": 14.390625,
+          "top": 789.78125,
+          "right": 484,
+          "bottom": 804.171875,
+          "left": 304
+        },
+        "textRects": [
+          {
+            "top": 788.78125,
+            "right": 333.8125,
+            "bottom": 804.78125,
+            "left": 304,
+            "width": 29.8125,
+            "height": 16
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "14.4px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "tl-kv__value",
+        "text": "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
+        "rect": {
+          "x": 536,
+          "y": 789.78125,
+          "width": 680,
+          "height": 14.390625,
+          "top": 789.78125,
+          "right": 1216,
+          "bottom": 804.171875,
+          "left": 536
+        },
+        "textRects": [
+          {
+            "top": 788.78125,
+            "right": 1071.71875,
+            "bottom": 803.78125,
+            "left": 536,
+            "width": 535.71875,
+            "height": 15
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline IBM Plex Mono\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", monospace",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "14.4px",
+          "overflowWrap": "anywhere",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "tl-kv__row",
+        "text": "Identifier\nAudit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.",
+        "rect": {
+          "x": 304,
+          "y": 821.171875,
+          "width": 912,
+          "height": 56,
+          "top": 821.171875,
+          "right": 1216,
+          "bottom": 877.171875,
+          "left": 304
+        },
+        "textRects": [
+          {
+            "top": 829.171875,
+            "right": 484,
+            "bottom": 868.171875,
+            "left": 304,
+            "width": 180,
+            "height": 39
+          },
+          {
+            "top": 828.171875,
+            "right": 352.359375,
+            "bottom": 844.171875,
+            "left": 304,
+            "width": 48.359375,
+            "height": 16
+          },
+          {
+            "top": 829.171875,
+            "right": 1216,
+            "bottom": 868.171875,
+            "left": 536,
+            "width": 680,
+            "height": 39
+          },
+          {
+            "top": 830.171875,
+            "right": 1175.609375,
+            "bottom": 847.171875,
+            "left": 536,
+            "width": 639.609375,
+            "height": 17
+          },
+          {
+            "top": 849.671875,
+            "right": 1035.203125,
+            "bottom": 866.671875,
+            "left": 536,
+            "width": 499.203125,
+            "height": 17
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "tl-kv__key",
+        "text": "Identifier",
+        "rect": {
+          "x": 304,
+          "y": 829.171875,
+          "width": 180,
+          "height": 39,
+          "top": 829.171875,
+          "right": 484,
+          "bottom": 868.171875,
+          "left": 304
+        },
+        "textRects": [
+          {
+            "top": 828.171875,
+            "right": 352.359375,
+            "bottom": 844.171875,
+            "left": 304,
+            "width": 48.359375,
+            "height": 16
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "14.4px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "tl-kv__value",
+        "text": "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.",
+        "rect": {
+          "x": 536,
+          "y": 829.171875,
+          "width": 680,
+          "height": 39,
+          "top": 829.171875,
+          "right": 1216,
+          "bottom": 868.171875,
+          "left": 536
+        },
+        "textRects": [
+          {
+            "top": 830.171875,
+            "right": 1175.609375,
+            "bottom": 847.171875,
+            "left": 536,
+            "width": 639.609375,
+            "height": 17
+          },
+          {
+            "top": 849.671875,
+            "right": 1035.203125,
+            "bottom": 866.671875,
+            "left": 536,
+            "width": 499.203125,
+            "height": 17
+          },
+          {
+            "top": 830.171875,
+            "right": 1175.609375,
+            "bottom": 847.171875,
+            "left": 536,
+            "width": 639.609375,
+            "height": 17
+          },
+          {
+            "top": 849.671875,
+            "right": 1035.203125,
+            "bottom": 866.671875,
+            "left": 536,
+            "width": 499.203125,
+            "height": 17
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline IBM Plex Mono\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", monospace",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "14.4px",
+          "overflowWrap": "anywhere",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "",
+        "text": "Audit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.",
+        "rect": {
+          "x": 536,
+          "y": 830.171875,
+          "width": 639.609375,
+          "height": 36.5,
+          "top": 830.171875,
+          "right": 1175.609375,
+          "bottom": 866.671875,
+          "left": 536
+        },
+        "textRects": [
+          {
+            "top": 830.171875,
+            "right": 1175.609375,
+            "bottom": 847.171875,
+            "left": 536,
+            "width": 639.609375,
+            "height": 17
+          },
+          {
+            "top": 849.671875,
+            "right": 1035.203125,
+            "bottom": 866.671875,
+            "left": 536,
+            "width": 499.203125,
+            "height": 17
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline IBM Plex Mono\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", monospace",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "19.5px",
+          "overflowWrap": "anywhere",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "tl-code ",
+        "text": "Threadline.OperatorSurface.UI.Display.badge/1",
+        "rect": {
+          "x": 304,
+          "y": 877.171875,
+          "width": 912,
+          "height": 19.5,
+          "top": 877.171875,
+          "right": 1216,
+          "bottom": 896.671875,
+          "left": 304
+        },
+        "textRects": [
+          {
+            "top": 878.171875,
+            "right": 655,
+            "bottom": 895.171875,
+            "left": 304,
+            "width": 351,
+            "height": 17
+          },
+          {
+            "top": 878.171875,
+            "right": 655,
+            "bottom": 895.171875,
+            "left": 304,
+            "width": 351,
+            "height": 17
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline IBM Plex Mono\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", monospace",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "19.5px",
+          "overflowWrap": "anywhere",
+          "textOverflow": "clip",
+          "whiteSpace": "pre-wrap",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "dark",
+        "className": "",
+        "text": "Threadline.OperatorSurface.UI.Display.badge/1",
+        "rect": {
+          "x": 304,
+          "y": 878.171875,
+          "width": 351,
+          "height": 17,
+          "top": 878.171875,
+          "right": 655,
+          "bottom": 895.171875,
+          "left": 304
+        },
+        "textRects": [
+          {
+            "top": 878.171875,
+            "right": 655,
+            "bottom": 895.171875,
+            "left": 304,
+            "width": 351,
+            "height": 17
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline IBM Plex Mono\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", monospace",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "19.5px",
+          "overflowWrap": "anywhere",
+          "textOverflow": "clip",
+          "whiteSpace": "pre-wrap",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-alert tl-alert--info",
+        "text": "Audit history is available for this workspace.",
+        "rect": {
+          "x": 304,
+          "y": 924.671875,
+          "width": 912,
+          "height": 40.390625,
+          "top": 924.671875,
+          "right": 1216,
+          "bottom": 965.0625,
+          "left": 304
+        },
+        "textRects": [
+          {
+            "top": 936.671875,
+            "right": 561.03125,
+            "bottom": 952.671875,
+            "left": 321,
+            "width": 240.03125,
+            "height": 16
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "14.4px",
+          "overflowWrap": "anywhere",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Managed headless browser chrome zoom is not observable; only CSS zoom and visualViewport scale are recorded.",
+    "Embedded font byte equality does not establish glyph coverage outside the approved Latin subset."
+  ]
+}

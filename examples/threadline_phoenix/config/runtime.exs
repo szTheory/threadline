@@ -20,8 +20,10 @@ if System.get_env("PHX_SERVER") do
   config :threadline_phoenix, ThreadlinePhoenixWeb.Endpoint, server: true
 end
 
+# Threadline's own default, deliberately not Phoenix's 4000-4002, so it can run
+# next to other Phoenix projects. The demo container sets PORT=4000 itself.
 config :threadline_phoenix, ThreadlinePhoenixWeb.Endpoint,
-  http: [port: String.to_integer(System.get_env("PORT", "4000"))]
+  http: [port: String.to_integer(System.get_env("PORT", "4740"))]
 
 if System.get_env("THREADLINE_E2E") == "1" do
   config :threadline_phoenix, Oban, plugins: false, queues: false, testing: :manual

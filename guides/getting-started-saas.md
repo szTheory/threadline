@@ -337,8 +337,8 @@ session bridge and carries the returned `ActorRef` into LiveView automatically.
 No extra manual plug is required for the normal `/audit` recipe.
 
 The canonical first-hour recipe is still admin first, but the runnable example
-also proves the stronger shared-operator shape: admins get the full surface,
-support operators return an opaque host-owned scope such as
+also proves the shared support-access pattern: admins get the full surface,
+support staff return an opaque host-owned scope such as
 `%{access: :support_read_only, organization_id: "org_123"}` from
 `authorize_fn`, and `scope_query_fn` narrows timeline, actor, transaction,
 row-history, and as-of queries to that scope. `export_authorize_fn` keeps
@@ -350,7 +350,7 @@ securely without needing multiple router scopes.
 cross a separate HTTP auth boundary and deny with plain-text `403` when
 authorization fails. Coverage and policy views are separate admin/global
 surfaces; gate them with `coverage_authorize_fn` and `policy_authorize_fn`, and
-let the built-in unsupported state point operators to `mix
+let the built-in unsupported state point support teams to `mix
 threadline.health.coverage` or `mix threadline.policy.show` when needed.
 
 Mounted `/audit/evidence` is separately gated via `evidence_authorize_fn`.

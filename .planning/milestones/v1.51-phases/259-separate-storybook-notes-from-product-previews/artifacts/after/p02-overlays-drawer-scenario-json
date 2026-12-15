@@ -1,0 +1,44 @@
+{
+  "route": "/dev/storybook/overlays/drawer",
+  "fixtureMarker": "Open audit filters",
+  "initialState": {
+    "openPanels": 0,
+    "trigger": "Open audit filters"
+  },
+  "nativeDocumentation": {
+    "purpose": {
+      "text": "Audit action filter drawer",
+      "count": 1,
+      "outsideThreadlineTheme": true
+    },
+    "docBody": {
+      "text": "This example uses the representative audit action value ticket.reopened.\n\nMounted route filtering remains with the host activity screen. Apply filters and Cancel only close this preview; they do not filter host data or establish mounted focus behavior.",
+      "count": 1,
+      "outsideThreadlineTheme": true
+    },
+    "variation": {
+      "text": "Open the drawer to inspect the production filter field and local close controls.",
+      "count": 1,
+      "outsideThreadlineTheme": true
+    },
+    "note": {
+      "text": "Apply filters and Cancel only close this preview; they do not filter host data or establish mounted focus behavior.",
+      "count": 1,
+      "outsideThreadlineTheme": true
+    }
+  },
+  "openedState": {
+    "title": "Audit filter drawer",
+    "action": "ticket.reopened",
+    "visibleLayers": 1,
+    "route": "http://127.0.0.1:4002/dev/storybook/overlays/drawer"
+  },
+  "closePaths": {
+    "applyFilters": {
+      "closed": true,
+      "routeUnchanged": true
+    }
+  },
+  "shellScreenshot": ".planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p02-overlays-drawer-shell-preview-after-png",
+  "openScreenshot": ".planning/phases/259-separate-storybook-notes-from-product-previews/artifacts/after/p02-overlays-drawer-open-after-png"
+}

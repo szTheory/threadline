@@ -49,11 +49,11 @@ test.describe("operator evidence and exports mobile UAT", () => {
     await expect(page.getByRole("heading", { name: "Exports" })).toBeVisible();
 
     const exportJobs = page.getByTestId("export-jobs");
-    for (const heading of ["Ready to hand off", "Preparing", "Needs attention", "Unavailable"]) {
+    for (const heading of ["Ready to download", "Preparing", "Needs attention", "Unavailable"]) {
       await expect(exportJobs.getByRole("heading", { name: heading, exact: true })).toBeVisible();
     }
 
-    const readyGroup = page.locator(".tl-job-group", { hasText: "Ready to hand off" });
+    const readyGroup = page.locator(".tl-job-group", { hasText: "Ready to download" });
     await expect(
       readyGroup.getByRole("link", { name: "Download export" }).first(),
     ).toBeVisible();
@@ -64,8 +64,8 @@ test.describe("operator evidence and exports mobile UAT", () => {
     }
 
     await expect(page.getByText(/Queued|Processing/).first()).toBeVisible();
-    await expect(page.getByText("Export failed.").first()).toBeVisible();
-    await expect(page.getByRole("link", { name: "Reopen source search" }).first()).toBeVisible();
+    await expect(page.getByText("Failed", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /Timeline export for/ }).first()).toBeVisible();
     // Anchored to the canonical rendered literal (export_status_live.ex:489,
     // "Export expired") — plan 198-25 fixed the "Expired" -> "Export expired"
     // product copy, which this partial-capital-E regex no longer matched.
@@ -83,8 +83,8 @@ test.describe("operator evidence and exports mobile UAT", () => {
   test("retention dense state keeps context before destructive prune and targetable failures", async ({
     page,
   }, testInfo) => {
-    await page.goto("/audit/policy/retention");
-    await expect(page.getByRole("heading", { name: "Retention window" })).toBeVisible();
+    await page.goto("/audit/policy/retention/new");
+    await expect(page.getByRole("heading", { name: "Start a cleanup" })).toBeVisible();
     if (process.env.THREADLINE_PHASE253_CONTROLLED_CLIPBOARD === "1") {
       const input = await page.evaluate(() => ({ width: innerWidth, height: innerHeight, touchPoints: navigator.maxTouchPoints, noHover: matchMedia("(hover: none)").matches, clock: new Date().toISOString() }));
       expect(input).toMatchObject({ width: 375, height: 900, noHover: true });
@@ -94,11 +94,11 @@ test.describe("operator evidence and exports mobile UAT", () => {
 
 
     const summary = await box(page.getByTestId("retention-scope"));
-    await expect(page.getByTestId("retention-scope")).toContainText("The current operator or tenant scope does not limit this prune");
-    const prune = await box(page.getByRole("button", { name: "Preview retention", exact: true }));
+    await expect(page.getByTestId("retention-scope")).toContainText("for all tenants");
+    const prune = await box(page.getByRole("button", { name: "Estimate deletions", exact: true }));
     expect(summary.y).toBeLessThan(prune.y);
 
-    const pruneButton = page.getByRole("button", { name: "Preview retention", exact: true });
+    const pruneButton = page.getByRole("button", { name: "Estimate deletions", exact: true });
     await expect(pruneButton).toHaveClass(/tl-button--secondary/);
     await expect(pruneButton).not.toHaveClass(/tl-button--danger/);
     await expect(pruneButton).not.toHaveAttribute("data-confirm", /./);
@@ -106,27 +106,23 @@ test.describe("operator evidence and exports mobile UAT", () => {
     await page.getByRole("button", { name: "Review and confirm", exact: true }).tap();
     const modal = page.locator("#prune-confirm");
     await expect(
-      modal.getByRole("heading", { name: "Prune retained audit data?" }),
+      modal.getByRole("heading", { name: "Permanently delete old audit history?" }),
     ).toBeVisible();
     await expect(modal).toContainText(
-      "removes AuditChange rows strictly older than the policy cutoff",
+      "permanently deletes audit changes older than the policy cutoff",
     );
     await expect(
-      modal.getByRole("button", { name: "Prune now" }),
+      modal.getByRole("button", { name: "Permanently delete" }),
     ).toBeVisible();
     await expect(
       modal.getByText("Type the policy name “default” to confirm"),
     ).toBeVisible();
     await modal.getByRole("button", { name: "Keep audit data" }).tap();
-    await expect(pruneButton).toBeFocused();
+    await expect(page.getByRole("button", { name: "Review and confirm", exact: true })).toBeFocused();
 
-    const failureMetric = page.locator(".tl-card--metric", { hasText: "Failures" });
-    const failureLink = failureMetric.getByRole("link");
-    await expect(failureLink).toBeVisible();
-    const href = await failureLink.getAttribute("href");
-    expect(href).toMatch(/^#runs-/);
-
-    const failedRow = page.locator(href!);
+    await page.goto("/audit/policy/retention");
+    await expect(page.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
+    const failedRow = page.getByTestId("retention-runs-table").locator('tr[data-status="failed"]').first();
     await expect(failedRow).toBeVisible();
     await expect(failedRow).toContainText("Failed");
 
@@ -135,7 +131,6 @@ test.describe("operator evidence and exports mobile UAT", () => {
     const rowBox = await box(failedRow);
     expect(chipBox.width).toBeLessThan(rowBox.width);
     await expect(failedRow.getByText("No deletion count recorded", { exact: true })).toBeVisible();
-    await expect(failedRow.getByText("No duration recorded", { exact: true })).toBeVisible();
     await expect(failedRow).not.toContainText("No rows deleted");
     await expectNoHorizontalOverflow(page);
   });
@@ -143,9 +138,7 @@ test.describe("operator evidence and exports mobile UAT", () => {
   test("evidence and redaction dense states keep evidence/status owners readable", async ({ page }) => {
     await page.goto("/audit/evidence");
     await expect(page.getByRole("heading", { name: "Evidence", exact: true })).toBeVisible();
-    // Density (196-06): the latest-mode lede prose was removed; the "Latest projection"
-    // Mode chip in the Evidence scope card is the stable projection-semantics anchor.
-    await expect(page.getByText("Latest projection").first()).toBeVisible();
+    await expect(page.locator(".tl-evidence__record").first()).toBeVisible();
 
     const firstEvidenceCard = page.locator(".tl-record-card").first();
     const verdictLocator = firstEvidenceCard.locator(".tl-chip").first();

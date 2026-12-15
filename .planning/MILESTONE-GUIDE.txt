@@ -2,7 +2,7 @@ THREADLINE MILESTONE GUIDE
 Reusable intent for choosing, delivering, and closing future milestones
 
 Adopted: 2026-09-25 (after v1.41 close and the 0.10.2 release)
-Revised: 2026-10-29 (after v1.47 closeout; earlier revision 2026-10-11 after v1.46). Folded in the maintainer's new
+Revised: 2026-11-20 (after v1.53 closeout; prior revision 2026-10-29 after v1.47 closeout). Folded in the maintainer's new
 boilerplate lines: no dependabot-only milestones, CI DX, tautological
 tests, a performance baseline and ratchet, circular dependencies,
 JTBD/GOV.UK docs voice, and scanning for blind spots.
@@ -149,6 +149,16 @@ findings. v1.46 is a planning milestone, not a Hex release. No successor is
 selected; use §6 to re-derive the baseline before selecting work. Another broad
 operator-UI milestone is not the default.
 
+Post-v1.49 direction (2026-11-16): the maintainer has now explicitly authorized
+a continuing operator-UI program across several or many milestones, with
+end-of-milestone feedback and bounded `$gsd-quick` cleanup between slices.
+This owner decision supersedes the older default-hold wording above for UI
+continuation. v1.49 completed the first Storybook-led investigation slice; v1.50
+continues with a trustworthy, brand-correct Storybook preview and one additional
+supported JTBD from the route/job inventory. This does not imply that the whole
+catalog or brand work is complete. The live ranking and conditions remain in
+`.planning/MILESTONE-ARC.md`.
+
 This replaces the older "hold without adopter signal" posture in one
 respect. A quality milestone is allowed without adopter signal when it
 fixes evidence-backed defects or measurable risk: correctness, security,
@@ -203,14 +213,39 @@ done earlier, stop earlier.
 
 7. ROADMAP HORIZONS (provisional; refresh at every close)
 
-Current at v1.48 setup (2026-11-10): the maintainer approved Threadline Admin:
+Historical baseline at v1.48 setup (2026-11-10): the maintainer approved Threadline Admin:
 brand and complete journeys, Phases 248-253, using PhoenixStorybook with Phoenix
 LiveView/HEEx now. Fablebook is a later readiness/adoption decision, not a new
 milestone dependency. The signed-off brand source is brand/BRAND.md and brand.json.
 The approved mount correction and current #61/#90 proof/security gates belong to
 the baseline phase; the broader foundation queue stays separate and unwaived.
-Published package remains 1.1.0. ROADMAP.md is the current execution structure;
-older future-version forecasts below are historical, not a competing active plan.
+The package was 1.1.0 at that time. This snapshot is historical; current release
+and milestone status is recorded below and in PROJECT.md.
+
+Current at v1.57 close (2026-12-08): Evidence review is complete and archived
+locally. Phase 270 passed all six requirements, its scoped Nyquist map and planned
+threat mitigations are complete, and the milestone audit found no requirement,
+integration, or flow gaps. The audit carries four non-blocking owner/evidence
+limits; only one selected browser owner was run. Threadline 1.2.0 remains the
+latest Hex release observed by the selection evidence; this closeout did not
+refresh hosted CI or remote release state. Continue the approved multi-milestone
+operator-UI program through bounded user-job slices after the maintainer reviews
+the live Storybook. No successor is selected yet. Use the canonical journey
+inventory as the only route/job/state/fixture/proof ledger, and review production
+components, groups, screen states, and whole task flows together. Apply Impeccable
+craft and the approved brand at each level; reuse shared components and meaningful
+variants, remove impossible actions, and check hierarchy, spacing, alignment,
+affordance, realistic data, and domain language. PhoenixStorybook remains the live
+visual iteration surface; keep actual navigation, authorization, query, and database
+claims with mounted owners. Maintainer review is design steering, not routine manual
+UAT. Evidence review used the existing production route and local synthetic snapshot;
+that fixture does not establish a real retention purge. Fablebook examples may inspire realistic adopter scenarios, but do not treat
+them as white-label targets or rename tenant fixtures without a job-level benefit.
+Keep normal fictional business data separate from sensitive-data stress cases; make
+no compliance claims. See the current [ranked arc](MILESTONE-ARC.md).
+
+ROADMAP.md is the current execution structure; older future-version forecasts below
+are historical, not a competing active plan.
 
 
 This section is the canonical scope sketch per rung. MILESTONE-ARC.md holds
@@ -320,6 +355,9 @@ MID (signal-gated, after 1.0.0):
     approved refinement tranche; further broad UI scope requires fresh
     evidence. The paid critic loop is retired; restore from tag
     `archive/ui-critic-loop` (v1.47 Phase 246). UI carry items live in SEED-008.
+    The 2026-11-16 maintainer direction now selects a continuing, bounded UI
+    sequence; see the current milestone arc. Keep each milestone focused and
+    retain the review → quick-cleanup → next-slice loop.
   - SEED-005 reconnect banner: closed, shipped (v1.47 Phase 246).
 
 LONG (only on sustained demand, clear ownership, bounded support cost):
@@ -371,6 +409,10 @@ list forward.
   observed behavior, disposition, acceptance evidence. Separate fact,
   inference, and proposal. Do not rewrite historical receipts to look
   cleaner.
+- Separate test setup failure from product behavior, but never infer a fresh
+  attempt from a failed setup when the owner has an explicit run cap. Use only
+  the minimal authorized fixture needed to exercise the selected path, and
+  state clearly what synthetic data does not prove.
 
 
 9. CI/CD ECONOMY
@@ -394,6 +436,19 @@ list forward.
   proofs across lanes, and guard tests that no longer catch anything.
 - Shift-left onto CI only when a check has recurring value. One-shot probes
   run locally and are recorded as evidence.
+- Before a hosted run, perform cheap consistency checks and the strongest
+  practical local checks for the changed owners. Use `act` only for a concrete
+  reproducible workflow question; keep hosted checks authoritative where runner,
+  services, secrets, GitHub context, artifacts, browser or release behavior differ.
+- After CI or release/CD, inspect measured durations and the critical path for
+  low-risk duplicate work and bottlenecks. Preserve proof quality and record
+  before/after timings for any claimed improvement. Keep this policy and its
+  local `act` guidance discoverable in
+  `.planning/conventions/research-verification-and-efficiency.md` and
+  `CONTRIBUTING.md`.
+- Name and bound task-owned processes, temporary data and Docker resources;
+  clean them up after use. Inspect Docker labels and mounts, remove only resources
+  owned by the task, and leave shared databases/volumes and other projects alone.
 
 
 9a. PERFORMANCE AND ARCHITECTURE
@@ -426,6 +481,10 @@ decisions, batched once at the end of a step.
 
 11. RELEASE AND TIDY CLOSEOUT
 
+- Apply §9 and the standing verification/efficiency policy to release/CD too:
+  run cheap local checks before hosted publishing gates, keep required hosted
+  checks authoritative, inspect measured waits and setup after each release run,
+  and preserve explicit secret/spend/publish approval boundaries.
 - Release aggressively when it is warranted. Any releasable fix, feat, or
   perf commit landed on main should ship through release-please promptly.
   Do not force empty or cosmetic releases. Ideally every milestone ends with

@@ -70,10 +70,8 @@ test("opens an authorized transaction with separate action and row evidence", as
     correlation_id: correlation,
   });
   await page.goto(`/audit/timeline?${fromTo.toString()}`);
-  const matchingRow = page
-    .getByTestId("timeline-row")
-    .filter({ has: page.locator(`[data-tl-copy="${correlation}"]`) })
-    .first();
+  const matchingRow = page.getByTestId("timeline-row");
+  await expect(matchingRow).toHaveCount(1);
   await expect(matchingRow).toBeVisible();
   await matchingRow.getByTestId("transaction-link").click();
 
@@ -82,6 +80,10 @@ test("opens an authorized transaction with separate action and row evidence", as
   await expect(page.locator("[data-phx-main].phx-connected")).toBeVisible();
   await expect(page.getByText("Action actor", { exact: true })).toBeVisible();
   await expect(page.getByText("Request ID", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy request or job ID" })).toHaveAttribute(
+    "data-tl-copy",
+    correlation,
+  );
   await expect(
     page.locator(`.tl-secondary-ref[data-tl-copy="request-${suffix}"]`),
   ).toBeVisible();
@@ -96,17 +98,19 @@ test("opens an authorized transaction with separate action and row evidence", as
   await fullTitle.focus();
   await page.keyboard.press("Enter");
   await expect(change.getByText(longTitle, { exact: true })).toBeVisible();
-  await expect(
-    page.getByText("Show full exact captured time", { exact: true }),
-  ).toBeVisible();
-  const exactTime = page.getByText("Show full exact captured time", { exact: true });
-  await exactTime.focus();
+  const summary = page.getByRole("region", { name: "Transaction summary" });
+  const timestamp = summary.getByRole("button", { name: /^Copy exact captured time/ });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await timestamp.focus();
+  const exactTime = await timestamp.locator("time").getAttribute("datetime");
+  expect(exactTime).toMatch(/Z$/);
+  await expect(summary.getByRole("tooltip")).toHaveText(exactTime!);
   await page.keyboard.press("Enter");
-  await expect(exactTime.locator("xpath=..").locator("code")).toContainText(/Z$/);
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(exactTime);
 
   const transactionId = new URL(page.url()).pathname.split("/").pop();
   await expect(
-    page.locator(`.tl-detail-header code[data-tl-copy="${transactionId}"]`),
+    summary.locator(`code[data-tl-copy="${transactionId}"]`),
   ).toHaveAttribute("data-tl-copy", transactionId!);
 
   const nextFilter = new URLSearchParams({
@@ -116,19 +120,21 @@ test("opens an authorized transaction with separate action and row evidence", as
     correlation_id: nextCorrelation,
   });
   await page.goto(`/audit/timeline?${nextFilter.toString()}`);
-  const nextRow = page
-    .getByTestId("timeline-row")
-    .filter({ has: page.locator(`[data-tl-copy="${nextCorrelation}"]`) })
-    .first();
+  const nextRow = page.getByTestId("timeline-row");
+  await expect(nextRow).toHaveCount(1);
   await expect(nextRow).toBeVisible();
   await nextRow.getByTestId("transaction-link").click();
   await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+$/);
+  await expect(page.getByRole("button", { name: "Copy request or job ID" })).toHaveAttribute(
+    "data-tl-copy",
+    nextCorrelation,
+  );
   await expect(page.getByTestId("transaction-change-row")).toContainText(nextSlug);
   await expect(page.getByTestId("transaction-change-row")).not.toContainText(slug);
 });
 
 for (const viewport of responsiveCases) {
-  test(`reflows Home and complete transaction evidence at ${viewport.name}`, async ({ page }) => {
+  test(`reflows the Timeline landing and complete transaction evidence at ${viewport.name}`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await login(page);
 
@@ -160,24 +166,14 @@ for (const viewport of responsiveCases) {
     expect(control.status()).toBe(201);
 
     await page.goto("/audit");
-    const primaryCard = page.locator(".tl-home__card--primary");
-    const earnedLookups = page.locator(".tl-home__earned-flow");
-    await expect(primaryCard).toBeVisible();
-    await expect
-      .poll(() => page.locator(".tl-home__headline").evaluate((heading) => getComputedStyle(heading).fontSize))
-      .toBe("28px");
-    await expect(primaryCard.getByRole("heading", { name: "Find what changed", exact: true })).toBeVisible();
-    await expect(primaryCard.getByRole("link", { name: "Open the timeline", exact: true })).toBeVisible();
-    const primaryPrecedesLookups = await page.locator(".tl-home").evaluate((home) => {
-      const primary = home.querySelector(".tl-home__card--primary");
-      const lookups = home.querySelector(".tl-home__earned-flow");
-      return Boolean(
-        primary &&
-          lookups &&
-          (primary.compareDocumentPosition(lookups) & Node.DOCUMENT_POSITION_FOLLOWING),
-      );
-    });
-    expect(primaryPrecedesLookups).toBe(true);
+    await expect(page.getByRole("heading", { name: "Timeline", exact: true })).toBeVisible();
+    const timelineFilters = page.locator("#timeline-filters");
+    const applyButton = timelineFilters.getByRole("button", { name: "Apply", exact: true });
+    const recordLookup = page.locator(".tl-timeline-record-lookup");
+    const recordLookupSummary = recordLookup.locator("summary");
+    await expect(timelineFilters).toBeVisible();
+    await expect(recordLookupSummary).toHaveText("Look up a record");
+    await expect(recordLookup).toBeVisible();
 
     const paperAndInk = await page.locator(".threadline-ui").evaluate((shell) => {
       const styles = getComputedStyle(shell);
@@ -188,25 +184,37 @@ for (const viewport of responsiveCases) {
     });
     expect(paperAndInk.paper).toMatch(/^#[0-9a-f]{6}$/i);
     expect(paperAndInk.ink).toMatch(/^#[0-9a-f]{6}$/i);
-    const homeButtonStyle = await primaryCard
-      .getByRole("link", { name: "Open the timeline", exact: true })
-      .evaluate((button) => {
-        const styles = getComputedStyle(button);
-        return { fontSize: parseFloat(styles.fontSize), minHeight: parseFloat(styles.minHeight) };
-      });
-    expect(homeButtonStyle.fontSize).toBeGreaterThanOrEqual(14);
-    expect(homeButtonStyle.minHeight).toBeGreaterThanOrEqual(40);
+    const applyButtonStyle = await applyButton.evaluate((button) => {
+      const styles = getComputedStyle(button);
+      return { fontSize: parseFloat(styles.fontSize), minHeight: parseFloat(styles.minHeight) };
+    });
+    expect(applyButtonStyle.fontSize).toBeGreaterThanOrEqual(14);
+    expect(applyButtonStyle.minHeight).toBeGreaterThanOrEqual(40);
     await expectNoHorizontalOverflow(page);
-    await expectInsideViewport(primaryCard.getByRole("link", { name: "Open the timeline", exact: true }), viewport.width);
+    await expectInsideViewport(applyButton, viewport.width);
     if (viewport.height === 420) {
-      const homeControls = [
-        page.getByLabel("Table", { exact: true }),
-        page.getByLabel("Record id", { exact: true }),
-        page.getByRole("button", { name: "Open row history", exact: true }),
-        page.getByLabel("Correlation id", { exact: true }),
-        page.getByRole("button", { name: "Open the timeline", exact: true }),
+      await recordLookupSummary.click();
+      const recordForm = page.locator("#tl-record-lookup");
+      const timelineControls = [
+        timelineFilters.getByLabel("Table", { exact: true }),
+        timelineFilters.getByLabel("Actor kind", { exact: true }),
+        timelineFilters.getByLabel("Actor ID", { exact: true }),
+        applyButton,
+        recordForm.getByLabel("Table", { exact: true }),
+        recordForm.getByLabel("Record id", { exact: true }),
+        recordForm.getByRole("button", { name: "Open record history", exact: true }),
       ];
-      for (const controlLocator of homeControls) {
+      for (const controlLocator of timelineControls) {
+        await controlLocator.focus();
+        await expect(controlLocator).toBeInViewport();
+      }
+      const more = timelineFilters.locator(".tl-timeline-more-filters");
+      await more.locator("summary").click();
+      for (const controlLocator of [
+        more.getByLabel("Request or job ID", { exact: true }),
+        more.getByLabel("Schema", { exact: true }),
+        applyButton,
+      ]) {
         await controlLocator.focus();
         await expect(controlLocator).toBeInViewport();
       }
@@ -220,19 +228,21 @@ for (const viewport of responsiveCases) {
     });
     await page.goto(`/audit/timeline?${search.toString()}`);
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    const targetRow = page.getByTestId("timeline-row").filter({
-      has: page.locator(`[data-tl-copy="${correlation}"]`),
-    });
-    const boundaryControlRow = page.getByTestId("timeline-row").filter({
-      has: page.locator(`[data-tl-copy="${controlCorrelation}"]`),
-    });
+    const targetRow = page.getByTestId("timeline-row");
     await expect(targetRow).toHaveCount(1);
     await expect(targetRow).toBeVisible();
-    await expect(boundaryControlRow).toHaveCount(0);
+    await expect(targetRow.locator(".tl-change__table")).toHaveText("posts");
+    await expect(targetRow).not.toContainText(correlation);
     await targetRow.getByTestId("transaction-link").click();
 
     await expect(page.getByRole("heading", { name: "Transaction", exact: true })).toBeVisible();
     await expect(page.locator("[data-phx-main].phx-connected")).toBeVisible();
+    const metadata = page.getByRole("region", { name: "Transaction summary" });
+    await expect(metadata.locator('[aria-label="Copy request or job ID"]')).toHaveAttribute(
+      "data-tl-copy",
+      correlation,
+    );
+    await expect(metadata.locator(`[data-tl-copy="${controlCorrelation}"]`)).toHaveCount(0);
     const change = page.getByTestId("transaction-change-row");
     await expect(change).toHaveCount(1);
     await expect(change).toBeVisible();
@@ -246,7 +256,7 @@ for (const viewport of responsiveCases) {
     await expect(valueCells).toHaveCount(1);
     const after = valueCells.first();
     await expect(titleField.getByText("Before", { exact: true }), "an INSERT has no prior value axis").toHaveCount(0);
-    await expect(after.getByText("After", { exact: true })).toBeVisible();
+    await expect(after.getByText("After", { exact: true }), "an INSERT needs no comparison label").toHaveCount(0);
     const fullValue = after.getByText("Show full title after value", { exact: true });
     await fullValue.focus();
     await expect(fullValue).toBeInViewport();
@@ -254,23 +264,17 @@ for (const viewport of responsiveCases) {
     await fullValue.press("Enter");
     await expect(after.getByText(longTitle, { exact: true })).toBeVisible();
     await expect(change).not.toContainText(controlSlug);
-    const compactTargets = await change.locator(".tl-button--compact").evaluateAll((controls) =>
+    const compactTargets = await after.getByRole("button", { name: "Copy title after value" }).evaluateAll((controls) =>
       controls.map((control) => {
         const { width, height } = control.getBoundingClientRect();
-        return { width, height, fontSize: parseFloat(getComputedStyle(control).fontSize), copyLabel: control.matches(".tl-copy") };
+        return { width, height };
       }),
     );
     expect(compactTargets.length).toBeGreaterThan(0);
     for (const target of compactTargets) {
-      expect(target.width, "compact action target width").toBeGreaterThanOrEqual(40);
-      expect(target.height, "compact action target height").toBeGreaterThanOrEqual(40);
-      if (target.copyLabel) expect(target.fontSize, "compact copy label size").toBe(12);
-      else expect(target.fontSize, "interactive action text size").toBeGreaterThanOrEqual(14);
+      expect(target.width, "inline copy target width").toBeGreaterThanOrEqual(24);
+      expect(target.height, "inline copy target height").toBeGreaterThanOrEqual(24);
     }
-    const axisFontSize = await after.getByText("After", { exact: true }).evaluate((label) =>
-      parseFloat(getComputedStyle(label).fontSize),
-    );
-    expect(axisFontSize, "Before/After labels use the compact label role").toBe(12);
     await expectNoHorizontalOverflow(page);
 
     const disclosureValue = after.locator("code.tl-value__full");
@@ -308,7 +312,7 @@ for (const viewport of responsiveCases) {
       has: page.locator(".tl-change__table").filter({ hasText: /^ticket_replies$/ }),
     });
     await expect(ticketChange).toHaveCount(1);
-    await expect(ticketChange.locator(".tl-change__op")).toHaveText("UPDATE");
+    await expect(ticketChange.locator(".tl-change__heading")).toHaveText("Updated ticket_replies");
     const statusField = ticketChange.locator(".tl-diff__row").filter({
       has: page.locator(".tl-change__field-name").filter({ hasText: /^body$/ }),
     });
@@ -322,12 +326,8 @@ for (const viewport of responsiveCases) {
     await expect(afterCell.getByText("Updated reply — issue resolved.", { exact: true })).toBeVisible();
     const beforeBox = (await beforeCell.boundingBox())!;
     const afterBox = (await afterCell.boundingBox())!;
-    if (viewport.width >= 768) {
-      expect(Math.abs(beforeBox.y - afterBox.y), "wide values share one row").toBeLessThanOrEqual(1);
-      expect(afterBox.x, "After follows Before horizontally").toBeGreaterThanOrEqual(beforeBox.x + beforeBox.width);
-    } else {
-      expect(afterBox.y, "narrow values stack vertically").toBeGreaterThanOrEqual(beforeBox.y + beforeBox.height);
-    }
+    expect(afterBox.y, "After follows Before vertically").toBeGreaterThanOrEqual(beforeBox.y + beforeBox.height);
+    expect(Math.abs(beforeBox.x - afterBox.x), "Before and After align").toBeLessThanOrEqual(1);
     await expectNoHorizontalOverflow(page);
   });
 }

@@ -1,0 +1,685 @@
+{
+  "route": "/audit/coverage?schema=public",
+  "observations": [
+    {
+      "viewport": {
+        "width": 375,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 375,
+        "scrollWidth": 375,
+        "scrollHeight": 3264,
+        "horizontalOverflow": 0
+      },
+      "theme": [
+        "dark"
+      ],
+      "verdict": {
+        "label": "Selected schema readiness",
+        "className": "tl-coverage-verdict tl-coverage-verdict--not-ready",
+        "text": "Not ready Not ready for public: 8 tables need capture. Covered 6 Needs capture 8 Expected gaps 1 Fix rows marked Not audited, apply the migration, run mix threadline.verify_coverage, then refresh.",
+        "rect": {
+          "x": 8,
+          "y": 352.5625,
+          "width": 359,
+          "height": 383.9375,
+          "top": 352.5625,
+          "right": 367,
+          "bottom": 736.5,
+          "left": 8
+        },
+        "status": {
+          "text": "Not ready",
+          "className": "tl-coverage-verdict__status tl-chip tl-chip--danger",
+          "rect": {
+            "x": 27,
+            "y": 369.5625,
+            "width": 84.25,
+            "height": 24.390625,
+            "top": 369.5625,
+            "right": 111.25,
+            "bottom": 393.953125,
+            "left": 27
+          }
+        },
+        "heading": {
+          "text": "Not ready for public: 8 tables need capture.",
+          "rect": {
+            "x": 27,
+            "y": 405.953125,
+            "width": 323,
+            "height": 67.1875,
+            "top": 405.953125,
+            "right": 350,
+            "bottom": 473.140625,
+            "left": 27
+          }
+        },
+        "counts": [
+          {
+            "label": "Covered",
+            "value": "6",
+            "rect": {
+              "x": 27,
+              "y": 485.140625,
+              "width": 120,
+              "height": 69.984375,
+              "top": 485.140625,
+              "right": 147,
+              "bottom": 555.125,
+              "left": 27
+            }
+          },
+          {
+            "label": "Needs capture",
+            "value": "8",
+            "rect": {
+              "x": 155,
+              "y": 485.140625,
+              "width": 120,
+              "height": 69.984375,
+              "top": 485.140625,
+              "right": 275,
+              "bottom": 555.125,
+              "left": 155
+            }
+          },
+          {
+            "label": "Expected gaps",
+            "value": "1",
+            "rect": {
+              "x": 27,
+              "y": 563.125,
+              "width": 120,
+              "height": 69.984375,
+              "top": 563.125,
+              "right": 147,
+              "bottom": 633.109375,
+              "left": 27
+            }
+          }
+        ],
+        "nextStep": {
+          "text": "Fix rows marked Not audited, apply the migration, run mix threadline.verify_coverage, then refresh.",
+          "rect": {
+            "x": 27,
+            "y": 645.109375,
+            "width": 323,
+            "height": 74.390625,
+            "top": 645.109375,
+            "right": 350,
+            "bottom": 719.5,
+            "left": 27
+          }
+        }
+      },
+      "verdictContentRectangles": [
+        {
+          "className": "tl-coverage-verdict tl-coverage-verdict--not-ready",
+          "text": "Not ready\nNot ready for public: 8 tables need capture.\nCovered\n6\nNeeds capture\n8\nExpected gaps\n1\n\nFix rows marked Not audited, apply the migration, run mix threadline.verify_covera",
+          "rect": {
+            "x": 8,
+            "y": 352.5625,
+            "width": 359,
+            "height": 383.9375,
+            "top": 352.5625,
+            "right": 367,
+            "bottom": 736.5,
+            "left": 8
+          },
+          "textRects": [
+            {
+              "top": 369.5625,
+              "right": 111.25,
+              "bottom": 393.953125,
+              "left": 27,
+              "width": 84.25,
+              "height": 24.390625
+            },
+            {
+              "top": 373.5625,
+              "right": 102.25,
+              "bottom": 389.5625,
+              "left": 46,
+              "width": 56.25,
+              "height": 16
+            },
+            {
+              "top": 405.953125,
+              "right": 350,
+              "bottom": 473.140625,
+              "left": 27,
+              "width": 323,
+              "height": 67.1875
+            },
+            {
+              "top": 403.953125,
+              "right": 325.96875,
+              "bottom": 439.953125,
+              "left": 27,
+              "width": 298.96875,
+              "height": 36
+            },
+            {
+              "top": 437.546875,
+              "right": 302.171875,
+              "bottom": 473.546875,
+              "left": 27,
+              "width": 275.171875,
+              "height": 36
+            },
+            {
+              "top": 485.140625,
+              "right": 350,
+              "bottom": 633.109375,
+              "left": 27,
+              "width": 323,
+              "height": 147.96875
+            },
+            {
+              "top": 493.140625,
+              "right": 87.984375,
+              "bottom": 509.140625,
+              "left": 40,
+              "width": 47.984375,
+              "height": 16
+            },
+            {
+              "top": 510.53125,
+              "right": 57.234375,
+              "bottom": 546.53125,
+              "left": 40,
+              "width": 17.234375,
+              "height": 36
+            },
+            {
+              "top": 493.140625,
+              "right": 252.375,
+              "bottom": 509.140625,
+              "left": 168,
+              "width": 84.375,
+              "height": 16
+            },
+            {
+              "top": 510.53125,
+              "right": 186.046875,
+              "bottom": 546.53125,
+              "left": 168,
+              "width": 18.046875,
+              "height": 36
+            },
+            {
+              "top": 571.125,
+              "right": 125.546875,
+              "bottom": 587.125,
+              "left": 40,
+              "width": 85.546875,
+              "height": 16
+            },
+            {
+              "top": 588.515625,
+              "right": 51.96875,
+              "bottom": 624.515625,
+              "left": 40,
+              "width": 11.96875,
+              "height": 36
+            },
+            {
+              "top": 645.109375,
+              "right": 350,
+              "bottom": 719.5,
+              "left": 27,
+              "width": 323,
+              "height": 74.390625
+            },
+            {
+              "top": 646.109375,
+              "right": 311.515625,
+              "bottom": 667.109375,
+              "left": 27,
+              "width": 284.515625,
+              "height": 21
+            },
+            {
+              "top": 670.90625,
+              "right": 157.546875,
+              "bottom": 691.90625,
+              "left": 27,
+              "width": 130.546875,
+              "height": 21
+            },
+            {
+              "top": 695.703125,
+              "right": 318.140625,
+              "bottom": 716.703125,
+              "left": 27,
+              "width": 291.140625,
+              "height": 21
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__status tl-chip tl-chip--danger",
+          "text": "Not ready",
+          "rect": {
+            "x": 27,
+            "y": 369.5625,
+            "width": 84.25,
+            "height": 24.390625,
+            "top": 369.5625,
+            "right": 111.25,
+            "bottom": 393.953125,
+            "left": 27
+          },
+          "textRects": [
+            {
+              "top": 373.5625,
+              "right": 102.25,
+              "bottom": 389.5625,
+              "left": 46,
+              "width": 56.25,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__title",
+          "text": "Not ready for public: 8 tables need capture.",
+          "rect": {
+            "x": 27,
+            "y": 405.953125,
+            "width": 323,
+            "height": 67.1875,
+            "top": 405.953125,
+            "right": 350,
+            "bottom": 473.140625,
+            "left": 27
+          },
+          "textRects": [
+            {
+              "top": 403.953125,
+              "right": 325.96875,
+              "bottom": 439.953125,
+              "left": 27,
+              "width": 298.96875,
+              "height": 36
+            },
+            {
+              "top": 437.546875,
+              "right": 302.171875,
+              "bottom": 473.546875,
+              "left": 27,
+              "width": 275.171875,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__next-step",
+          "text": "Fix rows marked Not audited, apply the migration, run mix threadline.verify_coverage, then refresh.",
+          "rect": {
+            "x": 27,
+            "y": 645.109375,
+            "width": 323,
+            "height": 74.390625,
+            "top": 645.109375,
+            "right": 350,
+            "bottom": 719.5,
+            "left": 27
+          },
+          "textRects": [
+            {
+              "top": 646.109375,
+              "right": 311.515625,
+              "bottom": 667.109375,
+              "left": 27,
+              "width": 284.515625,
+              "height": 21
+            },
+            {
+              "top": 670.90625,
+              "right": 157.546875,
+              "bottom": 691.90625,
+              "left": 27,
+              "width": 130.546875,
+              "height": 21
+            },
+            {
+              "top": 695.703125,
+              "right": 318.140625,
+              "bottom": 716.703125,
+              "left": 27,
+              "width": 291.140625,
+              "height": 21
+            }
+          ]
+        }
+      ],
+      "clipping": [],
+      "screenshot": ".planning/phases/258-present-coverage-readiness-with-honest-evidence/artifacts/after/p02-final-coverage-20261116-r8-coverage-mounted-375-png"
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 1280,
+        "scrollWidth": 1280,
+        "scrollHeight": 1451,
+        "horizontalOverflow": 0
+      },
+      "theme": [
+        "dark"
+      ],
+      "verdict": {
+        "label": "Selected schema readiness",
+        "className": "tl-coverage-verdict tl-coverage-verdict--not-ready",
+        "text": "Not ready Not ready for public: 8 tables need capture. Covered 6 Needs capture 8 Expected gaps 1 Fix rows marked Not audited, apply the migration, run mix threadline.verify_coverage, then refresh.",
+        "rect": {
+          "x": 264,
+          "y": 195.390625,
+          "width": 1000,
+          "height": 222.765625,
+          "top": 195.390625,
+          "right": 1264,
+          "bottom": 418.15625,
+          "left": 264
+        },
+        "status": {
+          "text": "Not ready",
+          "className": "tl-coverage-verdict__status tl-chip tl-chip--danger",
+          "rect": {
+            "x": 283,
+            "y": 212.390625,
+            "width": 84.25,
+            "height": 24.390625,
+            "top": 212.390625,
+            "right": 367.25,
+            "bottom": 236.78125,
+            "left": 283
+          }
+        },
+        "heading": {
+          "text": "Not ready for public: 8 tables need capture.",
+          "rect": {
+            "x": 283,
+            "y": 248.78125,
+            "width": 964,
+            "height": 33.59375,
+            "top": 248.78125,
+            "right": 1247,
+            "bottom": 282.375,
+            "left": 283
+          }
+        },
+        "counts": [
+          {
+            "label": "Covered",
+            "value": "6",
+            "rect": {
+              "x": 283,
+              "y": 294.375,
+              "width": 120,
+              "height": 69.984375,
+              "top": 294.375,
+              "right": 403,
+              "bottom": 364.359375,
+              "left": 283
+            }
+          },
+          {
+            "label": "Needs capture",
+            "value": "8",
+            "rect": {
+              "x": 411,
+              "y": 294.375,
+              "width": 120,
+              "height": 69.984375,
+              "top": 294.375,
+              "right": 531,
+              "bottom": 364.359375,
+              "left": 411
+            }
+          },
+          {
+            "label": "Expected gaps",
+            "value": "1",
+            "rect": {
+              "x": 539,
+              "y": 294.375,
+              "width": 120,
+              "height": 69.984375,
+              "top": 294.375,
+              "right": 659,
+              "bottom": 364.359375,
+              "left": 539
+            }
+          }
+        ],
+        "nextStep": {
+          "text": "Fix rows marked Not audited, apply the migration, run mix threadline.verify_coverage, then refresh.",
+          "rect": {
+            "x": 283,
+            "y": 376.359375,
+            "width": 964,
+            "height": 24.796875,
+            "top": 376.359375,
+            "right": 1247,
+            "bottom": 401.15625,
+            "left": 283
+          }
+        }
+      },
+      "verdictContentRectangles": [
+        {
+          "className": "tl-coverage-verdict tl-coverage-verdict--not-ready",
+          "text": "Not ready\nNot ready for public: 8 tables need capture.\nCovered\n6\nNeeds capture\n8\nExpected gaps\n1\n\nFix rows marked Not audited, apply the migration, run mix threadline.verify_covera",
+          "rect": {
+            "x": 264,
+            "y": 195.390625,
+            "width": 1000,
+            "height": 222.765625,
+            "top": 195.390625,
+            "right": 1264,
+            "bottom": 418.15625,
+            "left": 264
+          },
+          "textRects": [
+            {
+              "top": 212.390625,
+              "right": 367.25,
+              "bottom": 236.78125,
+              "left": 283,
+              "width": 84.25,
+              "height": 24.390625
+            },
+            {
+              "top": 216.390625,
+              "right": 358.25,
+              "bottom": 232.390625,
+              "left": 302,
+              "width": 56.25,
+              "height": 16
+            },
+            {
+              "top": 248.78125,
+              "right": 1247,
+              "bottom": 282.375,
+              "left": 283,
+              "width": 964,
+              "height": 33.59375
+            },
+            {
+              "top": 246.78125,
+              "right": 863.71875,
+              "bottom": 282.78125,
+              "left": 283,
+              "width": 580.71875,
+              "height": 36
+            },
+            {
+              "top": 294.375,
+              "right": 1247,
+              "bottom": 364.359375,
+              "left": 283,
+              "width": 964,
+              "height": 69.984375
+            },
+            {
+              "top": 302.375,
+              "right": 343.984375,
+              "bottom": 318.375,
+              "left": 296,
+              "width": 47.984375,
+              "height": 16
+            },
+            {
+              "top": 319.765625,
+              "right": 313.234375,
+              "bottom": 355.765625,
+              "left": 296,
+              "width": 17.234375,
+              "height": 36
+            },
+            {
+              "top": 302.375,
+              "right": 508.375,
+              "bottom": 318.375,
+              "left": 424,
+              "width": 84.375,
+              "height": 16
+            },
+            {
+              "top": 319.765625,
+              "right": 442.046875,
+              "bottom": 355.765625,
+              "left": 424,
+              "width": 18.046875,
+              "height": 36
+            },
+            {
+              "top": 302.375,
+              "right": 637.546875,
+              "bottom": 318.375,
+              "left": 552,
+              "width": 85.546875,
+              "height": 16
+            },
+            {
+              "top": 319.765625,
+              "right": 563.96875,
+              "bottom": 355.765625,
+              "left": 552,
+              "width": 11.96875,
+              "height": 36
+            },
+            {
+              "top": 376.359375,
+              "right": 1247,
+              "bottom": 401.15625,
+              "left": 283,
+              "width": 964,
+              "height": 24.796875
+            },
+            {
+              "top": 377.359375,
+              "right": 997.203125,
+              "bottom": 398.359375,
+              "left": 283,
+              "width": 714.203125,
+              "height": 21
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__status tl-chip tl-chip--danger",
+          "text": "Not ready",
+          "rect": {
+            "x": 283,
+            "y": 212.390625,
+            "width": 84.25,
+            "height": 24.390625,
+            "top": 212.390625,
+            "right": 367.25,
+            "bottom": 236.78125,
+            "left": 283
+          },
+          "textRects": [
+            {
+              "top": 216.390625,
+              "right": 358.25,
+              "bottom": 232.390625,
+              "left": 302,
+              "width": 56.25,
+              "height": 16
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__title",
+          "text": "Not ready for public: 8 tables need capture.",
+          "rect": {
+            "x": 283,
+            "y": 248.78125,
+            "width": 964,
+            "height": 33.59375,
+            "top": 248.78125,
+            "right": 1247,
+            "bottom": 282.375,
+            "left": 283
+          },
+          "textRects": [
+            {
+              "top": 246.78125,
+              "right": 863.71875,
+              "bottom": 282.78125,
+              "left": 283,
+              "width": 580.71875,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "className": "tl-coverage-verdict__next-step",
+          "text": "Fix rows marked Not audited, apply the migration, run mix threadline.verify_coverage, then refresh.",
+          "rect": {
+            "x": 283,
+            "y": 376.359375,
+            "width": 964,
+            "height": 24.796875,
+            "top": 376.359375,
+            "right": 1247,
+            "bottom": 401.15625,
+            "left": 283
+          },
+          "textRects": [
+            {
+              "top": 377.359375,
+              "right": 997.203125,
+              "bottom": 398.359375,
+              "left": 283,
+              "width": 714.203125,
+              "height": 21
+            }
+          ]
+        }
+      ],
+      "clipping": [],
+      "screenshot": ".planning/phases/258-present-coverage-readiness-with-honest-evidence/artifacts/after/p02-final-coverage-20261116-r8-coverage-mounted-1280-png"
+    }
+  ],
+  "limitations": [
+    "The mounted route uses the seeded live database and real route/query/auth owners.",
+    "No planned static fixture counts are assumed by this baseline."
+  ]
+}

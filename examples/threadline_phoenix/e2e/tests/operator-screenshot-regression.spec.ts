@@ -102,13 +102,6 @@ test.describe("operator screenshot regression guard", () => {
     await login(page);
   });
 
-  test("global chrome and Home workflow launchers stay stable", async ({ page }) => {
-    await page.goto("/audit");
-    await expect(page.getByTestId("operator-header")).toBeVisible();
-    await expect(page.locator("#tl-record-lookup")).toBeVisible();
-    await expectOperatorScreenshot(page, "home");
-  });
-
   test("dense Timeline keeps row-first evidence stable", async ({ page }) => {
     await page.goto(`/audit/timeline?table=${encodeURIComponent(rowTable)}`);
     await expect(page.locator("#filter-table")).toHaveValue(rowTable);
@@ -141,15 +134,15 @@ test.describe("operator screenshot regression guard", () => {
     await page.goto("/audit/exports");
     await expect(page.getByRole("heading", { name: "Exports", exact: true })).toBeVisible();
     await expect(
-      page.getByTestId("export-jobs").getByRole("heading", { name: "Ready to hand off" }),
+      page.getByTestId("export-jobs").getByRole("heading", { name: "Ready to download" }),
     ).toBeVisible();
     await expectOperatorScreenshot(page, "exports", { maxDiffPixelRatio: 0.03 });
   });
 
   test("Retention safety hierarchy stays stable", async ({ page }) => {
     await page.goto("/audit/policy/retention");
-    await expect(page.getByRole("heading", { name: "Retention window" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Preview retention", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Start a cleanup", exact: true })).toBeVisible();
     await expectOperatorScreenshot(page, "retention");
   });
 });

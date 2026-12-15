@@ -26,24 +26,28 @@ if Code.ensure_loaded?(Phoenix.Controller) do
     def ndjson(conn, params), do: dispatch(conn, params, :ndjson)
 
     def download(conn, %{"job_id" => job_id}) do
-      repo = conn.assigns[:threadline_repo] || default_repo()
-      actor_ref = conn.assigns[:threadline_actor_ref]
-      storage_schema = StorageSchema.get()
+      if not is_nil(conn.assigns[:threadline_scope]) do
+        export_not_found(conn)
+      else
+        repo = conn.assigns[:threadline_repo] || default_repo()
+        actor_ref = conn.assigns[:threadline_actor_ref]
+        storage_schema = StorageSchema.get()
 
-      case Ecto.UUID.cast(job_id) do
-        {:ok, uuid} ->
-          job = fetch_export_job(repo, uuid, storage_schema)
+        case Ecto.UUID.cast(job_id) do
+          {:ok, uuid} ->
+            job = fetch_export_job(repo, uuid, storage_schema)
 
-          if owned_by_requester?(job, actor_ref) do
-            deliver_export(conn, job)
-          else
-            export_not_found(conn)
-          end
+            if owned_by_requester?(job, actor_ref) do
+              deliver_export(conn, job)
+            else
+              export_not_found(conn)
+            end
 
-        :error ->
-          conn
-          |> put_resp_header("content-type", "text/plain; charset=utf-8")
-          |> send_resp(400, "Invalid job ID")
+          :error ->
+            conn
+            |> put_resp_header("content-type", "text/plain; charset=utf-8")
+            |> send_resp(400, "Invalid job ID")
+        end
       end
     end
 

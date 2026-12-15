@@ -15,19 +15,30 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     refute selector_block!(src, ".tl-card__title") =~ "var(--tl-font-heading)"
   end
 
-  test "investigation results keep card emphasis and history clears the fixed app bar" do
+  test "card body copy uses the approved reading size and body line height" do
+    src = File.read!("lib/threadline/operator_surface/style/06_layout_primitives.css")
+
+    assert_exact_selector_contains(src, ".tl-card__body", [
+      "font-size: var(--tl-font-size-body);",
+      "line-height: var(--tl-line-body);"
+    ])
+  end
+
+  test "skip-link foreground overrides the shared anchor color" do
+    src = File.read!("lib/threadline/operator_surface/style/02_base_shell.css")
+
+    assert src =~ ".threadline-ui a.tl-skip-link {"
+    assert src =~ "color: var(--tl-color-on-accent);"
+  end
+
+  test "Timeline search stays on the canvas and history clears the fixed app bar" do
     src = StyleSource.read!()
 
     assert_selector_contains(src, ".tl-toolbar.tl-timeline-command", [
       "background: transparent;",
-      "border-color: transparent;",
+      "border: 0;",
       "box-shadow: none;",
       "backdrop-filter: none;"
-    ])
-
-    assert_selector_contains(src, ".tl-timeline-command .tl-timeline-fact", [
-      "background: transparent;",
-      "box-shadow: none;"
     ])
 
     assert_selector_contains(src, ".tl-drawer-container:has(.tl-row-history-drawer)", [
@@ -252,14 +263,10 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
   end
 
   test "phase 139 shell navigation primitives stay mobile-reachable and token-backed" do
-    src = StyleSource.read!()
-
     topbar_section =
-      src
+      File.read!("lib/threadline/operator_surface/style/02_base_shell.css")
       |> String.split(".tl-topbar {")
       |> Enum.at(1)
-      |> String.split("/* Mobile-first base:")
-      |> List.first()
 
     for selector <- [
           ".tl-topbar__brand-logo",
@@ -267,7 +274,6 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
           ".tl-shell-nav",
           ".tl-shell-nav__toggle",
           ".tl-shell-nav__panel",
-          ".tl-shell-nav__overview",
           ".tl-shell-nav__group",
           ".tl-shell-nav__label",
           ~s|.threadline-ui .tl-shell-nav__item[aria-current="page"]|
@@ -346,7 +352,7 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
       ]
     )
 
-    refute Regex.match?(~r/(?:^|\n)\s*\.tl-topbar__brand-logo--light\s*\{/, src)
+    refute Regex.match?(~r/(?:^|\})\s*\.tl-topbar__brand-logo--light\s*\{/, src)
     assert src =~ "--tl-brand-logo-width: 132px;"
     assert src =~ "--tl-brand-logo-width-desktop: 148px;"
 
@@ -357,66 +363,18 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     end
   end
 
-  test "phase 139 home orientation primitives stay scoped token-backed" do
+  test "Timeline record lookup uses the shared disclosure and wraps its controls" do
     src = StyleSource.read!()
 
-    home_section =
-      src
-      |> String.split("/* Operator Home")
-      |> Enum.at(1)
-      |> String.split(".tl-page__header")
-      |> List.first()
+    assert_selector_contains(src, ".tl-timeline-record-lookup > .tl-filter-disclosure__summary", [
+      "min-height: var(--tl-hit-area);"
+    ])
 
-    for selector <- [
-          ".tl-home__health",
-          ".tl-home__resume",
-          ".tl-home__resume-empty",
-          ".tl-home__card-links",
-          ".tl-home__prove-handoff"
-        ] do
-      assert String.contains?(home_section, selector)
-    end
-
-    assert String.contains?(home_section, "var(--tl-")
-    refute String.contains?(home_section, "@tailwind")
-    refute String.contains?(home_section, "from shadcn")
-    refute Regex.match?(~r/#[0-9a-fA-F]{6}/, home_section)
-  end
-
-  test "Home card kickers use neutral tokens and leave accent for interactive emphasis" do
-    src = StyleSource.read!()
-    kicker = selector_block!(src, ".tl-home__card-kicker")
-
-    assert String.contains?(kicker, "border: 1px solid var(--tl-color-border);")
-    assert String.contains?(kicker, "background: var(--tl-color-surface-hover);")
-    assert String.contains?(kicker, "color: var(--tl-color-muted);")
-    refute String.contains?(kicker, "--tl-color-accent")
-  end
-
-  test "phase 140 home earned-flow controls stay scoped token-backed" do
-    src = StyleSource.read!()
-
-    home_section =
-      src
-      |> String.split("/* Operator Home")
-      |> Enum.at(1)
-      |> String.split(".tl-page__header")
-      |> List.first()
-
-    for selector <- [
-          ".tl-home__earned-flow",
-          ".tl-home__earned-panel",
-          ".tl-home__earned-copy",
-          ".tl-home__earned-form",
-          ".tl-home__earned-panel .tl-alert"
-        ] do
-      assert String.contains?(home_section, selector)
-    end
-
-    assert String.contains?(home_section, "var(--tl-")
-    refute String.contains?(home_section, "@tailwind")
-    refute String.contains?(home_section, "from shadcn")
-    refute Regex.match?(~r/#[0-9a-fA-F]{6}/, home_section)
+    assert_selector_contains(src, ".tl-record-lookup__form", [
+      "display: flex;",
+      "flex-wrap: wrap;",
+      "gap: var(--tl-space-3);"
+    ])
   end
 
   test "motion tokens and keyframes stay locked" do
@@ -426,6 +384,7 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
           "--tl-motion-fast: 120ms;",
           "--tl-motion-base: 180ms;",
           "--tl-motion-slow: 240ms;",
+          "--tl-motion-spin: 850ms;",
           "--tl-motion-stagger: 40ms;",
           "--tl-motion-distance-sm: 8px;",
           "--tl-motion-distance-md: 16px;",
@@ -441,19 +400,16 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
       |> List.flatten()
       |> Enum.sort()
 
-    assert keyframes == Enum.sort(~w(tl-rise-in tl-thread-draw tl-fade-in tl-copy-pulse))
+    assert keyframes == Enum.sort(~w(tl-rise-in tl-thread-draw tl-fade-in tl-copy-pulse tl-spin))
   end
 
   test "remaining animation consumers stay token-backed in live source" do
     src = StyleSource.read!()
 
     for {selector, keyframe} <- [
-          {".tl-home__card", "tl-rise-in"},
-          {".tl-home__card--primary::before", "tl-thread-draw"},
           {"#retention-runs > tr", "tl-rise-in"},
           {".tl-copy.is-copied", "tl-copy-pulse"},
-          {".tl-journey-rail::before", "tl-thread-draw"},
-          {".tl-policy__success::after", "tl-thread-draw"}
+          {".tl-journey-rail::before", "tl-thread-draw"}
         ] do
       assert_selector_uses_animation(src, selector, keyframe)
     end
@@ -523,7 +479,7 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     end
 
     for [keyframe] <- Regex.scan(~r/animation:\s*(tl-[a-z0-9-]+)/, src, capture: :all_but_first) do
-      assert keyframe in ~w(tl-drawer-in tl-rise-in tl-thread-draw tl-fade-in tl-copy-pulse),
+      assert keyframe in ~w(tl-drawer-in tl-rise-in tl-thread-draw tl-fade-in tl-copy-pulse tl-spin),
              "unapproved animation keyframe #{keyframe}"
     end
 
@@ -738,12 +694,6 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
       "cursor: pointer;"
     ])
 
-    assert_selector_contains(base, ".tl-shell-nav__overview", [
-      "display: grid;",
-      "padding-bottom: var(--tl-space-2);",
-      "border-bottom: 1px solid var(--tl-color-border);"
-    ])
-
     assert_selector_contains(base, ".tl-toolbar__form", [
       "display: grid;",
       "gap: var(--tl-space-3);"
@@ -755,10 +705,8 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
       "align-items: start;"
     ])
 
-    assert_selector_contains(base, ".tl-filter-disclosure", [
-      "display: grid;",
-      "border-top: 1px solid var(--tl-color-border);"
-    ])
+    assert_selector_contains(base, ".tl-filter-disclosure", ["display: grid;"])
+    refute selector_block!(base, ".tl-filter-disclosure") =~ "border-top:"
 
     refute String.contains?(src, ".tl-trust-rail"),
            "Phase 185 retires the page-level trust rail; selected-schema readiness lives in .tl-coverage-verdict"
@@ -773,17 +721,36 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
            ".tl-coverage-command* CSS must be deleted (D-12 flatten); the command shell is retired"
 
     assert_selector_contains(base, ".tl-coverage-verdict", [
+      "min-width: 0;",
+      "margin-bottom: var(--tl-space-4);"
+    ])
+
+    assert_selector_contains(base, ".tl-coverage-verdict .tl-card__body", [
       "display: grid;",
-      "gap: var(--tl-space-3);",
-      "margin-bottom: var(--tl-space-4);",
-      "border: 1px solid var(--tl-color-border);",
-      "background: var(--tl-color-surface-raised);"
+      "gap: var(--tl-space-3);"
     ])
 
     assert_selector_contains(base, ".tl-coverage-verdict__title", [
+      "font-family: var(--tl-font-heading);",
       "font-size: var(--tl-font-size-title);",
-      "line-height: var(--tl-line-heading);"
+      "line-height: var(--tl-line-heading);",
+      "font-weight: var(--tl-weight-strong);",
+      "letter-spacing: -0.01em;"
     ])
+
+    responsive = File.read!("lib/threadline/operator_surface/style/09_responsive.css")
+
+    assert_exact_selector_contains(
+      responsive,
+      ".tl-coverage-readiness-story .tl-coverage-verdict__title",
+      [
+        "font-size: clamp(1.25rem, 5.8vw, 1.5rem);",
+        "line-height: 1.2;"
+      ]
+    )
+
+    refute String.contains?(responsive, ".tl-coverage-readiness-story > h2"),
+           "the removed story-only heading rule must not return"
 
     assert_selector_contains(base, ".tl-coverage-verdict__counts", [
       "display: flex;",
@@ -810,10 +777,15 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
       "cursor: pointer;"
     ])
 
-    assert_selector_contains(base, ".tl-button--quiet-primary", [
-      "border-color: var(--tl-color-info-border);",
-      "background: var(--tl-color-info-bg);",
-      "color: var(--tl-color-accent-strong);"
+    assert_selector_contains(base, ".tl-button--secondary", [
+      "border-color: var(--tl-color-border-strong);",
+      "background: transparent;"
+    ])
+
+    assert_selector_contains(base, ".tl-button--ghost:hover", [
+      "border-color: transparent;",
+      "background: transparent;",
+      "box-shadow: none;"
     ])
 
     assert_selector_contains(base, ".tl-command-copy", [
@@ -857,33 +829,19 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     src = StyleSource.read!()
     base = base_responsive_section(src)
 
-    assert_selector_contains(base, ".tl-filter-summary__filter", [
-      "align-items: flex-start;",
-      "border-radius: var(--tl-radius-sm);",
-      "white-space: normal;"
+    assert_selector_contains(src, ".tl-filter-summary", ["overflow-wrap: anywhere;"])
+
+    assert_selector_contains(src, ".tl-filter-summary__chips", [
+      "flex-wrap: wrap;",
+      "min-width: 0;"
     ])
 
-    assert_selector_contains(base, ".tl-timeline-command__lede", [
-      "font-size: var(--tl-font-size-body);"
-    ])
-
-    assert_selector_contains(base, ".tl-timeline-fact__label", [
-      "font-size: var(--tl-font-size-label);",
-      "font-weight: var(--tl-weight-strong);"
-    ])
-
-    assert_selector_contains(base, ".tl-timeline-fact__value", [
-      "font-size: var(--tl-font-size-body);"
-    ])
-
-    assert_selector_contains(base, ".tl-timeline-fact__detail", [
-      "font-size: var(--tl-font-size-sm);",
-      "font-weight: var(--tl-weight-regular);",
-      "line-height: var(--tl-line-metadata);"
+    assert_selector_contains(base, ".tl-timeline-row .tl-change__meta", [
+      "align-items: baseline;"
     ])
 
     assert_selector_contains(base, ".tl-filter-group__legend", [
-      "font-size: var(--tl-font-size-label);",
+      "font-size: var(--tl-font-size-body);",
       "font-weight: var(--tl-weight-strong);"
     ])
 
@@ -935,11 +893,11 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
       "padding: 0 var(--tl-space-2);"
     ])
 
-    assert_selector_contains(base, ".tl-change__table", [
+    assert_exact_selector_contains(base, ".tl-change__table", [
       "padding: 0 var(--tl-space-1);"
     ])
 
-    assert_selector_contains(base, ".tl-filter-summary > strong", [
+    assert_selector_contains(src, ".tl-filter-summary > strong", [
       "font-weight: var(--tl-weight-strong);"
     ])
 
@@ -960,7 +918,7 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     ])
   end
 
-  test "Home lead follows the approved dense Admin heading role at narrow widths" do
+  test "Display page headings keep the approved dense Admin heading role at narrow widths" do
     base = base_responsive_section(StyleSource.read!())
 
     assert_selector_contains(base, ".tl-home__headline", [
@@ -977,16 +935,12 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     assert_selector_contains(tablet, ".tl-page", ["padding: var(--tl-space-3);"])
     assert_selector_contains(desktop, ".tl-page", ["padding: var(--tl-space-4);"])
 
-    assert_selector_contains(tablet, ".tl-timeline-command__facts", [
-      "grid-template-columns: repeat(2, minmax(0, 1fr));"
-    ])
-
     assert_selector_contains(tablet, ".tl-filter-grid--primary", [
       "grid-template-columns: repeat(2, minmax(0, 1fr));"
     ])
 
     assert_selector_contains(tablet, ".tl-filter-grid--advanced", [
-      "grid-template-columns: repeat(3, minmax(0, 1fr));"
+      "grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);"
     ])
 
     assert_selector_contains(tablet, ".threadline-ui .tl-shell-nav__item", [
@@ -1000,21 +954,11 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     ])
 
     assert_selector_contains(desktop, ".tl-filter-grid--primary", [
-      "grid-template-columns: minmax(178px, .8fr) minmax(178px, .8fr) minmax(180px, 1fr) minmax(240px, 1.3fr);"
-    ])
-
-    assert_selector_contains(desktop, ".tl-timeline-command__facts", [
-      "grid-template-columns: repeat(3, minmax(0, 1fr));"
+      "grid-template-columns: minmax(148px, .75fr) minmax(276px, 1.35fr) repeat(2, minmax(216px, 1fr));"
     ])
 
     assert_selector_contains(desktop, ".tl-toolbar.tl-timeline-command", [
-      "position: static;",
-      "padding: var(--tl-space-3);"
-    ])
-
-    assert_selector_contains(desktop, ".tl-timeline-command__summary", [
-      "grid-template-columns: minmax(240px, .85fr) minmax(0, 1.15fr);",
-      "align-items: center;"
+      "position: static;"
     ])
 
     assert_selector_contains(desktop, ".tl-toolbar__actions", [
@@ -1204,9 +1148,8 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
       "overflow-wrap: anywhere;"
     ])
 
-    assert_exact_selector_contains(src, ".tl-timeline-fact__detail", [
+    assert_exact_selector_contains(src, ".tl-filter-summary", [
       "font-size: var(--tl-font-size-sm);",
-      "font-weight: var(--tl-weight-regular);",
       "line-height: var(--tl-line-metadata);"
     ])
 
@@ -1648,7 +1591,6 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
 
     for selector <- [
           ".threadline-ui a.tl-button--primary",
-          ".threadline-ui a.tl-button--quiet-primary",
           ".threadline-ui a.tl-button--secondary",
           ".threadline-ui a.tl-button--ghost",
           ".threadline-ui a.tl-chip--accent",
@@ -1733,13 +1675,31 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
   test "phase 144 status verdict and operation semantics stay token-backed" do
     src = StyleSource.read!()
 
-    for selector <- [
-          ".tl-alert--error",
-          ".tl-alert--warning",
-          ".tl-alert--success"
+    assert_selector_contains(src, ".tl-chip--muted", [
+      "background: transparent;",
+      "border-color: transparent;",
+      "font-weight: var(--tl-weight-regular);"
+    ])
+
+    assert_selector_contains(src, ".tl-chip--neutral", [
+      "background: var(--tl-color-neutral-bg);",
+      "border-color: var(--tl-color-neutral-border);"
+    ])
+
+    assert_selector_contains(src, ".tl-alert", [
+      "border: 1px solid color-mix(in srgb, var(--tl-alert-tone) 26%, var(--tl-color-border));",
+      "--tl-alert-tone: var(--tl-color-info-text);",
+      "color: var(--tl-color-text);"
+    ])
+
+    for {variant, tone} <- [
+          {"error", "danger"},
+          {"warning", "warning-text"},
+          {"success", "success-text"}
         ] do
-      assert_selector_contains(src, selector, ["border-color:", "background:", "color:"])
-      assert String.contains?(selector_block!(src, selector), "var(--tl-")
+      assert_selector_contains(src, ".tl-alert--#{variant}", [
+        "--tl-alert-tone: var(--tl-color-#{tone});"
+      ])
     end
 
     # Phase 167 (D-09): status chips carry status via a colored dot (--tl-chip-dot) on neutral
@@ -1792,7 +1752,7 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
 
     # B — coverage table hover-polarity override, authored in both lanes.
     for selector <- [
-          ~s|.threadline-ui[data-tl-theme="light"] .tl-table {|,
+          ~s|.threadline-ui[data-tl-theme="light"] .tl-table|,
           ~s|.threadline-ui[data-tl-theme="system"] .tl-table {|,
           ~s|.threadline-ui[data-tl-theme="light"] .tl-table--actionable tbody tr:hover|,
           ~s|.threadline-ui[data-tl-theme="system"] .tl-table--actionable tbody tr:hover|
@@ -1808,7 +1768,7 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     # The status-tint fix (A) adjusts shared light-lane TOKENS, never a per-component rider selector.
     # For each tint-rider class, refute a [data-tl-theme="light"] selector QUALIFIED by that class
     # (NOT bare absence — the lane root .threadline-ui[data-tl-theme="light"] legitimately occurs once).
-    for klass <- ~w(tl-chip tl-alert tl-timeline-fact tl-change__op tl-redaction tl-policy tl-job) do
+    for klass <- ~w(tl-chip tl-alert tl-change__op tl-redaction tl-policy tl-job) do
       pattern = ~r/\.#{klass}[A-Za-z0-9_-]*[^{]*\[data-tl-theme="light"\]/
 
       refute Regex.match?(pattern, src),
@@ -1920,18 +1880,6 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
            ".tl-container must carry justify-self: center so the max-width cap centers within grid column 2 (D-09); margin: 0 auto does NOT center a grid item"
   end
 
-  test "phase 178 PAGE-03 latent twin .tl-home centers as a grid item via justify-self: center (RESEARCH Pitfall 1)" do
-    src = StyleSource.read!()
-
-    home = selector_block!(src, ".tl-home")
-
-    assert String.contains?(home, "max-width: 1000px;"),
-           ".tl-home must keep its max-width cap"
-
-    assert String.contains?(home, "justify-self: center;"),
-           ".tl-home is the PAGE-03 latent twin (identical capping CSS on a grid-item <main>) and must ALSO carry justify-self: center (RESEARCH Pitfall 1, RESOLVED: fold in)"
-  end
-
   # --- Phase 178 (PAGE-02 #10/#11): per-role contrast coverage extension ------
   #
   # Footgun #10 (unreadable contrast) / #11 (same-color text-on-bg). The dark
@@ -2021,18 +1969,16 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
   test "phase 178 PAGE-02 #6 stressed-page child spacing resolves through the --tl-space-* token scale (no raw gap/margin literal) (D-06)" do
     src = StyleSource.read!()
 
-    # `.tl-timeline-fact` is a timeline-page child. Its gap must resolve through the
-    # space scale (var(--tl-space-*)) — a raw `gap: 2px` is the off-rhythm offender.
-    timeline_fact = selector_block!(src, ".tl-timeline-fact")
+    filter_summary = selector_block!(src, ".tl-filter-summary")
 
     gap_decl =
-      case Regex.run(~r/gap:\s*([^;]+);/, timeline_fact) do
+      case Regex.run(~r/gap:\s*([^;]+);/, filter_summary) do
         [_, value] -> String.trim(value)
-        _ -> flunk(".tl-timeline-fact must declare a gap")
+        _ -> flunk(".tl-filter-summary must declare a gap")
       end
 
     assert String.contains?(gap_decl, "var(--tl-space-"),
-           ".tl-timeline-fact gap must resolve through the --tl-space-* scale, got raw `#{gap_decl}` (footgun #6 spacing drift)"
+           ".tl-filter-summary gap must resolve through the --tl-space-* scale, got raw `#{gap_decl}` (footgun #6 spacing drift)"
   end
 
   defp assert_selector_uses_animation(src, selector, keyframe) do
@@ -2136,7 +2082,7 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
   end
 
   defp selector_block_pattern(selector, declaration_pattern \\ ~r/[^}]*/) do
-    ~r/#{Regex.escape(selector)}\s*\{[^}]*#{Regex.source(declaration_pattern)}[^}]*\}/s
+    ~r/(?:^|\n|,)\s*#{Regex.escape(selector)}\s*(?:,[^{}]*)?\{[^}]*#{Regex.source(declaration_pattern)}[^}]*\}/s
   end
 
   # Phase 168: alpha-aware token parser. Opaque `#RRGGBB` tokens stay as hex

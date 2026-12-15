@@ -13,6 +13,7 @@ export type TabZoomObservation = {
   tabId: number;
   url: string;
   zoomFactor: number;
+  observedAt: string;
 };
 
 declare const chrome: {
@@ -34,7 +35,10 @@ export async function withIsolatedZoomContext<T>(
     context = await browserType.launchPersistentContext(userDataDir, {
       channel: "chromium",
       headless: true,
+      baseURL: process.env.E2E_BASE_URL ?? "http://127.0.0.1:4002",
       viewport: { width: 1280, height: 900 },
+      deviceScaleFactor: 1,
+      reducedMotion: "reduce",
       args: [
         `--disable-extensions-except=${extensionPath}`,
         `--load-extension=${extensionPath}`,
@@ -51,6 +55,7 @@ export async function withIsolatedZoomContext<T>(
 export async function setAndReadTabZoom(
   context: BrowserContext,
   page: Page,
+  targetFactor: 1 | 2 = 2,
 ): Promise<TabZoomObservation> {
   let worker = context
     .serviceWorkers()
@@ -60,26 +65,28 @@ export async function setAndReadTabZoom(
     worker = await context.waitForEvent("serviceworker", { timeout: 15_000 });
   }
 
-  const result = await sendZoomRequest(worker, page);
+  if (targetFactor !== 1 && targetFactor !== 2) throw new Error("Chrome zoom proof supports only 1.0 or 2.0");
+  const result = await sendZoomRequest(worker, page, targetFactor);
   if ("error" in result) throw new Error(result.error);
 
   const pageUrl = page.url();
   if (result.url !== pageUrl) {
     throw new Error(`Zoom worker measured ${result.url}, expected the checked tab ${pageUrl}`);
   }
-  if (result.zoomFactor !== 2) {
-    throw new Error(`Chrome tabs.getZoom returned ${result.zoomFactor}, expected 2`);
+  if (result.zoomFactor !== targetFactor) {
+    throw new Error(`Chrome tabs.getZoom returned ${result.zoomFactor}, expected ${targetFactor}`);
   }
 
-  return result;
+  return { ...result, observedAt: new Date().toISOString() };
 }
 
 async function sendZoomRequest(
   worker: Worker,
   page: Page,
+  targetFactor: 1 | 2,
 ): Promise<TabZoomObservation | { error: string }> {
   const targetUrl = page.url();
-  return worker.evaluate(async (url) => {
+  return worker.evaluate(async ({ url, targetFactor }) => {
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
     const tab = tabs.find((candidate) => candidate.url === url);
     if (!tab?.id || typeof tab.url !== "string") throw new Error(`Could not identify the test-owned tab at ${url}`);
@@ -87,8 +94,8 @@ async function sendZoomRequest(
       throw new Error("Zoom proof may target only its own loopback test tab");
     }
 
-    await chrome.tabs.setZoom(tab.id, 2);
+    await chrome.tabs.setZoom(tab.id, targetFactor);
     const zoomFactor = await chrome.tabs.getZoom(tab.id);
-    return { tabId: tab.id, url: tab.url, zoomFactor };
-  }, targetUrl);
+    return { tabId: tab.id, url: tab.url, zoomFactor, observedAt: "" };
+  }, { url: targetUrl, targetFactor });
 }

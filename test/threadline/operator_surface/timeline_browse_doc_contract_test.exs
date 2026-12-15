@@ -36,10 +36,10 @@ defmodule Threadline.OperatorSurface.TimelineBrowseDocContractTest do
 
     # Each label asserted individually so CI output pinpoints which label regressed
     # Replaced naked aria-label asserts with label attribute assertions since UI.Form.field renders native `<label>` wrapping.
-    assert String.contains?(live_src, ~s|label="From"|),
+    assert String.contains?(live_src, ~s|label="From (UTC)"|),
            "missing label for filter input 'from'"
 
-    assert String.contains?(live_src, ~s|label="To"|),
+    assert String.contains?(live_src, ~s|label="To (UTC)"|),
            "missing label for filter input 'to'"
 
     assert String.contains?(live_src, ~s|label="Table"|),
@@ -48,11 +48,11 @@ defmodule Threadline.OperatorSurface.TimelineBrowseDocContractTest do
     assert String.contains?(live_src, ~s|label="Actor kind"|),
            "missing label for filter input 'actor kind'"
 
-    assert String.contains?(live_src, ~s|label="Actor id"|),
+    assert String.contains?(live_src, ~s|label="Actor ID"|),
            "missing label for filter input 'actor id'"
 
-    assert String.contains?(live_src, ~s|label="Correlation id"|),
-           "missing label for filter input 'correlation id'"
+    assert String.contains?(live_src, ~s|label="Request or job ID"|),
+           "missing label for filter input 'request or job ID'"
   end
 
   # --- BROWSE-04: filter-key parity (LOAD-BEARING) ---
@@ -119,28 +119,31 @@ defmodule Threadline.OperatorSurface.TimelineBrowseDocContractTest do
            "expected LV to use native <select> for actor_kind per D-09 / BROWSE-03 (no custom dropdown widgets)"
   end
 
-  test "timeline command keeps starter filters inline and advanced filters in the drawer" do
+  test "timeline command puts advanced filters in a disclosure inside the search form" do
     live_src = SourceFamily.read!(@lv_path)
 
     [form_src] =
-      Regex.run(~r/<form id="timeline-filters".*?<\/form>/s, live_src) ||
+      Regex.run(~r/<form id=\{@form_id\}.*?<\/form>/s, live_src) ||
         flunk("could not find timeline-filters form in #{@lv_path}")
 
-    for key <- ~w(from to table correlation_id) do
-      assert String.contains?(form_src, ~s|name="filter[#{key}]"|),
-             "expected starter filter #{key} inside the main Timeline form"
-    end
+    assert Regex.scan(~r/name="filter\[([^\]]+)\]"/, form_src, capture: :all_but_first)
+           |> List.flatten() == ~w(table actor_kind actor_id from to)
 
-    for key <- ~w(table_schema actor_kind actor_id) do
+    assert form_src =~ ~s(class="tl-filter-disclosure tl-timeline-more-filters")
+    assert form_src =~ "open={Helpers.advanced_filter_count(@filters_raw) > 0}"
+    assert form_src =~ "<.advanced_filters"
+
+    for key <- ~w(table_schema correlation_id) do
       refute String.contains?(form_src, ~s|name="filter[#{key}]"|),
              "advanced filter #{key} must stay out of the first-viewport form"
 
       assert field_src = field_source(live_src, key),
-             "expected advanced filter #{key} to still exist in the drawer"
+             "expected advanced filter #{key} to exist in the inline disclosure"
 
-      assert String.contains?(field_src, ~s|form="timeline-filters"|),
-             "advanced filter #{key} must submit through form=\"timeline-filters\""
+      refute String.contains?(field_src, "form={@form_id}")
     end
+
+    assert String.contains?(live_src, ~s|attr(:form_id, :string, default: "timeline-filters")|)
   end
 
   defp field_source(src, key) do
@@ -153,23 +156,26 @@ defmodule Threadline.OperatorSurface.TimelineBrowseDocContractTest do
     end
   end
 
-  test "timeline source declares direct row-history helpers without route churn" do
+  test "Timeline opens known record keys through record lookup without route churn" do
     live_src = SourceFamily.read!(@lv_path)
 
-    assert String.contains?(live_src, "routeable_row_identity"),
-           "TimelineLive must gate row-history links through routeable_row_identity/1"
-
-    assert String.contains?(live_src, "safe_row_history_path"),
-           "TimelineLive must build direct row-history links through safe_row_history_path/4"
-
     assert String.contains?(live_src, "String.trim(table)"),
-           "routeable_row_identity/1 must reject missing or blank table names"
+           "record lookup must trim the selected table"
 
     assert String.contains?(live_src, "encode_segment"),
            "row-history route segments must be encoded before entering /rows/:table/:record_id"
 
-    assert String.contains?(live_src, ~s|data-testid="timeline-row-history-link"|),
-           "direct Timeline row-history action must use the additive stable test id"
+    assert String.contains?(
+             live_src,
+             ~s|phx-submit={if !@editable_preview, do: "open-row-history"}|
+           )
+
+    assert String.contains?(
+             live_src,
+             "Helpers.row_history_path(base_path, table, record_id, filters,"
+           )
+
+    refute String.contains?(live_src, ~s|data-testid="timeline-row-history-link"|)
 
     router_src = File.read!(@router_path)
 

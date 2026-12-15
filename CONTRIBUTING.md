@@ -631,6 +631,31 @@ GitHub Actions workflow: `.github/workflows/ci.yml`. **Live runs (branch `main`)
 | `verify-deps-audit` | `mix verify.deps_audit` — asserts Hex >= 2.6.0 and runs `deps.unlock --check-unused` + `hex.audit` over `mix.lock`, `bench/mix.lock` and `examples/threadline_phoenix/mix.lock`; then `bin/verify-deps-audit --self-test` proves the gate goes red on a known-vulnerable fixture lock and on an old Hex |
 | `verify-repo-hygiene` | `bin/verify-repo-hygiene` (also `mix verify.repo_hygiene` in `ci.all`): scans tracked text files only for machine-local paths (user homes, home-relative paths, macOS temp roots) against the scoped, reason-carrying `.github/repo-hygiene-allowlist.tsv`, and fails on any unused allowlist entry; then `bin/verify-repo-hygiene --self-test` proves it goes red on runtime-built fixtures |
 
+### Fast local feedback and `act`
+
+Start with the cheapest relevant checks: formatting, whitespace, source/fixture
+ownership and data parsing. Then run the narrow named verification entrypoints
+for changed owners before a long local suite or hosted CI. For a proposed push,
+run as much of the relevant verification locally as practical and record exact
+commands and scope; this makes a hosted pass more likely without claiming that
+local services and runners exactly match GitHub.
+
+Use `act` for a specific workflow question, not as the default edit/test loop.
+The simple `verify-repo-hygiene` and `verify-release-shape` jobs can be useful
+local candidates. First inspect the workflow and confirm the job does not depend
+on hosted-only service behavior, secrets, GitHub API/context, artifact fan-in,
+or browser/release infrastructure that `act` cannot faithfully provide. Keep
+required GitHub checks authoritative and document any local/hosted difference.
+`act` uses Docker even for jobs without service containers: identify the selected
+job, use task-identifiable resources, and clean up only that run's containers and
+networks afterward. Never use a Docker-wide prune for task cleanup.
+
+When CI or release/CD finishes, inspect job durations and the measured critical
+path for duplicate setup/proofs, slow checks and avoidable waits. Propose or make
+low-risk changes only when evidence supports them, preserving coverage, required
+checks and failure visibility; record before/after timings when a follow-up run
+can prove the effect.
+
 ### Removed CI proofs and what still catches them
 
 A CI proof is removed only when another job catches the same failure class on

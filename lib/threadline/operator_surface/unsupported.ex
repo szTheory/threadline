@@ -29,10 +29,10 @@ defmodule Threadline.OperatorSurface.Unsupported do
       fallback_kind: :generic
     },
     retention_unavailable: %{
-      title: "Retention history unavailable",
+      title: "Audit cleanup isn’t turned on",
       body:
-        "Retention history is unavailable in this support lane. This is not a permissions issue. Run the retention command from the host app.",
-      fallback_label: "Try instead",
+        "Your app hasn’t enabled Audit cleanup. To see what a cleanup would delete, run this command in your app.",
+      fallback_label: "Run in your app",
       fallback_value: "mix threadline.retention.purge --dry-run",
       fallback_kind: :operational
     }

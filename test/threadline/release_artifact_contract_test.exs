@@ -294,6 +294,7 @@ defmodule Threadline.ReleaseArtifactContractTest do
     ".release-please-manifest.json",
     ".tool-versions",
     "AGENTS.md",
+    "GLOSSARY.md",
     "brand/BRAND.md",
     "brand/assets/README.md",
     "brand/assets/fonts/web/fonts.css",
