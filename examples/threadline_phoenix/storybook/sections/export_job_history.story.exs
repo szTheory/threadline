@@ -29,7 +29,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.ExportJobHistoryStory do
 
     ~H"""
     <Threadline.OperatorSurface.Script.js />
-    <div class="psb-user-flow">
+    <div class="psb-user-flow psb-section-states">
       <section :for={{id, title, fixture} <- @examples} id={id} class="psb-user-flow__step">
         <header>
           <h2 class="psb-user-flow__step-title"><a class="psb-example-anchor" href={"##{id}"}>{title}</a></h2>

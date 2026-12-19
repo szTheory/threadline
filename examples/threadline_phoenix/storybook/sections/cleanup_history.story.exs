@@ -18,7 +18,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CleanupHistoryStory do
     assigns = assign(assigns, :examples, examples)
 
     ~H"""
-    <div class="psb-user-flow">
+    <div class="psb-user-flow psb-section-states">
       <section :for={{id, heading, fixture} <- @examples} id={id} class="psb-user-flow__step">
         <h2 class="psb-user-flow__step-title"><a class="psb-example-anchor" href={"#" <> id}>{heading}</a></h2>
         <.threadline_preview theme_mode="storybook" inset>

@@ -95,8 +95,51 @@ function installVariationNav() {
   }
 }
 
-installVariationNav();
-new MutationObserver(installVariationNav).observe(document.body, {
+// Section stories mark their wrapper with psb-section-states. Build the same
+// pill jump list from the section titles so every section page navigates the
+// same way as a screen page.
+function installFlowNav() {
+  for (const container of document.querySelectorAll(".psb-section-states")) {
+    const sections = [...container.querySelectorAll(":scope > section.psb-user-flow__step[id]")];
+    const entries = sections
+      .map((section) => ({
+        id: section.id,
+        label: section.querySelector(".psb-user-flow__step-title")?.textContent?.trim() ?? "",
+      }))
+      .filter((entry) => entry.id && entry.label);
+    const signature = JSON.stringify(entries);
+    const existing = container.querySelector(":scope > .tl-storybook-variation-nav");
+
+    if (entries.length < 2) {
+      existing?.remove();
+      continue;
+    }
+    if (existing?.dataset.signature === signature) continue;
+
+    const nav = document.createElement("nav");
+    nav.className = "tl-storybook-variation-nav";
+    nav.dataset.signature = signature;
+    nav.setAttribute("aria-label", "States");
+
+    for (const entry of entries) {
+      const link = document.createElement("a");
+      link.href = `#${entry.id}`;
+      link.textContent = entry.label;
+      nav.append(link);
+    }
+
+    if (existing) existing.replaceWith(nav);
+    else container.prepend(nav);
+  }
+}
+
+function installStorybookNavs() {
+  installVariationNav();
+  installFlowNav();
+}
+
+installStorybookNavs();
+new MutationObserver(installStorybookNavs).observe(document.body, {
   subtree: true,
   childList: true,
   characterData: true,

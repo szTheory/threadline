@@ -63,12 +63,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.TransactionSummaryStory do
     assigns = assign(assigns, :cases, cases)
 
     ~H"""
-    <div class="psb-user-flow">
+    <div class="psb-user-flow psb-section-states">
       <nav aria-label="Transaction summary examples">
-        <ul class="psb-user-flow__steps psb-user-flow__examples" role="list">
-          <li :for={example <- @cases}><a href={"##{example.id}"}>{example.title}</a></li>
-          <li><a href="#transaction-unavailable">Transaction unavailable</a></li>
-        </ul>
       </nav>
 
       <section :for={example <- @cases} id={example.id} class="psb-user-flow__step">

@@ -17,6 +17,7 @@ This inventory is projected from `test/fixtures/operator_surface/design-system-l
 These conventions apply to every operator screen and its Storybook entry. Follow them before adding a new screen or state.
 
 - **One screen, many states.** A screen entry owns its states. Put them on one Storybook page with a state button group at the top, each linking to a section on the same page. Do not create a separate story for a state of the same screen. Use the `tl-storybook-variation-nav` pill group and `psb-user-flow__step` sections inside a `psb-user-flow` wrapper so the Storybook chrome font applies.
+- **Sections use the same index.** Mark a multi-state section story wrapper with `psb-section-states`; Storybook builds the same pill nav from the section titles. A one-state section gets no nav.
 - **Breadcrumb by context, not by state.** Show the breadcrumb whenever the screen has subject or parent context. Page-level states keep it when that context exists; standalone states with no subject do not invent one.
 - **Page title only for content.** The page H1 belongs to a screen with content. A page-level state (not found, could not load, unavailable) uses the shared page-state block instead of an H1 plus a card.
 - **Page-level states use `tl-page-state`.** One block: icon, title, body, optional command block, optional actions. Use it for not found, read failure and unavailable. Do not use the empty-state card for a page-level state.
