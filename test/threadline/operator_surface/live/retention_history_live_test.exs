@@ -428,7 +428,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "Empty transactions"
         assert has_element?(view, "[data-testid=retention-preview]", "Nothing to delete")
         refute has_element?(view, "button", "Start the cleanup")
-        assert has_element?(view, "button", "Estimate deletions")
+        refute has_element?(view, "button", "Estimate deletions")
         refute html =~ "phx-submit=\"prune_now\""
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
       end

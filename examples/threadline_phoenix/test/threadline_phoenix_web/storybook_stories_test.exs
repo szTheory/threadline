@@ -1993,7 +1993,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
       if scene == "zero" do
         refute html =~ "Start the cleanup"
-        assert html =~ "Estimate deletions"
+        refute html =~ "Estimate deletions"
       end
 
       if scene not in ["denied", "zero", "loading"] do
