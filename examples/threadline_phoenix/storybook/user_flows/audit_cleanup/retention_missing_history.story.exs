@@ -14,8 +14,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionMissingHistoryStory 
     Route: `route.retention` at `/audit/policy/retention`.
 
     Scenes: `ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention/1` with
-    `:ordinary` and `:many`, rendered by the shared production Audit cleanup
-    screen. The fixture retention period is 30 days.
+    `:many`, rendered by the shared production Audit cleanup screen. The fixture
+    retention period is 30 days. Both steps show the same cleanup history.
 
     This is a static presentation. The page shows the retention period and when
     each cleanup ran and how many rows it deleted. It does not list which records
@@ -24,11 +24,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionMissingHistoryStory 
   end
 
   def render(assigns) do
-    assigns =
-      assign(assigns,
-        ordinary: Fixtures.operations_retention(:ordinary),
-        many: Fixtures.operations_retention(:many)
-      )
+    assigns = assign(assigns, :many, Fixtures.operations_retention(:many))
 
     ~H"""
     <div class="psb-user-flow" data-storybook-guide>
@@ -47,7 +43,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionMissingHistoryStory 
             If cleanup is off or failing, older history may still be there.
           </p>
         </header>
-        <RetentionPreview.screen scene={@ordinary} />
+        <RetentionPreview.screen scene={@many} />
       </section>
 
       <section id="retention-missing-step-runs" class="psb-user-flow__step" aria-labelledby="retention-missing-title-runs">

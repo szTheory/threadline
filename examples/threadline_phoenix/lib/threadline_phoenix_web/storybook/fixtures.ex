@@ -729,6 +729,47 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   end
 
   @doc """
+  The `:many` cleanup history after the failed run is retried and the retry
+  completes: the newest row is the retry and the failure notice is gone.
+  """
+  def operations_retention_after_retry do
+    scene = operations_retention(:many)
+    [{dom_id, failed_run} | rest] = scene.runs
+
+    retried_run = %{
+      failed_run
+      | status: "completed",
+        deleted_count: 14,
+        duration_ms: 1_200,
+        completed_at: DateTime.add(failed_run.started_at, 1_200, :millisecond),
+        error_message: nil
+    }
+
+    runs = [{dom_id, retried_run} | rest]
+
+    finished_runs = Enum.filter(runs, &(elem(&1, 1).status in ["completed", "failed"]))
+
+    recorded_counts =
+      for {_id, run} <- finished_runs, not is_nil(run.deleted_count), do: run.deleted_count
+
+    scene
+    |> Map.put(:runs, runs)
+    |> Map.put(:latest_failure_id, nil)
+    |> Map.update!(:retention_summary, fn summary ->
+      %{
+        summary
+        | latest_status: Threadline.OperatorSurface.Presentation.status_label("completed"),
+          latest_completed:
+            Threadline.OperatorSurface.Presentation.human_time(retried_run.completed_at),
+          total_deleted: Enum.sum(recorded_counts),
+          missing_deletion_counts: length(finished_runs) - length(recorded_counts),
+          failure_count: 0,
+          first_failed_dom_id: nil
+      }
+    end)
+  end
+
+  @doc """
   An Audit cleanup scene for how cleanup is set up: `:scheduled`, `:stopped`
   (turned on but the cleanup job is not running) or `:off` (retention is turned off).
   """
