@@ -266,7 +266,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       </time>
                     </div>
                     <div class="tl-meta">
-                      <span>Transaction <UI.Display.ref value={tx.id} kind="uuid" copy_label="Copy transaction id" /></span>
+                      <span>Transaction <UI.Display.ref value={tx.id} kind="uuid" copy_label="Copy transaction id" inline /></span>
                     </div>
                     <div class="tl-change__actions">
                       <a href={"#{@base_path}/transactions/#{tx.id}"} class="tl-button tl-button--compact tl-button--secondary" data-testid="transaction-link">

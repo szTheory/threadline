@@ -286,6 +286,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                         value="chg_00000000-0000-4000-8000-000000000176/correlation/abcdef0123456789"
                         kind="correlation"
                         copy_label="Copy request or job ID"
+                        inline
                       />
 
                       <Threadline.OperatorSurface.UI.Display.kv>

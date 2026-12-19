@@ -186,7 +186,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
   defp modal_context(_variation, reference, consequence) do
     """
     <UI.Display.stack>
-      <UI.Display.ref value="#{reference}" kind="correlation" copy_label="Copy audit transaction reference" />
+      <UI.Display.ref value="#{reference}" kind="correlation" copy_label="Copy audit transaction reference" inline />
       <p class="tl-page__lede">#{consequence}</p>
     </UI.Display.stack>
     """

@@ -327,7 +327,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
                 <UI.Display.kv :if={@timeline_export_context.status == :valid} aria-label="Timeline export filters">
                   <:item :for={{key, value} <- @timeline_export_context.pairs} key={key}>
-                    <UI.Display.ref value={value} copy_label={"Copy #{key} filter"} />
+                    <UI.Display.ref value={value} copy_label={"Copy #{key} filter"} inline />
                   </:item>
                 </UI.Display.kv>
 
@@ -370,7 +370,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
                 <UI.Display.kv :if={@evidence_export_context.status == :valid} aria-label="Evidence filters">
                   <:item :for={{key, value} <- @evidence_export_context.pairs} key={key}>
-                    <UI.Display.ref value={value} copy_label={"Copy #{key} filter"} />
+                    <UI.Display.ref value={value} copy_label={"Copy #{key} filter"} inline />
                   </:item>
                 </UI.Display.kv>
 
