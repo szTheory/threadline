@@ -304,7 +304,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "What can Threadline prove right now?"
         refute html =~ "Proof chain"
         refute html =~ "proof state"
-        assert html =~ "See earlier results"
         refute html =~ "Proven"
         assert html =~ "Inferred"
         assert html =~ "Unsupported"
@@ -330,13 +329,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ "Failed export evidence"
         assert html =~ "export_delivery"
-        assert html =~ "See earlier results"
 
         refute html =~
                  ">Unsupported</span>\n                          <span>Failed export evidence"
       end
 
-      test "opens proof history before support navigation", %{conn: conn} do
+      test "opens support navigation from the result group footer", %{conn: conn} do
         insert_evidence(
           subject: "export_delivery",
           subject_ref: %{"export_id" => "export-123"},
@@ -346,17 +344,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, view, html} = live(conn, "/audit/evidence")
 
-        assert html =~ "See earlier results"
         assert html =~ "Open exports"
         assert has_element?(view, ".tl-evidence__group-footer a", "See only Export delivery")
         assert has_element?(view, ".tl-evidence__group-footer a", "Open exports")
-
-        [card_support_position | _] =
-          html
-          |> :binary.matches("Open exports")
-          |> Enum.reverse()
-
-        assert :binary.match(html, "See earlier results") < card_support_position
       end
 
       test "renders carry-to-exports link for the current proof history context", %{conn: conn} do
@@ -532,13 +522,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             "subject_ref_json" => Jason.encode!(reference)
           })
 
-        {:ok, view, latest_html} = live(conn, "/audit/evidence?#{query}")
+        {:ok, _view, latest_html} = live(conn, "/audit/evidence?#{query}")
         assert latest_html =~ "walk-retention-offboarded-co"
         refute latest_html =~ "whether capture was complete, or whether other activity occurred"
-
-        view
-        |> element("a", "See earlier results")
-        |> render_click()
 
         history_query =
           URI.encode_query(%{
@@ -547,7 +533,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             "mode" => "history"
           })
 
-        assert_patch(view, "/audit/evidence?#{history_query}")
+        {:ok, view, _history_html} = live(conn, "/audit/evidence?#{history_query}")
         assert render(view) =~ "All cleanup results"
         assert render(view) =~ "walk-retention-offboarded-co"
 
@@ -563,7 +549,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           })
 
         assert_patch(view, "/audit/evidence?#{latest_query}")
-        assert render(view) =~ "See earlier results"
         assert render(view) =~ "walk-retention-offboarded-co"
       end
 

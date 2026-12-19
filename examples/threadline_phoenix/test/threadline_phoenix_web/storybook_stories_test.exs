@@ -3865,7 +3865,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     story_cases = [
       {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory, "Completed"},
-      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.HistoryStory, "Running"},
       {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.InvalidSelectionStory,
        "This evidence link is incomplete"},
       {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.LongReferenceStory,
@@ -3913,7 +3912,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     for {story, prefixes} <- [
           {ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory,
-           ["evidence-first-select", "evidence-first-history"]}
+           ["evidence-first-select"]}
         ] do
       html = render_story(story)
       ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()

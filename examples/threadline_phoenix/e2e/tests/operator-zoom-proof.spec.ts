@@ -232,10 +232,8 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     const evidenceZoom = await setAndReadTabZoom(context, page);
     expect(evidenceZoom.tabId).toBe(coverageZoom.tabId);
     await expect(page.locator(".tl-evidence__workflow-summary code[data-tl-copy]")).toHaveAttribute("data-tl-copy", reference);
-    const history = page.locator(".tl-record-card").first().getByRole("link", { name: "See earlier results", exact: true });
-    observations.push({ ...await observePage(page, "Results", [["See earlier results", history]], true), tabZoom: evidenceZoom });
-    await history.click();
-    await expect(page.locator(".tl-evidence__workflow-summary code[data-tl-copy]")).toHaveAttribute("data-tl-copy", reference);
+    const resultCard = page.locator(".tl-record-card").first();
+    observations.push({ ...await observePage(page, "Results", [["Cleanup result", resultCard]], true), tabZoom: evidenceZoom });
 
     await visit("/audit/policy/redaction?schema=public");
     const policyZoom = await setAndReadTabZoom(context, page);

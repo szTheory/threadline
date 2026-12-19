@@ -163,14 +163,6 @@ test.describe("operator evidence and exports mobile UAT", () => {
     });
     expect(positions.verdictY).toBeLessThanOrEqual(positions.refY);
 
-    const history = await box(firstEvidenceCard.getByRole("link", { name: "See earlier results" }));
-    const firstSupport = firstEvidenceCard.getByRole("link").nth(1);
-    if ((await firstSupport.count()) > 0) {
-      const support = await box(firstSupport);
-      expect(history.x).toBeLessThanOrEqual(support.x);
-      expect(history.y).toBeLessThanOrEqual(support.y + 2);
-    }
-
     await expectNoHorizontalOverflow(page);
 
     await page.goto("/audit/policy/redaction");

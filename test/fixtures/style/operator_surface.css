@@ -5813,12 +5813,6 @@
     line-height: var(--tl-line-heading);
   }
 
-  .tl-evidence__history-action {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-    font-size: var(--tl-font-size-sm);
-  }
-
   .tl-evidence__facts {
     margin: 0;
   }

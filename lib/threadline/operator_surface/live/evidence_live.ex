@@ -199,7 +199,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   :for={row <- group.rows}
                   row={row}
                   show_reference={@request.mode != :history}
-                  history_path={if show_history_link?(@request), do: history_path(@base_path, row.subject, row.subject_ref_json)}
                   static_preview={@static_preview}
                 />
               </div>
@@ -230,7 +229,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:row, :map, required: true)
     attr(:show_reference, :boolean, default: true)
 
-    attr(:history_path, :string, default: nil)
     attr(:static_preview, :boolean, default: false)
 
     def saved_evidence(assigns) do
@@ -246,9 +244,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               {Presentation.status_label(@row.verdict_status)}
             </span>
           </h3>
-          <div :if={@history_path} class="tl-evidence__history-action">
-            <.link patch={@history_path} inert={@static_preview} class="tl-link tl-link--deep">See earlier results</.link>
-          </div>
         </header>
         <UI.Display.kv class="tl-evidence__facts">
           <:item key="Recorded">
@@ -459,9 +454,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp show_subject_link?(%{subject: nil, mode: :latest}), do: true
     defp show_subject_link?(_request), do: false
 
-    defp show_history_link?(%{mode: :latest}), do: true
-    defp show_history_link?(_request), do: false
-
     defp evidence_navigation(assigns) do
       assigns =
         assign(
@@ -545,15 +537,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp carry_to_exports_path(_base_path, _request, _exports_enabled), do: nil
-
-    defp history_path(base_path, subject, subject_ref_json) do
-      "#{base_path}/evidence?" <>
-        URI.encode_query(%{
-          "subject" => subject,
-          "subject_ref_json" => subject_ref_json,
-          "mode" => "history"
-        })
-    end
 
     defp maybe_put(params, _key, ""), do: params
     defp maybe_put(params, key, value), do: Map.put(params, key, value)

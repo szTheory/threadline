@@ -28,7 +28,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
 
     ## Results screen examples
 
-    - [All cleanup results](/dev/storybook/screens/evidence/history)
     - [Incomplete results link](/dev/storybook/screens/evidence/invalid_selection)
     - [Long cleanup reference](/dev/storybook/screens/evidence/long_reference)
     - [Saved result section](/dev/storybook/sections/saved_evidence)
@@ -49,13 +48,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
     retention_scene = Fixtures.operations_retention_with_saved_results(:ordinary)
 
     latest_fixture = EvidenceFixtures.ordinary()
-    history_fixture = EvidenceFixtures.history()
 
     assigns =
       assign(assigns,
         retention_scene: retention_scene,
-        latest_fixture: latest_fixture,
-        history_fixture: history_fixture
+        latest_fixture: latest_fixture
       )
 
     ~H"""
@@ -64,7 +61,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
         <ol class="psb-user-flow__steps">
           <li><a href="#evidence-first-step-retention">On Audit cleanup: find the result</a></li>
           <li><a href="#evidence-first-step-select">In cleanup results: read the result</a></li>
-          <li><a href="#evidence-first-step-history">In cleanup results: look for earlier results</a></li>
         </ol>
       </nav>
 
@@ -88,16 +84,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
           </p>
         </header>
         <EvidencePreview.screen fixture={@latest_fixture} id_prefix="evidence-first-select" />
-      </section>
-
-      <section id="evidence-first-step-history" class="psb-user-flow__step" aria-labelledby="evidence-first-title-history">
-        <header>
-          <h2 id="evidence-first-title-history" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-history">In cleanup results: look for earlier results</a></h2>
-          <p class="psb-user-flow__description">
-            The first result shows the cleanup was still running. The later result says it completed.
-          </p>
-        </header>
-        <EvidencePreview.screen fixture={@history_fixture} id_prefix="evidence-first-history" />
       </section>
     </div>
     """

@@ -497,12 +497,9 @@ async function assertActor(page: Page) {
 
 async function assertEvidence(page: Page) {
   await expect(
-    page.getByRole("heading", { name: "Evidence", exact: true }),
+    page.getByRole("heading", { name: "Results", exact: true }),
   ).toBeVisible();
   await expect(page.getByTestId("evidence-table").first()).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "See earlier results" }).first(),
-  ).toBeVisible();
 }
 
 async function assertRedaction(page: Page) {

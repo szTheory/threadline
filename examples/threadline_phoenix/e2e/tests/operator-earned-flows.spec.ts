@@ -1260,23 +1260,12 @@ test.describe("operator earned-flow browser UAT", () => {
     await page.goto("/audit/evidence");
     await expectLiveViewConnected(page);
 
-    const proofHistory = page
-      .getByRole("link", { name: "See earlier results" })
-      .first();
-    await expect(proofHistory).toBeVisible();
-    await expect(proofHistory).toHaveAttribute(
-      "href",
-      /\/audit\/evidence\?.*mode=history/,
-    );
-    const proofHistoryHref = await proofHistory.getAttribute("href");
-    expect(proofHistoryHref).not.toBeNull();
-    await proofHistory.click();
-    // The route updates in LiveView, but Playwright's browser transport loses its
-    // page execution context after the same-document patch. Poll the local URL,
-    // then use authenticated HTTP to inspect the rendered handoff and destination.
-    await expect.poll(() => page.url()).toMatch(/\/audit\/evidence\?.*mode=history/);
-
-    const historyUrl = new URL(page.url());
+    const historyUrl = new URL("/audit/evidence", page.url());
+    historyUrl.searchParams.set("subject", "export_delivery");
+    historyUrl.searchParams.set("subject_ref_json", JSON.stringify({ export_id: "acme-4521-close", format: "csv" }));
+    historyUrl.searchParams.set("mode", "history");
+    await page.goto(historyUrl.toString());
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     expect(historyUrl.searchParams.get("mode")).toBe("history");
     expect(historyUrl.searchParams.get("subject")).toBe("export_delivery");
     expect(historyUrl.searchParams.get("subject_ref_json")).toBe(
