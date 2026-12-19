@@ -1602,9 +1602,13 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   expect(initialRows).toBeGreaterThan(0);
   await page.getByRole("link", { name: "Start a cleanup", exact: true }).click();
   await expect(page).toHaveURL(/\/policy\/retention\/new$/);
-  const preview = page.getByRole("button", { name: "Estimate deletions", exact: true });
-  const open = page.getByRole("button", { name: "Review and confirm", exact: true });
-  const prepare = async () => { await preview.click(); await expect(page.getByTestId("retention-preview")).toBeVisible(); };
+  const estimate = page.getByRole("button", { name: "Estimate deletions", exact: true });
+  const open = page.getByRole("button", { name: "Start the cleanup", exact: true });
+  const prepare = async () => {
+    // The screen estimates on open; after a cancel it offers the estimate again.
+    if (await estimate.isVisible()) await estimate.click();
+    await expect(page.getByTestId("retention-preview")).toBeVisible();
+  };
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const revisionMarker = page.locator("[data-tl-mutation-revision]");
   await expect(revisionMarker).toHaveAttribute("data-tl-mutation-revision", /.+/);
@@ -1630,7 +1634,7 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   }
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(preview).toBeFocused();
+  await expect(estimate).toBeFocused();
   await expect(page.getByTestId("retention-preview")).toHaveCount(0);
   await expect(page.getByText("Prune request accepted", { exact: false })).toHaveCount(0);
 
@@ -1639,7 +1643,7 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Keep audit data", exact: true }).click();
   await expect(dialog).toBeHidden();
-  await expect(preview).toBeFocused();
+  await expect(estimate).toBeFocused();
   await expect(page.getByTestId("retention-preview")).toHaveCount(0);
 
   // Neither cancel path recorded a cleanup.
@@ -1658,9 +1662,8 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
     await expect(touch.locator(".tl-shell-nav__panel")).toBeVisible();
     await touch.goto("/audit/policy/retention/new");
     await expect(touch.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await touch.getByRole("button", { name: "Estimate deletions", exact: true }).tap();
     await expect(touch.getByTestId("retention-preview")).toBeVisible();
-    await touch.getByRole("button", { name: "Review and confirm", exact: true }).tap();
+    await touch.getByRole("button", { name: "Start the cleanup", exact: true }).tap();
     const touchDialog = touch.getByRole("dialog");
     await expect(touchDialog).toBeVisible();
     await touchDialog.evaluate((dialog) => {
@@ -2164,7 +2167,7 @@ test("Phase252 Retention preview requires fresh deliberate confirmation after re
   const revision = page.locator("[data-tl-mutation-revision]");
   await expect(revision).toHaveAttribute("data-tl-mutation-revision", /.+/);
   const originalRevision = await revision.getAttribute("data-tl-mutation-revision");
-  const prepare = async () => { await page.getByRole("button", { name: "Estimate deletions", exact: true }).click(); await expect(page.getByTestId("retention-preview")).toBeVisible(); await page.getByRole("button", { name: "Review and confirm", exact: true }).click(); await expect(page.getByRole("dialog")).toBeVisible(); };
+  const prepare = async () => { await expect(page.getByTestId("retention-preview")).toBeVisible(); await page.getByRole("button", { name: "Start the cleanup", exact: true }).click(); await expect(page.getByRole("dialog")).toBeVisible(); };
   await prepare();
   await page.getByRole("textbox", { name: "Policy name to confirm" }).fill("default");
   blockReconnect = true;

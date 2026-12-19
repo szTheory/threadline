@@ -44,7 +44,7 @@ defmodule Threadline.OperatorSurfaceDocContractTest do
 
     for boundary <- [
           "Estimate deletions",
-          "Review and confirm",
+          "Start the cleanup",
           "Permanently delete",
           "sequential estimates",
           "configured worker store",

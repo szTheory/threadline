@@ -149,11 +149,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
 
         <div class="tl-retention-section tl-retention-section--deletion">
-          <div :if={@preview_state != :ready and @preview_action != []} class="tl-page__actions">{render_slot(@preview_action)}</div>
+          <div :if={@preview_state in [:idle, :error] and @preview_action != []} class="tl-page__actions">{render_slot(@preview_action)}</div>
           <.retention_preview preview={@preview} state={@preview_state} />
-          <div :if={@preview_state == :ready and (@preview_action != [] or @review_action != [])} class="tl-page__actions">
-            {render_slot(@preview_action)}
-            <%= if not @nothing_to_delete? do %>
+          <div :if={@preview_state == :ready and ((@nothing_to_delete? and @preview_action != []) or (not @nothing_to_delete? and @review_action != []))} class="tl-page__actions">
+            <%= if @nothing_to_delete? do %>
+              {render_slot(@preview_action)}
+            <% else %>
               {render_slot(@review_action)}
             <% end %>
           </div>

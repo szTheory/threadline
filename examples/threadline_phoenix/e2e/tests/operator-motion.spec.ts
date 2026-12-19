@@ -390,10 +390,9 @@ test.describe("operator motion contracts with reduced motion", () => {
   test("retention confirmation remains immediate and usable with reduced motion", async ({ page }) => {
     await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    const prune = page.getByRole("button", { name: "Estimate deletions", exact: true });
-    await prune.focus();
+    const start = page.getByRole("button", { name: "Start the cleanup", exact: true });
+    await start.focus();
     await page.keyboard.press("Enter");
-    await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
 
     const dialog = page.getByRole("dialog", { name: "Permanently delete old audit history?" });
     const modal = page.locator("#prune-confirm-content");
@@ -407,7 +406,7 @@ test.describe("operator motion contracts with reduced motion", () => {
 
     await page.keyboard.press("Escape");
     await expect(page.locator("#prune-confirm")).toBeHidden();
-    await expect(page.getByRole("button", { name: "Review and confirm", exact: true })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Start the cleanup", exact: true })).toBeFocused();
     await expect(page.getByText("Prune request accepted", { exact: false })).toHaveCount(0);
   });
 

@@ -72,7 +72,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
           <button type="button" class="tl-button tl-button--secondary">Estimate deletions</button>
         </:preview_action>
         <:review_action>
-          <button type="button" class="tl-button tl-button--primary">Review and confirm</button>
+          <button type="button" class="tl-button tl-button--primary">Start the cleanup</button>
         </:review_action>
       </Components.start_cleanup_page>
     </.operator_screen>

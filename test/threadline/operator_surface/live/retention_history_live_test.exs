@@ -329,7 +329,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
           refute html =~ "Estimated audit changes to delete"
           refute html =~ "Preview generated at"
-          refute html =~ "Review and confirm"
+          refute html =~ "Start the cleanup"
           refute html =~ "phx-submit=\"prune_now\""
           assert :sys.get_state(view.pid).socket.assigns.preview == nil
           assert Repo.aggregate(AuditAction, :count, :id, repo_opts()) == actions
@@ -403,7 +403,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Deletion estimate is unavailable"
         refute html =~ "private preview database canary"
         refute html =~ "Estimated audit changes to delete"
-        refute html =~ "Review and confirm"
+        refute html =~ "Start the cleanup"
         assert :sys.get_state(view.pid).socket.assigns.preview == nil
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
       end
@@ -427,7 +427,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         refute html =~ "Empty transactions"
         assert has_element?(view, "[data-testid=retention-preview]", "Nothing to delete")
-        refute has_element?(view, "button", "Review and confirm")
+        refute has_element?(view, "button", "Start the cleanup")
         assert has_element?(view, "button", "Estimate deletions")
         refute html =~ "phx-submit=\"prune_now\""
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
@@ -729,11 +729,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
 
       test "Permanently delete CTA triggers the supervised runtime path", %{conn: conn} do
-        {:ok, view, html} = live_start(conn)
+        {:ok, view, _html} = live_start(conn)
 
-        # The CTA opens the T3 confirm modal; the actual prune is the type-to-confirm
-        # form submission (server-enforced, D-21).
-        assert html =~ "Estimate deletions"
+        # The screen estimates on open; the CTA opens the T3 confirm modal and the
+        # actual prune is the type-to-confirm form submission (server-enforced, D-21).
+        assert render_async(view) =~ ~s(data-testid="retention-preview")
 
         # ensure no active runs initially
         assert Repo.aggregate(RetentionRun, :count, repo_opts()) == 0
@@ -767,7 +767,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, view, html} = live_start(conn)
 
         assert html =~ "Audit cleanup"
-        assert html =~ "Estimate deletions"
+        assert render_async(view) =~ ~s(data-testid="retention-preview")
 
         modal_html = open_prune_modal(view)
 
@@ -803,9 +803,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert occurrences(html, "Start a cleanup") == 1
         refute html =~ "Estimate deletions"
 
-        {:ok, _view, start_html} = live_start(conn)
-        assert occurrences(start_html, "Estimate deletions") == 1
+        {:ok, start_view, start_html} = live_start(conn)
         assert start_html =~ "for all tenants"
+        assert render_async(start_view) =~ ~s(data-testid="retention-preview")
       end
 
       test "no bulk multi-select / select-all-over-destructive control exists (D-19)", %{
@@ -1037,7 +1037,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, view, _html} = live_start(conn)
 
         assert_eventually(fn ->
-          has_element?(view, "button[data-tl-server-disabled=true]", "Estimate deletions")
+          has_element?(view, "[data-testid=retention-preview]")
         end)
 
         open_prune_modal(view)
@@ -1471,11 +1471,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
 
       test "the start screen leads back to the cleanup history", %{conn: conn} do
-        {:ok, _view, html} = live_start(conn)
+        {:ok, view, html} = live_start(conn)
 
         assert html =~ "Start a cleanup"
         assert html =~ ~s(href="/audit/policy/retention")
-        assert html =~ "Estimate deletions"
+        assert render_async(view) =~ ~s(data-testid="retention-preview")
         refute html =~ "Recent cleanups"
       end
 

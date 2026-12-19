@@ -677,7 +677,7 @@ test("Phase253 intended host parent contains ordinary and retention jobs", async
         main.before(parent);
         parent.append(main);
       }, dimensions.parent);
-      const control = page.getByRole("button", { name: path.includes("retention") ? "Estimate deletions" : "Apply", exact: true });
+      const control = page.getByRole("button", { name: path.includes("retention") ? "Start the cleanup" : "Apply", exact: true });
       await control.scrollIntoViewIfNeeded();
       await control.focus();
       await expect(control).toBeFocused();

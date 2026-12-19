@@ -506,13 +506,13 @@ Disabling an embed never breaks a screen: fonts fall back to the system stack, a
 
 **Start a cleanup** on `/audit/policy/retention` opens `/audit/policy/retention/new`.
 The screen estimates candidate counts as soon as it opens, without starting a
-prune. **Estimate deletions** recalculates them if the count may have changed. The
+prune. If the estimate fails, **Estimate deletions** retries it. The
 counts are sequential estimates for the configured worker store,
 not an atomic promise of how many rows a later run will delete. They are transient
 and are not saved as the run's outcome. The operator's or tenant's query scope does
 not narrow this global worker store.
 
-After a ready preview, **Review and confirm** opens the confirmation dialog. Read
+After a ready preview, **Start the cleanup** opens the confirmation dialog. Read
 the scope and estimates, then type the exact displayed policy name before using
 **Permanently delete**. An empty or incorrect name does not start or audit a prune.
 **Keep audit data** or Escape cancels; a later attempt requires a new preview.

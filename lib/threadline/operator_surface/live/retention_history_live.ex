@@ -403,7 +403,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   </button>
                 </:preview_action>
                 <:review_action>
-                  <button id="review-audit-deletion" phx-mounted={JS.focus()} type="button" class="tl-button tl-button--primary" phx-click={JS.push_focus(to: "#review-audit-deletion") |> JS.push("open_prune_modal")} disabled={@prune_submitting}>Review and confirm</button>
+                  <button id="review-audit-deletion" phx-mounted={JS.focus()} type="button" class="tl-button tl-button--primary" phx-click={JS.push_focus(to: "#review-audit-deletion") |> JS.push("open_prune_modal")} disabled={@prune_submitting}>Start the cleanup</button>
                 </:review_action>
               </Components.start_cleanup_page>
             <% else %>

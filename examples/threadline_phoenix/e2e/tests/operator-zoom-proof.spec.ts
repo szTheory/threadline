@@ -305,14 +305,13 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     expect(retentionZoom.tabId).toBe(coverageZoom.tabId);
     expect(retentionZoom.zoomFactor).toBe(2);
     await expect(page.locator("#retention-runs")).toBeVisible();
-    const prune = page.getByRole("button", { name: "Estimate deletions", exact: true });
+    const start = page.getByRole("button", { name: "Start the cleanup", exact: true });
     observations.push({ ...await observePage(page, "Retention history", [
-      ["Estimate deletions", prune],
+      ["Start the cleanup", start],
     ], true), tabZoom: retentionZoom });
     await page.setViewportSize({ width: 1280, height: 420 });
     expect((await setAndReadTabZoom(context, page)).zoomFactor).toBe(2);
-    await prune.click();
-    await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
+    await start.click();
     const pruneDialog = page.getByRole("dialog", { name: "Permanently delete old audit history?" });
     await expect(pruneDialog).toBeVisible();
     await expect(pruneDialog).toContainText("This cleanup applies to audit history across all tenants in this audit store");
@@ -325,7 +324,7 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     await testInfo.attach("retention-real-200-percent-zoom-after-only", { body: await page.screenshot(), contentType: "image/png" });
     await keepAuditData.click();
     await expect(page.locator("#prune-confirm")).toBeHidden();
-    await expect(page.getByRole("button", { name: "Review and confirm", exact: true })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Start the cleanup", exact: true })).toBeFocused();
 
     console.log(`THREADLINE_INSPECTION_ZOOM_OBSERVATION=${JSON.stringify(observations)}`);
     await testInfo.attach("inspection-real-200-percent-zoom", { body: Buffer.from(JSON.stringify(observations, null, 2)), contentType: "application/json" });

@@ -4544,7 +4544,7 @@ async function exercisePhase261CatalogRoute(
             break;
           case "screens/retention/start_cleanup/zero":
             await expect(retentionPreview).toContainText("Nothing to delete");
-            await expect(retentionPreview.getByRole("button", { name: "Review and confirm" })).toHaveCount(0);
+            await expect(retentionPreview.getByRole("button", { name: "Start the cleanup" })).toHaveCount(0);
             break;
           case "screens/retention/many":
             await expect(retentionPreview).toContainText("Failed");

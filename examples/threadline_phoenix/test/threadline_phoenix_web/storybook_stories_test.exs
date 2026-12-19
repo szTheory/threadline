@@ -1992,7 +1992,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       end
 
       if scene == "zero" do
-        refute html =~ "Review and confirm"
+        refute html =~ "Start the cleanup"
         assert html =~ "Estimate deletions"
       end
 
@@ -3724,9 +3724,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert health =~ "Start a cleanup"
     assert health =~ "Run cleanup again"
 
-    # Estimating and confirming live on their own screen.
-    assert start =~ "Estimate deletions"
-    assert start =~ "Review and confirm"
+    # Estimating happens on open; the confirmation lives on the same screen.
+    assert start =~ "Estimating deletions"
+    assert start =~ "Start the cleanup"
     refute health =~ "Estimate deletions"
 
     # Static controls carry no handlers.
@@ -3781,7 +3781,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
        "does not estimate, confirm or delete"},
       {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory,
        "user_flows/audit_cleanup/retention_start_cleanup.story.exs",
-       ["Estimate the deletion", "Review and confirm", "Follow the cleanup"],
+       ["Estimate the deletion", "Start the cleanup", "Follow the cleanup"],
        "does not estimate, confirm or delete"}
     ]
 

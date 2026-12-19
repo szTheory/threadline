@@ -41,7 +41,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory do
         <ol class="psb-user-flow__steps">
           <li><a href="#retention-start-step-open">Open Start a cleanup</a></li>
           <li><a href="#retention-start-step-estimate">Estimate the deletion</a></li>
-          <li><a href="#retention-start-step-review">Review and confirm</a></li>
+          <li><a href="#retention-start-step-review">Start the cleanup</a></li>
           <li><a href="#retention-start-step-follow">Follow the cleanup</a></li>
         </ol>
       </nav>
@@ -62,7 +62,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory do
           <h2 id="retention-start-title-estimate" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#retention-start-step-estimate">Estimate the deletion</a></h2>
           <p class="psb-user-flow__description">
             The screen estimates as soon as it opens. Nothing is deleted while it counts.
-            <strong>Estimate deletions</strong> recalculates the count if it may have changed.
           </p>
         </header>
         <RetentionPreview.start_screen scene={@loading} />
@@ -70,9 +69,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory do
 
       <section id="retention-start-step-review" class="psb-user-flow__step" aria-labelledby="retention-start-title-review">
         <header>
-          <h2 id="retention-start-title-review" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#retention-start-step-review">Review and confirm</a></h2>
+          <h2 id="retention-start-title-review" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#retention-start-step-review">Start the cleanup</a></h2>
           <p class="psb-user-flow__description">
-            <strong>Review and confirm</strong> asks you to type the policy name. Deletion is permanent and applies to all tenants.
+            <strong>Start the cleanup</strong> opens the confirmation dialog. Type the policy name,
+            then <strong>Permanently delete</strong>. Deletion is permanent and applies to all tenants.
           </p>
         </header>
         <RetentionPreview.start_screen scene={@estimated} />

@@ -95,15 +95,14 @@ test.describe("operator evidence and exports mobile UAT", () => {
 
     const summary = await box(page.getByTestId("retention-scope"));
     await expect(page.getByTestId("retention-scope")).toContainText("for all tenants");
-    const prune = await box(page.getByRole("button", { name: "Estimate deletions", exact: true }));
-    expect(summary.y).toBeLessThan(prune.y);
+    const start = await box(page.getByRole("button", { name: "Start the cleanup", exact: true }));
+    expect(summary.y).toBeLessThan(start.y);
 
-    const pruneButton = page.getByRole("button", { name: "Estimate deletions", exact: true });
-    await expect(pruneButton).toHaveClass(/tl-button--secondary/);
-    await expect(pruneButton).not.toHaveClass(/tl-button--danger/);
-    await expect(pruneButton).not.toHaveAttribute("data-confirm", /./);
-    await pruneButton.tap();
-    await page.getByRole("button", { name: "Review and confirm", exact: true }).tap();
+    const startButton = page.getByRole("button", { name: "Start the cleanup", exact: true });
+    await expect(startButton).toHaveClass(/tl-button--primary/);
+    await expect(startButton).not.toHaveClass(/tl-button--danger/);
+    await expect(startButton).not.toHaveAttribute("data-confirm", /./);
+    await startButton.tap();
     const modal = page.locator("#prune-confirm");
     await expect(
       modal.getByRole("heading", { name: "Permanently delete old audit history?" }),
@@ -118,7 +117,7 @@ test.describe("operator evidence and exports mobile UAT", () => {
       modal.getByText("Type the policy name “default” to confirm"),
     ).toBeVisible();
     await modal.getByRole("button", { name: "Keep audit data" }).tap();
-    await expect(page.getByRole("button", { name: "Review and confirm", exact: true })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Start the cleanup", exact: true })).toBeFocused();
 
     await page.goto("/audit/policy/retention");
     await expect(page.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();

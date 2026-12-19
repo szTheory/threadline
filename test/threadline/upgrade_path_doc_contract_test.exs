@@ -241,7 +241,7 @@ defmodule Threadline.UpgradePathDocContractTest do
           "opaque expressions are checked\nat runtime",
           "tests as well as production",
           "**Estimate deletions**",
-          "**Review and confirm**",
+          "**Start the cleanup**",
           "exact displayed policy name",
           "**Permanently delete**",
           "**Keep audit data** or Escape",

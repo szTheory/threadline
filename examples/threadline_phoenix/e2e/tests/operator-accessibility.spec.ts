@@ -676,13 +676,12 @@ test.describe("operator accessibility baseline", () => {
     await expect(page.locator("[data-phx-main]").first()).toHaveClass(
       /phx-connected/,
     );
-    const prune = page
-      .getByRole("button", { name: "Estimate deletions", exact: true });
-    await expect(prune).toBeVisible();
-    await prune.focus();
-    await expectNonObscuredFocused(prune, page);
-    await prune.click();
-    await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
+    const start = page
+      .getByRole("button", { name: "Start the cleanup", exact: true });
+    await expect(start).toBeVisible();
+    await start.focus();
+    await expectNonObscuredFocused(start, page);
+    await start.click();
     const pruneModal = page.locator("#prune-confirm");
     const pruneDialog = page.getByRole("dialog", {
       name: "Permanently delete old audit history?",
@@ -712,7 +711,7 @@ test.describe("operator accessibility baseline", () => {
 
     await page.keyboard.press("Escape");
     await expect(pruneModal).toBeHidden();
-    await expectNonObscuredFocused(prune, page);
+    await expectNonObscuredFocused(start, page);
 
     await expectNoHorizontalOverflow(page);
   });
@@ -844,11 +843,11 @@ test.describe("operator accessibility baseline", () => {
       await expect(history).toContainText(/Completed|Queued|No cleanups recorded/);
       await page.goto("/audit/policy/retention/new");
       await expect(root).toHaveClass(/phx-connected/);
-      const prune = page.getByRole("button", { name: "Estimate deletions", exact: true });
+      const start = page.getByRole("button", { name: "Start the cleanup", exact: true });
       for (const width of [320, 375, 768, 1280]) {
         await page.setViewportSize({ width, height: 900 });
         await expect(page.locator(".threadline-ui").first()).toHaveAttribute("data-tl-theme", theme.toLowerCase());
-        const target = await prune.boundingBox();
+        const target = await start.boundingBox();
         expect(target, `Prune target exists at ${width}px`).toBeTruthy();
         expect(target!.width, `Prune target width at ${width}px`).toBeGreaterThanOrEqual(40);
         expect(target!.height, `Prune target height at ${width}px`).toBeGreaterThanOrEqual(40);
@@ -856,9 +855,8 @@ test.describe("operator accessibility baseline", () => {
       }
 
       await page.setViewportSize({ width: 320, height: 440 });
-      await prune.focus();
+      await start.focus();
       await page.keyboard.press("Enter");
-      await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
       const modal = page.locator("#prune-confirm");
       const dialog = page.getByRole("dialog", { name: "Permanently delete old audit history?" });
       await expect(dialog).toBeVisible();
@@ -871,7 +869,7 @@ test.describe("operator accessibility baseline", () => {
       await keepData.focus();
       await page.keyboard.press("Enter");
       await expect(modal).toBeHidden();
-      await expect(page.getByRole("button", { name: "Review and confirm", exact: true })).toBeFocused();
+      await expect(page.getByRole("button", { name: "Start the cleanup", exact: true })).toBeFocused();
     }
   });
 
@@ -1390,8 +1388,7 @@ test.describe("operator accessibility baseline", () => {
 
     await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await page.getByRole("button", { name: "Estimate deletions", exact: true }).click();
-    await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
+    await page.getByRole("button", { name: "Start the cleanup", exact: true }).click();
     const retentionSnapshot = await expectAriaSnapshotContains(
       page.getByRole("dialog", { name: "Permanently delete old audit history?" }),
       [
@@ -1480,7 +1477,6 @@ test.describe("operator accessibility baseline", () => {
   test("Phase253 page headlines use served heading font", async ({ page }, testInfo) => {
     await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await page.getByRole("button", { name: "Estimate deletions", exact: true }).click();
     const compact = page.getByTestId("retention-preview");
     await expect(compact).toBeVisible();
     await page.evaluate(() => document.fonts.ready);

@@ -401,13 +401,9 @@ async function openPruneModal(page: Page) {
   const liveRoot = page.locator(LIVE_ROOT).first();
   await expect(liveRoot).toHaveClass(/phx-connected/);
 
-  const pruneButton = page
-    .getByRole("button", { name: "Estimate deletions", exact: true })
-    .first();
-  await expect(pruneButton).toBeVisible();
-  await expect(pruneButton).toBeEnabled();
-  await pruneButton.click();
-  await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
+  // The screen estimates on open; wait for the count, then open the dialog.
+  await expect(page.getByTestId("retention-preview")).toBeVisible();
+  await page.getByRole("button", { name: "Start the cleanup", exact: true }).click();
 
   await expectVisibleWithPruneState(page.locator(PRUNE_MODAL), page);
   const content = page.locator(PRUNE_CONTENT);
