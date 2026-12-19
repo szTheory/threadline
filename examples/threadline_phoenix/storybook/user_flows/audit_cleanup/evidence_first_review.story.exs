@@ -26,16 +26,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
     latest Evidence view. The repeat-review flow starts at `/audit/evidence`
     with that selected subject and reference already present.
 
-    ## Evidence screen examples
+    ## Results screen examples
 
-    - [Evidence history](/dev/storybook/screens/evidence/history)
-    - [Incomplete evidence link](/dev/storybook/screens/evidence/invalid_selection)
+    - [All cleanup results](/dev/storybook/screens/evidence/history)
+    - [Incomplete results link](/dev/storybook/screens/evidence/invalid_selection)
     - [Long cleanup reference](/dev/storybook/screens/evidence/long_reference)
-    - [Saved evidence result section](/dev/storybook/sections/saved_evidence)
-    - [Ordinary selected snapshot](/dev/storybook/screens/evidence/ordinary)
-    - [No matching evidence](/dev/storybook/screens/evidence/no_match)
-    - [Repository read failure](/dev/storybook/screens/evidence/read_failure)
-    - [Host capability disabled](/dev/storybook/screens/evidence/capability_disabled)
+    - [Saved result section](/dev/storybook/sections/saved_evidence)
+    - [Cleanup result](/dev/storybook/screens/evidence/ordinary)
+    - [No matching results](/dev/storybook/screens/evidence/no_match)
+    - [Results could not load](/dev/storybook/screens/evidence/read_failure)
+    - [Results disabled by host](/dev/storybook/screens/evidence/capability_disabled)
 
     These deterministic scenes use the shared production Retention and Evidence
     presentations. This is a static presentation only: it does not navigate,
@@ -63,8 +63,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
       <nav aria-label="Retention evidence walkthrough">
         <ol class="psb-user-flow__steps">
           <li><a href="#evidence-first-step-retention">On Audit cleanup: find the result</a></li>
-          <li><a href="#evidence-first-step-select">On Evidence: read the result</a></li>
-          <li><a href="#evidence-first-step-history">On Evidence: look for earlier results</a></li>
+          <li><a href="#evidence-first-step-select">In cleanup results: read the result</a></li>
+          <li><a href="#evidence-first-step-history">In cleanup results: look for earlier results</a></li>
         </ol>
       </nav>
 
@@ -72,8 +72,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
         <header>
           <h2 id="evidence-first-title-retention" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-retention">On Audit cleanup: find the result</a></h2>
           <p class="psb-user-flow__description">
-            Your app records cleanup evidence separately from this log.
-            Match one to the cleanup by its recorded time, then choose <strong>View evidence</strong>.
+            Your app records cleanup results separately from this log.
+            Match one to the cleanup by its recorded time, then choose <strong>View result</strong>.
           </p>
         </header>
         <RetentionPreview.screen scene={@retention_scene} />
@@ -81,9 +81,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
 
       <section id="evidence-first-step-select" class="psb-user-flow__step" aria-labelledby="evidence-first-title-select">
         <header>
-          <h2 id="evidence-first-title-select" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-select">On Evidence: read the result</a></h2>
+          <h2 id="evidence-first-title-select" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-select">In cleanup results: read the result</a></h2>
           <p class="psb-user-flow__description">
-            <strong>View evidence</strong> opens it on the Evidence page. It says when the result was saved and that the cleanup completed.
+            <strong>View result</strong> opens it in Cleanup results. It says when the result was saved and that the cleanup completed.
             It doesn’t show which records were deleted.
           </p>
         </header>
@@ -92,7 +92,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
 
       <section id="evidence-first-step-history" class="psb-user-flow__step" aria-labelledby="evidence-first-title-history">
         <header>
-          <h2 id="evidence-first-title-history" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-history">On Evidence: look for earlier results</a></h2>
+          <h2 id="evidence-first-title-history" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#evidence-first-step-history">In cleanup results: look for earlier results</a></h2>
           <p class="psb-user-flow__description">
             The first result shows the cleanup was still running. The later result says it completed.
           </p>

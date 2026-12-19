@@ -101,11 +101,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp evidence_breadcrumbs(%{subject: "retention_run", mode: mode}, base_path, static_preview) do
       [
         %{label: "Audit cleanup", href: "#{base_path}/policy/retention", inert: static_preview},
-        %{label: if(mode == :history, do: "Evidence history", else: "Evidence")}
+        %{label: if(mode == :history, do: "All cleanup results", else: "Cleanup results")}
       ]
     end
 
     defp evidence_breadcrumbs(_request, _base_path, _static_preview), do: []
+
+    defp evidence_title(%{subject: "retention_run", mode: :history}), do: "All cleanup results"
+    defp evidence_title(%{subject: "retention_run"}), do: "Cleanup results"
+    defp evidence_title(%{mode: :history}), do: "All results"
+    defp evidence_title(_request), do: "Results"
+
+    defp show_group_title?(%{subject: "retention_run"}), do: false
+    defp show_group_title?(_request), do: true
 
     @doc false
     attr(:evidence_enabled, :boolean, default: true)
@@ -122,7 +130,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <%= if @evidence_enabled do %>
         <div class="tl-evidence">
           <UI.Page.page_header
-            title={if @request.mode == :history, do: "Evidence history", else: "Evidence"}
+            title={evidence_title(@request)}
             breadcrumbs={evidence_breadcrumbs(@request, @base_path, @static_preview)}
           />
 
@@ -147,21 +155,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             static_preview={@static_preview}
           />
 
-          <section
-            :if={@groups != []}
-            class="tl-evidence__limits"
-            aria-label="What this verdict covers"
-          >
-            <h2 class="tl-evidence__limits-title">What this verdict covers</h2>
-            <UI.Display.kv class="tl-evidence__limits-facts">
-              <:item key="Snapshot">
-                <span data-testid="evidence-claim-boundary">A verdict applies to the saved snapshot. It does not verify what happened, whether capture was complete, or whether other activity occurred.</span>
-              </:item>
-              <:item key="Provenance">
-                <span data-testid="evidence-provenance-boundary">The caller supplies these details. They do not verify who recorded the result.</span>
-              </:item>
-            </UI.Display.kv>
-          </section>
         </div>
       <% else %>
         <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
@@ -180,11 +173,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <% else %>
         <%= if @read_unavailable do %>
           <UI.Data.empty_state variant="unavailable" role="alert" icon={:cloud_off} data-testid="evidence-unavailable">
-            <:title>Evidence unavailable</:title>
+            <:title>Results unavailable</:title>
             <%= if @static_preview do %>
-              Threadline couldn’t load the saved evidence.
+              Threadline couldn’t load the saved results.
             <% else %>
-              Threadline couldn’t load the saved evidence. Try again.
+              Threadline couldn’t load the saved results. Try again.
             <% end %>
             <:actions :if={!@static_preview}>
               <button type="button" class="tl-button tl-button--compact tl-button--secondary" phx-click="retry">
@@ -195,12 +188,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <% else %>
           <%= if @groups == [] do %>
             <UI.Data.empty_state variant="no_data" role="status" icon={:funnel}>
-              <:title>No Threadline evidence for this selection</:title>
+              <:title>No results for this selection</:title>
               <%= no_match_copy(@request) %>
             </UI.Data.empty_state>
           <% else %>
             <section :for={group <- @groups} class="tl-evidence__group">
-              <h2 :if={@request.mode != :history} class="tl-evidence__group-title">{evidence_subject_label(group.title)}</h2>
+              <h2 :if={show_group_title?(@request)} class="tl-evidence__group-title">{evidence_subject_label(group.title)}</h2>
               <div class="tl-record-list" data-testid="evidence-table">
                 <.saved_evidence
                   :for={row <- group.rows}
@@ -246,12 +239,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <header class="tl-evidence__record-header">
           <h3 class="tl-record-card__title tl-evidence__record-title">
             <span>{@row.proof_label}</span>
-            <span class={["tl-chip", Presentation.status_modifier(@row.verdict_status)]}>
+            <span
+              :if={@row.verdict_status != "proven"}
+              class={["tl-chip", Presentation.status_modifier(@row.verdict_status)]}
+            >
               {Presentation.status_label(@row.verdict_status)}
             </span>
           </h3>
           <div :if={@history_path} class="tl-evidence__history-action">
-            <.link patch={@history_path} inert={@static_preview} class="tl-link tl-link--deep">View proof history</.link>
+            <.link patch={@history_path} inert={@static_preview} class="tl-link tl-link--deep">See earlier results</.link>
           </div>
         </header>
         <UI.Display.kv class="tl-evidence__facts">
@@ -402,12 +398,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp no_match_copy(%{subject: subject, subject_ref: subject_ref})
          when is_binary(subject) and is_map(subject_ref) do
-      "No evidence was recorded for this subject and reference. This does not establish whether other activity occurred."
+      "No saved result matches this subject and reference."
     end
 
-    defp no_match_copy(_request) do
-      "No evidence was recorded for this selection. This does not establish whether other activity occurred."
-    end
+    defp no_match_copy(_request), do: "No saved result matches this selection."
 
     @doc false
     def presentation_row(record) when is_map(record) do
@@ -477,14 +471,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         )
 
       ~H"""
-      <nav :if={@request.mode == :history or @carry_path} class="tl-cluster tl-cluster--start" aria-label="Evidence actions">
+      <nav :if={@request.mode == :history or @carry_path} class="tl-cluster tl-cluster--start" aria-label="Results actions">
         <.link
           :if={@request.mode == :history and @request.subject}
           patch={latest_path(@base_path, @request.subject, @request.subject_ref)}
           inert={@static_preview}
           class="tl-link tl-link--deep"
         >
-          Back to latest evidence
+          Back to latest results
         </.link>
         <.link :if={@carry_path} navigate={@carry_path} inert={@static_preview} class="tl-link tl-link--deep">
           Carry to Exports

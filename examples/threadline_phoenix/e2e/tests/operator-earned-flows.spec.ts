@@ -1261,7 +1261,7 @@ test.describe("operator earned-flow browser UAT", () => {
     await expectLiveViewConnected(page);
 
     const proofHistory = page
-      .getByRole("link", { name: "View proof history" })
+      .getByRole("link", { name: "See earlier results" })
       .first();
     await expect(proofHistory).toBeVisible();
     await expect(proofHistory).toHaveAttribute(

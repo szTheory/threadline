@@ -29,7 +29,7 @@ The retention tables lower the shared table minimum width from 720px to 40rem, s
 
 `tl-retention-disabled` is the hero empty state shown when automatic cleanup is off or not running: no base margin, larger vertical padding. The shared empty-state rules are unchanged.
 
-Evidence gives each saved result its own raised surface with a header action and a Recorded / Recorded by / Reference fact list, and turns the two loose claim/provenance paragraphs into a labelled "What this verdict covers" block. The verdict, its facts, and its limits now read in that order instead of as one text dump.
+Evidence gives each saved result its own raised surface with a header action and a Recorded / Recorded by / Reference fact list. The page and navigation use Results language, the proven verdict chip is gone, and the old claim/provenance note block was removed because it read as an unexplained caveat dump.
 
 ## Updating
 

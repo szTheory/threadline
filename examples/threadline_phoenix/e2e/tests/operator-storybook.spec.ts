@@ -403,7 +403,7 @@ let phase260FocusedStories = [
     productionFunction: "Threadline.OperatorSurface.UI.Display.cluster/1",
     purpose: "Align and wrap related actions",
     fixture: "Threadline production action labels",
-    fixtureDetails: "Evidence history and drawer footer actions",
+    fixtureDetails: "Results history and drawer footer actions",
     limitation: "The preview shows the layout of fixture actions.",
     variations: [
       { id: "start", componentId: "cluster-story-single-start", role: "generic", name: "", textParts: ["Back to latest for Ticket #4521", "Carry to Exports"], textIncludes: ["Back to latest for Ticket #4521", "Carry to Exports"], state: "start alignment", fixture: "ReplyDock evidence actions", modifierClass: "tl-cluster--start", elementTag: "DIV" },

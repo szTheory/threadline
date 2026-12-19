@@ -834,7 +834,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
   @doc """
   An Audit cleanup scene for a host that has Evidence enabled. `state` is the
-  Cleanup evidence section state: `:loaded`, `:empty` or `:error`. Pass `more?: true`
+  Cleanup results section state: `:loaded`, `:empty` or `:error`. Pass `more?: true`
   when the host has saved more results than the page shows.
   """
   def operations_retention_with_saved_results(scene, state \\ :loaded, opts \\ [])

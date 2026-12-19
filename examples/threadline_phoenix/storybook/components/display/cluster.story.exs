@@ -45,7 +45,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.ClusterStory do
     [
       %Variation{
         id: :start,
-        description: "Evidence history actions",
+        description: "Results history actions",
         attributes: %{justify: "start"},
         slots: evidence_actions
       },

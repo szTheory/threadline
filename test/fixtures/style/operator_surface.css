@@ -5765,8 +5765,7 @@
   }
 
   .tl-evidence .tl-page__header,
-  .tl-evidence__group-title,
-  .tl-evidence__limits-title {
+  .tl-evidence__group-title {
     margin: 0;
   }
 
@@ -5835,28 +5834,6 @@
   .tl-evidence__facts .tl-ref__inline {
     max-inline-size: 100%;
     text-align: start;
-  }
-
-  .tl-evidence__limits {
-    display: grid;
-    gap: var(--tl-space-3);
-    max-inline-size: 70ch;
-    padding-block-start: var(--tl-space-4);
-    border-block-start: 1px solid var(--tl-color-border);
-  }
-
-  .tl-evidence__limits-title {
-    font: var(--tl-weight-strong) 1rem / var(--tl-line-heading) var(--tl-font-heading);
-  }
-
-  .tl-evidence__limits-facts .tl-kv__key,
-  .tl-evidence__limits-facts .tl-kv__value {
-    font-size: var(--tl-font-size-sm);
-    line-height: var(--tl-line-body);
-  }
-
-  .tl-evidence__limits-facts .tl-kv__value {
-    color: var(--tl-color-muted);
   }
 
   .tl-evidence__selection .tl-ref__inline {

@@ -170,8 +170,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           assert html =~ "Threadline writer via record_#{subject}"
           assert html =~ "Recorded"
 
-          assert html =~ "The caller supplies these details."
-          assert html =~ "They do not verify who recorded the result."
+          refute html =~ "The caller supplies these details."
 
           assert html =~ "2026-05-26T12:00:00.000000Z"
           refute html =~ "private-provenance-canary-251"
@@ -243,7 +242,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert count_occurrences(render(latest), ~s(<article class="tl-record-card)) == 1
         {:ok, history, html} = live(conn, "/audit/evidence?#{query}&mode=history")
         assert count_occurrences(render(history), ~s(<article class="tl-record-card)) == 3
-        assert html =~ "Evidence history"
+        assert html =~ "All cleanup results"
         assert html =~ "Recorded"
         refute html =~ "same-time-private-canary-251"
       end
@@ -254,9 +253,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live(conn, "/audit/evidence")
 
-        assert html =~ "Evidence unavailable"
-        assert html =~ "Evidence is unavailable in this support lane"
-        assert html =~ "This is not a permissions issue."
+        assert html =~ "Results aren’t turned on"
+        assert html =~ "Your app hasn’t enabled Results."
+
         assert html =~ "mix threadline.evidence.show"
         refute html =~ "What can Threadline prove right now?"
       end
@@ -305,13 +304,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "What can Threadline prove right now?"
         refute html =~ "Proof chain"
         refute html =~ "proof state"
-        assert html =~ "View proof history"
-        assert html =~ "Proven"
+        assert html =~ "See earlier results"
+        refute html =~ "Proven"
         assert html =~ "Inferred"
         assert html =~ "Unsupported"
 
-        assert html =~
-                 "A verdict applies to the saved snapshot."
+        refute html =~ "A verdict applies to the saved snapshot."
 
         refute html =~ "private-detail-canary"
         refute html =~ "private-provenance-canary"
@@ -332,7 +330,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ "Failed export evidence"
         assert html =~ "export_delivery"
-        assert html =~ "View proof history"
+        assert html =~ "See earlier results"
 
         refute html =~
                  ">Unsupported</span>\n                          <span>Failed export evidence"
@@ -348,7 +346,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, view, html} = live(conn, "/audit/evidence")
 
-        assert html =~ "View proof history"
+        assert html =~ "See earlier results"
         assert html =~ "Open exports"
         assert has_element?(view, ".tl-evidence__group-footer a", "See only Export delivery")
         assert has_element?(view, ".tl-evidence__group-footer a", "Open exports")
@@ -358,7 +356,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           |> :binary.matches("Open exports")
           |> Enum.reverse()
 
-        assert :binary.match(html, "View proof history") < card_support_position
+        assert :binary.match(html, "See earlier results") < card_support_position
       end
 
       test "renders carry-to-exports link for the current proof history context", %{conn: conn} do
@@ -504,8 +502,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             "/audit/evidence?subject=retention_run&subject_ref_json=#{subject_ref_json}&mode=history"
           )
 
-        assert html =~ "Evidence history"
-        assert html =~ "Back to latest evidence"
+        assert html =~ "All cleanup results"
+        assert html =~ "Back to latest results"
         assert html =~ "May 26, 12:05 PM UTC"
         assert html =~ "May 26, 12:00 PM UTC"
         assert html =~ "2026-05-26T12:05:00.000000Z"
@@ -536,10 +534,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, view, latest_html} = live(conn, "/audit/evidence?#{query}")
         assert latest_html =~ "walk-retention-offboarded-co"
-        assert latest_html =~ "whether capture was complete, or whether other activity occurred"
+        refute latest_html =~ "whether capture was complete, or whether other activity occurred"
 
         view
-        |> element("a", "View proof history")
+        |> element("a", "See earlier results")
         |> render_click()
 
         history_query =
@@ -550,11 +548,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           })
 
         assert_patch(view, "/audit/evidence?#{history_query}")
-        assert render(view) =~ "Evidence history"
+        assert render(view) =~ "All cleanup results"
         assert render(view) =~ "walk-retention-offboarded-co"
 
         view
-        |> element("a", "Back to latest evidence")
+        |> element("a", "Back to latest results")
         |> render_click()
 
         latest_query =
@@ -565,7 +563,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           })
 
         assert_patch(view, "/audit/evidence?#{latest_query}")
-        assert render(view) =~ "View proof history"
+        assert render(view) =~ "See earlier results"
         assert render(view) =~ "walk-retention-offboarded-co"
       end
 
@@ -578,15 +576,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             "/audit/evidence?subject=retention_run&subject_ref_json=#{subject_ref_json}"
           )
 
-        assert html =~ "No Threadline evidence for this selection"
+        assert html =~ "No results for this selection"
 
-        assert html =~
-                 "No evidence was recorded for this subject and reference. This does not establish whether other activity occurred."
+        assert html =~ "No saved result matches this subject and reference."
 
         assert html =~ "retention_run"
         assert html =~ "missing-evidence-123"
         refute html =~ "evidence-claim-boundary"
-        refute html =~ "Threadline couldn’t load the saved evidence"
+        refute html =~ "Threadline couldn’t load the saved results"
       end
 
       test "source contract: Evidence reads pass resolved storage schema opts" do
@@ -680,20 +677,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           "/audit-unavailable/evidence?subject=retention_run&subject_ref_json=#{subject_ref_json}"
         )
 
-      assert html =~ "Evidence unavailable"
-      assert html =~ "Threadline couldn’t load the saved evidence. Try again."
+      assert html =~ "Results unavailable"
+      assert html =~ "Threadline couldn’t load the saved results. Try again."
 
       assert html =~ "Retry"
       assert html =~ "retention_run"
       assert html =~ "read-failure-123"
-      refute html =~ "No Threadline evidence for this selection"
-      refute html =~ "No evidence was recorded for this subject and reference."
+      refute html =~ "No results for this selection"
+      refute html =~ "No saved result matches this subject and reference."
       refute html =~ "synthetic evidence read outage"
 
       html = view |> element("button[phx-click=retry]") |> render_click()
 
-      assert html =~ "Evidence unavailable"
-      assert html =~ "Threadline couldn’t load the saved evidence. Try again."
+      assert html =~ "Results unavailable"
+      assert html =~ "Threadline couldn’t load the saved results. Try again."
 
       assert html =~ "read-failure-123"
       refute html =~ "synthetic evidence read outage"

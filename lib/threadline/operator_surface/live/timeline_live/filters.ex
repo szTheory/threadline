@@ -523,7 +523,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           class="tl-button tl-button--secondary"
         >
           <Threadline.OperatorSurface.Components.Icon.icon name={:evidence} class="tl-button__icon" />
-          Evidence
+          Results
         </a>
       </section>
       """

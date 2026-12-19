@@ -117,12 +117,12 @@ test.describe("operator surface - Phase 135 automated UAT", () => {
     await expect(page).toHaveURL(/\/audit\/coverage$/);
     // Product contract: Threadline.OperatorSurface.Unsupported.descriptor(:coverage_unavailable)
     // (unsupported.ex) renders this exact title + body — an honest "unavailable in this
-    // support lane" affordance, not an access-control denial on its own. REVIEW.md IN-04
+    // turned-off affordance, not an access-control denial on its own. REVIEW.md IN-04
     // confirms these strings match unsupported.ex verbatim; the semantics, not the
     // strings, were the defect this test fixes.
     await expect(page.getByRole("heading", { name: "Coverage unavailable" })).toBeVisible();
     await expect(
-      page.getByText("Coverage is unavailable in this support lane"),
+      page.getByText("Coverage isn’t turned on"),
     ).toBeVisible();
     await expect(page.getByTestId("coverage-table")).toHaveCount(0);
 

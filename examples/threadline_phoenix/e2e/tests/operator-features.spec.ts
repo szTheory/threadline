@@ -148,11 +148,11 @@ test.describe("operator surface — pass-3 features", () => {
     await expect(table.getByText("18342")).toBeVisible();
   });
 
-  test("evidence overview shows all three verdicts", async ({ page }) => {
+  test("evidence overview shows the verdict qualifiers", async ({ page }) => {
     await login(page);
     await page.goto("/audit/evidence");
     await expect(page.getByTestId("evidence-table").first()).toBeVisible();
-    await expect(page.getByText("Proven").first()).toBeVisible();
+    await expect(page.getByText("Proven")).toHaveCount(0);
     await expect(page.getByText("Inferred").first()).toBeVisible();
     await expect(page.getByText("Unsupported").first()).toBeVisible();
   });
@@ -226,7 +226,7 @@ test.describe("operator surface — pass-3 features", () => {
     await expect(nav.getByTestId("operator-nav-exports")).toHaveCount(0);
 
     await page.goto("/audit/evidence");
-    await expect(page.getByRole("alert").filter({ hasText: "Evidence unavailable" })).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "Results unavailable" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Carry to Exports" })).toHaveCount(0);
 
     await page.goto("/audit/policy/redaction");

@@ -86,8 +86,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             aria-labelledby={"#{@id_prefix}-shell-nav-prove"}
             data-testid="operator-nav-group-evidence"
           >
-            <h2 id={"#{@id_prefix}-shell-nav-prove"} class="tl-shell-nav__label">Evidence & exports</h2>
-            <.nav_link :if={@evidence_enabled} href={"#{@base_path}/evidence"} inert={@static_preview} current={@current} page={:evidence}>Evidence</.nav_link>
+            <h2 id={"#{@id_prefix}-shell-nav-prove"} class="tl-shell-nav__label">Results & exports</h2>
+            <.nav_link :if={@evidence_enabled} href={"#{@base_path}/evidence"} inert={@static_preview} current={@current} page={:evidence}>Results</.nav_link>
             <.nav_link :if={@policy_enabled} href={"#{@base_path}/policy/redaction"} inert={@static_preview} current={@current} page={:policy}>Redaction</.nav_link>
             <.nav_link :if={@policy_enabled} href={"#{@base_path}/policy/retention"} inert={@static_preview} current={@current} page={:retention}>Audit cleanup</.nav_link>
             <.nav_link :if={@exports_enabled} href={"#{@base_path}/exports"} inert={@static_preview} current={@current} page={:exports}>Exports</.nav_link>
@@ -221,7 +221,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp scope_copy(%{access: :support_read_only}) do
       {
         "Read-only support access",
-        "You can view audit history for records in your organization. Admin-only areas such as Coverage, Evidence, Redaction, Retention, and Exports are hidden for this account."
+        "You can view audit history for records in your organization. Admin-only areas such as Coverage, Results, Redaction, Retention, and Exports are hidden for this account."
       }
     end
 

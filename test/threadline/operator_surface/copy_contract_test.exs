@@ -69,9 +69,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.Test.SourceFamily
 
     @coverage %{uncovered_count: 0, last_checked_at: ~U[2026-06-04 00:00:00Z]}
-    @expected_shell_groups ["Investigate", "Audit readiness", "Evidence & exports"]
-    @allowed_evidence_verdict_terms ["Proven", "Inferred", "Unsupported"]
-    @allowed_proof_contexts ["proof history"]
+    @expected_shell_groups ["Investigate", "Audit readiness", "Results & exports"]
+    @allowed_evidence_verdict_terms ["Inferred", "Unsupported"]
+    @allowed_proof_contexts []
     @allowed_code_contexts ["code", "advanced details", "error details", "tooltips"]
     @camel_case_model_names ~w(AuditTransaction AuditChange AuditAction ActorRef)
     @title_case_state_leaks [
@@ -155,8 +155,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       text =
         Enum.map_join([render_shell(), render_timeline(conn)], "\n", &visible_text/1)
 
-      assert @allowed_evidence_verdict_terms == ["Proven", "Inferred", "Unsupported"]
-      assert @allowed_proof_contexts == ["proof history"]
+      assert @allowed_evidence_verdict_terms == ["Inferred", "Unsupported"]
+      assert @allowed_proof_contexts == []
       assert "advanced details" in @allowed_code_contexts
 
       refute text =~ "!"
@@ -262,12 +262,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     test "shared unsupported descriptors use sentence-case unavailable and permission copy" do
       descriptor_expectations = [
-        {:coverage_unavailable, "Coverage unavailable",
-         "Coverage is unavailable in this support lane"},
-        {:policy_redaction_unavailable, "Redaction policy unavailable",
-         "Redaction policy status is unavailable in this support lane"},
-        {:evidence_unavailable, "Evidence unavailable",
-         "Evidence is unavailable in this support lane"},
+        {:coverage_unavailable, "Coverage isn’t turned on", "Your app hasn’t enabled Coverage."},
+        {:policy_redaction_unavailable, "Audit field rules aren’t turned on",
+         "Your app hasn’t enabled Audit field rules."},
+        {:evidence_unavailable, "Results aren’t turned on", "Your app hasn’t enabled Results."},
         {:retention_unavailable, "Audit cleanup isn’t turned on",
          "Your app hasn’t enabled Audit cleanup"}
       ]
@@ -279,8 +277,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert descriptor.title == title
         assert html =~ title
         assert html =~ body
-        # Audit cleanup says in plain words that the app hasn't turned it on.
-        if key != :retention_unavailable, do: assert(html =~ "This is not a permissions issue.")
+        # Every unavailable screen says in plain words that the app hasn't turned it on.
+        refute html =~ "support lane"
+        refute html =~ "This is not a permissions issue."
         refute html =~ "Unsupported View"
       end
 
@@ -326,8 +325,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert occurrences(source, ~s(submit_label: "Permanently delete")) == 1
       assert occurrences(source, ~s(phx-submit="prune_now")) == 1
 
-      assert occurrences(source, "See all cleanup evidence") == 1
-      assert occurrences(source, ">Cleanup evidence<") == 1
+      assert occurrences(source, "See all cleanup results") == 1
+      assert occurrences(source, ">Cleanup results<") == 1
       refute source =~ "Saved cleanup results"
       refute source =~ "Saved results"
       refute table_and_after =~ "<:action"
@@ -376,15 +375,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       redaction = source(@policy_redaction_live_path)
       retention = retention_source()
 
-      assert evidence =~ ~s(<:title>No Threadline evidence for this selection</:title>)
+      assert evidence =~ ~s(<:title>No results for this selection</:title>)
 
-      assert evidence =~
-               "No evidence was recorded for this selection. This does not establish whether other activity occurred."
+      assert evidence =~ "No saved result matches this selection."
 
-      assert evidence =~
-               "No evidence was recorded for this subject and reference. This does not establish whether other activity occurred."
+      assert evidence =~ "No saved result matches this subject and reference."
 
-      assert evidence =~ ~s(aria-label="Evidence actions")
+      assert evidence =~ ~s(aria-label="Results actions")
       assert evidence =~ "Carry to Exports"
 
       assert redaction =~ ~s(aria-label="Redaction policy posture")

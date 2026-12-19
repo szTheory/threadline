@@ -3692,7 +3692,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     html = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory)
 
     assert html =~ "Keeps history for"
-    assert html =~ "Cleanup evidence"
+    assert html =~ "Cleanup results"
     refute html =~ "See all cleanup evidence"
     assert html =~ ~s|data-label="Recorded"|
 
@@ -3701,7 +3701,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute saved_section =~ "Show full reference"
     refute saved_section =~ "Recording details"
     refute saved_section =~ "Proven"
-    assert saved_section =~ "View evidence for"
+    assert saved_section =~ "View result for"
     assert html =~ "separate from the cleanup log."
     assert html =~ "walk-retention-offboarded-co"
     refute html =~ "Browse cleanup evidence"
@@ -3864,7 +3864,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              ])
 
     story_cases = [
-      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory, "Proven"},
+      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory, "Completed"},
       {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.HistoryStory, "Running"},
       {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.InvalidSelectionStory,
        "This evidence link is incomplete"},
@@ -3872,15 +3872,15 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
        "north-america-warehouse"},
       {
         ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory,
-        "No Threadline evidence for this selection"
+        "No results for this selection"
       },
       {
         ThreadlinePhoenixWeb.Storybook.Screens.Evidence.ReadFailureStory,
-        "Evidence unavailable"
+        "Results unavailable"
       },
       {
         ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CapabilityDisabledStory,
-        "Evidence is unavailable in this support lane"
+        "Results aren’t turned on"
       }
     ]
 
@@ -3932,7 +3932,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert ordinary_html =~ "walk-retention-offboarded-co"
     assert ordinary_html =~ "Recorded"
     assert ordinary_html =~ "Threadline writer via record_retention_run"
-    assert ordinary_html =~ "A verdict applies to the saved snapshot."
+    refute ordinary_html =~ "A verdict applies to the saved snapshot."
 
     for canary <-
           ~w(private-evidence-actor-270 private-evidence-provenance-270 private-evidence-detail-270),
@@ -3941,7 +3941,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     no_match_html =
       render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory)
 
-    assert no_match_html =~ "This does not establish whether other activity occurred."
+    assert no_match_html =~ "No saved result matches"
     refute no_match_html =~ ~s|data-testid="evidence-table"|
 
     read_failure_html =
@@ -3954,7 +3954,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     capability_disabled_html =
       render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CapabilityDisabledStory)
 
-    assert capability_disabled_html =~ "This is not a permissions issue."
+    refute capability_disabled_html =~ "This is not a permissions issue."
     assert capability_disabled_html =~ "mix threadline.evidence.show"
     refute capability_disabled_html =~ ~s|data-testid="evidence-table"|
 

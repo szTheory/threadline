@@ -15,7 +15,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory do
     Fixture: `EvidenceFixtures.ordinary/0`, using the deterministic
     `walk-retention-offboarded-co` subject reference. Production presentation:
     `EvidenceLive.presentation/1`. This static screen does not authorize a host
-    request or query current host data. The recorded “Proven” claim applies only
+    request or query current host data. The recorded result applies only
     to this snapshot; it does not independently establish purge completion,
     complete capture, or absence of other activity.
     """

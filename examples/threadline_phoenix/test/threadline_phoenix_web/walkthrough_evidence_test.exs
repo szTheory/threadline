@@ -25,8 +25,8 @@ defmodule ThreadlinePhoenixWeb.WalkthroughEvidenceTest do
 
       retention_conn = admin_conn() |> get(~p"/audit/policy/retention")
       retention_html = html_response(retention_conn, 200)
-      assert retention_html =~ "Cleanup evidence"
-      assert retention_html =~ "View evidence for offboarded-co"
+      assert retention_html =~ "Cleanup results"
+      assert retention_html =~ "View result for offboarded-co"
 
       # The Evidence subject view lists every saved cleanup result. The admin chooses
       # the seeded Offboarded Co run there by its exact reference.
@@ -47,7 +47,7 @@ defmodule ThreadlinePhoenixWeb.WalkthroughEvidenceTest do
       html = html_response(evidence_conn, 200)
       assert html =~ "retention_run"
       assert html =~ run_id
-      assert html =~ "Proven"
+      assert html =~ "Completed"
 
       offboarded_timeline_conn =
         build_conn()

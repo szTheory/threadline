@@ -1519,9 +1519,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        refute html =~ "Cleanup evidence"
+        refute html =~ "Cleanup results"
         refute html =~ "hidden-run"
-        refute html =~ "See all cleanup evidence"
+        refute html =~ "See all cleanup results"
       end
 
       test "hides cleanup evidence when Evidence is enabled and nothing is recorded", %{
@@ -1531,9 +1531,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        refute html =~ "Cleanup evidence"
+        refute html =~ "Cleanup results"
         refute html =~ "No cleanup evidence"
-        refute html =~ "See all cleanup evidence"
+        refute html =~ "See all cleanup results"
       end
 
       test "does not offer the full list when every saved result is already shown", %{conn: conn} do
@@ -1545,7 +1545,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live_retention(conn)
 
         for run <- ~w(first-run second-run third-run), do: assert(html =~ run)
-        refute html =~ "See all cleanup evidence"
+        refute html =~ "See all cleanup results"
       end
 
       test "lists the latest saved results first and links to the full list", %{conn: conn} do
@@ -1557,18 +1557,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live_retention(conn)
 
-        assert html =~ "Cleanup evidence"
+        assert html =~ "Cleanup results"
         assert html =~ "newest-run"
         assert html =~ "newer-run"
         assert html =~ "older-run"
         refute html =~ "oldest-run"
-        assert html =~ "See all cleanup evidence"
+        assert html =~ "See all cleanup results"
         assert html =~ ~s|href="/audit/evidence?subject=retention_run"|
         assert html =~ "separate from the cleanup log."
         refute html =~ "Show full reference"
         refute html =~ "Recording details"
         refute html =~ "Proven"
-        assert html =~ "View evidence for"
+        assert html =~ "View result for"
         assert html =~ "/audit/evidence?subject=retention_run&amp;subject_ref_json="
 
         [before_newest, _] = String.split(html, "newest-run", parts: 2)

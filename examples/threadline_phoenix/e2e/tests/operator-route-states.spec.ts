@@ -1094,8 +1094,8 @@ test("Evidence keeps selected subject/reference through latest and proof-history
 
   const latestLabels = latestCard.locator(".tl-record-card__title > span");
   await expect(latestLabels.nth(0)).toHaveText("Completed");
-  await expect(latestLabels.nth(1)).toHaveText("Proven");
-  const history = latestCard.getByRole("link", { name: "View proof history", exact: true });
+  await expect(latestLabels).toHaveCount(1);
+  const history = latestCard.getByRole("link", { name: "See earlier results", exact: true });
   const historyHref = await history.getAttribute("href");
   expect(historyHref).not.toBeNull();
   const expectedRoute = new URL(historyHref!, "http://127.0.0.1");
@@ -1106,14 +1106,11 @@ test("Evidence keeps selected subject/reference through latest and proof-history
 
   await history.click();
   await expect.poll(() => page.url()).toMatch(/\/audit\/evidence\?.*mode=history/);
-  await expect(page.getByText("Evidence history")).toBeVisible();
+  await expect(page.getByText("All cleanup results")).toBeVisible();
   await expect(page.locator(".tl-evidence__selection code.tl-secondary-ref")).toHaveAttribute("data-tl-copy", selectedReference!);
   const historyLabels = await page.locator(".tl-record-card__title").allTextContents();
   const normalizedLabels = historyLabels.map((label) => label.replace(/\s+/g, " ").trim());
-  expect(normalizedLabels).toEqual(expect.arrayContaining(["Completed Proven", "Running Proven", "Queued Proven"]));
-  await expect(page.getByTestId("evidence-claim-boundary")).toContainText(
-    "It does not verify what happened, whether capture was complete, or whether other activity occurred",
-  );
+  expect(normalizedLabels).toEqual(expect.arrayContaining(["Completed", "Running", "Queued"]));
 
   const renderedHistory = await page.locator("#tl-main").evaluate((root) => {
     const values = [root.textContent ?? ""];
@@ -1134,8 +1131,8 @@ test("Evidence keeps selected subject/reference through latest and proof-history
   const serializedLongReference = JSON.stringify(longReference);
   await page.goto(`/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(serializedLongReference)}`);
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-  await expect(page.getByRole("heading", { name: "No Threadline evidence for this selection", exact: true })).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "No evidence was recorded for this subject and reference. This does not establish whether other activity occurred." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No results for this selection", exact: true })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "No saved result matches this subject and reference." })).toBeVisible();
   const selectedContext = page.locator(".tl-evidence__selection code.tl-secondary-ref");
   await expect(selectedContext).toHaveAttribute("data-tl-copy", serializedLongReference);
   await expect(page.locator(".tl-record-card")).toHaveCount(0);
@@ -1151,11 +1148,11 @@ test("Evidence keeps selected subject/reference through latest and proof-history
     await login(support, "support@acme.example.com");
     await support.goto("/audit/evidence");
     await expect(support.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await expect(support.getByRole("heading", { name: "Evidence unavailable", exact: true })).toBeVisible();
-    await expect(support.locator("#tl-main")).toContainText("Evidence is unavailable in this support lane");
+    await expect(support.getByRole("heading", { name: "Results unavailable", exact: true })).toBeVisible();
+    await expect(support.locator("#tl-main")).toContainText("Results aren’t turned on");
     await expect(support.locator("#tl-main")).toContainText("This is not a permissions issue.");
-    await expect(support.locator("#tl-main")).not.toContainText("No Threadline evidence for this selection");
-    await expect(support.locator("#tl-main")).not.toContainText("Evidence is unavailable for this selection. Retry the read");
+    await expect(support.locator("#tl-main")).not.toContainText("No results for this selection");
+    await expect(support.locator("#tl-main")).not.toContainText("Threadline couldn’t load the saved results");
   } finally {
     await supportContext.close();
   }
@@ -1206,7 +1203,7 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
     expect(selectedReference).not.toBeNull();
     expect(JSON.parse(selectedReference!)).toEqual(expectedReference);
 
-    const history = latestCard.getByRole("link", { name: "View proof history", exact: true });
+    const history = latestCard.getByRole("link", { name: "See earlier results", exact: true });
     await phase250FocusByKeyboard(page, history);
     await expectVisibleKeyboardFocus(history);
     await page.keyboard.press("Enter");
@@ -1216,7 +1213,7 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
     expect(historyUrl.searchParams.get("subject")).toBe("retention_run");
     expect(historyUrl.searchParams.get("subject_ref_json")).toBe(selectedReference);
 
-    const latest = page.getByRole("link", { name: "Back to latest evidence", exact: true });
+    const latest = page.getByRole("link", { name: "Back to latest results", exact: true });
     await expect(latest).toBeVisible();
     await phase250FocusByKeyboard(page, latest);
     await expectVisibleKeyboardFocus(latest);
@@ -1233,7 +1230,7 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
     );
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expect(
-      page.getByRole("heading", { name: "No Threadline evidence for this selection", exact: true }),
+      page.getByRole("heading", { name: "No results for this selection", exact: true }),
     ).toBeVisible();
     const longReferenceValue = page.locator(".tl-evidence__selection code.tl-secondary-ref");
     await expect(longReferenceValue).toHaveAttribute("title", longReference);
@@ -2091,18 +2088,18 @@ test("Phase251 Evidence recorded provenance", async ({ page, browser }) => {
   await expect(card).toContainText("Recorded");
   const selectedReference = await card.locator("code.tl-secondary-ref").getAttribute("data-tl-copy");
   expect(selectedReference).not.toBeNull();
-  await card.getByRole("link", { name: "View proof history", exact: true }).focus();
+  await card.getByRole("link", { name: "See earlier results", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/mode=history/);
   await expect(main.locator(".tl-record-card")).toHaveCount(3);
   await expect(main.locator(".tl-evidence__selection code.tl-secondary-ref")).toHaveAttribute("data-tl-copy", selectedReference!);
-  await expect(main).toContainText("Evidence history");
+  await expect(main).toContainText("All cleanup results");
   await expectNoHorizontalOverflow(page);
   const ref = JSON.stringify({ run_id: "missing-" + "x".repeat(180) });
   const selection = `/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(ref)}`;
   await page.goto(selection);
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-  await expect(main.getByRole("heading", { name: "No Threadline evidence for this selection", exact: true })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "No results for this selection", exact: true })).toBeVisible();
   const selected = main.locator(".tl-evidence__selection code.tl-secondary-ref");
   await expect(selected).toHaveAttribute("data-tl-copy", ref);
   await main.locator(".tl-evidence__selection").getByRole("button", { name: "Copy reference", exact: true }).focus();
@@ -2117,7 +2114,7 @@ test("Phase251 Evidence recorded provenance", async ({ page, browser }) => {
     await login(support, "support@acme.example.com");
     await support.goto("/audit/evidence");
     await expect(support.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await expect(support.locator("#tl-main")).toContainText("Evidence is unavailable in this support lane");
+    await expect(support.locator("#tl-main")).toContainText("Results aren’t turned on");
   } finally { await context.close(); }
 });
 

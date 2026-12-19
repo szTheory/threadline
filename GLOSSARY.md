@@ -58,6 +58,8 @@ _Avoid_: Account cleanup, which suggests deletion scoped to one customer
 
 **Evidence snapshot**:
 A saved result for a specific operation or policy at the time it was recorded.
+In operator copy, say **Results**, or **Cleanup results** in the Audit cleanup context.
+_Avoid in operator copy_: Evidence, verdict, proven, proof history
 _Avoid_: Independent verification
 
 **Operator**:
@@ -75,3 +77,18 @@ _Avoid_: Feature name as a substitute for the operator's goal
 **User flow**:
 The supported path through a job: why the operator starts, what they inspect or decide, and what outcome or next step completes the task. A static Storybook guide explains this path but does not prove mounted behavior.
 _Avoid_: Click sequence without the decision or outcome
+
+## User-facing vocabulary
+
+Internal terms and the operator-facing words they map to. UI copy uses the operator-facing term; module names, routes, CLI commands, and the API keep the internal name.
+
+| Internal | Operator-facing | Notes |
+| --- | --- | --- |
+| Evidence snapshot | Results; Cleanup results in the Audit cleanup context | A saved result for an operation or policy. |
+| Evidence (navigation) | Results; Results & exports (group) | The route and module stay `evidence`. |
+| Verdict status `proven` | not shown | A direct result needs no qualifier. |
+| Verdict status `inferred_posture` / `unsupported` | Inferred / Unsupported | Shown only when the saved result cannot support a direct claim. |
+| Proof history | Earlier results | The saved results for the same subject or reference. |
+| Provenance | Recorded by | Who or what supplied the saved result. |
+
+_Avoid in operator copy_: evidence, verdict, proven, proof, support lane, snapshot, provenance. Use the operator-facing term, or explain the stored data in plain language.

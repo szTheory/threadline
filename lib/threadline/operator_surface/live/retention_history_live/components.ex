@@ -257,7 +257,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <section class="tl-retention-section" aria-labelledby={"#{@table_id}-saved-title"}>
           <div class="tl-retention-section__header">
             <div>
-              <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Cleanup evidence</h2>
+              <h2 id={"#{@table_id}-saved-title"} class="tl-retention-section__title">Cleanup results</h2>
               <p :if={@saved_results.state == :loaded} class="tl-retention-section__description">
                 Recorded by your app, separate from the cleanup log.
               </p>
@@ -267,7 +267,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               navigate={@retention_actions.evidence_path}
               inert={@static_preview}
             >
-              See all cleanup evidence
+              See all cleanup results
             </UI.Actions.link>
           </div>
           <%= case @saved_results.state do %>
@@ -300,16 +300,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       :if={@retention_actions.evidence_path}
                       navigate={saved_result_path(@retention_actions.evidence_path, row)}
                       inert={@static_preview}
-                      aria-label={"View evidence for #{EvidenceLive.reference_label(row.subject_ref)}"}
+                      aria-label={"View result for #{EvidenceLive.reference_label(row.subject_ref)}"}
                     >
-                      View evidence
+                      View result
                     </UI.Actions.link>
                   </:action>
                 </UI.Data.data_table>
               </div>
             <% :error -> %>
               <UI.Data.error_state>
-                <:title>Cleanup evidence could not be loaded</:title>
+                <:title>Cleanup results could not be loaded</:title>
                 Refresh to try again.
               </UI.Data.error_state>
           <% end %>

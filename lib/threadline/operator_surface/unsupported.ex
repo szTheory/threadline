@@ -5,26 +5,24 @@ defmodule Threadline.OperatorSurface.Unsupported do
 
   @descriptors %{
     coverage_unavailable: %{
-      title: "Coverage unavailable",
-      body:
-        "Coverage is unavailable in this support lane. This is not a permissions issue. Run the coverage check from the host app.",
-      fallback_label: "Try instead",
+      title: "Coverage isn’t turned on",
+      body: "Your app hasn’t enabled Coverage. Run the coverage check in your app.",
+      fallback_label: "Run in your app",
       fallback_value: "mix threadline.health.coverage",
       fallback_kind: :generic
     },
     policy_redaction_unavailable: %{
-      title: "Redaction policy unavailable",
-      body:
-        "Redaction policy status is unavailable in this support lane. This is not a permissions issue. Run the policy command from the host app.",
-      fallback_label: "Try instead",
+      title: "Audit field rules aren’t turned on",
+      body: "Your app hasn’t enabled Audit field rules. Run the policy command in your app.",
+      fallback_label: "Run in your app",
       fallback_value: "mix threadline.policy.show",
       fallback_kind: :generic
     },
     evidence_unavailable: %{
-      title: "Evidence unavailable",
+      title: "Results aren’t turned on",
       body:
-        "Evidence is unavailable in this support lane. This is not a permissions issue. Use mix threadline.evidence.show or the Threadline.Evidence API instead.",
-      fallback_label: "Try instead",
+        "Your app hasn’t enabled Results. Use mix threadline.evidence.show or the Threadline.Evidence API instead.",
+      fallback_label: "Run in your app",
       fallback_value: "mix threadline.evidence.show",
       fallback_kind: :generic
     },

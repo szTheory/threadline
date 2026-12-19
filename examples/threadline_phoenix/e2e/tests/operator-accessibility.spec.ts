@@ -324,7 +324,6 @@ test.describe("operator accessibility baseline", () => {
         await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
         const scope = page.locator(".tl-evidence__workflow-summary");
         await expect(scope.locator("code[data-tl-copy]")).toHaveAttribute("data-tl-copy", reference);
-        await expect(page.getByTestId("evidence-claim-boundary")).toContainText("recorded snapshot");
         await expect(page.locator(".tl-record-card").first()).toBeVisible();
         await expectNoHorizontalOverflow(page);
 
@@ -1558,7 +1557,7 @@ test.describe("operator accessibility baseline", () => {
     await page.goto("/audit/evidence");
     const verdict = page
       .locator(".tl-chip")
-      .filter({ hasText: /Proven|Inferred|Unsupported/ })
+      .filter({ hasText: /Inferred|Unsupported/ })
       .first();
     await expect(verdict).toBeVisible();
     const verdictStyle = await verdict.evaluate((element) => {

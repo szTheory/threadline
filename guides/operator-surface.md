@@ -215,7 +215,9 @@ path) instead of a silent redirect.
 Mounted `/audit/evidence` is also separately gated. Use
 `evidence_authorize_fn` for that capability; denied sessions should get the
 same explicit `Unsupported View` posture plus the CLI fallback to
-`mix threadline.evidence.show`. Do not describe `/audit/evidence` as
+`mix threadline.evidence.show`. The navigation labels this page **Results**
+(and **Cleanup results** inside Audit cleanup); the route, module, and CLI keep
+the `evidence` name. Do not describe `/audit/evidence` as
 automatically available everywhere the broader `/audit` surface is mounted.
 `/audit/evidence` is a **viewer only** — host apps write evidence rows via
 `Threadline.Evidence` `record_*`; the mounted surface interprets rows already
