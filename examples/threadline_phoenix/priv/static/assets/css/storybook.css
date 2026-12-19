@@ -238,7 +238,7 @@ html.psb.psb\:dark .psb-user-flow__step-title {
   box-sizing: border-box;
   inline-size: 100%;
   max-inline-size: 100%;
-  min-block-size: 24rem !important;
+  min-block-size: 32rem !important;
   padding: var(--tl-space-3);
 }
 
