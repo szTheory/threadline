@@ -1860,7 +1860,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       },
       {
         "loading",
-        ThreadlinePhoenixWeb.Storybook.Screens.Retention.LoadingStory,
+        ThreadlinePhoenixWeb.Storybook.Screens.Retention.StartCleanup.LoadingStory,
         ["Estimating deletions…", "role=\"status\""],
         ["loading state", "not a live request"]
       },
@@ -1907,8 +1907,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       },
       {
         "zero",
-        ThreadlinePhoenixWeb.Storybook.Screens.Retention.ZeroStory,
-        ["Estimated audit changes to delete", "0"],
+        ThreadlinePhoenixWeb.Storybook.Screens.Retention.StartCleanup.ZeroStory,
+        ["Nothing to delete"],
         ["separate review route", "zero-count fixture", "zero preview candidates"]
       },
       {
@@ -1933,7 +1933,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert scenes == operation_cases, "Retention must own every operation scene exactly once"
 
     for {scene, module, content_markers, documentation_markers} <- stories do
-      source = story_file!("screens/retention/#{scene}.story.exs")
+      source =
+        story_file!(
+          if scene in ["zero", "loading"],
+            do: "screens/retention/start_cleanup/#{scene}.story.exs",
+            else: "screens/retention/#{scene}.story.exs"
+        )
+
       assert source =~ "Fixtures.operations_retention(:#{scene})"
       # One story shows exactly one screen: Start a cleanup for its own two
       # states, the Audit cleanup page for everything else.
@@ -1983,6 +1989,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       if scene in ["zero", "loading"] do
         assert html =~ "Start a cleanup"
         refute html =~ "Recent cleanups"
+      end
+
+      if scene == "zero" do
+        refute html =~ "Review and confirm"
+        assert html =~ "Estimate deletions"
       end
 
       if scene not in ["denied", "zero", "loading"] do
@@ -2184,10 +2195,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         level =
           if screen_folder == "exports" and scene != "ordinary", do: "sections", else: "screens"
 
-        story_path =
-          if screen_folder == "exports" and scene == "partial",
-            do: "sections/export_job_history.story.exs",
-            else: "#{level}/#{screen_folder}/#{scene}.story.exs"
+        story_path = operation_scene_story_path(screen_folder, scene, level)
 
         expected_locator =
           if catalog_key == "export" and scene == "error",
@@ -2236,7 +2244,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           level =
             if screen_folder == "exports" and scene != "ordinary", do: "sections", else: "screens"
 
-          "examples/threadline_phoenix/storybook/#{level}/#{screen_folder}/#{scene}.story.exs"
+          if screen_folder == "retention" and scene in ["zero", "loading"] do
+            "examples/threadline_phoenix/storybook/screens/retention/start_cleanup/#{scene}.story.exs"
+          else
+            "examples/threadline_phoenix/storybook/#{level}/#{screen_folder}/#{scene}.story.exs"
+          end
         end)
 
       expected_story_paths =
@@ -3598,6 +3610,15 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     |> Enum.uniq()
     |> Enum.sort()
   end
+
+  defp operation_scene_story_path("exports", "partial", _level),
+    do: "sections/export_job_history.story.exs"
+
+  defp operation_scene_story_path("retention", scene, _level) when scene in ["zero", "loading"],
+    do: "screens/retention/start_cleanup/#{scene}.story.exs"
+
+  defp operation_scene_story_path(screen_folder, scene, level),
+    do: "#{level}/#{screen_folder}/#{scene}.story.exs"
 
   defp story_file!(relative_path) do
     path = Path.join(@storybook_root, relative_path)

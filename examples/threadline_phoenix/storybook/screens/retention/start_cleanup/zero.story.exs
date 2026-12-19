@@ -1,15 +1,15 @@
-defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.ZeroStory do
+defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.StartCleanup.ZeroStory do
   use PhoenixStorybook.Story, :page
 
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "See what Start a cleanup shows when nothing is old enough to delete."
+    "See what Start a cleanup shows when nothing is eligible to delete."
   end
 
   def source_doc do
     """
-    Zero-count Retention preview
+    Zero-count Start a cleanup preview
 
     Fixture: `ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:zero)`;
     source: `route.retention`, `job.operator-retention-operations`,

@@ -128,6 +128,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     @doc "Its own screen: estimate what a cleanup would delete, then confirm to run it."
     def start_cleanup_page(assigns) do
+      assigns =
+        assign(
+          assigns,
+          :nothing_to_delete?,
+          nothing_to_delete?(assigns.preview, assigns.preview_state)
+        )
+
       ~H"""
       <div class="tl-retention-page">
         <UI.Page.page_header
@@ -142,9 +149,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
 
         <div class="tl-retention-section tl-retention-section--deletion">
-          <div :if={@preview_state != :ready and @preview_action != []} class="tl-page__actions">{render_slot(@preview_action)}</div>
+          <div :if={(@preview_state != :ready or @nothing_to_delete?) and @preview_action != []} class="tl-page__actions">{render_slot(@preview_action)}</div>
           <.retention_preview preview={@preview} state={@preview_state} />
-          <div :if={@preview_state == :ready and @review_action != []} class="tl-page__actions">{render_slot(@review_action)}</div>
+          <div :if={@preview_state == :ready and not @nothing_to_delete? and @review_action != []} class="tl-page__actions">{render_slot(@review_action)}</div>
         </div>
       </div>
       """
@@ -401,11 +408,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <UI.Display.alert :if={@state == :error} variant="error">
         Deletion estimate is unavailable. Try the preview again or contact your administrator if it keeps failing.
       </UI.Display.alert>
-      <p :if={@state == :ready and @preview} class="tl-retention-estimate" data-testid="retention-preview">
+      <p :if={@state == :ready and not is_nil(@preview) and nothing_to_delete?(@preview, @state)} class="tl-retention-estimate" data-testid="retention-preview">
+        Nothing to delete. No audit changes are eligible for cleanup.
+      </p>
+      <p :if={@state == :ready and not is_nil(@preview) and not nothing_to_delete?(@preview, @state)} class="tl-retention-estimate" data-testid="retention-preview">
         Estimated audit changes to delete: <strong>{@preview.result.deleted_changes}</strong>
       </p>
       """
     end
+
+    defp nothing_to_delete?(%{result: %{deleted_changes: 0}}, :ready), do: true
+    defp nothing_to_delete?(_preview, _state), do: false
 
     # Opens one saved result in Evidence. The base path already selects the subject.
     defp saved_result_path(evidence_path, row) do

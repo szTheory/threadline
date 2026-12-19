@@ -4517,7 +4517,7 @@ async function exercisePhase261CatalogRoute(
       if (story.routeKey.startsWith("screens/retention/")) {
         const retentionPreview = page.locator("[data-threadline-screen-preview] .threadline-ui");
         await expect(retentionPreview).toHaveAttribute("data-tl-theme", "storybook");
-        if (["screens/retention/zero", "screens/retention/loading"].includes(story.routeKey)) {
+        if (["screens/retention/start_cleanup/zero", "screens/retention/start_cleanup/loading"].includes(story.routeKey)) {
           await expect(retentionPreview.getByRole("heading", { name: "Start a cleanup" })).toBeVisible();
         } else if (story.routeKey !== "screens/retention/denied") {
           await expect(retentionPreview.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
@@ -4530,7 +4530,7 @@ async function exercisePhase261CatalogRoute(
           case "screens/retention/empty":
             await expect(retentionPreview.getByRole("heading", { name: "No cleanups recorded", exact: true })).toBeVisible();
             break;
-          case "screens/retention/loading":
+          case "screens/retention/start_cleanup/loading":
             await expect(retentionPreview.getByRole("status").filter({ hasText: "Estimating deletions" })).toBeVisible();
             break;
           case "screens/retention/error":
@@ -4542,8 +4542,9 @@ async function exercisePhase261CatalogRoute(
           case "screens/retention/partial":
             await expect(retentionPreview).toContainText("Not started");
             break;
-          case "screens/retention/zero":
-            await expect(retentionPreview).toContainText("Estimated audit changes to delete");
+          case "screens/retention/start_cleanup/zero":
+            await expect(retentionPreview).toContainText("Nothing to delete");
+            await expect(retentionPreview.getByRole("button", { name: "Review and confirm" })).toHaveCount(0);
             break;
           case "screens/retention/many":
             await expect(retentionPreview).toContainText("Failed");

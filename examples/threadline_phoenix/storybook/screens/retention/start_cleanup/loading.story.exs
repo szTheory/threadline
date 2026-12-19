@@ -1,4 +1,4 @@
-defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.LoadingStory do
+defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.StartCleanup.LoadingStory do
   use PhoenixStorybook.Story, :page
 
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
@@ -9,7 +9,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.LoadingStory do
 
   def source_doc do
     """
-    Loading Retention preview
+    Loading Start a cleanup preview
 
     Fixture: `ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:loading)`;
     source: `route.retention`, `job.operator-retention-operations`,

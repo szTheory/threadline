@@ -166,7 +166,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         actions = Repo.aggregate(AuditAction, :count, :id, repo_opts())
         render_click(view, "preview_retention", %{})
         html = render_async(view)
-        assert html =~ "Estimated audit changes to delete"
+        assert html =~ ~s(data-testid="retention-preview")
         refute html =~ "Empty transactions"
         refute html =~ "Refresh estimate"
         assert Repo.aggregate(AuditAction, :count, :id, repo_opts()) == actions
@@ -338,7 +338,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            %{conn: conn} do
         {:ok, view, _} = live_start(conn)
         render_click(view, "preview_retention", %{})
-        assert render_async(view) =~ "Estimated audit changes to delete"
+        assert render_async(view) =~ ~s(data-testid="retention-preview")
 
         :sys.replace_state(view.pid, fn state ->
           put_in(state.socket.assigns.threadline_repo, __MODULE__.WrongRepo)
@@ -356,7 +356,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, view, _} = live_start(conn)
         render_click(view, "preview_retention", %{})
         html = render_async(view)
-        assert html =~ "Estimated audit changes to delete"
+        assert html =~ ~s(data-testid="retention-preview")
         render_click(view, "open_prune_modal", %{})
         render_click(view, "close_prune_modal", %{})
         html = render_click(view, "prune_now", %{"confirm" => "default"})
@@ -368,7 +368,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       test "Phase252 a replacement worker cannot inherit a successful preview", %{conn: conn} do
         {:ok, view, _} = live_start(conn)
         render_click(view, "preview_retention", %{})
-        assert render_async(view) =~ "Estimated audit changes to delete"
+        assert render_async(view) =~ ~s(data-testid="retention-preview")
         actions = Repo.aggregate(AuditAction, :count, :id, repo_opts())
         old = Process.whereis(Pruner)
         stop_supervised!(Pruner)
@@ -423,8 +423,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         html = render_async(view)
 
         refute html =~ "Empty transactions"
-        assert has_element?(view, "[data-testid=retention-preview] strong", "0")
-        assert has_element?(view, "button", "Review and confirm")
+        assert has_element?(view, "[data-testid=retention-preview]", "Nothing to delete")
+        refute has_element?(view, "button", "Review and confirm")
+        assert has_element?(view, "button", "Estimate deletions")
         refute html =~ "phx-submit=\"prune_now\""
         assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
       end
@@ -432,7 +433,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       test "Phase252 policy changes invalidate a ready preview before any audit", %{conn: conn} do
         {:ok, view, _} = live_start(conn)
         render_click(view, "preview_retention", %{})
-        assert render_async(view) =~ "Estimated audit changes to delete"
+        assert render_async(view) =~ ~s(data-testid="retention-preview")
         actions = Repo.aggregate(AuditAction, :count, :id, repo_opts())
 
         Application.put_env(
@@ -1185,7 +1186,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       defp open_prune_modal(view) do
         render_click(view, "preview_retention", %{})
-        assert render_async(view) =~ "Estimated audit changes to delete"
+        assert render_async(view) =~ ~s(data-testid="retention-preview")
         html = render_click(view, "open_prune_modal", %{})
 
         assert html =~ "Permanently delete old audit history?"
