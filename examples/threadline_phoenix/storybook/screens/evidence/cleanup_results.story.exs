@@ -67,7 +67,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CleanupResultsStory do
       )
 
     ~H"""
-    <div class="psb-screen-states" data-storybook-guide>
+    <div class="psb-user-flow psb-screen-states" data-storybook-guide>
       <nav class="tl-storybook-variation-nav" aria-label="Cleanup results states">
         <a :for={state <- @states} href={"##{state.id}"}>{state.label}</a>
       </nav>

@@ -134,38 +134,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               :if={evidence_breadcrumbs(@request, @base_path, @static_preview) != []}
               crumbs={evidence_breadcrumbs(@request, @base_path, @static_preview)}
             />
-          <% else %>
-            <UI.Page.page_header
-              title={evidence_title(@request)}
-              breadcrumbs={evidence_breadcrumbs(@request, @base_path, @static_preview)}
-            />
-
-            <.evidence_navigation
-              base_path={@base_path}
-              request={@request}
-              exports_enabled={@exports_enabled}
-              static_preview={@static_preview}
-            />
-          <% end %>
-
-          <div :if={is_map(@request.subject_ref) and @request.mode == :history and @groups != []} class="tl-evidence__selection">
-            <strong>{selection_label(@request)}</strong>
-            <UI.Display.ref value={@request.subject_ref} display_value={reference_label(@request.subject_ref)} copy_label="Copy reference" title={Jason.encode!(@request.subject_ref)} inline />
-          </div>
-
-          <%= if not_found_detail?(@request, @groups, @read_unavailable, @form_error) do %>
             <.not_found request={@request} body={@form_error} />
           <% else %>
-            <.evidence_results
-              request={@request}
-              base_path={@base_path}
-              groups={@groups}
-              read_unavailable={@read_unavailable}
-              form_error={@form_error}
-              static_preview={@static_preview}
-            />
-          <% end %>
+            <%= if @read_unavailable do %>
+              <UI.Page.breadcrumbs
+                :if={evidence_breadcrumbs(@request, @base_path, @static_preview) != []}
+                crumbs={evidence_breadcrumbs(@request, @base_path, @static_preview)}
+              />
+              <.read_failure static_preview={@static_preview} />
+            <% else %>
+              <UI.Page.page_header
+                title={evidence_title(@request)}
+                breadcrumbs={evidence_breadcrumbs(@request, @base_path, @static_preview)}
+              />
 
+              <.evidence_navigation
+                base_path={@base_path}
+                request={@request}
+                exports_enabled={@exports_enabled}
+                static_preview={@static_preview}
+              />
+
+              <div :if={is_map(@request.subject_ref) and @request.mode == :history and @groups != []} class="tl-evidence__selection">
+                <strong>{selection_label(@request)}</strong>
+                <UI.Display.ref value={@request.subject_ref} display_value={reference_label(@request.subject_ref)} copy_label="Copy reference" title={Jason.encode!(@request.subject_ref)} inline />
+              </div>
+
+              <.evidence_results
+                request={@request}
+                base_path={@base_path}
+                groups={@groups}
+                static_preview={@static_preview}
+              />
+            <% end %>
+          <% end %>
         </div>
       <% else %>
         <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
@@ -191,61 +193,71 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
+    attr(:static_preview, :boolean, default: false)
+
+    defp read_failure(assigns) do
+      ~H"""
+      <div class="tl-page-state" role="alert" data-testid="evidence-unavailable">
+        <Threadline.OperatorSurface.Components.Icon.icon
+          name={:cloud_off}
+          class="tl-page-state__icon"
+        />
+        <h1 class="tl-page-state__title">Results unavailable</h1>
+        <p class="tl-page-state__body">
+          <%= if @static_preview do %>
+            Threadline couldn’t load the saved results.
+          <% else %>
+            Threadline couldn’t load the saved results. Try again.
+          <% end %>
+        </p>
+        <div :if={!@static_preview} class="tl-page-state__actions">
+          <button
+            type="button"
+            class="tl-button tl-button--compact tl-button--secondary"
+            phx-click="retry"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+      """
+    end
+
     defp evidence_results(assigns) do
       ~H"""
-      <%= if @form_error do %>
-        <UI.Display.alert variant="error"><%= @form_error %></UI.Display.alert>
+      <%= if @groups == [] do %>
+        <UI.Data.empty_state variant="no_data" role="status" icon={:funnel} class="tl-empty--flush">
+          <:title>{no_match_title(@request)}</:title>
+          <%= no_match_copy(@request) %>
+        </UI.Data.empty_state>
       <% else %>
-        <%= if @read_unavailable do %>
-          <UI.Data.empty_state variant="unavailable" role="alert" icon={:cloud_off} class="tl-empty--flush" data-testid="evidence-unavailable">
-            <:title>Results unavailable</:title>
-            <%= if @static_preview do %>
-              Threadline couldn’t load the saved results.
-            <% else %>
-              Threadline couldn’t load the saved results. Try again.
+        <section :for={group <- @groups} class="tl-evidence__group">
+          <h2 :if={show_group_title?(@request)} class="tl-evidence__group-title">{evidence_subject_label(group.title)}</h2>
+          <div class="tl-record-list" data-testid="evidence-table">
+            <.saved_evidence
+              :for={row <- group.rows}
+              row={row}
+              show_reference={@request.mode != :history}
+              static_preview={@static_preview}
+            />
+          </div>
+          <footer
+            :if={show_subject_link?(@request) or group_action(@base_path, @request, group.title)}
+            class="tl-cluster tl-cluster--start tl-evidence__group-footer"
+          >
+            <.link
+              :if={show_subject_link?(@request)}
+              patch={subject_path(@base_path, group.title)}
+              inert={@static_preview}
+              class="tl-link tl-link--deep"
+            >
+              See only {evidence_subject_label(group.title)}
+            </.link>
+            <%= if action = group_action(@base_path, @request, group.title) do %>
+              <UI.Actions.link href={action.path} inert={@static_preview}>{action.label}</UI.Actions.link>
             <% end %>
-            <:actions :if={!@static_preview}>
-              <button type="button" class="tl-button tl-button--compact tl-button--secondary" phx-click="retry">
-                Retry
-              </button>
-            </:actions>
-          </UI.Data.empty_state>
-        <% else %>
-          <%= if @groups == [] do %>
-            <UI.Data.empty_state variant="no_data" role="status" icon={:funnel} class="tl-empty--flush">
-              <:title>{no_match_title(@request)}</:title>
-              <%= no_match_copy(@request) %>
-            </UI.Data.empty_state>
-          <% else %>
-            <section :for={group <- @groups} class="tl-evidence__group">
-              <h2 :if={show_group_title?(@request)} class="tl-evidence__group-title">{evidence_subject_label(group.title)}</h2>
-              <div class="tl-record-list" data-testid="evidence-table">
-                <.saved_evidence
-                  :for={row <- group.rows}
-                  row={row}
-                  show_reference={@request.mode != :history}
-                  static_preview={@static_preview}
-                />
-              </div>
-              <footer
-                :if={show_subject_link?(@request) or group_action(@base_path, @request, group.title)}
-                class="tl-cluster tl-cluster--start tl-evidence__group-footer"
-              >
-                <.link
-                  :if={show_subject_link?(@request)}
-                  patch={subject_path(@base_path, group.title)}
-                  inert={@static_preview}
-                  class="tl-link tl-link--deep"
-                >
-                  See only {evidence_subject_label(group.title)}
-                </.link>
-                <%= if action = group_action(@base_path, @request, group.title) do %>
-                  <UI.Actions.link href={action.path} inert={@static_preview}>{action.label}</UI.Actions.link>
-                <% end %>
-              </footer>
-            </section>
-          <% end %>
-        <% end %>
+          </footer>
+        </section>
       <% end %>
       """
     end

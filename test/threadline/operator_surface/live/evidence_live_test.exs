@@ -649,10 +649,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       {:ok, conn: build_conn()}
     end
 
-    test "keeps a selected reference visible and retries a failed read without implying no match",
-         %{
-           conn: conn
-         } do
+    test "retries a failed read without implying no match", %{conn: conn} do
       subject_ref_json = URI.encode_www_form(~s({"run_id":"read-failure-123"}))
 
       {:ok, view, html} =
@@ -665,8 +662,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ "Threadline couldn’t load the saved results. Try again."
 
       assert html =~ "Retry"
-      assert html =~ "retention_run"
-      assert html =~ "read-failure-123"
       refute html =~ "Cleanup result not found"
       refute html =~ "This result doesn’t exist or may have been removed."
       refute html =~ "synthetic evidence read outage"
@@ -675,8 +670,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert html =~ "Results unavailable"
       assert html =~ "Threadline couldn’t load the saved results. Try again."
-
-      assert html =~ "read-failure-123"
       refute html =~ "synthetic evidence read outage"
     end
   end

@@ -2635,6 +2635,12 @@
     font-size: var(--tl-font-size-sm);
   }
 
+  .tl-page-state__actions {
+    display: flex;
+    justify-content: center;
+    margin-block-start: var(--tl-space-4);
+  }
+
   .tl-page-state .tl-code {
     inline-size: 100%;
     margin: 0;
