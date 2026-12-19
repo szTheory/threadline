@@ -154,7 +154,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           </div>
 
           <%= if not_found_detail?(@request, @groups, @read_unavailable, @form_error) do %>
-            <.not_found request={@request} />
+            <.not_found request={@request} body={@form_error} />
           <% else %>
             <.evidence_results
               request={@request}
@@ -170,24 +170,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <% else %>
         <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
           descriptor={Unsupported.descriptor(:evidence_unavailable)}
-          base_path={@base_path}
-          static_preview={@static_preview}
         />
       <% end %>
       """
     end
 
     attr(:request, :map, required: true)
+    attr(:body, :string, default: nil)
 
     defp not_found(assigns) do
       ~H"""
-      <div class="tl-evidence__not-found">
+      <div class="tl-page-state">
         <Threadline.OperatorSurface.Components.Icon.icon
           name={:evidence}
-          class="tl-evidence__not-found-icon"
+          class="tl-page-state__icon"
         />
-        <h1 class="tl-evidence__not-found-title">{no_match_title(@request)}</h1>
-        <p class="tl-evidence__not-found-body">{no_match_copy(@request)}</p>
+        <h1 class="tl-page-state__title">{no_match_title(@request)}</h1>
+        <p class="tl-page-state__body">{@body || no_match_copy(@request)}</p>
       </div>
       """
     end
@@ -337,7 +336,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp validate_request_shape(subject, nil, :history) when is_binary(subject) do
-      {:error, "This results link is incomplete. Open Results again to choose a record."}
+      {:error, "This link doesn’t point to a saved result."}
     end
 
     defp validate_request_shape(nil, nil, :history) do
@@ -520,7 +519,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def reference_label(_ref), do: nil
 
     defp not_found_detail?(request, groups, read_unavailable, form_error) do
-      is_map(request.subject_ref) and groups == [] and not read_unavailable and is_nil(form_error)
+      (is_map(request.subject_ref) or not is_nil(form_error)) and groups == [] and
+        not read_unavailable
     end
 
     defp selection_label(%{subject: "retention_run"}), do: "Reference"

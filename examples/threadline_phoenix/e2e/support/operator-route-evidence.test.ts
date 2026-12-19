@@ -31,13 +31,7 @@ const requiredExportStoryPaths = [
   "examples/threadline_phoenix/storybook/user_flows/operator_export_status.story.exs",
 ] as const;
 const requiredEvidenceStoryPaths = [
-  "examples/threadline_phoenix/storybook/screens/evidence/ordinary.story.exs",
-  "examples/threadline_phoenix/storybook/screens/evidence/no_match.story.exs",
-  "examples/threadline_phoenix/storybook/screens/evidence/read_failure.story.exs",
-  "examples/threadline_phoenix/storybook/screens/evidence/capability_disabled.story.exs",
-  "examples/threadline_phoenix/storybook/screens/evidence/history.story.exs",
-  "examples/threadline_phoenix/storybook/screens/evidence/invalid_selection.story.exs",
-  "examples/threadline_phoenix/storybook/screens/evidence/long_reference.story.exs",
+  "examples/threadline_phoenix/storybook/screens/evidence/cleanup_results.story.exs",
   "examples/threadline_phoenix/storybook/sections/saved_evidence.story.exs",
   "examples/threadline_phoenix/storybook/user_flows/audit_cleanup/evidence_first_review.story.exs",
 ] as const;

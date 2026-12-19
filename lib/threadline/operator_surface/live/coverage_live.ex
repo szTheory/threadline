@@ -173,7 +173,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <% else %>
             <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
               descriptor={Unsupported.descriptor(:coverage_unavailable)}
-              base_path={@base_path}
             />
           <% end %>
       </UI.Page.shell>

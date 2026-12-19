@@ -7,6 +7,7 @@ defmodule Threadline.OperatorSurface.Unsupported do
     coverage_unavailable: %{
       title: "Coverage isn’t turned on",
       body: "Your app hasn’t enabled Coverage. Run the coverage check in your app.",
+      icon: :shield,
       fallback_label: "Run in your app",
       fallback_value: "mix threadline.health.coverage",
       fallback_kind: :generic
@@ -14,14 +15,15 @@ defmodule Threadline.OperatorSurface.Unsupported do
     policy_redaction_unavailable: %{
       title: "Audit field rules aren’t turned on",
       body: "Your app hasn’t enabled Audit field rules. Run the policy command in your app.",
+      icon: :lock,
       fallback_label: "Run in your app",
       fallback_value: "mix threadline.policy.show",
       fallback_kind: :generic
     },
     evidence_unavailable: %{
       title: "Results aren’t turned on",
-      body:
-        "Your app hasn’t enabled Results. Use mix threadline.evidence.show or the Threadline.Evidence API instead.",
+      body: "Your app hasn’t enabled Results. Use the command below or the Results API instead.",
+      icon: :evidence,
       fallback_label: "Run in your app",
       fallback_value: "mix threadline.evidence.show",
       fallback_kind: :generic
@@ -30,6 +32,7 @@ defmodule Threadline.OperatorSurface.Unsupported do
       title: "Audit cleanup isn’t turned on",
       body:
         "Your app hasn’t enabled Audit cleanup. To see what a cleanup would delete, run this command in your app.",
+      icon: :archive,
       fallback_label: "Run in your app",
       fallback_value: "mix threadline.retention.purge --dry-run",
       fallback_kind: :operational

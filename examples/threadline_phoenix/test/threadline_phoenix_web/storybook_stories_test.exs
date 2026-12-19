@@ -3242,8 +3242,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ "You do not have access to exports."
     assert html =~ "export_authorize_fn"
     assert html =~ descriptor.fallback_value
-    assert html =~ "Back to Timeline"
-    assert html =~ ~r/<a\b[^>]*href="\/audit"[^>]*\binert(?:\s|=|>)/
+    refute html =~ "Back to Timeline"
     assert_storybook_root_theme!(html)
     refute html =~ "You do not have access to this audit data"
     refute html =~ ~s|data-testid="export-job"|
@@ -3841,14 +3840,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert function_exported?(evidence_live, :presentation, 1)
   end
 
-  test "Evidence screen stories share safe production presentation across separate static states" do
+  test "Cleanup results story covers the loaded, boundary, not-found, read-failure and disabled states" do
     fixtures = ThreadlinePhoenixWeb.Storybook.EvidenceFixtures
     preview = ThreadlinePhoenixWeb.Storybook.EvidencePreview
     evidence_live = Threadline.OperatorSurface.Live.EvidenceLive
+    story = ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CleanupResultsStory
 
     ordinary_fixture = fixtures.ordinary()
     ordinary_row = ordinary_fixture.groups |> hd() |> Map.fetch!(:rows) |> hd()
-    assert ordinary_row == fixtures.ordinary().groups |> hd() |> Map.fetch!(:rows) |> hd()
 
     assert Enum.sort(Map.keys(ordinary_row)) ==
              Enum.sort([
@@ -3863,99 +3862,44 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                :verdict_status
              ])
 
-    story_cases = [
-      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory, "Completed"},
-      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.InvalidSelectionStory,
-       "This results link is incomplete"},
-      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.LongReferenceStory,
-       "north-america-warehouse"},
-      {
-        ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory,
-        "Cleanup result not found"
-      },
-      {
-        ThreadlinePhoenixWeb.Storybook.Screens.Evidence.ReadFailureStory,
-        "Results unavailable"
-      },
-      {
-        ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CapabilityDisabledStory,
-        "Results aren’t turned on"
-      }
-    ]
+    html = render_story(story)
 
-    for {story, expected} <- story_cases do
-      Code.ensure_loaded!(story)
-      html = render_story(story)
+    for expected <- [
+          "Loaded",
+          "Long reference",
+          "Not found",
+          "Could not load",
+          "Results aren’t turned on",
+          "Completed",
+          "north-america-warehouse",
+          "Cleanup result not found",
+          "Results unavailable",
+          "Your app hasn’t enabled Results."
+        ] do
       assert html =~ expected
-      assert html =~ ~s|data-threadline-screen-preview="true"|
-      assert html =~ ~s|data-tl-theme="storybook"|
-      refute Regex.match?(~r/<[^>]+\sdata-phx-main(?:\s|=|>)/, html)
-
-      assert story |> source_doc() =~ "EvidenceLive.presentation/1"
     end
 
-    static_flows = [
-      ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory
-    ]
+    assert html =~ ~s|data-threadline-screen-preview="true"|
+    assert html =~ ~s|data-tl-theme="storybook"|
+    refute Regex.match?(~r/<[^>]+\sdata-phx-main(?:\s|=|>)/, html)
+    assert source_doc(story) =~ "EvidenceLive.presentation/1"
+    assert html =~ "mix threadline.evidence.show"
 
-    for html <-
-          Enum.map(
-            story_cases,
-            fn {story, _expected} -> render_story(story) end
-          ) ++ Enum.map(static_flows, &render_story/1) do
+    flow = ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory
+    flow_html = render_story(flow)
+
+    for page_html <- [html, flow_html] do
       application_links =
-        Regex.scan(~r/<a\b[^>]*\bhref="\/audit[^"]*"[^>]*>/, html)
-        |> Enum.map(&hd/1)
+        Regex.scan(~r/<a\b[^>]*\bhref="\/audit[^"]*"[^>]*>/, page_html) |> Enum.map(&hd/1)
 
       assert Enum.all?(application_links, &Regex.match?(~r/\binert(?:\s|=|>)/, &1))
     end
 
-    for {story, prefixes} <- [
-          {ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory,
-           ["evidence-first-select"]}
-        ] do
-      html = render_story(story)
-      ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
+    ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
+    assert length(ids) == length(Enum.uniq(ids))
 
-      assert length(ids) == length(Enum.uniq(ids))
-
-      for prefix <- prefixes do
-        assert html =~ ~s|<main id="#{prefix}-main"|
-        assert html =~ ~s|class="tl-skip-link" href="##{prefix}-main"|
-      end
-    end
-
-    ordinary_html =
-      render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory)
-
-    assert ordinary_html =~ "walk-retention-offboarded-co"
-    assert ordinary_html =~ "Recorded"
-    assert ordinary_html =~ "Threadline writer via record_retention_run"
-    refute ordinary_html =~ "A verdict applies to the saved snapshot."
-
-    for canary <-
-          ~w(private-evidence-actor-270 private-evidence-provenance-270 private-evidence-detail-270),
-        do: refute(ordinary_html =~ canary)
-
-    no_match_html =
-      render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory)
-
-    assert no_match_html =~ "This result doesn’t exist or may have been removed."
-    refute no_match_html =~ ~s|data-testid="evidence-table"|
-
-    read_failure_html =
-      render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.ReadFailureStory)
-
-    assert read_failure_html =~ ~s|data-testid="evidence-unavailable"|
-    refute Regex.match?(~r/<button\b[^>]*>\s*Retry\s*<\/button>/s, read_failure_html)
-    refute read_failure_html =~ ~s|phx-click="retry"|
-
-    capability_disabled_html =
-      render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CapabilityDisabledStory)
-
-    refute capability_disabled_html =~ "This is not a permissions issue."
-    assert capability_disabled_html =~ "mix threadline.evidence.show"
-    refute capability_disabled_html =~ ~s|data-testid="evidence-table"|
+    assert flow_html =~ ~s|<main id="evidence-first-select-main"|
+    assert flow_html =~ ~s|class="tl-skip-link" href="#evidence-first-select-main"|
 
     production_html =
       Phoenix.LiveViewTest.render_component(

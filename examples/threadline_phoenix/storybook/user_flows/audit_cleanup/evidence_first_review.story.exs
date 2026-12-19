@@ -28,13 +28,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
 
     ## Results screen examples
 
-    - [Incomplete results link](/dev/storybook/screens/evidence/invalid_selection)
-    - [Long cleanup reference](/dev/storybook/screens/evidence/long_reference)
+    - [Cleanup results states](/dev/storybook/screens/evidence/cleanup_results)
     - [Saved result section](/dev/storybook/sections/saved_evidence)
-    - [Cleanup result](/dev/storybook/screens/evidence/ordinary)
-    - [No matching results](/dev/storybook/screens/evidence/no_match)
-    - [Results could not load](/dev/storybook/screens/evidence/read_failure)
-    - [Results disabled by host](/dev/storybook/screens/evidence/capability_disabled)
 
     These deterministic scenes use the shared production Retention and Evidence
     presentations. This is a static presentation only: it does not navigate,

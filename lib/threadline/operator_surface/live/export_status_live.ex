@@ -246,7 +246,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <% true -> %>
             <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
               descriptor={@export_denied_descriptor}
-              base_path={@base_path}
             />
           <% end %>
       </UI.Page.shell>

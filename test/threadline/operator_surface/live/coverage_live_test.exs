@@ -122,9 +122,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         Application.put_env(:threadline, :test_allow_coverage, false)
         on_exit(fn -> Application.put_env(:threadline, :test_allow_coverage, true) end)
         {:ok, _view, html} = live(conn, "/audit/coverage")
-        assert html =~ "Coverage unavailable"
-        assert html =~ "Coverage is unavailable in this support lane"
-        assert html =~ "This is not a permissions issue."
+        assert html =~ "Coverage isn’t turned on"
+        assert html =~ "Your app hasn’t enabled Coverage."
+        refute html =~ "support lane"
         assert html =~ "mix threadline.health.coverage"
       end
 

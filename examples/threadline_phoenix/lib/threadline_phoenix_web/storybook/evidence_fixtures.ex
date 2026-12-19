@@ -57,7 +57,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.EvidenceFixtures do
 
   @doc false
   def invalid_selection do
-    fixture(form_error: "This results link is incomplete. Open Results again to choose a record.")
+    fixture(form_error: "This link doesn’t point to a saved result.")
   end
 
   defp from_records([record | _] = records, mode \\ :latest) do
