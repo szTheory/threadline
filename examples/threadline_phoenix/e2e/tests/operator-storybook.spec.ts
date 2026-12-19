@@ -100,7 +100,7 @@ const coverageStoryPath = `/dev/storybook/${storybookRouteForSourcePath(
 const representativeStories = [
   { category: "button", path: "/dev/storybook/components/actions/button", marker: "Apply filters" },
   { category: "form", path: "/dev/storybook/components/guides/forms", marker: "Form component guide" },
-  { category: "overlay", path: "/dev/storybook/components/overlays/modal", marker: "Review prune confirmation" },
+  { category: "overlay", path: "/dev/storybook/components/overlays/modal", marker: "Open standard dialog" },
   { category: "drawer", path: "/dev/storybook/components/overlays/drawer", marker: "Open audit filters" },
   { category: "breadcrumbs", path: "/dev/storybook/components/page/breadcrumbs", marker: "Transaction" },
   { category: "active filters", path: "/dev/storybook/components/page/active_filters", marker: "req_4521_reply_and_close" },
@@ -843,13 +843,14 @@ let phase260FocusedStories = [
     routeKey: "components/overlays/modal",
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.modal/1",
-    purpose: "Destructive retention confirmation",
+    purpose: "Destructive confirmation modal",
     fixture: "long_id audit reference from the Threadline sample fixtures",
-    fixtureDetails: "a unique confirmation form and exact long audit context in each variation",
+    fixtureDetails: "three primitive states: standard dialog, long content, and a confirmation error",
     limitation: "The mounted retention route owns authorization and deletion.",
     variations: [
-      { id: "default", componentSelector: ".tl-modal-container", role: "dialog", name: "Prune retention window permanently?", state: "default destructive confirmation opened by its local preview trigger", fixture: "Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["Permanently remove audit records older than the configured retention window.", "Prune records permanently"], formControl: { role: "textbox", label: "Type default to confirm", value: "" }, overlayInteraction: { kind: "modal", triggerName: "Review prune confirmation", open: true } },
-      { id: "long_content", componentSelector: ".tl-modal-container", role: "dialog", name: "Review long audit context before pruning", state: "open confirmation with complete long audit context", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["The first return label expired", "replacement from the carrier."], formControl: { role: "textbox", label: "Type default to confirm", value: "" }, overlayInteraction: { kind: "modal", triggerName: "Review long prune confirmation", open: true } },
+      { id: "default", componentSelector: ".tl-modal-container", role: "dialog", name: "Prune retention window permanently?", state: "happy path: standard dialog opened by its local preview trigger", fixture: "Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["Permanently remove audit records older than the configured retention window.", "Prune records permanently"], formControl: { role: "textbox", label: "Type default to confirm", value: "" }, overlayInteraction: { kind: "modal", triggerName: "Open standard dialog", open: true } },
+      { id: "long_content", componentSelector: ".tl-modal-container", role: "dialog", name: "Review long audit context before pruning", state: "boundary: open dialog with complete long audit context", fixture: "Fixtures.sample(\"long_string\") and Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["The first return label expired", "replacement from the carrier."], formControl: { role: "textbox", label: "Type default to confirm", value: "" }, overlayInteraction: { kind: "modal", triggerName: "Open long dialog", open: true } },
+      { id: "confirmation_error", componentSelector: ".tl-modal-container", role: "dialog", name: "Prune retention window permanently?", state: "error: open dialog with a confirmation mismatch", fixture: "Fixtures.sample(\"long_id\")", elementTag: "DIV", textIncludes: ["The confirmation does not match. Type default to continue."], formControl: { role: "textbox", label: "Type default to confirm", value: "wrong" }, overlayInteraction: { kind: "modal", triggerName: "Open dialog with error", open: true } },
     ],
   },
   {
@@ -1861,7 +1862,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         variationBlock.locator('[id$="-code"]').boundingBox(),
       ]);
       if (width >= 1280) {
-        expect(preview!.width / source!.width, "the badge canvas fills its share of the row").toBeCloseTo(2, 1);
+        expect(preview!.width / source!.width, "the badge canvas takes the golden-ratio share of the row").toBeCloseTo(1.618, 1);
       } else {
         expect(preview!.width, "the badge canvas fills the stacked row").toBeCloseTo(source!.width, 0);
       }

@@ -56,3 +56,48 @@ new MutationObserver((records) => {
   childList: true,
   attributeFilter: ["inert"],
 });
+
+// Primitive state index: link each variation from a compact jump list at the
+// top of the story, so reviewers can reach the happy, error, and boundary
+// states without scrolling the whole page.
+function installVariationNav() {
+  for (const container of document.querySelectorAll('[id^="story-variations-"]')) {
+    const blocks = [...container.querySelectorAll(":scope > .psb-variation-block")];
+    const entries = blocks
+      .map((block) => ({
+        id: block.id,
+        label: block.querySelector(".psb-variation-anchor-link")?.textContent?.trim() ?? "",
+      }))
+      .filter((entry) => entry.id && entry.label);
+    const signature = JSON.stringify(entries);
+    const existing = container.querySelector(":scope > .tl-storybook-variation-nav");
+
+    if (entries.length < 2) {
+      existing?.remove();
+      continue;
+    }
+    if (existing?.dataset.signature === signature) continue;
+
+    const nav = document.createElement("nav");
+    nav.className = "tl-storybook-variation-nav";
+    nav.dataset.signature = signature;
+    nav.setAttribute("aria-label", "States");
+
+    for (const entry of entries) {
+      const link = document.createElement("a");
+      link.href = `#${entry.id}`;
+      link.textContent = entry.label;
+      nav.append(link);
+    }
+
+    if (existing) existing.replaceWith(nav);
+    else container.prepend(nav);
+  }
+}
+
+installVariationNav();
+new MutationObserver(installVariationNav).observe(document.body, {
+  subtree: true,
+  childList: true,
+  characterData: true,
+});

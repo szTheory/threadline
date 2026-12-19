@@ -206,7 +206,7 @@ html.psb.psb\:dark .psb-user-flow__step-title {
 
 @container threadline-story-variations (min-width: 46rem) {
   .psb .psb-variation-block:has(> [class~="psb:lg:col-span-2"]) {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) !important;
+    grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr) !important;
   }
 
   .psb .psb-variation-block > :not([id$="-component"], [id$="-code"]) {
@@ -594,4 +594,44 @@ html.psb:not(.psb\:dark) .psb .psb-variation-block > [id$="-component"] {
   align-self: stretch !important;
   height: auto !important;
   overflow: visible !important;
+}
+
+/* Primitive state index: one pill per variation, injected by storybook.js so
+   every story with more than one state gets the same jump list. */
+.tl-storybook-variation-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.75rem;
+  padding: 0;
+}
+
+.tl-storybook-variation-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #C9D3E2;
+  border-radius: 999px;
+  color: #1557C0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-decoration: none;
+  text-underline-offset: 0.15em;
+}
+
+.tl-storybook-variation-nav a:hover,
+.tl-storybook-variation-nav a:focus-visible {
+  border-color: #1557C0;
+  text-decoration: underline;
+}
+
+html.psb.psb\:dark .tl-storybook-variation-nav a {
+  border-color: #23304A;
+  color: #4F8CFF;
+}
+
+html.psb.psb\:dark .tl-storybook-variation-nav a:hover,
+html.psb.psb\:dark .tl-storybook-variation-nav a:focus-visible {
+  border-color: #4F8CFF;
 }

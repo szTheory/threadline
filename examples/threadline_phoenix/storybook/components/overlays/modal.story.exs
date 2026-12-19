@@ -16,7 +16,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
   def doc do
     %Doc{
       header:
-        MarkdownRenderer.markdown_to_html("Open the confirmation to review a retention action.")
+        MarkdownRenderer.markdown_to_html(
+          "A modal primitive: a standard dialog, a long-content boundary, and a confirmation error."
+        )
     }
   end
 
@@ -25,6 +27,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
       header: MarkdownRenderer.markdown_to_html("Destructive retention confirmation"),
       body:
         MarkdownRenderer.markdown_to_html("""
+        States: happy path, long-content boundary, and confirmation error.
+
         This example uses the long_id audit reference from the Threadline sample fixtures.
 
         The mounted retention route owns authorization and deletion. The destructive button is
@@ -35,7 +39,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
   end
 
   def function, do: &UI.Overlay.modal/1
-  def layout, do: :one_column
+  def layout, do: :two_columns
 
   def aliases, do: [Threadline.OperatorSurface.UI]
 
@@ -44,7 +48,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
   end
 
   def template do
-    modal_template(:default, "Review prune confirmation")
+    modal_template(:default, "Open standard dialog")
   end
 
   def variations do
@@ -54,7 +58,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
     [
       %Variation{
         id: :default,
-        description: "Open the retention confirmation",
+        description: "Happy path: standard dialog",
         attributes: %{
           show: false,
           on_cancel: JS.push("psb-assign", value: %{variation_id: :default, show: false})
@@ -67,18 +71,35 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
             "default"
           )
         ],
-        template: modal_template(:default, "Review prune confirmation")
+        template: modal_template(:default, "Open standard dialog")
       },
       %Variation{
         id: :long_content,
-        description:
-          "Open the destructive confirmation with a complete long audit context example.",
+        description: "Boundary: long content",
         attributes: %{
           show: false,
           on_cancel: JS.push("psb-assign", value: %{variation_id: :long_content, show: false})
         },
         slots: [modal_slots("long-content", long_id, long_text, "long_content")],
-        template: modal_template(:long_content, "Review long prune confirmation")
+        template: modal_template(:long_content, "Open long dialog")
+      },
+      %Variation{
+        id: :confirmation_error,
+        description: "Error: confirmation mismatch",
+        attributes: %{
+          show: false,
+          on_cancel:
+            JS.push("psb-assign", value: %{variation_id: :confirmation_error, show: false})
+        },
+        slots: [
+          modal_slots(
+            "error",
+            long_id,
+            "This action cannot be undone.",
+            "confirmation_error"
+          )
+        ],
+        template: modal_template(:confirmation_error, "Open dialog with error")
       }
     ]
   end
@@ -106,14 +127,27 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
 
   defp modal_slots(prefix, long_id, consequence, variation_id) do
     confirm_id =
-      if variation_id == "default",
-        do: "storybook-prune-confirm",
-        else: "storybook-prune-confirm-long"
+      case variation_id do
+        "default" -> "storybook-prune-confirm"
+        "long_content" -> "storybook-prune-confirm-long"
+        "confirmation_error" -> "storybook-prune-confirm-error"
+      end
 
     title =
-      if variation_id == "default",
-        do: "Prune retention window permanently?",
-        else: "Review long audit context before pruning"
+      if variation_id == "long_content",
+        do: "Review long audit context before pruning",
+        else: "Prune retention window permanently?"
+
+    input_attrs =
+      if variation_id == "confirmation_error",
+        do: ~s(aria-invalid="true" value="wrong" aria-describedby="#{confirm_id}-error"),
+        else: ""
+
+    error_alert =
+      if variation_id == "confirmation_error",
+        do:
+          ~s(<UI.Display.alert variant="error" id="#{confirm_id}-error">The confirmation does not match. Type default to continue.</UI.Display.alert>),
+        else: ""
 
     """
     <UI.Display.stack>
@@ -130,7 +164,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
       </p>
       #{modal_context(variation_id, long_id, consequence)}
       <label class="tl-label" for="#{confirm_id}">Type default to confirm</label>
-      <input id="#{confirm_id}" name="#{confirm_id}" type="text" placeholder="default" autocomplete="off" class="tl-control" />
+      <input id="#{confirm_id}" name="#{confirm_id}" type="text" placeholder="default" autocomplete="off" class="tl-control" #{input_attrs} />
+      #{error_alert}
       <UI.Display.cluster justify="end">
         <button type="button" class="tl-button tl-button--secondary" phx-click={JS.push("psb-assign", value: %{variation_id: :#{variation_id}, show: false})}>
           Cancel
@@ -141,7 +176,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
     """
   end
 
-  defp modal_context("default", _reference, consequence) do
+  defp modal_context(variation_id, _reference, consequence)
+       when variation_id in ["default", "confirmation_error"] do
     """
     <p class="tl-page__lede">#{consequence}</p>
     """

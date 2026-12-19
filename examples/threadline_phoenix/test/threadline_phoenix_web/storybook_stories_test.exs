@@ -1342,14 +1342,17 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "Destructive retention confirmation",
         "long_id audit reference from the Threadline sample fixtures",
         "The mounted retention route owns authorization and deletion.",
-        "Review prune confirmation",
+        "Open standard dialog",
         [
           {:default, "modal-story-single-default-title", "modal-story-single-default-description",
            "storybook-prune-confirm",
            "Permanently remove audit records older than the configured retention window."},
           {:long_content, "modal-story-single-long-content-title",
            "modal-story-single-long-content-description", "storybook-prune-confirm-long",
-           "The first return label expired"}
+           "The first return label expired"},
+          {:confirmation_error, "modal-story-single-error-title",
+           "modal-story-single-error-description", "storybook-prune-confirm-error",
+           "The confirmation does not match"}
         ],
         "Prune records permanently"
       },
@@ -1410,14 +1413,36 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       refute template =~ "preview_section"
 
       variations = apply(module, :variations, [])
-      assert Enum.map(variations, & &1.id) == [:default, :long_content]
+
+      expected_ids =
+        if module == ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory,
+          do: [:default, :long_content, :confirmation_error],
+          else: [:default, :long_content]
+
+      assert Enum.map(variations, & &1.id) == expected_ids
 
       all_slot_ids =
         for {variation, {variation_id, title_id, description_id, control_id, content}} <-
               Enum.zip(variations, variation_expectations),
             into: [] do
           assert variation.id == variation_id
-          assert variation.description =~ if(variation_id == :default, do: "Open", else: "long")
+
+          expected_description =
+            cond do
+              module != ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory ->
+                if(variation_id == :default, do: "Open", else: "long")
+
+              variation_id == :default ->
+                "Happy path"
+
+              variation_id == :long_content ->
+                "Boundary"
+
+              variation_id == :confirmation_error ->
+                "Error"
+            end
+
+          assert variation.description =~ expected_description
           assert is_nil(variation.note)
           assert variation.attributes.show == false
           assert Map.has_key?(variation.attributes, :on_cancel)
@@ -1462,7 +1487,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert modal_source =~ "inert destructive"
     refute modal_source =~ "phx-submit"
 
-    assert modal_source =~ "modal_template(:default, \"Review prune confirmation\")"
+    assert modal_source =~ "modal_template(:default, \"Open standard dialog\")"
 
     assert String.contains?(
              modal_source,
@@ -1471,7 +1496,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                "{variation_id}, show: true})"
            )
 
-    assert length(Regex.scan(~r/JS\.push\(/, modal_source)) == 4
+    assert length(Regex.scan(~r/JS\.push\(/, modal_source)) == 5
 
     assert length(
              Regex.scan(
@@ -1481,6 +1506,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            ) == 1
 
     assert modal_source =~ "variation_id: :long_content, show: false"
+    assert modal_source =~ "variation_id: :confirmation_error, show: false"
     assert modal_source =~ "Fixtures.sample(\"long_string\")"
 
     assert modal_source =~ ~r/attributes:\s*%\{\s*show:\s*false,\s*on_cancel:/s
