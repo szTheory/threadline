@@ -147,10 +147,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             static_preview={@static_preview}
           />
 
-          <p :if={@groups != []} class="tl-hint tl-evidence__note" data-testid="evidence-claim-boundary">
-            A verdict applies to the saved snapshot. It does not verify what happened, whether capture was complete, or whether other activity occurred.
-          </p>
-          <p :if={@groups != []} class="tl-hint tl-evidence__note" data-testid="evidence-provenance-boundary">The caller supplies these details. They do not verify who recorded the result.</p>
+          <section
+            :if={@groups != []}
+            class="tl-evidence__limits"
+            aria-label="What this verdict covers"
+          >
+            <h2 class="tl-evidence__limits-title">What this verdict covers</h2>
+            <UI.Display.kv class="tl-evidence__limits-facts">
+              <:item key="Snapshot">
+                <span data-testid="evidence-claim-boundary">A verdict applies to the saved snapshot. It does not verify what happened, whether capture was complete, or whether other activity occurred.</span>
+              </:item>
+              <:item key="Provenance">
+                <span data-testid="evidence-provenance-boundary">The caller supplies these details. They do not verify who recorded the result.</span>
+              </:item>
+            </UI.Display.kv>
+          </section>
         </div>
       <% else %>
         <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
@@ -232,24 +243,26 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def saved_evidence(assigns) do
       ~H"""
       <article class="tl-record-card tl-evidence__record">
-        <div class="tl-record-card__main">
-          <h3 class="tl-record-card__title">
+        <header class="tl-evidence__record-header">
+          <h3 class="tl-record-card__title tl-evidence__record-title">
             <span>{@row.proof_label}</span>
             <span class={["tl-chip", Presentation.status_modifier(@row.verdict_status)]}>
               {Presentation.status_label(@row.verdict_status)}
             </span>
           </h3>
-          <p class="tl-evidence__recorded">
-            Recorded <time datetime={Presentation.exact_time(@row.recorded_at)} title={Presentation.exact_time(@row.recorded_at)}>{Presentation.human_time(@row.recorded_at)}</time>
-            · {@row.recorded_provenance}
-          </p>
-          <div :if={@show_reference} class="tl-evidence__reference">
-            <UI.Display.ref value={@row.subject_ref} display_value={reference_label(@row.subject_ref)} copy_label="Copy reference" title={@row.subject_ref_json} inline />
-          </div>
           <div :if={@history_path} class="tl-evidence__history-action">
             <.link patch={@history_path} inert={@static_preview} class="tl-link tl-link--deep">View proof history</.link>
           </div>
-        </div>
+        </header>
+        <UI.Display.kv class="tl-evidence__facts">
+          <:item key="Recorded">
+            <time datetime={Presentation.exact_time(@row.recorded_at)} title={Presentation.exact_time(@row.recorded_at)}>{Presentation.human_time(@row.recorded_at)}</time>
+          </:item>
+          <:item key="Recorded by">{@row.recorded_provenance}</:item>
+          <:item :if={@show_reference} key="Reference">
+            <UI.Display.ref value={@row.subject_ref} display_value={reference_label(@row.subject_ref)} copy_label="Copy reference" title={@row.subject_ref_json} inline />
+          </:item>
+        </UI.Display.kv>
       </article>
       """
     end

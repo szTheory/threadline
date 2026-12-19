@@ -2084,7 +2084,7 @@ test("Phase251 Evidence recorded provenance", async ({ page, browser }) => {
   await page.goto("/audit/evidence");
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const main = page.locator("#tl-main");
-  await expect(main.locator(".tl-evidence__recorded").first()).toBeVisible();
+  await expect(main.locator(".tl-evidence__facts").first()).toBeVisible();
   await expect(main).toContainText("The caller supplies these details. They do not verify who recorded the result.");
   const card = main.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
   await expect(card).toHaveCount(1);

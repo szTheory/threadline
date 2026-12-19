@@ -29,6 +29,8 @@ The retention tables lower the shared table minimum width from 720px to 40rem, s
 
 `tl-retention-disabled` is the hero empty state shown when automatic cleanup is off or not running: no base margin, larger vertical padding. The shared empty-state rules are unchanged.
 
+Evidence gives each saved result its own raised surface with a header action and a Recorded / Recorded by / Reference fact list, and turns the two loose claim/provenance paragraphs into a labelled "What this verdict covers" block. The verdict, its facts, and its limits now read in that order instead of as one text dump.
+
 ## Updating
 
 Only an intentional change to the rendered CSS may update this file. Phase 239 changed decorative Home card kickers from accent styling to neutral tokens, as required by the approved UI contract. That historical responsive follow-up retained the 32px Home lead on mobile, wrapped long active-filter values in a compact rectangular treatment, and kept Timeline fact cards at two columns on tablet before restoring three columns on wide desktop. The current Phase251 heading change supersedes that historical 32px exception. Phase 240 keeps row-history and investigation evidence immediate and puts clipboard status in normal flow so success and recovery messages do not cover values or controls.
