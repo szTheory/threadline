@@ -419,7 +419,7 @@
       ],
       "access": {"authentication":"Host my_authorize_fn requires a current authenticated operator; absent or unmatched users are rejected.","capability":"Evidence has its own host authorization callback; the example host restricts the capability to admins.","organizationScope":"Subject and reference identify evidence rows; this example host does not grant scoped support evidence access.","supportDisposition":"unavailable"},
       "actions": ["Select subject and reference","Inspect the latest evidence verdict","Open proof history","Retry when evidence is enabled","Copy the subject reference"],
-      "states": ["Populated verdicts","No matching results","Feature disabled or unavailable","Invalid query, denied access, or retry failure"],
+      "states": ["Populated verdicts","Cleanup result not found","Feature disabled or unavailable","Invalid query, denied access, or retry failure"],
       "surfaceType": "liveview",
       "routePattern": "/evidence",
       "uiCoverage": {

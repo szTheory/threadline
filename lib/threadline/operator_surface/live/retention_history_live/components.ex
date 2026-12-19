@@ -219,13 +219,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <% :loading -> %>
               <UI.Data.loading_state>Loading cleanup history…</UI.Data.loading_state>
             <% :error -> %>
-              <UI.Data.error_state>
+              <UI.Data.error_state class="tl-empty--flush">
                 <:title>Cleanup history could not be loaded</:title>
                 Refresh to check the saved results.
                 <:actions :if={@refresh_action != []}>{render_slot(@refresh_action)}</:actions>
               </UI.Data.error_state>
             <% :empty -> %>
-              <UI.Data.empty_state variant="never" role="status" icon={:history}>
+              <UI.Data.empty_state variant="never" role="status" icon={:history} class="tl-empty--flush">
                 <:title>No cleanups recorded</:title>
                 Scheduled and manually started cleanups will appear here.
               </UI.Data.empty_state>
@@ -308,7 +308,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 </UI.Data.data_table>
               </div>
             <% :error -> %>
-              <UI.Data.error_state>
+              <UI.Data.error_state class="tl-empty--flush">
                 <:title>Cleanup results could not be loaded</:title>
                 Refresh to try again.
               </UI.Data.error_state>

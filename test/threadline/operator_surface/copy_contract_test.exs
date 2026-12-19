@@ -375,11 +375,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       redaction = source(@policy_redaction_live_path)
       retention = retention_source()
 
-      assert evidence =~ ~s(<:title>No results for this selection</:title>)
-
-      assert evidence =~ "No saved result matches this selection."
-
-      assert evidence =~ "No saved result matches this subject and reference."
+      assert evidence =~ "Cleanup result not found"
+      assert evidence =~ "Result not found"
+      assert evidence =~ "No results yet"
+      assert evidence =~ "This result doesn’t exist or may have been removed."
+      assert evidence =~ "Saved results will appear here when your app records them."
 
       assert evidence =~ ~s(aria-label="Results actions")
       assert evidence =~ "Carry to Exports"

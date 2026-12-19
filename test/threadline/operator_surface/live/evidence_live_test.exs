@@ -561,9 +561,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             "/audit/evidence?subject=retention_run&subject_ref_json=#{subject_ref_json}"
           )
 
-        assert html =~ "No results for this selection"
+        assert html =~ "Cleanup result not found"
 
-        assert html =~ "No saved result matches this subject and reference."
+        assert html =~ "This result doesn’t exist or may have been removed."
 
         assert html =~ "retention_run"
         assert html =~ "missing-evidence-123"
@@ -668,8 +668,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ "Retry"
       assert html =~ "retention_run"
       assert html =~ "read-failure-123"
-      refute html =~ "No results for this selection"
-      refute html =~ "No saved result matches this subject and reference."
+      refute html =~ "Cleanup result not found"
+      refute html =~ "This result doesn’t exist or may have been removed."
       refute html =~ "synthetic evidence read outage"
 
       html = view |> element("button[phx-click=retry]") |> render_click()

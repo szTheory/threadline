@@ -3866,12 +3866,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     story_cases = [
       {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.OrdinaryStory, "Completed"},
       {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.InvalidSelectionStory,
-       "This evidence link is incomplete"},
+       "This results link is incomplete"},
       {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.LongReferenceStory,
        "north-america-warehouse"},
       {
         ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory,
-        "No results for this selection"
+        "Cleanup result not found"
       },
       {
         ThreadlinePhoenixWeb.Storybook.Screens.Evidence.ReadFailureStory,
@@ -3940,7 +3940,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     no_match_html =
       render_story(ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NoMatchStory)
 
-    assert no_match_html =~ "No saved result matches"
+    assert no_match_html =~ "This result doesn’t exist or may have been removed."
     refute no_match_html =~ ~s|data-testid="evidence-table"|
 
     read_failure_html =

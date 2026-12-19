@@ -142,7 +142,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           />
 
           <div :if={@request.subject_ref && (@request.mode == :history or @groups == [])} class="tl-evidence__selection">
-            <strong>{evidence_subject_label(@request.subject)}</strong>
+            <strong>{selection_label(@request)}</strong>
             <UI.Display.ref value={@request.subject_ref} display_value={reference_label(@request.subject_ref)} copy_label="Copy reference" title={Jason.encode!(@request.subject_ref)} inline />
           </div>
 
@@ -172,7 +172,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <UI.Display.alert variant="error"><%= @form_error %></UI.Display.alert>
       <% else %>
         <%= if @read_unavailable do %>
-          <UI.Data.empty_state variant="unavailable" role="alert" icon={:cloud_off} data-testid="evidence-unavailable">
+          <UI.Data.empty_state variant="unavailable" role="alert" icon={:cloud_off} class="tl-empty--flush" data-testid="evidence-unavailable">
             <:title>Results unavailable</:title>
             <%= if @static_preview do %>
               Threadline couldn’t load the saved results.
@@ -187,8 +187,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           </UI.Data.empty_state>
         <% else %>
           <%= if @groups == [] do %>
-            <UI.Data.empty_state variant="no_data" role="status" icon={:funnel}>
-              <:title>No results for this selection</:title>
+            <UI.Data.empty_state variant="no_data" role="status" icon={:funnel} class="tl-empty--flush">
+              <:title>{no_match_title(@request)}</:title>
               <%= no_match_copy(@request) %>
             </UI.Data.empty_state>
           <% else %>
@@ -311,7 +311,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp validate_request_shape(subject, nil, :history) when is_binary(subject) do
-      {:error, "This evidence link is incomplete. Open Evidence again to choose a record."}
+      {:error, "This results link is incomplete. Open Results again to choose a record."}
     end
 
     defp validate_request_shape(nil, nil, :history) do
@@ -391,12 +391,22 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       DBConnection.ConnectionError -> {:error, :unavailable}
     end
 
-    defp no_match_copy(%{subject: subject, subject_ref: subject_ref})
-         when is_binary(subject) and is_map(subject_ref) do
-      "No saved result matches this subject and reference."
+    defp no_match_title(%{subject: "retention_run", subject_ref: subject_ref})
+         when is_map(subject_ref),
+         do: "Cleanup result not found"
+
+    defp no_match_title(%{subject: "retention_run"}), do: "No cleanup results yet"
+
+    defp no_match_title(%{subject_ref: subject_ref}) when is_map(subject_ref),
+      do: "Result not found"
+
+    defp no_match_title(_request), do: "No results yet"
+
+    defp no_match_copy(%{subject_ref: subject_ref}) when is_map(subject_ref) do
+      "This result doesn’t exist or may have been removed."
     end
 
-    defp no_match_copy(_request), do: "No saved result matches this selection."
+    defp no_match_copy(_request), do: "Saved results will appear here when your app records them."
 
     @doc false
     def presentation_row(record) when is_map(record) do
@@ -482,6 +492,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @doc false
     def reference_label(%{"org_slug" => slug}) when is_binary(slug), do: slug
     def reference_label(_ref), do: nil
+
+    defp selection_label(%{subject: "retention_run"}), do: "Reference"
+    defp selection_label(%{subject: subject}), do: evidence_subject_label(subject)
 
     defp evidence_subject_label("retention_run"), do: "Audit cleanup"
     defp evidence_subject_label("retention_policy"), do: "Retention policy"

@@ -329,10 +329,6 @@
   /* A placeholder inside a section follows the section's own edge and spacing
      (the section grid already gaps it), reads at table scale, and uses the same
      hairline as the tables beside it. */
-  .tl-retention-section .tl-empty {
-    margin: 0;
-  }
-
   /* The hero for a disabled feature sits at the page edge like the sections
      beside it, with room to read as the page's only content. */
   .tl-empty.tl-retention-disabled {

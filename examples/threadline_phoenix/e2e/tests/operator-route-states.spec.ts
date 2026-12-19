@@ -1127,8 +1127,8 @@ test("Evidence keeps selected subject/reference through latest and proof-history
   const serializedLongReference = JSON.stringify(longReference);
   await page.goto(`/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(serializedLongReference)}`);
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-  await expect(page.getByRole("heading", { name: "No results for this selection", exact: true })).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "No saved result matches this subject and reference." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cleanup result not found", exact: true })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "This result doesn’t exist or may have been removed." })).toBeVisible();
   const selectedContext = page.locator(".tl-evidence__selection code.tl-secondary-ref");
   await expect(selectedContext).toHaveAttribute("data-tl-copy", serializedLongReference);
   await expect(page.locator(".tl-record-card")).toHaveCount(0);
@@ -1147,7 +1147,7 @@ test("Evidence keeps selected subject/reference through latest and proof-history
     await expect(support.getByRole("heading", { name: "Results unavailable", exact: true })).toBeVisible();
     await expect(support.locator("#tl-main")).toContainText("Results aren’t turned on");
     await expect(support.locator("#tl-main")).toContainText("This is not a permissions issue.");
-    await expect(support.locator("#tl-main")).not.toContainText("No results for this selection");
+    await expect(support.locator("#tl-main")).not.toContainText("Cleanup result not found");
     await expect(support.locator("#tl-main")).not.toContainText("Threadline couldn’t load the saved results");
   } finally {
     await supportContext.close();
@@ -1226,7 +1226,7 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
     );
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expect(
-      page.getByRole("heading", { name: "No results for this selection", exact: true }),
+      page.getByRole("heading", { name: "Cleanup result not found", exact: true }),
     ).toBeVisible();
     const longReferenceValue = page.locator(".tl-evidence__selection code.tl-secondary-ref");
     await expect(longReferenceValue).toHaveAttribute("title", longReference);
@@ -2097,7 +2097,7 @@ test("Phase251 Evidence recorded provenance", async ({ page, browser }) => {
   const selection = `/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(ref)}`;
   await page.goto(selection);
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-  await expect(main.getByRole("heading", { name: "No results for this selection", exact: true })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Cleanup result not found", exact: true })).toBeVisible();
   const selected = main.locator(".tl-evidence__selection code.tl-secondary-ref");
   await expect(selected).toHaveAttribute("data-tl-copy", ref);
   await main.locator(".tl-evidence__selection").getByRole("button", { name: "Copy reference", exact: true }).focus();
