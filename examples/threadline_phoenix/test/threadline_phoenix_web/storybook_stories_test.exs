@@ -3734,6 +3734,24 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute start =~ "phx-click=\"open_prune_modal\""
   end
 
+  test "the retry flow keeps the failed run and adds the completed retry beside it" do
+    html = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionRetryCleanupStory)
+
+    assert html =~ "4200 before it stopped"
+    assert html =~ "Completed"
+    assert html =~ "Estimated audit changes to delete"
+
+    scene = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention_after_retry()
+    assert scene.runs_count == 5
+    [{_dom_id, retry} | rest] = scene.runs
+    assert retry.status == "completed"
+    assert retry.deleted_count == 14
+
+    assert Enum.any?(rest, fn {_dom_id, run} ->
+             run.status == "failed" and run.deleted_count == 4_200
+           end)
+  end
+
   test "Audit cleanup flows each cover one job with static, source-bound copy" do
     flows = [
       {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory,

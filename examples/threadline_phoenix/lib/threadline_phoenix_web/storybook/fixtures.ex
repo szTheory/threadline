@@ -729,23 +729,30 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   end
 
   @doc """
-  The `:many` cleanup history after the failed run is retried and the retry
-  completes: the newest row is the retry and the failure notice is gone.
+  The `:many` cleanup history after the failed run is retried: the failed row
+  stays, and the manual retry is added above it with the changes that were left.
   """
   def operations_retention_after_retry do
     scene = operations_retention(:many)
-    [{dom_id, failed_run} | rest] = scene.runs
+    [{_dom_id, failed_run} | _] = scene.runs
+    retried_at = DateTime.add(failed_run.started_at, 60, :second)
 
-    retried_run = %{
-      failed_run
-      | status: "completed",
+    retried_run =
+      struct!(Threadline.Governance.RetentionRun, %{
+        id: operation_id("retention_run/retried"),
+        status: "completed",
+        origin: "manual",
+        started_at: retried_at,
+        completed_at: DateTime.add(retried_at, 1, :second),
+        cutoff_at: DateTime.add(retried_at, -30, :day),
+        inserted_at: retried_at,
+        updated_at: DateTime.add(retried_at, 1, :second),
         deleted_count: 14,
         duration_ms: 1_200,
-        completed_at: DateTime.add(failed_run.started_at, 1_200, :millisecond),
-        error_message: nil
-    }
+        actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"}
+      })
 
-    runs = [{dom_id, retried_run} | rest]
+    runs = [{"#{scene.table_id}-#{retried_run.id}", retried_run} | scene.runs]
 
     finished_runs = Enum.filter(runs, &(elem(&1, 1).status in ["completed", "failed"]))
 
@@ -754,6 +761,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
     scene
     |> Map.put(:runs, runs)
+    |> Map.put(:runs_count, length(runs))
     |> Map.put(:latest_failure_id, nil)
     |> Map.update!(:retention_summary, fn summary ->
       %{
@@ -763,8 +771,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
             Threadline.OperatorSurface.Presentation.human_time(retried_run.completed_at),
           total_deleted: Enum.sum(recorded_counts),
           missing_deletion_counts: length(finished_runs) - length(recorded_counts),
-          failure_count: 0,
-          first_failed_dom_id: nil
+          failure_count: Enum.count(runs, &(elem(&1, 1).status == "failed"))
       }
     end)
   end
