@@ -168,8 +168,8 @@ authentication. Reuse the same host-owned callback for LiveView and HTTP export
 requests, as shown in [the authorization guide](operator-surface.md#security-and-authorization-fail-closed-default).
 
 **Retention.** **Start a cleanup** on `/audit/policy/retention` opens `/audit/policy/retention/new`.
-There, start with **Estimate deletions**,
-then **Review and confirm**. Enter the exact displayed policy name before
+The screen estimates as soon as it opens; **Estimate deletions** recalculates the
+count, then **Review and confirm**. Enter the exact displayed policy name before
 **Permanently delete**. Empty or incorrect input does not start or audit a prune;
 **Keep audit data** or Escape cancels and requires a new preview next time.
 The preview reads sequential, non-atomic estimates for the global configured

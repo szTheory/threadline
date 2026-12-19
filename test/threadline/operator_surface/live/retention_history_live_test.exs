@@ -257,6 +257,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           conn: conn
         } do
           {:ok, view, _} = live_start(conn)
+          # The start screen estimates on open; let that finish so this test
+          # controls the preview it blocks below.
+          render_async(view)
           actions = Repo.aggregate(AuditAction, :count, :id, repo_opts())
           handler = {__MODULE__, make_ref()}
 
@@ -1474,6 +1477,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ ~s(href="/audit/policy/retention")
         assert html =~ "Estimate deletions"
         refute html =~ "Recent cleanups"
+      end
+
+      test "the start screen estimates as soon as it opens", %{conn: conn} do
+        {:ok, view, _html} = live_start(conn)
+
+        html = render_async(view)
+        assert html =~ ~s(data-testid="retention-preview")
+        assert :sys.get_state(view.pid).socket.assigns.preview_state == :ready
       end
 
       test "turned off after earlier cleanups, the log of those cleanups still shows", %{

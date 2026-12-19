@@ -57,6 +57,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       socket =
         if connected?(socket) do
           if socket.assigns[:threadline_policy_enabled] do
+            socket =
+              if socket.assigns.live_action == :new and
+                   socket.assigns.cleanup_mode not in [:off, :stopped] do
+                # Start a cleanup estimates as soon as it opens; the operator does
+                # not have to ask for a preview before reviewing the count.
+                begin_preview(socket)
+              else
+                socket
+              end
+
             send(self(), :load_runs)
             schedule_refresh(socket)
           else
@@ -211,48 +221,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     def handle_event("preview_retention", _params, socket) do
-      socket = clear_preview(socket)
-
-      with :ok <- authorize_prune(socket),
-           {:ok, target, policy} <- preview_inputs(socket) do
-        request = make_ref()
-        socket = assign(socket, preview_state: :loading, preview_request: request)
-        read_socket = socket
-
-        {:noreply,
-         start_async(socket, {:retention_preview, request}, fn ->
-           with {:ok, ^target, ^policy} <- preview_inputs(read_socket),
-                :ok <- authorize_prune(read_socket) do
-             result =
-               Threadline.Retention.purge(
-                 repo: target.repo,
-                 storage_schema: target.storage_schema,
-                 sleep_ms: target.sleep_ms,
-                 dry_run: true
-               )
-
-             case result do
-               %{dry_run: true, deleted_changes: changes, deleted_transactions: transactions}
-               when is_integer(changes) and changes >= 0 and is_integer(transactions) and
-                      transactions >= 0 ->
-                 {:ok,
-                  %{
-                    result: result,
-                    target: target,
-                    policy: policy,
-                    generated_at: DateTime.utc_now(:microsecond)
-                  }}
-
-               _ ->
-                 {:error, :unavailable}
-             end
-           else
-             _ -> {:error, :unavailable}
-           end
-         end)}
-      else
-        _ -> {:noreply, preview_failed(socket)}
-      end
+      {:noreply, begin_preview(socket)}
     end
 
     def handle_event("open_prune_modal", _params, socket) do
@@ -268,6 +237,50 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def handle_event("refresh_runs", _params, socket) do
       {:noreply, socket |> assign_cleanup_status() |> load_runs() |> load_saved_results()}
+    end
+
+    defp begin_preview(socket) do
+      socket = clear_preview(socket)
+
+      with :ok <- authorize_prune(socket),
+           {:ok, target, policy} <- preview_inputs(socket) do
+        request = make_ref()
+        socket = assign(socket, preview_state: :loading, preview_request: request)
+        read_socket = socket
+
+        start_async(socket, {:retention_preview, request}, fn ->
+          with {:ok, ^target, ^policy} <- preview_inputs(read_socket),
+               :ok <- authorize_prune(read_socket) do
+            result =
+              Threadline.Retention.purge(
+                repo: target.repo,
+                storage_schema: target.storage_schema,
+                sleep_ms: target.sleep_ms,
+                dry_run: true
+              )
+
+            case result do
+              %{dry_run: true, deleted_changes: changes, deleted_transactions: transactions}
+              when is_integer(changes) and changes >= 0 and is_integer(transactions) and
+                     transactions >= 0 ->
+                {:ok,
+                 %{
+                   result: result,
+                   target: target,
+                   policy: policy,
+                   generated_at: DateTime.utc_now(:microsecond)
+                 }}
+
+              _ ->
+                {:error, :unavailable}
+            end
+          else
+            _ -> {:error, :unavailable}
+          end
+        end)
+      else
+        _ -> preview_failed(socket)
+      end
     end
 
     def handle_async({:retention_preview, request}, outcome, socket) do

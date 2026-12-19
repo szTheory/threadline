@@ -15,9 +15,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory do
     cleanup screen at `/audit/policy/retention/new`.
 
     Scenes: `ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention/1` with
-    `:many`, `:ordinary` and `:partial`, rendered by the shared production Audit
-    cleanup screens. Mounted proof owns the confirmation dialog and the
-    server-side checks.
+    `:many`, `:loading` and `:ordinary`, and
+    `Fixtures.operations_retention_with_queued_cleanup/0`, rendered by the shared
+    production Audit cleanup screens. The start screen estimates as soon as it
+    opens. Mounted proof owns the confirmation dialog and the server-side checks.
 
     This is a static presentation. It does not estimate, confirm or delete
     anything. The confirmation dialog is not shown here because it only exists in
@@ -29,9 +30,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory do
     assigns =
       assign(assigns,
         history: Fixtures.operations_retention(:many),
-        idle: Fixtures.operations_retention(:many),
+        loading: Fixtures.operations_retention(:loading),
         estimated: Fixtures.operations_retention(:ordinary),
-        queued: Fixtures.operations_retention(:partial)
+        queued: Fixtures.operations_retention_with_queued_cleanup()
       )
 
     ~H"""
@@ -60,10 +61,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory do
         <header>
           <h2 id="retention-start-title-estimate" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#retention-start-step-estimate">Estimate the deletion</a></h2>
           <p class="psb-user-flow__description">
-            <strong>Estimate deletions</strong> shows what a cleanup would remove. Nothing is deleted yet.
+            The screen estimates as soon as it opens. Nothing is deleted while it counts.
+            <strong>Estimate deletions</strong> recalculates the count if it may have changed.
           </p>
         </header>
-        <RetentionPreview.start_screen scene={@idle} />
+        <RetentionPreview.start_screen scene={@loading} />
       </section>
 
       <section id="retention-start-step-review" class="psb-user-flow__step" aria-labelledby="retention-start-title-review">
@@ -80,7 +82,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory do
         <header>
           <h2 id="retention-start-title-follow" class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#retention-start-step-follow">Follow the cleanup</a></h2>
           <p class="psb-user-flow__description">
-            Confirming returns you to Audit cleanup, where the new cleanup appears under <strong>Recent cleanups</strong> and updates as it runs.
+            Confirming returns you to Audit cleanup, where the new cleanup appears above the earlier rows
+            and updates as it runs.
           </p>
         </header>
         <RetentionPreview.screen scene={@queued} />

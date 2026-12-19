@@ -3752,6 +3752,19 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            end)
   end
 
+  test "the start flow queues the new cleanup above the same history" do
+    html = render_story(ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory)
+
+    scene = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention_with_queued_cleanup()
+    assert scene.runs_count == 5
+    [{_dom_id, queued} | rest] = scene.runs
+    assert queued.status == "pending"
+    assert Enum.any?(rest, fn {_dom_id, run} -> run.status == "failed" end)
+
+    assert html =~ "4200 before it stopped"
+    assert html =~ "Not started"
+  end
+
   test "Audit cleanup flows each cover one job with static, source-bound copy" do
     flows = [
       {ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory,

@@ -777,6 +777,41 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   end
 
   @doc """
+  The `:many` history with a newly started cleanup queued above the existing runs.
+  """
+  def operations_retention_with_queued_cleanup do
+    scene = operations_retention(:many)
+    queued_at = ThreadlinePhoenix.Demo.Manifest.epoch()
+
+    queued_run =
+      struct!(Threadline.Governance.RetentionRun, %{
+        id: operation_id("retention_run/queued"),
+        status: "pending",
+        origin: "manual",
+        started_at: nil,
+        completed_at: nil,
+        cutoff_at: nil,
+        inserted_at: queued_at,
+        updated_at: queued_at,
+        deleted_count: nil,
+        duration_ms: nil
+      })
+
+    runs = [{"#{scene.table_id}-#{queued_run.id}", queued_run} | scene.runs]
+
+    scene
+    |> Map.put(:runs, runs)
+    |> Map.put(:runs_count, length(runs))
+    |> Map.put(:latest_failure_id, nil)
+    |> Map.update!(:retention_summary, fn summary ->
+      %{
+        summary
+        | latest_status: Threadline.OperatorSurface.Presentation.status_label("pending")
+      }
+    end)
+  end
+
+  @doc """
   An Audit cleanup scene for how cleanup is set up: `:scheduled`, `:stopped`
   (turned on but the cleanup job is not running) or `:off` (retention is turned off).
   """
