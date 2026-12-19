@@ -17,7 +17,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
     %Doc{
       header:
         MarkdownRenderer.markdown_to_html(
-          "A modal primitive: a standard dialog, a long-content boundary, and a confirmation error."
+          "A modal primitive: a standard dialog, long content, and a confirmation error."
         )
     }
   end
@@ -27,7 +27,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
       header: MarkdownRenderer.markdown_to_html("Destructive retention confirmation"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        States: happy path, long-content boundary, and confirmation error.
+        States: standard dialog, long content, and a confirmation error.
 
         This example uses the long_id audit reference from the Threadline sample fixtures.
 
@@ -58,7 +58,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
     [
       %Variation{
         id: :default,
-        description: "Happy path: standard dialog",
+        description: "Standard dialog",
         attributes: %{
           show: false,
           on_cancel: JS.push("psb-assign", value: %{variation_id: :default, show: false})
@@ -75,7 +75,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
       },
       %Variation{
         id: :long_content,
-        description: "Boundary: long content",
+        description: "Long content",
         attributes: %{
           show: false,
           on_cancel: JS.push("psb-assign", value: %{variation_id: :long_content, show: false})
@@ -85,7 +85,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
       },
       %Variation{
         id: :confirmation_error,
-        description: "Error: confirmation mismatch",
+        description: "Confirmation error",
         attributes: %{
           show: false,
           on_cancel:

@@ -1433,13 +1433,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                 if(variation_id == :default, do: "Open", else: "long")
 
               variation_id == :default ->
-                "Happy path"
+                "Standard dialog"
 
               variation_id == :long_content ->
-                "Boundary"
+                "Long content"
 
               variation_id == :confirmation_error ->
-                "Error"
+                "Confirmation error"
             end
 
           assert variation.description =~ expected_description
