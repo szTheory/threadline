@@ -129,31 +129,42 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <%= if @evidence_enabled do %>
         <div class="tl-evidence">
-          <UI.Page.page_header
-            title={evidence_title(@request)}
-            breadcrumbs={evidence_breadcrumbs(@request, @base_path, @static_preview)}
-          />
+          <%= if not_found_detail?(@request, @groups, @read_unavailable, @form_error) do %>
+            <UI.Page.breadcrumbs
+              :if={evidence_breadcrumbs(@request, @base_path, @static_preview) != []}
+              crumbs={evidence_breadcrumbs(@request, @base_path, @static_preview)}
+            />
+          <% else %>
+            <UI.Page.page_header
+              title={evidence_title(@request)}
+              breadcrumbs={evidence_breadcrumbs(@request, @base_path, @static_preview)}
+            />
 
-          <.evidence_navigation
-            base_path={@base_path}
-            request={@request}
-            exports_enabled={@exports_enabled}
-            static_preview={@static_preview}
-          />
+            <.evidence_navigation
+              base_path={@base_path}
+              request={@request}
+              exports_enabled={@exports_enabled}
+              static_preview={@static_preview}
+            />
+          <% end %>
 
-          <div :if={@request.subject_ref && (@request.mode == :history or @groups == [])} class="tl-evidence__selection">
+          <div :if={is_map(@request.subject_ref) and @request.mode == :history and @groups != []} class="tl-evidence__selection">
             <strong>{selection_label(@request)}</strong>
             <UI.Display.ref value={@request.subject_ref} display_value={reference_label(@request.subject_ref)} copy_label="Copy reference" title={Jason.encode!(@request.subject_ref)} inline />
           </div>
 
-          <.evidence_results
-            request={@request}
-            base_path={@base_path}
-            groups={@groups}
-            read_unavailable={@read_unavailable}
-            form_error={@form_error}
-            static_preview={@static_preview}
-          />
+          <%= if not_found_detail?(@request, @groups, @read_unavailable, @form_error) do %>
+            <.not_found request={@request} />
+          <% else %>
+            <.evidence_results
+              request={@request}
+              base_path={@base_path}
+              groups={@groups}
+              read_unavailable={@read_unavailable}
+              form_error={@form_error}
+              static_preview={@static_preview}
+            />
+          <% end %>
 
         </div>
       <% else %>
@@ -163,6 +174,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           static_preview={@static_preview}
         />
       <% end %>
+      """
+    end
+
+    attr(:request, :map, required: true)
+
+    defp not_found(assigns) do
+      ~H"""
+      <div class="tl-evidence__not-found">
+        <Threadline.OperatorSurface.Components.Icon.icon
+          name={:evidence}
+          class="tl-evidence__not-found-icon"
+        />
+        <h1 class="tl-evidence__not-found-title">{no_match_title(@request)}</h1>
+        <p class="tl-evidence__not-found-body">{no_match_copy(@request)}</p>
+      </div>
       """
     end
 
@@ -492,6 +518,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @doc false
     def reference_label(%{"org_slug" => slug}) when is_binary(slug), do: slug
     def reference_label(_ref), do: nil
+
+    defp not_found_detail?(request, groups, read_unavailable, form_error) do
+      is_map(request.subject_ref) and groups == [] and not read_unavailable and is_nil(form_error)
+    end
 
     defp selection_label(%{subject: "retention_run"}), do: "Reference"
     defp selection_label(%{subject: subject}), do: evidence_subject_label(subject)

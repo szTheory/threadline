@@ -1129,8 +1129,6 @@ test("Evidence keeps selected subject/reference through latest and proof-history
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page.getByRole("heading", { name: "Cleanup result not found", exact: true })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "This result doesn’t exist or may have been removed." })).toBeVisible();
-  const selectedContext = page.locator(".tl-evidence__selection code.tl-secondary-ref");
-  await expect(selectedContext).toHaveAttribute("data-tl-copy", serializedLongReference);
   await expect(page.locator(".tl-record-card")).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 
@@ -1228,15 +1226,6 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
     await expect(
       page.getByRole("heading", { name: "Cleanup result not found", exact: true }),
     ).toBeVisible();
-    const longReferenceValue = page.locator(".tl-evidence__selection code.tl-secondary-ref");
-    await expect(longReferenceValue).toHaveAttribute("title", longReference);
-    await expect(longReferenceValue).toHaveAttribute("data-tl-copy", longReference);
-    await expect(longReferenceValue).toHaveText(/^.{15}\.\.\..{15}$/);
-    const fullReferenceDisclosure = page.locator(
-      ".tl-evidence__selection details.tl-ref__disclosure",
-    );
-    await expect(fullReferenceDisclosure.locator("summary")).toContainText("Show full subject ref");
-    await expect(fullReferenceDisclosure.locator(".tl-value__full")).toHaveText(longReference);
     await expectNoHorizontalOverflow(page);
   }
 });
@@ -2098,11 +2087,6 @@ test("Phase251 Evidence recorded provenance", async ({ page, browser }) => {
   await page.goto(selection);
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(main.getByRole("heading", { name: "Cleanup result not found", exact: true })).toBeVisible();
-  const selected = main.locator(".tl-evidence__selection code.tl-secondary-ref");
-  await expect(selected).toHaveAttribute("data-tl-copy", ref);
-  await main.locator(".tl-evidence__selection").getByRole("button", { name: "Copy reference", exact: true }).focus();
-  await page.keyboard.press("Enter");
-  await expect.poll(() => page.evaluate(() => (window as any).__phase251CopyCounter.lastValue)).toBe(ref);
   await expectNoHorizontalOverflow(page);
   // The existing live/DB unavailable endpoint owns failed-read and Retry proof;
   // this mounted host deliberately exposes no outage injection route.

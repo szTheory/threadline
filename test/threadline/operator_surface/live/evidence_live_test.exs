@@ -552,7 +552,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert render(view) =~ "walk-retention-offboarded-co"
       end
 
-      test "scopes a successful no-match to the selected subject reference", %{conn: conn} do
+      test "renders a not-found state for a selected subject reference", %{conn: conn} do
         subject_ref_json = URI.encode_www_form(~s({"run_id":"missing-evidence-123"}))
 
         {:ok, _view, html} =
@@ -565,8 +565,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ "This result doesn’t exist or may have been removed."
 
-        assert html =~ "retention_run"
-        assert html =~ "missing-evidence-123"
+        refute html =~ "missing-evidence-123"
         refute html =~ "evidence-claim-boundary"
         refute html =~ "Threadline couldn’t load the saved results"
       end

@@ -5830,6 +5830,38 @@
     text-align: start;
   }
 
+  .tl-evidence__not-found {
+    display: grid;
+    justify-items: center;
+    gap: var(--tl-space-2);
+    padding-block: var(--tl-space-12) var(--tl-space-10);
+    text-align: center;
+  }
+
+  .tl-evidence__not-found-icon {
+    width: var(--tl-space-8);
+    height: var(--tl-space-8);
+    margin-block-end: var(--tl-space-2);
+    color: var(--tl-color-muted);
+    stroke-width: 1.5;
+  }
+
+  .tl-evidence__not-found-title {
+    margin: 0;
+    font: var(--tl-weight-strong) var(--tl-font-size-heading) / var(--tl-line-heading)
+      var(--tl-font-heading);
+    text-wrap: balance;
+  }
+
+  .tl-evidence__not-found-body {
+    margin: 0;
+    max-inline-size: 46ch;
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-body);
+    line-height: var(--tl-line-body);
+    text-wrap: pretty;
+  }
+
   .tl-evidence__selection .tl-ref__inline {
     max-inline-size: 100%;
     text-align: start;
