@@ -122,6 +122,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         scoped={not is_nil(assigns[:threadline_scope])}
         main_class="tl-page tl-stress"
         data-testid="stress-lab"
+        script
       >
           <Sections.page_header clear_path={Paths.clear_path(@stress_path)} />
 
