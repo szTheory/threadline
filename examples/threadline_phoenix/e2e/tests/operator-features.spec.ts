@@ -180,7 +180,9 @@ test.describe("operator surface — pass-3 features", () => {
     }).first();
     await userChange.getByTestId("transaction-link").click();
     await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+/);
-    const actorLink = page.locator('.tl-detail-header__meta a[href^="/audit/actors/user/"]').first();
+    const actorLink = page
+      .locator('.tl-transaction-summary__facts a[href^="/audit/actors/user/"]')
+      .first();
     await expect(actorLink).toBeVisible();
     await actorLink.click();
     await expect(page).toHaveURL(/\/audit\/actors\/user\//);

@@ -1189,6 +1189,16 @@ test.describe("operator accessibility baseline", () => {
       page.getByRole("status").filter({ hasText: "Could not refresh" }),
     ).toBeVisible();
 
+    // The fixture intentionally includes a persistent toast. Dismiss it before
+    // checking focus targets that it can obscure on the mobile viewport.
+    const toast = page.locator("#stress-toast");
+    if (await toast.isVisible()) {
+      const closeToast = toast.getByRole("button", { name: "Close" });
+      await closeToast.focus();
+      await page.keyboard.press("Enter");
+      await expect(toast).toBeHidden();
+    }
+
     const modalTrigger = page.getByRole("button", { name: "Show Modal" });
     await modalTrigger.scrollIntoViewIfNeeded();
     await modalTrigger.focus();
@@ -1205,16 +1215,6 @@ test.describe("operator accessibility baseline", () => {
     await expect(page.getByRole("button", { name: "Confirm stress modal" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(modal).toBeHidden();
-
-    // The fixture intentionally includes a persistent toast. Dismiss it before
-    // checking focus targets that it can obscure on the mobile viewport.
-    const toast = page.locator("#stress-toast");
-    if (await toast.isVisible()) {
-      const closeToast = toast.getByRole("button", { name: "Close" });
-      await closeToast.focus();
-      await page.keyboard.press("Enter");
-      await expect(toast).toBeHidden();
-    }
 
     await expectNonObscuredFocused(modalTrigger, page);
 
