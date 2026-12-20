@@ -80,6 +80,22 @@ const storybookContentSourceRefs = storybookSourceRefs.filter((reference) =>
 const storybookContentSourcePaths = [
   ...new Set(storybookContentSourceRefs.map((reference) => reference.path)),
 ];
+// Sidebar folder labels are owned by the folder's `_.index.exs` (`folder_name/0`).
+// Read the label from that file so a rename can never desynchronise the test from
+// the native sidebar; folders without an index use PhoenixStorybook's derived
+// name (`String.capitalize/1` then `_` → space, see deps/phoenix_storybook/entries.ex).
+function storybookFolderLabel(folderKey: string): string {
+  const indexPath = resolve(exampleRoot, "storybook", folderKey, "_.index.exs");
+  try {
+    const match = readFileSync(indexPath, "utf8").match(/def folder_name,\s*do:\s*"([^"]+)"/);
+    if (match) return match[1];
+  } catch {
+    // No index file: fall through to the derived name.
+  }
+  const segment = folderKey.slice(folderKey.lastIndexOf("/") + 1);
+  return `${segment.charAt(0).toUpperCase()}${segment.slice(1).toLowerCase()}`.replace(/_/g, " ");
+}
+
 function storybookRouteForSourcePath(sourcePath: string) {
   if (!sourcePath.startsWith(storybookContentPrefix) || !sourcePath.endsWith(".story.exs")) {
     throw new Error(`Expected a canonical Storybook story source path, got ${sourcePath}`);
@@ -4405,7 +4421,6 @@ async function exercisePhase261CatalogRoute(
   const target = evidenceTargetForStory(testInfo, story.path);
   const caseKey = testInfo.title.replace(/[^a-zA-Z0-9-]/g, "-").toLowerCase();
   const storySource = readFileSync(resolve(repositoryRoot, story.sourcePath), "utf8");
-  const hasThreadlinePreview = storySource.includes("threadline_preview");
   const finishResourceCapture = beginResourceCapture(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   const legacyGuideRoutes = new Set([
@@ -4435,28 +4450,25 @@ async function exercisePhase261CatalogRoute(
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const routeLink = page.locator(`a[href="${story.path}"]`).first();
     const sidebar = page.locator("#psb-sidebar nav");
-    const ensureFolderOpen = async (label: string, context: string) => {
-      const folder = sidebar.getByText(label, { exact: true });
-      await expect(folder, `${context} must be discoverable in the native Storybook sidebar`).toBeVisible();
-      const folderAction = () => folder.evaluate((element) => element.parentElement?.getAttribute("phx-click"));
-      if ((await folderAction()) === "open-folder") {
+    // Locate the folder by its unique `phx-value-path`, never by its visible
+    // label: distinct folders legitimately share a label ("Audit cleanup" exists
+    // under both User Flows and Screens), and text lookup would be ambiguous.
+    // The visible label is still asserted, against the folder's `_.index.exs`.
+    const ensureFolderOpen = async (folderKey: string) => {
+      const folder = sidebar.locator(`[phx-value-path="${storybookIndexPath}/${folderKey}"]`).first();
+      await expect(folder, `${folderKey} must be discoverable in the native Storybook sidebar`).toBeVisible();
+      await expect(folder, `${folderKey} must carry its index folder name`).toHaveText(storybookFolderLabel(folderKey));
+      if ((await folder.getAttribute("phx-click")) === "open-folder") {
         await folder.click();
-        await expect.poll(folderAction, { timeout: 15_000 }).toBe("close-folder");
+        await expect.poll(() => folder.getAttribute("phx-click"), { timeout: 15_000 }).toBe("close-folder");
       }
     };
-    if (story.path.startsWith("/dev/storybook/groups/") && !(await routeLink.isVisible())) {
-      await ensureFolderOpen("Patterns", "Patterns");
-    }
-    if (story.path.startsWith("/dev/storybook/screens/") && !(await routeLink.isVisible())) {
-      await ensureFolderOpen("Screens", "Screens");
-      for (const section of story.routeKey.split("/").slice(1, -1)) {
-        if (await routeLink.isVisible()) break;
-        const sectionLabel = section
-          .split(/[_-]/)
-          .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
-          .join(" ");
-        await ensureFolderOpen(sectionLabel, `Screens/${sectionLabel}`);
-      }
+    // Open each ancestor folder from the top down (Screens → Results,
+    // Audit cleanup, Start a cleanup, ...).
+    const folderChain = story.routeKey.split("/").slice(0, -1);
+    for (let depth = 1; depth <= folderChain.length; depth += 1) {
+      if (await routeLink.isVisible()) break;
+      await ensureFolderOpen(folderChain.slice(0, depth).join("/"));
     }
     await expect(routeLink, `${story.path} must be a native Storybook link`).toBeVisible();
     await routeLink.focus();
@@ -4466,6 +4478,15 @@ async function exercisePhase261CatalogRoute(
   }
   await expect.poll(() => new URL(page.url()).pathname, { timeout: 15_000 }).toBe(story.path);
   await expect(page.locator("#psb-live-container")).toBeVisible();
+  // Decide preview vs. documentation from what the story actually rendered, not
+  // from a marker string in its source: stories may render a live preview through
+  // a helper module (RetentionPreview, InvestigationPreview, operator_screen)
+  // without naming `threadline_preview` themselves.
+  await expect(
+    page.locator(".threadline-ui[data-tl-theme], [data-storybook-guide]").first(),
+    `${story.path} must render either a Threadline preview or a documentation page`,
+  ).toBeVisible();
+  const hasThreadlinePreview = (await page.locator(".threadline-ui[data-tl-theme]").count()) > 0;
   if (currentBeforeGuideCapture) {
     await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
   } else if (hasThreadlinePreview) {
