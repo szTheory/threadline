@@ -97,6 +97,17 @@ mix test
 The browser lane (`mix verify.example_browser`, or the PR's E2E checks) is the
 only oracle for its own specs; a locator or timing assumption that the redesign
 invalidated will not fail anywhere else. Do not merge with a red required check.
+Two rules keep those specs honest after a refactor:
+
+- **Assert on what rendered, not on a marker string in the source.** A grep for
+  `threadline_preview` silently stopped matching once stories moved to helper
+  components (`RetentionPreview`, `InvestigationPreview`, `operator_screen`),
+  and 20+ preview stories fell into the documentation branch. Branch on the DOM
+  (`.threadline-ui[data-tl-theme]` vs `[data-storybook-guide]`).
+- **Locate by stable identity, not visible text.** Distinct folders share a
+  label ("Audit cleanup" under both User Flows and Screens); the Storybook
+  sidebar's `phx-value-path` is unique. Assert the visible label separately,
+  read from the folder's own `_.index.exs` (`folder_name/0`).
 
 ## Present the review
 
