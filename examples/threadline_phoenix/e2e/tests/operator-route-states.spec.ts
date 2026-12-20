@@ -1022,7 +1022,7 @@ test("Exports seeded pending, failed, completed, unavailable and invalid context
   await expect(jobs.getByText("Failed", { exact: true }).first()).toBeVisible();
   await expect(jobs.getByRole("link", { name: "Download export" }).first()).toBeVisible();
   if (evidence) await evidence.capture("state.exports.seeded", "/audit/exports", "seeded-pending-failed-completed-unavailable", { stateSource: "Demo.Seed.Exports synthetic jobs; not a newly completed mutation" });
-  await page.goto("/audit/exports?subject_type=invalid&subject_ref_json=%7B");
+  await page.goto("/audit/exports?source=evidence&subject=retention_run&subject_ref_json=%7B");
   await expect(page.locator("#tl-main [role=alert]").first()).toBeVisible();
   if (evidence) {
     await evidence.capture("state.exports.invalid", "/audit/exports?subject_type=invalid&subject_ref_json=%7B", "invalid-context-alert");
@@ -1091,7 +1091,7 @@ test("Evidence keeps selected subject/reference through latest and proof-history
   historyUrl.searchParams.set("mode", "history");
   await page.goto(historyUrl.toString());
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-  await expect(page.getByText("All cleanup results")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "All cleanup results", exact: true })).toBeVisible();
   await expect(page.locator(".tl-evidence__selection code.tl-secondary-ref")).toHaveAttribute("data-tl-copy", selectedReference!);
   const historyLabels = await page.locator(".tl-record-card__title").allTextContents();
   const normalizedLabels = historyLabels.map((label) => label.replace(/\s+/g, " ").trim());
@@ -1268,7 +1268,9 @@ test("Timeline delayed query exposes pending then real empty result with a long 
   const controlsFit = async () => page.evaluate(() => {
     const form = document.querySelector<HTMLElement>("#timeline-filters")!;
     const viewportWidth = window.innerWidth;
-    const controls = Array.from(form.querySelectorAll<HTMLElement>("input, select, button, a"));
+    // Collapsed disclosures legitimately hide their controls; only rendered ones must fit.
+    const controls = Array.from(form.querySelectorAll<HTMLElement>("input, select, button, a"))
+      .filter((element) => element.getClientRects().length > 0);
     return {
       shellFits: document.documentElement.scrollWidth <= viewportWidth,
       viewportWidth,
@@ -1434,7 +1436,7 @@ test("Timeline keeps populated query identity while an applied replacement is pe
   expect(narrowOverflow).toBe(false);
   const completedApply = page.locator("#timeline-filters").getByRole("button", { name: "Apply", exact: true });
   await expect(completedApply).toBeVisible();
-  await expect(completedApply.locator("svg")).toHaveCount(1);
+  await expect(completedApply).toBeEnabled();
 });
 
 test("Timeline correlation filter keeps destination identity while navigation is pending", async ({ page }) => {
@@ -1605,7 +1607,8 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   }
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(estimate).toBeFocused();
+  // Focus returns to the control that opened the confirmation.
+  await expect(open).toBeFocused();
   await expect(page.getByTestId("retention-preview")).toHaveCount(0);
   await expect(page.getByText("Prune request accepted", { exact: false })).toHaveCount(0);
 

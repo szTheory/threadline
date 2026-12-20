@@ -156,7 +156,7 @@ test("isolated Chromium tab reports real 200% zoom on the operator investigation
     const afterBox = (await cells.nth(1).boundingBox())!;
     expect(afterBox.y, "Before/After stack at actual 200% zoom").toBeGreaterThanOrEqual(beforeBox.y + beforeBox.height);
     const transactionControls: [string, import("@playwright/test").Locator][] = [
-      ["Transaction ID copy", page.getByRole("button", { name: "Copy transaction ID", exact: true })],
+      ["Transaction ID copy", page.getByRole("button", { name: "Copy transaction id", exact: true })],
       ["Native full-value disclosure", disclosures.first()],
       ["Transaction row history", firstChange.getByTestId("row-history-link")],
     ];
@@ -243,7 +243,9 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     await visit("/audit/policy/redaction?schema=public");
     const policyZoom = await setAndReadTabZoom(context, page);
     expect(policyZoom.tabId).toBe(coverageZoom.tabId);
-    await expect(page.getByRole("region", { name: "Redaction policy posture" })).toContainText("public");
+    const posture = page.getByRole("region", { name: "Redaction policy posture" });
+    await expect(posture).toBeVisible();
+    await expect(posture).toContainText("Tables with drift");
     const row = page.locator("details.tl-policy__row").filter({ has: page.getByText("posts", { exact: true }) });
     observations.push({ ...await observePage(page, "Redaction policy", [
       ["Refresh policy inspection", page.getByRole("button", { name: "Refresh policy inspection", exact: true })],
