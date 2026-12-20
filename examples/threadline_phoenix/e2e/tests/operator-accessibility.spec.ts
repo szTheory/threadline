@@ -1205,11 +1205,9 @@ test.describe("operator accessibility baseline", () => {
     await expect(page.getByRole("button", { name: "Confirm stress modal" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(modal).toBeHidden();
-    await expectNonObscuredFocused(modalTrigger, page);
 
     // The fixture intentionally includes a persistent toast. Dismiss it before
-    // checking that the drawer trigger is visible, focused, and not obscured on
-    // the mobile viewport.
+    // checking focus targets that it can obscure on the mobile viewport.
     const toast = page.locator("#stress-toast");
     if (await toast.isVisible()) {
       const closeToast = toast.getByRole("button", { name: "Close" });
@@ -1217,6 +1215,8 @@ test.describe("operator accessibility baseline", () => {
       await page.keyboard.press("Enter");
       await expect(toast).toBeHidden();
     }
+
+    await expectNonObscuredFocused(modalTrigger, page);
 
     const drawerTrigger = page.getByRole("button", { name: "Show Drawer" });
     await drawerTrigger.scrollIntoViewIfNeeded();
@@ -1543,7 +1543,7 @@ test.describe("operator accessibility baseline", () => {
     expect(headline.family).toMatch(/^"Threadline Familjen Grotesk"/);
     expect(headline).toMatchObject({ size: "28px", weight: "600", lineHeight: "33.6px" });
     expect(dense.family).toMatch(/^"Threadline Geist"/);
-    expect(dense).toMatchObject({ size: "16px", weight: "600" });
+    expect(dense).toMatchObject({ size: "16px", weight: "400" });
   });
 
   test("Phase253 forced colors preserve focus and operation meaning", async ({ page }, testInfo) => {

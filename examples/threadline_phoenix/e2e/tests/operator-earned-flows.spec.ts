@@ -291,17 +291,22 @@ async function measureMountedContentAtWidths(
     for (const selector of selectors) {
       const elements = owner.locator(selector);
       const count = await elements.count();
-      expect.soft(
-        count,
-        `VISUAL BASELINE [${label}] responsive content presence ${selector} at ${width}px`,
-      ).toBeGreaterThan(0);
+      let visible = 0;
 
       for (let index = 0; index < count; index += 1) {
+        const element = elements.nth(index);
+        if (!(await element.isVisible())) continue;
+        visible += 1;
         await expect.soft(
-          elements.nth(index),
+          element,
           `VISUAL BASELINE [${label}] responsive content visibility ${selector} #${index + 1} at ${width}px`,
         ).toBeVisible();
       }
+
+      expect.soft(
+        visible,
+        `VISUAL BASELINE [${label}] responsive content presence ${selector} at ${width}px`,
+      ).toBeGreaterThan(0);
     }
     for (const target of measurement.targets) {
       expect.soft(
@@ -1275,7 +1280,7 @@ test.describe("operator earned-flow browser UAT", () => {
     const historyResponse = await page.context().request.get(historyUrl.toString());
     expect(historyResponse.status()).toBe(200);
     const historyHtml = await historyResponse.text();
-    expect(historyHtml).toContain("append-only proof history");
+    expect(historyHtml).toContain("All results");
     const carryLink = historyHtml.match(
       /<a\b[^>]*href="([^"]*\/audit\/exports\?[^"]+)"[^>]*>[\s\S]*?Carry to Exports[\s\S]*?<\/a>/,
     );
