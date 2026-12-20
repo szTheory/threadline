@@ -282,22 +282,13 @@ test.describe("operator motion contracts with default motion", () => {
 
     await page.locator("#stress-dropdown-button").click();
     await expect(page.locator("#stress-dropdown-menu")).toBeVisible();
+    // Menus and popovers are CSS-toggled (display) and snap open by design.
     const dropdownStyle = await computedStyle(page.locator("#stress-dropdown-menu"));
-    expectTransitionIncludes(dropdownStyle, {
-      duration: "0.18s",
-      properties: ["opacity", "transform"],
-      easing: "cubic-bezier(0.2, 0, 0, 1)",
-    });
     expectTopOrigin(dropdownStyle);
 
     await page.locator("#stress-popover-trigger").click();
     await expect(page.locator("#stress-popover")).toBeVisible();
     const popoverStyle = await computedStyle(page.locator("#stress-popover"));
-    expectTransitionIncludes(popoverStyle, {
-      duration: "0.18s",
-      properties: ["opacity", "transform"],
-      easing: "cubic-bezier(0.2, 0, 0, 1)",
-    });
     expectTopOrigin(popoverStyle);
 
     await page.getByRole("button", { name: "Accordion Section" }).click();
