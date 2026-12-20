@@ -10,6 +10,15 @@ counts:
   surprises: 3
 missing_artifacts:
   - "270-UAT.md"
+design_review_cycle:
+  window: "2026-12-10..2026-12-19"
+  counts:
+    decisions: 6
+    lessons: 5
+    patterns: 4
+    surprises: 3
+  sources: "branch gsd/v1.54-handoff commits 542b6a4f..5199f8ac; PR #113"
+  checklist: ".planning/conventions/operator-ui-review-checklist.md"
 ---
 
 # Phase 270 Learnings: Review one Evidence snapshot and its proof history
@@ -153,3 +162,166 @@ Installing with the shared cache failed with a permissions error; a task-local c
 
 **Impact:** Small setup cost, no manifest or lockfile change.
 **Source:** 270-02-SUMMARY.md
+
+---
+
+# Design review cycle (2026-12-10 → 2026-12-19)
+
+Post-closeout maintainer review of the operator surface in Storybook, on branch
+`gsd/v1.54-handoff` (PR #113). Every item is traceable to a commit on that branch
+or to the curation documents it changed.
+
+## Decisions
+
+### Operator vocabulary is Results, not Evidence
+
+Operator copy says Results, and Cleanup results in the Audit cleanup context. Modules,
+routes, and the CLI keep `evidence`.
+
+**Rationale:** “Evidence”, “verdict”, “Proven”, and “proof history” are internal domain
+words that made the operator read the implementation instead of the result.
+**Source:** 4a2b4d4c, GLOSSARY.md “User-facing vocabulary”
+
+### One screen owns its states
+
+The seven Evidence stories collapsed into one Cleanup results screen with a pill state
+index at the top.
+
+**Rationale:** Separate stories for one screen multiplied maintenance and hid the shared
+structure the operator actually sees.
+**Source:** fde1f55d
+
+### A missing record is a page-level 404
+
+Not-found, invalid-selection, and read-failure consolidated into one `tl-page-state`
+block with no H1, reference row, or content card.
+
+**Rationale:** A missing record is not a variant of the content screen; forcing it into
+that shape produced four bespoke empty states.
+**Source:** c67ccddb, 7c221a35, a0eda3cb
+
+### Sections use the same state index as screens
+
+Multi-state section stories carry `psb-section-states`; Storybook builds the pill nav
+from the section titles.
+
+**Rationale:** The maintainer asked for one consistent jump-down mechanism everywhere,
+not a second bespoke list.
+**Source:** 5199f8ac
+
+### Start a cleanup estimates on open and names its action
+
+The explicit Estimate button and “Review and confirm” are gone. The screen auto-estimates
+and the primary action is “Start the cleanup”.
+
+**Rationale:** The estimate is what the screen exists to show, and the button does not
+review anything — it starts the run.
+**Source:** fde82dcd, 77624d85, ffd85bb6
+
+### The evidence history screen is gone
+
+Earlier results are reached from the subject’s record, not a duplicate top-level screen.
+
+**Rationale:** A second screen for the same job added navigation without adding a decision.
+**Source:** 2cf54c75
+
+## Lessons
+
+### Caveat blocks read as AI slop
+
+The “What this verdict covers” paragraph did not change a decision. Deleting it was the
+fix; editing it was not.
+
+**Context:** The block restated limits already visible in the recorded fields.
+**Source:** 4a2b4d4c
+
+### A state with no plausible cause is not a screen
+
+The maintainer asked what real situation produces “Results unavailable” when a 500 already
+covers it. The state survives only as the shared page-level failure.
+
+**Context:** Review of `evidence/read_failure` and `evidence/capability_disabled`.
+**Source:** a0eda3cb
+
+### Inconsistent data across a flow destroys trust
+
+Recent cleanups changed between screens, and a queued run appeared below older rows. One
+scenario has to hold across the whole flow.
+
+**Context:** Review of the missing-history and start-cleanup flows.
+**Source:** 8568d8ca, 367cdf0f
+
+### Repeating context is noise
+
+A page H1 that repeats the breadcrumb, or a “Cleanup results” heading above a single
+result, adds no orientation.
+
+**Context:** Review of the not-found and single-result states.
+**Source:** a0eda3cb, fde1f55d
+
+### Taxonomy labels leak the process into the product
+
+“Happy path”, “Boundary”, and “Error” describe the test plan, not the state. Natural names
+carry the same coverage.
+
+**Context:** Modal and primitive variation labels.
+**Source:** e83dc254
+
+## Patterns
+
+### State index generated from structure
+
+`installFlowNav` reads `psb-section-states` and builds pills from `psb-user-flow__step`
+titles. Screens, sections, and primitives share one mechanism and one chrome font.
+
+**When to use:** Any multi-state screen, section, or primitive page.
+**Source:** 5199f8ac, 72cd4100, `priv/static/assets/storybook.js`
+
+### Page-level state block
+
+`tl-page-state` = icon, title, body, optional command block, optional actions.
+
+**When to use:** Not found, read failure, capability unavailable.
+**Source:** a0eda3cb, `style/05_feedback.css`
+
+### Vocabulary mapping before UI
+
+Record the internal → operator-facing mapping in GLOSSARY.md, then change UI, Storybook,
+guides, and tests together.
+
+**When to use:** Every user-facing rename.
+**Source:** 4a2b4d4c, GLOSSARY.md
+
+### Curated language pass before design pass
+
+Run the ux-writing review on the copy first, then the Impeccable review on hierarchy and
+layout. Otherwise the design work decorates the wrong words.
+
+**When to use:** Any screen carrying explanatory prose or domain terms.
+**Source:** 4a2b4d4c
+
+## Surprises
+
+### The real defect was state count, not styling
+
+The Evidence screen looked like a hierarchy problem. The first useful fix was collapsing
+seven stories into one screen.
+
+**Impact:** The rest of the review became about a single page with one structure.
+**Source:** fde1f55d
+
+### The same “not found” existed four ways
+
+Ordinary missing record, invalid selection, read failure, and capability-disabled each had
+bespoke markup and copy.
+
+**Impact:** One page-state pattern replaced all four.
+**Source:** c67ccddb, a0eda3cb
+
+### Storybook chrome font drift is visible in dark mode
+
+Wrapping screen content in `psb-user-flow` fixed both the serif fallback and the
+low-contrast description text.
+
+**Impact:** Chrome and preview must be styled as separate surfaces.
+**Source:** fde1f55d, a0eda3cb

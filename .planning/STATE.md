@@ -2,11 +2,11 @@
 gsd_state_version: "1.0"
 milestone: v1.57
 milestone_name: Evidence review
-status: Awaiting maintainer design review
-stopped_at: Resumed 2026-12-09. Storybook restored on port 4100. Evidence first-review feedback is open (see MILESTONE-ARC.md); label and copy change uncommitted. Awaiting further maintainer feedback.
-last_updated: "2026-12-09T19:08:04.543Z"
-last_activity: 2026-12-09
-last_activity_desc: Phase 270 learnings extracted; Evidence flow design feedback in progress
+status: Design review handoff complete
+stopped_at: "2026-12-19. Storybook design review handoff complete on gsd/v1.54-handoff (PR #113; merge not granted). Corrections extracted into 270-LEARNINGS.md and .planning/conventions/operator-ui-review-checklist.md. No next milestone selected."
+last_updated: "2026-12-20T00:07:18.000Z"
+last_activity: 2026-12-19
+last_activity_desc: Design review learnings extracted; pre-emptive UI review checklist added; v1.57 handoff complete
 state_head: b5724ea26fd6ae520cd25e39dc048e624f6b95e5
 progress:
   total_phases: 1
@@ -32,8 +32,8 @@ See [PROJECT](PROJECT.md), the archived [v1.57 requirements](milestones/v1.57-RE
 
 Phase: Milestone v1.57 complete
 Plan: —
-Status: Awaiting maintainer design review
-Last activity: 2026-12-09 — Phase 270 learnings extracted; Evidence flow design feedback in progress
+Status: Design review handoff complete; no next milestone selected
+Last activity: 2026-12-19 — Design review learnings extracted; pre-emptive UI review checklist added
 
 ## Performance Metrics
 

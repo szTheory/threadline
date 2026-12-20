@@ -125,6 +125,12 @@ checkout; keep it authoritative through the deliberate runtime/package migration
 `test/threadline/brandbook_token_parity_test.exs` before migrating assets/tokens.
 Preserve old references until package, docs, components and tests migrate together.
 
+Before changing any operator screen, flow, or Storybook entry, run
+`.planning/conventions/operator-ui-review-checklist.md` and the screen/state
+conventions at the top of `DESIGN-SYSTEM.md`; operator vocabulary comes from the
+user-facing table in `GLOSSARY.md`. These encode the maintainer's v1.57 review
+corrections so the same feedback is not repeated.
+
 Design the new Admin around user jobs and complete flows, with catalog coverage
 from primitives through components, page states and journeys. Use PhoenixStorybook
 in the example/dev/test boundary for now; apply Fablebook principles without

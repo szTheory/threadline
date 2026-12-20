@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-08 after v1.57 local closeout
 **Last completed milestone:** v1.57 Evidence review. Phase 270 passed 6/6 requirements, its Nyquist map and security record are complete, and the audit found no requirement, integration, or flow blockers. The audit carries four non-blocking evidence-owner issues. The single authorized Evidence browser owner passed; the synthetic local snapshot does not establish a real purge. This is a local planning archive, not a package release or hosted-CI claim. [Local audit](milestones/v1.57-MILESTONE-AUDIT.md).
-**Posture:** v1.48 stays closed. Threadline 1.2.0 remains the latest package version observed in the v1.57 selection evidence; remote release and CI state were not refreshed during closeout. Keep release-train maintenance separate from product milestones and do not infer fresh hosted CI here. No next milestone is selected; complete the live Storybook design-feedback handoff before re-ranking. Do not reopen v1.48. Preserve v1.50's archived `human_needed` verifier status and six unresolved annotations.
+**Posture:** v1.48 stays closed. Threadline 1.2.0 remains the latest package version observed in the v1.57 selection evidence; remote release and CI state were not refreshed during closeout. Keep release-train maintenance separate from product milestones and do not infer fresh hosted CI here. No next milestone is selected. The live Storybook design-feedback handoff is complete (2026-12-19); its corrections are captured in [.planning/conventions/operator-ui-review-checklist.md](conventions/operator-ui-review-checklist.md) and `270-LEARNINGS.md`, so re-ranking can proceed. Landing PR #113 remains a separate maintainer decision. Do not reopen v1.48. Preserve v1.50's archived `human_needed` verifier status and six unresolved annotations.
 For the lasting intent, persona lenses, selection loop, quality/CI/release bar, and horizons, see `.planning/MILESTONE-GUIDE.txt`. This file is the concise live ranking. Where the guide and current evidence disagree, go by current state and evidence.
 
 ## Rolling roadmap
@@ -18,7 +18,14 @@ gets a short milestone before UI work returns to the next job.
 | Midterm · rank after each slice | **Coverage readiness, Actor History, then targeted Retention and investigation follow-ups** | Coverage can connect selected-schema readiness and per-table findings to the correct next action. Actor History can connect a selected actor and window through a transaction and return to Timeline, including the scoped support lane. Retention already has good screen breadth. Add a walkthrough when it clarifies the consequential preview, confirm, or outcome decision. Promote an observed support blocker or a higher-impact job gap ahead of this order. |
 | Long term · advance on evidence | **A coherent Admin portfolio and deliberate host integration** | Continue curating real jobs and their shared production design system as the portfolio grows. Promote restore and pooling work on a bounded material failure, scale work on a representative measured bottleneck, and integrations on a concrete adopter job. Keep the [CLI/API proposal](seeds/SEED-261125-gbu-llm-agent-cli-and-api.md) dormant until a first job is explicitly selected. Preserve the 1.x storage contract and keep release and dependency maintenance in their existing lane. |
 
-### Open maintainer feedback, 2026-12-09 (Audit cleanup and Evidence first-review flow)
+### Maintainer feedback, 2026-12-09 → 2026-12-19 (Audit cleanup and Results review)
+
+**Status:** resolved in the working tree on `gsd/v1.54-handoff` (PR #113). The
+pre-emptive gates extracted from this review are in
+[operator-ui-review-checklist.md](conventions/operator-ui-review-checklist.md); the
+sourced record is the “Design review cycle” section of
+[270-LEARNINGS.md](milestones/v1.57-phases/270-review-one-evidence-snapshot-and-its-proof-history/270-LEARNINGS.md).
+Landing PR #113 is not part of this resolution.
 
 Reviewing `/dev/storybook/user_flows/audit_cleanup/evidence_first_review` live, the maintainer
 found it confusing: why look at audit cleanups at all, and what causes them?
