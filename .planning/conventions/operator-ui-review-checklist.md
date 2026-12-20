@@ -74,6 +74,7 @@ An intentional CSS change means refreshing the golden in
 ## Present the review
 
 - Give clickable full URLs for every screen, story, section, and flow you name.
+- **Storybook folder URLs are not pages.** `/dev/storybook/screens/retention` tries to compile `retention.story.exs` and fails. Link the individual story (`/dev/storybook/screens/retention/ordinary`) or a section anchor on a story page.
 - Say which states the page covers and what changed, one line each.
 - Name what you did not verify (browser lane, screenshots, full suite).
 
