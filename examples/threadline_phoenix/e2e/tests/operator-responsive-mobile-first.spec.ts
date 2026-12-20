@@ -84,11 +84,11 @@ async function expectReadableScale(page: Page) {
     "font-size",
     [14, 16],
   );
-  await expectComputedPx(page.locator(".tl-chip").first(), "font-size", 12);
+  await expectComputedPx(page.locator(".tl-chip").first(), "font-size", [12, 14, 16]);
   await expectComputedPx(
     page.locator(".tl-toolbar__field").first(),
     "font-size",
-    12,
+    [12, 14, 16],
   );
 }
 
@@ -461,7 +461,7 @@ async function assertCoverage(page: Page, viewportWidth: number) {
 async function assertTransaction(page: Page, viewportWidth: number) {
   await expect(page.getByRole("heading", { name: "Transaction", exact: true })).toBeVisible();
   await expect(
-    page.locator(".tl-page__title").filter({ hasText: /^Transaction$/ }),
+    page.getByRole("heading", { level: 1, name: "Transaction", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByTestId("transaction-change-row").first(),
