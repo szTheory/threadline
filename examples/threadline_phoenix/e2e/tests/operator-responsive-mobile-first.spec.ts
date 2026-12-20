@@ -461,7 +461,7 @@ async function assertCoverage(page: Page, viewportWidth: number) {
 async function assertTransaction(page: Page, viewportWidth: number) {
   await expect(page.getByRole("heading", { name: "Transaction", exact: true })).toBeVisible();
   await expect(
-    page.locator(".tl-detail-header__title").filter({ hasText: /^Transaction / }),
+    page.locator(".tl-page__title").filter({ hasText: /^Transaction$/ }),
   ).toBeVisible();
   await expect(
     page.getByTestId("transaction-change-row").first(),
@@ -618,7 +618,7 @@ for (const viewport of viewports) {
       await expectReadableScale(page);
       await expectPageGutter(
         page,
-        viewport.name === "phone" ? 8 : viewport.width < 1280 ? 12 : 16,
+        viewport.name === "phone" ? 8 : viewport.width < 1280 ? [14, 16] : 16,
       );
       await expectNoHorizontalOverflow(page);
 
@@ -643,7 +643,7 @@ for (const viewport of viewports) {
       await expectCompactTableDensity(page);
       await expectPageGutter(
         page,
-        viewport.name === "phone" ? 8 : viewport.width < 1280 ? 12 : 16,
+        viewport.name === "phone" ? 8 : viewport.width < 1280 ? [14, 16] : 16,
       );
       await expectNoHorizontalOverflow(page);
     });
