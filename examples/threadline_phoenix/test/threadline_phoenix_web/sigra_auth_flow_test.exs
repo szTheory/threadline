@@ -107,12 +107,12 @@ defmodule ThreadlinePhoenixWeb.SigraAuthFlowTest do
     user = user_fixture(email: "support-flow-#{System.unique_integer()}@example.com")
 
     org =
-      %Organization{
-        id: ThreadlinePhoenix.Demo.Manifest.org_id(:acme),
-        slug: "acme",
-        name: "Acme"
-      }
-      |> Repo.insert!()
+      Repo.get(Organization, ThreadlinePhoenix.Demo.Manifest.org_id(:acme)) ||
+        Repo.insert!(%Organization{
+          id: ThreadlinePhoenix.Demo.Manifest.org_id(:acme),
+          slug: "acme",
+          name: "Acme"
+        })
 
     membership_fixture(org, user_id: to_string(user.id), role: "support")
 

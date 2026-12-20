@@ -389,9 +389,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       </Threadline.OperatorSurface.UI.Overlay.tooltip>
 
                       <Threadline.OperatorSurface.UI.Overlay.popover id="stress-popover">
-                        <:trigger>
-                          <Threadline.OperatorSurface.UI.Actions.button>Click Popover</Threadline.OperatorSurface.UI.Actions.button>
-                        </:trigger>
+                        <:trigger>Click Popover</:trigger>
                         Popover content
                       </Threadline.OperatorSurface.UI.Overlay.popover>
 

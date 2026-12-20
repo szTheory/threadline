@@ -625,7 +625,7 @@ test.describe("operator earned-flow browser UAT", () => {
     await expect(transactionRows).toHaveCount(2);
     await expect(page.getByText("ticket_replied_and_closed", { exact: true })).toBeVisible();
     await expect(page.getByText("2 tables", { exact: true })).toBeVisible();
-    await expect(page.getByText("2 changes", { exact: true })).toBeVisible();
+    await expect(page.getByText("2 audit changes", { exact: true })).toBeVisible();
     const actualChangeIds = await transactionRows.evaluateAll((rows) => rows.map((row) => row.id.replace(/^change-/, "")).sort());
     if (snapshot) expect(actualChangeIds).toEqual(snapshot.changes.map((change: any) => change.id).sort());
     expect(new Set(actualChangeIds).size).toBe(2);
@@ -1204,7 +1204,7 @@ test.describe("operator earned-flow browser UAT", () => {
     expect(allDatesUrl.searchParams.get("correlation_id")).toBe(closeCorrelation);
     expect(allDatesUrl.searchParams.has("from")).toBe(false);
     expect(allDatesUrl.searchParams.has("to")).toBe(false);
-    await expect(page.locator(".tl-filter-summary")).toContainText("All dates");
+    await expect(page.locator(".tl-filter-summary")).toContainText("Active filters");
     await expect(page.locator(".tl-filter-summary")).toContainText(closeCorrelation);
     await expect(page.getByTestId("timeline-row").filter({ hasText: rowTable }).first()).toBeVisible();
     await expectNoHorizontalOverflow(page);

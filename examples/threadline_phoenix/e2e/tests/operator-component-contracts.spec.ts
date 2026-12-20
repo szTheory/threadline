@@ -451,7 +451,7 @@ test.describe("Phase 177 UAT #4 — reconnect/offline CSS contract", () => {
     expect(result.connected!.buttonPointerEvents).not.toBe("none");
 
     // Disconnected: banner revealed, mutating control dimmed + click-blocked.
-    expect(result.errored!.bannerDisplay).toBe("flex");
+    expect(result.errored!.bannerDisplay).toBe("block");
     expect(result.errored!.buttonOpacity).toBe("0.55");
     expect(result.errored!.buttonPointerEvents).toBe("none");
   });
