@@ -98,7 +98,7 @@ const coverageStoryPath = `/dev/storybook/${storybookRouteForSourcePath(
 )}`;
 
 const representativeStories = [
-  { category: "button", path: "/dev/storybook/components/actions/button", marker: "Apply filters" },
+  { category: "button", path: "/dev/storybook/components/actions/button", marker: "Apply" },
   { category: "form", path: "/dev/storybook/components/guides/forms", marker: "Form component guide" },
   { category: "overlay", path: "/dev/storybook/components/overlays/modal", marker: "Open standard dialog" },
   { category: "drawer", path: "/dev/storybook/components/overlays/drawer", marker: "Open audit filters" },
@@ -242,7 +242,7 @@ let phase260FocusedStories = [
     limitation: "Static buttons are unbound previews. Host authorization, submissions, route transitions, and mutations remain owned by mounted application screens.",
     variations: [
       { id: "primary", componentId: "button-story-single-primary", role: "button", name: "Apply", text: "Apply", state: "primary action", fixture: "Timeline filter form", modifierClass: "tl-button--primary" },
-      { id: "primary_with_icon", componentId: "button-story-single-primary-with-icon", role: "button", name: "Apply filters", text: "Apply filters", state: "primary action", fixture: "Timeline filter drawer", modifierClass: "tl-button--primary", buttonIcon: true },
+      { id: "primary_with_icon", componentId: "button-story-single-primary-with-icon", role: "button", name: "Apply", text: "Apply", state: "primary action", fixture: "Timeline filter drawer", modifierClass: "tl-button--primary", buttonIcon: true },
       { id: "secondary", componentId: "button-story-single-secondary", role: "button", name: "Use public schema", text: "Use public schema", state: "secondary action", fixture: "Coverage and Redaction error recovery", modifierClass: "tl-button--secondary" },
       { id: "retry_row_history", componentId: "button-story-single-retry-row-history", role: "button", name: "Retry row history", text: "Retry row history", state: "secondary action", fixture: "Row history retry", modifierClass: "tl-button--secondary", buttonIcon: true },
       { id: "ghost", componentId: "button-story-single-ghost", role: "button", name: "Cancel", text: "Cancel", state: "ghost action", fixture: "Dismiss a local choice", modifierClass: "tl-button--ghost" },
@@ -407,7 +407,7 @@ let phase260FocusedStories = [
     limitation: "The preview shows the layout of fixture actions.",
     variations: [
       { id: "start", componentId: "cluster-story-single-start", role: "generic", name: "", textParts: ["Back to latest for Ticket #4521", "Carry to Exports"], textIncludes: ["Back to latest for Ticket #4521", "Carry to Exports"], state: "start alignment", fixture: "ReplyDock evidence actions", modifierClass: "tl-cluster--start", elementTag: "DIV" },
-      { id: "end", componentId: "cluster-story-single-end", role: "generic", name: "", textParts: ["Cancel", "Apply filters"], textIncludes: ["Cancel", "Apply filters"], state: "end alignment", fixture: "filter drawer actions", modifierClass: "tl-cluster--end", elementTag: "DIV" },
+      { id: "end", componentId: "cluster-story-single-end", role: "generic", name: "", textParts: ["Cancel", "Apply"], textIncludes: ["Cancel", "Apply"], state: "end alignment", fixture: "filter drawer actions", modifierClass: "tl-cluster--end", elementTag: "DIV" },
     ],
   },
   {
@@ -454,9 +454,9 @@ let phase260FocusedStories = [
     fixtureDetails: "Audit action filter, reconnect state, and narrow layout",
     limitation: "The static toolbar does not submit filters or query host records.",
     variations: [
-      { id: "ordinary", componentId: "toolbar-story-single-ordinary", role: "search", name: "", textIncludes: ["Audit Action", "Apply filters"], state: "ordinary filter and apply controls", fixture: "fixed ticket.reopened label", modifierClass: "tl-toolbar", elementTag: "DIV", fieldLabel: "Audit Action", fieldValue: "ticket.reopened", nestedButton: "Apply filters" },
-      { id: "disabled", componentId: "toolbar-story-single-disabled", role: "search", name: "", textIncludes: ["Audit Action", "Apply filters"], state: "toolbar with disabled child controls", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-toolbar", elementTag: "DIV", ariaDisabled: true, fieldLabel: "Audit Action", fieldValue: "ticket.reopened", disabledChildren: [{ role: "textbox", name: "Audit Action" }, { role: "button", name: "Apply filters" }] },
-      { id: "long_content", componentId: "toolbar-story-single-long-content", role: "search", name: "", textIncludes: ["Audit Action", "Apply filters"], state: "long field guidance wraps without losing its fixture text", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-toolbar", elementTag: "DIV", fieldLabel: "Audit Action", fieldValue: "ticket.reopened", contextText: "Use the full dot-separated action name." },
+      { id: "ordinary", componentId: "toolbar-story-single-ordinary", role: "search", name: "", textIncludes: ["Audit Action", "Apply"], state: "ordinary filter and apply controls", fixture: "fixed ticket.reopened label", modifierClass: "tl-toolbar", elementTag: "DIV", fieldLabel: "Audit Action", fieldValue: "ticket.reopened", nestedButton: "Apply" },
+      { id: "disabled", componentId: "toolbar-story-single-disabled", role: "search", name: "", textIncludes: ["Audit Action", "Apply"], state: "toolbar with disabled child controls", fixture: "Fixtures.sample(\"disabled\")", modifierClass: "tl-toolbar", elementTag: "DIV", ariaDisabled: true, fieldLabel: "Audit Action", fieldValue: "ticket.reopened", disabledChildren: [{ role: "textbox", name: "Audit Action" }, { role: "button", name: "Apply" }] },
+      { id: "long_content", componentId: "toolbar-story-single-long-content", role: "search", name: "", textIncludes: ["Audit Action", "Apply"], state: "long field guidance wraps without losing its fixture text", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-toolbar", elementTag: "DIV", fieldLabel: "Audit Action", fieldValue: "ticket.reopened", contextText: "Use the full dot-separated action name." },
     ],
   },
   {
@@ -4183,7 +4183,7 @@ async function collectReportedStoryScenario(
         "image/png",
         evidenceTarget,
       );
-      await dialog.getByRole("button", { name: "Apply filters", exact: true }).click();
+      await dialog.getByRole("button", { name: "Apply", exact: true }).click();
       await expect(drawerContainer).toHaveCount(0);
       await expect(dialog).toHaveCount(0);
       await expect(trigger).toBeVisible();
@@ -4697,7 +4697,7 @@ test("Phase261 native discovery", async ({ page }, testInfo) => {
     page,
     testInfo,
     buttonStory,
-    "Apply filters",
+    "Apply",
   );
 });
 
