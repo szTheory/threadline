@@ -4445,7 +4445,7 @@ async function exercisePhase261CatalogRoute(
       }
     };
     if (story.path.startsWith("/dev/storybook/groups/") && !(await routeLink.isVisible())) {
-      await ensureFolderOpen("Groups", "Groups");
+      await ensureFolderOpen("Patterns", "Patterns");
     }
     if (story.path.startsWith("/dev/storybook/screens/") && !(await routeLink.isVisible())) {
       await ensureFolderOpen("Screens", "Screens");
