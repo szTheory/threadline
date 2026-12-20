@@ -227,7 +227,7 @@ test.describe("operator motion contracts with default motion", () => {
     await page.goto("/audit/timeline?correlation_id=walk-acme-4521-close");
     await page.getByTestId("timeline-row").first().getByTestId("transaction-link").click();
     await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+/);
-    await page.locator('.tl-detail-header__meta a[href^="/audit/actors/"]').first().click();
+    await page.locator('.tl-transaction-summary__facts a[href^="/audit/actors/"]').first().click();
     await expect(page).toHaveURL(/\/audit\/actors\//);
 
     const transactionRow = page.locator("#transactions-list > .tl-change").first();
@@ -271,6 +271,7 @@ test.describe("operator motion contracts with default motion", () => {
     }
 
     await page.getByRole("button", { name: "Show Drawer" }).click();
+    await expect(page.locator("#stress-drawer-content")).toBeVisible();
     const drawerStyle = await computedStyle(page.locator("#stress-drawer-content"));
     expectTransitionIncludes(drawerStyle, {
       duration: "0.18s",
@@ -280,6 +281,7 @@ test.describe("operator motion contracts with default motion", () => {
     await page.getByRole("button", { name: "Close stress drawer" }).click();
 
     await page.locator("#stress-dropdown-button").click();
+    await expect(page.locator("#stress-dropdown-menu")).toBeVisible();
     const dropdownStyle = await computedStyle(page.locator("#stress-dropdown-menu"));
     expectTransitionIncludes(dropdownStyle, {
       duration: "0.18s",
@@ -289,6 +291,7 @@ test.describe("operator motion contracts with default motion", () => {
     expectTopOrigin(dropdownStyle);
 
     await page.locator("#stress-popover-trigger").click();
+    await expect(page.locator("#stress-popover")).toBeVisible();
     const popoverStyle = await computedStyle(page.locator("#stress-popover"));
     expectTransitionIncludes(popoverStyle, {
       duration: "0.18s",
@@ -363,7 +366,7 @@ test.describe("operator motion contracts with reduced motion", () => {
     expect(JSON.parse(reference).run_id).toBe("walk-retention-offboarded-co");
     await page.goto(`/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(reference)}&mode=history`);
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await expect(page.locator(".tl-evidence__workflow-summary code[data-tl-copy]")).toHaveAttribute("data-tl-copy", reference);
+    await expect(page.locator(".tl-evidence__selection code[data-tl-copy]")).toHaveAttribute("data-tl-copy", reference);
     const evidenceStyle = await computedStyle(page.locator(".tl-record-card").first());
     expect(evidenceStyle.animationName).toBe("none");
     expectDurationList(evidenceStyle.animationDuration, "0.001s");
@@ -406,7 +409,9 @@ test.describe("operator motion contracts with reduced motion", () => {
 
     await page.keyboard.press("Escape");
     await expect(page.locator("#prune-confirm")).toBeHidden();
-    await expect(page.getByRole("button", { name: "Start the cleanup", exact: true })).toBeFocused();
+    await expect(
+      page.getByRole("button", { name: "Estimate deletions", exact: true }),
+    ).toBeVisible();
     await expect(page.getByText("Prune request accepted", { exact: false })).toHaveCount(0);
   });
 

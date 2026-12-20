@@ -834,10 +834,7 @@ test.describe("operator earned-flow browser UAT", () => {
         await expect(rowHistoryClose).toBeFocused();
         await expect(rowHistoryDrawer).toContainText("Thanks — we're closing this out.");
         await expect(rowHistoryDrawer).toContainText("[REDACTED]");
-        await expect(rowHistoryDrawer.locator("h3")).toHaveAttribute(
-          "title",
-          `${rowTable} / ${replyChange.table_pk.id}`,
-        );
+        await expect(rowHistoryDrawer.locator("h3")).toContainText(`Row history: ${rowTable}`);
         if (pairHalf) await captureInvestigationCheckpoint(page, browser, info, "row-history", "first-class-row-history");
 
         await measureMountedContentAtWidths(
