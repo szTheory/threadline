@@ -449,7 +449,7 @@ async function assertTimeline(page: Page) {
 }
 
 async function assertCoverage(page: Page, viewportWidth: number) {
-  await expect(page.getByRole("heading", { name: /coverage/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /coverage/i })).toBeVisible();
   await expectCoverageVerdictGap(page, 12);
   await expectResponsiveTable(
     page.getByTestId("coverage-table"),

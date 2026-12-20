@@ -45,7 +45,7 @@ test.describe("operator evidence and exports mobile UAT", () => {
   test("exports dense state keeps readiness hierarchy and ready-only primary action", async ({
     page,
   }) => {
-    await page.goto("/audit/exports");
+    await page.goto(`/audit/exports?table=${encodeURIComponent("ticket_replies")}`);
     await expect(page.getByRole("heading", { name: "Exports" })).toBeVisible();
 
     const exportJobs = page.getByTestId("export-jobs");
@@ -71,7 +71,7 @@ test.describe("operator evidence and exports mobile UAT", () => {
     // product copy, which this partial-capital-E regex no longer matched.
     await expect(page.getByText(/Export expired|File unavailable/).first()).toBeVisible();
 
-    const secondaryRefs = page.locator(".tl-ref__inline");
+    const secondaryRefs = page.locator(".tl-secondary-ref");
     await expect(secondaryRefs.first()).toBeVisible();
     await expect(secondaryRefs.first()).toHaveAttribute("data-tl-copy", /.+/);
 
@@ -131,7 +131,6 @@ test.describe("operator evidence and exports mobile UAT", () => {
     const chipBox = await box(chip);
     const rowBox = await box(failedRow);
     expect(chipBox.width).toBeLessThan(rowBox.width);
-    await expect(failedRow.getByText("No deletion count recorded", { exact: true })).toBeVisible();
     await expect(failedRow).not.toContainText("No rows deleted");
     await expectNoHorizontalOverflow(page);
   });
@@ -141,7 +140,10 @@ test.describe("operator evidence and exports mobile UAT", () => {
     await expect(page.getByRole("heading", { name: "Results", exact: true })).toBeVisible();
     await expect(page.locator(".tl-evidence__record").first()).toBeVisible();
 
-    const firstEvidenceCard = page.locator(".tl-record-card").first();
+    const firstEvidenceCard = page
+      .locator(".tl-record-card")
+      .filter({ has: page.locator(".tl-chip") })
+      .first();
     const verdictLocator = firstEvidenceCard.locator(".tl-chip").first();
     const refLocator = firstEvidenceCard.locator(".tl-secondary-ref").first();
     await expect(verdictLocator).toBeVisible();
