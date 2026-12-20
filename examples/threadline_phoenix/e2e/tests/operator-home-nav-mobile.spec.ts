@@ -18,7 +18,7 @@ const destinations = [
     path: "/audit/coverage",
   },
   {
-    label: "Evidence",
+    label: "Results",
     testId: "operator-nav-evidence",
     path: "/audit/evidence",
   },
@@ -99,7 +99,7 @@ async function expectHeaderDestinationsReachable(page: Page) {
 
   await expect(page.getByTestId("operator-nav-overview")).toHaveCount(0);
 
-  for (const group of ["Investigate", "Audit readiness", "Evidence & exports"]) {
+  for (const group of ["Investigate", "Audit readiness", "Results & exports"]) {
     await expectReachable(
       nav.locator(".tl-shell-nav__label", { hasText: group }),
     );

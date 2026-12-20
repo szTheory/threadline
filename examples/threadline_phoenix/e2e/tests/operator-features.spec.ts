@@ -203,7 +203,7 @@ test.describe("operator surface — pass-3 features", () => {
     const expectedCopy = await copyBtn.getAttribute("data-tl-copy");
     expect(expectedCopy).toBeTruthy();
     await copyBtn.click();
-    await expect(copyBtn).toHaveClass(/is-copied/);
+    await expect(page.locator(".tl-copy-toast").first()).toContainText("Copied.");
     const clip = await page.evaluate(() => navigator.clipboard.readText());
     expect(clip).toBe(expectedCopy);
   });
@@ -241,7 +241,7 @@ test.describe("operator surface — pass-3 features", () => {
 
     await page.goto("/audit/policy/retention");
     await expect(
-      page.getByRole("alert").filter({ hasText: "Audit cleanup unavailable" }),
+      page.getByText("Audit cleanup isn’t turned on"),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Permanently delete" })).toHaveCount(0);
 
