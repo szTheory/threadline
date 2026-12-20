@@ -26,7 +26,7 @@ current_phase_name: null
 See [PROJECT](PROJECT.md), the archived [v1.57 requirements](milestones/v1.57-REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The [v1.57 audit](milestones/v1.57-MILESTONE-AUDIT.md) retains closeout findings and proof limits.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Maintainer design feedback on the completed v1.57 Storybook slice; no next milestone selected
+**Current focus:** v1.57 design handoff complete. Next milestone recommended in MILESTONE-ARC: operator catalog consistency sweep, then Coverage readiness.
 
 ## Current Position
 

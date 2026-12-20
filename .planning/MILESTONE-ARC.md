@@ -13,10 +13,21 @@ gets a short milestone before UI work returns to the next job.
 
 | Horizon | Direction | Outcome and basis |
 | --- | --- | --- |
+| Next · recommended | **Operator catalog consistency sweep** | One bounded catalog-only milestone before the next job. Consolidate Audit cleanup's seven state stories into one screen with the state index, put Start a cleanup's ordinary state on its screen, replace the remaining “Evidence” copy in Export status and Redaction, and audit every remaining screen, section, and component entry against the [review checklist](conventions/operator-ui-review-checklist.md). No route, API, or behavior change; proof is the checklist's focused suites plus before/after captures. |
 | Completed locally | **v1.57 Evidence review** | Completed the exact-reference first-time/repeat review, four production-rendered states, two catalog flows, and scoped mounted/browser proof. The audit records four non-blocking carry-forwards with no requirement, integration, or flow gap. [Audit](milestones/v1.57-MILESTONE-AUDIT.md) · [Archive](milestones/v1.57-ROADMAP.md). |
 | Completed locally | **v1.56 Redaction inspection correctness** | Inspection recognizes the actual outer UPDATE boundary, compares complete generated exclusion lists, and keeps malformed or disagreeing definitions unreadable. Phase 269 passed 4/4 verification and the milestone audit passed. [Archive](milestones/v1.56-MILESTONE-AUDIT.md). |
 | Midterm · rank after each slice | **Coverage readiness, Actor History, then targeted Retention and investigation follow-ups** | Coverage can connect selected-schema readiness and per-table findings to the correct next action. Actor History can connect a selected actor and window through a transaction and return to Timeline, including the scoped support lane. Retention already has good screen breadth. Add a walkthrough when it clarifies the consequential preview, confirm, or outcome decision. Promote an observed support blocker or a higher-impact job gap ahead of this order. |
 | Long term · advance on evidence | **A coherent Admin portfolio and deliberate host integration** | Continue curating real jobs and their shared production design system as the portfolio grows. Promote restore and pooling work on a bounded material failure, scale work on a representative measured bottleneck, and integrations on a concrete adopter job. Keep the [CLI/API proposal](seeds/SEED-261125-gbu-llm-agent-cli-and-api.md) dormant until a first job is explicitly selected. Preserve the 1.x storage contract and keep release and dependency maintenance in their existing lane. |
+
+## Next milestone recommendation (2026-12-19)
+
+Select **v1.58 Operator catalog consistency** first, then the midterm row order
+(Coverage readiness, Actor History). Basis: the v1.57 design review found that the
+catalog's remaining inconsistencies are mechanical and already enumerated, so fixing
+them once prevents the same feedback from recurring in every later job. Scope is
+catalog presentation only — no public API, route, storage, or retention behavior.
+The pre-emptive gates are in
+[operator-ui-review-checklist.md](conventions/operator-ui-review-checklist.md).
 
 ### Maintainer feedback, 2026-12-09 → 2026-12-19 (Audit cleanup and Results review)
 
