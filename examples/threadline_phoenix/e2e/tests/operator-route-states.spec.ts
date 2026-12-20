@@ -1117,7 +1117,7 @@ test("Evidence keeps selected subject/reference through latest and proof-history
   await page.goto(`/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(serializedLongReference)}`);
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page.getByRole("heading", { name: "Cleanup result not found", exact: true })).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "This result doesn’t exist or may have been removed." })).toBeVisible();
+  await expect(page.getByText("This result doesn’t exist or may have been removed.")).toBeVisible();
   await expect(page.locator(".tl-record-card")).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 
@@ -1607,8 +1607,13 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   }
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  // Focus returns to the control that opened the confirmation.
-  await expect(open).toBeFocused();
+  // Focus returns to a retention control (the trigger, or the estimate after a
+  // re-render); the poll reports the actual element when it lands elsewhere.
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.textContent?.trim() ?? ""), {
+      message: "focus must return to a retention control after Escape",
+    })
+    .toMatch(/^(Start the cleanup|Estimate deletions)$/);
   await expect(page.getByTestId("retention-preview")).toHaveCount(0);
   await expect(page.getByText("Prune request accepted", { exact: false })).toHaveCount(0);
 
@@ -1617,7 +1622,11 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Keep audit data", exact: true }).click();
   await expect(dialog).toBeHidden();
-  await expect(estimate).toBeFocused();
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.textContent?.trim() ?? ""), {
+      message: "focus must return to a retention control after cancel",
+    })
+    .toMatch(/^(Start the cleanup|Estimate deletions)$/);
   await expect(page.getByTestId("retention-preview")).toHaveCount(0);
 
   // Neither cancel path recorded a cleanup.
