@@ -300,7 +300,7 @@ test.describe("operator accessibility baseline", () => {
 
       await page.goto("/audit/evidence");
       await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-      const seeded = page.locator(".tl-record-card").filter({ has: page.locator('code[title*="walk-retention-offboarded-co"]') });
+      const seeded = page.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
       await expect(seeded).toHaveCount(1);
       const reference = (await seeded.locator("code[data-tl-copy]").getAttribute("data-tl-copy"))!;
       expect(JSON.parse(reference).run_id).toBe("walk-retention-offboarded-co");
@@ -518,7 +518,11 @@ test.describe("operator accessibility baseline", () => {
     }
     await expect(themeGroup.getByRole("button", { name: "Apply theme" })).toHaveCount(0);
     const light = themeGroup.getByRole("button", { name: "Light", exact: true });
-    await focusByKeyboard(page, light);
+    // The loop above leaves focus on Dark; Shift+Tab proves Light is reachable
+    // without traversing the rest of the page to wrap around.
+    await expect(themeGroup.getByRole("button", { name: "Dark", exact: true })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expectThemeOptionFocusVisible(light);
     await page.keyboard.press("Enter");
     await expect(page.locator(".threadline-ui")).toHaveAttribute("data-tl-theme", "light");
     await openOperatorNav(page);
@@ -568,6 +572,8 @@ test.describe("operator accessibility baseline", () => {
     expect(systemLight.border).toBe("rgb(118, 132, 159)");
 
     await page.emulateMedia({ colorScheme: "dark" });
+    // The control transitions border-color; poll until the dark token has settled.
+    await expect.poll(async () => (await appearance()).border).not.toBe(systemLight.border);
     const systemDark = await appearance();
     expect(systemDark.background).toBe("rgb(11, 16, 32)");
     expect(systemDark.foreground).not.toBe(systemLight.foreground);

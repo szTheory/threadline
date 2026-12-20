@@ -168,7 +168,7 @@ test.describe("operator surface screenshots", () => {
 
     await page.goto("/audit/evidence");
     await expect(page.getByTestId("evidence-table").first()).toBeVisible();
-    await expect(page.locator('.tl-secondary-ref[title*="walk-retention-offboarded-co"]')).toBeVisible();
+    await expect(page.locator('.tl-secondary-ref[data-tl-copy*="walk-retention-offboarded-co"]')).toBeVisible();
     await capture(page, testInfo, "evidence");
 
     await page.goto("/audit/coverage");

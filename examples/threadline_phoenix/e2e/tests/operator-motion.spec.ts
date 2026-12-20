@@ -357,7 +357,7 @@ test.describe("operator motion contracts with reduced motion", () => {
 
     await page.goto("/audit/evidence");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    const seeded = page.locator(".tl-record-card").filter({ has: page.locator('code[title*="walk-retention-offboarded-co"]') });
+    const seeded = page.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
     await expect(seeded).toHaveCount(1);
     const reference = (await seeded.locator("code[data-tl-copy]").getAttribute("data-tl-copy"))!;
     expect(JSON.parse(reference).run_id).toBe("walk-retention-offboarded-co");

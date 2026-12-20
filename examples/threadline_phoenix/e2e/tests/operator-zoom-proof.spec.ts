@@ -224,7 +224,7 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     ], true), tabZoom: coverageZoom });
 
     await visit("/audit/evidence");
-    const seeded = page.locator(".tl-record-card").filter({ has: page.locator('code[title*="walk-retention-offboarded-co"]') });
+    const seeded = page.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
     await expect(seeded).toHaveCount(1);
     const reference = (await seeded.locator("code[data-tl-copy]").getAttribute("data-tl-copy"))!;
     expect(JSON.parse(reference).run_id).toBe("walk-retention-offboarded-co");
