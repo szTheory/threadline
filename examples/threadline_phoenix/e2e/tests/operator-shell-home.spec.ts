@@ -10,7 +10,7 @@ const shellWidths = [320, 375, 768, 1024, 1280, 1440];
 const destinations = [
   { label: "Timeline", testId: "operator-nav-timeline", path: "/audit/timeline" },
   { label: "Coverage", testId: "operator-nav-coverage", path: "/audit/coverage" },
-  { label: "Evidence", testId: "operator-nav-evidence", path: "/audit/evidence" },
+  { label: "Results", testId: "operator-nav-evidence", path: "/audit/evidence" },
   {
     label: "Redaction",
     testId: "operator-nav-policy",
@@ -38,7 +38,7 @@ const adjacentRoutes = [
   {
     path: "/audit/evidence",
     currentTestId: "operator-nav-evidence",
-    heading: "Evidence",
+    heading: "Results",
   },
   {
     path: "/audit/policy/redaction",
