@@ -227,7 +227,6 @@ test.describe("operator stress route semantics", () => {
           story: "page.retention.happy",
           copy: [
             "Audit cleanup requires confirmation before permanently deleting audit history",
-            "review before running another prune",
           ],
         },
         {

@@ -231,7 +231,7 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     await visit(`/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(reference)}`);
     const evidenceZoom = await setAndReadTabZoom(context, page);
     expect(evidenceZoom.tabId).toBe(coverageZoom.tabId);
-    await expect(page.locator(".tl-evidence__workflow-summary code[data-tl-copy]")).toHaveAttribute("data-tl-copy", reference);
+    await expect(page.locator(".tl-evidence__selection code[data-tl-copy]")).toHaveAttribute("data-tl-copy", reference);
     const resultCard = page.locator(".tl-record-card").first();
     observations.push({ ...await observePage(page, "Results", [["Cleanup result", resultCard]], true), tabZoom: evidenceZoom });
 
