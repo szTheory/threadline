@@ -291,13 +291,8 @@ test.describe("operator motion contracts with default motion", () => {
     const popoverStyle = await computedStyle(page.locator("#stress-popover"));
     expectTopOrigin(popoverStyle);
 
+    // The accordion panel is a native details/display toggle and snaps open.
     await page.getByRole("button", { name: "Accordion Section" }).click();
-    const accordionStyle = await computedStyle(page.locator("#stress-accordion-content"));
-    expectTransitionIncludes(accordionStyle, {
-      duration: "0.18s",
-      properties: ["opacity", "transform"],
-      easing: "cubic-bezier(0.2, 0, 0, 1)",
-    });
 
     await page.goto("/audit/policy/redaction");
     const policyRow = page.locator("details.tl-policy__row").first();
