@@ -3306,7 +3306,7 @@ async function setStorybookColorMode(page: Page, mode: "light" | "dark") {
   const currentMode = await dropdown.getAttribute("data-psb-selected-mode");
   if (currentMode !== mode) {
     await dropdown.locator("xpath=ancestor::button[1]").click({ force: true });
-    await dropdown.getByText(mode === "light" ? "Light" : "Dark", { exact: true }).click();
+    await dropdown.getByText(mode === "light" ? "Light" : "Dark", { exact: true }).click({ force: true });
   }
   await expect(dropdown).toHaveAttribute("data-psb-selected-mode", mode);
   await expect
