@@ -787,13 +787,13 @@ test.describe("operator earned-flow browser UAT", () => {
       await expect(historyCopy).toBeVisible();
       await historyCopy.focus();
       await page.keyboard.press("Enter");
-      const copyToast = page.locator(".tl-copy-toast").first();
-      await expect(copyToast).toContainText("Copying…");
+      const historyStatus = historyCopy.locator("xpath=..").locator("[data-tl-copy-status]");
+      await expect(historyStatus).toHaveText("Copying…");
       await expect(historyCopy).toBeFocused();
       const historyCalls = await page.evaluate(() => (window as any).__threadlinePhase250Clipboard.calls);
       expect(historyCalls).toEqual([{ value: replyChange.table_pk.id, trustedActivation: true }]);
       await page.evaluate(() => (window as any).__threadlinePhase250Clipboard.resolveNext());
-      await expect(copyToast).toContainText("Copied.");
+      await expect(page.locator(".tl-copy-toast").first()).toContainText("Copied.");
       await expect(historyCopy).toBeFocused();
       expect(await page.evaluate(() => (window as any).__threadlinePhase250Clipboard.fallbackCalls)).toBe(0);
 

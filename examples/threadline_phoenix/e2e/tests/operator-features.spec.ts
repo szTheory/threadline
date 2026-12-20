@@ -198,7 +198,7 @@ test.describe("operator surface — pass-3 features", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await login(page);
     await page.goto(`/audit/timeline?table=${encodeURIComponent("ticket_replies")}`);
-    const copyBtn = page.locator("button.tl-copy[data-tl-copy]").first();
+    const copyBtn = page.locator("button[data-tl-copy]").first();
     await expect(copyBtn).toBeVisible();
     const expectedCopy = await copyBtn.getAttribute("data-tl-copy");
     expect(expectedCopy).toBeTruthy();
@@ -228,12 +228,12 @@ test.describe("operator surface — pass-3 features", () => {
     await expect(nav.getByTestId("operator-nav-exports")).toHaveCount(0);
 
     await page.goto("/audit/evidence");
-    await expect(page.getByRole("alert").filter({ hasText: "Results unavailable" })).toBeVisible();
+    await expect(page.getByText("Results aren’t turned on")).toBeVisible();
     await expect(page.getByRole("link", { name: "Carry to Exports" })).toHaveCount(0);
 
     await page.goto("/audit/policy/redaction");
     await expect(
-      page.getByRole("alert").filter({ hasText: "Redaction policy unavailable" }),
+      page.getByText("Audit field rules aren’t turned on"),
     ).toBeVisible();
     await expect(
       page.locator("#tl-main").getByRole("button", { name: /redact|delete|apply/i }),
