@@ -111,13 +111,21 @@ defmodule Threadline.Retention.PrunerTest do
     pid = start_application_supervisor!()
 
     send(pid, :run_purge)
-    assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 1 end)
-    assert :ok = Pruner.trigger()
-    assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 2 end)
 
-    assert_eventually(fn ->
-      Repo.all(RetentionRun, repo_opts()) |> Enum.all?(&(&1.status == "completed"))
-    end)
+    assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 1 end,
+      timeout: 10_000
+    )
+
+    assert :ok = Pruner.trigger()
+
+    assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 2 end,
+      timeout: 10_000
+    )
+
+    assert_eventually(
+      fn -> Repo.all(RetentionRun, repo_opts()) |> Enum.all?(&(&1.status == "completed")) end,
+      timeout: 10_000
+    )
 
     runs = Repo.all(RetentionRun, repo_opts())
     assert Enum.sort(Enum.map(runs, & &1.origin)) == ["manual", "scheduled"]

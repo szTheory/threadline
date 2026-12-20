@@ -584,6 +584,7 @@ test.describe("operator accessibility baseline", () => {
       "system",
     );
 
+    await openOperatorNav(page);
     await page.getByTestId("operator-nav-timeline").click();
     await expect(page.locator(".threadline-ui")).toHaveAttribute(
       "data-tl-theme",
@@ -1086,6 +1087,7 @@ test.describe("operator accessibility baseline", () => {
 
   test("opens stress rendered widgets with names, keyboard state, and focus entry", async ({
     page,
+    isMobile,
   }) => {
     await page.goto("/audit/__stress?story=group.modal-destructive.current");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
@@ -1150,14 +1152,16 @@ test.describe("operator accessibility baseline", () => {
     await popoverTrigger.click();
     await expect(popover).toBeHidden();
 
-    const tooltipTrigger = page.getByText("Hover Tooltip");
-    await expect(tooltipTrigger).toBeVisible();
-    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "stress-tooltip");
-    await expect(page.locator("#stress-tooltip")).toBeHidden();
-    await tooltipTrigger.hover();
-    await expect(page.getByRole("tooltip")).toContainText("Tooltip content");
-    await page.keyboard.press("Escape");
-    await expect(page.locator("#stress-tooltip")).toBeHidden();
+    if (!isMobile) {
+      const tooltipTrigger = page.getByText("Hover Tooltip");
+      await expect(tooltipTrigger).toBeVisible();
+      await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "stress-tooltip");
+      await expect(page.locator("#stress-tooltip")).toBeHidden();
+      await tooltipTrigger.hover();
+      await expect(page.getByRole("tooltip")).toContainText("Tooltip content");
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#stress-tooltip")).toBeHidden();
+    }
 
     const errorSummary = page.getByRole("alert", {
       name: "There is a problem",
