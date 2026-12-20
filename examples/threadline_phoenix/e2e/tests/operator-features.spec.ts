@@ -203,7 +203,7 @@ test.describe("operator surface — pass-3 features", () => {
     const expectedCopy = await copyBtn.getAttribute("data-tl-copy");
     expect(expectedCopy).toBeTruthy();
     await copyBtn.click();
-    await expect(page.locator(".tl-copy-toast").first()).toContainText("Copied.");
+    await expect(page.locator(".tl-copy-toast").first()).toContainText("Copied to clipboard");
     const clip = await page.evaluate(() => navigator.clipboard.readText());
     expect(clip).toBe(expectedCopy);
   });

@@ -791,7 +791,7 @@ test.describe("operator earned-flow browser UAT", () => {
       const historyCalls = await page.evaluate(() => (window as any).__threadlinePhase250Clipboard.calls);
       expect(historyCalls).toEqual([{ value: replyChange.table_pk.id, trustedActivation: true }]);
       await page.evaluate(() => (window as any).__threadlinePhase250Clipboard.resolveNext());
-      await expect(page.locator(".tl-copy-toast").first()).toContainText("Copied.");
+      await expect(page.locator(".tl-copy-toast").first()).toContainText("Copied to clipboard");
       await expect(historyCopy).toBeFocused();
       expect(await page.evaluate(() => (window as any).__threadlinePhase250Clipboard.fallbackCalls)).toBe(0);
 
