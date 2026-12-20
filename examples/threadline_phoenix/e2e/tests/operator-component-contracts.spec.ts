@@ -409,7 +409,7 @@ test.describe("Phase 177 UAT #4 — reconnect/offline CSS contract", () => {
     await expect(page.locator(".threadline-ui").first()).toBeVisible();
 
     const result = await page.evaluate(() => {
-      // Product contract (`08_overlays_motion.css`): the CSS selector is scoped
+      // Product contract (`08a_overlays.css`): the CSS selector is scoped
       // `[data-phx-main].phx-error .threadline-ui .tl-reconnect-banner` — LiveView's
       // client JS toggles `.phx-error` on the `[data-phx-main]` root, an ANCESTOR of
       // `.threadline-ui`, never on `.threadline-ui` itself. The simulation must match

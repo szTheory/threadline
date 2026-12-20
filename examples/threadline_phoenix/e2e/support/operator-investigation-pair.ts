@@ -57,9 +57,7 @@ const forbiddenAppPorts = new Set([5432, 60025]);
 const digestPattern = /^[a-f0-9]{64}$/;
 
 const styleFiles = [
-  "01_tokens.css", "02_base_shell.css", "03_page_home.css", "04_controls.css",
-  "05_feedback.css", "06_layout_primitives.css", "07_find_detail.css",
-  "08_overlays_motion.css", "09_responsive.css",
+"01_tokens.css", "02_base_shell.css", "03_page_home.css", "04a_controls_fields.css", "04b_controls_buttons.css", "04c_controls_date_picker.css", "05_feedback.css", "06a_layout_primitives.css", "06b_layout_tables.css", "07a_find_primitives.css", "07b_detail_panels.css", "08a_overlays.css", "08b_feedback_motion.css", "09_responsive.css"
 ];
 const embeddedFonts = [
   ["Threadline Familjen Grotesk", "400 700", "FamiljenGrotesk-normal-400-700.woff2"],

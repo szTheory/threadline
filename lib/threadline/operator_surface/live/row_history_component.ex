@@ -3,8 +3,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @moduledoc false
     use Phoenix.LiveComponent
 
-    alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
     alias Threadline.OperatorSurface.Live.RowHistoryView
+    alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
 
     def update(assigns, socket) do
       schemas = assigns[:threadline_schemas] || %{}

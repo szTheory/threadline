@@ -441,11 +441,11 @@ async function measureCorrelationContrastAcrossThemes(page: Page, testInfo: Test
 
   const testPath = fileURLToPath(import.meta.url);
   const repoRoot = resolve(dirname(testPath), "../../../../");
-  const stylePath = resolve(repoRoot, "lib/threadline/operator_surface/style/08_overlays_motion.css");
+  const stylePath = resolve(repoRoot, "lib/threadline/operator_surface/style/08b_feedback_motion.css");
   const result = {
     measuredAt: new Date().toISOString(),
     source: {
-      style: { path: "lib/threadline/operator_surface/style/08_overlays_motion.css", sha256: createHash("sha256").update(readFileSync(stylePath)).digest("hex") },
+      style: { path: "lib/threadline/operator_surface/style/08b_feedback_motion.css", sha256: createHash("sha256").update(readFileSync(stylePath)).digest("hex") },
       test: { path: "examples/threadline_phoenix/e2e/tests/operator-earned-flows.spec.ts", sha256: createHash("sha256").update(readFileSync(testPath)).digest("hex") },
     },
     viewport: page.viewportSize(),

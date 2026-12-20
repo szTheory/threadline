@@ -406,8 +406,11 @@ defmodule Threadline.OperatorSurface.ComponentContractTest do
       assert src =~ "Do not add ARIA role=\"table\"/\"row\"/\"cell\"",
              "data_table documents native table semantics rather than pretending to be an interactive grid"
 
-      refute src =~ ~s(role="grid"),
-             "Threadline has no custom interactive grid widget in the current operator surface"
+      assert src =~ ~s(<table role="grid" aria-label="Choose a day" data-calendar-grid>),
+             "the APG date picker's calendar is the only interactive grid"
+
+      assert length(Regex.scan(~r/role="grid"/, src)) == 1,
+             "no other operator surface component may claim grid semantics"
     end
 
     test "copy controls require explicit names and bind the complete value" do

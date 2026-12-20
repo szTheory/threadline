@@ -73,7 +73,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       for {id, label} <- [
             {"tl-shell-nav-find", "Investigate"},
             {"tl-shell-nav-verify", "Audit readiness"},
-            {"tl-shell-nav-prove", "Evidence & exports"}
+            {"tl-shell-nav-prove", "Results & exports"}
           ] do
         assert html =~ ~s|id="#{id}"|
         assert html =~ ">#{html_label(label)}</h2>"
@@ -107,7 +107,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert html =~ "Read-only support access"
       assert html =~ "records in your organization"
-      assert html =~ "Coverage, Evidence, Redaction, Retention, and Exports"
+      assert html =~ "Coverage, Results, Redaction, Retention, and Exports"
       refute html =~ ~s|data-testid="operator-nav-coverage"|
       refute html =~ ~s|data-testid="operator-nav-exports"|
     end
@@ -195,7 +195,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
-    test "keeps Exports as a normal Evidence & exports destination" do
+    test "keeps Exports as a normal Results & exports destination" do
       html = render_header()
 
       refute html =~ ~s|class="tl-topbar__nav-handoff"|
@@ -212,7 +212,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ "All tables captured"
       refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ">Investigate</h2>"
-      assert html =~ ">Evidence & exports</h2>"
+      assert html =~ ">Results & exports</h2>"
       assert html =~ ~s|data-testid="operator-nav-exports"|
       assert_preserved_affordances(html)
 
@@ -269,7 +269,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ ~s|data-testid="operator-nav-group-investigate"|
       assert html =~ ~s|data-testid="operator-nav-group-readiness"|
       refute html =~ ~s|data-testid="operator-nav-group-evidence"|
-      refute html =~ ">Evidence &amp; exports</h2>"
+      refute html =~ ">Results &amp; exports</h2>"
       assert html =~ ~s|data-testid="operator-nav-group-theme"|
     end
 

@@ -1,0 +1,254 @@
+  html.tl-calendar-ready .tl-datetime > .tl-control:not(:disabled, [readonly])::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+
+  html.tl-calendar-ready .threadline-ui .tl-datetime__trigger:not(:disabled) {
+    position: absolute;
+    inset-inline-end: 2px;
+    inset-block: 2px;
+    display: grid;
+    place-items: center;
+    min-block-size: 0;
+    inline-size: calc(var(--tl-hit-area) - 4px);
+    padding: 0;
+    color: var(--tl-color-muted);
+  }
+
+  html.tl-calendar-ready .threadline-ui .tl-datetime__trigger[aria-expanded="true"] {
+    color: var(--tl-color-accent-strong);
+    background: var(--tl-color-accent-soft);
+  }
+
+  .tl-date-picker:popover-open {
+    position: fixed;
+    inset: auto;
+    display: grid;
+    gap: var(--tl-space-3);
+    box-sizing: border-box;
+    inline-size: min(22rem, calc(100vw - 16px));
+    margin: 0;
+    padding: var(--tl-space-3);
+    overflow: auto;
+    border: 1px solid var(--tl-color-border);
+    border-radius: var(--tl-radius-xl);
+    background: var(--tl-color-surface);
+    color: var(--tl-color-text);
+    box-shadow: var(--tl-shadow-popover);
+    font: var(--tl-weight-regular) var(--tl-font-size-body) / var(--tl-line-body) var(--tl-font-family);
+    letter-spacing: normal;
+  }
+
+  .tl-date-picker [hidden] {
+    display: none !important;
+  }
+
+  .tl-date-picker__header,
+  .tl-date-picker__navigation,
+  .tl-date-picker__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--tl-space-1);
+  }
+
+  .tl-date-picker__header,
+  .tl-date-picker__footer {
+    justify-content: space-between;
+  }
+
+  .tl-date-picker button:not(.tl-button) {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 0;
+    min-block-size: 36px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--tl-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .tl-date-picker button:not(.tl-button):hover:not(:disabled) {
+    background: var(--tl-color-surface-hover);
+  }
+
+  .tl-date-picker button:not(.tl-button):disabled {
+    color: var(--tl-color-muted-soft);
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .tl-date-picker button.tl-date-picker__month {
+    display: inline-flex;
+    justify-content: flex-start;
+    gap: var(--tl-space-2);
+    padding-inline: var(--tl-space-2);
+    font-weight: var(--tl-weight-strong);
+  }
+
+  .tl-date-picker__header .tl-icon {
+    inline-size: 16px;
+    block-size: 16px;
+  }
+
+  .tl-date-picker__navigation > button {
+    inline-size: 36px;
+  }
+
+  .tl-date-picker table {
+    table-layout: fixed;
+    inline-size: 100%;
+    border-collapse: collapse;
+    text-align: center;
+  }
+
+  .tl-date-picker th {
+    padding: 0 0 var(--tl-space-1);
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-label);
+    font-weight: var(--tl-weight-medium);
+  }
+
+  .tl-date-picker abbr {
+    text-decoration: none;
+  }
+
+  .tl-date-picker td {
+    padding: 1px;
+  }
+
+  .tl-date-picker button[data-calendar-day] {
+    inline-size: 100%;
+    font-size: var(--tl-font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tl-date-picker button[data-other-month] {
+    color: var(--tl-color-muted);
+  }
+
+  .tl-date-picker button[aria-current="date"] {
+    border-color: var(--tl-color-accent-border);
+  }
+
+  .tl-date-picker [aria-selected="true"] > button:not(:disabled),
+  .tl-date-picker button[aria-pressed="true"]:not(:disabled) {
+    border-color: var(--tl-color-accent-border);
+    background: var(--tl-color-accent-soft);
+    color: var(--tl-color-accent-strong);
+    font-weight: var(--tl-weight-strong);
+  }
+
+  .tl-date-picker__month-view {
+    display: grid;
+    gap: var(--tl-space-2);
+  }
+
+  .tl-date-picker__months {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--tl-space-1);
+  }
+
+  .tl-date-picker__setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tl-space-3);
+    color: var(--tl-color-muted);
+  }
+
+  .tl-date-picker__setting,
+  .tl-date-picker__setting .tl-control,
+  .tl-date-picker__footer > .tl-button {
+    font-size: var(--tl-font-size-sm);
+    font-weight: var(--tl-weight-medium);
+    line-height: var(--tl-line-metadata);
+  }
+
+  .tl-date-picker__setting .tl-control,
+  .tl-date-picker__footer > .tl-button {
+    box-sizing: border-box;
+    min-block-size: var(--tl-hit-area);
+  }
+
+  .tl-date-picker__setting .tl-control {
+    inline-size: 9rem;
+    padding: var(--tl-space-1) var(--tl-space-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tl-date-picker__setting > span {
+    padding-inline-start: calc(var(--tl-space-2) + 1px);
+  }
+
+  .tl-date-picker__time {
+    flex-wrap: wrap;
+    padding-block-start: var(--tl-space-2);
+    border-block-start: 1px solid var(--tl-color-border);
+  }
+
+  .tl-date-picker__time-fields,
+  .tl-date-picker__seconds {
+    display: flex;
+    align-items: center;
+  }
+
+  .tl-date-picker__time-fields {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: var(--tl-hit-area);
+    margin: 0;
+    padding: 2px;
+    border: 1px solid var(--tl-color-border-strong);
+    border-radius: var(--tl-radius-md);
+    background: var(--tl-color-surface-raised);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tl-date-picker__time-fields[aria-invalid="true"] {
+    border-color: var(--tl-color-danger);
+  }
+
+  .tl-date-picker__time-fields input {
+    appearance: textfield;
+    box-sizing: border-box;
+    inline-size: 2.75rem;
+    min-block-size: calc(var(--tl-hit-area) - 6px);
+    padding: 0 var(--tl-space-1);
+    border: 0;
+    border-radius: var(--tl-radius-sm);
+    background: transparent;
+    color: var(--tl-color-text);
+    font: inherit;
+    font-variant-numeric: inherit;
+    text-align: center;
+  }
+
+  .tl-date-picker__time-fields input::-webkit-inner-spin-button,
+  .tl-date-picker__time-fields input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  .tl-date-picker__time-fields input:hover,
+  .tl-date-picker__time-fields input:focus {
+    background: var(--tl-color-surface-hover);
+  }
+
+  .threadline-ui .tl-date-picker__time-fields input:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .tl-date-picker__seconds input {
+    inline-size: 4rem;
+  }
+
+  .tl-date-picker__footer > [data-calendar-action="clear"] {
+    padding-inline: var(--tl-space-2);
+  }
+
+  .tl-date-picker__footer > [data-calendar-action="apply"] {
+    margin-inline-start: auto;
+  }

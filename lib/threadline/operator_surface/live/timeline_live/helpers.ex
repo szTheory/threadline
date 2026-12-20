@@ -366,48 +366,46 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     @doc false
     def removable_filter_entries(%{} = raw) do
-      actor_kind = filter_text(raw, "actor_kind")
-      actor_id = filter_text(raw, "actor_id")
-
-      actor_entries =
-        case {actor_kind, actor_id} do
-          {"", ""} ->
-            []
-
-          {"anonymous", _} ->
-            [{"actor", "Actor", "Anonymous"}]
-
-          {kind, id} when is_binary(kind) and kind != "" and is_binary(id) and id != "" ->
-            [{"actor", "Actor", "#{id} (#{kind})"}]
-
-          {kind, ""} when is_binary(kind) and kind != "" ->
-            [{"actor", "Actor type", kind}]
-
-          {"", id} when is_binary(id) and id != "" ->
-            [{"actor", "Actor ID", id}]
-        end
-
-      table_entries =
-        Enum.flat_map([{"table_schema", "Schema"}, {"table", "Table"}], fn {key, label} ->
-          case Map.get(raw, key) do
-            value when is_binary(value) and value != "" -> [{key, label, value}]
-            _ -> []
-          end
-        end)
-
-      request_entries =
-        case Map.get(raw, "correlation_id") do
-          value when is_binary(value) and value != "" ->
-            [{"correlation_id", "Request or job ID", value}]
-
-          _ ->
-            []
-        end
-
-      table_entries ++ actor_entries ++ request_entries
+      table_entries(raw) ++ actor_entries(raw) ++ request_entries(raw)
     end
 
     def removable_filter_entries(_), do: []
+
+    defp actor_entries(raw) do
+      actor_kind = filter_text(raw, "actor_kind")
+      actor_id = filter_text(raw, "actor_id")
+
+      cond do
+        actor_kind == "" and actor_id == "" -> []
+        actor_kind == "anonymous" -> [{"actor", "Actor", "Anonymous"}]
+        actor_kind != "" and actor_id != "" -> [{"actor", "Actor", "#{actor_id} (#{actor_kind})"}]
+        actor_kind != "" -> [{"actor", "Actor type", actor_kind}]
+        true -> [{"actor", "Actor ID", actor_id}]
+      end
+    end
+
+    defp table_entries(raw) do
+      Enum.flat_map([{"table_schema", "Schema"}, {"table", "Table"}], fn {key, label} ->
+        filter_entry(raw, key, label)
+      end)
+    end
+
+    defp filter_entry(raw, key, label) do
+      case Map.get(raw, key) do
+        value when is_binary(value) and value != "" -> [{key, label, value}]
+        _ -> []
+      end
+    end
+
+    defp request_entries(raw) do
+      case Map.get(raw, "correlation_id") do
+        value when is_binary(value) and value != "" ->
+          [{"correlation_id", "Request or job ID", value}]
+
+        _ ->
+          []
+      end
+    end
 
     defp filter_text(raw, key) do
       case Map.get(raw, key) do
@@ -419,14 +417,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @doc false
     def remove_filter_path(base_path, filters_raw, key)
         when is_binary(base_path) and is_map(filters_raw) and is_binary(key) do
-      next_filters =
-        case key do
-          "window" -> Map.drop(filters_raw, ["from", "to"])
-          "actor" -> Map.drop(filters_raw, ["actor_kind", "actor_id"])
-          "actor_kind" -> Map.drop(filters_raw, ["actor_kind", "actor_id"])
-          "actor_id" -> Map.drop(filters_raw, ["actor_kind", "actor_id"])
-          _ -> Map.delete(filters_raw, key)
-        end
+      next_filters = drop_filter(filters_raw, key)
 
       case FilterParams.canonical_query(next_filters) do
         "" -> base_path
@@ -435,6 +426,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     def remove_filter_path(_base_path, _filters_raw, _key), do: nil
+
+    defp drop_filter(filters_raw, "window"), do: Map.drop(filters_raw, ["from", "to"])
+
+    defp drop_filter(filters_raw, key) when key in ["actor", "actor_kind", "actor_id"],
+      do: Map.drop(filters_raw, ["actor_kind", "actor_id"])
+
+    defp drop_filter(filters_raw, key), do: Map.delete(filters_raw, key)
 
     @doc false
     def saved_search_summary(%{} = filters_raw) do

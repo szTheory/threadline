@@ -69,10 +69,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
               class="tl-link tl-link--back"
             ><%= crumb[:label] %></a>
           <% else %>
-            <span
-              class={idx == @last_index && "tl-transaction__breadcrumbs-current"}
-              aria-current={if idx == @last_index, do: "page", else: nil}
-            ><%= crumb[:label] %></span>
+            <span class={idx == @last_index && "tl-transaction__breadcrumbs-current"}><%= crumb[:label] %></span>
           <% end %>
         <% end %>
       </nav>

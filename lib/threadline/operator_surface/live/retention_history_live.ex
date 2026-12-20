@@ -56,27 +56,33 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       socket =
         if connected?(socket) do
-          if socket.assigns[:threadline_policy_enabled] do
-            socket =
-              if socket.assigns.live_action == :new and
-                   socket.assigns.cleanup_mode not in [:off, :stopped] do
-                # Start a cleanup estimates as soon as it opens; the operator does
-                # not have to ask for a preview before reviewing the count.
-                begin_preview(socket)
-              else
-                socket
-              end
-
-            send(self(), :load_runs)
-            schedule_refresh(socket)
-          else
-            socket
-          end
+          connect_socket(socket)
         else
           socket |> load_runs() |> load_saved_results()
         end
 
       {:ok, socket}
+    end
+
+    defp connect_socket(socket) do
+      if socket.assigns[:threadline_policy_enabled] do
+        socket = maybe_begin_preview(socket)
+        send(self(), :load_runs)
+        schedule_refresh(socket)
+      else
+        socket
+      end
+    end
+
+    defp maybe_begin_preview(socket) do
+      if socket.assigns.live_action == :new and
+           socket.assigns.cleanup_mode not in [:off, :stopped] do
+        # Start a cleanup estimates as soon as it opens; the operator does
+        # not have to ask for a preview before reviewing the count.
+        begin_preview(socket)
+      else
+        socket
+      end
     end
 
     def handle_params(_params, uri, socket) do
@@ -249,37 +255,46 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         read_socket = socket
 
         start_async(socket, {:retention_preview, request}, fn ->
-          with {:ok, ^target, ^policy} <- preview_inputs(read_socket),
-               :ok <- authorize_prune(read_socket) do
-            result =
-              Threadline.Retention.purge(
-                repo: target.repo,
-                storage_schema: target.storage_schema,
-                sleep_ms: target.sleep_ms,
-                dry_run: true
-              )
-
-            case result do
-              %{dry_run: true, deleted_changes: changes, deleted_transactions: transactions}
-              when is_integer(changes) and changes >= 0 and is_integer(transactions) and
-                     transactions >= 0 ->
-                {:ok,
-                 %{
-                   result: result,
-                   target: target,
-                   policy: policy,
-                   generated_at: DateTime.utc_now(:microsecond)
-                 }}
-
-              _ ->
-                {:error, :unavailable}
-            end
-          else
-            _ -> {:error, :unavailable}
-          end
+          run_preview(read_socket, target, policy)
         end)
       else
         _ -> preview_failed(socket)
+      end
+    end
+
+    defp run_preview(socket, target, policy) do
+      with {:ok, ^target, ^policy} <- preview_inputs(socket),
+           :ok <- authorize_prune(socket),
+           {:ok, result} <- purge_preview(target) do
+        {:ok,
+         %{
+           result: result,
+           target: target,
+           policy: policy,
+           generated_at: DateTime.utc_now(:microsecond)
+         }}
+      else
+        _ -> {:error, :unavailable}
+      end
+    end
+
+    defp purge_preview(target) do
+      result =
+        Threadline.Retention.purge(
+          repo: target.repo,
+          storage_schema: target.storage_schema,
+          sleep_ms: target.sleep_ms,
+          dry_run: true
+        )
+
+      case result do
+        %{dry_run: true, deleted_changes: changes, deleted_transactions: transactions}
+        when is_integer(changes) and changes >= 0 and is_integer(transactions) and
+               transactions >= 0 ->
+          {:ok, result}
+
+        _ ->
+          {:error, :unavailable}
       end
     end
 

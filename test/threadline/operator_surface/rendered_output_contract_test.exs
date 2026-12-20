@@ -171,29 +171,39 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # The current operator entry point is Timeline. Keep the earlier Home
     # lookup receipts as historical evidence, and pin the replacement controls
     # in their current Timeline location.
-    @current_candidate_receipts Map.merge(
-                                  Map.drop(@phase_251_coverage_receipts, [
-                                    "start.record_lookup",
-                                    "start.correlation_lookup"
-                                  ]),
-                                  %{
-                                    "row_history.shell" => %{
-                                      elements: 121,
-                                      sha256:
-                                        "18fe6afca2f3c1fafe6330b8a064dbfad5ebabca1f6674983ead3f2e8c2dcf1d"
-                                    },
-                                    "timeline.record_lookup" => %{
-                                      elements: 14,
-                                      sha256:
-                                        "b6e358cb26891659e6e9bc5acd7aecec1d9fd307a432e9970648c11872960e9a"
-                                    },
-                                    "timeline.filters" => %{
-                                      elements: 32,
-                                      sha256:
-                                        "54995ea66e3116e8e8b51d93c1e4eb3c313ed38490aaa82966d6a598829e988d"
-                                    }
-                                  }
-                                )
+    # The v1.57 design review consolidated the Results states, reworked the Audit
+    # cleanup controls and the shared toolbar, and rebuilt the row-history drawer.
+    # Keep the historical maps above intact and pin the reviewed current structures.
+    @current_candidate_receipts %{
+      "evidence.carry_to_exports" => %{
+        elements: 1,
+        sha256: "16250bb948aa1f2dcb3d36d78418c9b151fcf49fa5cb438c710588f2f8859810"
+      },
+      "exports.evidence_context" => %{
+        elements: 30,
+        sha256: "d52ee327034e59e9e5b9af79c472dd3461bd319aa4442e93c86662a288714829"
+      },
+      "exports.timeline_context" => %{
+        elements: 29,
+        sha256: "fa2c330cbfad18ee9b8e261422223f4c1f361dd80b22a791b55d6add16218592"
+      },
+      "row_history.shell" => %{
+        elements: 182,
+        sha256: "ce48268ed2ded6152f2fb189a07d08e072fada1b238d2c2b027f08bcb07fd531"
+      },
+      "timeline.carry_to_exports" => %{
+        elements: 4,
+        sha256: "eb676f68c6ff8f1073d2974ca829b9997a4695ad5734cc8ac2027dd676833c2a"
+      },
+      "timeline.filters" => %{
+        elements: 143,
+        sha256: "5e7a052000bdb46b96b63e26af9dae3a013c3041b9c569692631d8681061b405"
+      },
+      "timeline.record_lookup" => %{
+        elements: 14,
+        sha256: "e54e0aa2d3e2c3e752259feebc6c01f7fc6aa919c31027e3a3c4f530955fa392"
+      }
+    }
 
     @representative_node_ids @current_candidate_receipts |> Map.keys() |> Enum.sort()
 
@@ -366,6 +376,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert Map.has_key?(@phase_240_receipts, historical_node)
         refute Map.has_key?(@current_candidate_receipts, historical_node)
       end
+
+      # The shell pin moved through three reviewed phases before the current one.
+      assert @phase_250_receipts["row_history.shell"].elements == 123
+      assert @phase_251_receipts["row_history.shell"].elements == 123
+      assert @phase_251_coverage_receipts["row_history.shell"].elements == 123
     end
 
     test "seven current structures match the reviewed Timeline landing receipts", %{conn: conn} do

@@ -4,6 +4,7 @@ defmodule Threadline.Retention.PrunerTest do
   alias Threadline.Capture.{AuditChange, AuditTransaction}
   alias Threadline.Governance.RetentionRun
   alias Threadline.Retention.Pruner
+  alias Threadline.Semantics.ActorRef
 
   @lock_key :erlang.phash2("threadline_retention_pruner")
   @worker_supervisor Threadline.Retention.PrunerTest.WorkerSupervisor
@@ -126,7 +127,7 @@ defmodule Threadline.Retention.PrunerTest do
   test "a confirmed cleanup keeps the operator who confirmed it" do
     start_application_supervisor!()
     assert {:ok, target} = Pruner.target_snapshot()
-    {:ok, actor} = Threadline.Semantics.ActorRef.new(:user, "ines.moreau")
+    {:ok, actor} = ActorRef.new(:user, "ines.moreau")
 
     assert :ok = Pruner.trigger_if_target(target, actor: actor)
     assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 1 end)

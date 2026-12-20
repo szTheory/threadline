@@ -16,7 +16,7 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
   end
 
   test "card body copy uses the approved reading size and body line height" do
-    src = File.read!("lib/threadline/operator_surface/style/06_layout_primitives.css")
+    src = File.read!("lib/threadline/operator_surface/style/06a_layout_primitives.css")
 
     assert_exact_selector_contains(src, ".tl-card__body", [
       "font-size: var(--tl-font-size-body);",

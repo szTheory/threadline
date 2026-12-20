@@ -384,34 +384,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp fetch_jobs(socket) do
       if socket.assigns[:threadline_exports_enabled] do
-        if scoped_session?(socket) do
-          {:error, :scoped_unavailable}
-        else
-          repo = resolve_repo(socket)
-          actor_ref = socket.assigns[:threadline_actor_ref]
-
-          if ActorRef.identifiable?(actor_ref) do
-            query = from(j in ExportJob, where: j.actor_ref == ^actor_ref)
-
-            case socket.assigns[:selected_job_id] do
-              nil ->
-                recent = from(j in query, order_by: [desc: j.inserted_at], limit: @default_limit)
-                {:ok, recent |> repo.all(storage_opts(socket))}
-
-              id ->
-                case Ecto.UUID.cast(id) do
-                  {:ok, uuid} ->
-                    selected = from(j in query, where: j.id == ^uuid)
-                    {:ok, selected |> repo.all(storage_opts(socket))}
-
-                  :error ->
-                    {:ok, []}
-                end
-            end
-          else
-            {:error, :actor_unavailable}
-          end
-        end
+        jobs_for_actor(socket)
       else
         {:ok, []}
       end
@@ -419,6 +392,35 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       _error -> {:error, :read_failed}
     catch
       _kind, _reason -> {:error, :read_failed}
+    end
+
+    defp jobs_for_actor(socket) do
+      if scoped_session?(socket) do
+        {:error, :scoped_unavailable}
+      else
+        repo = resolve_repo(socket)
+        actor_ref = socket.assigns[:threadline_actor_ref]
+
+        if ActorRef.identifiable?(actor_ref) do
+          query = from(j in ExportJob, where: j.actor_ref == ^actor_ref)
+          {:ok, query |> select_jobs(socket) |> repo.all(storage_opts(socket))}
+        else
+          {:error, :actor_unavailable}
+        end
+      end
+    end
+
+    defp select_jobs(query, socket) do
+      case socket.assigns[:selected_job_id] do
+        nil ->
+          from(j in query, order_by: [desc: j.inserted_at], limit: @default_limit)
+
+        id ->
+          case Ecto.UUID.cast(id) do
+            {:ok, uuid} -> from(j in query, where: j.id == ^uuid)
+            :error -> from(j in query, where: false)
+          end
+      end
     end
 
     defp schedule_refresh(socket) do

@@ -18,6 +18,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     import Threadline.StorageSchemaCase
 
     alias Threadline.Capture.{AuditChange, AuditTransaction}
+    alias Threadline.OperatorSurface.Live.RowHistoryView
     alias Threadline.OperatorSurface.RowHistoryComponentTest.FakeUser
     alias Threadline.Test.Repo
 
@@ -252,7 +253,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       value = "The replacement label is ready. Please use it to return the package by Friday."
 
       html =
-        render_component(&Threadline.OperatorSurface.Live.RowHistoryView.drawer/1, %{
+        render_component(&RowHistoryView.drawer/1, %{
           id: "snapshot-without-scripts",
           table: "ticket_replies",
           record_id: "reply-4521",

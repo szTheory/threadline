@@ -12,7 +12,7 @@ defmodule Threadline.FormatterTopologyContractTest do
     "bench/scripts/seed_audit_changes.exs",
     "examples/threadline_phoenix/mix.exs",
     "examples/threadline_phoenix/lib/threadline_phoenix.ex",
-    "examples/threadline_phoenix/storybook/index.exs",
+    "examples/threadline_phoenix/storybook/_.index.exs",
     "examples/threadline_phoenix/priv/scripts/incident_replay.exs",
     "examples/threadline_phoenix/priv/repo/seeds.exs",
     "examples/threadline_phoenix/priv/repo/migrations/20260424080611_create_posts.exs"

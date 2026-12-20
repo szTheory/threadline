@@ -180,11 +180,16 @@ defmodule Threadline.ReleaseArtifactContractTest do
     assert "lib/threadline/operator_surface/style/01_tokens.css" in entries
     assert "lib/threadline/operator_surface/style/02_base_shell.css" in entries
     assert "lib/threadline/operator_surface/style/03_page_home.css" in entries
-    assert "lib/threadline/operator_surface/style/04_controls.css" in entries
+    assert "lib/threadline/operator_surface/style/04a_controls_fields.css" in entries
+    assert "lib/threadline/operator_surface/style/04b_controls_buttons.css" in entries
+    assert "lib/threadline/operator_surface/style/04c_controls_date_picker.css" in entries
     assert "lib/threadline/operator_surface/style/05_feedback.css" in entries
-    assert "lib/threadline/operator_surface/style/06_layout_primitives.css" in entries
-    assert "lib/threadline/operator_surface/style/07_find_detail.css" in entries
-    assert "lib/threadline/operator_surface/style/08_overlays_motion.css" in entries
+    assert "lib/threadline/operator_surface/style/06a_layout_primitives.css" in entries
+    assert "lib/threadline/operator_surface/style/06b_layout_tables.css" in entries
+    assert "lib/threadline/operator_surface/style/07a_find_primitives.css" in entries
+    assert "lib/threadline/operator_surface/style/07b_detail_panels.css" in entries
+    assert "lib/threadline/operator_surface/style/08a_overlays.css" in entries
+    assert "lib/threadline/operator_surface/style/08b_feedback_motion.css" in entries
     assert "lib/threadline/operator_surface/style/09_responsive.css" in entries
     assert Map.has_key?(readable, "lib/threadline.ex")
     assert Map.has_key?(readable, "mix.exs")

@@ -90,12 +90,14 @@ if Code.ensure_loaded?(Phoenix.Controller) do
   end
 
   defmodule Threadline.OperatorSurface.ExportControllerTest.LookupTripwireRepo do
+    alias Threadline.Test.Repo
+
     def get(schema, id, opts) do
       if pid = Application.get_env(:threadline, :phase268_lookup_notify_pid) do
         send(pid, {:phase268_job_lookup, id})
       end
 
-      Threadline.Test.Repo.get(schema, id, opts)
+      Repo.get(schema, id, opts)
     end
   end
 
@@ -1037,11 +1039,14 @@ if Code.ensure_loaded?(Phoenix.Controller) do
           parts: 2
         )
 
-      [download, _] = String.split(tail, "\n    defp owned_by_requester?", parts: 2)
+      [download, _] = String.split(tail, "\n    defp scoped_session?", parts: 2)
 
-      scope_position = source_position(download, "conn.assigns[:threadline_scope]")
-      lookup_position = source_position(download, "fetch_export_job(repo, uuid, storage_schema)")
-      delivery_position = source_position(download, "deliver_export(conn, job)")
+      assert source =~
+               "defp scoped_session?(conn), do: not is_nil(conn.assigns[:threadline_scope])"
+
+      scope_position = source_position(download, "scoped_session?(conn)")
+      lookup_position = source_position(download, "fetch_export_job(uuid, storage_schema)")
+      delivery_position = source_position(download, "deliver_if_owned(conn, actor_ref)")
 
       assert is_integer(scope_position)
       assert is_integer(lookup_position)

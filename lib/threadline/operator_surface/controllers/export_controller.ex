@@ -26,7 +26,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
     def ndjson(conn, params), do: dispatch(conn, params, :ndjson)
 
     def download(conn, %{"job_id" => job_id}) do
-      if not is_nil(conn.assigns[:threadline_scope]) do
+      if scoped_session?(conn) do
         export_not_found(conn)
       else
         repo = conn.assigns[:threadline_repo] || default_repo()
@@ -35,19 +35,25 @@ if Code.ensure_loaded?(Phoenix.Controller) do
 
         case Ecto.UUID.cast(job_id) do
           {:ok, uuid} ->
-            job = fetch_export_job(repo, uuid, storage_schema)
-
-            if owned_by_requester?(job, actor_ref) do
-              deliver_export(conn, job)
-            else
-              export_not_found(conn)
-            end
+            repo
+            |> fetch_export_job(uuid, storage_schema)
+            |> deliver_if_owned(conn, actor_ref)
 
           :error ->
             conn
             |> put_resp_header("content-type", "text/plain; charset=utf-8")
             |> send_resp(400, "Invalid job ID")
         end
+      end
+    end
+
+    defp scoped_session?(conn), do: not is_nil(conn.assigns[:threadline_scope])
+
+    defp deliver_if_owned(job, conn, actor_ref) do
+      if owned_by_requester?(job, actor_ref) do
+        deliver_export(conn, job)
+      else
+        export_not_found(conn)
       end
     end
 

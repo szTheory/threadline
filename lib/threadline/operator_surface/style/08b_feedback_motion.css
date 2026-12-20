@@ -1,0 +1,552 @@
+  .tl-reconnect-banner__lost,
+  .tl-reconnect-banner__reconnecting {
+    display: none;
+    align-items: baseline;
+    gap: var(--tl-space-2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-phx-main].phx-loading:not(.phx-error, .phx-client-error) .threadline-ui .tl-reconnect-banner__reconnecting {
+    display: flex;
+  }
+
+  [data-phx-main].phx-error .threadline-ui .tl-reconnect-banner__lost,
+  [data-phx-main].phx-client-error .threadline-ui .tl-reconnect-banner__lost {
+    display: flex;
+  }
+
+  [data-phx-main].phx-loading .threadline-ui .tl-reconnect-banner,
+  [data-phx-main].phx-error .threadline-ui .tl-reconnect-banner,
+  [data-phx-main].phx-client-error .threadline-ui .tl-reconnect-banner {
+    display: block;
+    padding: var(--tl-space-2) var(--tl-shell-gutter);
+    color: var(--tl-color-muted);
+    background: var(--tl-color-surface);
+    border-bottom: 1px solid var(--tl-color-border);
+    font-size: var(--tl-font-size-sm);
+    line-height: var(--tl-line-body);
+  }
+
+  .tl-reconnect-banner p {
+    margin: 0;
+  }
+
+  .tl-reconnect-banner strong {
+    color: var(--tl-color-text);
+    font-weight: var(--tl-weight-strong);
+  }
+
+  .tl-reconnect-banner__icon {
+    align-self: start;
+    margin-block-start: 0.25em;
+    font-size: var(--tl-font-size-body);
+    color: var(--tl-color-info-text);
+  }
+
+  .tl-reconnect-banner__lost .tl-reconnect-banner__icon {
+    color: var(--tl-color-warning-text);
+  }
+
+  [data-phx-main].phx-loading .threadline-ui [data-tl-mutating],
+  [data-phx-main].phx-error .threadline-ui [data-tl-mutating],
+  [data-phx-main].phx-client-error .threadline-ui [data-tl-mutating] {
+    pointer-events: none;
+    opacity: 0.55;
+  }
+
+  /*
+   * Motion — purposeful, brand-coherent micro-interactions.
+   * Retention-run entry and confirmed-copy feedback remain animated. Evidence
+   * values and investigation rows stay immediate so changing records are never
+   * presented as decorative arrivals. The high-traffic Timeline stream also
+   * stays still; snappy paging beats an entrance flourish.
+   */
+
+  /* C1 — a new retention run (the prune-now confirmation) rises in. */
+  #retention-runs > tr {
+    animation: tl-rise-in var(--tl-motion-base) var(--tl-ease-out) both;
+  }
+
+  /* C2 — copy id affordance. The delegated handler adds .is-copied only after
+   * a confirmed write. Its status text stays in document flow so it can wrap
+   * without covering the value, focus, or adjacent controls. */
+  .tl-copy {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--tl-hit-area);
+    min-height: var(--tl-hit-area);
+    padding: 0 var(--tl-space-2);
+    border: 1px solid var(--tl-color-border);
+    border-radius: var(--tl-radius-sm);
+    background: transparent;
+    color: var(--tl-color-muted);
+    font-family: inherit;
+    font-size: var(--tl-font-size-label);
+    cursor: pointer;
+    transition-property: color, border-color, background-color, box-shadow;
+    transition-duration: var(--tl-motion-fast);
+    transition-timing-function: var(--tl-ease-standard);
+  }
+
+  .tl-copy:hover {
+    color: var(--tl-color-text);
+    border-color: var(--tl-color-border-strong);
+  }
+
+  .tl-copy.is-copied {
+    color: var(--tl-color-text);
+    border-color: var(--tl-color-border-strong);
+    animation: tl-copy-pulse var(--tl-motion-base) var(--tl-ease-out);
+  }
+
+  .tl-copy-status {
+    display: block;
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin-block-start: var(--tl-space-1);
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-label);
+    line-height: var(--tl-line-label);
+    overflow-wrap: anywhere;
+  }
+
+  .tl-copy-status:empty {
+    display: none;
+  }
+
+  .tl-copy-status[data-state="success"] {
+    color: var(--tl-color-text);
+  }
+
+  .tl-copy-status[data-state="error"] {
+    color: var(--tl-color-danger);
+  }
+
+  .tl-ref__inline {
+    padding: var(--tl-space-1) 0;
+    border: 0;
+    border-radius: var(--tl-radius-sm);
+    background: transparent;
+    color: var(--tl-color-text);
+    text-align: start;
+    cursor: copy;
+    overflow-wrap: anywhere;
+  }
+
+  .tl-ref__inline:hover,
+  .tl-ref__inline:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .tl-copy-toast {
+    width: max-content;
+    max-width: min(23rem, calc(100% - var(--tl-space-8)));
+    align-items: center;
+    padding: var(--tl-space-3) var(--tl-space-4);
+    background: var(--tl-color-text);
+    color: var(--tl-color-bg);
+    border-color: var(--tl-color-border-strong);
+    box-shadow: var(--tl-shadow-popover);
+    pointer-events: none;
+  }
+
+  .tl-copy-toast .tl-toast__icon {
+    margin-block-start: 0;
+    color: inherit;
+  }
+
+  .tl-copy-toast .tl-toast__message .tl-toast__body {
+    color: inherit;
+    font-weight: var(--tl-weight-medium);
+  }
+
+  @keyframes tl-copy-pulse {
+    from {
+      box-shadow: 0 0 0 0 var(--tl-color-border-strong);
+    }
+    to {
+      box-shadow: 0 0 0 6px transparent;
+    }
+  }
+
+  .tl-subview__panel {
+    min-width: 0;
+  }
+
+  .tl-subview__panel-title {
+    margin: 0 0 var(--tl-space-2);
+    font-size: var(--tl-font-size-body);
+    line-height: var(--tl-line-body);
+    font-weight: var(--tl-weight-strong);
+    text-wrap: balance;
+  }
+
+  .tl-subview__timeline {
+    margin: var(--tl-space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tl-subview__timeline li {
+    padding: var(--tl-space-2) 0;
+    border-bottom: 1px solid var(--tl-color-border);
+    font-size: var(--tl-font-size-label);
+    line-height: var(--tl-line-label);
+  }
+
+  .tl-kv {
+    container: tl-kv / inline-size;
+    margin: 0;
+  }
+
+  .tl-kv__row {
+    display: grid;
+    gap: var(--tl-space-1);
+    padding-block: var(--tl-space-2);
+  }
+
+  .tl-kv__row + .tl-kv__row {
+    border-block-start: 1px solid var(--tl-color-border);
+  }
+
+  @container tl-kv (min-width: 22rem) {
+    .tl-kv__row {
+      grid-template-columns: clamp(7.5rem, 27%, 10rem) minmax(0, 1fr);
+      column-gap: var(--tl-space-4);
+    }
+  }
+
+  .tl-kv__key,
+  .tl-kv__value {
+    font-size: var(--tl-font-size-body);
+    line-height: var(--tl-line-body);
+  }
+
+  .tl-kv__key {
+    color: var(--tl-color-muted);
+  }
+
+  .tl-kv__value {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tl-kv__value :is(.tl-secondary-ref, .tl-value, code) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref {
+    color: var(--tl-color-signal-cyan);
+  }
+
+  .threadline-ui[data-tl-theme="light"] .tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref,
+  html.psb:not(.psb\:dark)
+    .threadline-ui[data-tl-theme="storybook"]
+    .tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref {
+    color: #0B6F67;
+  }
+
+  @media (prefers-color-scheme: light) {
+    .threadline-ui[data-tl-theme="system"] .tl-transaction__detail-header .tl-transaction__correlation .tl-secondary-ref {
+      color: #0B6F67;
+    }
+  }
+
+  .tl-page-band {
+    display: grid;
+    gap: var(--tl-space-3);
+    margin-bottom: var(--tl-space-4);
+  }
+
+  .tl-journey-rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--tl-space-2);
+    margin-top: var(--tl-space-3);
+  }
+
+  /* Signature beat: a Signal-Cyan thread draws across the journey steps on
+     enter — the one branded motion moment, tying the steps into a thread. */
+  .tl-journey-rail::before {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--tl-space-1));
+    left: 0;
+    right: 0;
+    height: 2px;
+    border-radius: var(--tl-radius-pill);
+    background: linear-gradient(90deg, var(--tl-color-signal), var(--tl-color-signal-border) 70%, transparent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation: tl-thread-draw var(--tl-motion-slow) var(--tl-ease-out) 120ms both;
+  }
+
+  .tl-journey-step {
+    min-width: 0;
+    padding: var(--tl-space-3);
+    border: 1px solid var(--tl-color-border);
+    border-radius: var(--tl-radius-lg);
+    background: var(--tl-color-surface-raised);
+  }
+
+  .tl-journey-step__label {
+    display: block;
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-xs);
+    font-weight: var(--tl-weight-strong);
+    line-height: var(--tl-line-label);
+    text-transform: uppercase;
+  }
+
+  .tl-journey-step__title {
+    display: block;
+    margin-top: var(--tl-space-1);
+    font-weight: var(--tl-weight-strong);
+    line-height: var(--tl-line-label);
+  }
+
+  .tl-coverage-verdict {
+    min-width: 0;
+    margin-bottom: var(--tl-space-4);
+  }
+
+  .tl-coverage-verdict .tl-card__body {
+    display: grid;
+    gap: var(--tl-space-3);
+  }
+
+  .tl-coverage-verdict__header {
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .tl-coverage-verdict__title {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--tl-font-heading);
+    font-size: var(--tl-font-size-title);
+    line-height: var(--tl-line-heading);
+    font-weight: var(--tl-weight-strong);
+    letter-spacing: -0.01em;
+    color: var(--tl-color-text);
+  }
+
+  .tl-coverage-verdict__counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tl-space-2);
+    margin: 0;
+    padding-block: var(--tl-space-3);
+    border-block: 1px solid var(--tl-color-border);
+  }
+
+  .tl-coverage-verdict__count {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    flex: 1 1 0;
+    min-width: 0;
+    gap: var(--tl-space-1);
+    overflow-wrap: anywhere;
+  }
+
+  .tl-coverage-verdict__count dt {
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-label);
+    line-height: var(--tl-line-label);
+    font-weight: var(--tl-weight-strong);
+  }
+
+  .tl-coverage-verdict__count dd {
+    margin: 0;
+    font-size: var(--tl-font-size-title);
+    line-height: var(--tl-line-heading);
+    font-weight: var(--tl-weight-strong);
+    font-variant-numeric: tabular-nums;
+    color: var(--tl-color-text);
+  }
+
+  .tl-coverage-verdict__next-step {
+    margin: 0;
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-sm);
+    line-height: var(--tl-line-metadata);
+    overflow-wrap: anywhere;
+  }
+
+  .tl-table--coverage .tl-table__actions {
+    white-space: normal;
+  }
+
+  .tl-table--coverage td[data-label="TABLE"] code {
+    display: inline-block;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .tl-record-list {
+    display: grid;
+    gap: var(--tl-space-3);
+  }
+
+  .tl-record-card {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--tl-space-3);
+    padding: var(--tl-panel-padding);
+    border: 1px solid var(--tl-color-border);
+    border-left: var(--tl-status-stripe-width) solid var(--tl-color-border-strong);
+    border-radius: var(--tl-radius-lg);
+    background: var(--tl-color-surface-raised);
+    box-shadow: var(--tl-shadow-subtle);
+  }
+
+  .tl-record-card--success {
+    border-left-color: var(--tl-color-success-text);
+  }
+
+  .tl-record-card--warning {
+    border-left-color: var(--tl-color-warning-border);
+  }
+
+  .tl-record-card--danger {
+    border-left-color: var(--tl-color-danger);
+  }
+
+  .tl-record-card--info {
+    border-left-color: var(--tl-color-info-text);
+  }
+
+  .tl-record-card__main {
+    min-width: 0;
+    display: grid;
+    gap: var(--tl-space-2);
+  }
+
+  .tl-record-card__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-space-2);
+    margin: 0;
+    font-size: var(--tl-font-size-body);
+    line-height: var(--tl-line-body);
+    font-weight: var(--tl-weight-strong);
+  }
+
+  .tl-record-card__ref {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--tl-font-mono);
+    font-size: var(--tl-font-size-label);
+    line-height: var(--tl-line-label);
+  }
+
+  .tl-record-card__meta,
+  .tl-record-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-space-2);
+  }
+
+  .tl-record-card__actions {
+    justify-content: flex-start;
+  }
+
+  .tl-evidence,
+  .tl-evidence__group,
+  .tl-evidence__selection {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .tl-evidence {
+    gap: var(--tl-space-6);
+  }
+
+  .tl-evidence .tl-page__header,
+  .tl-evidence__group-title {
+    margin: 0;
+  }
+
+  .tl-evidence__group {
+    gap: var(--tl-space-4);
+  }
+
+  .tl-evidence__group-title {
+    font: var(--tl-weight-strong) 1.25rem / var(--tl-line-heading) var(--tl-font-heading);
+  }
+
+  .tl-evidence__selection {
+    justify-items: start;
+    gap: var(--tl-space-1);
+  }
+
+  /* One saved result is the page's content, so it gets a surface of its own.
+     The limits below stay text-only: a second card would flatten the hierarchy. */
+  .tl-record-card.tl-evidence__record {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tl-space-4);
+    max-inline-size: 70ch;
+    padding: var(--tl-panel-padding);
+    border: 1px solid var(--tl-color-border);
+    border-radius: var(--tl-radius-lg);
+    background: var(--tl-color-surface-raised);
+    box-shadow: none;
+  }
+
+  .tl-record-card.tl-evidence__record + .tl-evidence__record {
+    margin-block-start: 0;
+  }
+
+  .tl-evidence__record-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--tl-space-3);
+  }
+
+  .tl-evidence__record-title {
+    font-size: 1.125rem;
+    line-height: var(--tl-line-heading);
+  }
+
+  .tl-evidence__facts {
+    margin: 0;
+  }
+
+  .tl-evidence__facts .tl-kv__row:first-child {
+    padding-block-start: 0;
+  }
+
+  .tl-evidence__facts .tl-kv__row:last-child {
+    padding-block-end: 0;
+  }
+
+  .tl-evidence__facts .tl-ref__inline {
+    max-inline-size: 100%;
+    text-align: start;
+  }
+
+  .tl-evidence__selection .tl-ref__inline {
+    max-inline-size: 100%;
+    text-align: start;
+  }
+
+  .tl-table--actionable tbody tr:hover {
+    background: var(--tl-color-surface);
+  }
+
+  .tl-table__actions {
+    white-space: nowrap;
+  }
+

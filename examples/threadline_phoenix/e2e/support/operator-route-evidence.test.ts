@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 
 const root = resolve(import.meta.dirname, "../../../..");
 const fixturePath = resolve(root, "test/fixtures/operator_surface/route-inventory.json");
-const coverageVerdictCssPath = resolve(root, "lib/threadline/operator_surface/style/08_overlays_motion.css");
+const coverageVerdictCssPath = resolve(root, "lib/threadline/operator_surface/style/08b_feedback_motion.css");
 const semanticInventoryPath = resolve(root, "examples/threadline_phoenix/e2e/support/operator-journey-inventory.json");
 const semanticInventory = JSON.parse(readFileSync(semanticInventoryPath, "utf8"));
 const storybookResource = semanticInventory.resourceDispositions.find((resource: { id?: string }) => resource.id === "resource.storybook");

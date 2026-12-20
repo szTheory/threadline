@@ -135,7 +135,7 @@ async function startBoundEvidence(page: Page, browser: Browser, info: TestInfo, 
     if (errors.length) throw new Error(errors.join("\n"));
     const styleText = (await page.locator("style").allTextContents()).find((s) => s.includes(".threadline-ui"));
     if (!styleText) throw new Error("Missing served operator stylesheet");
-    const local = ["01_tokens.css", "02_base_shell.css", "03_page_home.css", "04_controls.css", "05_feedback.css", "06_layout_primitives.css", "07_find_detail.css", "08_overlays_motion.css", "09_responsive.css"].map((f) => readFileSync(join(paths.repositoryRoot, "lib/threadline/operator_surface/style", f), "utf8")).join("");
+    const local = ["01_tokens.css", "02_base_shell.css", "03_page_home.css", "04a_controls_fields.css", "04b_controls_buttons.css", "04c_controls_date_picker.css", "05_feedback.css", "06a_layout_primitives.css", "06b_layout_tables.css", "07a_find_primitives.css", "07b_detail_panels.css", "08a_overlays.css", "08b_feedback_motion.css", "09_responsive.css"].map((f) => readFileSync(join(paths.repositoryRoot, "lib/threadline/operator_surface/style", f), "utf8")).join("");
     const css: ServedAsset = { url: "inline:/audit#threadline-operator-stylesheet", status: 200, contentType: "text/css; charset=utf-8", servedSha256: sha(styleText), localPath: "lib/threadline/operator_surface/style/*.css (ordered segments)", localSha256: sha(local) };
     const verified = [...assets.values(), css];
     const observation = await root.evaluate((el) => {

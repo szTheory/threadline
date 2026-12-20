@@ -442,7 +442,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert avatar_source =~ ~s(tooltip_id: "avatar-maya-chen-name")
 
     display_styles =
-      File.read!("../../lib/threadline/operator_surface/style/06_layout_primitives.css")
+      File.read!("../../lib/threadline/operator_surface/style/06a_layout_primitives.css")
 
     assert display_styles =~ ".tl-spinner"
     assert display_styles =~ "animation: tl-spin var(--tl-motion-spin) linear infinite"
@@ -2612,7 +2612,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
 
     assert transaction_html =~ ~s|href="/audit/timeline?correlation_id=walk-acme-4521-close"|
-    assert transaction_html =~ ~s|aria-current="page">Transaction</span>|
+    assert transaction_html =~ ~s|tl-transaction__breadcrumbs-current">Transaction</span>|
+    refute transaction_html =~ ~s|aria-current="page"|
     assert length(Regex.scan(~r/<a\b/, transaction_html)) == 1
 
     long_html =

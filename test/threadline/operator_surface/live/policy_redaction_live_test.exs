@@ -54,6 +54,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Threadline.Capture.{AuditChange, AuditTransaction, TriggerSQL}
     alias Threadline.OperatorSurface.Live.PolicyRedactionLive
+    alias Threadline.OperatorSurface.Presentation
     alias Threadline.Policy.RedactionPresenter
     alias Threadline.Semantics.AuditAction
     alias Threadline.StorageSchema
@@ -187,7 +188,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Inspected"
 
         assert html =~
-                 Threadline.OperatorSurface.Presentation.exact_time(socket.assigns.inspected_at)
+                 Presentation.exact_time(socket.assigns.inspected_at)
 
         assert count_occurrences(html, "No configured policy to compare") == 1
 

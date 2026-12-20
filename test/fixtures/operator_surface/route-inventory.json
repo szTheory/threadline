@@ -1,109 +1,11 @@
 {
-  "schemaVersion": 1,
-  "mount": "/audit",
-  "source": "lib/threadline/operator_surface/router.ex",
-  "routes": [
-    {
-      "id": "route.home",
-      "pattern": "/",
-      "path": "/audit",
-      "seedResolution": "Manifest admin persona enters through the Timeline redirect",
-      "role": "seeded-admin",
-      "scope": "isolated-local-demo-database"
-    },
-    {
-      "id": "route.timeline",
-      "pattern": "/timeline",
-      "path": "/audit/timeline",
-      "seedResolution": "Manifest synthetic activity",
-      "role": "seeded-admin",
-      "scope": "isolated-local-demo-database"
-    },
-    {
-      "id": "route.transaction",
-      "pattern": "/transactions/:id",
-      "seedResolution": "Manifest correlation_id(:acme_4521_close), timeline transaction link",
-      "role": "seeded-admin",
-      "scope": "isolated-local-demo-database"
-    },
-    {
-      "id": "route.row",
-      "pattern": "/rows/:table/:record_id",
-      "seedResolution": "AuditChange tickets row in acme_4521_close AuditTransaction, row-history link scalar PK",
-      "role": "seeded-admin",
-      "scope": "isolated-local-demo-database"
-    },
-    {
-      "id": "route.drawer",
-      "pattern": "/transactions/:id/history/:table/:record_id",
-      "seedResolution": "Same AuditTransaction and AuditChange as direct row, transaction row-history link",
-      "role": "seeded-admin",
-      "scope": "isolated-local-demo-database"
-    },
-    {
-      "id": "route.actor",
-      "pattern": "/actors/:kind/:id",
-      "path": "/audit/actors/service_account/zendesk-sync",
-      "seedResolution": "Manifest.actor_id(:zendesk_sync), ActorRef service_account",
-      "role": "seeded-admin",
-      "scope": "isolated-local-demo-database"
-    },
-    {
-      "id": "route.coverage",
-      "pattern": "/coverage",
-      "path": "/audit/coverage",
-      "seedResolution": "Demo seed trigger registration",
-      "role": "seeded-admin",
-      "scope": "isolated-local-demo-database"
-    },
-    {
-      "id": "route.evidence",
-      "pattern": "/evidence",
-      "path": "/audit/evidence",
-      "seedResolution": "Manifest evidence_subject_ref synthetic snapshots",
-      "role": "seeded-admin",
-      "scope": "isolated-local-demo-database"
-    },
-    {
-      "id": "route.exports",
-      "pattern": "/exports",
-      "path": "/audit/exports",
-      "seedResolution": "Demo.Seed.Exports completed/pending/failed/expired jobs",
-      "role": "seeded-admin",
-      "scope": "isolated-local-demo-database"
-    },
-    {
-      "id": "route.redaction",
-      "pattern": "/policy/redaction",
-      "path": "/audit/policy/redaction",
-      "seedResolution": "Demo seed redaction policy",
-      "role": "seeded-admin",
-      "scope": "isolated-local-demo-database"
-    },
-    {
-      "id": "route.retention",
-      "pattern": "/policy/retention",
-      "path": "/audit/policy/retention",
-      "seedResolution": "Manifest.evidence_run_id(:offboarded_retention)",
-      "role": "seeded-admin",
-      "scope": "isolated-local-demo-database"
-    },
-    {
-      "id": "route.retention-start",
-      "pattern": "/policy/retention/new",
-      "path": "/audit/policy/retention/new",
-      "seedResolution": "Manifest.evidence_run_id(:offboarded_retention)",
-      "role": "seeded-admin",
-      "scope": "isolated-local-demo-database"
-    }
-  ],
   "extraStates": [
     {
+      "countsAsRoute": false,
       "id": "route.timeline.degraded",
-      "routeId": "route.timeline",
       "pattern": "/timeline",
-      "state": "degraded-ranking-twin",
-      "countsAsRoute": false
+      "routeId": "route.timeline",
+      "state": "degraded-ranking-twin"
     }
   ],
   "items": [
@@ -183,19 +85,54 @@
       "label": "actor phx-viewport-top=\"prev-page\""
     },
     {
-      "id": "control.components.href.1129bb6fe4",
+      "id": "control.changes.b0dee9dbf0",
       "kind": "control",
-      "label": "components href={path} class=\"tl-link tl-link--deep\" title=\"Open actor activity\">"
+      "label": "changes href={transaction_path}"
     },
     {
-      "id": "control.components.href.fe8fee9337",
+      "id": "control.components.014a670873",
       "kind": "control",
-      "label": "components href={timeline_search_path(@base_path, query_params)} class=\"tl-button tl-button--compact tl-button--secondary\">"
+      "label": "components navigate={\"#{@base_path}/timeline\"} inert={@static_preview} class=\"tl"
     },
     {
-      "id": "control.copy.value",
+      "id": "control.components.1e9345a8c5",
       "kind": "control",
-      "label": "Copy complete authorized values"
+      "label": "components navigate={@start_path} class=\"tl-button tl-button--secondary tl-butto"
+    },
+    {
+      "id": "control.components.2bacdd30c5",
+      "kind": "control",
+      "label": "components phx-click=\"refresh_jobs\""
+    },
+    {
+      "id": "control.components.3615339e6d",
+      "kind": "control",
+      "label": "components navigate={@retention_actions.evidence_path}"
+    },
+    {
+      "id": "control.components.3633b7910e",
+      "kind": "control",
+      "label": "components navigate={@start_path} class=\"tl-button tl-button--primary\">Start a c"
+    },
+    {
+      "id": "control.components.af504118de",
+      "kind": "control",
+      "label": "components href={timeline_search_path(@base_path, @query_params)} inert={@static"
+    },
+    {
+      "id": "control.components.da4015cdc5",
+      "kind": "control",
+      "label": "components navigate={saved_result_path(@retention_actions.evidence_path, row)}"
+    },
+    {
+      "id": "control.components.e3e8073fb6",
+      "kind": "control",
+      "label": "components href={\"#{@base_path}/exports?job=#{URI.encode_www_form(@job.id)}\"} cl"
+    },
+    {
+      "id": "control.components.eb2abac90e",
+      "kind": "control",
+      "label": "components navigate={\"#{@base_path}/timeline\"} inert={@static_preview}>"
     },
     {
       "id": "control.coverage.data-tl-copy.4453682638",
@@ -228,29 +165,39 @@
       "label": "data phx-mounted={@focus_heading && JS.focus(to: \"##{@resolved_heading_id}\")}"
     },
     {
+      "id": "control.display.440f937a1a",
+      "kind": "control",
+      "label": "display data-tl-copy={@r.full}><%= if Script.enabled?(), do: @visible, else: @r."
+    },
+    {
+      "id": "control.display.8d3fd3c943",
+      "kind": "control",
+      "label": "display data-tl-copy={@value}"
+    },
+    {
+      "id": "control.display.d6db810f18",
+      "kind": "control",
+      "label": "display data-tl-copy={@r.full}><%= @visible %></code>"
+    },
+    {
       "id": "control.display.data-tl-copy.6bc9f4aaf0",
       "kind": "control",
       "label": "display data-tl-copy={@r.full}"
     },
     {
-      "id": "control.display.data-tl-copy.d71869c60b",
+      "id": "control.evidence-live.bbb3a47331",
       "kind": "control",
-      "label": "display data-tl-copy={@r.full}><%= if Script.enabled?(), do: @r.visible, else: @r.full %></code>"
+      "label": "evidence-live navigate={@carry_path} inert={@static_preview} class=\"tl-link tl-l"
     },
     {
-      "id": "control.evidence.href.8420c3628d",
+      "id": "control.evidence-live.df8f07d057",
       "kind": "control",
-      "label": "evidence href={action.path} class=\"tl-link tl-link--deep\"><%= action.label %></a>"
+      "label": "evidence-live href={action.path} inert={@static_preview}>{action.label}</UI.Acti"
     },
     {
-      "id": "control.evidence.phx-click.retry",
+      "id": "control.evidence-live.f3efeeca3c",
       "kind": "control",
-      "label": "evidence phx-click=\"retry\""
-    },
-    {
-      "id": "control.evidence.navigate.9b6303e2b4",
-      "kind": "control",
-      "label": "evidence navigate={@carry_path}"
+      "label": "evidence-live patch={latest_path(@base_path, @request.subject, @request.subject_"
     },
     {
       "id": "control.evidence.patch.68ccdeb6b5",
@@ -258,24 +205,14 @@
       "label": "evidence patch={subject_path(@base_path, group.title)}"
     },
     {
-      "id": "control.evidence.patch.77cca95277",
+      "id": "control.evidence.phx-click.retry",
       "kind": "control",
-      "label": "evidence patch={history_path(@base_path, row.subject, row.subject_ref_json)}"
-    },
-    {
-      "id": "control.evidence.patch.956ca2b941",
-      "kind": "control",
-      "label": "evidence patch={subject_path(@base_path, @request.subject)}"
+      "label": "evidence phx-click=\"retry\""
     },
     {
       "id": "control.export-status.navigate.81c4385aef",
       "kind": "control",
       "label": "export-status navigate={@evidence_export_context.evidence_path}"
-    },
-    {
-      "id": "control.export-status.navigate.93b3f91828",
-      "kind": "control",
-      "label": "export-status navigate={\"#{@base_path}/timeline\"} class=\"tl-button tl-button--secondary\">"
     },
     {
       "id": "control.export-status.navigate.9bc87f46f7",
@@ -290,12 +227,22 @@
     {
       "id": "control.filters.239.be344aac56f3",
       "kind": "control",
-      "label": "filters phx-disable-with=\"Applying filters\u2026\""
+      "label": "filters phx-disable-with=\"Applying filters…\""
     },
     {
-      "id": "control.filters.239.c363f049d6e7",
+      "id": "control.filters.430ba052d9",
       "kind": "control",
-      "label": "filters phx-disable-with=\"Applying filters\u2026\""
+      "label": "filters phx-submit={unless @static_preview, do: \"apply\"} role=\"search\" class=\"tl"
+    },
+    {
+      "id": "control.filters.7dd7d64514",
+      "kind": "control",
+      "label": "filters patch={@timeline_path} inert={@static_preview} class=\"tl-button tl-butto"
+    },
+    {
+      "id": "control.filters.f62b8e9b7a",
+      "kind": "control",
+      "label": "filters patch={@remove_path}"
     },
     {
       "id": "control.filters.href.1f60da21e9",
@@ -328,11 +275,6 @@
       "label": "filters navigate={\"#{@base_path}/exports?#{@filter_query}\"}"
     },
     {
-      "id": "control.filters.patch.d7aaa17cc0",
-      "kind": "control",
-      "label": "filters patch={@timeline_path} class=\"tl-button tl-button--ghost\">"
-    },
-    {
       "id": "control.filters.phx-click.36684b05f0",
       "kind": "control",
       "label": "filters phx-click={JS.push_focus() |> UI.Overlay.show_drawer(\"timeline-filters-drawer\")}"
@@ -358,14 +300,39 @@
       "label": "filters phx-click=\"apply-view\""
     },
     {
-      "id": "control.filters.phx-submit.3c17fd6489",
-      "kind": "control",
-      "label": "filters phx-submit=\"apply\""
-    },
-    {
       "id": "control.filters.phx-submit.8f477d0ad2",
       "kind": "control",
       "label": "filters phx-submit=\"save-view\""
+    },
+    {
+      "id": "control.form.16f02bfec7",
+      "kind": "control",
+      "label": "form action=\"open\""
+    },
+    {
+      "id": "control.form.47e7c1ed8c",
+      "kind": "control",
+      "label": "form action=\"next\""
+    },
+    {
+      "id": "control.form.5af6733d80",
+      "kind": "control",
+      "label": "form action=\"choose-month\""
+    },
+    {
+      "id": "control.form.5e97fc9b88",
+      "kind": "control",
+      "label": "form action=\"previous\""
+    },
+    {
+      "id": "control.form.9e84ce342e",
+      "kind": "control",
+      "label": "form action=\"apply\""
+    },
+    {
+      "id": "control.form.d5460270d7",
+      "kind": "control",
+      "label": "form action=\"clear\""
     },
     {
       "id": "control.form.href.4792e163b2",
@@ -373,19 +340,34 @@
       "label": "form href={\"##{field_id}\"}><%= message %></a>"
     },
     {
-      "id": "control.form.phx-click-away.7470920894",
-      "kind": "control",
-      "label": "form phx-click-away={"
-    },
-    {
-      "id": "control.form.phx-click.7d109889d1",
-      "kind": "control",
-      "label": "form phx-click={"
-    },
-    {
       "id": "control.form.phx-mounted.f190da2f72",
       "kind": "control",
       "label": "form phx-mounted={JS.focus(to: \"##{@id}\")}"
+    },
+    {
+      "id": "control.generated.filters.383d0060f7",
+      "kind": "control",
+      "label": "filters data-tl-copy={@search_url}"
+    },
+    {
+      "id": "control.generated.phase241.c05c91e406",
+      "kind": "control",
+      "label": "phx-disable-with=\"Inspecting policy…\""
+    },
+    {
+      "id": "control.generated.transaction_live.23102906f6",
+      "kind": "control",
+      "label": "transaction_live phx-mounted={JS.focus(to: \"##{@history_focus_return_id}\") |> JS.push(\"clear_history_focus_return\")}"
+    },
+    {
+      "id": "control.generated.transaction_live.cb4ff57980",
+      "kind": "control",
+      "label": "transaction_live href={row_history_path}"
+    },
+    {
+      "id": "control.overlay.0c0a4ac98f",
+      "kind": "control",
+      "label": "overlay phx-mounted={@show && !@static_preview && show_drawer_for_motion(@id, @m"
     },
     {
       "id": "control.overlay.239.0d6129dd3631",
@@ -398,27 +380,12 @@
       "label": "overlay phx-click={JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible\")}"
     },
     {
-      "id": "control.overlay.239.2baf1313506a",
-      "kind": "control",
-      "label": "overlay phx-window-keydown={JS.exec(\"data-tl-dismiss\", to: \"##{@id}.tl-overlay-visible:focus-within\")}"
-    },
-    {
       "id": "control.overlay.239.4fb0fe26cebd",
       "kind": "control",
       "label": "overlay phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}\")}"
     },
     {
-      "id": "control.overlay.239.bdaa036eaf17",
-      "kind": "control",
-      "label": "overlay phx-click={JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible\")}"
-    },
-    {
       "id": "control.overlay.239.e681d54e77e5",
-      "kind": "control",
-      "label": "overlay phx-window-keydown={JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))\")}"
-    },
-    {
-      "id": "control.overlay.239.f02edb6ea6bf",
       "kind": "control",
       "label": "overlay phx-window-keydown={JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))\")}"
     },
@@ -433,24 +400,54 @@
       "label": "overlay phx-window-keydown={JS.exec(\"data-tl-close\", to: \"##{@id}-menu:focus-within\")}"
     },
     {
-      "id": "control.overlay.239.fb1edc61fc0e",
+      "id": "control.overlay.43e7e3c3b1",
       "kind": "control",
-      "label": "overlay phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}\")}"
+      "label": "overlay phx-click={unless @static_preview, do: JS.exec(\"data-tl-cancel\", to: \"##"
+    },
+    {
+      "id": "control.overlay.4d14359d2b",
+      "kind": "control",
+      "label": "overlay phx-window-keydown={@id && JS.exec(\"data-tl-dismiss\", to: \"##{@id}.tl-ov"
+    },
+    {
+      "id": "control.overlay.8d613c4150",
+      "kind": "control",
+      "label": "overlay phx-window-keydown={unless @static_preview, do: JS.exec(\"data-tl-cancel\""
+    },
+    {
+      "id": "control.overlay.961d8e82c6",
+      "kind": "control",
+      "label": "overlay phx-click-away={@close} {@rest}>"
+    },
+    {
+      "id": "control.overlay.9f61503570",
+      "kind": "control",
+      "label": "overlay phx-window-keydown={JS.exec(\"data-tl-close\", to: \"##{@id}:focus-within\")"
+    },
+    {
+      "id": "control.overlay.aef9afeef9",
+      "kind": "control",
+      "label": "overlay phx-remove={unless @static_preview, do: JS.exec(\"data-tl-hide\", to: \"##{"
+    },
+    {
+      "id": "control.overlay.b59f7e110f",
+      "kind": "control",
+      "label": "overlay phx-mounted={@id && @show_on_mount && show_toast(@id)}"
+    },
+    {
+      "id": "control.overlay.b701e791f2",
+      "kind": "control",
+      "label": "overlay phx-click-away={@close} {@rest}>"
+    },
+    {
+      "id": "control.overlay.e3675408bd",
+      "kind": "control",
+      "label": "overlay phx-click={JS.toggle_attribute({\"aria-expanded\", \"true\", \"false\"}, to: \""
     },
     {
       "id": "control.overlay.href.a007f9c03c",
       "kind": "control",
       "label": "overlay href={~p\"/...\"} data-tl-mutating aria-disabled=\"true\" tabindex=\"-1\">Re-run</a>"
-    },
-    {
-      "id": "control.overlay.phx-click-away.211a2bc905",
-      "kind": "control",
-      "label": "overlay phx-click-away={"
-    },
-    {
-      "id": "control.overlay.phx-click-away.7470920894",
-      "kind": "control",
-      "label": "overlay phx-click-away={"
     },
     {
       "id": "control.overlay.phx-click.6cf717f3ca",
@@ -463,19 +460,9 @@
       "label": "overlay phx-click={"
     },
     {
-      "id": "control.overlay.phx-click.88a513aed0",
-      "kind": "control",
-      "label": "overlay phx-click={"
-    },
-    {
       "id": "control.overlay.phx-click.dc303db529",
       "kind": "control",
       "label": "overlay phx-click={"
-    },
-    {
-      "id": "control.overlay.phx-mounted.9bc301445d",
-      "kind": "control",
-      "label": "overlay phx-mounted={show_toast(@id)}"
     },
     {
       "id": "control.overlay.phx-mounted.e9e1466ec6",
@@ -483,9 +470,9 @@
       "label": "overlay phx-mounted={@show && show_modal(@id)}"
     },
     {
-      "id": "control.page.href.df5c01aa06",
+      "id": "control.page.71a0b6d074",
       "kind": "control",
-      "label": "page href={crumb[:href]} class=\"tl-link tl-link--back\"><%= crumb[:label] %></a>"
+      "label": "page href={crumb[:href]}"
     },
     {
       "id": "control.page.phx-click.4e46cc0ad7",
@@ -503,19 +490,34 @@
       "label": "page phx-click={@newer_event}"
     },
     {
-      "id": "control.policy-redaction.navigate.10e4bba29a",
+      "id": "control.phase242.retention.refresh",
       "kind": "control",
-      "label": "policy-redaction navigate={coverage_path(@base_path, @schema_param)} class=\"tl-button tl-button--compact tl-butt"
+      "label": "retention-history phx-click=\"refresh_runs\""
     },
     {
-      "id": "control.policy-redaction.navigate.1d33caff8f",
+      "id": "control.phase252.retention.preview-pending",
       "kind": "control",
-      "label": "policy-redaction navigate={timeline_table_path(@base_path, row.table_name, row.table_schema)} class=\"tl-button t"
+      "label": "retention-history phx-disable-with=\"Generating preview…\""
     },
     {
-      "id": "control.policy-redaction.navigate.62a5caa535",
+      "id": "control.policy-redaction-live.64050721f5",
       "kind": "control",
-      "label": "policy-redaction navigate={action.path}"
+      "label": "policy-redaction-live navigate={timeline_table_path(@base_path, row.table_name, "
+    },
+    {
+      "id": "control.policy-redaction-live.c80b76aacd",
+      "kind": "control",
+      "label": "policy-redaction-live phx-click={unless @static_preview, do: \"refresh-policy-ins"
+    },
+    {
+      "id": "control.policy-redaction-live.cdbc8bb285",
+      "kind": "control",
+      "label": "policy-redaction-live navigate={action.path} inert={@static_preview}>"
+    },
+    {
+      "id": "control.policy-redaction-live.cfdea48d30",
+      "kind": "control",
+      "label": "policy-redaction-live phx-submit={unless @static_preview, do: \"select-schema\"} c"
     },
     {
       "id": "control.policy-redaction.navigate.7a66b5c7b9",
@@ -523,24 +525,19 @@
       "label": "policy-redaction navigate={policy_path(@base_path, \"public\")} inert={@static_preview} class=\"tl-button tl-button--secondary\">"
     },
     {
-      "id": "control.policy-redaction.phx-submit.3b3e7b3381",
+      "id": "control.record-lookup.77ce60bf94",
       "kind": "control",
-      "label": "policy-redaction phx-submit=\"select-schema\""
+      "label": "record-lookup phx-submit={if !@editable_preview, do: \"open-row-history\"}"
     },
     {
-      "id": "control.retention-history.href.417a3da4b4",
+      "id": "control.retention-history-live.4adf44b0d2",
       "kind": "control",
-      "label": "retention-history href={\"##{@retention_summary.first_failed_dom_id}\"} class=\"tl-link tl-link--deep\"><%= @retentio"
+      "label": "retention-history-live phx-disable-with=\"Starting cleanup…\""
     },
     {
-      "id": "control.retention-history.navigate.def6ea1f42",
+      "id": "control.retention-history-live.dbea7e2c72",
       "kind": "control",
-      "label": "retention-history navigate={@retention_actions.evidence_path} class=\"tl-button tl-button--compact tl-button--seco"
-    },
-    {
-      "id": "control.retention-history.navigate.e42a97ca6c",
-      "kind": "control",
-      "label": "retention-history navigate={@retention_actions.evidence_path} class=\"tl-button tl-button--compact tl-button--seco"
+      "label": "retention-history-live phx-mounted={JS.focus()} type=\"button\" class=\"tl-button t"
     },
     {
       "id": "control.retention-history.phx-click.39327fd8b0",
@@ -553,24 +550,49 @@
       "label": "retention-history phx-click={JS.push(\"close_prune_modal\")}>"
     },
     {
-      "id": "control.retention-history.phx-click.f5976720b6",
-      "kind": "control",
-      "label": "retention-history phx-click={JS.push_focus(to: \"button[phx-click='preview_retention']\") |> JS.push(\"open_prune_modal\")} disabled={@prune_submitting}>Review and confirm</button>"
-    },
-    {
       "id": "control.retention-history.phx-submit.e4adfa4855",
       "kind": "control",
       "label": "retention-history phx-submit=\"prune_now\""
     },
     {
-      "id": "control.row-history.patch.6c7e1061bc",
+      "id": "control.row-history-view.494e10f0a3",
       "kind": "control",
-      "label": "row-history patch={@close_path} class=\"tl-button tl-button--secondary\" data-tl-initial-focus>"
+      "label": "row-history-view href={if @static_preview, do: @close_path}"
     },
     {
-      "id": "control.row-history.phx-change.8eb999e27a",
+      "id": "control.row-history-view.68ab79ede7",
       "kind": "control",
-      "label": "row-history phx-change=\"update-as-of\""
+      "label": "row-history-view patch={unless @static_preview, do: @close_path}"
+    },
+    {
+      "id": "control.row-history-view.702437715c",
+      "kind": "control",
+      "label": "row-history-view patch={as_of_path(@history_path, change.captured_at)}"
+    },
+    {
+      "id": "control.row-history-view.8580c05ba9",
+      "kind": "control",
+      "label": "row-history-view phx-change={unless @static_preview, do: \"update-as-of\"}"
+    },
+    {
+      "id": "control.row-history-view.c73a66fb9e",
+      "kind": "control",
+      "label": "row-history-view phx-click=\"retry\""
+    },
+    {
+      "id": "control.row-history-view.f2e78c8f71",
+      "kind": "control",
+      "label": "row-history-view patch={as_of_path(@history_path, nil)}"
+    },
+    {
+      "id": "control.saved-search-modal.00f9f9196c",
+      "kind": "control",
+      "label": "saved-search-modal phx-click=\"confirm-delete-view\""
+    },
+    {
+      "id": "control.saved-search-modal.6a96a90b4b",
+      "kind": "control",
+      "label": "saved-search-modal phx-click=\"close-delete-view\""
     },
     {
       "id": "control.sections.239.0167427e6e86",
@@ -668,54 +690,34 @@
       "label": "sections phx-click={JS.push_focus() |> Threadline.OperatorSurface.UI.Overlay.show_drawer(\"stress-drawer\""
     },
     {
-      "id": "control.start.href.2c5cabf485",
+      "id": "control.surface-header.07a8db6183",
       "kind": "control",
-      "label": "start href={\"#{@base_path}/exports\"} class=\"tl-button tl-button--secondary tl-button--compact\">"
+      "label": "surface-header href={timeline_path(@base_path)} inert={@static_preview} current="
     },
     {
-      "id": "control.start.href.64c1018de5",
+      "id": "control.surface-header.1a86c8c40b",
       "kind": "control",
-      "label": "start href={\"#{@base_path}/timeline\"} class=\"tl-button tl-button--primary\">"
+      "label": "surface-header href={\"#{@base_path}/policy/retention\"} inert={@static_preview} c"
     },
     {
-      "id": "control.start.href.a0aad145b5",
+      "id": "control.surface-header.26b83eaa6c",
       "kind": "control",
-      "label": "start href={\"#{@base_path}/policy/redaction\"} class=\"tl-button tl-button--secondary tl-button--compac"
+      "label": "surface-header href={\"#{@base_path}/exports\"} inert={@static_preview} current={@"
     },
     {
-      "id": "control.start.href.ac1ce752f8",
+      "id": "control.surface-header.6d0a42c30c",
       "kind": "control",
-      "label": "start href={\"#{@base_path}/policy/retention\"} class=\"tl-button tl-button--secondary tl-button--compac"
+      "label": "surface-header href={timeline_path(@base_path)} inert={@static_preview} aria-lab"
     },
     {
-      "id": "control.start.href.bd952cdf26",
+      "id": "control.surface-header.9ffc45f9ce",
       "kind": "control",
-      "label": "start href={\"#{@base_path}/evidence\"} class=\"tl-button tl-button--secondary tl-button--compact\">"
+      "label": "surface-header href={\"#{@base_path}/coverage\"} inert={@static_preview} current={"
     },
     {
-      "id": "control.start.href.c5355b10ab",
+      "id": "control.surface-header.a8a43631d5",
       "kind": "control",
-      "label": "start href={\"#{@base_path}#{signal.path}\"}"
-    },
-    {
-      "id": "control.start.href.ddcd26052c",
-      "kind": "control",
-      "label": "start href={\"#{@base_path}/coverage\"} class=\"tl-button tl-button--secondary\">"
-    },
-    {
-      "id": "control.start.navigate.5392f6725c",
-      "kind": "control",
-      "label": "start navigate={saved_view_path(@base_path, view)} class=\"tl-chip tl-chip--accent tl-home__view\">"
-    },
-    {
-      "id": "control.start.phx-submit.a477226343",
-      "kind": "control",
-      "label": "start phx-submit=\"open-row-history\""
-    },
-    {
-      "id": "control.start.phx-submit.f0b4076cf3",
-      "kind": "control",
-      "label": "start phx-submit=\"open-correlation\""
+      "label": "surface-header href={\"#{@base_path}/policy/redaction\"} inert={@static_preview} c"
     },
     {
       "id": "control.surface-header.action.964445b83e",
@@ -723,14 +725,14 @@
       "label": "surface-header action={\"#{@base_path}/theme\"} method=\"post\" class=\"tl-theme-picker__form\">"
     },
     {
-      "id": "control.surface-header.href.01a6380c49",
+      "id": "control.surface-header.af87efa171",
       "kind": "control",
-      "label": "surface-header href=\"#tl-main\""
+      "label": "surface-header href={\"##{@id_prefix}-main\"}>Skip to main content</a>"
     },
     {
-      "id": "control.surface-header.href.049141eabd",
+      "id": "control.surface-header.e2c8ec6c3f",
       "kind": "control",
-      "label": "surface-header href={timeline_path(@base_path)} current={@current} page={:timeline}>Timeline</.nav_link>"
+      "label": "surface-header href={\"#{@base_path}/evidence\"} inert={@static_preview} current={"
     },
     {
       "id": "control.surface-header.href.251f47a90c",
@@ -738,39 +740,9 @@
       "label": "surface-header selected-schema Coverage link"
     },
     {
-      "id": "control.surface-header.href.coverage-warning-second",
-      "kind": "control",
-      "label": "surface-header href={\"#{@base_path}/coverage\"}> (second warning link)"
-    },
-    {
-      "id": "control.surface-header.href.2a0fd7ea66",
-      "kind": "control",
-      "label": "surface-header href={\"#{@base_path}/policy/retention\"} current={@current} page={:retention}>Audit cleanup</.nav_li"
-    },
-    {
-      "id": "control.surface-header.href.2d904ff45b",
-      "kind": "control",
-      "label": "surface-header href={\"#{@base_path}/coverage\"} current={@current} page={:coverage}>Coverage</.nav_link>"
-    },
-    {
-      "id": "control.surface-header.href.3ebf1799a1",
-      "kind": "control",
-      "label": "surface-header href={@base_path || \"#\"} aria-label=\"Threadline operator home\">"
-    },
-    {
-      "id": "control.surface-header.href.53d2981aed",
-      "kind": "control",
-      "label": "surface-header href={\"#{@base_path}/exports\"} current={@current} page={:exports}>Exports</.nav_link>"
-    },
-    {
       "id": "control.surface-header.href.557ec0bdee",
       "kind": "control",
       "label": "surface-header data-testid=\"coverage-status\""
-    },
-    {
-      "id": "control.surface-header.href.57e421191d",
-      "kind": "control",
-      "label": "surface-header href={home_path(@base_path)}"
     },
     {
       "id": "control.surface-header.href.79afd09204",
@@ -778,44 +750,14 @@
       "label": "surface-header href={@href || \"#\"}"
     },
     {
-      "id": "control.surface-header.href.82ce3f310c",
+      "id": "control.surface-header.href.coverage-warning-second",
       "kind": "control",
-      "label": "surface-header href={\"#{@base_path}/policy/redaction\"} current={@current} page={:policy}>Redaction</.nav_link>"
-    },
-    {
-      "id": "control.surface-header.href.d74235e5a6",
-      "kind": "control",
-      "label": "surface-header href={\"#{@base_path}/evidence\"} current={@current} page={:evidence}>Evidence</.nav_link>"
+      "label": "surface-header href={\"#{@base_path}/coverage\"}> (second warning link)"
     },
     {
       "id": "control.timeline-live.239.51cd35c57127",
       "kind": "control",
       "label": "timeline-live href={\"#{@timeline_path}?#{@filter_query}\"} class=\"tl-button tl-button--secondary tl-button--compact\">"
-    },
-    {
-      "id": "control.timeline.data-tl-copy.321f7208cf",
-      "kind": "control",
-      "label": "timeline data-tl-copy={Helpers.table_ref(change).title}"
-    },
-    {
-      "id": "control.timeline.href.72926ef11b",
-      "kind": "control",
-      "label": "timeline href={\"#{@base_path}/transactions/#{change.transaction_id}\"} class=\"tl-button tl-button--compac"
-    },
-    {
-      "id": "control.timeline.href.959957c72c",
-      "kind": "control",
-      "label": "timeline href={Helpers.correlation_path(@timeline_path, Helpers.correlation_id(change))} class=\"tl-link "
-    },
-    {
-      "id": "control.timeline.href.ecc81993ef",
-      "kind": "control",
-      "label": "timeline href={row_history_path}"
-    },
-    {
-      "id": "control.timeline.href.ed4141ea7c",
-      "kind": "control",
-      "label": "timeline href={path}"
     },
     {
       "id": "control.timeline.patch.8e6b384b71",
@@ -828,34 +770,39 @@
       "label": "timeline phx-viewport-bottom={@cursor && \"next-page\"}"
     },
     {
-      "id": "control.transaction-live.239.3607e2964f19",
+      "id": "control.transaction-live.02fab10647",
       "kind": "control",
-      "label": "transaction-live href={\"#{surface_root(@base_path)}/transactions/#{@failed_id}\"} class=\"tl-button tl-button--secondary\">"
+      "label": "transaction-live navigate={@timeline_path} class=\"tl-button tl-button--secondary"
     },
     {
-      "id": "control.transaction-live.239.982077b9d054",
+      "id": "control.transaction-live.4699217e4f",
       "kind": "control",
-      "label": "transaction-live navigate={\"#{surface_root(@base_path)}/timeline\"} class=\"tl-button tl-button--secondary\">"
+      "label": "transaction-live phx-viewport-top={unless @static_preview, do: \"prev-page\"}"
     },
     {
-      "id": "control.transaction.data-tl-copy.31eb3e6f5e",
+      "id": "control.transaction-live.4af3d0bd3a",
       "kind": "control",
-      "label": "transaction data-tl-copy={diff_full(after_token)} aria-label={\"Copy #{field[\"name\"]} after value\"}>"
+      "label": "transaction-live phx-click={unless @static_preview, do: JS.push_focus() |> JS.pa"
     },
     {
-      "id": "control.transaction.data-tl-copy.621e2b883e",
+      "id": "control.transaction-live.549c5f15b1",
       "kind": "control",
-      "label": "transaction data-tl-copy={diff_full(before)} aria-label={\"Copy #{field[\"name\"]} before value\"}>"
+      "label": "transaction-live href={timeline_correlation_path(surface_root(@base_path), corre"
     },
     {
-      "id": "control.transaction.href.480cb2b8e5",
+      "id": "control.transaction-live.9fc996bb5f",
       "kind": "control",
-      "label": "transaction href={timeline_correlation_path(surface_root(@base_path), correlation_id)} class=\"tl-link tl-li"
+      "label": "transaction-live href={@retry_path} class=\"tl-button tl-button--secondary\">"
     },
     {
-      "id": "control.transaction.href.95c771c4db",
+      "id": "control.transaction-live.bccb966e84",
       "kind": "control",
-      "label": "transaction href={path} class=\"tl-link tl-link--deep\"><%= transaction_actor_label(@bundle.transaction) %></"
+      "label": "transaction-live href={path}"
+    },
+    {
+      "id": "control.transaction-live.fb12dbdb2e",
+      "kind": "control",
+      "label": "transaction-live phx-viewport-bottom={unless @static_preview, do: \"next-page\"}"
     },
     {
       "id": "control.transaction.navigate.1d9cac62dd",
@@ -868,24 +815,14 @@
       "label": "transaction navigate={\"#{surface_root(@base_path)}/timeline\"} class=\"tl-button tl-button--secondary\">"
     },
     {
-      "id": "control.transaction.phx-viewport-bottom.2a39161ff3",
-      "kind": "control",
-      "label": "transaction phx-viewport-bottom=\"next-page\""
-    },
-    {
-      "id": "control.transaction.phx-viewport-top.b0abed742e",
-      "kind": "control",
-      "label": "transaction phx-viewport-top=\"prev-page\""
-    },
-    {
-      "id": "control.unsupported-view.href.f5cf19b6bb",
-      "kind": "control",
-      "label": "unsupported-view href={@base_path} class=\"tl-button tl-button--secondary\">"
-    },
-    {
       "id": "primitive.actions.button",
       "kind": "primitive",
       "label": "actions.button"
+    },
+    {
+      "id": "primitive.actions.disclosure_button",
+      "kind": "primitive",
+      "label": "disclosure_button"
     },
     {
       "id": "primitive.actions.icon_button",
@@ -978,6 +915,11 @@
       "label": "display.divider"
     },
     {
+      "id": "primitive.display.inline_copy",
+      "kind": "primitive",
+      "label": "inline_copy"
+    },
+    {
       "id": "primitive.display.kv",
       "kind": "primitive",
       "label": "display.kv"
@@ -1038,6 +980,11 @@
       "label": "form.input"
     },
     {
+      "id": "primitive.form.input-0f5ba6d5d1",
+      "kind": "primitive",
+      "label": "input"
+    },
+    {
       "id": "primitive.form.label",
       "kind": "primitive",
       "label": "form.label"
@@ -1056,6 +1003,11 @@
       "id": "primitive.overlay.accordion",
       "kind": "primitive",
       "label": "overlay.accordion"
+    },
+    {
+      "id": "primitive.overlay.clipboard_toast_templates",
+      "kind": "primitive",
+      "label": "clipboard_toast_templates"
     },
     {
       "id": "primitive.overlay.drawer",
@@ -1123,6 +1075,11 @@
       "label": "overlay.tooltip"
     },
     {
+      "id": "primitive.page.breadcrumbs",
+      "kind": "primitive",
+      "label": "breadcrumbs"
+    },
+    {
       "id": "primitive.page.detail_header",
       "kind": "primitive",
       "label": "page.detail_header"
@@ -1158,11 +1115,6 @@
       "label": "page.toolbar"
     },
     {
-      "id": "primitive.shell.navigation",
-      "kind": "primitive",
-      "label": "Shared navigation and header"
-    },
-    {
       "id": "seam.exports.changes-csv",
       "kind": "seam",
       "label": "GET /changes.csv"
@@ -1188,19 +1140,114 @@
       "label": "POST /theme"
     },
     {
-      "id": "state.history.scalar-key",
+      "id": "state.evidence.history-navigation",
       "kind": "state",
-      "label": "Scalar primary-key row navigation"
+      "label": "Evidence keeps selected subject/reference through latest and proof-history navigation"
     },
     {
-      "id": "state.history.unbounded",
+      "id": "state.generated.operator_earned_flows.00bf05efd2",
       "kind": "state",
-      "label": "History read capability boundary"
+      "label": "Timeline-origin row history stays reachable at actual 200% zoom"
     },
     {
-      "id": "state.language.labels",
+      "id": "state.generated.operator_earned_flows.768d9c32dd",
       "kind": "state",
-      "label": "Canonical investigation and operation wording"
+      "label": "transaction-origin row history returns to the same transaction"
+    },
+    {
+      "id": "state.generated.operator_earned_flows.dc882cbc86",
+      "kind": "state",
+      "label": "Timeline-origin row history preserves committed filters and safe return"
+    },
+    {
+      "id": "state.generated.operator_motion.06ccfc4380",
+      "kind": "state",
+      "label": "row-history evidence stays immediate across as-of LiveView patches"
+    },
+    {
+      "id": "state.generated.operator_motion.6e25bfe50a",
+      "kind": "state",
+      "label": "reduced motion preserves keyboard row-history route, dialog, and focus"
+    },
+    {
+      "id": "state.generated.operator_motion.a2e77d459a",
+      "kind": "state",
+      "label": "row-history drawer and evidence stay immediate with reduced motion"
+    },
+    {
+      "id": "state.generated.operator_motion.d8a3197e44",
+      "kind": "state",
+      "label": "evidence cards and actor investigation rows do not animate on entry"
+    },
+    {
+      "id": "state.generated.operator_route_states.056362cb4f",
+      "kind": "state",
+      "label": "Clipboard failure shows manual recovery without claiming success"
+    },
+    {
+      "id": "state.generated.operator_route_states.453854b3e6",
+      "kind": "state",
+      "label": "Copy feedback fits long URLs and redacted values stay non-copyable"
+    },
+    {
+      "id": "state.generated.operator_route_states.77dc216b51",
+      "kind": "state",
+      "label": "saved searches keep canonical sharing, long summaries, and destructive actions reachable"
+    },
+    {
+      "id": "state.generated.operator_route_states.a163a87d6c",
+      "kind": "state",
+      "label": "Clipboard fallback confirms success and restores focus and selection"
+    },
+    {
+      "id": "state.generated.operator_route_states.a80c892492",
+      "kind": "state",
+      "label": "Clipboard success waits for confirmation on direct entry and after patches"
+    },
+    {
+      "id": "state.generated.operator_route_states.b299bd1b21",
+      "kind": "state",
+      "label": "actor and correlation pivots re-enter Timeline with only their supported filters"
+    },
+    {
+      "id": "state.generated.operator_route_states.f8d8b4b3e4",
+      "kind": "state",
+      "label": "saved search actions stay in bounds at verified 200% browser zoom"
+    },
+    {
+      "id": "state.generated.operator_route_states.fa57a9f772",
+      "kind": "state",
+      "label": "Timeline pagination appends the next page without changing the applied search URL"
+    },
+    {
+      "id": "state.generated.phase241.0b14f1f8f1",
+      "kind": "state",
+      "label": "test(\"inspection routes preserve exact scope and controls at verified real 200% tab zoom\""
+    },
+    {
+      "id": "state.generated.phase241.4f5bf72ba0",
+      "kind": "state",
+      "label": "test(\"Redaction policy comparison stays safe, keyboard-operable, and responsive\""
+    },
+    {
+      "id": "state.generated.phase241.62aeeb3b13",
+      "kind": "state",
+      "label": "test(`inspection routes retain context and reachable controls in ${theme} at 320, 768, and 1280 CSS px`"
+    },
+    {
+      "id": "state.generated.phase241.66ab54c1a0",
+      "kind": "state",
+      "label": "test(\"Redaction inspection distinguishes a missing empty-policy trigger from unreadable deployment\""
+    },
+    {
+      "id": "state.generated.phase241.d0edf01594",
+      "kind": "state",
+      "label": "test(\"inspection refresh and native disclosure preserve their outcomes with reduced motion\""
+    },
+    {
+      "id": "state.operator-accessibility.59d4df2089",
+      "kind": "state",
+      "label": "exposes keyboard focus, skip link, nav state, and Timeline form names"
     },
     {
       "id": "state.operator-accessibility.spec.239.0fea5b5641bc",
@@ -1228,19 +1275,144 @@
       "label": "long toast and drawer content stay locally readable without page overflow"
     },
     {
+      "id": "state.operator-earned-flows.051442b2a2",
+      "kind": "state",
+      "label": "Timeline correlation filter applies within the selected time window"
+    },
+    {
+      "id": "state.operator-earned-flows.41eed92982",
+      "kind": "state",
+      "label": "Timeline record lookup reaches row history and returns to its query"
+    },
+    {
+      "id": "state.operator-features.8c8f0c8eb7",
+      "kind": "state",
+      "label": "evidence overview shows the verdict qualifiers"
+    },
+    {
+      "id": "state.operator-home-nav-mobile.003cd181a4",
+      "kind": "state",
+      "label": "Timeline navigation activates every enabled destination"
+    },
+    {
+      "id": "state.operator-home-nav-mobile.26df953389",
+      "kind": "state",
+      "label": "Timeline retains saved searches and direct lookup from the landing page"
+    },
+    {
+      "id": "state.operator-motion.4094bb8acb",
+      "kind": "state",
+      "label": "Timeline record lookup opens immediately with reduced motion"
+    },
+    {
+      "id": "state.operator-motion.98b525300b",
+      "kind": "state",
+      "label": "Timeline record lookup opens without entrance motion"
+    },
+    {
+      "id": "state.operator-route-states.6c35224252",
+      "kind": "state",
+      "label": "Evidence review stays keyboard-operable at 320 CSS pixels in both themes"
+    },
+    {
+      "id": "state.operator-route-states.ba5717f5e4",
+      "kind": "state",
+      "label": "Timeline correlation filter keeps destination identity while navigation is pending"
+    },
+    {
       "id": "state.operator-route-states.spec.239.008386555a22",
       "kind": "state",
       "label": "Timeline keeps populated query identity while an applied replacement is pending"
     },
     {
-      "id": "state.operator-route-states.spec.243.c6e75f542ccf",
+      "id": "state.operator-shell-home.1d31daa972",
       "kind": "state",
-      "label": "Home correlation lookup keeps destination identity while navigation is pending"
+      "label": "keeps Timeline task hierarchy, theme, active state, and record lookup validation explicit"
     },
     {
-      "id": "state.operator-timeline-investigation-flow.spec.239.1cc6f878e92c",
+      "id": "state.operator-shell-home.a7b7d54fde",
       "kind": "state",
-      "label": "starts at Home, applies a Timeline query, and opens its transaction"
+      "label": "redirects the mount to Timeline with its requested filters"
+    },
+    {
+      "id": "state.operator-storybook.12c6b66a43",
+      "kind": "state",
+      "label": "distinct toast notifications stack and dismiss independently"
+    },
+    {
+      "id": "state.operator-storybook.1bfcbd9d10",
+      "kind": "state",
+      "label": "test(`Phase261 catalog ${story.routeKey}`"
+    },
+    {
+      "id": "state.operator-storybook.22d157fe3e",
+      "kind": "state",
+      "label": "Phase261 native discovery"
+    },
+    {
+      "id": "state.operator-storybook.2553296477",
+      "kind": "state",
+      "label": "Phase261 focused component guide (components/guides/actions_display_page)"
+    },
+    {
+      "id": "state.operator-storybook.39757b4445",
+      "kind": "state",
+      "label": "transaction summary handles optional facts, long references, and unavailable data"
+    },
+    {
+      "id": "state.operator-storybook.3aa0debc21",
+      "kind": "state",
+      "label": "Phase261 focused component guide (components/guides/data_display)"
+    },
+    {
+      "id": "state.operator-storybook.5b95494dd0",
+      "kind": "state",
+      "label": "Phase261 focused component guide (components/guides/overlays)"
+    },
+    {
+      "id": "state.operator-storybook.7b65b50fbe",
+      "kind": "state",
+      "label": "date and time picker applies a keyboard-selected draft and respects the date range"
+    },
+    {
+      "id": "state.operator-storybook.830ba5e3cc",
+      "kind": "state",
+      "label": "primitive folder names open their component directories"
+    },
+    {
+      "id": "state.operator-storybook.852deeca41",
+      "kind": "state",
+      "label": "rapid clipboard copies replace the toast in place"
+    },
+    {
+      "id": "state.operator-storybook.9d626a1df3",
+      "kind": "state",
+      "label": "Acme investigation links Timeline, transaction, and row history in order"
+    },
+    {
+      "id": "state.operator-storybook.9daeab89c1",
+      "kind": "state",
+      "label": "drawer preview keeps clipboard feedback compact at the bottom right"
+    },
+    {
+      "id": "state.operator-storybook.b63cf061d9",
+      "kind": "state",
+      "label": "test(`Phase260 focused component ${story.name} (${story.routeKey})`"
+    },
+    {
+      "id": "state.operator-timeline-investigation-flow.06613bac43",
+      "kind": "state",
+      "label": "starts at the Timeline landing, applies a query, and opens its transaction"
+    },
+    {
+      "id": "state.operator-timeline-investigation-flow.d842f9e0d7",
+      "kind": "state",
+      "label": "active filter chips remove only their matching filters"
+    },
+    {
+      "id": "state.operator-timeline-investigation-flow.f524aa40ef",
+      "kind": "state",
+      "label": "Phase251 Timeline record lookup and actor lifecycle"
     },
     {
       "id": "state.operator-timeline-investigation-flow.spec.239.a5e8a2b4ec68",
@@ -1253,9 +1425,9 @@
       "label": "keeps the complete 232-character query and its exact result within the page"
     },
     {
-      "id": "state.operator-transaction-evidence.spec.239.0433b948ddfb",
+      "id": "state.operator-transaction-evidence.9ba744a501",
       "kind": "state",
-      "label": "reflows Home and complete transaction evidence at ${viewport.name}"
+      "label": "test(`reflows the Timeline landing and complete transaction evidence at ${viewport.name}`"
     },
     {
       "id": "state.operator-transaction-evidence.spec.239.560c2df20d4c",
@@ -1268,6 +1440,106 @@
       "label": "isolated Chromium tab reports real 200% zoom on the operator investigation journey"
     },
     {
+      "id": "state.phase242.export-retention-accessibility",
+      "kind": "state",
+      "label": "keeps export and retention journeys readable across themes, widths, and a live reconnect"
+    },
+    {
+      "id": "state.phase242.retention-reduced-motion",
+      "kind": "state",
+      "label": "retention confirmation remains immediate and usable with reduced motion"
+    },
+    {
+      "id": "state.phase242.timeline-export-journey",
+      "kind": "state",
+      "label": "Timeline export reaches protected download and returns to its committed search"
+    },
+    {
+      "id": "state.phase250.docs-favicon",
+      "kind": "state",
+      "label": "keeps the local favicon independent from application body theme"
+    },
+    {
+      "id": "state.phase250.docs-paired-logo",
+      "kind": "state",
+      "label": "loads the paired README artwork and switches the measured sidebar logo with body.dark"
+    },
+    {
+      "id": "state.phase250.fonts-brand-boundaries",
+      "kind": "state",
+      "label": "Phase250 fonts and brand boundaries"
+    },
+    {
+      "id": "state.phase251.0f0f0de6cb7f",
+      "kind": "state",
+      "label": "operator-coverage-readiness.spec.ts test(\"Phase251 Coverage selected snapshot\""
+    },
+    {
+      "id": "state.phase251.255a960ff0c3",
+      "kind": "state",
+      "label": "operator-route-states.spec.ts test(\"Phase251 Redaction current-definition meaning\""
+    },
+    {
+      "id": "state.phase251.330cb3ba8b20",
+      "kind": "state",
+      "label": "operator-route-states.spec.ts test(\"Phase251 Coverage availability boundaries\""
+    },
+    {
+      "id": "state.phase251.70d4151b61f3",
+      "kind": "state",
+      "label": "operator-earned-flows.spec.ts test(\"Phase251 retained-context recovery\""
+    },
+    {
+      "id": "state.phase251.7c109397825b",
+      "kind": "state",
+      "label": "operator-earned-flows.spec.ts test(\"Phase251 narrow history close control\""
+    },
+    {
+      "id": "state.phase251.a3bae73bd788",
+      "kind": "state",
+      "label": "operator-route-states.spec.ts test(\"Phase251 Timeline and saved-view guards\""
+    },
+    {
+      "id": "state.phase251.b83a7acdcf97",
+      "kind": "state",
+      "label": "operator-route-states.spec.ts test(\"Phase251 Evidence recorded provenance\""
+    },
+    {
+      "id": "state.phase251.db46d583c8d9",
+      "kind": "state",
+      "label": "operator-earned-flows.spec.ts test(\"Phase251 transaction snapshot intent\""
+    },
+    {
+      "id": "state.phase251.f9d63f93b851",
+      "kind": "state",
+      "label": "operator-earned-flows.spec.ts test(\"Phase251 standalone snapshot intent\""
+    },
+    {
+      "id": "state.phase252.retention-no-replay",
+      "kind": "state",
+      "label": "operator-route-states.spec.ts test(\"Phase252 Retention preview requires fresh deliberate confirmation after reconnect\""
+    },
+    {
+      "id": "state.phase253.forced-colors",
+      "kind": "state",
+      "label": "operator-accessibility.spec.ts test(\"Phase253 forced colors preserve focus and operation meaning\""
+    },
+    {
+      "id": "state.phase253.host-containment",
+      "kind": "state",
+      "label": "operator-responsive-mobile-first.spec.ts test(\"Phase253 intended host parent contains ordinary and retention jobs\""
+    },
+    {
+      "id": "state.phase253.served-headlines",
+      "kind": "state",
+      "label": "operator-accessibility.spec.ts test(\"Phase253 page headlines use served heading font\""
+    },
+    {
+      "id": "state.phase258.coverage-mounted",
+      "kind": "state",
+      "label": "Phase258 Coverage mounted verdict evidence"
+    },
+    {
       "id": "state.probe.00bcfb637b35",
       "kind": "state",
       "label": "transaction mobile opens from Timeline with semantic values and copy controls"
@@ -1278,11 +1550,6 @@
       "label": "keeps public covered-row Timeline links scoped by table without table_schema"
     },
     {
-      "id": "state.probe.0292717b3613",
-      "kind": "state",
-      "label": "evidence overview shows all three verdicts"
-    },
-    {
       "id": "state.probe.02a3b7f54f0d",
       "kind": "state",
       "label": "pager hides entirely at zero matches (hide-at-zero, D-16)"
@@ -1291,11 +1558,6 @@
       "id": "state.probe.043e8ac4176c",
       "kind": "state",
       "label": "keeps every operator route usable without root horizontal overflow"
-    },
-    {
-      "id": "state.probe.04abb504d97f",
-      "kind": "state",
-      "label": "home header nav activates every enabled destination"
     },
     {
       "id": "state.probe.05d99f8826b1",
@@ -1366,11 +1628,6 @@
       "id": "state.probe.18a1fa7149a3",
       "kind": "state",
       "label": "keeps readable typography and intentional page gutters"
-    },
-    {
-      "id": "state.probe.1a4c32daf5fb",
-      "kind": "state",
-      "label": "keeps Home task hierarchy, theme, active state, and launcher validation explicit"
     },
     {
       "id": "state.probe.204b6707b4ed",
@@ -1498,16 +1755,6 @@
       "label": "modal transition collapses to ~instant"
     },
     {
-      "id": "state.probe.5136eda2b62f",
-      "kind": "state",
-      "label": "Home record lookup reaches first-class row history"
-    },
-    {
-      "id": "state.probe.51839db14f08",
-      "kind": "state",
-      "label": "global chrome and Home workflow launchers stay stable"
-    },
-    {
       "id": "state.probe.51a6497cd7d5",
       "kind": "state",
       "label": "disabled controls carry not-allowed cursor + real disabled (#5/#7)"
@@ -1628,11 +1875,6 @@
       "label": "active actor default 24h view is non-empty"
     },
     {
-      "id": "state.probe.7c6b5f9b24ca",
-      "kind": "state",
-      "label": "navigates the primary Home launchers to stable routes"
-    },
-    {
       "id": "state.probe.7d6f57cb9a4c",
       "kind": "state",
       "label": "light/system Playwright lane includes the stress route spec"
@@ -1668,11 +1910,6 @@
       "label": "keeps non-audit demo pages in the host shell"
     },
     {
-      "id": "state.probe.93226e0621bc",
-      "kind": "state",
-      "label": "Home correlation lookup lands on Timeline correlation filter"
-    },
-    {
       "id": "state.probe.9cd8622fd0ba",
       "kind": "state",
       "label": "shell nav is a native <details> that toggles open and closed"
@@ -1681,11 +1918,6 @@
       "id": "state.probe.a0b4a0824840",
       "kind": "state",
       "label": "restores URL-backed filters and proves Timeline route handoffs"
-    },
-    {
-      "id": "state.probe.a14e57a6c843",
-      "kind": "state",
-      "label": "exposes keyboard focus, skip link, nav state, and Home form names"
     },
     {
       "id": "state.probe.a2c12b48943e",
@@ -1723,6 +1955,11 @@
       "label": "a real dropped live socket reveals the banner and dims mutating controls (D-13)"
     },
     {
+      "id": "state.probe.acme-4521-full-width",
+      "kind": "state",
+      "label": "Acme #4521 transaction preview uses full Storybook content width at the shell breakpoint"
+    },
+    {
       "id": "state.probe.aee6afc773f8",
       "kind": "state",
       "label": "retention dense state keeps context before destructive prune and targetable failures"
@@ -1753,11 +1990,6 @@
       "label": "keeps Coverage readiness, schema recovery, and theme picker controls keyboard reachable"
     },
     {
-      "id": "state.probe.b76167c071b7",
-      "kind": "state",
-      "label": "Home motion collapses animation durations and signature thread delay"
-    },
-    {
       "id": "state.probe.b7714d148a40",
       "kind": "state",
       "label": "dense Timeline keeps row-first evidence stable"
@@ -1781,16 +2013,6 @@
       "id": "state.probe.bcc3db85f182",
       "kind": "state",
       "label": "light/system Playwright lane includes only the bounded Storybook smoke"
-    },
-    {
-      "id": "state.probe.acme-4521-full-width",
-      "kind": "state",
-      "label": "Acme #4521 transaction preview uses full Storybook content width at the shell breakpoint"
-    },
-    {
-      "id": "state.phase258.coverage-mounted",
-      "kind": "state",
-      "label": "Phase258 Coverage mounted verdict evidence"
     },
     {
       "id": "state.probe.be96fcfd4771",
@@ -1848,11 +2070,6 @@
       "label": "redaction shows a deployed-matches-config row for posts"
     },
     {
-      "id": "state.probe.e53d29107682",
-      "kind": "state",
-      "label": "home exposes orientation cards, health, resume, and workflow launchers"
-    },
-    {
       "id": "state.probe.eb3133cb6f25",
       "kind": "state",
       "label": "Retention safety hierarchy stays stable"
@@ -1906,306 +2123,101 @@
       "id": "state.probe.fa21db90b340",
       "kind": "state",
       "label": "requires authentication before rendering the stress lab"
+    }
+  ],
+  "routes": [
+    {
+      "id": "route.home",
+      "path": "/audit",
+      "pattern": "/",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database",
+      "seedResolution": "Manifest admin persona enters through the Timeline redirect"
     },
     {
-      "id": "state.probe.fca3b6893779",
-      "kind": "state",
-      "label": "Home card and signature thread use named keyframes and locked durations"
+      "id": "route.timeline",
+      "path": "/audit/timeline",
+      "pattern": "/timeline",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database",
+      "seedResolution": "Manifest synthetic activity"
     },
     {
-      "id": "state.token.paper",
-      "kind": "state",
-      "label": "Light surface uses the paper token"
+      "id": "route.transaction",
+      "pattern": "/transactions/:id",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database",
+      "seedResolution": "Manifest correlation_id(:acme_4521_close), timeline transaction link"
     },
     {
-      "id": "state.zoom.browser",
-      "kind": "state",
-      "label": "Actual browser-chrome magnification"
+      "id": "route.row",
+      "pattern": "/rows/:table/:record_id",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database",
+      "seedResolution": "AuditChange tickets row in acme_4521_close AuditTransaction, row-history link scalar PK"
     },
     {
-      "id": "state.generated.operator_earned_flows.dc882cbc86",
-      "kind": "state",
-      "label": "Timeline-origin row history preserves committed filters and safe return"
+      "id": "route.drawer",
+      "pattern": "/transactions/:id/history/:table/:record_id",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database",
+      "seedResolution": "Same AuditTransaction and AuditChange as direct row, transaction row-history link"
     },
     {
-      "id": "state.generated.operator_earned_flows.00bf05efd2",
-      "kind": "state",
-      "label": "Timeline-origin row history stays reachable at actual 200% zoom"
+      "id": "route.actor",
+      "path": "/audit/actors/service_account/zendesk-sync",
+      "pattern": "/actors/:kind/:id",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database",
+      "seedResolution": "Manifest.actor_id(:zendesk_sync), ActorRef service_account"
     },
     {
-      "id": "state.generated.operator_earned_flows.768d9c32dd",
-      "kind": "state",
-      "label": "transaction-origin row history returns to the same transaction"
+      "id": "route.coverage",
+      "path": "/audit/coverage",
+      "pattern": "/coverage",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database",
+      "seedResolution": "Demo seed trigger registration"
     },
     {
-      "id": "state.generated.operator_motion.d8a3197e44",
-      "kind": "state",
-      "label": "evidence cards and actor investigation rows do not animate on entry"
+      "id": "route.evidence",
+      "path": "/audit/evidence",
+      "pattern": "/evidence",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database",
+      "seedResolution": "Manifest evidence_subject_ref synthetic snapshots"
     },
     {
-      "id": "state.generated.operator_motion.6e25bfe50a",
-      "kind": "state",
-      "label": "reduced motion preserves keyboard row-history route, dialog, and focus"
+      "id": "route.exports",
+      "path": "/audit/exports",
+      "pattern": "/exports",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database",
+      "seedResolution": "Demo.Seed.Exports completed/pending/failed/expired jobs"
     },
     {
-      "id": "state.generated.operator_motion.a2e77d459a",
-      "kind": "state",
-      "label": "row-history drawer and evidence stay immediate with reduced motion"
+      "id": "route.redaction",
+      "path": "/audit/policy/redaction",
+      "pattern": "/policy/redaction",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database",
+      "seedResolution": "Demo seed redaction policy"
     },
     {
-      "id": "state.generated.operator_motion.06ccfc4380",
-      "kind": "state",
-      "label": "row-history evidence stays immediate across as-of LiveView patches"
+      "id": "route.retention",
+      "path": "/audit/policy/retention",
+      "pattern": "/policy/retention",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database",
+      "seedResolution": "Manifest.evidence_run_id(:offboarded_retention)"
     },
     {
-      "id": "state.generated.operator_route_states.b299bd1b21",
-      "kind": "state",
-      "label": "actor and correlation pivots re-enter Timeline with only their supported filters"
-    },
-    {
-      "id": "state.generated.operator_route_states.f8d8b4b3e4",
-      "kind": "state",
-      "label": "saved search actions stay in bounds at verified 200% browser zoom"
-    },
-    {
-      "id": "state.generated.operator_route_states.77dc216b51",
-      "kind": "state",
-      "label": "saved searches keep canonical sharing, long summaries, and destructive actions reachable"
-    },
-    {
-      "id": "state.generated.operator_route_states.fa57a9f772",
-      "kind": "state",
-      "label": "Timeline pagination appends the next page without changing the applied search URL"
-    },
-    {
-      "id": "control.generated.row_history_component.70f3fafdec",
-      "kind": "control",
-      "label": "row_history_component patch={as_of_path(@history_path, change.captured_at)}>"
-    },
-    {
-      "id": "control.generated.row_history_component.704aeee295",
-      "kind": "control",
-      "label": "row_history_component phx-click=\"retry\""
-    },
-    {
-      "id": "control.generated.timeline_live.f53f1af5d9",
-      "kind": "control",
-      "label": "timeline_live phx-click=\"close-delete-view\""
-    },
-    {
-      "id": "control.generated.timeline_live.d6ba1cec46",
-      "kind": "control",
-      "label": "timeline_live phx-click=\"confirm-delete-view\""
-    },
-    {
-      "id": "control.generated.filters.383d0060f7",
-      "kind": "control",
-      "label": "filters data-tl-copy={@search_url}"
-    },
-    {
-      "id": "control.generated.transaction_live.cb4ff57980",
-      "kind": "control",
-      "label": "transaction_live href={row_history_path}"
-    },
-    {
-      "id": "control.generated.transaction_live.f60668a09f",
-      "kind": "control",
-      "label": "transaction_live phx-click={JS.push_focus() |> JS.patch(row_history_path)}"
-    },
-    {
-      "id": "control.generated.transaction_live.23102906f6",
-      "kind": "control",
-      "label": "transaction_live phx-mounted={JS.focus(to: \"##{@history_focus_return_id}\") |> JS.push(\"clear_history_focus_return\")}"
-    },
-    {
-      "id": "control.generated.overlay.d7969d79ea",
-      "kind": "control",
-      "label": "overlay phx-mounted={@show && show_drawer_for_motion(@id, @motion)}"
-    },
-    {
-      "id": "state.generated.operator_route_states.056362cb4f",
-      "kind": "state",
-      "label": "Clipboard failure shows manual recovery without claiming success"
-    },
-    {
-      "id": "state.generated.operator_route_states.a163a87d6c",
-      "kind": "state",
-      "label": "Clipboard fallback confirms success and restores focus and selection"
-    },
-    {
-      "id": "state.generated.operator_route_states.a80c892492",
-      "kind": "state",
-      "label": "Clipboard success waits for confirmation on direct entry and after patches"
-    },
-    {
-      "id": "state.generated.operator_route_states.453854b3e6",
-      "kind": "state",
-      "label": "Copy feedback fits long URLs and redacted values stay non-copyable"
-    },
-    {
-      "id": "state.evidence.history-navigation",
-      "kind": "state",
-      "label": "Evidence keeps selected subject/reference through latest and proof-history navigation"
-    },
-    {
-      "id": "control.generated.phase241.b25038b380",
-      "kind": "control",
-      "label": "phx-click=\"refresh-policy-inspection\""
-    },
-    {
-      "id": "control.generated.phase241.c05c91e406",
-      "kind": "control",
-      "label": "phx-disable-with=\"Inspecting policy\u2026\""
-    },
-    {
-      "id": "state.generated.phase241.d0edf01594",
-      "kind": "state",
-      "label": "test(\"inspection refresh and native disclosure preserve their outcomes with reduced motion\""
-    },
-    {
-      "id": "state.generated.phase241.4f5bf72ba0",
-      "kind": "state",
-      "label": "test(\"Redaction policy comparison stays safe, keyboard-operable, and responsive\""
-    },
-    {
-      "id": "state.generated.phase241.66ab54c1a0",
-      "kind": "state",
-      "label": "test(\"Redaction inspection distinguishes a missing empty-policy trigger from unreadable deployment\""
-    },
-    {
-      "id": "state.generated.phase241.62aeeb3b13",
-      "kind": "state",
-      "label": "test(`inspection routes retain context and reachable controls in ${theme} at 320, 768, and 1280 CSS px`"
-    },
-    {
-      "id": "state.generated.phase241.0b14f1f8f1",
-      "kind": "state",
-      "label": "test(\"inspection routes preserve exact scope and controls at verified real 200% tab zoom\""
-    },
-    {
-      "id": "state.phase242.export-retention-accessibility",
-      "kind": "state",
-      "label": "keeps export and retention journeys readable across themes, widths, and a live reconnect"
-    },
-    {
-      "id": "state.phase242.retention-reduced-motion",
-      "kind": "state",
-      "label": "retention confirmation remains immediate and usable with reduced motion"
-    },
-    {
-      "id": "state.phase242.timeline-export-journey",
-      "kind": "state",
-      "label": "Timeline export reaches protected download and returns to its committed search"
-    },
-    {
-      "id": "control.phase242.export-status.refresh",
-      "kind": "control",
-      "label": "export-status phx-click=\"refresh_jobs\""
-    },
-    {
-      "id": "control.phase242.retention.refresh",
-      "kind": "control",
-      "label": "retention-history phx-click=\"refresh_runs\""
-    },
-    {
-      "id": "control.phase242.retention.submit",
-      "kind": "control",
-      "label": "retention-history phx-disable-with=\"Starting prune\u2026\""
-    },
-    {
-      "id": "state.phase250.fonts-brand-boundaries",
-      "kind": "state",
-      "label": "Phase250 fonts and brand boundaries"
-    },
-    {
-      "id": "state.phase250.docs-paired-logo",
-      "kind": "state",
-      "label": "loads the paired README artwork and switches the measured sidebar logo with body.dark"
-    },
-    {
-      "id": "state.phase250.docs-favicon",
-      "kind": "state",
-      "label": "keeps the local favicon independent from application body theme"
-    },
-    {
-      "id": "control.phase252.retention.preview-pending",
-      "kind": "control",
-      "label": "retention-history phx-disable-with=\"Generating preview\u2026\""
-    },
-    {
-      "id": "state.phase251.70d4151b61f3",
-      "kind": "state",
-      "label": "operator-earned-flows.spec.ts test(\"Phase251 retained-context recovery\""
-    },
-    {
-      "id": "state.phase251.f9d63f93b851",
-      "kind": "state",
-      "label": "operator-earned-flows.spec.ts test(\"Phase251 standalone snapshot intent\""
-    },
-    {
-      "id": "state.phase251.db46d583c8d9",
-      "kind": "state",
-      "label": "operator-earned-flows.spec.ts test(\"Phase251 transaction snapshot intent\""
-    },
-    {
-      "id": "state.phase251.7c109397825b",
-      "kind": "state",
-      "label": "operator-earned-flows.spec.ts test(\"Phase251 narrow history close control\""
-    },
-    {
-      "id": "state.phase251.8e854774f122",
-      "kind": "state",
-      "label": "operator-timeline-investigation-flow.spec.ts test(\"Phase251 Home and actor lifecycle\""
-    },
-    {
-      "id": "control.phase251.8afd29426bfc",
-      "kind": "control",
-      "label": "row_history_component.ex patch={as_of_path(@history_path, nil)} class=\"tl-button tl-button--secondary\">"
-    },
-    {
-      "id": "state.phase251.0f0f0de6cb7f",
-      "kind": "state",
-      "label": "operator-coverage-readiness.spec.ts test(\"Phase251 Coverage selected snapshot\""
-    },
-    {
-      "id": "state.phase251.a3bae73bd788",
-      "kind": "state",
-      "label": "operator-route-states.spec.ts test(\"Phase251 Timeline and saved-view guards\""
-    },
-    {
-      "id": "state.phase251.330cb3ba8b20",
-      "kind": "state",
-      "label": "operator-route-states.spec.ts test(\"Phase251 Coverage availability boundaries\""
-    },
-    {
-      "id": "state.phase251.255a960ff0c3",
-      "kind": "state",
-      "label": "operator-route-states.spec.ts test(\"Phase251 Redaction current-definition meaning\""
-    },
-    {
-      "id": "state.phase251.b83a7acdcf97",
-      "kind": "state",
-      "label": "operator-route-states.spec.ts test(\"Phase251 Evidence recorded provenance\""
-    },
-    {
-      "id": "state.phase252.retention-no-replay",
-      "kind": "state",
-      "label": "operator-route-states.spec.ts test(\"Phase252 Retention preview requires fresh deliberate confirmation after reconnect\""
-    },
-    {
-      "id": "state.phase253.forced-colors",
-      "kind": "state",
-      "label": "operator-accessibility.spec.ts test(\"Phase253 forced colors preserve focus and operation meaning\""
-    },
-    {
-      "id": "state.phase253.served-headlines",
-      "kind": "state",
-      "label": "operator-accessibility.spec.ts test(\"Phase253 page headlines use served heading font\""
-    },
-    {
-      "id": "state.phase253.host-containment",
-      "kind": "state",
-      "label": "operator-responsive-mobile-first.spec.ts test(\"Phase253 intended host parent contains ordinary and retention jobs\""
+      "id": "route.retention-start",
+      "path": "/audit/policy/retention/new",
+      "pattern": "/policy/retention/new",
+      "role": "seeded-admin",
+      "scope": "isolated-local-demo-database",
+      "seedResolution": "Manifest.evidence_run_id(:offboarded_retention)"
     }
   ]
 }

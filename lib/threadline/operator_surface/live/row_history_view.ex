@@ -5,6 +5,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     use Phoenix.Component
 
     alias Phoenix.LiveView.JS
+    alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
 
@@ -64,93 +65,132 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             Some Timeline filters could not be restored. Return to Timeline to choose filters before continuing.
           </UI.Display.alert>
 
-          <%= if @error do %>
-            <UI.Data.empty_state variant="error" role="alert" icon={:warning} class="tl-row-history-drawer__error">
-              {@error}
-              <:actions :if={@retryable && !@static_preview}>
-                <UI.Actions.button
-                  icon={:refresh}
-                  phx-click="retry"
-                  phx-target={@myself}
-                >
-                  Retry row history
-                </UI.Actions.button>
-              </:actions>
-            </UI.Data.empty_state>
-          <% else %>
-            <div class="tl-subview__content">
-              <section class="tl-subview__panel tl-row-history-drawer__snapshot" aria-label="Snapshot">
-                <%= if @snapshot_invalid? do %>
-                  <UI.Display.alert variant="warning" role="alert">
-                    <p>This snapshot time is invalid.<%= unless @static_preview, do: " Enter a valid date and time, or clear the field to view the latest snapshot." %></p>
-                    <.link
-                      :if={!@static_preview}
-                      patch={as_of_path(@history_path, nil)}
-                      class="tl-button tl-button--secondary"
-                    >
-                      View latest snapshot
-                    </.link>
-                  </UI.Display.alert>
-                <% else %>
-                  <h4 class="tl-subview__panel-title">
-                    Snapshot
-                    <span class="tl-row-history-drawer__snapshot-time">
-                      as of <time datetime={Presentation.exact_time(@as_of_dt)} title={Presentation.exact_time(@as_of_dt)}>{Presentation.human_time(@as_of_dt)}</time>
-                    </span>
-                  </h4>
-                  <.snapshot_result id={@id} result={@snapshot_result} />
-                <% end %>
-              </section>
-
-              <section class="tl-subview__panel" aria-labelledby={"#{@id}-timeline-title"}>
-                <h4 class="tl-subview__panel-title" id={"#{@id}-timeline-title"}>Row timeline</h4>
-                <form
-                  id={"#{@id}-as-of-form"}
-                  phx-change={unless @static_preview, do: "update-as-of"}
-                  phx-target={@myself}
-                  inert={@static_preview}
-                >
-                  <UI.Form.field
-                    id={"#{@id}-as-of"}
-                    type="datetime-local"
-                    name="as_of"
-                    label="View snapshot at"
-                    value={format_dt(@as_of_dt)}
-                    class="tl-toolbar__field"
-                  />
-                </form>
-                <ul :if={@history != []} class="tl-subview__timeline">
-                  <li :for={change <- @history}>
-                    <.link
-                      :if={!@static_preview}
-                      patch={as_of_path(@history_path, change.captured_at)}
-                    >
-                      <span class={[
-                        "tl-change__op",
-                        Presentation.operation_modifier(change.op)
-                      ]}>{Presentation.operation_label(change.op)}</span>
-                      <time class="tl-change__time" datetime={Presentation.exact_time(change.captured_at)} title={Presentation.exact_time(change.captured_at)}>
-                        <%= Presentation.human_time(change.captured_at) %>
-                      </time>
-                    </.link>
-                    <span
-                      :if={@static_preview}
-                    >
-                      <span class={[
-                        "tl-change__op",
-                        Presentation.operation_modifier(change.op)
-                      ]}>{Presentation.operation_label(change.op)}</span>
-                      <time class="tl-change__time" datetime={Presentation.exact_time(change.captured_at)} title={Presentation.exact_time(change.captured_at)}>
-                        <%= Presentation.human_time(change.captured_at) %>
-                      </time>
-                    </span>
-                  </li>
-                </ul>
-              </section>
-            </div>
-          <% end %>
+          <.drawer_body
+            id={@id}
+            error={@error}
+            retryable={@retryable}
+            static_preview={@static_preview}
+            myself={@myself}
+            snapshot_invalid?={@snapshot_invalid?}
+            history_path={@history_path}
+            as_of_dt={@as_of_dt}
+            snapshot_result={@snapshot_result}
+            history={@history}
+          />
         </UI.Overlay.drawer>
       </div>
+      """
+    end
+
+    defp drawer_body(assigns) do
+      ~H"""
+      <%= if @error do %>
+        <UI.Data.empty_state variant="error" role="alert" icon={:warning} class="tl-row-history-drawer__error">
+          {@error}
+          <:actions :if={@retryable && !@static_preview}>
+            <UI.Actions.button
+              icon={:refresh}
+              phx-click="retry"
+              phx-target={@myself}
+            >
+              Retry row history
+            </UI.Actions.button>
+          </:actions>
+        </UI.Data.empty_state>
+      <% else %>
+        <div class="tl-subview__content">
+          <.snapshot_section
+            id={@id}
+            static_preview={@static_preview}
+            snapshot_invalid?={@snapshot_invalid?}
+            history_path={@history_path}
+            as_of_dt={@as_of_dt}
+            snapshot_result={@snapshot_result}
+          />
+          <.timeline_section
+            id={@id}
+            static_preview={@static_preview}
+            myself={@myself}
+            history_path={@history_path}
+            as_of_dt={@as_of_dt}
+            history={@history}
+          />
+        </div>
+      <% end %>
+      """
+    end
+
+    defp snapshot_section(assigns) do
+      ~H"""
+      <section class="tl-subview__panel tl-row-history-drawer__snapshot" aria-label="Snapshot">
+        <%= if @snapshot_invalid? do %>
+          <UI.Display.alert variant="warning" role="alert">
+            <p>This snapshot time is invalid.<%= unless @static_preview, do: " Enter a valid date and time, or clear the field to view the latest snapshot." %></p>
+            <.link
+              :if={!@static_preview}
+              patch={as_of_path(@history_path, nil)}
+              class="tl-button tl-button--secondary"
+            >
+              View latest snapshot
+            </.link>
+          </UI.Display.alert>
+        <% else %>
+          <h4 class="tl-subview__panel-title">
+            Snapshot
+            <span class="tl-row-history-drawer__snapshot-time">
+              as of <time datetime={Presentation.exact_time(@as_of_dt)} title={Presentation.exact_time(@as_of_dt)}>{Presentation.human_time(@as_of_dt)}</time>
+            </span>
+          </h4>
+          <.snapshot_result id={@id} result={@snapshot_result} />
+        <% end %>
+      </section>
+      """
+    end
+
+    defp timeline_section(assigns) do
+      ~H"""
+      <section class="tl-subview__panel" aria-labelledby={"#{@id}-timeline-title"}>
+        <h4 class="tl-subview__panel-title" id={"#{@id}-timeline-title"}>Row timeline</h4>
+        <form
+          id={"#{@id}-as-of-form"}
+          phx-change={unless @static_preview, do: "update-as-of"}
+          phx-target={@myself}
+          inert={@static_preview}
+        >
+          <UI.Form.field
+            id={"#{@id}-as-of"}
+            type="datetime-local"
+            name="as_of"
+            label="View snapshot at"
+            value={format_dt(@as_of_dt)}
+            class="tl-toolbar__field"
+          />
+        </form>
+        <ul :if={@history != []} class="tl-subview__timeline">
+          <li :for={change <- @history}>
+            <.link
+              :if={!@static_preview}
+              patch={as_of_path(@history_path, change.captured_at)}
+            >
+              <.change_label change={change} />
+            </.link>
+            <span :if={@static_preview}>
+              <.change_label change={change} />
+            </span>
+          </li>
+        </ul>
+      </section>
+      """
+    end
+
+    defp change_label(assigns) do
+      ~H"""
+      <span class={["tl-change__op", Presentation.operation_modifier(@change.op)]}>
+        <%= Presentation.operation_label(@change.op) %>
+      </span>
+      <time class="tl-change__time" datetime={Presentation.exact_time(@change.captured_at)} title={Presentation.exact_time(@change.captured_at)}>
+        <%= Presentation.human_time(@change.captured_at) %>
+      </time>
       """
     end
 
@@ -177,7 +217,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
-    defp snapshot_result(assigns = %{result: {:error, :deleted_record}}) do
+    defp snapshot_result(%{result: {:error, :deleted_record}} = assigns) do
       ~H"""
       <UI.Data.empty_state variant="never" class="tl-row-history-drawer__snapshot-note">
         This row snapshot was deleted at the selected time.
@@ -186,7 +226,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
-    defp snapshot_result(assigns = %{result: {:error, :before_audit_horizon}}) do
+    defp snapshot_result(%{result: {:error, :before_audit_horizon}} = assigns) do
       ~H"""
       <UI.Data.empty_state variant="never" class="tl-row-history-drawer__snapshot-note">
         This row snapshot did not exist at the selected time.
@@ -226,7 +266,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       params = if uri.query, do: URI.decode_query(uri.query), else: %{}
 
       origin_query =
-        case Threadline.OperatorSurface.Live.TimelineLive.Helpers.timeline_filter_query(params) do
+        case Helpers.timeline_filter_query(params) do
           {:ok, filter_query} ->
             Enum.join(Enum.reject(["origin=timeline", filter_query], &(&1 == "")), "&")
 

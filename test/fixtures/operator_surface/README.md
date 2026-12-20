@@ -15,6 +15,17 @@ reference evidence, and are excluded by exact filename from `manifest.sha256`.
 Their route/declaration completeness is checked by the operator evidence contracts.
 Other newly tracked files remain subject to the rendered corpus manifest.
 
+After an intentional change to routes, controls, primitives, or browser tests,
+regenerate both files and review the diff with the change:
+
+```bash
+mix run scripts/regenerate_operator_inventory.exs
+```
+
+The script preserves existing item IDs and reasoned exclusions where the
+declaration still exists and assigns deterministic IDs to new declarations. Do
+not hand-edit the JSON to silence a coverage failure.
+
 Maintainers edit the ledger by hand, regenerate `manifest.sha256` from the Git index
 (stage the change first), and review the exact diff before committing. The ledger's
 `entries` and `screenshot_allowlist` feed the stress lab session and
