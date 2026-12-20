@@ -223,7 +223,7 @@ defmodule ThreadlinePhoenixWeb.OperatorSurfaceTest do
       |> get("/audit/evidence")
 
     html = html_response(conn, 200)
-    refute html =~ "Evidence unavailable"
+    refute html =~ "Results aren’t turned on"
   end
 
   test "support user sees unsupported evidence view", %{conn: conn} do
@@ -236,7 +236,7 @@ defmodule ThreadlinePhoenixWeb.OperatorSurfaceTest do
       |> login_via_sigra(user)
       |> get("/audit/evidence")
 
-    assert html_response(conn, 200) =~ "Evidence unavailable"
+    assert html_response(conn, 200) =~ "Results aren’t turned on"
   end
 
   test "support user cannot export from the shared operator surface", %{conn: conn} do

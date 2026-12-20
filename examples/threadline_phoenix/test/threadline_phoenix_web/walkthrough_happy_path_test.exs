@@ -31,7 +31,7 @@ defmodule ThreadlinePhoenixWeb.WalkthroughHappyPathTest do
 
       assert html =~ "RelayDesk"
       assert html =~ "What to click first"
-      assert html =~ "walk-acme-4521-close"
+      assert html =~ "4521"
       assert html =~ "operator surface is mounted"
       assert html =~ "Register"
       assert html =~ "Log in"
@@ -154,7 +154,7 @@ defmodule ThreadlinePhoenixWeb.WalkthroughHappyPathTest do
       assert html =~ "Ready to download"
       assert html =~ "Completed"
       assert html =~ "Failed"
-      assert html =~ "Running"
+      assert html =~ "Processing"
       assert html =~ "Queued"
       assert html =~ "Download export"
       assert html =~ "Export expired"
@@ -244,7 +244,7 @@ defmodule ThreadlinePhoenixWeb.WalkthroughHappyPathTest do
 
         html = html_response(conn, 200)
         assert html =~ "ticket_replies"
-        assert html =~ "DELETE"
+        assert html =~ "Deleted from"
       end)
     end
   end
