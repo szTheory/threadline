@@ -4697,7 +4697,7 @@ test("Phase261 native discovery", async ({ page }, testInfo) => {
     page,
     testInfo,
     buttonStory,
-    "Apply filters",
+    "Apply",
   );
 });
 
