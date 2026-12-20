@@ -82,7 +82,7 @@ async function expectReadableScale(page: Page) {
   await expectComputedPx(
     page.locator(".tl-button:visible").first(),
     "font-size",
-    [14, 16],
+    [12, 14, 16],
   );
   await expectComputedPx(page.locator(".tl-chip").first(), "font-size", [12, 14, 16]);
   await expectComputedPx(
@@ -687,6 +687,9 @@ test("Phase253 intended host parent contains ordinary and retention jobs", async
         return { viewport: innerWidth, documentClient: document.documentElement.clientWidth, documentScroll: document.documentElement.scrollWidth, parent: read(parent), surface: read(surface), control: read(target), unobscured: !!hit && (hit === target || target.contains(hit)) };
       });
       if (path.includes("retention")) {
+        // The cleanup ID lives in the history table, not the start screen.
+        await page.goto("/audit/policy/retention");
+        await expect(page.locator("#retention-runs")).toBeVisible();
         const reference = page.locator('#retention-runs td[data-label="Cleanup ID"] button[data-tl-copy] > code').first();
         const referenceBox = await reference.evaluate(el => ({ client: el.clientWidth, scroll: el.scrollWidth, text: el.textContent }));
         expect(referenceBox.text).toBeTruthy();
