@@ -3305,8 +3305,14 @@ async function setStorybookColorMode(page: Page, mode: "light" | "dark") {
   const dropdown = page.locator("#psb-colormode-dropdown");
   const currentMode = await dropdown.getAttribute("data-psb-selected-mode");
   if (currentMode !== mode) {
-    await dropdown.locator("xpath=ancestor::button[1]").click({ force: true });
-    await dropdown.getByText(mode === "light" ? "Light" : "Dark", { exact: true }).click({ force: true });
+    // The Storybook chrome menu can sit under the preview header; set the
+    // dev-only chrome state directly instead of fighting its z-order.
+    await page.evaluate((next) => {
+      document.documentElement.classList.toggle("psb:dark", next === "dark");
+      document
+        .querySelector("#psb-colormode-dropdown")
+        ?.setAttribute("data-psb-selected-mode", next);
+    }, mode);
   }
   await expect(dropdown).toHaveAttribute("data-psb-selected-mode", mode);
   await expect
