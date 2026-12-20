@@ -807,16 +807,15 @@ test("Clipboard success waits for confirmation on direct entry and after patches
   await phase250FocusByKeyboard(page, copy);
   await page.keyboard.press("Enter");
 
-  const status = copyStatus(copy);
-  await expect(status).toHaveText("Copying…");
-  expect(await copy.evaluate((element) => element.classList.contains("is-copied"))).toBe(false);
+  // Inline copy controls confirm through the toast, and only once the clipboard
+  // write resolves: no pending toast, no copied state before then.
+  await expect(page.locator(".tl-copy-toast")).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__threadlineCopyProbe.calls)).toEqual([
     { value: expected, userActivation: true },
   ]);
 
   await page.evaluate(() => (window as any).__threadlineCopyProbe.resolveNext());
-  await expect(status).toHaveText("Copied.");
-  await expect(copy).toHaveClass(/is-copied/);
+  await expect(page.locator(".tl-copy-toast")).toContainText("Copied to clipboard");
   await expect(copy).toBeFocused();
   expect(await page.evaluate(() => (window as any).__threadlineCopyProbe.fallbackCalls)).toBe(0);
 
@@ -829,11 +828,9 @@ test("Clipboard success waits for confirmation on direct entry and after patches
   const patchedExpected = await patchedCopy.getAttribute("data-tl-copy");
   await phase250FocusByKeyboard(page, patchedCopy);
   await page.keyboard.press("Enter");
-  const patchedStatus = copyStatus(patchedCopy);
-  await expect(patchedStatus).toHaveText("Copying…");
   expect(await page.evaluate(() => (window as any).__threadlineCopyProbe.calls)).toHaveLength(2);
   await page.evaluate(() => (window as any).__threadlineCopyProbe.resolveNext());
-  await expect(patchedStatus).toHaveText("Copied.");
+  await expect(page.locator(".tl-copy-toast")).toContainText("Copied to clipboard");
   await expect(patchedCopy).toBeFocused();
   await expect(page.locator("textarea[data-tl-copy-fallback]")).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__threadlineCopyProbe.calls[1])).toEqual({
@@ -865,15 +862,13 @@ test("Clipboard failure shows manual recovery without claiming success", async (
   await phase250FocusByKeyboard(page, copy);
   await page.keyboard.press("Enter");
 
-  const status = copyStatus(copy);
-  await expect(status).toHaveText("Copy failed. Select the value and copy it manually.");
-  await expect(status).toHaveAttribute("role", "status");
-  await expect(status).toHaveAttribute("aria-live", "polite");
-  await expect(copy).not.toHaveClass(/is-copied/);
+  const failureToast = page.locator(".tl-copy-toast");
+  await expect(failureToast).toContainText("Copy failed. Select the value and copy it manually.");
+  await expect(failureToast.getByRole("alert")).toHaveCount(1);
   await expect(copy).toBeFocused();
   expect(await page.evaluate(() => (window as any).__threadlineCopyProbe.fallbackCalls)).toBe(1);
   await expect(page.locator("textarea[data-tl-copy-fallback]")).toHaveCount(0);
-  await expect(status).not.toContainText(expected ?? "");
+  await expect(failureToast).not.toContainText(expected ?? "");
 });
 
 test("Clipboard fallback confirms success and restores focus and selection", async ({ page }) => {
@@ -891,9 +886,11 @@ test("Clipboard fallback confirms success and restores focus and selection", asy
   await login(page);
   await page.goto("/audit/timeline?correlation_id=walk-acme-4521-close");
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-  const source = page.locator(".tl-ref .tl-secondary-ref").first();
-  await expect(source).toBeVisible();
-  const selected = await source.evaluate((element) => {
+  // Only button copy controls are in the keyboard tab order; the fallback path
+  // confirms through the toast and must leave any active selection untouched.
+  const selectionSource = page.locator("code.tl-secondary-ref").first();
+  await expect(selectionSource).toBeVisible();
+  const selected = await selectionSource.evaluate((element) => {
     const range = document.createRange();
     range.selectNodeContents(element);
     const selection = window.getSelection()!;
@@ -905,14 +902,14 @@ test("Clipboard fallback confirms success and restores focus and selection", asy
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe(selected);
 
-  const copy = source.locator("xpath=..").locator("button[data-tl-copy]").first();
+  const copy = page.locator("button[data-tl-copy]").first();
   await phase250FocusByKeyboard(page, copy);
-  await source.evaluate((element) => {
+  await selectionSource.evaluate((element) => {
     const range = document.createRange(); range.selectNodeContents(element);
     const selection = window.getSelection()!; selection.removeAllRanges(); selection.addRange(range);
   });
   await page.keyboard.press("Enter");
-  await expect(copyStatus(copy)).toHaveText("Copied.");
+  await expect(page.locator(".tl-copy-toast")).toContainText("Copied to clipboard");
   await expect(copy).toBeFocused();
   expect(await page.evaluate(() => (window as any).__threadlineCopyProbe.values)).toEqual([await copy.getAttribute("data-tl-copy")]);
   await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe(selected);
@@ -964,29 +961,21 @@ test("Copy feedback fits long URLs and redacted values stay non-copyable", async
 
   await page.goto("/audit/timeline?correlation_id=walk-acme-4521-close");
   await page.getByTestId("timeline-row").first().getByTestId("transaction-link").click();
-  const reference = page.locator(".tl-ref").filter({ has: page.locator("button[data-tl-copy]") }).first();
-  const referenceCopy = reference.locator("button[data-tl-copy]").first();
+  // Inline references confirm through the toast, which must stay inside the viewport.
+  const referenceCopy = page.locator("button.tl-ref__inline[data-tl-copy]").first();
   await expect(referenceCopy).toBeVisible();
   await phase250FocusByKeyboard(page, referenceCopy);
   await page.keyboard.press("Enter");
-  await expect(copyStatus(referenceCopy)).toHaveText("Copied.");
+  await expect(page.locator(".tl-copy-toast")).toContainText("Copied to clipboard");
   await expectNoHorizontalOverflow(page);
-  const referenceGeometry = await reference.evaluate((element) => {
-    const value = element.querySelector(".tl-secondary-ref")!;
-    const button = element.querySelector("button[data-tl-copy]")!;
-    const status = element.querySelector<HTMLElement>("[data-tl-copy-status]")!;
-    const rect = (node: Element) => node.getBoundingClientRect();
-    const valueRect = rect(value);
-    const buttonRect = rect(button);
-    const statusRect = rect(status);
-    const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  const referenceGeometry = await page.evaluate(() => {
+    const toast = document.querySelector(".tl-copy-toast")!;
+    const rect = toast.getBoundingClientRect();
     return {
-      overlapsValue: overlaps(valueRect, statusRect),
-      overlapsButton: overlaps(buttonRect, statusRect),
-      statusInsideViewport: statusRect.left >= 0 && statusRect.right <= document.documentElement.clientWidth + 1,
+      statusInsideViewport: rect.left >= 0 && rect.right <= document.documentElement.clientWidth + 1,
     };
   });
-  expect(referenceGeometry).toEqual({ overlapsValue: false, overlapsButton: false, statusInsideViewport: true });
+  expect(referenceGeometry).toEqual({ statusInsideViewport: true });
 
   await page.goto("/audit/timeline?table=ticket_replies");
   const redactedUpdate = page
@@ -1013,7 +1002,7 @@ test("Copy feedback fits long URLs and redacted values stay non-copyable", async
   const longIndex = values.indexOf(expectedLongId); expect(longIndex).toBeGreaterThanOrEqual(0);
   const longCopy = page.locator("button[data-tl-copy]").nth(longIndex);
   await phase250FocusByKeyboard(page, longCopy); await page.keyboard.press("Enter");
-  await expect(copyStatus(longCopy)).toHaveText("Copied."); await expect(longCopy).toBeFocused();
+  await expect(page.locator(".tl-copy-toast")).toContainText("Copied to clipboard"); await expect(longCopy).toBeFocused();
   expect(await page.evaluate(() => (window as any).__threadlineLongCopyValues.at(-1))).toBe(expectedLongId);
   await expectNoHorizontalOverflow(page);
 

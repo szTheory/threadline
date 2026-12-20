@@ -1893,7 +1893,12 @@ async function inspectPhase260VariationDocumentation(page: Page, story: (typeof 
   };
 }
 
-async function inspectPhase260Viewport(page: Page, story: (typeof phase260FocusedStories)[number], width: number) {
+async function inspectPhase260Viewport(
+  page: Page,
+  story: (typeof phase260FocusedStories)[number],
+  width: number,
+  isMobile = false,
+) {
   await page.setViewportSize({ width, height: 900 });
   const viewportBounds = await page.locator("#psb-live-container").boundingBox();
   expect(viewportBounds!.x + viewportBounds!.width, "the Storybook workspace reaches the viewport edge").toBeCloseTo(width, 0);
@@ -1926,8 +1931,12 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         const tooltip = variationBlock.locator(`#${interaction.describedBy}`);
         await expect(trigger).toHaveAttribute("aria-describedby", interaction.describedBy);
         await expect(tooltip).toBeHidden();
-        await trigger.hover();
-        await expect(tooltip).toBeVisible();
+        // Touch emulation does not apply CSS :hover; the tooltip is a pointer
+        // affordance, so the mobile project verifies the closed state only.
+        if (!isMobile) {
+          await trigger.hover();
+          await expect(tooltip).toBeVisible();
+        }
       } else if (interaction.kind === "modal" || interaction.kind === "drawer") {
         const layer = variationBlock.locator(
           interaction.kind === "modal" ? ".tl-modal-container" : ".tl-drawer-container",
@@ -2035,8 +2044,13 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       variation.dataTable.rows.length === 0 &&
       !("repeatedLabels" in variation) &&
       width < 1280;
-    if (emptyResponsiveTable || !overlayVisible) await expect(component).toBeAttached();
-    else await expect(semantic).toBeVisible();
+    // A tooltip stays closed on touch: the hover step above is skipped there, so
+    // it is attached but never becomes visible.
+    const tooltipStaysClosedOnTouch =
+      isMobile && "overlayInteraction" in variation && variation.overlayInteraction.kind === "tooltip";
+    if (emptyResponsiveTable || !overlayVisible || tooltipStaysClosedOnTouch) {
+      await expect(component).toBeAttached();
+    } else await expect(semantic).toBeVisible();
     if ("componentId" in variation) await expect(component).toHaveAttribute("id", variation.componentId);
     if ("accordionSections" in variation) {
       const triggers = component.getByRole("button");
@@ -2068,7 +2082,7 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
     if ("overlayInteraction" in variation && variation.overlayInteraction.kind === "tooltip") {
       await expect(component).toHaveAttribute("role", "tooltip");
       await expect(component).toHaveAttribute("id", variation.overlayInteraction.describedBy);
-      await expect(component).toBeVisible();
+      if (!tooltipStaysClosedOnTouch) await expect(component).toBeVisible();
     }
     if ("overlayInteraction" in variation && variation.overlayInteraction.kind === "popover") {
       await expect(component).toHaveAttribute("role", "dialog");
@@ -4944,7 +4958,7 @@ test("rapid clipboard copies replace the toast in place", async ({ page }) => {
 });
 
 for (const story of phase260FocusedStories) {
-  test(`Phase260 focused component ${story.name} (${story.routeKey})`, async ({ page }, testInfo) => {
+  test(`Phase260 focused component ${story.name} (${story.routeKey})`, async ({ page, isMobile }, testInfo) => {
     if (story.variations.some((variation) => "inlineReferenceValue" in variation)) {
       await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     }
@@ -4989,7 +5003,7 @@ for (const story of phase260FocusedStories) {
           if (scroller) scroller.scrollTop = 0;
           window.scrollTo(0, 0);
         });
-        const observation = await inspectPhase260Viewport(page, story, width);
+        const observation = await inspectPhase260Viewport(page, story, width, isMobile);
         const screenshot = await retainEvidence(
           testInfo,
           `${story.routeKey}-${width}-${shellMode}.png`,

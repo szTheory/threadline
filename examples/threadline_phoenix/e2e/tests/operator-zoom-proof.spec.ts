@@ -141,7 +141,7 @@ test("isolated Chromium tab reports real 200% zoom on the operator investigation
       has: page.locator(".tl-change__table").filter({ hasText: /^ticket_replies$/ }),
     });
     await expect(firstChange).toHaveCount(1);
-    const disclosures = page.locator(".tl-transaction details > summary");
+    const disclosures = page.locator("details.tl-full-value > summary");
     await expect(firstChange.locator(".tl-change__heading")).toHaveText("Updated ticket_replies");
     const bodyField = firstChange.locator(".tl-diff__row").filter({
       has: page.locator(".tl-change__field-name").filter({ hasText: /^body$/ }),
@@ -156,7 +156,7 @@ test("isolated Chromium tab reports real 200% zoom on the operator investigation
     const afterBox = (await cells.nth(1).boundingBox())!;
     expect(afterBox.y, "Before/After stack at actual 200% zoom").toBeGreaterThanOrEqual(beforeBox.y + beforeBox.height);
     const transactionControls: [string, import("@playwright/test").Locator][] = [
-      ["Transaction ID copy", page.getByRole("button", { name: "Copy transaction id", exact: true })],
+      ["Transaction ID copy", page.getByRole("button", { name: "Copy transaction ID", exact: true })],
       ["Native full-value disclosure", disclosures.first()],
       ["Transaction row history", firstChange.getByTestId("row-history-link")],
     ];
@@ -231,9 +231,14 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     await visit(`/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(reference)}`);
     const evidenceZoom = await setAndReadTabZoom(context, page);
     expect(evidenceZoom.tabId).toBe(coverageZoom.tabId);
-    await expect(page.locator(".tl-evidence__selection code[data-tl-copy]")).toHaveAttribute("data-tl-copy", reference);
+    // The selected result card carries the copyable run reference.
+    await expect(
+      page.locator(".tl-record-card").first().locator('code[data-tl-copy*="walk-retention-offboarded-co"]'),
+    ).toBeVisible();
+    // The card itself is not focusable; its copyable reference is the reachable control.
     const resultCard = page.locator(".tl-record-card").first();
-    observations.push({ ...await observePage(page, "Results", [["Cleanup result", resultCard]], true), tabZoom: evidenceZoom });
+    const resultReference = resultCard.getByRole("button", { name: "Copy reference", exact: true });
+    observations.push({ ...await observePage(page, "Results", [["Cleanup result", resultReference]], true), tabZoom: evidenceZoom });
 
     await visit("/audit/policy/redaction?schema=public");
     const policyZoom = await setAndReadTabZoom(context, page);
