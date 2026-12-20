@@ -215,8 +215,8 @@ test.describe("operator surface screenshots", () => {
     await capture(page, testInfo, "support-evidence-denied");
 
     await page.goto("/audit/coverage");
-    const coverageAlert = page.locator("#tl-main").first();
-    await expect(coverageAlert.getByRole("heading", { name: "Coverage isn’t turned on" })).toBeVisible();
+    const coverageAlert = page.locator("[role='alert']").first();
+    await expect(coverageAlert.getByRole("heading", { name: "Coverage unavailable" })).toBeVisible();
     await expect(coverageAlert).toContainText("Coverage isn’t turned on");
     await expect(coverageAlert.getByText("mix threadline.health.coverage")).toBeVisible();
     await capture(page, testInfo, "support-coverage-denied");
