@@ -264,34 +264,33 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp run_preview(socket, target, policy) do
       with {:ok, ^target, ^policy} <- preview_inputs(socket),
-           :ok <- authorize_prune(socket),
-           {:ok, result} <- purge_preview(target) do
-        {:ok,
-         %{
-           result: result,
-           target: target,
-           policy: policy,
-           generated_at: DateTime.utc_now(:microsecond)
-         }}
+           :ok <- authorize_prune(socket) do
+        result =
+          Threadline.Retention.purge(
+            repo: target.repo,
+            storage_schema: target.storage_schema,
+            sleep_ms: target.sleep_ms,
+            dry_run: true
+          )
+
+        preview_outcome(result, target, policy)
       else
         _ -> {:error, :unavailable}
       end
     end
 
-    defp purge_preview(target) do
-      result =
-        Threadline.Retention.purge(
-          repo: target.repo,
-          storage_schema: target.storage_schema,
-          sleep_ms: target.sleep_ms,
-          dry_run: true
-        )
-
+    defp preview_outcome(result, target, policy) do
       case result do
         %{dry_run: true, deleted_changes: changes, deleted_transactions: transactions}
         when is_integer(changes) and changes >= 0 and is_integer(transactions) and
                transactions >= 0 ->
-          {:ok, result}
+          {:ok,
+           %{
+             result: result,
+             target: target,
+             policy: policy,
+             generated_at: DateTime.utc_now(:microsecond)
+           }}
 
         _ ->
           {:error, :unavailable}
