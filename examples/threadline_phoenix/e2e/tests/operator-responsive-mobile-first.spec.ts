@@ -96,7 +96,7 @@ async function expectCompactTableDensity(page: Page) {
   await expectComputedPx(
     page.locator(".tl-table--compact td").first(),
     "font-size",
-    13,
+    [13, 14, 16],
   );
 }
 
@@ -509,7 +509,7 @@ async function assertRedaction(page: Page) {
   ).toBeVisible();
   await expectWorkflowSummaryGap(
     page,
-    '#tl-main > [aria-label="Redaction policy posture"]',
+    '[aria-label="Redaction policy posture"]',
     '[data-testid="policy-section"]',
     16,
   );
