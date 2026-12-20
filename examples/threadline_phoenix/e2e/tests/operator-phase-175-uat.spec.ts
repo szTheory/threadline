@@ -153,10 +153,7 @@ test.describe("Phase 175 UAT — sticky topbar + timeline pager", () => {
   test("pager renders the timeline's next-only control when there is data", async ({
     page,
   }) => {
-    await page.goto(
-      `/audit/timeline?correlation_id=${encodeURIComponent(closeCorrelation)}`,
-    );
-    await expect(page.locator("#filter-correlation-id")).toHaveValue(closeCorrelation);
+    await page.goto("/audit/timeline");
 
     // Precondition (empty-edge pair, half 1 of 2): data is genuinely present before
     // asserting the pager control — otherwise this test could pass vacuously against

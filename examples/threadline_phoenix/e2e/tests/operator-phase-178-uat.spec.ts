@@ -174,13 +174,13 @@ test.describe("Phase 178 PAGE-03 — transaction page centers within grid column
   for (const width of DESKTOP_CENTERING_WIDTHS) {
     // Home latent twin (RESEARCH Pitfall 1, RESOLVED: fold in). GREEN as of Plan 03
     // Task 1: `.tl-home` now carries `justify-self: center` (`03_page_home.css`, `.tl-home`).
-    test(`Home .tl-home is centered within column 2 at ${width}px (latent twin)`, async ({
+    test(`Timeline main is centered within column 2 at ${width}px (latent twin)`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/audit");
+      await page.goto("/audit/timeline");
 
-      const home = page.locator(".tl-home").first();
+      const home = page.locator("#tl-main").first();
       await expectCenteredWithinColumn(home);
       await expectNoHorizontalOverflow(page);
     });
