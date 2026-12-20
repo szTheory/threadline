@@ -2,15 +2,15 @@ defmodule Threadline.DepFloorGuardTest do
   @moduledoc """
   D-16 shared-`mix.lock` false-promise guard.
 
-  The CI min lane (Elixir 1.15) resolves the *committed* `mix.lock`, so it proves
+  The CI min lane (Elixir 1.17) resolves the *committed* `mix.lock`, so it proves
   "1.15 compiles + tests green with current deps" — with zero margin. The next
   `mix deps.update` pulling a dependency that floors above 1.15 would silently
-  break the declared 1.15 support and turn the min lane red mid-CI for a reason
+  break the declared 1.17 support and turn the min lane red mid-CI for a reason
   unrelated to Threadline.
 
   This guard fails LOUDLY at the lock instead: it inspects every fetched
   `deps/*/mix.exs` `elixir:` requirement and asserts each still admits 1.15.0.
-  A locked dependency flooring above 1.15 (e.g. `~> 1.16`) fails here, naming the
+  A locked dependency flooring above 1.17 (e.g. `~> 1.18`) fails here, naming the
   offending dep, rather than surfacing as an opaque matrix failure.
 
   Not folded into the async static-parse phase06 contract test: this one reads
@@ -20,9 +20,9 @@ defmodule Threadline.DepFloorGuardTest do
   use ExUnit.Case, async: true
 
   @repo_root File.cwd!()
-  @floor "1.15.0"
+  @floor "1.17.0"
 
-  describe "D-16: no locked dep floors above Elixir 1.15" do
+  describe "D-16: no locked dep floors above Elixir 1.17" do
     test "every deps/*/mix.exs elixir: requirement still admits #{@floor}" do
       mix_files = Path.wildcard(Path.join(@repo_root, "deps/*/mix.exs"))
 
@@ -39,8 +39,8 @@ defmodule Threadline.DepFloorGuardTest do
 
       assert offenders == [],
              "These locked deps floor above Elixir #{@floor} — the min-lane 1.15 support " <>
-               "promise is now false. Fix the lock (pin a 1.15-compatible version) or drop " <>
-               "the 1.15 floor claim:\n" <>
+               "promise is now false. Fix the lock (pin a 1.17-compatible version) or drop " <>
+               "the 1.17 floor claim:\n" <>
                Enum.map_join(offenders, "\n", fn {dep, req} ->
                  "  - #{dep}: elixir #{inspect(req)}"
                end)

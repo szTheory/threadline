@@ -20,7 +20,7 @@ Choose the route that matches the change:
 
 **Requirements:**
 
-- Elixir 1.15+ (the CI current lane runs 1.17.3, pinned in `.tool-versions`)
+- Elixir 1.17+ (the CI current lane runs 1.17.3, pinned in `.tool-versions`)
 - OTP 26+ (the CI current lane runs OTP 27.3.4.15, pinned in `.tool-versions`)
 - PostgreSQL 14+ (PostgreSQL 16 recommended; matches CI and `docker-compose.yml`)
 - Node.js 22 — only for the browser end-to-end lane, which is the last step of
@@ -33,7 +33,7 @@ shells; CI's Node steps request the 22 line). CI reads the Erlang and Elixir pin
 from that file through `erlef/setup-beam` in strict mode, so a CI job and an asdf
 (or mise) shell in a fresh clone run the same BEAM build rather than two versions
 that merely share a major number. The pin names the lane CI runs, not the only version that
-works: the supported floor (Elixir 1.15 / OTP 26) is proven separately by the CI
+works: the supported floor (Elixir 1.17 / OTP 27) is proven separately by the CI
 min lane.
 
 CI also runs a `latest` lane, `Build and test (latest)`, on the newest stable
@@ -46,7 +46,7 @@ is plain `mix test`. The pins are refreshed at each milestone close.
 
 If you work on another supported version, override the pin for your shell
 instead of editing the committed file. With asdf, set `ASDF_ERLANG_VERSION` and
-`ASDF_ELIXIR_VERSION` (for example `ASDF_ELIXIR_VERSION=1.15.8-otp-26`);
+`ASDF_ELIXIR_VERSION` (for example `ASDF_ELIXIR_VERSION=1.17.3-otp-27`);
 `asdf current elixir` then reports the environment variable as the source.
 
 1. Clone the repository.

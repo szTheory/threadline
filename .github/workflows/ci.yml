@@ -616,7 +616,7 @@ jobs:
     # "Build and test (latest)". Keys carried only via `include`
     # (elixir/otp/pg/runner) do NOT append to that suffix, so the static
     # `name:` yields the three documented check names (D-15/D-19, RESEARCH
-    # M1 construction A). Min lane = Elixir 1.15.8 / OTP 26.2.5.21 (exact
+    # M1 construction A). Min lane = Elixir 1.17.3 / OTP 27.3.4.15 (exact
     # floor build, strict) / pg15 on ubuntu-24.04 proving the declared floor;
     # current lane = the committed .tool-versions build, the full payload.
     # Latest lane = the newest stable Elixir/OTP/PostgreSQL, exactly pinned
@@ -637,8 +637,8 @@ jobs:
         lane: [min, current, latest]
         include:
           - lane: min
-            elixir: "1.15.8"
-            otp: "26.2.5.21"
+            elixir: "1.17.3"
+            otp: "27.3.4.15"
             # CI-03 (D-10): min and latest drop `@moduletag :repo_contract` files.
             test-scope: toolchain
             # The PostgreSQL 15 support floor is pinned by test/threadline/ci_topology_contract_test.exs.

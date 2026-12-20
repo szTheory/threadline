@@ -268,8 +268,8 @@ defmodule Threadline.CIWorkflowParityContractTest do
          String.replace(yaml, current_row, current_row <> ~s(            otp: "27.3.4.15"\n))},
         {"min row with neither pins nor version-file",
          yaml
-         |> String.replace(~s(            otp: "26.2.5.21"\n), "")
-         |> String.replace(~s(            elixir: "1.15.8"\n), "")},
+         |> String.replace(~s(            otp: "27.3.4.15"\n), "")
+         |> String.replace(~s(            elixir: "1.17.3"\n), "")},
         {"min runner on the deprecated image",
          String.replace(
            yaml,
@@ -277,9 +277,9 @@ defmodule Threadline.CIWorkflowParityContractTest do
            ~s(            runner: ") <> "ubuntu-" <> "22.04" <> ~s("\n          - lane: current)
          )},
         {"min OTP on a 25 build",
-         String.replace(yaml, ~s(otp: "26.2.5.21"), ~s(otp: "25.3.2.21"))},
+         String.replace(yaml, ~s(otp: "27.3.4.15"), ~s(otp: "26.2.5.21"))},
         {"min Elixir above the declared floor",
-         String.replace(yaml, ~s(elixir: "1.15.8"), ~s(elixir: "1.16.3"))},
+         String.replace(yaml, ~s(elixir: "1.17.3"), ~s(elixir: "1.18.3"))},
         {"a fourth matrix row",
          String.replace(
            yaml,
@@ -298,7 +298,7 @@ defmodule Threadline.CIWorkflowParityContractTest do
 
       refute verify_test_matrix_errors(
                yaml,
-               String.replace(mix_exs, ~s(elixir: "~> 1.15"), ~s(elixir: "~> 1.16")),
+               String.replace(mix_exs, ~s(elixir: "~> 1.17"), ~s(elixir: "~> 1.18")),
                tool_versions
              ) ==
                [],
@@ -3629,12 +3629,12 @@ defmodule Threadline.CIWorkflowParityContractTest do
     elixir_minor = row |> Map.get("elixir", "") |> String.split(".") |> Enum.take(2)
 
     [
-      {row["otp"] == "26.2.5.21", "min row must pin otp: \"26.2.5.21\""},
-      {row["elixir"] == "1.15.8", "min row must pin elixir: \"1.15.8\""},
+      {row["otp"] == "27.3.4.15", "min row must pin otp: \"27.3.4.15\""},
+      {row["elixir"] == "1.17.3", "min row must pin elixir: \"1.17.3\""},
       {row["runner"] == "ubuntu-24.04", "min row must run on ubuntu-24.04"},
       {row["pg"] == "15", "min row must use pg 15"},
       {not Map.has_key?(row, "version-file"), "min row must not set version-file"},
-      {otp_major == "26", "min row OTP major must be 26, got #{inspect(otp_major)}"},
+      {otp_major == "27", "min row OTP major must be 27, got #{inspect(otp_major)}"},
       {floor != nil and elixir_minor == floor,
        "min row Elixir #{inspect(row["elixir"])} must match the mix.exs floor #{inspect(floor)}"}
     ]
@@ -5954,8 +5954,8 @@ defmodule Threadline.CIWorkflowParityContractTest do
             lane: [min, current]
             include:
               - lane: min
-                elixir: "1.15.8"
-                otp: "26.2.5.21"
+                elixir: "1.17.3"
+                otp: "27.3.4.15"
                 pg: "15"
                 runner: "ubuntu-24.04"
               - lane: current

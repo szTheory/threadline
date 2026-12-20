@@ -10,7 +10,7 @@ You are a **maintainer** running the Phase 109 observe-only dry-run. Do not trea
 
 ### Prerequisites
 
-- Elixir ~> 1.15 and matching Erlang/OTP
+- Elixir ~> 1.17 and matching Erlang/OTP
 - PostgreSQL with trigger support, reachable before database tasks
 - Repository cloned; all commands run from **`examples/threadline_phoenix/`**
 
@@ -85,7 +85,7 @@ Run every command from **`examples/threadline_phoenix/`**. PostgreSQL must alrea
 
 **Operator question:** Is the example app compiled with current Hex deps?
 
-**Prerequisites:** Elixir ~> 1.15, Erlang/OTP, clone checked out.
+**Prerequisites:** Elixir ~> 1.17, Erlang/OTP, clone checked out.
 
 **Do:**
 

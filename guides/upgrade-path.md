@@ -71,11 +71,11 @@ Threadline does not claim support for Phoenix, LiveView, HTML, PubSub, or Sigra 
 
 ## Toolchain support policy
 
-The Elixir requirement in `mix.exs` is `~> 1.15`. The `min` lane is the supported floor; `current` and `latest` show versions exercised by CI and are tested-on evidence, not additional support promises.
+The Elixir requirement in `mix.exs` is `~> 1.17`. The `min` lane is the supported floor; `current` and `latest` show versions exercised by CI and are tested-on evidence, not additional support promises.
 
 | Lane | Elixir | OTP | PostgreSQL | Meaning |
 | --- | --- | --- | --- | --- |
-| `min` | `~> 1.15` (CI pin `1.15.8`) | `26.2.5.21` | `15` | Supported floor |
+| `min` | `~> 1.17` (CI pin `1.17.3`) | `27.3.4.15` | `15` | Supported floor |
 | `current` | `1.17.3-otp-27` | `27.3.4.15` | `16` | Tested-on only; not a support promise |
 | `latest` | `1.20.4` | `29.1.1` | `18.6` | Tested-on only; not a support promise |
 
