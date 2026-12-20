@@ -56,6 +56,9 @@ judgment, not repeated mechanical corrections.
 Run these before presenting:
 
 ```bash
+mix format --check-formatted
+mix credo --strict
+mix verify.deps_audit
 mix test test/threadline/operator_surface/copy_contract_test.exs
 mix test test/threadline/operator_surface/style_byte_lock_test.exs
 mix test test/threadline/operator_surface/live/evidence_live_test.exs
@@ -64,12 +67,36 @@ mix test examples/threadline_phoenix/test/threadline_phoenix_web/storybook_stori
 mix test examples/threadline_phoenix/test/threadline_phoenix_web/walkthrough_evidence_test.exs
 ```
 
+When routes, controls, primitives, or browser tests change, regenerate the
+operator evidence fixtures and commit them with the change:
+
+```bash
+mix run scripts/regenerate_operator_inventory.exs
+```
+
 Then capture the screen at 1440×900 and 390×844 in both themes
 (`.claude/skills/impeccable/scripts/impeccable shot <url>`) and look at it.
 
 An intentional CSS change means refreshing the golden in
 `test/fixtures/style/operator_surface.css` and its pins in
 `style_byte_lock_test.exs`, following `test/fixtures/style/README.md`.
+
+## Before calling a branch landable
+
+A green focused suite is not a green branch. Run the full set once the design
+work is done, and fix what it finds before merging:
+
+```bash
+mix format --check-formatted
+mix credo --strict
+mix dialyzer
+mix verify.deps_audit
+mix test
+```
+
+The browser lane (`mix verify.example_browser`, or the PR's E2E checks) is the
+only oracle for its own specs; a locator or timing assumption that the redesign
+invalidated will not fail anywhere else. Do not merge with a red required check.
 
 ## Present the review
 

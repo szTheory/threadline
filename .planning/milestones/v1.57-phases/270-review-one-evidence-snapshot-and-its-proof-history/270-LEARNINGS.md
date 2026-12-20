@@ -11,12 +11,12 @@ counts:
 missing_artifacts:
   - "270-UAT.md"
 design_review_cycle:
-  window: "2026-12-10..2026-12-19"
+  window: "2026-12-10..2026-12-20"
   counts:
-    decisions: 6
-    lessons: 5
+    decisions: 8
+    lessons: 6
     patterns: 4
-    surprises: 3
+    surprises: 4
   sources: "branch gsd/v1.54-handoff commits 542b6a4f..5199f8ac; PR #113"
   checklist: ".planning/conventions/operator-ui-review-checklist.md"
 ---
@@ -325,3 +325,35 @@ low-contrast description text.
 
 **Impact:** Chrome and preview must be styled as separate surfaces.
 **Source:** fde1f55d, a0eda3cb
+
+### A green focused suite is not a green branch
+
+Clearing the design review exposed independent debt in the full suite, Credo,
+Dialyzer, the source-size and evidence contracts, the dependency audit, and the
+browser lane. Each was invisible while only focused suites ran.
+
+**Impact:** Run the full verification set before calling a UI branch landable;
+the browser lane is the only oracle for its own specs.
+**Source:** abb8e5d1, 8a0084dc, 0cf967a4
+
+## Branch landing decisions
+
+### Raise the support floor to Elixir 1.17 / OTP 27
+
+The patched `ex_aws`/`ex_aws_s3` releases that clear the blocking advisories
+(SSRF, header injection, credential exfiltration) require Elixir 1.17. Pinning
+the older versions would re-introduce those fixes, so the floor and its CI min
+lane moved together and the change is marked breaking.
+
+**Rationale:** Security fixes win over the older support floor; suppressing the
+advisories would leave S3 adopters exposed.
+**Source:** 961ae694, `mix.exs`, `guides/upgrade-path.md`
+
+### Regenerate the evidence inventory instead of hand-editing it
+
+The route/control completeness fixtures drift with every intentional surface
+change. `scripts/regenerate_operator_inventory.exs` rebuilds them from source,
+preserving IDs and reasoned exclusions, and the fixtures README documents it.
+
+**Rationale:** Hand-editing 400+ anchors is error-prone and hides what changed.
+**Source:** abb8e5d1, `test/fixtures/operator_surface/README.md`
