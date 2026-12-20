@@ -919,11 +919,13 @@ jobs:
     runs-on: ubuntu-24.04
     # Per-leg budget (247 D-07c, D-16 style: step < job), from the CI-01 means in
     # 247-OBSERVATION.md "CI-02 split design inputs": slowest projected leg step
-    # 365 s, worst-case 389 s. Step 9 min = 540 s (1.48x projected, 1.39x worst
-    # case); job 12 min = 720 s >= 540 s step + 62 s setup + ~60 s upload margin
-    # (662 s). If a leg step goes above 450 s, raise to 10 / 13 rather than let
-    # the timeout become the flake.
-    timeout-minutes: 12
+    # 365 s, worst-case 389 s. Those means were measured while five catalog
+    # failures tripped `maxFailures` and aborted the run early; a fully green
+    # suite executes every catalog, representative and focused-component test.
+    # The 2026-12-20 run hit the old 540 s step cap at test ~158/177 of the
+    # Storybook spec alone, so the budget now covers a complete green leg.
+    # Step 20 min; job 24 min = step + setup + upload margin.
+    timeout-minutes: 24
     env:
       DB_HOST: localhost
       DB_PORT: 5432
@@ -1045,7 +1047,7 @@ jobs:
       # `maxFailures: 5` now applies per leg: each leg aborts after its own 5th
       # failure, so a fully red run can retain up to 10 traces across both legs.
       - name: Run example Playwright suite
-        timeout-minutes: 9
+        timeout-minutes: 20
         env:
           THREADLINE_ZOOM_ACCEPT: "1"
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/operator-ci-executed-${{ matrix.project }}-${{ github.run_id }}.json
