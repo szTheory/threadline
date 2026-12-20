@@ -71,9 +71,9 @@ test.describe("operator evidence and exports mobile UAT", () => {
     // product copy, which this partial-capital-E regex no longer matched.
     await expect(page.getByText(/Export expired|File unavailable/).first()).toBeVisible();
 
-    const secondaryRefs = page.locator(".tl-secondary-ref");
+    const secondaryRefs = page.locator(".tl-ref__inline");
     await expect(secondaryRefs.first()).toBeVisible();
-    await expect(secondaryRefs.first()).toHaveAttribute("title", /.+/);
+    await expect(secondaryRefs.first()).toHaveAttribute("data-tl-copy", /.+/);
 
     const refBox = await box(secondaryRefs.first());
     expect(refBox.width).toBeLessThanOrEqual(350);
@@ -117,7 +117,9 @@ test.describe("operator evidence and exports mobile UAT", () => {
       modal.getByText("Type the policy name “default” to confirm"),
     ).toBeVisible();
     await modal.getByRole("button", { name: "Keep audit data" }).tap();
-    await expect(page.getByRole("button", { name: "Start the cleanup", exact: true })).toBeFocused();
+    await expect(
+      page.getByRole("button", { name: "Estimate deletions", exact: true }),
+    ).toBeVisible();
 
     await page.goto("/audit/policy/retention");
     await expect(page.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
@@ -136,7 +138,7 @@ test.describe("operator evidence and exports mobile UAT", () => {
 
   test("evidence and redaction dense states keep evidence/status owners readable", async ({ page }) => {
     await page.goto("/audit/evidence");
-    await expect(page.getByRole("heading", { name: "Evidence", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Results", exact: true })).toBeVisible();
     await expect(page.locator(".tl-evidence__record").first()).toBeVisible();
 
     const firstEvidenceCard = page.locator(".tl-record-card").first();

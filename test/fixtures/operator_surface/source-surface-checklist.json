@@ -3585,6 +3585,19 @@
     {
       "anchors": [
         {
+          "anchor": "test(`Timeline main is centered within column 2 at ${width}px (latent twin)`",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-phase-178-uat.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-phase-178-uat.b26274c4bd",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "test(\"Evidence review stays keyboard-operable at 320 CSS pixels in both themes\"",
           "kind": "state",
           "occurrence": 1,
@@ -4516,19 +4529,6 @@
       ],
       "exclusion": "",
       "id": "state.probe.2d9f1b000df3",
-      "kind": "state"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "test(`Home .tl-home is centered within column 2 at ${width}px (latent twin)`",
-          "kind": "state",
-          "occurrence": 1,
-          "path": "examples/threadline_phoenix/e2e/tests/operator-phase-178-uat.spec.ts"
-        }
-      ],
-      "exclusion": "",
-      "id": "state.probe.2fe19d525dbc",
       "kind": "state"
     },
     {

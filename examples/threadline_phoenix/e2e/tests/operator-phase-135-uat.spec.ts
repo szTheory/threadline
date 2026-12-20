@@ -54,7 +54,7 @@ test.describe("operator surface - Phase 135 automated UAT", () => {
     await expect(rows.filter({ hasText: "zendesk-sync" }).first()).toBeVisible();
     await expect(rows.filter({ hasText: "oban-retention-purge" }).first()).toBeVisible();
     await expect(rows.filter({ hasText: "trigger-backfill" }).first()).toBeVisible();
-    await expect(rows.filter({ hasText: "Actor unknown" }).first()).toBeVisible();
+    await expect(rows.filter({ hasText: "Unknown" }).first()).toBeVisible();
   });
 
   test("reply-edit transaction renders before/after diff with redacted internal note", async ({
