@@ -618,7 +618,7 @@ for (const viewport of viewports) {
       await expectReadableScale(page);
       await expectPageGutter(
         page,
-        viewport.name === "phone" ? 8 : viewport.width < 1280 ? [14, 16] : 16,
+        viewport.name === "phone" ? 8 : viewport.width < 1280 ? 12 : 16,
       );
       await expectNoHorizontalOverflow(page);
 
@@ -643,7 +643,7 @@ for (const viewport of viewports) {
       await expectCompactTableDensity(page);
       await expectPageGutter(
         page,
-        viewport.name === "phone" ? 8 : viewport.width < 1280 ? [14, 16] : 16,
+        viewport.name === "phone" ? 8 : viewport.width < 1280 ? 12 : 16,
       );
       await expectNoHorizontalOverflow(page);
     });
