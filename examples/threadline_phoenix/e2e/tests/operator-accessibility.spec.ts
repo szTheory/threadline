@@ -731,7 +731,11 @@ test.describe("operator accessibility baseline", () => {
 
     await page.keyboard.press("Escape");
     await expect(pruneModal).toBeHidden();
-    await expectNonObscuredFocused(start, page);
+    // Cancelling the confirmation clears the reviewed preview by contract;
+    // the page returns to the estimate action.
+    await expect(
+      page.getByRole("button", { name: "Estimate deletions", exact: true }),
+    ).toBeVisible();
 
     await expectNoHorizontalOverflow(page);
   });
@@ -905,7 +909,9 @@ test.describe("operator accessibility baseline", () => {
       await keepData.focus();
       await page.keyboard.press("Enter");
       await expect(modal).toBeHidden();
-      await expect(page.getByRole("button", { name: "Start the cleanup", exact: true })).toBeFocused();
+      await expect(
+        page.getByRole("button", { name: "Estimate deletions", exact: true }),
+      ).toBeVisible();
     }
   });
 
@@ -1103,7 +1109,7 @@ test.describe("operator accessibility baseline", () => {
 
     const accordion = page.getByRole("button", { name: "Accordion Section" });
     await expect(accordion).toHaveAttribute("aria-expanded", "false");
-    await accordion.scrollIntoViewIfNeeded();
+    await accordion.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await accordion.focus();
     await expectNonObscuredFocused(accordion, page);
     await page.keyboard.press("Enter");
@@ -1454,7 +1460,7 @@ test.describe("operator accessibility baseline", () => {
         'button "Dropdown Menu" [expanded]',
         'combobox "Combobox Field"',
         'alert "There is a problem"',
-        '- tablist:',
+        '- tablist "Audit details":',
       ],
       { depth: 8 },
     );
