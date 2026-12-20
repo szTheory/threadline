@@ -371,6 +371,7 @@
     font-size: var(--tl-font-size-sm);
     line-height: var(--tl-line-body);
     overflow-wrap: anywhere;
+    transform-origin: top left;
   }
 
   .tl-tooltip-trigger {

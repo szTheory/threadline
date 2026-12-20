@@ -31,6 +31,8 @@ The retention tables lower the shared table minimum width from 720px to 40rem, s
 
 Evidence gives each saved result its own raised surface with a header action and a Recorded / Recorded by / Reference fact list. The page and navigation use Results language, the proven verdict chip is gone, the per-result history link and its CSS are gone, and the old claim/provenance note block was removed because it read as an unexplained caveat dump. Empty states now opt into the shared flush modifier instead of per-screen margin overrides. A missing saved result and an unavailable capability share one page-level state (icon, title, body, optional command block) instead of an empty-state card; the not-found page keeps only the breadcrumb.
 
+Popovers and dropdown menus now grow from their top-left anchor (`transform-origin: top left`) instead of the default center, so the reveal reads as attached to its trigger.
+
 ## Updating
 
 Only an intentional change to the rendered CSS may update this file. Phase 239 changed decorative Home card kickers from accent styling to neutral tokens, as required by the approved UI contract. That historical responsive follow-up retained the 32px Home lead on mobile, wrapped long active-filter values in a compact rectangular treatment, and kept Timeline fact cards at two columns on tablet before restoring three columns on wide desktop. The current Phase251 heading change supersedes that historical 32px exception. Phase 240 keeps row-history and investigation evidence immediate and puts clipboard status in normal flow so success and recovery messages do not cover values or controls.
