@@ -606,7 +606,7 @@ test.describe("operator earned-flow browser UAT", () => {
     const selectedRow = page.getByTestId("timeline-row")
       .filter({ hasText: rowTable });
     await expect(selectedRow).toHaveCount(1);
-    await expect(selectedRow).toContainText("Inserted into");
+    await expect(selectedRow).toContainText("INSERT");
     const eventTime = await selectedRow.locator("time").getAttribute("datetime");
     expect(eventTime).not.toBeNull();
     expect(new Date(eventTime!).toISOString()).toBe("2026-05-26T14:30:00.000Z");

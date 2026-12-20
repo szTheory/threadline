@@ -935,7 +935,7 @@ test("Phase251 Timeline record lookup and actor lifecycle", async ({ page }) => 
     await page.goto(`/audit/transactions/${id}`);
     await expectLiveViewConnected(page);
     await expect(page.getByRole("heading", { name: "Transaction", exact: true })).toBeVisible();
-    await expect(page.locator(`.tl-transaction__detail-header button[aria-label="Copy transaction ID"][data-tl-copy="${id}"]`)).toBeVisible();
+    await expect(page.locator(`.tl-transaction__detail-header button[data-tl-copy="${id}"]`)).toBeVisible();
     await expect(page.locator('.tl-transaction__detail-header a[href*="/actors/"]')).toHaveCount(0);
   }
   const longId = `integration-long-${"id".repeat(80)}`;

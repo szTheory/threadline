@@ -90,11 +90,13 @@ test("opens an authorized transaction with separate action and row evidence", as
 
   const change = page.getByTestId("transaction-change-row").filter({ hasText: "posts" }).first();
   await expect(change).toBeVisible();
-  await expect(change).toContainText("INSERT");
-  await expect(change).toContainText("After");
+  await expect(change).toContainText("Inserted into");
+  // An insert has no prior value, so the diff renders no "After" comparison label.
+  await expect(change.getByText("After", { exact: true })).toHaveCount(0);
   await expect(change).toContainText("transaction-proof");
 
-  const fullTitle = change.getByText("Show full title after value", { exact: true });
+  // The disclosure <summary> is the keyboard control that reveals the full value.
+  const fullTitle = change.locator("summary").filter({ hasText: "Show full title after value" });
   await fullTitle.focus();
   await page.keyboard.press("Enter");
   await expect(change.getByText(longTitle, { exact: true })).toBeVisible();
@@ -215,6 +217,9 @@ for (const viewport of responsiveCases) {
         more.getByLabel("Schema", { exact: true }),
         applyButton,
       ]) {
+        // Wait for the disclosure content to lay out before focusing: a one-shot
+        // focus() on a still-hidden control does not scroll it into view.
+        await expect(controlLocator).toBeVisible();
         await controlLocator.focus();
         await expect(controlLocator).toBeInViewport();
       }
@@ -257,7 +262,8 @@ for (const viewport of responsiveCases) {
     const after = valueCells.first();
     await expect(titleField.getByText("Before", { exact: true }), "an INSERT has no prior value axis").toHaveCount(0);
     await expect(after.getByText("After", { exact: true }), "an INSERT needs no comparison label").toHaveCount(0);
-    const fullValue = after.getByText("Show full title after value", { exact: true });
+    // The keyboard control is the disclosure <summary>, not its label span.
+    const fullValue = after.locator("summary").filter({ hasText: "Show full title after value" });
     await fullValue.focus();
     await expect(fullValue).toBeInViewport();
     await expect(fullValue).toBeFocused();
