@@ -842,13 +842,15 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       |> Enum.map(&List.last/1)
       |> Enum.sort()
 
+    # The guide links the focused catalog, i.e. every component the backend still
+    # serves — archived stories stay loadable by URL but must not be advertised.
     expected_links =
-      for category <- ~w(actions display page),
-          story <- Path.wildcard(Path.join("storybook/components/#{category}", "*.story.exs")) do
-        story
-        |> String.replace_prefix("storybook", "/dev/storybook")
-        |> String.replace_suffix(".story.exs", "")
-      end
+      ThreadlinePhoenixWeb.Storybook.leaves()
+      |> Enum.map(& &1.path)
+      |> Enum.filter(
+        &String.starts_with?(&1, ~w(/components/actions /components/display /components/page))
+      )
+      |> Enum.map(&("/dev/storybook" <> &1))
       |> Enum.sort()
 
     assert links == expected_links
@@ -917,9 +919,16 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert form_doc =~ "fixture provenance"
     assert form_doc =~ "static component examples do not submit or validate host form data"
 
-    for component <-
-          ~w(label help error input field error_summary field_group radio switch combobox) do
-      assert form_doc =~ "/dev/storybook/components/forms/#{component}"
+    focused_form_links =
+      ThreadlinePhoenixWeb.Storybook.leaves()
+      |> Enum.map(& &1.path)
+      |> Enum.filter(&String.starts_with?(&1, "/components/forms/"))
+
+    assert focused_form_links != []
+
+    for component <- focused_form_links do
+      assert form_doc =~ "/dev/storybook#{component}"
+      assert form_guide =~ ~s(href="/dev/storybook#{component}")
     end
 
     assert form_guide =~ "data-storybook-guide"
@@ -1350,8 +1359,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           {:long_content, "modal-story-single-long-content-title",
            "modal-story-single-long-content-description", "storybook-prune-confirm-long",
            "The first return label expired"},
-          {:confirmation_error, "modal-story-single-error-title",
-           "modal-story-single-error-description", "storybook-prune-confirm-error",
+          {:confirmation_error, "modal-story-single-confirmation-error-title",
+           "modal-story-single-confirmation-error-description", "storybook-prune-confirm-error",
            "The confirmation does not match"}
         ],
         "Prune records permanently"

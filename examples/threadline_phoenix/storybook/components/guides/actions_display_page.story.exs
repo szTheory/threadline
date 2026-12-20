@@ -42,7 +42,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
     - [Pager](/dev/storybook/components/page/pager)
     - [Toolbar](/dev/storybook/components/page/toolbar)
     - [Detail Header](/dev/storybook/components/page/detail_header)
-    - [Tabs](/dev/storybook/components/page/tabs)
     - [Segmented Control](/dev/storybook/components/page/segmented_control)
 
     Storybook documentation only. Static component previews do not establish mounted host routing or behavior.
@@ -76,7 +75,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
         <li><a href="/dev/storybook/components/page/pager">Pager</a></li>
         <li><a href="/dev/storybook/components/page/toolbar">Toolbar</a></li>
         <li><a href="/dev/storybook/components/page/detail_header">Detail Header</a></li>
-        <li><a href="/dev/storybook/components/page/tabs">Tabs</a></li>
         <li><a href="/dev/storybook/components/page/segmented_control">Segmented Control</a></li>
       </ul>
     </nav>

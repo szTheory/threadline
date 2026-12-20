@@ -93,7 +93,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory do
         },
         slots: [
           modal_slots(
-            "error",
+            "confirmation-error",
             long_id,
             "This action cannot be undone.",
             "confirmation_error"

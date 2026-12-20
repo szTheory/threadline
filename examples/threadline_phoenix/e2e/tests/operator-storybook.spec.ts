@@ -45,7 +45,7 @@ const longDataTableRow = {
 };
 const statusTableRows = [
   { key: "status-1", status: "success", cells: ["Coverage", "Passed", "18"] },
-  { key: "status-2", status: "warning", cells: ["Retention", "Review", "2"] },
+  { key: "status-2", status: "warning", cells: ["Audit cleanup", "Review", "2"] },
   { key: "status-3", status: "danger", cells: ["Redaction", "Failed", "1"] },
 ];
 const captureState =
@@ -114,7 +114,7 @@ const coverageStoryPath = `/dev/storybook/${storybookRouteForSourcePath(
 )}`;
 
 const representativeStories = [
-  { category: "button", path: "/dev/storybook/components/actions/button", marker: "Apply filters" },
+  { category: "button", path: "/dev/storybook/components/actions/button", marker: "Apply" },
   { category: "form", path: "/dev/storybook/components/guides/forms", marker: "Form component guide" },
   { category: "overlay", path: "/dev/storybook/components/overlays/modal", marker: "Open standard dialog" },
   { category: "drawer", path: "/dev/storybook/components/overlays/drawer", marker: "Open audit filters" },
@@ -123,12 +123,12 @@ const representativeStories = [
   { category: "row history drawer", path: storybookRouteForSourceRef("catalog-row-history-drawer"), marker: "Row history: ticket_replies" },
   { category: "data display", path: "/dev/storybook/components/guides/data_display", marker: "Data Display component guide" },
   { category: "data table", path: "/dev/storybook/components/data/data_table", marker: "status: closed" },
-  { category: "data panel", path: "/dev/storybook/components/data/data_panel", marker: "No audit changes yet" },
+  { category: "data panel", path: "/dev/storybook/components/data/data_panel", marker: "ticket.reopened" },
   { category: "disclosures", path: "/dev/storybook/components/guides/overlays", marker: "Overlay component directory" },
   {
     category: "transaction excerpt",
     path: "/dev/storybook/screens/transactions/acme_4521_excerpt",
-    marker: "Audit Transaction",
+    marker: "Acme ticket #4521",
   },
   {
     category: "Export screen ordinary state",
@@ -138,12 +138,12 @@ const representativeStories = [
   {
     category: "Retention screen ordinary state",
     path: storybookRouteForSourceRef("catalog-retention-screen-ordinary"),
-    marker: "Estimated audit changes to delete",
+    marker: "Recent cleanups",
   },
   {
     category: "Acme investigation flow",
     path: storybookRouteForSourceRef("catalog-acme-4521-investigation-flow"),
-    marker: "Storybook documentation only.",
+    marker: "Start in RelayDesk",
   },
   {
     category: "Coverage readiness",
@@ -151,11 +151,16 @@ const representativeStories = [
     marker: "Coverage for public",
   },
 ];
+// Guides render a native `[data-storybook-guide]` document and no product preview.
 const documentationOnlyStoryPaths = new Set([
   "/dev/storybook/components/guides/actions_display_page",
   "/dev/storybook/components/guides/forms",
   "/dev/storybook/components/guides/data_display",
   "/dev/storybook/components/guides/overlays",
+]);
+// User-flow stories are native walkthrough documents that embed product previews
+// per step, so their prose marker lives outside any `.threadline-ui` root.
+const userFlowStoryPaths = new Set([
   storybookRouteForSourceRef("catalog-acme-4521-investigation-flow"),
 ]);
 
@@ -176,7 +181,7 @@ let phase260FocusedStories = [
     variations: [
       { id: "zero", componentId: "stat-tile-story-single-zero", role: "generic", name: "", text: "Failures 0", state: "ordinary successful run", fixture: "ordinary retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "one", componentId: "stat-tile-story-single-one", role: "generic", name: "", text: "Failures 1", state: "one failed run", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
-      { id: "many", componentId: "stat-tile-story-single-many", role: "generic", name: "", text: "Rows reported deleted 18,356", state: "sum of available deletion counts", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "many", componentId: "stat-tile-story-single-many", role: "generic", name: "", text: "Rows reported deleted 22,854", state: "sum of available deletion counts", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "long_label", componentId: "stat-tile-story-single-long-label", role: "generic", name: "", text: "Rows reported deleted 9,999,999,999", state: "large count with long label", fixture: "long Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
     ],
   },
@@ -293,7 +298,7 @@ let phase260FocusedStories = [
     fixtureDetails: "a link to the Storybook Retention screen with a failed run",
     limitation: "The link stays within Storybook.",
     variations: [
-      { id: "retention_runs", componentId: "link-story-single-retention-runs", role: "link", name: "Review retention runs", text: "Review retention runs", href: "/dev/storybook/screens/retention/many", state: "links to recorded Retention outcomes", fixture: "Retention fixture with a failed run" },
+      { id: "retention_runs", componentId: "link-story-single-retention-runs", role: "link", name: "See recent cleanups", text: "See recent cleanups", href: "/dev/storybook/screens/retention/many", state: "links to recorded cleanup outcomes", fixture: "Retention fixture with a failed run" },
     ],
   },
   {
@@ -330,6 +335,8 @@ let phase260FocusedStories = [
       { id: "warning", componentId: "alert-story-single-warning", role: "status", name: "", text: "Truncated to first 10,000 rows. Use mix threadline.export --max-rows N for the full window.", state: "warning alert with role=status", fixture: "stable operator label", modifierClass: "tl-alert--warning", elementTag: "DIV" },
       { id: "success", componentId: "alert-story-single-success", role: "status", name: "", text: "Export queued. You can follow its status here.", state: "success alert with role=status", fixture: "stable operator label", modifierClass: "tl-alert--success", elementTag: "DIV" },
       { id: "error", componentId: "alert-story-single-error", role: "alert", name: "", text: "Export history could not be loaded. Your saved jobs are unchanged; try refreshing this page.", state: "error alert with role=alert", fixture: "stable operator label", modifierClass: "tl-alert--error", elementTag: "DIV" },
+      { id: "with_action", componentId: "alert-story-single-with-action", role: "status", name: "", text: "The latest cleanup failed Rows it already deleted stay deleted. The next cleanup (May 27, 1:00 PM UTC) continues from there. Start a cleanup", state: "warning alert with a titled message and one next step", fixture: "stable operator label", modifierClass: "tl-alert--warning", elementTag: "DIV" },
+      { id: "error_with_action", componentId: "alert-story-single-error-with-action", role: "alert", name: "", text: "Export history couldn’t load Your saved jobs are unchanged. Try again", state: "error alert with a titled message and a retry action", fixture: "stable operator label", modifierClass: "tl-alert--error", elementTag: "DIV" },
       { id: "long_text", componentId: "alert-story-single-long-text", role: "status", name: "", text: "Table filter `東京_support_ticket_delivery_attempts_archive` is not audited. Select an audited table or clear the table filter. Audited tables: ticket_replies, tickets", state: "long Unicode table name", fixture: "Timeline unknown-table message", modifierClass: "tl-alert--info", elementTag: "DIV" },
     ],
   },
@@ -682,7 +689,7 @@ let phase260FocusedStories = [
       { id: "populated", componentId: "data-panel-story-single-populated-region-ok", role: "generic", name: "", state: "populated region and pager", fixture: "fixed key/value data and pagination_boundary", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["ticket.reopened", "maya.chen@replydock.example"], dataPanel: { state: "ok", hasData: true, hasPager: true } },
       { id: "loading", componentId: "data-panel-story-single-loading-region-loading", role: "generic", name: "", state: "loading with status and busy semantics", fixture: "loading state with a supplied but hidden data slot", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["Loading audit changes…"], dataPanel: { state: "loading", hasData: false, hasPager: false, busy: true } },
       { id: "empty", componentId: "data-panel-story-single-empty-region-empty", role: "generic", name: "", state: "first-run empty state", fixture: "empty state with a supplied but hidden data slot", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["No audit changes yet", "Audit changes appear after captured database transactions."], dataPanel: { state: "empty", hasData: false, hasPager: false } },
-      { id: "error", componentId: "data-panel-story-single-error-region-error", role: "generic", name: "", state: "failed load alert", fixture: "error state with a supplied but hidden data slot", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["Could not load audit data", "Retry, then check logs."], dataPanel: { state: "error", hasData: false, hasPager: false, alert: true } },
+      { id: "error", componentId: "data-panel-story-single-error-region-error", role: "generic", name: "", state: "failed load alert", fixture: "error state with a supplied but hidden data slot", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["Could not load audit data", "Retry. If it fails again, check your application's logs."], dataPanel: { state: "error", hasData: false, hasPager: false, alert: true } },
       { id: "stale", componentId: "data-panel-story-single-stale-region-ok", role: "generic", name: "", state: "stale timestamp with last-known data still visible", fixture: "stale.as_of plus fixed data and pagination boundary", modifierClass: "tl-data-panel__region", elementTag: "DIV", textIncludes: ["ticket.reopened", "maya.chen@replydock.example"], dataPanel: { state: "ok", hasData: true, hasPager: true, stale: "Could not refresh - showing last known audit data from 2026-06-27 01:12:00Z. Retry." } },
       { id: "no_data", componentId: "data-panel-story-single-no-data-region-no_data", role: "generic", name: "", state: "no matching changes", fixture: "filtered result set", modifierClass: "tl-data-panel__region", elementTag: "DIV", dataPanel: { state: "no_data", hasData: false, hasPager: false } },
       { id: "permission", componentId: "data-panel-story-single-permission-region-permission", role: "generic", name: "", state: "permission denied", fixture: "unauthorized data", modifierClass: "tl-data-panel__region", elementTag: "DIV", dataPanel: { state: "permission", hasData: false, hasPager: false } },
@@ -732,8 +739,8 @@ let phase260FocusedStories = [
     fixtureDetails: "existing Audit Action, Audit Change, and Actor tabs with a matching panel for each control",
     limitation: "Selection is a rendered state; these static examples do not establish mounted navigation or keyboard focus.",
     variations: [
-      { id: "default", componentId: "tabs-story-single-default", role: "tablist", name: "Audit navigation", textIncludes: ["Audit Action", "Audit Change", "Actor"], state: "Audit Action selected", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-tabs", elementTag: "DIV", tabSemantics: [{ label: "Audit Action", id: "storybook-tab-action", controls: "storybook-panel-action", selected: true, panelText: "The first return label expired before the customer could print it. Maya Chen reopened ticket #4521 and requested a replacement from the carrier." }, { label: "Audit Change", id: "storybook-tab-change", controls: "storybook-panel-change", selected: false, panelText: "The recorded row changes belong to this Audit Transaction." }, { label: "Actor", id: "storybook-tab-actor", controls: "storybook-panel-actor", selected: false, panelText: "The support operator initiated this action." }] },
-      { id: "alternate_selected", componentId: "tabs-story-single-alternate-selected", role: "tablist", name: "Audit navigation", textIncludes: ["Audit Action", "Audit Change", "Actor"], state: "Audit Change selected", fixture: "fixed audit change panel context", modifierClass: "tl-tabs", elementTag: "DIV", tabSemantics: [{ label: "Audit Action", id: "storybook-tab-action-alternate", controls: "storybook-panel-action-alternate", selected: false, panelText: "Audit Action details." }, { label: "Audit Change", id: "storybook-tab-change-alternate", controls: "storybook-panel-change-alternate", selected: true, panelText: "The selected panel shows recorded row changes." }, { label: "Actor", id: "storybook-tab-actor-alternate", controls: "storybook-panel-actor-alternate", selected: false, panelText: "The support operator initiated this action." }] },
+      { id: "default", componentId: "tabs-story-single-default", role: "tablist", name: "Audit navigation", textIncludes: ["Audit Action", "Audit Change", "Actor"], state: "Audit Action selected", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-tabs", elementTag: "DIV", tabSemantics: [{ label: "Audit Action", id: "storybook-tab-action", controls: "storybook-panel-action", selected: true, panelText: "The first return label expired before the customer could print it. Maya Chen reopened ticket #4521 and requested a replacement from the carrier." }, { label: "Audit Change", id: "storybook-tab-change", controls: "storybook-panel-change", selected: false, panelText: "The recorded row changes belong to this Audit Transaction." }, { label: "Actor", id: "storybook-tab-actor", controls: "storybook-panel-actor", selected: false, panelText: "A support person initiated this action." }] },
+      { id: "alternate_selected", componentId: "tabs-story-single-alternate-selected", role: "tablist", name: "Audit navigation", textIncludes: ["Audit Action", "Audit Change", "Actor"], state: "Audit Change selected", fixture: "fixed audit change panel context", modifierClass: "tl-tabs", elementTag: "DIV", tabSemantics: [{ label: "Audit Action", id: "storybook-tab-action-alternate", controls: "storybook-panel-action-alternate", selected: false, panelText: "Audit Action details." }, { label: "Audit Change", id: "storybook-tab-change-alternate", controls: "storybook-panel-change-alternate", selected: true, panelText: "The selected panel shows recorded row changes." }, { label: "Actor", id: "storybook-tab-actor-alternate", controls: "storybook-panel-actor-alternate", selected: false, panelText: "A support person initiated this action." }] },
       { id: "long_labels", componentId: "tabs-story-single-long-labels", role: "tablist", name: "Audit navigation", textIncludes: ["Audit Action context", "Audit Change history", "Actor and request context"], state: "long actor and request tab selected", fixture: "fixed long labels with matching panel context", modifierClass: "tl-tabs", elementTag: "DIV", tabSemantics: [{ label: "Audit Action context", id: "storybook-tab-action-long", controls: "storybook-panel-action-long", selected: false, panelText: "Audit Action context." }, { label: "Audit Change history", id: "storybook-tab-change-long", controls: "storybook-panel-change-long", selected: false, panelText: "Audit Change history." }, { label: "Actor and request context", id: "storybook-tab-actor-long", controls: "storybook-panel-actor-long", selected: true, panelText: "The selected panel shows the actor and request context." }] },
     ],
   },
@@ -961,7 +968,12 @@ const dataTablePanelChecks = [
     selector: "#data-panel-story-single-error-region-error",
     text: "Could not load audit data",
   },
-  { id: "data-panel-story-single-stale", selector: "#data-panel-story-single-stale", text: "Could not refresh" },
+  {
+    id: "data-panel-story-single-stale-region-ok",
+    selector: "#data-panel-story-single-stale-region-ok",
+    // The stale notice renders above the region; the region keeps last-known data.
+    text: "ticket.reopened",
+  },
 ];
 async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => {
@@ -972,8 +984,11 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
+// Both preview wrappers render a `.threadline-ui` root: `threadline_preview`
+// (component stories) and `operator_screen` (whole screens). Match the root, not
+// the wrapper attribute, so either boundary satisfies the representative checks.
 async function expectThreadlinePreview(page: Page, marker: string) {
-  const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
+  const preview = page.locator(".threadline-ui[data-tl-theme]").first();
 
   await expect(preview).toBeVisible();
   await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system|storybook)$/);
@@ -999,6 +1014,12 @@ async function expectRepresentativeStory(
     return;
   }
 
+  if (userFlowStoryPaths.has(story.path)) {
+    await expect(page.locator(".psb-user-flow").first()).toContainText(story.marker);
+    await expectNoHorizontalOverflow(page);
+    return;
+  }
+
   await expectThreadlinePreview(page, story.marker);
 }
 
@@ -1011,11 +1032,17 @@ async function expectResponsiveRepresentativeStory(
     return;
   }
 
+  if (userFlowStoryPaths.has(story.path)) {
+    await expect(page.locator(".psb-user-flow").first()).toContainText(story.marker);
+    await expectNoHorizontalOverflow(page);
+    return;
+  }
+
   // PhoenixStorybook can hide an individual product preview in its compact shell.
   // Component-owned cases verify the rendered variation; this smoke checks that
   // the story remains present and the Storybook document fits the viewport.
   await expect(page.getByRole("heading").first()).toBeVisible();
-  expect(await page.locator('[data-threadline-storybook-preview="true"]').count()).toBeGreaterThan(0);
+  expect(await page.locator(".threadline-ui[data-tl-theme]").count()).toBeGreaterThan(0);
   await expectNoHorizontalOverflow(page);
 }
 
@@ -2363,7 +2390,9 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
         exact: true,
       });
       await expect(group).toHaveAttribute("id", variation.componentId);
-      await expect(group.locator("legend")).toHaveText(variation.fieldGroupLegend);
+      // The group nests date-range fieldsets whose screen-reader legends are
+      // also <legend> elements; the group's own legend is its first child.
+      await expect(group.locator("legend").first()).toHaveText(variation.fieldGroupLegend);
       await expect(group.getByLabel("Request or job ID", { exact: true })).toHaveValue("req_4521_reply_and_close");
       const table = group.getByRole("combobox", { name: "Table", exact: true });
       const listId = `${variation.componentId}-audited-tables`;
@@ -2375,10 +2404,10 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       expect(options).toEqual(["ticket_replies", "tickets"]);
       const from = group.getByLabel("From (UTC)", { exact: true });
       const to = group.getByLabel("To (UTC)", { exact: true });
-      await expect(from).toHaveValue("2026-05-26T00:00");
-      await expect(from).toHaveAttribute("max", "2026-05-28T00:00");
-      await expect(to).toHaveValue("2026-05-28T00:00");
-      await expect(to).toHaveAttribute("min", "2026-05-26T00:00");
+      await expect(from).toHaveValue("2026-05-26T14:00");
+      await expect(from).toHaveAttribute("max", "2026-05-26T15:00");
+      await expect(to).toHaveValue("2026-05-26T15:00");
+      await expect(to).toHaveAttribute("min", "2026-05-26T14:00");
     }
     if ("radioOptions" in variation) {
       await expect(component).toHaveAttribute("aria-label", variation.name);
@@ -2572,7 +2601,9 @@ async function inspectPhase260Viewport(page: Page, story: (typeof phase260Focuse
       expect(box!.height).toBeLessThanOrEqual(variation.maxDimension);
     }
     if ("href" in variation) {
-      expect(variation.href, `${variation.id} stays a local fragment`).toMatch(/^#/);
+      // Links either stay inside the preview as a fragment or point at another
+      // Storybook story; the catalog never links off the documentation app.
+      expect(variation.href, `${variation.id} stays inside Storybook`).toMatch(/^(#|\/dev\/storybook\/)/);
       await expect(component).toHaveAttribute("href", variation.href);
     }
     if ("disabled" in variation && variation.disabled) await expect(semantic).toBeDisabled();
@@ -2760,7 +2791,9 @@ async function measureVisibleStoryContent(page: Page) {
       };
     };
     const targets = roots.flatMap((root) =>
-      Array.from(root.querySelectorAll<HTMLElement>(selector)).map((element) => {
+      Array.from(root.querySelectorAll<HTMLElement>(selector))
+        .filter((element) => !element.closest(".tl-sr-only"))
+        .map((element) => {
         const style = getComputedStyle(element);
         const range = document.createRange();
         range.selectNodeContents(element);
@@ -2780,6 +2813,11 @@ async function measureVisibleStoryContent(page: Page) {
           ancestor = ancestor.parentElement
         ) {
           const ancestorStyle = getComputedStyle(ancestor);
+          // Deliberate truncation is not unintentional clipping: reference IDs
+          // render an abbreviated form (copyable in full) inside a clipped box.
+          if (ancestorStyle.textOverflow === "ellipsis" || ancestor.classList.contains("tl-secondary-ref")) {
+            continue;
+          }
           const clipsX = isClip(ancestorStyle.overflowX);
           const clipsY = ["clip", "hidden"].includes(ancestorStyle.overflowY);
           if (!clipsX && !clipsY) continue;
@@ -3922,7 +3960,7 @@ async function collectReportedStoryScenario(
       const docBody = page.locator("[data-storybook-guide]").first();
       const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/forms/"]');
       await expect(page.locator(".threadline-ui"), "native form guide has no Threadline product preview").toHaveCount(0);
-      await expect(ownerLinks, "form guide links directly to each focused form component").toHaveCount(10);
+      await expect(ownerLinks, "form guide links directly to each focused form component").toHaveCount(8);
       const hrefs = await ownerLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
       expect(new Set(hrefs).size, "form guide links must resolve to unique owners").toBe(hrefs.length);
       for (const href of hrefs) expect(href).toMatch(/^\/dev\/storybook\/components\/forms\//);
@@ -3969,7 +4007,7 @@ async function collectReportedStoryScenario(
     }
     case storybookRouteForSourceRef("catalog-retention-screen-ordinary"): {
       const preview = page.locator(".threadline-ui[data-tl-theme]").first();
-      await expect(preview).toContainText("Estimated audit changes to delete");
+      await expect(preview).toContainText("Recent cleanups");
       await expect(preview).toContainText("Completed");
       scenario = {
         productContent: await preview.innerText(),
@@ -4006,7 +4044,7 @@ async function collectReportedStoryScenario(
       const preview = page.locator(".threadline-ui[data-tl-theme]").first();
       const modalContainer = page.locator(".tl-modal-container");
       const dialog = page.getByRole("dialog");
-      const trigger = preview.getByRole("button", { name: "Review prune confirmation", exact: true });
+      const trigger = preview.getByRole("button", { name: "Open standard dialog", exact: true });
       await page.setViewportSize({ width: 1280, height: 900 });
       const shellScreenshot = await retainEvidence(
         testInfo,
@@ -4057,7 +4095,8 @@ async function collectReportedStoryScenario(
         url: page.url(),
       };
       await expect(dialog.locator("h2")).toHaveText("Prune retention window permanently?");
-      await expect(dialog.locator("#storybook-prune-confirm")).toHaveValue("default");
+      // The confirmation starts empty: the operator must type the word themselves.
+      await expect(dialog.locator("#storybook-prune-confirm")).toHaveValue("");
       if (evidenceTarget.phase === "259" && evidenceTarget.state === "before") {
         await expect(dialog).toContainText(
           "Type default exactly. This static preview documents focus and keyboard expectations only.",
@@ -4734,7 +4773,10 @@ for (const story of phase261CatalogStories) {
   });
 }
 
-test("primitive folder names open their component directories", async ({ page }) => {
+test("primitive folder names open their component directories", async ({ page, isMobile }) => {
+  // The native sidebar is `hidden lg:block`; folder links only exist in the
+  // desktop layout. The desktop project covers this affordance.
+  test.skip(isMobile, "The Storybook sidebar folder links are desktop-only.");
   await page.goto("/dev/storybook/components/actions/button");
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const sidebar = page.locator("#psb-sidebar nav");
@@ -4752,7 +4794,8 @@ test("primitive folder names open their component directories", async ({ page })
       links.map((link) => link.getAttribute("href")),
     );
     expect(hrefs.every((href) => href?.startsWith(`${path}/`))).toBe(true);
-    const archivedNames = ["data_panel", "stale_banner", "combobox", "error_summary", "radio", "switch", "tabs"];
+    // Mirrors `@archived_catalog_paths` in lib/threadline_phoenix_web/storybook.ex.
+    const archivedNames = ["data_panel", "stale_banner", "combobox", "error_summary", "field", "label", "radio", "switch", "tabs"];
     expect(hrefs.some((href) => archivedNames.some((name) => href?.endsWith(`/${name}`)))).toBe(false);
     await expect(directory.locator(".threadline-ui")).toHaveCount(0);
   }
@@ -5024,7 +5067,7 @@ test("Phase261 focused component guide (components/guides/actions_display_page)"
   const documentation = await inspectPageStoryDocumentation(page, storyPath);
   const docBody = page.locator("[data-storybook-guide]").first();
   const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/"]');
-  await expect(ownerLinks).toHaveCount(23);
+  await expect(ownerLinks).toHaveCount(24);
   const hrefs = await ownerLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
   expect(new Set(hrefs).size, "component guide links must be unique").toBe(hrefs.length);
   for (const href of hrefs) {
@@ -5291,14 +5334,7 @@ for (const story of representativeStories) {
           assertServingIdentity(identity);
         }
 
-        if (isDocumentationOnlyStory(story.path)) {
-          await expectNativeStorybookDocumentation(page, story.marker);
-        } else {
-          const preview = page.locator('[data-threadline-storybook-preview="true"]').first();
-          await preview.waitFor({ state: "visible" });
-          await expect(preview).toHaveAttribute("data-tl-theme", /^(dark|light|system|storybook)$/);
-          await expect(preview).toContainText(story.marker);
-        }
+        await expectRepresentativeStory(page, story);
         let contentArtifact: string;
         if (isDocumentationOnlyStory(story.path)) {
           const documentationEvidence = {
