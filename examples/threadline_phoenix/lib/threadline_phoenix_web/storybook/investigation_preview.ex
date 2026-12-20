@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.InvestigationPreview do
 
   import ThreadlinePhoenixWeb.Storybook.Wrapper
 
-  alias Threadline.OperatorSurface.{Presentation, UI}
+  alias Threadline.OperatorSurface.UI
   alias Threadline.OperatorSurface.Live.TransactionLive
   alias Threadline.OperatorSurface.Live.TimelineLive.{Changes, Filters, Helpers, RecordLookup}
   alias ThreadlinePhoenix.Demo.Manifest

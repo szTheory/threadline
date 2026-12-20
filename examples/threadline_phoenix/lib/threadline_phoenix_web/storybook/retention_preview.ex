@@ -21,8 +21,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
       <%= if @scene.scene == :denied do %>
         <UnsupportedView.unsupported_view
           descriptor={Unsupported.descriptor(:retention_unavailable)}
-          base_path="/audit"
-          static_preview
         />
       <% else %>
         <Components.retention_page

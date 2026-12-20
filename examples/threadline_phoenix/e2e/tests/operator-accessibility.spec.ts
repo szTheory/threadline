@@ -322,9 +322,14 @@ test.describe("operator accessibility baseline", () => {
           `/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(reference)}&mode=history`,
         );
         await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-        const scope = page.locator(".tl-evidence__workflow-summary");
-        await expect(scope.locator("code[data-tl-copy]")).toHaveAttribute("data-tl-copy", reference);
-        await expect(page.locator(".tl-record-card").first()).toBeVisible();
+        const selectedCard = page.locator(".tl-record-card").filter({
+          has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]'),
+        });
+        await expect(selectedCard).toHaveCount(1);
+        await expect(selectedCard.locator("code[data-tl-copy]").first()).toHaveAttribute(
+          "data-tl-copy",
+          reference,
+        );
         await expectNoHorizontalOverflow(page);
 
         await page.goto("/audit/policy/redaction?schema=public");
@@ -629,8 +634,9 @@ test.describe("operator accessibility baseline", () => {
   }) => {
     await page.goto("/audit/timeline");
 
+    const filters = page.locator("#timeline-filters");
     for (const label of ["Table", "Actor kind", "Actor ID", "From (UTC)", "To (UTC)"]) {
-      await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+      await expect(filters.getByLabel(label, { exact: true })).toBeVisible();
     }
 
     await expect(
@@ -644,7 +650,7 @@ test.describe("operator accessibility baseline", () => {
     expect(timelineText).not.toMatch(/\bEXPLAIN\b/);
     expect(timelineText).not.toMatch(/\bPACKAGE\b/);
 
-    const actorFilter = page.getByLabel("Actor ID", { exact: true });
+    const actorFilter = filters.getByLabel("Actor ID", { exact: true });
     await actorFilter.focus();
     await expectNonObscuredFocused(actorFilter, page);
 
@@ -796,13 +802,20 @@ test.describe("operator accessibility baseline", () => {
       const root = page.locator("[data-phx-main]");
       await expect(root).toHaveClass(/phx-connected/);
       const exportContext = page.getByTestId("timeline-export-context");
-      await expect(exportContext).toContainText(longCorrelation);
+      // Long values render truncated; the full value lives in data-tl-copy.
+      await expect(exportContext.locator("code[data-tl-copy]").first()).toHaveAttribute(
+        "data-tl-copy",
+        longCorrelation,
+      );
       await expect(page.getByTestId("export-jobs")).toBeVisible();
       const queue = page.getByRole("button", { name: "Queue Timeline export", exact: true });
       for (const width of [320, 375, 768, 1280]) {
         await page.setViewportSize({ width, height: 900 });
         await expect(page.locator(".threadline-ui").first()).toHaveAttribute("data-tl-theme", theme.toLowerCase());
-        await expect(exportContext).toContainText(longCorrelation);
+        await expect(exportContext.locator("code[data-tl-copy]").first()).toHaveAttribute(
+          "data-tl-copy",
+          longCorrelation,
+        );
         const target = await queue.boundingBox();
         expect(target, `Queue target exists at ${width}px`).toBeTruthy();
         expect(target!.width, `Queue target width at ${width}px`).toBeGreaterThanOrEqual(40);
