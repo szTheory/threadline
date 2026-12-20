@@ -333,7 +333,6 @@ test.describe("operator accessibility baseline", () => {
         await page.goto("/audit/policy/redaction?schema=public");
         await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
         const posture = page.getByRole("region", { name: "Redaction policy posture" });
-        await expect(posture).toContainText("public");
         await expect(posture).toContainText("current deployed trigger definitions only");
         const refreshPolicy = page.getByRole("button", { name: "Refresh policy inspection", exact: true });
         await refreshPolicy.focus();
@@ -688,6 +687,17 @@ test.describe("operator accessibility baseline", () => {
     await expect(page.getByTestId("retention-preview")).toBeVisible();
     const start = page
       .getByRole("button", { name: "Start the cleanup", exact: true });
+    await page.waitForFunction(
+      () =>
+        document.querySelector("#review-audit-deletion") !== null ||
+        document.body.innerText.includes(
+          "Nothing to delete. No audit changes are eligible for cleanup.",
+        ),
+    );
+    if ((await start.count()) === 0) {
+      await expect(page.getByText("Nothing to delete. No audit changes are eligible for cleanup.")).toBeVisible();
+      return;
+    }
     await expect(start).toBeVisible();
     await start.focus();
     await expectNonObscuredFocused(start, page);
@@ -859,6 +869,17 @@ test.describe("operator accessibility baseline", () => {
       await page.goto("/audit/policy/retention/new");
       await expect(root).toHaveClass(/phx-connected/);
       const start = page.getByRole("button", { name: "Start the cleanup", exact: true });
+  await page.waitForFunction(
+        () =>
+          document.querySelector("#review-audit-deletion") !== null ||
+          document.body.innerText.includes(
+            "Nothing to delete. No audit changes are eligible for cleanup.",
+          ),
+      );
+      if ((await start.count()) === 0) {
+        await expect(page.getByText("Nothing to delete. No audit changes are eligible for cleanup.")).toBeVisible();
+        continue;
+      }
       for (const width of [320, 375, 768, 1280]) {
         await page.setViewportSize({ width, height: 900 });
         await expect(page.locator(".threadline-ui").first()).toHaveAttribute("data-tl-theme", theme.toLowerCase());

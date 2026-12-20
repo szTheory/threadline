@@ -105,6 +105,7 @@ defmodule ThreadlinePhoenixWeb.SigraAuthFlowTest do
 
   test "support home exposes scoped operator links only", %{conn: conn} do
     user = user_fixture(email: "support-flow-#{System.unique_integer()}@example.com")
+
     org =
       %Organization{
         id: ThreadlinePhoenix.Demo.Manifest.org_id(:acme),
@@ -112,6 +113,7 @@ defmodule ThreadlinePhoenixWeb.SigraAuthFlowTest do
         name: "Acme"
       }
       |> Repo.insert!()
+
     membership_fixture(org, user_id: to_string(user.id), role: "support")
 
     conn =
