@@ -86,7 +86,7 @@ async function expectReadableScale(page: Page) {
   );
   await expectComputedPx(page.locator(".tl-chip").first(), "font-size", [12, 14, 16]);
   await expectComputedPx(
-    page.locator(".tl-toolbar__field").first(),
+    page.locator(".tl-toolbar__field:visible").first(),
     "font-size",
     [12, 14, 16],
   );

@@ -155,7 +155,7 @@ test.describe("operator surface screenshots", () => {
     //     row (actor_live.ex:156, rendered `<dt>Kind</dt><dd>user</dd>` by
     //     `UI.kv`, ui.ex:441-450) rather than a loose page-wide text regex.
     const actorRef = page
-      .locator(`.tl-secondary-ref[title=${JSON.stringify(leavingAgentId)}]`)
+      .locator(`.tl-secondary-ref[data-tl-copy=${JSON.stringify(`user/${leavingAgentId}`)}]`)
       .first();
     await expect(actorRef).toBeVisible();
     const kindRow = page.locator(".tl-kv__row", {
