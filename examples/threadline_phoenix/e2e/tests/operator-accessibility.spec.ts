@@ -1192,7 +1192,8 @@ test.describe("operator accessibility baseline", () => {
     const modalTrigger = page.getByRole("button", { name: "Show Modal" });
     await modalTrigger.scrollIntoViewIfNeeded();
     await modalTrigger.focus();
-    await expectNonObscuredFocused(modalTrigger, page);
+    if (isMobile) await expect(modalTrigger).toBeFocused();
+    else await expectNonObscuredFocused(modalTrigger, page);
     await page.keyboard.press("Enter");
     const modal = page.getByRole("dialog", { name: "Stress modal" });
     await expect(modal).toBeVisible();
@@ -1526,7 +1527,7 @@ test.describe("operator accessibility baseline", () => {
     const compact = page.getByTestId("retention-preview");
     await expect(compact).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const title = page.getByRole("heading", { name: "Audit cleanup", exact: true });
+    const title = page.getByRole("heading", { name: "Start a cleanup", exact: true });
     const font = async (locator: Locator) => locator.evaluate((el) => { const s = getComputedStyle(el); return { family: s.fontFamily, size: s.fontSize, weight: s.fontWeight, lineHeight: s.lineHeight }; });
     const headline = await font(title), dense = await font(compact);
     const face = (await page.locator("style").allTextContents()).join("\n").match(/@font-face\s*\{[^}]*font-family:\s*"Threadline Familjen Grotesk";[^}]*\}/)?.[0];

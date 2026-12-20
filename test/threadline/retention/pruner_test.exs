@@ -116,6 +116,13 @@ defmodule Threadline.Retention.PrunerTest do
       timeout: 10_000
     )
 
+    # The worker coalesces a manual trigger while the scheduled run is active;
+    # wait for it to finish before asking for the second, manual run.
+    assert_eventually(
+      fn -> Repo.all(RetentionRun, repo_opts()) |> Enum.all?(&(&1.status == "completed")) end,
+      timeout: 10_000
+    )
+
     assert :ok = Pruner.trigger()
 
     assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 2 end,

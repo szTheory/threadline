@@ -181,7 +181,9 @@ async function measureMountedContentAtWidths(
         const isClipping = (value: string) =>
           ["auto", "clip", "hidden", "scroll"].includes(value);
         const targets = args.selectors.flatMap((selector) =>
-          Array.from(root.querySelectorAll<HTMLElement>(selector)).map((element) => {
+          Array.from(root.querySelectorAll<HTMLElement>(selector))
+            .filter((element) => element.getClientRects().length > 0)
+            .map((element) => {
             const bounds = element.getBoundingClientRect();
             const style = getComputedStyle(element);
             const range = document.createRange();
