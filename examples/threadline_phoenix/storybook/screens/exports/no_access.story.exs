@@ -3,7 +3,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Exports.NoAccessStory do
 
   import ThreadlinePhoenixWeb.Storybook.Wrapper
   alias Threadline.OperatorSurface.UI
-  alias Threadline.OperatorSurface.Live.ExportStatusLive.Components
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
   def doc do

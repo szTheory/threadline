@@ -1,7 +1,7 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Screens.Timeline.SearchUnavailableStory do
   use PhoenixStorybook.Story, :page
 
-  alias ThreadlinePhoenixWeb.Storybook.{Fixtures, InvestigationPreview}
+  alias ThreadlinePhoenixWeb.Storybook.InvestigationPreview
 
   def doc do
     "The audit store is temporarily unavailable while support looks up a ticket closure."

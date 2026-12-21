@@ -1,7 +1,6 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.CarrierScanStory do
   use PhoenixStorybook.Story, :page
 
-  import ThreadlinePhoenixWeb.Storybook.Wrapper
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, InvestigationPreview}
 
   def doc do

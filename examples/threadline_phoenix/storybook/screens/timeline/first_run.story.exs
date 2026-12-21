@@ -1,7 +1,7 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Screens.Timeline.FirstRunStory do
   use PhoenixStorybook.Story, :page
 
-  alias ThreadlinePhoenixWeb.Storybook.{Fixtures, InvestigationPreview}
+  alias ThreadlinePhoenixWeb.Storybook.InvestigationPreview
 
   def doc do
     "Timeline before any audit change has been captured."

@@ -4,7 +4,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Exports.ReadOnlySupportViewStor
   import ThreadlinePhoenixWeb.Storybook.Wrapper
   alias Threadline.OperatorSurface.UI
   alias Threadline.OperatorSurface.Live.ExportStatusLive.Components
-  alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
   def doc do
     "Export history in a read-only support view."

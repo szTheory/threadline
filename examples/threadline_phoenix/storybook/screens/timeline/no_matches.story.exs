@@ -1,7 +1,7 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Screens.Timeline.NoMatchesStory do
   use PhoenixStorybook.Story, :page
 
-  alias ThreadlinePhoenixWeb.Storybook.{Fixtures, InvestigationPreview}
+  alias ThreadlinePhoenixWeb.Storybook.InvestigationPreview
 
   def doc do
     "A search for a ticket escalation that was never recorded."
