@@ -658,15 +658,3 @@ html.psb.psb\:dark .psb-state-nav button[aria-current="true"] {
   background: #4F8CFF;
   color: #0B1220;
 }
-
-/* A static preview says so once, above the frame, instead of disabling every
-   control inside it. */
-.psb-static-preview-note {
-  margin: 0 0 0.75rem;
-  font-size: 0.875rem;
-  color: #6B7280;
-}
-
-html.psb.psb\:dark .psb-static-preview-note {
-  color: #9CA3AF;
-}

@@ -165,24 +165,9 @@ function installFlowSteps() {
   }
 }
 
-// A static preview declares itself; the catalog says so once, above the frame,
-// so no control inside has to look disabled to explain it.
-function installStaticPreviewNotes() {
-  for (const preview of document.querySelectorAll('[data-threadline-static-preview="true"]')) {
-    const host = preview.parentElement;
-    if (!host || host.querySelector(":scope > .psb-static-preview-note")) continue;
-
-    const note = document.createElement("p");
-    note.className = "psb-static-preview-note";
-    note.textContent = "Static preview — controls show this state but don’t run.";
-    host.insertBefore(note, preview);
-  }
-}
-
 function installStorybookChrome() {
   installStateNav();
   installFlowSteps();
-  installStaticPreviewNotes();
 }
 
 installStorybookChrome();

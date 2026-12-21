@@ -2867,10 +2867,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ ~s|href="#investigation-step-timeline"|
     assert html =~ "Read-only support access"
     refute html =~ "Time window"
-    # A static preview keeps Apply enabled-looking and says it is static; only
-    # controls that are genuinely disabled in that state render disabled.
+    # A static preview keeps Apply enabled-looking; only controls that are
+    # genuinely disabled in that state render disabled.
     assert Regex.match?(~r/<button\b(?![^>]*\bdisabled)[^>]*>\s*Apply\s*<\/button>/s, html)
-    assert html =~ "Static preview — this button doesn’t run a search."
+    refute html =~ "Static preview"
     assert html =~ ~s|data-threadline-static-preview="true"|
 
     assert html =~ ~r/<details[^>]*tl-timeline-more-filters[^>]*\bopen\b/
