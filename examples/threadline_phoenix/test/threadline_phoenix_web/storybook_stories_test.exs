@@ -2929,13 +2929,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   test "Phase266 Redaction ordinary story renders production inspection from a deterministic fixture" do
-    story_path = "screens/redaction/ordinary.story.exs"
+    story_path = "screens/redaction/policy_matches.story.exs"
 
     assert File.regular?(Path.join(@storybook_root, story_path)),
            "expected the curated ordinary Redaction story at #{story_path}"
 
     story_source = story_file!(story_path)
-    story = ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory
+    story = ThreadlinePhoenixWeb.Storybook.Screens.Redaction.PolicyMatchesStory
     Code.ensure_loaded!(story)
 
     fixture = apply(ThreadlinePhoenixWeb.Storybook.Fixtures, :redaction_inspection, [:ordinary])
@@ -3027,9 +3027,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     for {id, path, locator} <- [
           {
-            "source-redaction-screen-ordinary",
-            "examples/threadline_phoenix/storybook/screens/redaction/ordinary.story.exs",
-            "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.OrdinaryStory"
+            "source-redaction-screen-policy-matches",
+            "examples/threadline_phoenix/storybook/screens/redaction/policy_matches.story.exs",
+            "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.PolicyMatchesStory"
           },
           {
             "source-redaction-fixture-ordinary",
@@ -3192,7 +3192,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     for story_route <- [
-          "/dev/storybook/screens/redaction/ordinary",
+          "/dev/storybook/screens/redaction/policy_matches",
           "/dev/storybook/sections/redaction_inspection#drift",
           "/dev/storybook/sections/redaction_inspection#partial",
           "/dev/storybook/sections/redaction_inspection#no_policy",

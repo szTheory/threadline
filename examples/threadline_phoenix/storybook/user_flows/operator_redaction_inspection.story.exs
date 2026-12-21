@@ -18,7 +18,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorRedactionInspectionSt
     Audience: authorized administrator.
 
     Fixture: `Fixtures.redaction_inspection(:ordinary)` supplies the ordinary configured and
-    deployed fields shown by the [ordinary inspection screen](/dev/storybook/screens/redaction/ordinary).
+    deployed fields shown by the [ordinary inspection screen](/dev/storybook/screens/redaction/policy_matches).
     The outcome scenes below are deterministic presentation examples, not current database
     results. Their source, fixture, and owner references are recorded in
     `e2e/support/operator-journey-inventory.json`.
@@ -35,7 +35,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorRedactionInspectionSt
 
     ## Redaction screen outcomes
 
-    - [Ordinary configured and deployed comparison](/dev/storybook/screens/redaction/ordinary)
+    - [Ordinary configured and deployed comparison](/dev/storybook/screens/redaction/policy_matches)
     - [Configured table with a missing deployed trigger](/dev/storybook/sections/redaction_inspection#drift)
     - [Partial inspection with an unreadable table](/dev/storybook/sections/redaction_inspection#partial)
     - [No configured policy](/dev/storybook/sections/redaction_inspection#no_policy)
