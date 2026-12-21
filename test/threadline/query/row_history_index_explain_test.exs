@@ -57,7 +57,7 @@ defmodule Threadline.Query.RowHistoryIndexExplainTest do
   defp seed_index_data! do
     transaction =
       %{
-        txid: System.unique_integer([:positive]),
+        txid: Threadline.Test.Txid.next(),
         occurred_at: DateTime.utc_now(),
         source: @seed_source
       }

@@ -67,7 +67,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp insert_transaction(attrs, storage_schema \\ "threadline") do
       defaults = %{
-        txid: System.unique_integer([:positive]),
+        txid: Threadline.Test.Txid.next(),
         occurred_at: DateTime.utc_now()
       }
 
@@ -137,7 +137,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       # Insert an event older than 24h (the default window)
       repo.insert!(
         AuditTransaction.changeset(%{
-          txid: :rand.uniform(1_000_000_000),
+          txid: Threadline.Test.Txid.next(),
           occurred_at: DateTime.utc_now() |> DateTime.add(-48, :hour),
           actor_ref: %{"type" => "user", "id" => "window_test"}
         }),
@@ -160,7 +160,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now(),
             actor_ref: %{"type" => "user", "id" => "tx_test"}
           }),
@@ -479,7 +479,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp insert_transaction(attrs, storage_schema \\ "threadline") do
       defaults = %{
-        txid: System.unique_integer([:positive]),
+        txid: Threadline.Test.Txid.next(),
         occurred_at: DateTime.utc_now()
       }
 
@@ -513,7 +513,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       repo.insert!(
         AuditTransaction.changeset(%{
-          txid: :rand.uniform(1_000_000_000),
+          txid: Threadline.Test.Txid.next(),
           occurred_at: DateTime.utc_now(),
           actor_ref: %{"type" => "user", "id" => "scoped_actor"},
           source: "admin"

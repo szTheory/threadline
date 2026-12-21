@@ -6,7 +6,7 @@ defmodule Threadline.PageTest do
   @repo Threadline.Test.Repo
 
   defp insert_transaction(attrs \\ %{}) do
-    defaults = %{txid: System.unique_integer([:positive]), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Threadline.Test.Txid.next(), occurred_at: DateTime.utc_now()}
 
     @repo.insert!(
       AuditTransaction.changeset(Map.merge(defaults, attrs)),

@@ -355,7 +355,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: occurred_at,
             actor_ref: actor_ref,
             source: Keyword.get(opts, :source, "support"),
@@ -395,7 +395,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           storage_opts
@@ -1742,7 +1742,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: occurred_at,
             actor_ref: actor_ref,
             source: Keyword.get(opts, :source, "support"),
@@ -2073,7 +2073,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: occurred_at,
             actor_ref: actor_ref,
             action_id: action && action.id,
@@ -2408,7 +2408,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       transaction =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now(),
             actor_ref: actor_ref,
             source: "plan-239-04-mounted-test",
@@ -2569,7 +2569,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now(),
             source: "support"
           }),

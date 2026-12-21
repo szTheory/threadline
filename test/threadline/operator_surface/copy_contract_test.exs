@@ -498,7 +498,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         Repo.insert!(
           AuditTransaction.changeset(%{
-            txid: System.unique_integer([:positive]),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: occurred_at,
             actor_ref: %{"type" => "user", "id" => "copy-contract-operator"},
             source: "support"

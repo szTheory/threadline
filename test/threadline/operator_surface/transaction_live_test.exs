@@ -146,7 +146,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         Repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -215,7 +215,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -234,7 +234,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         txn =
           Repo.insert!(
             AuditTransaction.changeset(%{
-              txid: :rand.uniform(1_000_000_000),
+              txid: Threadline.Test.Txid.next(),
               occurred_at: DateTime.utc_now(),
               actor_ref: actor
             }),
@@ -273,7 +273,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         Repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now(),
             actor_ref: transaction_actor,
             action_id: action.id
@@ -311,7 +311,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         Repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -349,7 +349,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -383,7 +383,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       first =
         Repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now(),
             action_id: action.id
           }),
@@ -393,7 +393,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       second =
         Repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now(),
             action_id: action.id
           }),
@@ -464,7 +464,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -503,7 +503,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -540,7 +540,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         Repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: ~U[2026-05-26 14:30:17Z],
             correlation_id: "timeline-return"
           }),
@@ -588,7 +588,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -633,7 +633,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: captured_at
           }),
           repo_opts()
@@ -674,7 +674,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: captured_at
           }),
           repo_opts()
@@ -729,7 +729,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -779,7 +779,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now(),
             action_id: action.id
           }),
@@ -848,7 +848,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now(),
             action_id: action.id
           }),
@@ -886,7 +886,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -940,7 +940,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         txn =
           repo.insert!(
             AuditTransaction.changeset(%{
-              txid: :rand.uniform(1_000_000_000),
+              txid: Threadline.Test.Txid.next(),
               occurred_at: DateTime.utc_now()
             }),
             repo_opts()
@@ -1040,7 +1040,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.Test.Repo
 
     defp insert_transaction(attrs) do
-      defaults = %{txid: System.unique_integer([:positive]), occurred_at: DateTime.utc_now()}
+      defaults = %{txid: Threadline.Test.Txid.next(), occurred_at: DateTime.utc_now()}
 
       Repo.insert!(
         AuditTransaction.changeset(Map.merge(defaults, attrs)),

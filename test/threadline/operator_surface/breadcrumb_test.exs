@@ -55,7 +55,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       Repo.insert!(
         AuditTransaction.changeset(%{
-          txid: :rand.uniform(1_000_000_000),
+          txid: Threadline.Test.Txid.next(),
           occurred_at: DateTime.utc_now(),
           actor_ref: %{"type" => "user", "id" => "breadcrumb_actor"}
         }),
@@ -77,7 +77,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       Repo.insert!(
         AuditTransaction.changeset(%{
-          txid: :rand.uniform(1_000_000_000),
+          txid: Threadline.Test.Txid.next(),
           occurred_at: DateTime.utc_now(),
           actor_ref: %{"type" => "user", "id" => "breadcrumb_current"}
         }),

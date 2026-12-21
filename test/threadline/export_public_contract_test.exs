@@ -23,7 +23,7 @@ defmodule Threadline.ExportPublicContractTest do
 
   defp insert_transaction(attrs \\ %{}) do
     defaults = %{
-      txid: System.unique_integer([:positive]),
+      txid: Threadline.Test.Txid.next(),
       occurred_at: ~U[2026-10-01 12:00:00.000000Z]
     }
 

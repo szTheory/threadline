@@ -205,7 +205,7 @@ defmodule Threadline.StorageSchemaCase do
 
     transaction =
       %{
-        txid: System.unique_integer([:positive]),
+        txid: Threadline.Test.Txid.next(),
         occurred_at: now,
         source: "storage_schema_integration",
         meta: %{"sentinel" => label},

@@ -59,7 +59,7 @@ defmodule Threadline.RetentionTest do
 
   defp insert_transaction(storage_schema, attrs) do
     defaults = %{
-      txid: System.unique_integer([:positive]),
+      txid: Threadline.Test.Txid.next(),
       occurred_at: DateTime.utc_now(:microsecond)
     }
 

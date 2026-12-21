@@ -18,7 +18,7 @@ defmodule Mix.Tasks.Threadline.IncidentTest do
     txn =
       @repo.insert!(
         AuditTransaction.changeset(%{
-          txid: System.unique_integer([:positive]),
+          txid: Threadline.Test.Txid.next(),
           occurred_at: DateTime.utc_now(),
           actor_ref: %{"type" => "user", "id" => "u1"}
         }),

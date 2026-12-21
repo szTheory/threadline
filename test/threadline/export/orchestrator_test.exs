@@ -533,7 +533,7 @@ defmodule Threadline.Export.OrchestratorTest do
     txn =
       Repo.insert!(
         AuditTransaction.changeset(%{
-          txid: :rand.uniform(1_000_000_000),
+          txid: Threadline.Test.Txid.next(),
           occurred_at: captured_at
         }),
         repo_opts(storage_schema)

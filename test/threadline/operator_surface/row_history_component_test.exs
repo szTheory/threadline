@@ -334,7 +334,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp insert_transaction(attrs) do
-      defaults = %{txid: System.unique_integer([:positive]), occurred_at: DateTime.utc_now()}
+      defaults = %{txid: Threadline.Test.Txid.next(), occurred_at: DateTime.utc_now()}
 
       Repo.insert!(
         AuditTransaction.changeset(Map.merge(defaults, attrs)),

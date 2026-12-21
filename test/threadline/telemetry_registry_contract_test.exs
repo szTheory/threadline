@@ -116,7 +116,7 @@ defmodule Threadline.TelemetryRegistryContractTest do
     txn =
       @repo.insert!(
         AuditTransaction.changeset(%{
-          txid: System.unique_integer([:positive]),
+          txid: Threadline.Test.Txid.next(),
           occurred_at: DateTime.utc_now()
         }),
         repo_opts()
@@ -177,7 +177,7 @@ defmodule Threadline.TelemetryRegistryContractTest do
     txn =
       @repo.insert!(
         AuditTransaction.changeset(%{
-          txid: System.unique_integer([:positive]),
+          txid: Threadline.Test.Txid.next(),
           occurred_at: DateTime.utc_now()
         }),
         repo_opts()

@@ -14,7 +14,7 @@ defmodule Threadline.QueryTest do
   # ── Helpers ──────────────────────────────────────────────────────────────
 
   defp insert_transaction(attrs \\ %{}, storage_schema \\ "threadline") do
-    defaults = %{txid: System.unique_integer([:positive]), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Threadline.Test.Txid.next(), occurred_at: DateTime.utc_now()}
 
     @repo.insert!(
       AuditTransaction.changeset(Map.merge(defaults, attrs)),

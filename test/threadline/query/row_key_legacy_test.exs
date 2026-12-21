@@ -183,7 +183,7 @@ defmodule Threadline.Query.RowKeyLegacyTest do
   defp insert_transaction! do
     Repo.insert!(
       AuditTransaction.changeset(%AuditTransaction{}, %{
-        txid: System.unique_integer([:positive]),
+        txid: Threadline.Test.Txid.next(),
         occurred_at: DateTime.utc_now(:microsecond)
       }),
       repo_opts()

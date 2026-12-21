@@ -148,7 +148,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       txn =
         @repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Threadline.Test.Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()

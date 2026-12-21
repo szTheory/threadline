@@ -452,7 +452,7 @@ defmodule Threadline.Retention.PrunerTest do
   defp insert_expired_transaction! do
     Repo.insert!(
       AuditTransaction.changeset(%AuditTransaction{}, %{
-        txid: System.unique_integer([:positive]),
+        txid: Threadline.Test.Txid.next(),
         occurred_at: DateTime.utc_now(:microsecond)
       }),
       repo_opts()
