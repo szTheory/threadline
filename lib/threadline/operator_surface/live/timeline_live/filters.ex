@@ -253,7 +253,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <.link patch={@timeline_path} inert={@static_preview} class="tl-button tl-button--ghost">
                 Reset to last 24h
               </.link>
-              <button type={if @static_preview, do: "button", else: "submit"} class="tl-button tl-button--primary" disabled={@static_preview} phx-disable-with="Applying filters…">
+              <%!-- A static preview keeps controls enabled-looking; the catalog
+                    says it is static, so the control never has to look broken. --%>
+              <button
+                type={if @static_preview, do: "button", else: "submit"}
+                class="tl-button tl-button--primary"
+                title={@static_preview && "Static preview — this button doesn’t run a search."}
+                phx-disable-with="Applying filters…"
+              >
                 Apply
               </button>
             </div>

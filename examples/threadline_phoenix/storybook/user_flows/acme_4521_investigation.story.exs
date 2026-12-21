@@ -20,14 +20,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory do
   def render(assigns) do
     ~H"""
     <div class="psb-user-flow psb-investigation-flow" aria-label="Acme ticket #4521 investigation">
-      <nav aria-label="Investigation steps">
-        <ol class="psb-user-flow__steps">
-          <li><a href="#investigation-step-relaydesk">Start in RelayDesk</a></li>
-          <li><a href="#investigation-step-timeline">Find the ticket update</a></li>
-          <li><a href="#investigation-step-transaction">Inspect the transaction</a></li>
-          <li><a href="#investigation-step-history">Read the saved reply</a></li>
-        </ol>
-      </nav>
 
       <section id="investigation-step-relaydesk" class="psb-user-flow__step">
         <header>

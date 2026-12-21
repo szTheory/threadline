@@ -52,12 +52,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
 
     ~H"""
     <div class="psb-user-flow" data-storybook-guide>
-      <nav aria-label="Retention evidence walkthrough">
-        <ol class="psb-user-flow__steps">
-          <li><a href="#evidence-first-step-retention">On Audit cleanup: find the result</a></li>
-          <li><a href="#evidence-first-step-select">In cleanup results: read the result</a></li>
-        </ol>
-      </nav>
 
       <section id="evidence-first-step-retention" class="psb-user-flow__step" aria-labelledby="evidence-first-title-retention">
         <header>

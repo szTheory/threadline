@@ -2853,7 +2853,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ ~s|href="#investigation-step-timeline"|
     assert html =~ "Read-only support access"
     refute html =~ "Time window"
-    assert Regex.match?(~r/<button\b[^>]*\bdisabled(?:\s|>|=)[^>]*>\s*Apply/s, html)
+    # A static preview keeps Apply enabled-looking and says it is static; only
+    # controls that are genuinely disabled in that state render disabled.
+    assert Regex.match?(~r/<button\b(?![^>]*\bdisabled)[^>]*>\s*Apply\s*<\/button>/s, html)
+    assert html =~ "Static preview — this button doesn’t run a search."
+    assert html =~ ~s|data-threadline-static-preview="true"|
 
     assert html =~ ~r/<details[^>]*tl-timeline-more-filters[^>]*\bopen\b/
     refute html =~ "Apply filters"
@@ -2870,8 +2874,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert story_source =~ "preview_transaction_path=\"#"
     assert story_source =~ "Select <strong>Row history</strong>"
 
-    assert story_source =~
-             ~s|<li><a href="#investigation-step-timeline">Find the ticket update</a></li>|
+    # The step list is generated from the step titles by the catalog, never
+    # hand-written in the story.
+    refute story_source =~ "psb-user-flow__steps"
 
     assert html =~
              ~s|class="psb-example-anchor" href="#investigation-step-timeline">Find the ticket update</a>|

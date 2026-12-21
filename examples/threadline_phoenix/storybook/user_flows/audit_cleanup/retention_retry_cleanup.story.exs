@@ -35,13 +35,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionRetryCleanupStory do
 
     ~H"""
     <div class="psb-user-flow" data-storybook-guide>
-      <nav aria-label="Retry walkthrough">
-        <ol class="psb-user-flow__steps">
-          <li><a href="#retention-retry-step-failed">Find the failed cleanup</a></li>
-          <li><a href="#retention-retry-step-estimate">Estimate what's left</a></li>
-          <li><a href="#retention-retry-step-finished">Run it again</a></li>
-        </ol>
-      </nav>
 
       <section id="retention-retry-step-failed" class="psb-user-flow__step" aria-labelledby="retention-retry-title-failed">
         <header>
