@@ -1731,7 +1731,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     stories = [
       {
         "ordinary",
-        ThreadlinePhoenixWeb.Storybook.Screens.Exports.OrdinaryStory,
+        ThreadlinePhoenixWeb.Storybook.Screens.Exports.ReadyToDownloadStory,
         "ExportStatusLive.Components.job_history",
         ["scenario.acme-4521-investigation", "completed-job projection"],
         ["data-testid=\"export-jobs\"", "Completed"]
@@ -1794,8 +1794,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              "Fixtures.operations_exports(:partial)"
 
     for {scene, module, renderer, documentation_markers, content_markers} <- stories do
-      story_level = if scene == "ordinary", do: "screens", else: "sections"
-      source = story_file!("#{story_level}/exports/#{scene}.story.exs")
+      {story_level, story_slug} =
+        if scene == "ordinary", do: {"screens", "ready_to_download"}, else: {"sections", scene}
+
+      source = story_file!("#{story_level}/exports/#{story_slug}.story.exs")
       assert source =~ "Fixtures.operations_exports(:#{scene})"
       assert source =~ renderer
       refute source =~ "Demo.Seed"
@@ -2279,6 +2281,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           level =
             if screen_folder == "exports" and scene != "ordinary", do: "sections", else: "screens"
 
+          scene =
+            if screen_folder == "exports" and scene == "ordinary",
+              do: "ready_to_download",
+              else: scene
+
           if screen_folder == "retention" and scene in ["zero", "loading"] do
             "examples/threadline_phoenix/storybook/screens/retention/start_cleanup/#{scene}.story.exs"
           else
@@ -2294,7 +2301,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           ],
           else: expected_story_paths
 
-      assert Enum.sort(screen_story_paths) == Enum.sort(expected_story_paths)
+      # Every operation scene must be linked from the catalog; extra vignette
+      # stories in the same screen folder are expected and allowed.
+      assert Enum.sort(expected_story_paths -- screen_story_paths) == []
     end
 
     refute Enum.any?(
@@ -2503,11 +2512,16 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     route = Enum.find(inventory["surfaces"], &(&1["routeId"] == "route.timeline"))
 
     source_reference =
-      Enum.find(route["sourceRefs"], &(&1["id"] == "source-timeline-story-several-changes-one-transaction"))
+      Enum.find(
+        route["sourceRefs"],
+        &(&1["id"] == "source-timeline-story-several-changes-one-transaction")
+      )
 
     assert source_reference["path"] == "examples/threadline_phoenix/storybook/#{story_path}"
+
     assert source_reference["locator"] ==
-               "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Timeline.SeveralChangesOneTransactionStory"
+             "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Timeline.SeveralChangesOneTransactionStory"
+
     assert story_source =~ "InvestigationPreview.timeline"
     assert doc =~ "Static screen"
     assert doc =~ "seeded_acme_4521_close_transaction"
@@ -3653,6 +3667,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
   defp operation_scene_story_path("exports", "partial", _level),
     do: "sections/export_job_history.story.exs"
+
+  defp operation_scene_story_path("exports", "ordinary", _level),
+    do: "screens/exports/ready_to_download.story.exs"
 
   defp operation_scene_story_path("retention", scene, _level) when scene in ["zero", "loading"],
     do: "screens/retention/start_cleanup/#{scene}.story.exs"
