@@ -530,6 +530,11 @@
       "label": "record-lookup phx-submit={if !@editable_preview, do: \"open-row-history\"}"
     },
     {
+      "id": "control.retention-history-live.3783a69d76",
+      "kind": "control",
+      "label": "retention-history-live phx-click={JS.pop_focus() |> JS.push(\"close_prune_modal\")"
+    },
+    {
       "id": "control.retention-history-live.4adf44b0d2",
       "kind": "control",
       "label": "retention-history-live phx-disable-with=\"Starting cleanup…\""
@@ -543,11 +548,6 @@
       "id": "control.retention-history.phx-click.39327fd8b0",
       "kind": "control",
       "label": "retention-history phx-click=\"preview_retention\""
-    },
-    {
-      "id": "control.retention-history.phx-click.b1923ff2d5",
-      "kind": "control",
-      "label": "retention-history phx-click={JS.push(\"close_prune_modal\")}>"
     },
     {
       "id": "control.retention-history.phx-submit.e4adfa4855",

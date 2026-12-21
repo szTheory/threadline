@@ -482,7 +482,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp prune_modal(assigns) do
       ~H"""
-            <UI.Overlay.modal id="prune-confirm" show={true} on_cancel={JS.push("close_prune_modal")}>
+            <UI.Overlay.modal id="prune-confirm" show={true} on_cancel={JS.pop_focus() |> JS.push("close_prune_modal")}>
               <h2 id="prune-confirm-title" class="tl-modal__title"><%= @prune_copy.title %></h2>
               <p id="prune-confirm-description" class="tl-modal__body">
                 <%= @prune_copy.scope_explanation %>
@@ -513,7 +513,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   <%= @confirmation_error %>
                 </UI.Display.alert>
                 <div class="tl-modal__actions">
-                  <button type="button" class="tl-button tl-button--secondary" phx-click={JS.push("close_prune_modal")}>
+                  <button type="button" class="tl-button tl-button--secondary" phx-click={JS.pop_focus() |> JS.push("close_prune_modal")}>
                     <%= @prune_copy.cancel_label %>
                   </button>
                   <button type="submit" class="tl-button tl-button--danger" data-tl-mutating data-tl-server-disabled={if(@submitting, do: "true", else: "false")} disabled={@submitting} phx-disable-with="Starting cleanup…">

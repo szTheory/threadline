@@ -1341,6 +1341,19 @@
     {
       "anchors": [
         {
+          "anchor": "phx-click={JS.pop_focus() |> JS.push(\"close_prune_modal\")}>",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/retention_history_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.retention-history-live.3783a69d76",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "phx-disable-with=\"Starting cleanup…\"",
           "kind": "control",
           "occurrence": 1,
@@ -1375,19 +1388,6 @@
       ],
       "exclusion": "",
       "id": "control.retention-history.phx-click.39327fd8b0",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click={JS.push(\"close_prune_modal\")}>",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/retention_history_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.retention-history.phx-click.b1923ff2d5",
       "kind": "control"
     },
     {

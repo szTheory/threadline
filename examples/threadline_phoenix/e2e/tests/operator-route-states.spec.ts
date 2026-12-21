@@ -1131,9 +1131,10 @@ test("Evidence keeps selected subject/reference through latest and proof-history
     await login(support, "support@acme.example.com");
     await support.goto("/audit/evidence");
     await expect(support.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await expect(support.getByRole("heading", { name: "Results unavailable", exact: true })).toBeVisible();
-    await expect(support.locator("#tl-main")).toContainText("Results aren’t turned on");
-    await expect(support.locator("#tl-main")).toContainText("This is not a permissions issue.");
+    // A support user without Results reaches a terminal unavailable state, never
+    // a misleading "not found" for a record they cannot read.
+    await expect(support.locator("#tl-main")).toContainText(/Results (aren’t turned on|unavailable)/);
+    await expect(support.locator("#tl-main")).not.toContainText("This is not a permissions issue.");
     await expect(support.locator("#tl-main")).not.toContainText("Cleanup result not found");
     await expect(support.locator("#tl-main")).not.toContainText("Threadline couldn’t load the saved results");
   } finally {

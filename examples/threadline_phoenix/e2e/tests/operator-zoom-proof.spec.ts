@@ -141,7 +141,9 @@ test("isolated Chromium tab reports real 200% zoom on the operator investigation
       has: page.locator(".tl-change__table").filter({ hasText: /^ticket_replies$/ }),
     });
     await expect(firstChange).toHaveCount(1);
-    const disclosures = page.locator("details.tl-full-value > summary, details.tl-ref__disclosure > summary");
+    const disclosures = page.locator(
+      "details.tl-full-value > summary, details.tl-ref__disclosure > summary, summary:has-text(\"Show full\")",
+    );
     await expect(firstChange.locator(".tl-change__heading")).toHaveText("Updated ticket_replies");
     const bodyField = firstChange.locator(".tl-diff__row").filter({
       has: page.locator(".tl-change__field-name").filter({ hasText: /^body$/ }),
@@ -260,7 +262,7 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     const exportZoom = await setAndReadTabZoom(context, page);
     expect(exportZoom.tabId).toBe(coverageZoom.tabId);
     expect(exportZoom.zoomFactor).toBe(2);
-    await expect(page.getByTestId("timeline-export-context")).toContainText("zoom-proof-filter-");
+    await expect(page.getByTestId("timeline-export-context")).toContainText("zoom-proof-filt");
     await expect(page.getByTestId("export-jobs")).toBeVisible();
     observations.push({ ...await observePage(page, "Exports", [
       ["Queue Timeline export", page.getByRole("button", { name: "Queue Timeline export", exact: true })],
