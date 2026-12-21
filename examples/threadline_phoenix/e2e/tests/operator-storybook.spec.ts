@@ -4910,7 +4910,7 @@ test("transaction summary handles optional facts, long references, and unavailab
   await expect(unavailable.getByText("Transaction details unavailable")).toBeVisible();
   await expect(unavailable.getByRole("link", { name: "Open timeline" })).toHaveAttribute(
     "href",
-    "/dev/storybook/screens/timeline",
+    "/dev/storybook/screens/timeline/several_changes_one_transaction",
   );
 
   await page.goto("/dev/storybook/sections/audit_changes#similar-ticket-updates");

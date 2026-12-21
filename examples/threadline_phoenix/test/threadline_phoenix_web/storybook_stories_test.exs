@@ -2494,27 +2494,27 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   test "Timeline screen preview renders the canonical Acme investigation" do
-    story_path = "screens/timeline.story.exs"
+    story_path = "screens/timeline/several_changes_one_transaction.story.exs"
     story_source = story_file!(story_path)
-    story = ThreadlinePhoenixWeb.Storybook.Screens.TimelineStory
+    story = ThreadlinePhoenixWeb.Storybook.Screens.Timeline.SeveralChangesOneTransactionStory
     html = render_story(story)
     doc = source_doc(story)
     inventory = Jason.decode!(File.read!(@storybook_inventory_path))
     route = Enum.find(inventory["surfaces"], &(&1["routeId"] == "route.timeline"))
 
     source_reference =
-      Enum.find(route["sourceRefs"], &(&1["id"] == "source-timeline-story-screen"))
+      Enum.find(route["sourceRefs"], &(&1["id"] == "source-timeline-story-several-changes-one-transaction"))
 
     assert source_reference["path"] == "examples/threadline_phoenix/storybook/#{story_path}"
-    assert source_reference["locator"] == "InvestigationPreview.timeline"
-    assert story_source =~ source_reference["locator"]
-    assert doc =~ "static Timeline screen"
-    assert doc =~ "walk-acme-4521-close"
+    assert source_reference["locator"] ==
+               "defmodule ThreadlinePhoenixWeb.Storybook.Screens.Timeline.SeveralChangesOneTransactionStory"
+    assert story_source =~ "InvestigationPreview.timeline"
+    assert doc =~ "Static screen"
+    assert doc =~ "seeded_acme_4521_close_transaction"
     refute doc =~ "req_4521_reply_and_close"
-    assert doc =~ "walk-acme-4521-close"
-    assert doc =~ "perform no database query"
+    assert doc =~ "does not run a query"
     assert html =~ "Look up a record"
-    assert html =~ ~s|id="timeline-screen-lookup"|
+    assert html =~ ~s|id="timeline-one-transaction-lookup"|
     assert html =~ "ticket_replies"
     assert html =~ "closer@acme.example.com"
 
