@@ -195,7 +195,7 @@ test.describe("operator stress route semantics", () => {
           copy: [
             "Audit source is temporarily unavailable.",
             "This is not a permissions issue.",
-            "Retry, then check operator logs.",
+            "Retry. If it fails again, check your application's logs.",
           ],
         },
         {
@@ -226,8 +226,7 @@ test.describe("operator stress route semantics", () => {
         {
           story: "page.retention.happy",
           copy: [
-            "Retention window status names the permanent pruning consequence",
-            "review before running another prune",
+            "Audit cleanup requires confirmation before permanently deleting audit history",
           ],
         },
         {

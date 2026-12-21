@@ -1,10 +1,170 @@
 # Project milestones: Threadline
 
-## v1.48 Threadline Admin: brand and complete journeys (Planning complete:2026-11-13)
+## v1.57 Evidence review (Shipped: 2026-12-08)
 
-**Delivered in the reviewed branch:** coherent brand/ordinary scenarios, complete investigation and permitted Operations flows, fail-closed mounting, shared example catalog, inclusive proof and aligned docs/package assets. [PR105](https://github.com/szTheory/threadline/pull/105) remains open/unmerged; package remains1.1.0. No tag or publication was created.
+**Phases completed:** 1 phases, 3 plans, 3 tasks
 
-**Verified:** six phases248–253,36plan contributions,34/34requirements; final independent integration/goal checks and required candidate CI pass. There are82 authored task declarations. The SDK's31-task statistic reads only some summary actual fields and is not used as a total executed-task claim.
+**Key accomplishments:**
+- Mounted Evidence now preserves the selected reference through history and return, and four static screens share the production Evidence presentation.
+- Two indexed Evidence review flows now connect the generic Retention handoff, exact Offboarded Co reference, four production-backed screen stories, and honest proof ownership.
+
+**Audit and verification:** `tech_debt`; all 6 requirements, the Phase 270 verification, 7/7 integration connections, and 2/2 task flows are complete with no requirement, integration, or flow blockers. The single authorized Evidence browser owner passed. Four non-blocking owner/evidence issues remain documented in the [audit](milestones/v1.57-MILESTONE-AUDIT.md); no real purge, broad suite, hosted CI, or production behavior is claimed.
+
+**Closeout:** `override_closeout` because one Phase 270 carry-forward record was acknowledged; 89 prior acknowledgments were carried forward. **Known verification overrides:** 1 newly acknowledged, 89 carried forward. Original phase/audit statuses remain intact.
+
+**Boundary:** Local planning archive and local tag only. No package release, remote push, publication, or deployment occurred. See [roadmap](milestones/v1.57-ROADMAP.md), [requirements](milestones/v1.57-REQUIREMENTS.md), [audit](milestones/v1.57-MILESTONE-AUDIT.md), and [phase records](milestones/v1.57-phases/).
+
+---
+
+## v1.56 Redaction inspection correctness (Completed: 2026-12-05)
+
+**Phases completed:** 1 phase, 1 plan, 2 tasks, 3/3 requirements
+
+**Key accomplishments:**
+- Generated INSERT and UPDATE parsing now uses the actual outer operation boundary, preserves complete exclusion policies, and keeps malformed or disagreeing definitions unreadable.
+
+**Audit and verification:** `verified_closeout`; all requirements, phase verification, integration trace, and operator flow passed. Phase 269 passed 4/4 must-haves; the focused owner ran 22 tests with 0 failures and `mix verify.format` passed. Full-suite, PostgreSQL, browser, and hosted-CI results are not claimed. The open-artifact scan was clear with 89 previously acknowledged records still suppressed.
+
+**Boundary:** Local planning archive and tag only. No package release, remote push, publication, or deployment occurred. [Audit](milestones/v1.56-MILESTONE-AUDIT.md), [roadmap](milestones/v1.56-ROADMAP.md), [requirements](milestones/v1.56-REQUIREMENTS.md), and [phase records](milestones/v1.56-phases/).
+
+---
+
+## v1.55 Export lifecycle reconciliation and scoped-access safety (Completed and archived locally: 2026-12-05)
+
+**Phases completed:** 2 phases, 2 plans, 6 tasks
+
+**Key accomplishments:**
+- Export history now preserves useful status meaning without repeated summaries, with ready and unavailable variations in the shared job history section and a source-linked operator walkthrough.
+- Scoped Export sessions now fail closed before background history reads or downloads, while unscoped actor-owned jobs and scoped synchronous formats remain available.
+
+**Audit:** All six requirements and both phase verifications passed. The December recheck covers the changed Storybook paths and affected mounted and contract tests. The CLI/API proposal remains dormant and was acknowledged for carry-forward.
+
+[Audit](milestones/v1.55-MILESTONE-AUDIT.md) · [Roadmap](milestones/v1.55-ROADMAP.md) · [Requirements](milestones/v1.55-REQUIREMENTS.md)
+
+---
+
+## v1.54 Redaction inspection task craft (Completed: 2026-11-22; archived locally 2026-11-23)
+
+**Phases completed:** 1 phase, 4 plans, 6 tasks, 5/5 requirements
+
+**Key accomplishments:**
+- Clarified the existing Redaction comparison task, including distinct missing-trigger handoff and unreadable outcomes.
+- Added production-rendered native screen/state stories and a read-only task guide linked through the canonical journey inventory.
+- Verified selected mounted schema/recheck behavior and a selected desktop browser case for its asserted themes, viewports, accessible names/alert and keyboard flow.
+- Closed the scoped source review findings with curated warning copy, a safe fallback, retained active selectors, and removal of unused Redaction fields.
+
+**Audit:** `tech_debt`; 9/9 phase truths with one retained presentation-acceptance override, 10/10 integration connections and one connected task flow. No requirement, integration, or flow blockers. Nyquist remains partial; five descriptorless autonomous prohibition flags remain; full mounted, Storybook, root-suite, broad browser, screenshot, 1440×900, zoom, clipboard, and comprehensive accessibility results are not claimed. Export-cleanup affected-row counts remain unknown. The multiple-exclusion parser issue remains in [SEED-009](seeds/SEED-009-redaction-presenter-multiple-exclusions.md).
+
+**Closeout:** `override_closeout` because four artifacts were acknowledged for carry-forward; 85 acknowledgments from earlier closes remain carried forward. Original artifact statuses were preserved. **Known verification overrides:** 4 newly acknowledged, 85 carried forward (see [STATE.md](STATE.md) Deferred Items).
+
+**Boundary:** Local planning milestone only. No tag, package release, remote push, publication, or next milestone was started. See [audit](milestones/v1.54-MILESTONE-AUDIT.md), [roadmap](milestones/v1.54-ROADMAP.md), and [requirements](milestones/v1.54-REQUIREMENTS.md).
+
+---
+
+## v1.53 Actor History task craft (Completed: 2026-11-20)
+
+**Phases completed:** 2 phases, 2 plans, 3 tasks
+
+**Key accomplishments:**
+- Made Actor History legible across shared components, realistic states, Storybook, and its canonical inventory.
+- Verified the mounted Actor History to transaction to Timeline task with keyboard and responsive evidence.
+
+**Audit:** `tech_debt`; 9/9 requirements, 5/5 integration connections, and one complete task flow, with no requirement, integration, or flow blockers. **Closeout:** `override_closeout` because two existing seeds were acknowledged for carry-forward; 83 earlier acknowledgments remain carried forward. Their original statuses were not changed. [Audit](milestones/v1.53-MILESTONE-AUDIT.md), [roadmap](milestones/v1.53-ROADMAP.md), and [requirements](milestones/v1.53-REQUIREMENTS.md).
+
+**Boundary:** Local planning milestone only. No tag, package release, remote push, or publication occurred.
+
+---
+
+## v1.52 Task-coherent UI craft: Export lifecycle (Completed: 2026-11-19)
+
+**Phases completed:** 2 phases, 2 plans, 5 tasks, 7/7 requirements
+
+**Key accomplishments:**
+- Clarified export outcomes and added traceable PhoenixStorybook component, screen, and flow examples using shared production rendering.
+- Verified the scoped export task from committed Timeline filters through protected download and exact return with accessible states.
+
+**Audit:** `tech_debt`; no requirement, integration, or flow blockers. Eight expected connections and one complete flow are recorded in the [audit](milestones/v1.52-MILESTONE-AUDIT.md).
+
+**Boundary:** Local planning milestone only. No package release, tag, remote push, or publication occurred.
+
+---
+
+## v1.51 PhoenixStorybook Catalog Structure and Granularity (Shipped: 2026-11-19)
+
+**Phases completed:** 3 phases, 22 plans, 32 tasks
+
+**Requirements and audit:** 8/8 requirements, 3/3 phase verifications, 3/3 phase transitions, and the Acme #4521 flow complete. The audit is `tech_debt` with no requirement, integration, or flow blockers; closeout type is `verified_closeout`. The open-artifact scan found zero open items, with zero newly acknowledged and 84 prior acknowledgments carried forward.
+
+**Known limits:** The full 144-case browser owner and historical full root suite were not rerun. Phase 260's visual review retains three polish recommendations; two below-threshold Phase 259 security items and the existing medium `idna`/`plug` advisories remain disclosed in the [audit](milestones/v1.51-MILESTONE-AUDIT.md).
+
+**Boundary:** This was a local planning milestone. No package release or remote push occurred.
+
+**Key accomplishments:**
+- Coverage now keeps fixture notes in native Storybook documentation and presents the shared verdict with the approved responsive heading metrics.
+- Modal and Drawer now keep purpose, fixture provenance, and scope limits in PhoenixStorybook documentation while their themed previews show production overlay compositions and isolated local controls.
+- Foundations, Primitives, Forms, States, Data Display, and Disclosures now separate native Storybook guidance from the production components and states shown in their previews.
+- Groups, Patterns, the Acme excerpt, Exports, and Retention now keep Storybook notes outside product previews, completing the fourteen-story boundary with current-source browser evidence.
+- Button, Icon Button, and Link now have separate PhoenixStorybook stories with linkable variations and responsive browser evidence.
+- Eight Display components now have separate PhoenixStorybook routes with meaningful, linkable variations and responsive proof.
+- Four exact-value display components now have focused PhoenixStorybook routes, and Foundations links to those individual owners instead of repeating a mixed component gallery.
+- Page controls now have focused PhoenixStorybook entries, and the old mixed primitive gallery is a native guide to individual component owners.
+- Form controls and state helpers now have individual PhoenixStorybook stories with independently linkable variations.
+- Switch, Combobox and the data renderers now have focused PhoenixStorybook stories with deterministic values, meaningful variations and exact production ownership.
+- Semantic data-state examples now have separate Storybook owners, preserving their distinct production meanings and fixture boundaries.
+- Loading, Fallback, Toast and Reconnect Banner now have focused Storybook owners with native variation links, truthful fixture notes and responsive proof.
+- Overlay controls now open as focused native stories, the broad Disclosures page is a Storybook guide, and every component owner is reconciled to existing production and journey sources.
+- Three retained PhoenixStorybook guides now sit under Components/Guides, with source references and responsive browser proof following the native navigation.
+- Overlay guidance and focused Modal/Drawer stories now live under Components, with route ownership derived from the canonical inventory.
+- Six individually addressable group previews now use their canonical fixtures and source mappings, with duplicate gallery ownership retired.
+- Nine native Export stories now expose every deterministic fixture through the shared renderers, with source-bound responsive checks and no live-operation claims.
+- Nine individually addressable Retention stories use the existing operation fixtures and production renderers, with explicit static limits and responsive browser proof.
+- Coverage and the Acme #4521 journey are now distinct, source-linked Screens and User Flows entries in PhoenixStorybook.
+
+---
+
+## v1.50 Storybook Brand Foundation and Coverage Readiness (Completed: 2026-11-17)
+
+**Phases completed:** 2 phases, 5 plans, 4 tasks
+
+**Key accomplishments:**
+- Shared Coverage readiness renderer, deterministic static Storybook slice, linked inventory contracts, and source-attributed browser receipts.
+- The final static Coverage slice now has source-bound viewport evidence, and the record keeps it distinct from mounted Coverage behavior.
+
+**Requirements and audit:** 6/6 requirements, both product goals, 6/6 integration paths and 3/3 end-to-end flows are complete. The audit is `tech_debt`; Phase 258's product score is 5/5 while its canonical verification status remains `human_needed` for four unresolved edge annotations and two descriptorless prohibitions.
+
+**Closeout type:** `override_closeout`. One verification item was newly acknowledged and 81 previously acknowledged items were carried forward (82 total; see [STATE.md](STATE.md)). The acknowledgement preserves Phase 258's `human_needed` status and all six unverified flags; it is not a product pass or risk acceptance. The open-artifact audit is clear.
+
+**Archive:** [roadmap](milestones/v1.50-ROADMAP.md), [requirements](milestones/v1.50-REQUIREMENTS.md), [audit](milestones/v1.50-MILESTONE-AUDIT.md), [phase records](milestones/v1.50-phases/). The local GSD milestone tag `v1.50` marks this planning archive; it is not a package version or Hex release and is not pushed.
+
+**Review outcome and next:** On 2026-11-17 the maintainer directed a systematic Storybook catalog pass: separate Storybook-owned metadata from Threadline UI; organize individual components and their meaningful variations, named groups, screens/areas, and user flows at appropriate levels; and carry this through the whole catalog over successive UI work. v1.51 PhoenixStorybook Catalog Structure and Granularity is selected. The screenshots identified Coverage's first-view displacement and mixed Primitives, States, and Disclosures galleries; the broader source audit found similar aggregation across Forms, Data Display, Groups, Patterns, and Operations. See [current research](research/2026-11-17-storybook-catalog-architecture.md) and [the rolling recommendation](MILESTONE-ARC.md). The v1.50 verification archive and six human-needed engine annotations remain unchanged.
+
+---
+
+## v1.49 Storybook-led Core Investigation UI (Completed: 2026-11-16)
+
+**Phases completed:** 3 phases, 4 plans, 9 tasks
+
+**Requirements and audit:** 7/7 requirements; audit `tech_debt`, with no unsatisfied requirements, broken integrations or incomplete user flows. Five of seven requirement paths are fully wired; the two remaining paths retain explicit Storybook hierarchy and evidence-freshness limits. Nyquist validation is compliant for all three phases.
+
+**Key accomplishments:**
+- Source-backed five-step Acme #4521 investigation map with one bounded production-component excerpt for Phase 255
+- The ordinary Acme #4521 transaction excerpt is reviewable through production Storybook components, and its preview fills the available width at 767–769px without changing the live shell.
+- The ordinary Acme #4521 investigation now produces a checked, immutable 100% mounted baseline from Home through first-class Row history.
+- Matched mounted evidence confirms a clearer correlation-first Transaction view while preserving the ordinary Acme #4521 journey and its source-bound review record.
+
+**Closeout type:** `override_closeout` because the maintainer explicitly approved three audit carry-forwards; 3 newly acknowledged and 78 previously acknowledged entries carried forward (81 total, see [STATE.md](STATE.md)). No item is claimed fixed by acknowledgment. Two additional non-blocking Storybook fidelity/evidence warnings remain disclosed in the audit.
+
+**Archive:** [roadmap](milestones/v1.49-ROADMAP.md), [requirements](milestones/v1.49-REQUIREMENTS.md), [audit](milestones/v1.49-MILESTONE-AUDIT.md), [phase records](milestones/v1.49-phases/). The local GSD milestone tag `v1.49` marks the planning archive; it is not a package version or Hex release and is not pushed.
+
+**What was next:** v1.50 Storybook Brand Foundation and Coverage Readiness; apply the approved brand to shared Threadline preview/content, verify the served revision and assets, then add one missing supported Coverage-readiness job slice if the production renderer can be reused faithfully. Continue the multi-milestone UI program; v1.48 remains complete and closed.
+
+---
+
+## v1.48 Threadline Admin: brand and complete journeys (Completed: 2026-11-15)
+
+**Delivered:** coherent brand/ordinary scenarios, complete investigation and permitted Operations flows, fail-closed mounting, shared example catalog, inclusive proof and aligned docs/package assets. [PR #105](https://github.com/szTheory/threadline/pull/105) merged as `b9dba172`; repair PR #107 and release PR #106 also merged. Release PR #106 produced v1.2.0, which is published on Hex. v1.48 remains complete and closed.
+
+**Verified:** six phases 248–253, 36 plan contributions, 34/34 requirements; final independent integration/goal checks and required candidate CI passed. There are 82 authored task declarations. The SDK's 31-task statistic reads only some summary actual fields and is not used as a total executed-task claim. The post-release Flake Detection run passed nine iterations and closed #90; all 22 applicable checks passed on current main `7ebb3149`.
 
 **Accomplishments:**
 - Require explicit host authorization or deliberate public opt-out across mounted and HTTP boundaries.
@@ -14,9 +174,9 @@
 - Align current docs/package and prove supported inclusive behavior, actual strict200%zoom and fail-closed journey reconciliation.
 - Retain real failures, new controlled comparisons, bounded review and actionable process lessons.
 
-**Known verification overrides:**0 newly acknowledged. The global artifact scanner still discloses78 prior historical acknowledgments across earlier work; none is newly accepted or relabeled fixed here. Current open items:0. Non-authoritative descriptor/edge flags and inherited UI/sampling limits remain explicit. REL-01 separately awaits the first natural release trigger.
+**Known verification overrides:** 0 newly acknowledged. The global artifact scanner still discloses 78 prior historical acknowledgments across earlier work; none is newly accepted or relabeled fixed here. Current open items: 0. Non-authoritative descriptor/edge flags and inherited UI/sampling limits remain explicit. REL-01 is observed on the first natural release; the v1.2.0 Hex publication, package verification, smoke test and distribution sync all passed.
 
-**Archive:** [roadmap](milestones/v1.48-ROADMAP.md), [requirements](milestones/v1.48-REQUIREMENTS.md), [audit](milestones/v1.48-MILESTONE-AUDIT.md), [closeout](milestones/v1.48-CLOSEOUT.md). [Lessons](research/2026-11-12-autonomous-run-retrospective.md) retained. Next: separate merge decision; no new milestone selected.
+**Archive:** [roadmap](milestones/v1.48-ROADMAP.md), [requirements](milestones/v1.48-REQUIREMENTS.md), [audit](milestones/v1.48-MILESTONE-AUDIT.md), [closeout](milestones/v1.48-CLOSEOUT.md). [Lessons](research/2026-11-12-autonomous-run-retrospective.md) retained. Next: v1.49 Storybook-led Core Investigation UI; v1.48 is not reopened.
 
 ---
 
@@ -551,6 +711,12 @@ CI-only landings were #60 `3c4ac9b1` (phases 217-220), #63, #64 and #65. There w
 **Tech debt (non-blocking):** Historical validation/frontmatter metadata remains stale in a few older phase files; Phase 144 audit records the debt as non-blocking and closes the milestone requirements.
 
 **What is next:** `$gsd-new-milestone` — define fresh requirements before opening new work.
+
+---
+
+## v1.30 Roadmap: v1.30 — Adoption Evidence Automation (Backfilled: 2026-11-25)
+
+**Note:** Synthesized from archive snapshot by `$gsd-health --backfill`. Original completion date unknown.
 
 ---
 

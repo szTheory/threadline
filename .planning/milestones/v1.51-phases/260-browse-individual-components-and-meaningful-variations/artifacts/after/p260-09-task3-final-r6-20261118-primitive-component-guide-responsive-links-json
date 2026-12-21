@@ -1,0 +1,88 @@
+{
+  "route": "/dev/storybook/primitives/button",
+  "documentation": {
+    "purpose": {
+      "text": "Focused component guide",
+      "outsideThreadlineTheme": true
+    },
+    "docBody": {
+      "text": "The former primitive gallery combined unrelated controls and examples. Browse each production component on its own page; meaningful states and labels have separate variation anchors there. Each link opens its own focused production component story.\n\nActions: Button · Icon Button · Link\n\nDisplay: Badge · Alert · Divider · Spinner · Avatar · Card · Stack · Cluster · Stat Tile · Reference · Key Value · Code Block\n\nPage: Page Header · Pager · Toolbar · Detail Header · Tabs · Segmented Control\n\nThese are static component previews; they do not establish mounted host routing or behavior.",
+      "provenance": "Each link opens its own focused production component story.",
+      "limitation": "These are static component previews; they do not establish mounted host routing or behavior.",
+      "outsideThreadlineTheme": true
+    }
+  },
+  "links": [
+    "/dev/storybook/components/actions/button",
+    "/dev/storybook/components/actions/icon_button",
+    "/dev/storybook/components/actions/link",
+    "/dev/storybook/components/display/badge",
+    "/dev/storybook/components/display/alert",
+    "/dev/storybook/components/display/divider",
+    "/dev/storybook/components/display/spinner",
+    "/dev/storybook/components/display/avatar",
+    "/dev/storybook/components/display/card",
+    "/dev/storybook/components/display/stack",
+    "/dev/storybook/components/display/cluster",
+    "/dev/storybook/components/display/stat_tile",
+    "/dev/storybook/components/display/ref",
+    "/dev/storybook/components/display/kv",
+    "/dev/storybook/components/display/code_block",
+    "/dev/storybook/components/page/page_header",
+    "/dev/storybook/components/page/pager",
+    "/dev/storybook/components/page/toolbar",
+    "/dev/storybook/components/page/detail_header",
+    "/dev/storybook/components/page/tabs",
+    "/dev/storybook/components/page/segmented_control"
+  ],
+  "viewports": [
+    {
+      "width": 320,
+      "shellMode": "light",
+      "documentWidth": 320,
+      "documentScrollWidth": 320,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-09-task3-final-r6-20261118-primitive-component-guide-320-light-png"
+    },
+    {
+      "width": 320,
+      "shellMode": "dark",
+      "documentWidth": 320,
+      "documentScrollWidth": 320,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-09-task3-final-r6-20261118-primitive-component-guide-320-dark-png"
+    },
+    {
+      "width": 375,
+      "shellMode": "light",
+      "documentWidth": 375,
+      "documentScrollWidth": 375,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-09-task3-final-r6-20261118-primitive-component-guide-375-light-png"
+    },
+    {
+      "width": 375,
+      "shellMode": "dark",
+      "documentWidth": 375,
+      "documentScrollWidth": 375,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-09-task3-final-r6-20261118-primitive-component-guide-375-dark-png"
+    },
+    {
+      "width": 1280,
+      "shellMode": "light",
+      "documentWidth": 1280,
+      "documentScrollWidth": 1280,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-09-task3-final-r6-20261118-primitive-component-guide-1280-light-png"
+    },
+    {
+      "width": 1280,
+      "shellMode": "dark",
+      "documentWidth": 1280,
+      "documentScrollWidth": 1280,
+      "horizontalOverflow": 0,
+      "screenshotPath": ".planning/phases/260-browse-individual-components-and-meaningful-variations/artifacts/after/p260-09-task3-final-r6-20261118-primitive-component-guide-1280-dark-png"
+    }
+  ]
+}

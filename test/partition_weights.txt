@@ -11,6 +11,7 @@
 195 test/mix/tasks/threadline.evidence_show_test.exs
 113 test/mix/tasks/threadline.incident_test.exs
 31 test/mix/tasks/threadline/export_test.exs
+191 test/mix/tasks/threadline/gen_retention_run_provenance_test.exs
 191 test/mix/tasks/threadline/gen_row_history_index_test.exs
 678 test/mix/tasks/threadline/gen_triggers_test.exs
 101 test/mix/tasks/threadline/install_test.exs
@@ -165,6 +166,7 @@
 1384 test/threadline/operator_surface/live/retention_history_live_test.exs
 194 test/threadline/operator_surface/live/row_history_live_test.exs
 895 test/threadline/operator_surface/live/start_live_test.exs
+300 test/threadline/operator_surface/live/timeline_filter_summary_test.exs
 4714 test/threadline/operator_surface/live/timeline_live_test.exs
 12462 test/threadline/operator_surface/operator_evidence_contract_test.exs
 25399 test/threadline/operator_surface/operator_surface_fixture_contract_test.exs

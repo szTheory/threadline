@@ -27,13 +27,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp paths(:archive), do: ["M3 7h18", "M5 7v12h14V7", "M9 11h6", "M7 3h10l2 4H5l2-4Z"]
     defp paths(:arrow_left), do: ["M19 12H5", "M12 19l-7-7 7-7"]
     defp paths(:arrow_right), do: ["M5 12h14", "M12 5l7 7-7 7"]
+    defp paths(:calendar), do: ["M4 5h16v16H4z", "M8 3v4", "M16 3v4", "M4 10h16"]
     defp paths(:check), do: ["M20 6 9 17l-5-5"]
+    defp paths(:chevron_down), do: ["m6 9 6 6 6-6"]
+    defp paths(:chevron_right), do: ["m9 6 6 6-6 6"]
 
     defp paths(:cloud_off),
       do: ["M7 17h9a4 4 0 0 0 1.6-7.7A6 6 0 0 0 6.5 7.5", "M3 3l18 18"]
 
     defp paths(:copy), do: ["M9 9h11v11H9z", "M4 4h11v11"]
+    defp paths(:close), do: ["M6 6l12 12M18 6 6 18"]
     defp paths(:download), do: ["M12 3v12", "M7 10l5 5 5-5", "M5 21h14"]
+    defp paths(:error), do: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z", "M12 7v6", "M12 17h.01"]
     defp paths(:evidence), do: ["M7 3h7l3 3v15H7z", "M14 3v4h4", "M9 12h6", "M9 16h4"]
 
     defp paths(:eye_off),
@@ -47,6 +52,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp paths(:filter_x), do: ["M4 5h16l-6 7v5l-4 2v-7L4 5Z", "M16 16l4 4", "M20 16l-4 4"]
     defp paths(:funnel), do: ["M4 5h16l-6 7v6l-4 2v-8L4 5Z"]
     defp paths(:history), do: ["M3 12a9 9 0 1 0 3-6.7", "M3 4v5h5", "M12 7v6l4 2"]
+    defp paths(:info), do: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z", "M12 11v5", "M12 7h.01"]
 
     defp paths(:kebab),
       do: ["M12 5h.01", "M12 12h.01", "M12 19h.01"]
@@ -59,6 +65,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp paths(:search), do: ["M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z", "M16 16l5 5"]
     defp paths(:shield), do: ["M12 3 5 6v5c0 5 3.5 8.5 7 10 3.5-1.5 7-5 7-10V6l-7-3Z"]
+    defp paths(:success), do: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z", "m8 12 2.5 2.5L16 9"]
     defp paths(:trash), do: ["M4 7h16", "M9 7V4h6v3", "M6 7l1 14h10l1-14", "M10 11v6", "M14 11v6"]
     defp paths(:warning), do: ["M12 3 2 21h20L12 3Z", "M12 9v5", "M12 18h.01"]
     defp paths(_), do: []

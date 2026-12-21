@@ -1,0 +1,10 @@
+{
+  "command": "elixir -r examples/threadline_phoenix/tmp/phase-259/p04/logs/phase259_tap_formatter.exs -S mix test test/threadline_phoenix_web/storybook_stories_test.exs:131 --formatter Phase259TapFormatter --no-color",
+  "exitCode": 2,
+  "output": "1..1\nnot ok 1 - test the complete authored catalog has fourteen product-only story previews\n  # 1) test the complete authored catalog has fourteen product-only story previews (ThreadlinePhoenixWeb.StorybookStoriesTest)\n  #      test/threadline_phoenix_web/storybook_stories_test.exs:131\n  #      the annotation renderer must be retired\n  #      code: refute wrapper =~ \"def preview_section(assigns)\", \"the annotation renderer must be retired\"\n  #      stacktrace:\n  #        test/threadline_phoenix_web/storybook_stories_test.exs:136: (test)\n",
+  "targetTest": "test the complete authored catalog has fourteen product-only story previews",
+  "targetFile": "storybook_stories_test.exs",
+  "expected": "The annotation renderer is retired and all fourteen story sources keep docs outside product previews.",
+  "actual": "The assertion failed because wrapper.ex still defines preview_section(assigns).",
+  "semanticAssessment": "The named ExUnit target executed and failed on the intended helper-retirement assertion; compilation and test setup completed, so the current source still contains the annotation renderer."
+}

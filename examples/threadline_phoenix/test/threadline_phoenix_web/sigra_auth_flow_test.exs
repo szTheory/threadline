@@ -10,6 +10,7 @@ defmodule ThreadlinePhoenixWeb.SigraAuthFlowTest do
   import ThreadlinePhoenix.AccountsFixtures
   import ThreadlinePhoenix.HelpDeskFixtures
 
+  alias ThreadlinePhoenix.HelpDesk.Organization
   alias ThreadlinePhoenix.Repo
 
   @password valid_user_password()
@@ -104,7 +105,15 @@ defmodule ThreadlinePhoenixWeb.SigraAuthFlowTest do
 
   test "support home exposes scoped operator links only", %{conn: conn} do
     user = user_fixture(email: "support-flow-#{System.unique_integer()}@example.com")
-    org = organization_fixture()
+
+    org =
+      Repo.get(Organization, ThreadlinePhoenix.Demo.Manifest.org_id(:acme)) ||
+        Repo.insert!(%Organization{
+          id: ThreadlinePhoenix.Demo.Manifest.org_id(:acme),
+          slug: "acme",
+          name: "Acme"
+        })
+
     membership_fixture(org, user_id: to_string(user.id), role: "support")
 
     conn =

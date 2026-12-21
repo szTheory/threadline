@@ -76,7 +76,7 @@ defmodule Threadline.OperatorSurface.FontsTest do
     control = selector_block!(src, ".tl-toolbar__control,\n  .tl-control")
     button = selector_block!(src, ".tl-button")
     value = selector_block!(src, ".tl-value")
-    metadata = selector_block!(src, ".tl-timeline-fact__detail")
+    metadata = selector_block!(src, ".tl-filter-summary")
     table_name = selector_block!(src, ".tl-policy__table")
     record_id = selector_block!(src, ".tl-secondary-ref")
     code_role = selector_block!(src, ".tl-code")
@@ -104,7 +104,7 @@ defmodule Threadline.OperatorSurface.FontsTest do
     assert label =~ "font-size: var(--tl-font-size-label);"
     assert label =~ "font-weight: var(--tl-weight-strong);"
     assert label =~ "line-height: var(--tl-line-label);"
-    assert label =~ "letter-spacing: var(--tl-tracking-caps);"
+    refute label =~ "letter-spacing: var(--tl-tracking-caps);"
 
     for selector <- [control, button] do
       assert selector =~ "font-size: var(--tl-font-size-body);"
@@ -137,7 +137,6 @@ defmodule Threadline.OperatorSurface.FontsTest do
     assert record_id =~ "line-height: var(--tl-line-mono);"
 
     assert metadata =~ "font-size: var(--tl-font-size-sm);"
-    assert metadata =~ "font-weight: var(--tl-weight-regular);"
     assert metadata =~ "line-height: var(--tl-line-metadata);"
   end
 

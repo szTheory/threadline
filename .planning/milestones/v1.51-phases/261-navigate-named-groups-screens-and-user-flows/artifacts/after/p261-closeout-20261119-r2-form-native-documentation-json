@@ -1,0 +1,6 @@
+{
+  "route": "/dev/storybook/components/guides/forms",
+  "purpose": "Form component guide",
+  "text": "Open each production form component on its own Storybook entry to inspect the supported controls and their separately named variations:\n\nLabel\nHelp\nError\nInput\nField\nError Summary\nField Group\nRadio\nSwitch\nCombobox\n\nfixture provenance: Each linked entry identifies its exact production form renderer and fixture. Storybook documentation only. The guide is documentation only; static component examples do not submit or validate host form data.",
+  "threadlinePreviewCount": 0
+}

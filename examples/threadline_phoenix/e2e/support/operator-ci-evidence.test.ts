@@ -89,9 +89,11 @@ test("semantic inventory additions preserve the established voting identities an
   const stableValues = checkedIn.rows
     .map(({ identity, voting, reason }: { identity: unknown; voting: string; reason?: string }) => ({ identity, voting, reason: reason ?? null }))
     .sort((left: { identity: unknown }, right: { identity: unknown }) => JSON.stringify(left.identity).localeCompare(JSON.stringify(right.identity)));
+  // The v1.57 design review consolidated the Results states and renamed the
+  // Audit cleanup entries; the reviewed identity/voting/reason set is pinned here.
   assert.equal(
     createHash("sha256").update(JSON.stringify(stableValues)).digest("hex"),
-    "419c4f6da386f15d0b65b3dae3ae109c59769c8ea0930e016c82357be75475d7",
+    "388f0957c2d77724e277366bd02c3739d5e8099d0c51978dd6988a1f24d31b30",
   );
 });
 

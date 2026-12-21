@@ -616,7 +616,7 @@ jobs:
     # "Build and test (latest)". Keys carried only via `include`
     # (elixir/otp/pg/runner) do NOT append to that suffix, so the static
     # `name:` yields the three documented check names (D-15/D-19, RESEARCH
-    # M1 construction A). Min lane = Elixir 1.15.8 / OTP 26.2.5.21 (exact
+    # M1 construction A). Min lane = Elixir 1.17.3 / OTP 27.3.4.15 (exact
     # floor build, strict) / pg15 on ubuntu-24.04 proving the declared floor;
     # current lane = the committed .tool-versions build, the full payload.
     # Latest lane = the newest stable Elixir/OTP/PostgreSQL, exactly pinned
@@ -637,8 +637,8 @@ jobs:
         lane: [min, current, latest]
         include:
           - lane: min
-            elixir: "1.15.8"
-            otp: "26.2.5.21"
+            elixir: "1.17.3"
+            otp: "27.3.4.15"
             # CI-03 (D-10): min and latest drop `@moduletag :repo_contract` files.
             test-scope: toolchain
             # The PostgreSQL 15 support floor is pinned by test/threadline/ci_topology_contract_test.exs.
@@ -919,11 +919,14 @@ jobs:
     runs-on: ubuntu-24.04
     # Per-leg budget (247 D-07c, D-16 style: step < job), from the CI-01 means in
     # 247-OBSERVATION.md "CI-02 split design inputs": slowest projected leg step
-    # 365 s, worst-case 389 s. Step 9 min = 540 s (1.48x projected, 1.39x worst
-    # case); job 12 min = 720 s >= 540 s step + 62 s setup + ~60 s upload margin
-    # (662 s). If a leg step goes above 450 s, raise to 10 / 13 rather than let
-    # the timeout become the flake.
-    timeout-minutes: 12
+    # 365 s, worst-case 389 s. Those means were measured while five catalog
+    # failures tripped `maxFailures` and aborted the run early; a fully green
+    # suite executes every catalog, representative and focused-component test.
+    # The 2026-12-20 run hit the old 540 s step cap at test ~158/177 of the
+    # Storybook spec alone, so the budget now covers a complete green leg.
+    # Step 30 min; job 34 min = step + setup + upload margin. The mobile leg
+    # runs ~20 min on a green suite (2026-12-21 hit the old 20 min cap).
+    timeout-minutes: 34
     env:
       DB_HOST: localhost
       DB_PORT: 5432
@@ -1045,7 +1048,7 @@ jobs:
       # `maxFailures: 5` now applies per leg: each leg aborts after its own 5th
       # failure, so a fully red run can retain up to 10 traces across both legs.
       - name: Run example Playwright suite
-        timeout-minutes: 9
+        timeout-minutes: 30
         env:
           THREADLINE_ZOOM_ACCEPT: "1"
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/operator-ci-executed-${{ matrix.project }}-${{ github.run_id }}.json

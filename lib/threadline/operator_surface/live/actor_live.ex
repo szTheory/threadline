@@ -99,6 +99,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         exports_enabled={@threadline_exports_enabled}
         current={:timeline}
         scoped={not is_nil(assigns[:threadline_scope])}
+        scope={assigns[:threadline_scope]}
         script
         main_class="tl-page"
       >
@@ -182,7 +183,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <UI.Page.detail_header title={actor_detail_title(@actor_ref)}>
               <:metadata key="Kind"><%= @actor_ref.type %></:metadata>
               <:metadata :if={@actor_ref.id} key="Actor id">
-                <UI.Display.ref value={@actor_ref.id} kind="actor" copy_label="Copy actor id" />
+                <UI.Display.ref value={@actor_ref.id} kind="actor" copy_label="Copy actor id" inline />
               </:metadata>
               <:metadata key="Window"><%= actor_window_label(@time_window_hours) %></:metadata>
               <:metadata key="Transactions"><%= actor_transaction_count(@shown_count) %></:metadata>
@@ -265,7 +266,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       </time>
                     </div>
                     <div class="tl-meta">
-                      <span>Transaction <UI.Display.ref value={tx.id} kind="uuid" copy_label="Copy transaction id" /></span>
+                      <span>Transaction <UI.Display.ref value={tx.id} kind="uuid" copy_label="Copy transaction id" inline /></span>
                     </div>
                     <div class="tl-change__actions">
                       <a href={"#{@base_path}/transactions/#{tx.id}"} class="tl-button tl-button--compact tl-button--secondary" data-testid="transaction-link">

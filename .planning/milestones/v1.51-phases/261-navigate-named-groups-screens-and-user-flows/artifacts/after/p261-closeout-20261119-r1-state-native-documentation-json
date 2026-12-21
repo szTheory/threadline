@@ -1,0 +1,21 @@
+{
+  "route": "/dev/storybook/states/data_state",
+  "purpose": "Browse each production state separately.",
+  "text": "Semantic state owners\n\nBrowse each production state separately. This guide contains Storybook documentation only.\n\nData states\nLoading\nNo Data\nPermission\nUnavailable\nRedacted\nPruned\nFallback error\nComponent owners\nEmpty State\nError State\nStale Banner\nKey Value: null and timezone boundaries\nPager: zero, one, many, and pagination boundaries\nData Table: zero and populated rows",
+  "ownerLinks": [
+    "/dev/storybook/states/loading",
+    "/dev/storybook/states/no_data",
+    "/dev/storybook/states/permission",
+    "/dev/storybook/states/unavailable",
+    "/dev/storybook/states/redacted",
+    "/dev/storybook/states/pruned",
+    "/dev/storybook/states/fallback",
+    "/dev/storybook/components/data/empty_state",
+    "/dev/storybook/components/data/error_state",
+    "/dev/storybook/components/data/stale_banner",
+    "/dev/storybook/components/display/kv",
+    "/dev/storybook/components/page/pager",
+    "/dev/storybook/components/data/data_table"
+  ],
+  "threadlinePreviewCount": 0
+}

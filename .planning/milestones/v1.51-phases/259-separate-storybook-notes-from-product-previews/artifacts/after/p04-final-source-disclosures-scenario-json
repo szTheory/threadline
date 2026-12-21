@@ -1,0 +1,17 @@
+{
+  "route": "/dev/storybook/overlays/disclosures",
+  "fixtureMarker": "Timeline stale",
+  "disclosureSamples": "Recent audit activity is available for review.\nTimeline stale\nCould not refresh - showing last known Timeline entries from 2026-06-27 01:12:00Z.\n×\nWhy disabled?\nRefresh is disabled while the source is reconnecting.\nInspect policy\nExport actions\nKeyboard contract\nAudit Action\nAudit Change\nActor\nAudit Transaction retained 147 Audit Changes after a support operator reopened the incident and requested an Evidence export for a second reviewer.\nDark\nLight\nSystem",
+  "nativeDocumentation": {
+    "purpose": {
+      "text": "Disclosure and overlay examples",
+      "outsideThreadlineTheme": true
+    },
+    "docBody": {
+      "text": "Fixture provenance: examples use the curated Storybook fixtures. Accessibility notes: disclosure state stays connected to its trigger, and keyboard focus remains visible. Full-screen modal and drawer examples live in separate stories so a fixed layer cannot cover this page. Preview limitation: These previews do not establish host authorization or keyboard-focus behavior.",
+      "provenance": "curated Storybook fixtures",
+      "limitation": "These previews do not establish host authorization or keyboard-focus behavior.",
+      "outsideThreadlineTheme": true
+    }
+  }
+}

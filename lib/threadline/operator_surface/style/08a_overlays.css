@@ -1,0 +1,667 @@
+  .tl-subview-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    background: var(--tl-color-backdrop);
+    backdrop-filter: blur(var(--tl-blur-veil));
+  }
+
+  .tl-subview {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--tl-z-subview);
+    width: 100vw;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--tl-color-bg);
+    box-shadow: var(--tl-shadow-raised);
+  }
+
+  .tl-subview[role="dialog"] {
+    outline: none;
+  }
+
+  .tl-subview__header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tl-space-3);
+    padding: var(--tl-space-4);
+    border-bottom: 1px solid var(--tl-color-border);
+    background: var(--tl-color-surface-tint);
+    backdrop-filter: blur(var(--tl-blur-panel));
+  }
+
+  .tl-subview__header > div {
+    min-width: 0;
+  }
+
+  .tl-subview__header > .tl-button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tl-subview__title {
+    margin: 0;
+    font-size: var(--tl-font-size-body);
+    line-height: var(--tl-line-body);
+    font-weight: var(--tl-weight-strong);
+    text-wrap: balance;
+  }
+
+  .tl-subview__content {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--tl-space-4);
+    padding: var(--tl-space-4);
+  }
+
+  @keyframes tl-rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--tl-motion-distance-sm));
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes tl-thread-draw {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes tl-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /*
+   * Overlay JS-transition utility classes.
+   * modal/drawer/toast (ui.ex) drive enter/exit via Phoenix.LiveView.JS
+   * show/hide `transition:` tuples {transition_classes, from, to}. The
+   * transition class sets the tokenized transition-property; the from/to
+   * classes set the start/end opacity/transform. These are CLASS SELECTORS
+   * (NOT the same-named @keyframes, which drive CSS `animation:` mount
+   * reveals) — defining them here makes the overlay motion real instead of
+   * an instant snap. GPU-only (opacity/transform); the reduced-motion
+   * blanket below collapses the transition near-instantly, so no
+   * per-component prefers-reduced-motion handling is needed. Every JS.show/
+   * hide passes an explicit time matching --tl-motion-base so the token
+   * stays the single source of truth.
+   */
+  .tl-fade-in,
+  .tl-fade-out {
+    transition: opacity var(--tl-motion-base) var(--tl-ease-standard);
+  }
+
+  .tl-rise-in,
+  .tl-rise-out {
+    transition:
+      opacity var(--tl-motion-base) var(--tl-ease-standard),
+      transform var(--tl-motion-base) var(--tl-ease-standard);
+  }
+
+  .tl-slide-in-right,
+  .tl-slide-out-right {
+    transition: transform var(--tl-motion-base) var(--tl-ease-standard);
+  }
+
+  .opacity-0 {
+    opacity: 0;
+  }
+
+  .opacity-100 {
+    opacity: 1;
+  }
+
+  .translate-y-0 {
+    transform: translateY(0);
+  }
+
+  .translate-y-4 {
+    transform: translateY(var(--tl-motion-distance-md));
+  }
+
+  .translate-x-0 {
+    transform: translateX(0);
+  }
+
+  .translate-x-full {
+    transform: translateX(100%);
+  }
+
+  /* `.hidden` backs the modal/drawer `if(!@show, do: "hidden")` toggle. */
+  .hidden {
+    display: none;
+  }
+
+  /*
+   * Overlay shells. The *-container is the full-viewport positioning layer
+   * the JS show/hide targets (#id); the scrim is the dimmed backdrop and the
+   * wrapper centers/edges the dialog. Opacity/transform stay on the JS
+   * utility classes above so the container itself only owns layout + stacking.
+   */
+  .tl-modal-container,
+  .tl-drawer-container {
+    position: fixed;
+    inset: 0;
+    z-index: var(--tl-z-subview);
+  }
+
+  .tl-modal-scrim,
+  .tl-drawer-scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--tl-color-backdrop);
+  }
+
+  .tl-modal-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: var(--tl-space-4);
+    pointer-events: none;
+  }
+
+  .tl-modal {
+    position: relative;
+    width: min(var(--tl-modal-width, 560px), 100%);
+    max-height: calc(100dvh - var(--tl-space-8));
+    pointer-events: auto;
+    overflow: auto;
+    padding: var(--tl-space-5);
+    background: var(--tl-color-surface-raised);
+    border: 1px solid var(--tl-color-border);
+    border-radius: var(--tl-radius-md);
+    overflow-wrap: anywhere;
+    transform-origin: top center;
+    transition-property: opacity, transform;
+    transition-duration: var(--tl-motion-base);
+    transition-timing-function: var(--tl-ease-standard);
+  }
+
+  .tl-drawer-wrapper {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+  }
+
+  .tl-drawer {
+    position: relative;
+    width: min(var(--tl-drawer-width), 100vw);
+    height: 100%;
+    overflow: auto;
+    padding: var(--tl-space-5);
+    background: var(--tl-color-surface-raised);
+    border-left: 1px solid var(--tl-color-border);
+    overflow-wrap: anywhere;
+    transform-origin: top right;
+    transition-property: opacity, transform;
+    transition-duration: var(--tl-motion-base);
+    transition-timing-function: var(--tl-ease-standard);
+  }
+
+  /* Row history changes are evidence updates; its route patch has no stable
+   * input-modality signal, so opening, closing, and changing as-of state snap. */
+  .tl-drawer-container:has(.tl-row-history-drawer) {
+    top: var(--tl-header-height-mobile);
+  }
+
+  .tl-row-history-drawer {
+    container-type: inline-size;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .tl-row-history-drawer .tl-subview__header {
+    align-items: flex-start;
+    padding: 0 0 var(--tl-space-3);
+    background: var(--tl-color-surface-raised);
+    backdrop-filter: none;
+  }
+
+  .tl-row-history-drawer .tl-subview__title {
+    font-size: var(--tl-font-size-title);
+    overflow-wrap: anywhere;
+    text-wrap: wrap;
+  }
+
+  .tl-row-history-drawer .tl-subview__content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tl-space-5);
+    padding: var(--tl-space-4) 0 0;
+  }
+
+  .tl-empty.tl-row-history-drawer__error {
+    display: grid;
+    grid-template-columns: var(--tl-space-5) minmax(0, 1fr);
+    column-gap: var(--tl-space-3);
+    margin: var(--tl-space-3) 0;
+    padding: var(--tl-space-3) var(--tl-space-4);
+    border-radius: var(--tl-radius-md);
+    text-align: start;
+  }
+
+  .tl-row-history-drawer__error > .tl-empty__icon {
+    width: var(--tl-space-5);
+    height: var(--tl-space-5);
+    margin: calc((1lh - var(--tl-space-5)) / 2) 0 0;
+  }
+
+  .tl-row-history-drawer__error > .tl-empty__actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .tl-empty.tl-row-history-drawer__snapshot-note {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: start;
+  }
+
+  .tl-row-history-drawer .tl-subview__panel-title {
+    text-wrap: wrap;
+  }
+
+  .tl-row-history-drawer__snapshot-time {
+    display: block;
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-label);
+    font-weight: var(--tl-weight-regular);
+  }
+
+  .tl-row-history-drawer .tl-subview__timeline > * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .tl-row-history-drawer .tl-subview__timeline li:last-child {
+    border-block-end: 0;
+  }
+
+  .tl-row-history-drawer .tl-subview__timeline li > :is(a, span) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--tl-space-1) var(--tl-space-2);
+  }
+
+  .tl-row-history-drawer .tl-kv__key {
+    font-family: var(--tl-font-mono);
+    font-size: var(--tl-font-size-label);
+    font-weight: var(--tl-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  .tl-row-history-drawer .tl-kv__row {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .tl-row-history-drawer__snapshot .tl-ref__inline {
+    min-block-size: var(--tl-control-height-chip);
+    padding-block: 0;
+  }
+
+  .tl-row-history-drawer .tl-value-tooltip .tl-tooltip {
+    max-inline-size: min(26rem, 100cqi);
+  }
+
+  .tl-row-history-drawer__snapshot .tl-ref__inline:hover {
+    background: var(--tl-color-surface-hover);
+    text-decoration: none;
+  }
+
+  @media (hover: none) {
+    .tl-value-tooltip:not([data-tl-tooltip-dismissed]):focus-within .tl-tooltip {
+      display: block;
+    }
+  }
+
+  @container (min-width: 37rem) {
+    .tl-row-history-drawer > .tl-subview__content {
+      grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.57fr);
+    }
+  }
+
+  @container tl-kv (min-width: 26rem) {
+    .tl-row-history-drawer .tl-kv__row {
+      grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+    }
+  }
+
+  .tl-tooltip-wrapper,
+  .tl-overlay-anchor {
+    position: relative;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+
+  .tl-tooltip,
+  .tl-popover,
+  .tl-shadow-popover {
+    position: absolute;
+    inset-block-start: calc(100% + var(--tl-space-2));
+    inset-inline-start: 0;
+    z-index: var(--tl-z-popover);
+    display: none;
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(20rem, calc(100vw - var(--tl-space-8)));
+    background: var(--tl-color-surface-raised);
+    color: var(--tl-color-text);
+    border: 1px solid var(--tl-color-border);
+    border-radius: var(--tl-radius-lg);
+    font-size: var(--tl-font-size-sm);
+    line-height: var(--tl-line-body);
+    overflow-wrap: anywhere;
+    transform-origin: top left;
+  }
+
+  .tl-tooltip-trigger {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+
+  .tl-tooltip {
+    --tl-tooltip-gap: var(--tl-space-3);
+    inset-block-start: calc(100% + var(--tl-tooltip-gap));
+    padding: var(--tl-space-2) var(--tl-space-3);
+    max-inline-size: min(18rem, calc(100vw - var(--tl-space-8)));
+    background: color-mix(in srgb, var(--tl-color-surface-raised) 86%, var(--tl-color-text));
+    border-color: color-mix(in srgb, var(--tl-color-border-strong) 65%, var(--tl-color-border));
+    border-radius: var(--tl-radius-md);
+    box-shadow: var(--tl-shadow-popover);
+  }
+
+  /* Bridge the visual gap so the pointer can travel onto the tooltip. */
+  .tl-tooltip::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--tl-tooltip-gap) - 1px) 0 100%;
+  }
+
+  .tl-tooltip::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--tl-space-3);
+    inline-size: var(--tl-space-2);
+    block-size: var(--tl-space-2);
+    box-sizing: border-box;
+    border-top: 1px solid;
+    border-left: 1px solid;
+    border-color: inherit;
+    background: inherit;
+    transform: translateY(-50%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  .tl-tooltip-wrapper:not([data-tl-tooltip-dismissed]):has(:focus-visible) .tl-tooltip,
+  .tl-overlay-anchor > [aria-expanded="true"] + :is(.tl-popover, .tl-shadow-popover) {
+    display: block;
+  }
+
+  @media (hover: hover) {
+    .tl-tooltip-wrapper:not([data-tl-tooltip-dismissed]):has(.tl-tooltip-trigger:hover, .tl-tooltip:hover) .tl-tooltip {
+      display: block;
+    }
+  }
+
+  .tl-popover,
+  .tl-shadow-popover {
+    max-block-size: min(16rem, 55dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .tl-popover {
+    padding: var(--tl-space-4);
+  }
+
+  .tl-popover p {
+    margin: 0;
+  }
+
+  .tl-popover p + p {
+    margin-block-start: var(--tl-space-2);
+    color: var(--tl-color-muted);
+  }
+
+  .tl-overlay-anchor__caret {
+    color: var(--tl-color-muted);
+  }
+
+  .tl-shadow-popover {
+    inset-block-start: 100%;
+    min-inline-size: min(12rem, 100%);
+    padding: var(--tl-space-1);
+    border-start-start-radius: 0;
+  }
+
+  .tl-overlay-anchor > [aria-expanded="true"]:has(+ .tl-shadow-popover) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .tl-shadow-popover [role="menuitem"] {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--tl-hit-area);
+    padding: var(--tl-space-2) var(--tl-space-3);
+    border: 0;
+    border-radius: var(--tl-radius-sm);
+    background: transparent;
+    color: var(--tl-color-text);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .tl-shadow-popover [role="menuitem"]:is(:hover, :focus-visible):not([aria-disabled="true"]) {
+    background: var(--tl-color-surface-hover);
+  }
+
+  .tl-shadow-popover [role="menuitem"][aria-disabled="true"] {
+    color: var(--tl-color-muted-soft);
+    cursor: not-allowed;
+  }
+
+  .tl-shadow-popover [role="menuitem"]:focus-visible {
+    outline: 2px solid var(--tl-color-border-focus);
+    outline-offset: -2px;
+  }
+
+  .tl-accordion {
+    inline-size: 100%;
+    border-block: 1px solid var(--tl-color-border);
+  }
+
+  .tl-accordion + .tl-accordion {
+    border-block-start: 0;
+  }
+
+  .tl-accordion .tl-accordion__header {
+    margin: 0;
+    font: inherit;
+  }
+
+  .tl-accordion__trigger {
+    display: flex;
+    align-items: baseline;
+    gap: var(--tl-space-2);
+    inline-size: 100%;
+    min-block-size: var(--tl-hit-area);
+    padding: var(--tl-space-3) var(--tl-space-2);
+    border: 0;
+    border-radius: var(--tl-radius-sm);
+    background: transparent;
+    color: var(--tl-color-text);
+    font: inherit;
+    font-weight: var(--tl-weight-medium);
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .tl-accordion__trigger:hover {
+    background: var(--tl-color-surface-hover);
+  }
+
+  .tl-accordion__icon {
+    align-self: start;
+    margin-block-start: 0.24em;
+    color: var(--tl-color-muted);
+    transform: rotate(-90deg);
+  }
+
+  .tl-accordion__trigger[aria-expanded="true"] .tl-accordion__icon {
+    transform: none;
+  }
+
+  .tl-accordion__panel {
+    display: none;
+    padding: var(--tl-space-2) var(--tl-space-3) var(--tl-space-4) var(--tl-space-8);
+    color: var(--tl-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .tl-accordion__header:has([aria-expanded="true"]) + .tl-accordion__panel {
+    display: block;
+  }
+
+  /*
+   * toast — fade-up entrance (Open Question 3) via a phx-mounted JS.show
+   * using the same .tl-fade-in/.opacity-* utilities + explicit time. Manual/
+   * phx-click dismiss only (auto-dismiss is out of scope). Warning/info/etc.
+   * tinting rides the per-kind --tl-color-* tokens already in the catalog.
+   */
+  .tl-toast,
+  .tl-toast-stack {
+    position: fixed;
+    right: var(--tl-space-4);
+    bottom: var(--tl-space-4);
+    z-index: var(--tl-z-toast);
+  }
+
+  .tl-toast-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--tl-space-2);
+    max-inline-size: calc(100% - var(--tl-space-8));
+    pointer-events: none;
+  }
+
+  .tl-toast-stack > .tl-toast {
+    position: static;
+    max-inline-size: 100%;
+    pointer-events: auto;
+  }
+
+  .tl-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--tl-space-2);
+    box-sizing: border-box;
+    width: min(23rem, calc(100vw - var(--tl-space-8)));
+    max-height: calc(100dvh - var(--tl-space-8));
+    overflow-wrap: anywhere;
+    padding: var(--tl-space-3) var(--tl-space-2) var(--tl-space-3) var(--tl-space-3);
+    background: var(--tl-color-surface-raised);
+    border: 1px solid var(--tl-color-border);
+    border-radius: var(--tl-radius-lg);
+    transform-origin: bottom right;
+    transition-property: opacity, transform;
+    transition-duration: var(--tl-motion-base);
+    transition-timing-function: var(--tl-ease-standard);
+  }
+
+  .tl-toast__icon {
+    inline-size: var(--tl-space-5);
+    block-size: var(--tl-space-5);
+    margin-block-start: 2px;
+    color: var(--tl-color-info-text);
+  }
+
+  .tl-toast--success .tl-toast__icon { color: var(--tl-color-success-text); }
+  .tl-toast--warning .tl-toast__icon { color: var(--tl-color-warning-text); }
+  .tl-toast--error .tl-toast__icon { color: var(--tl-color-danger); }
+
+  .tl-toast__message {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--tl-space-1);
+    align-self: center;
+    min-inline-size: 0;
+    max-block-size: calc(100dvh - var(--tl-space-8) - var(--tl-space-6));
+  }
+
+  .tl-toast__title {
+    font-weight: var(--tl-weight-strong);
+    line-height: var(--tl-line-heading);
+  }
+
+  .tl-toast__body {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-sm);
+    line-height: var(--tl-line-body);
+  }
+
+  .tl-toast__message:not(:has(.tl-toast__title)) .tl-toast__body {
+    color: var(--tl-color-text);
+  }
+
+  .tl-toast__close {
+    flex: 0 0 var(--tl-hit-area);
+    margin-block-start: calc(-1 * var(--tl-space-2));
+  }
+
+  .tl-toast__close.tl-button--ghost:hover {
+    background: var(--tl-color-surface-hover);
+  }
+
+  /*
+   * Reconnect / offline group, verified against LiveView's real lifecycle classes.
+   * Phoenix LiveView applies connection lifecycle classes to the
+   * `[data-phx-main]` container in this app. `.threadline-ui` is the scoped
+   * Threadline shell inside that container, so selectors anchor on
+   * `[data-phx-main].phx-*` and then descend into the shell. Never anchor on
+   * the document body or the legacy disconnected class. Zero new JS/deps,
+   * CSP-clean — it catches a dropped socket mid-session, unlike a mount-time
+   * connected?/1 assign.
+   *
+   * The reconnect banner is hidden by default and revealed only while the
+   * socket is loading/erroring. Mutating controls marked `data-tl-mutating`
+   * are disabled (affordance: pointer-events + dimming); the markup also
+   * carries aria-disabled + tabindex=-1 for links so the affordance is also
+   * announced and keyboard-safe because affordance is not enforcement.
+   */
+  .tl-reconnect-banner {
+    display: none;
+    min-width: 0;
+  }
+

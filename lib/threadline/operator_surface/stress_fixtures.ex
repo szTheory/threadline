@@ -438,7 +438,7 @@ defmodule Threadline.OperatorSurface.StressFixtures do
   end
 
   defp data_display_summary("state.unavailable-down", _scenario) do
-    "Audit source is temporarily unavailable. This is not a permissions issue. Retry, then check operator logs."
+    "Audit source is temporarily unavailable. This is not a permissions issue. Retry. If it fails again, check your application's logs."
   end
 
   defp data_display_summary("state.unavailable-redacted", _scenario) do
@@ -627,13 +627,13 @@ defmodule Threadline.OperatorSurface.StressFixtures do
   end
 
   defp state_data("state.many", _cases) do
-    rows = Enum.map(1..25, &synthetic_change(&1, "insert"))
+    rows = Enum.map(1..25, &imported_reply/1)
 
     %{
       rows: rows,
       count: length(rows),
       total_count: 10_000,
-      summary: "Dense synthetic result set with a high count."
+      summary: "A ReplyDock import inserts 25 replies from a former help desk."
     }
   end
 
@@ -725,8 +725,7 @@ defmodule Threadline.OperatorSurface.StressFixtures do
     %{
       id: "page.retention.happy",
       cases: cases,
-      summary:
-        "Retention window status names the permanent pruning consequence; review before running another prune."
+      summary: "Audit cleanup requires confirmation before permanently deleting audit history."
     }
   end
 
@@ -735,6 +734,21 @@ defmodule Threadline.OperatorSurface.StressFixtures do
       id: id,
       cases: cases,
       summary: "Synthetic per-page path fixture for #{id} (Tier A structural cell)."
+    }
+  end
+
+  defp imported_reply(index) do
+    <<prefix::48, _::4, middle::12, _::2, suffix::62, _::binary>> =
+      :crypto.hash(:sha256, "replydock-reply-import-#{index}")
+
+    captured_at = DateTime.add(~U[2026-06-27 01:13:27Z], div(index - 1, 6), :second)
+
+    %{
+      id: Ecto.UUID.load!(<<prefix::48, 4::4, middle::12, 2::2, suffix::62>>),
+      operation: "insert",
+      table: "ticket_replies",
+      actor: "service_account/replydock-import",
+      changed_at: DateTime.to_iso8601(captured_at)
     }
   end
 

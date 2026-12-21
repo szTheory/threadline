@@ -28,8 +28,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @golden_relative "test/fixtures/style/operator_surface.css"
     @golden_path Path.join(@root, @golden_relative)
 
-    @golden_sha256 "3905f7a3fcdaf223a56c0428bdb98708e42323361d01e1a5df075fef0856e094"
-    @rendered_sha256 "d6125179c2d2d06ab49598aac0462c2e6079315ec203ad956dcc6b0f0de776f5"
+    @golden_sha256 "7c8807ee1c562f3b3510c8969331aa9704cdc4d32c18a6a5be23c5dc4101e2b3"
+    @rendered_sha256 "2b3238bc839267e7fe913c5dcd3f090edeef925553003cdd25d7413427ffd8d8"
 
     @readme_relative "test/fixtures/style/README.md"
     @readme_path Path.join(@root, @readme_relative)
@@ -43,11 +43,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       01_tokens.css
       02_base_shell.css
       03_page_home.css
-      04_controls.css
+      04a_controls_fields.css
+      04b_controls_buttons.css
+      04c_controls_date_picker.css
       05_feedback.css
-      06_layout_primitives.css
-      07_find_detail.css
-      08_overlays_motion.css
+      06a_layout_primitives.css
+      06b_layout_tables.css
+      07a_find_primitives.css
+      07b_detail_panels.css
+      08a_overlays.css
+      08b_feedback_motion.css
       09_responsive.css
     )
 

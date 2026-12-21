@@ -1,0 +1,3777 @@
+{
+  "route": "/dev/storybook/forms/field",
+  "fixtureMarker": "Form variation groups",
+  "widths": [
+    320,
+    375,
+    768,
+    1280
+  ],
+  "measurements": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [
+        "light"
+      ],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [
+        {
+          "theme": "light",
+          "className": "tl-page__title",
+          "text": "Form variation groups",
+          "rect": {
+            "x": 16,
+            "y": 654,
+            "width": 288,
+            "height": 33.59375,
+            "top": 654,
+            "right": 304,
+            "bottom": 687.59375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 653,
+              "right": 286.4375,
+              "bottom": 688,
+              "left": 16,
+              "width": 270.4375,
+              "height": 35
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Familjen Grotesk\", \"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "28px",
+            "fontWeight": "600",
+            "lineHeight": "33.6px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-page__lede",
+          "text": "Field, input, help, error, choice, select, textarea, and combobox controls.",
+          "rect": {
+            "x": 16,
+            "y": 691.59375,
+            "width": 288,
+            "height": 28.78125,
+            "top": 691.59375,
+            "right": 304,
+            "bottom": 720.375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 690.59375,
+              "right": 294.0625,
+              "bottom": 706.59375,
+              "left": 16,
+              "width": 278.0625,
+              "height": 16
+            },
+            {
+              "top": 704.984375,
+              "right": 123.859375,
+              "bottom": 720.984375,
+              "left": 16,
+              "width": 107.859375,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error tl-error-summary ",
+          "text": "There is a problem with this filter\nChoose an Audit Action before filtering.\nChoose a valid retention policy before confirming.",
+          "rect": {
+            "x": 16,
+            "y": 720.375,
+            "width": 288,
+            "height": 229.375,
+            "top": 720.375,
+            "right": 304,
+            "bottom": 949.75,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 740.28125,
+              "right": 304,
+              "bottom": 814.65625,
+              "left": 16,
+              "width": 288,
+              "height": 74.375
+            },
+            {
+              "top": 743.28125,
+              "right": 287.03125,
+              "bottom": 774.28125,
+              "left": 16,
+              "width": 271.03125,
+              "height": 31
+            },
+            {
+              "top": 780.46875,
+              "right": 124.609375,
+              "bottom": 811.46875,
+              "left": 16,
+              "width": 108.609375,
+              "height": 31
+            },
+            {
+              "top": 834.5625,
+              "right": 304,
+              "bottom": 933.75,
+              "left": 16,
+              "width": 288,
+              "height": 99.1875
+            },
+            {
+              "top": 835.5625,
+              "right": 277.328125,
+              "bottom": 856.5625,
+              "left": 56,
+              "width": 221.328125,
+              "height": 21
+            },
+            {
+              "top": 860.359375,
+              "right": 115.140625,
+              "bottom": 881.359375,
+              "left": 56,
+              "width": 59.140625,
+              "height": 21
+            },
+            {
+              "top": 885.15625,
+              "right": 279.390625,
+              "bottom": 906.15625,
+              "left": 56,
+              "width": 223.390625,
+              "height": 21
+            },
+            {
+              "top": 909.953125,
+              "right": 188.09375,
+              "bottom": 930.953125,
+              "left": 56,
+              "width": 132.09375,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error-summary__title",
+          "text": "There is a problem with this filter",
+          "rect": {
+            "x": 16,
+            "y": 740.28125,
+            "width": 288,
+            "height": 74.375,
+            "top": 740.28125,
+            "right": 304,
+            "bottom": 814.65625,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 743.28125,
+              "right": 287.03125,
+              "bottom": 774.28125,
+              "left": 16,
+              "width": 271.03125,
+              "height": 31
+            },
+            {
+              "top": 780.46875,
+              "right": 124.609375,
+              "bottom": 811.46875,
+              "left": 16,
+              "width": 108.609375,
+              "height": 31
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "24px",
+            "fontWeight": "700",
+            "lineHeight": "37.2px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "",
+          "text": "Choose an Audit Action before filtering.",
+          "rect": {
+            "x": 56,
+            "y": 835.5625,
+            "width": 221.328125,
+            "height": 45.796875,
+            "top": 835.5625,
+            "right": 277.328125,
+            "bottom": 881.359375,
+            "left": 56
+          },
+          "textRects": [
+            {
+              "top": 835.5625,
+              "right": 277.328125,
+              "bottom": 856.5625,
+              "left": 56,
+              "width": 221.328125,
+              "height": 21
+            },
+            {
+              "top": 860.359375,
+              "right": 115.140625,
+              "bottom": 881.359375,
+              "left": 56,
+              "width": 59.140625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "",
+          "text": "Choose a valid retention policy before confirming.",
+          "rect": {
+            "x": 56,
+            "y": 885.15625,
+            "width": 223.390625,
+            "height": 45.796875,
+            "top": 885.15625,
+            "right": 279.390625,
+            "bottom": 930.953125,
+            "left": 56
+          },
+          "textRects": [
+            {
+              "top": 885.15625,
+              "right": 279.390625,
+              "bottom": 906.15625,
+              "left": 56,
+              "width": 223.390625,
+              "height": 21
+            },
+            {
+              "top": 909.953125,
+              "right": 188.09375,
+              "bottom": 930.953125,
+              "left": 56,
+              "width": 132.09375,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Audit Action",
+          "rect": {
+            "x": 16,
+            "y": 982.75,
+            "width": 88.875,
+            "height": 21,
+            "top": 982.75,
+            "right": 104.875,
+            "bottom": 1003.75,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 982.75,
+              "right": 104.875,
+              "bottom": 1003.75,
+              "left": 16,
+              "width": 88.875,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control ",
+          "text": "",
+          "rect": {
+            "x": 16,
+            "y": 1006.546875,
+            "width": 220,
+            "height": 42.796875,
+            "top": 1006.546875,
+            "right": 236,
+            "bottom": 1049.34375,
+            "left": 16
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-help ",
+          "text": "Use the exact Audit Action name when filtering.",
+          "rect": {
+            "x": 16,
+            "y": 1065.34375,
+            "width": 288,
+            "height": 49.59375,
+            "top": 1065.34375,
+            "right": 304,
+            "bottom": 1114.9375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1066.34375,
+              "right": 297.96875,
+              "bottom": 1087.34375,
+              "left": 16,
+              "width": 281.96875,
+              "height": 21
+            },
+            {
+              "top": 1091.140625,
+              "right": 75.140625,
+              "bottom": 1112.140625,
+              "left": 16,
+              "width": 59.140625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Retention reason",
+          "rect": {
+            "x": 16,
+            "y": 1163.9375,
+            "width": 124.265625,
+            "height": 21,
+            "top": 1163.9375,
+            "right": 140.265625,
+            "bottom": 1184.9375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1163.9375,
+              "right": 140.265625,
+              "bottom": 1184.9375,
+              "left": 16,
+              "width": 124.265625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control tl-control--textarea ",
+          "text": "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
+          "rect": {
+            "x": 16,
+            "y": 1187.734375,
+            "width": 230,
+            "height": 67.59375,
+            "top": 1187.734375,
+            "right": 246,
+            "bottom": 1255.328125,
+            "left": 16
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "break-word",
+            "textOverflow": "clip",
+            "whiteSpace": "pre-wrap",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error ",
+          "text": "Choose a valid retention policy before confirming.",
+          "rect": {
+            "x": 16,
+            "y": 1267.125,
+            "width": 288,
+            "height": 14.390625,
+            "top": 1267.125,
+            "right": 304,
+            "bottom": 1281.515625,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1268.3125,
+              "right": 28,
+              "bottom": 1280.3125,
+              "left": 16,
+              "width": 12,
+              "height": 12
+            },
+            {
+              "top": 1266.125,
+              "right": 301.59375,
+              "bottom": 1282.125,
+              "left": 32,
+              "width": 269.59375,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Subject",
+          "rect": {
+            "x": 16,
+            "y": 1323.515625,
+            "width": 59.90625,
+            "height": 21,
+            "top": 1323.515625,
+            "right": 75.90625,
+            "bottom": 1344.515625,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1323.515625,
+              "right": 75.90625,
+              "bottom": 1344.515625,
+              "left": 16,
+              "width": 59.90625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control ",
+          "text": "",
+          "rect": {
+            "x": 75.90625,
+            "y": 1313.515625,
+            "width": 220,
+            "height": 42.796875,
+            "top": 1313.515625,
+            "right": 295.90625,
+            "bottom": 1356.3125,
+            "left": 75.90625
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-help ",
+          "text": "Help text names how this filter affects Timeline entries.",
+          "rect": {
+            "x": 16,
+            "y": 1372.3125,
+            "width": 288,
+            "height": 49.59375,
+            "top": 1372.3125,
+            "right": 304,
+            "bottom": 1421.90625,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1373.3125,
+              "right": 293.984375,
+              "bottom": 1394.3125,
+              "left": 16,
+              "width": 277.984375,
+              "height": 21
+            },
+            {
+              "top": 1398.109375,
+              "right": 134.828125,
+              "bottom": 1419.109375,
+              "left": 16,
+              "width": 118.828125,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error ",
+          "text": "Error text stays adjacent to the field.",
+          "rect": {
+            "x": 16,
+            "y": 1437.90625,
+            "width": 288,
+            "height": 14.390625,
+            "top": 1437.90625,
+            "right": 304,
+            "bottom": 1452.296875,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1439.09375,
+              "right": 28,
+              "bottom": 1451.09375,
+              "left": 16,
+              "width": 12,
+              "height": 12
+            },
+            {
+              "top": 1436.90625,
+              "right": 230.796875,
+              "bottom": 1452.90625,
+              "left": 32,
+              "width": 198.796875,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Severity",
+          "rect": {
+            "x": 16,
+            "y": 1655.875,
+            "width": 63.578125,
+            "height": 21,
+            "top": 1655.875,
+            "right": 79.578125,
+            "bottom": 1676.875,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1655.875,
+              "right": 79.578125,
+              "bottom": 1676.875,
+              "left": 16,
+              "width": 63.578125,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control tl-control--select ",
+          "text": "Info\nWarning\nDanger",
+          "rect": {
+            "x": 79.578125,
+            "y": 1645.875,
+            "width": 178,
+            "height": 41,
+            "top": 1645.875,
+            "right": 257.578125,
+            "bottom": 1686.875,
+            "left": 79.578125
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "pre",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control",
+          "text": "",
+          "rect": {
+            "x": 16,
+            "y": 1718.875,
+            "width": 220,
+            "height": 42.796875,
+            "top": 1718.875,
+            "right": 236,
+            "bottom": 1761.671875,
+            "left": 16
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 375,
+        "scrollWidth": 375,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [
+        "light"
+      ],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [
+        {
+          "theme": "light",
+          "className": "tl-page__title",
+          "text": "Form variation groups",
+          "rect": {
+            "x": 16,
+            "y": 598,
+            "width": 343,
+            "height": 33.59375,
+            "top": 598,
+            "right": 359,
+            "bottom": 631.59375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 597,
+              "right": 286.4375,
+              "bottom": 632,
+              "left": 16,
+              "width": 270.4375,
+              "height": 35
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Familjen Grotesk\", \"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "28px",
+            "fontWeight": "600",
+            "lineHeight": "33.6px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-page__lede",
+          "text": "Field, input, help, error, choice, select, textarea, and combobox controls.",
+          "rect": {
+            "x": 16,
+            "y": 635.59375,
+            "width": 343,
+            "height": 28.78125,
+            "top": 635.59375,
+            "right": 359,
+            "bottom": 664.375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 634.59375,
+              "right": 294.0625,
+              "bottom": 650.59375,
+              "left": 16,
+              "width": 278.0625,
+              "height": 16
+            },
+            {
+              "top": 648.984375,
+              "right": 123.859375,
+              "bottom": 664.984375,
+              "left": 16,
+              "width": 107.859375,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error tl-error-summary ",
+          "text": "There is a problem with this filter\nChoose an Audit Action before filtering.\nChoose a valid retention policy before confirming.",
+          "rect": {
+            "x": 16,
+            "y": 664.375,
+            "width": 343,
+            "height": 204.578125,
+            "top": 664.375,
+            "right": 359,
+            "bottom": 868.953125,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 684.28125,
+              "right": 359,
+              "bottom": 758.65625,
+              "left": 16,
+              "width": 343,
+              "height": 74.375
+            },
+            {
+              "top": 687.28125,
+              "right": 337.625,
+              "bottom": 718.28125,
+              "left": 16,
+              "width": 321.625,
+              "height": 31
+            },
+            {
+              "top": 724.46875,
+              "right": 74.015625,
+              "bottom": 755.46875,
+              "left": 16,
+              "width": 58.015625,
+              "height": 31
+            },
+            {
+              "top": 778.5625,
+              "right": 359,
+              "bottom": 852.953125,
+              "left": 16,
+              "width": 343,
+              "height": 74.390625
+            },
+            {
+              "top": 779.5625,
+              "right": 340.46875,
+              "bottom": 800.5625,
+              "left": 56,
+              "width": 284.46875,
+              "height": 21
+            },
+            {
+              "top": 804.359375,
+              "right": 330.265625,
+              "bottom": 825.359375,
+              "left": 56,
+              "width": 274.265625,
+              "height": 21
+            },
+            {
+              "top": 829.15625,
+              "right": 137.203125,
+              "bottom": 850.15625,
+              "left": 56,
+              "width": 81.203125,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error-summary__title",
+          "text": "There is a problem with this filter",
+          "rect": {
+            "x": 16,
+            "y": 684.28125,
+            "width": 343,
+            "height": 74.375,
+            "top": 684.28125,
+            "right": 359,
+            "bottom": 758.65625,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 687.28125,
+              "right": 337.625,
+              "bottom": 718.28125,
+              "left": 16,
+              "width": 321.625,
+              "height": 31
+            },
+            {
+              "top": 724.46875,
+              "right": 74.015625,
+              "bottom": 755.46875,
+              "left": 16,
+              "width": 58.015625,
+              "height": 31
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "24px",
+            "fontWeight": "700",
+            "lineHeight": "37.2px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "",
+          "text": "Choose an Audit Action before filtering.",
+          "rect": {
+            "x": 56,
+            "y": 779.5625,
+            "width": 284.46875,
+            "height": 21,
+            "top": 779.5625,
+            "right": 340.46875,
+            "bottom": 800.5625,
+            "left": 56
+          },
+          "textRects": [
+            {
+              "top": 779.5625,
+              "right": 340.46875,
+              "bottom": 800.5625,
+              "left": 56,
+              "width": 284.46875,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "",
+          "text": "Choose a valid retention policy before confirming.",
+          "rect": {
+            "x": 56,
+            "y": 804.359375,
+            "width": 274.265625,
+            "height": 45.796875,
+            "top": 804.359375,
+            "right": 330.265625,
+            "bottom": 850.15625,
+            "left": 56
+          },
+          "textRects": [
+            {
+              "top": 804.359375,
+              "right": 330.265625,
+              "bottom": 825.359375,
+              "left": 56,
+              "width": 274.265625,
+              "height": 21
+            },
+            {
+              "top": 829.15625,
+              "right": 137.203125,
+              "bottom": 850.15625,
+              "left": 56,
+              "width": 81.203125,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Audit Action",
+          "rect": {
+            "x": 16,
+            "y": 910.953125,
+            "width": 92.875,
+            "height": 21,
+            "top": 910.953125,
+            "right": 108.875,
+            "bottom": 931.953125,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 910.953125,
+              "right": 108.875,
+              "bottom": 931.953125,
+              "left": 16,
+              "width": 92.875,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control ",
+          "text": "",
+          "rect": {
+            "x": 108.875,
+            "y": 900.953125,
+            "width": 220,
+            "height": 42.796875,
+            "top": 900.953125,
+            "right": 328.875,
+            "bottom": 943.75,
+            "left": 108.875
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-help ",
+          "text": "Use the exact Audit Action name when filtering.",
+          "rect": {
+            "x": 16,
+            "y": 959.75,
+            "width": 343,
+            "height": 49.59375,
+            "top": 959.75,
+            "right": 359,
+            "bottom": 1009.34375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 960.75,
+              "right": 297.96875,
+              "bottom": 981.75,
+              "left": 16,
+              "width": 281.96875,
+              "height": 21
+            },
+            {
+              "top": 985.546875,
+              "right": 75.140625,
+              "bottom": 1006.546875,
+              "left": 16,
+              "width": 59.140625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Retention reason",
+          "rect": {
+            "x": 16,
+            "y": 1058.34375,
+            "width": 124.265625,
+            "height": 21,
+            "top": 1058.34375,
+            "right": 140.265625,
+            "bottom": 1079.34375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1058.34375,
+              "right": 140.265625,
+              "bottom": 1079.34375,
+              "left": 16,
+              "width": 124.265625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control tl-control--textarea ",
+          "text": "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
+          "rect": {
+            "x": 16,
+            "y": 1082.140625,
+            "width": 230,
+            "height": 67.59375,
+            "top": 1082.140625,
+            "right": 246,
+            "bottom": 1149.734375,
+            "left": 16
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "break-word",
+            "textOverflow": "clip",
+            "whiteSpace": "pre-wrap",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error ",
+          "text": "Choose a valid retention policy before confirming.",
+          "rect": {
+            "x": 16,
+            "y": 1161.53125,
+            "width": 343,
+            "height": 14.390625,
+            "top": 1161.53125,
+            "right": 359,
+            "bottom": 1175.921875,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1162.71875,
+              "right": 28,
+              "bottom": 1174.71875,
+              "left": 16,
+              "width": 12,
+              "height": 12
+            },
+            {
+              "top": 1160.53125,
+              "right": 301.59375,
+              "bottom": 1176.53125,
+              "left": 32,
+              "width": 269.59375,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Subject",
+          "rect": {
+            "x": 16,
+            "y": 1217.921875,
+            "width": 59.90625,
+            "height": 21,
+            "top": 1217.921875,
+            "right": 75.90625,
+            "bottom": 1238.921875,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1217.921875,
+              "right": 75.90625,
+              "bottom": 1238.921875,
+              "left": 16,
+              "width": 59.90625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control ",
+          "text": "",
+          "rect": {
+            "x": 75.90625,
+            "y": 1207.921875,
+            "width": 220,
+            "height": 42.796875,
+            "top": 1207.921875,
+            "right": 295.90625,
+            "bottom": 1250.71875,
+            "left": 75.90625
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-help ",
+          "text": "Help text names how this filter affects Timeline entries.",
+          "rect": {
+            "x": 16,
+            "y": 1266.71875,
+            "width": 343,
+            "height": 49.59375,
+            "top": 1266.71875,
+            "right": 359,
+            "bottom": 1316.3125,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1267.71875,
+              "right": 293.984375,
+              "bottom": 1288.71875,
+              "left": 16,
+              "width": 277.984375,
+              "height": 21
+            },
+            {
+              "top": 1292.515625,
+              "right": 134.828125,
+              "bottom": 1313.515625,
+              "left": 16,
+              "width": 118.828125,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error ",
+          "text": "Error text stays adjacent to the field.",
+          "rect": {
+            "x": 16,
+            "y": 1332.3125,
+            "width": 343,
+            "height": 14.390625,
+            "top": 1332.3125,
+            "right": 359,
+            "bottom": 1346.703125,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1333.5,
+              "right": 28,
+              "bottom": 1345.5,
+              "left": 16,
+              "width": 12,
+              "height": 12
+            },
+            {
+              "top": 1331.3125,
+              "right": 230.796875,
+              "bottom": 1347.3125,
+              "left": 32,
+              "width": 198.796875,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Severity",
+          "rect": {
+            "x": 16,
+            "y": 1550.28125,
+            "width": 63.578125,
+            "height": 21,
+            "top": 1550.28125,
+            "right": 79.578125,
+            "bottom": 1571.28125,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1550.28125,
+              "right": 79.578125,
+              "bottom": 1571.28125,
+              "left": 16,
+              "width": 63.578125,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control tl-control--select ",
+          "text": "Info\nWarning\nDanger",
+          "rect": {
+            "x": 79.578125,
+            "y": 1540.28125,
+            "width": 178,
+            "height": 41,
+            "top": 1540.28125,
+            "right": 257.578125,
+            "bottom": 1581.28125,
+            "left": 79.578125
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "pre",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control",
+          "text": "",
+          "rect": {
+            "x": 16,
+            "y": 1613.28125,
+            "width": 220,
+            "height": 42.796875,
+            "top": 1613.28125,
+            "right": 236,
+            "bottom": 1656.078125,
+            "left": 16
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [
+        "light"
+      ],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [
+        {
+          "theme": "light",
+          "className": "tl-page__title",
+          "text": "Form variation groups",
+          "rect": {
+            "x": 16,
+            "y": 436,
+            "width": 736,
+            "height": 33.59375,
+            "top": 436,
+            "right": 752,
+            "bottom": 469.59375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 435,
+              "right": 286.4375,
+              "bottom": 470,
+              "left": 16,
+              "width": 270.4375,
+              "height": 35
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Familjen Grotesk\", \"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "28px",
+            "fontWeight": "600",
+            "lineHeight": "33.6px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-page__lede",
+          "text": "Field, input, help, error, choice, select, textarea, and combobox controls.",
+          "rect": {
+            "x": 16,
+            "y": 473.59375,
+            "width": 736,
+            "height": 14.390625,
+            "top": 473.59375,
+            "right": 752,
+            "bottom": 487.984375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 472.59375,
+              "right": 404.90625,
+              "bottom": 488.59375,
+              "left": 16,
+              "width": 388.90625,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error tl-error-summary ",
+          "text": "There is a problem with this filter\nChoose an Audit Action before filtering.\nChoose a valid retention policy before confirming.",
+          "rect": {
+            "x": 16,
+            "y": 487.984375,
+            "width": 736,
+            "height": 142.59375,
+            "top": 487.984375,
+            "right": 752,
+            "bottom": 630.578125,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 507.890625,
+              "right": 752,
+              "bottom": 545.078125,
+              "left": 16,
+              "width": 736,
+              "height": 37.1875
+            },
+            {
+              "top": 510.890625,
+              "right": 401.109375,
+              "bottom": 541.890625,
+              "left": 16,
+              "width": 385.109375,
+              "height": 31
+            },
+            {
+              "top": 564.984375,
+              "right": 752,
+              "bottom": 614.578125,
+              "left": 16,
+              "width": 736,
+              "height": 49.59375
+            },
+            {
+              "top": 565.984375,
+              "right": 340.46875,
+              "bottom": 586.984375,
+              "left": 56,
+              "width": 284.46875,
+              "height": 21
+            },
+            {
+              "top": 590.78125,
+              "right": 415.46875,
+              "bottom": 611.78125,
+              "left": 56,
+              "width": 359.46875,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error-summary__title",
+          "text": "There is a problem with this filter",
+          "rect": {
+            "x": 16,
+            "y": 507.890625,
+            "width": 736,
+            "height": 37.1875,
+            "top": 507.890625,
+            "right": 752,
+            "bottom": 545.078125,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 510.890625,
+              "right": 401.109375,
+              "bottom": 541.890625,
+              "left": 16,
+              "width": 385.109375,
+              "height": 31
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "24px",
+            "fontWeight": "700",
+            "lineHeight": "37.2px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "",
+          "text": "Choose an Audit Action before filtering.",
+          "rect": {
+            "x": 56,
+            "y": 565.984375,
+            "width": 284.46875,
+            "height": 21,
+            "top": 565.984375,
+            "right": 340.46875,
+            "bottom": 586.984375,
+            "left": 56
+          },
+          "textRects": [
+            {
+              "top": 565.984375,
+              "right": 340.46875,
+              "bottom": 586.984375,
+              "left": 56,
+              "width": 284.46875,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "",
+          "text": "Choose a valid retention policy before confirming.",
+          "rect": {
+            "x": 56,
+            "y": 590.78125,
+            "width": 359.46875,
+            "height": 21,
+            "top": 590.78125,
+            "right": 415.46875,
+            "bottom": 611.78125,
+            "left": 56
+          },
+          "textRects": [
+            {
+              "top": 590.78125,
+              "right": 415.46875,
+              "bottom": 611.78125,
+              "left": 56,
+              "width": 359.46875,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Audit Action",
+          "rect": {
+            "x": 16,
+            "y": 672.578125,
+            "width": 92.875,
+            "height": 21,
+            "top": 672.578125,
+            "right": 108.875,
+            "bottom": 693.578125,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 672.578125,
+              "right": 108.875,
+              "bottom": 693.578125,
+              "left": 16,
+              "width": 92.875,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control ",
+          "text": "",
+          "rect": {
+            "x": 108.875,
+            "y": 662.578125,
+            "width": 220,
+            "height": 42.796875,
+            "top": 662.578125,
+            "right": 328.875,
+            "bottom": 705.375,
+            "left": 108.875
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-help ",
+          "text": "Use the exact Audit Action name when filtering.",
+          "rect": {
+            "x": 16,
+            "y": 721.375,
+            "width": 736,
+            "height": 24.796875,
+            "top": 721.375,
+            "right": 752,
+            "bottom": 746.171875,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 722.375,
+              "right": 361.109375,
+              "bottom": 743.375,
+              "left": 16,
+              "width": 345.109375,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Retention reason",
+          "rect": {
+            "x": 16,
+            "y": 845.765625,
+            "width": 128.265625,
+            "height": 21,
+            "top": 845.765625,
+            "right": 144.265625,
+            "bottom": 866.765625,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 845.765625,
+              "right": 144.265625,
+              "bottom": 866.765625,
+              "left": 16,
+              "width": 128.265625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control tl-control--textarea ",
+          "text": "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
+          "rect": {
+            "x": 144.265625,
+            "y": 794.171875,
+            "width": 230,
+            "height": 67.59375,
+            "top": 794.171875,
+            "right": 374.265625,
+            "bottom": 861.765625,
+            "left": 144.265625
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "break-word",
+            "textOverflow": "clip",
+            "whiteSpace": "pre-wrap",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error ",
+          "text": "Choose a valid retention policy before confirming.",
+          "rect": {
+            "x": 16,
+            "y": 873.5625,
+            "width": 736,
+            "height": 14.390625,
+            "top": 873.5625,
+            "right": 752,
+            "bottom": 887.953125,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 874.75,
+              "right": 28,
+              "bottom": 886.75,
+              "left": 16,
+              "width": 12,
+              "height": 12
+            },
+            {
+              "top": 872.5625,
+              "right": 301.59375,
+              "bottom": 888.5625,
+              "left": 32,
+              "width": 269.59375,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Subject",
+          "rect": {
+            "x": 16,
+            "y": 929.953125,
+            "width": 59.90625,
+            "height": 21,
+            "top": 929.953125,
+            "right": 75.90625,
+            "bottom": 950.953125,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 929.953125,
+              "right": 75.90625,
+              "bottom": 950.953125,
+              "left": 16,
+              "width": 59.90625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control ",
+          "text": "",
+          "rect": {
+            "x": 75.90625,
+            "y": 919.953125,
+            "width": 220,
+            "height": 42.796875,
+            "top": 919.953125,
+            "right": 295.90625,
+            "bottom": 962.75,
+            "left": 75.90625
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-help ",
+          "text": "Help text names how this filter affects Timeline entries.",
+          "rect": {
+            "x": 16,
+            "y": 978.75,
+            "width": 736,
+            "height": 24.796875,
+            "top": 978.75,
+            "right": 752,
+            "bottom": 1003.546875,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 979.75,
+              "right": 416.8125,
+              "bottom": 1000.75,
+              "left": 16,
+              "width": 400.8125,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error ",
+          "text": "Error text stays adjacent to the field.",
+          "rect": {
+            "x": 16,
+            "y": 1019.546875,
+            "width": 736,
+            "height": 14.390625,
+            "top": 1019.546875,
+            "right": 752,
+            "bottom": 1033.9375,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1020.734375,
+              "right": 28,
+              "bottom": 1032.734375,
+              "left": 16,
+              "width": 12,
+              "height": 12
+            },
+            {
+              "top": 1018.546875,
+              "right": 230.796875,
+              "bottom": 1034.546875,
+              "left": 32,
+              "width": 198.796875,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Severity",
+          "rect": {
+            "x": 16,
+            "y": 1237.515625,
+            "width": 63.578125,
+            "height": 21,
+            "top": 1237.515625,
+            "right": 79.578125,
+            "bottom": 1258.515625,
+            "left": 16
+          },
+          "textRects": [
+            {
+              "top": 1237.515625,
+              "right": 79.578125,
+              "bottom": 1258.515625,
+              "left": 16,
+              "width": 63.578125,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control tl-control--select ",
+          "text": "Info\nWarning\nDanger",
+          "rect": {
+            "x": 79.578125,
+            "y": 1227.515625,
+            "width": 178,
+            "height": 41,
+            "top": 1227.515625,
+            "right": 257.578125,
+            "bottom": 1268.515625,
+            "left": 79.578125
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "pre",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control",
+          "text": "",
+          "rect": {
+            "x": 16,
+            "y": 1300.515625,
+            "width": 220,
+            "height": 42.796875,
+            "top": 1300.515625,
+            "right": 236,
+            "bottom": 1343.3125,
+            "left": 16
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 1280,
+        "scrollWidth": 1280,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [
+        "light"
+      ],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [
+        {
+          "theme": "light",
+          "className": "tl-page__title",
+          "text": "Form variation groups",
+          "rect": {
+            "x": 288,
+            "y": 364,
+            "width": 944,
+            "height": 33.59375,
+            "top": 364,
+            "right": 1232,
+            "bottom": 397.59375,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 363,
+              "right": 558.4375,
+              "bottom": 398,
+              "left": 288,
+              "width": 270.4375,
+              "height": 35
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Familjen Grotesk\", \"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "28px",
+            "fontWeight": "600",
+            "lineHeight": "33.6px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-page__lede",
+          "text": "Field, input, help, error, choice, select, textarea, and combobox controls.",
+          "rect": {
+            "x": 288,
+            "y": 401.59375,
+            "width": 944,
+            "height": 14.390625,
+            "top": 401.59375,
+            "right": 1232,
+            "bottom": 415.984375,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 400.59375,
+              "right": 676.90625,
+              "bottom": 416.59375,
+              "left": 288,
+              "width": 388.90625,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error tl-error-summary ",
+          "text": "There is a problem with this filter\nChoose an Audit Action before filtering.\nChoose a valid retention policy before confirming.",
+          "rect": {
+            "x": 288,
+            "y": 415.984375,
+            "width": 944,
+            "height": 142.59375,
+            "top": 415.984375,
+            "right": 1232,
+            "bottom": 558.578125,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 435.890625,
+              "right": 1232,
+              "bottom": 473.078125,
+              "left": 288,
+              "width": 944,
+              "height": 37.1875
+            },
+            {
+              "top": 438.890625,
+              "right": 673.109375,
+              "bottom": 469.890625,
+              "left": 288,
+              "width": 385.109375,
+              "height": 31
+            },
+            {
+              "top": 492.984375,
+              "right": 1232,
+              "bottom": 542.578125,
+              "left": 288,
+              "width": 944,
+              "height": 49.59375
+            },
+            {
+              "top": 493.984375,
+              "right": 612.46875,
+              "bottom": 514.984375,
+              "left": 328,
+              "width": 284.46875,
+              "height": 21
+            },
+            {
+              "top": 518.78125,
+              "right": 687.46875,
+              "bottom": 539.78125,
+              "left": 328,
+              "width": 359.46875,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error-summary__title",
+          "text": "There is a problem with this filter",
+          "rect": {
+            "x": 288,
+            "y": 435.890625,
+            "width": 944,
+            "height": 37.1875,
+            "top": 435.890625,
+            "right": 1232,
+            "bottom": 473.078125,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 438.890625,
+              "right": 673.109375,
+              "bottom": 469.890625,
+              "left": 288,
+              "width": 385.109375,
+              "height": 31
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "24px",
+            "fontWeight": "700",
+            "lineHeight": "37.2px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "",
+          "text": "Choose an Audit Action before filtering.",
+          "rect": {
+            "x": 328,
+            "y": 493.984375,
+            "width": 284.46875,
+            "height": 21,
+            "top": 493.984375,
+            "right": 612.46875,
+            "bottom": 514.984375,
+            "left": 328
+          },
+          "textRects": [
+            {
+              "top": 493.984375,
+              "right": 612.46875,
+              "bottom": 514.984375,
+              "left": 328,
+              "width": 284.46875,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "",
+          "text": "Choose a valid retention policy before confirming.",
+          "rect": {
+            "x": 328,
+            "y": 518.78125,
+            "width": 359.46875,
+            "height": 21,
+            "top": 518.78125,
+            "right": 687.46875,
+            "bottom": 539.78125,
+            "left": 328
+          },
+          "textRects": [
+            {
+              "top": 518.78125,
+              "right": 687.46875,
+              "bottom": 539.78125,
+              "left": 328,
+              "width": 359.46875,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Audit Action",
+          "rect": {
+            "x": 288,
+            "y": 600.578125,
+            "width": 92.875,
+            "height": 21,
+            "top": 600.578125,
+            "right": 380.875,
+            "bottom": 621.578125,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 600.578125,
+              "right": 380.875,
+              "bottom": 621.578125,
+              "left": 288,
+              "width": 92.875,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control ",
+          "text": "",
+          "rect": {
+            "x": 380.875,
+            "y": 590.578125,
+            "width": 220,
+            "height": 42.796875,
+            "top": 590.578125,
+            "right": 600.875,
+            "bottom": 633.375,
+            "left": 380.875
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-help ",
+          "text": "Use the exact Audit Action name when filtering.",
+          "rect": {
+            "x": 288,
+            "y": 649.375,
+            "width": 944,
+            "height": 24.796875,
+            "top": 649.375,
+            "right": 1232,
+            "bottom": 674.171875,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 650.375,
+              "right": 633.109375,
+              "bottom": 671.375,
+              "left": 288,
+              "width": 345.109375,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Retention reason",
+          "rect": {
+            "x": 288,
+            "y": 773.765625,
+            "width": 128.265625,
+            "height": 21,
+            "top": 773.765625,
+            "right": 416.265625,
+            "bottom": 794.765625,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 773.765625,
+              "right": 416.265625,
+              "bottom": 794.765625,
+              "left": 288,
+              "width": 128.265625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control tl-control--textarea ",
+          "text": "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
+          "rect": {
+            "x": 416.265625,
+            "y": 722.171875,
+            "width": 230,
+            "height": 67.59375,
+            "top": 722.171875,
+            "right": 646.265625,
+            "bottom": 789.765625,
+            "left": 416.265625
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "break-word",
+            "textOverflow": "clip",
+            "whiteSpace": "pre-wrap",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error ",
+          "text": "Choose a valid retention policy before confirming.",
+          "rect": {
+            "x": 288,
+            "y": 801.5625,
+            "width": 944,
+            "height": 14.390625,
+            "top": 801.5625,
+            "right": 1232,
+            "bottom": 815.953125,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 802.75,
+              "right": 300,
+              "bottom": 814.75,
+              "left": 288,
+              "width": 12,
+              "height": 12
+            },
+            {
+              "top": 800.5625,
+              "right": 573.59375,
+              "bottom": 816.5625,
+              "left": 304,
+              "width": 269.59375,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Subject",
+          "rect": {
+            "x": 288,
+            "y": 857.953125,
+            "width": 59.90625,
+            "height": 21,
+            "top": 857.953125,
+            "right": 347.90625,
+            "bottom": 878.953125,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 857.953125,
+              "right": 347.90625,
+              "bottom": 878.953125,
+              "left": 288,
+              "width": 59.90625,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control ",
+          "text": "",
+          "rect": {
+            "x": 347.90625,
+            "y": 847.953125,
+            "width": 220,
+            "height": 42.796875,
+            "top": 847.953125,
+            "right": 567.90625,
+            "bottom": 890.75,
+            "left": 347.90625
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-help ",
+          "text": "Help text names how this filter affects Timeline entries.",
+          "rect": {
+            "x": 288,
+            "y": 906.75,
+            "width": 944,
+            "height": 24.796875,
+            "top": 906.75,
+            "right": 1232,
+            "bottom": 931.546875,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 907.75,
+              "right": 688.8125,
+              "bottom": 928.75,
+              "left": 288,
+              "width": 400.8125,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-error ",
+          "text": "Error text stays adjacent to the field.",
+          "rect": {
+            "x": 288,
+            "y": 947.546875,
+            "width": 944,
+            "height": 14.390625,
+            "top": 947.546875,
+            "right": 1232,
+            "bottom": 961.9375,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 948.734375,
+              "right": 300,
+              "bottom": 960.734375,
+              "left": 288,
+              "width": 12,
+              "height": 12
+            },
+            {
+              "top": 946.546875,
+              "right": 502.796875,
+              "bottom": 962.546875,
+              "left": 304,
+              "width": 198.796875,
+              "height": 16
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "lineHeight": "14.4px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-label ",
+          "text": "Severity",
+          "rect": {
+            "x": 288,
+            "y": 1165.515625,
+            "width": 63.578125,
+            "height": 21,
+            "top": 1165.515625,
+            "right": 351.578125,
+            "bottom": 1186.515625,
+            "left": 288
+          },
+          "textRects": [
+            {
+              "top": 1165.515625,
+              "right": 351.578125,
+              "bottom": 1186.515625,
+              "left": 288,
+              "width": 63.578125,
+              "height": 21
+            }
+          ],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control tl-control--select ",
+          "text": "Info\nWarning\nDanger",
+          "rect": {
+            "x": 351.578125,
+            "y": 1155.515625,
+            "width": 178,
+            "height": 41,
+            "top": 1155.515625,
+            "right": 529.578125,
+            "bottom": 1196.515625,
+            "left": 351.578125
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "pre",
+            "wordBreak": "normal"
+          }
+        },
+        {
+          "theme": "light",
+          "className": "tl-control",
+          "text": "",
+          "rect": {
+            "x": 288,
+            "y": 1228.515625,
+            "width": 220,
+            "height": 42.796875,
+            "top": 1228.515625,
+            "right": 508,
+            "bottom": 1271.3125,
+            "left": 288
+          },
+          "textRects": [],
+          "clippingAncestors": [],
+          "computed": {
+            "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "whiteSpace": "normal",
+            "wordBreak": "normal"
+          }
+        }
+      ]
+    }
+  ],
+  "tableScroll": null,
+  "verticalScroll": {
+    "before": [
+      {
+        "tagName": "div",
+        "id": "psb-live-container",
+        "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+        "rect": {
+          "x": 240,
+          "y": 0,
+          "width": 1040,
+          "height": 900
+        },
+        "clientHeight": 900,
+        "scrollHeight": 1319,
+        "scrollTop": 0
+      },
+      {
+        "tagName": "textarea",
+        "id": "retention-reason",
+        "className": "tl-control tl-control--textarea ",
+        "rect": {
+          "x": 416.265625,
+          "y": 722.171875,
+          "width": 230,
+          "height": 67.59375
+        },
+        "clientHeight": 66,
+        "scrollHeight": 90,
+        "scrollTop": 0
+      }
+    ],
+    "after": [
+      {
+        "tagName": "div",
+        "id": "psb-live-container",
+        "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+        "rect": {
+          "x": 240,
+          "y": 0,
+          "width": 1040,
+          "height": 900
+        },
+        "clientHeight": 900,
+        "scrollHeight": 1319,
+        "scrollTop": 419
+      },
+      {
+        "tagName": "textarea",
+        "id": "retention-reason",
+        "className": "tl-control tl-control--textarea ",
+        "rect": {
+          "x": 416.265625,
+          "y": 303.171875,
+          "width": 230,
+          "height": 67.59375
+        },
+        "clientHeight": 66,
+        "scrollHeight": 90,
+        "scrollTop": 24
+      }
+    ]
+  },
+  "lowerContent": {
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "visualViewportScale": 1,
+      "cssZoom": "1",
+      "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+    },
+    "document": {
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "scrollHeight": 900,
+      "horizontalOverflow": 0
+    },
+    "threadlineThemes": [
+      "light"
+    ],
+    "storybook": {
+      "colorModeEnabled": "",
+      "selectedColorMode": "system",
+      "systemScheme": "light"
+    },
+    "targets": [
+      {
+        "theme": "light",
+        "className": "tl-page__title",
+        "text": "Form variation groups",
+        "rect": {
+          "x": 288,
+          "y": -55,
+          "width": 944,
+          "height": 33.59375,
+          "top": -55,
+          "right": 1232,
+          "bottom": -21.40625,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": -56,
+            "right": 558.4375,
+            "bottom": -21,
+            "left": 288,
+            "width": 270.4375,
+            "height": 35
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Familjen Grotesk\", \"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "28px",
+          "fontWeight": "600",
+          "lineHeight": "33.6px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-page__lede",
+        "text": "Field, input, help, error, choice, select, textarea, and combobox controls.",
+        "rect": {
+          "x": 288,
+          "y": -17.40625,
+          "width": 944,
+          "height": 14.390625,
+          "top": -17.40625,
+          "right": 1232,
+          "bottom": -3.015625,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": -18.40625,
+            "right": 676.90625,
+            "bottom": -2.40625,
+            "left": 288,
+            "width": 388.90625,
+            "height": 16
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "14.4px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-error tl-error-summary ",
+        "text": "There is a problem with this filter\nChoose an Audit Action before filtering.\nChoose a valid retention policy before confirming.",
+        "rect": {
+          "x": 288,
+          "y": -3.015625,
+          "width": 944,
+          "height": 142.59375,
+          "top": -3.015625,
+          "right": 1232,
+          "bottom": 139.578125,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": 16.890625,
+            "right": 1232,
+            "bottom": 54.078125,
+            "left": 288,
+            "width": 944,
+            "height": 37.1875
+          },
+          {
+            "top": 19.890625,
+            "right": 673.109375,
+            "bottom": 50.890625,
+            "left": 288,
+            "width": 385.109375,
+            "height": 31
+          },
+          {
+            "top": 73.984375,
+            "right": 1232,
+            "bottom": 123.578125,
+            "left": 288,
+            "width": 944,
+            "height": 49.59375
+          },
+          {
+            "top": 74.984375,
+            "right": 612.46875,
+            "bottom": 95.984375,
+            "left": 328,
+            "width": 284.46875,
+            "height": 21
+          },
+          {
+            "top": 99.78125,
+            "right": 687.46875,
+            "bottom": 120.78125,
+            "left": 328,
+            "width": 359.46875,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-error-summary__title",
+        "text": "There is a problem with this filter",
+        "rect": {
+          "x": 288,
+          "y": 16.890625,
+          "width": 944,
+          "height": 37.1875,
+          "top": 16.890625,
+          "right": 1232,
+          "bottom": 54.078125,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": 19.890625,
+            "right": 673.109375,
+            "bottom": 50.890625,
+            "left": 288,
+            "width": 385.109375,
+            "height": 31
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "24px",
+          "fontWeight": "700",
+          "lineHeight": "37.2px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "",
+        "text": "Choose an Audit Action before filtering.",
+        "rect": {
+          "x": 328,
+          "y": 74.984375,
+          "width": 284.46875,
+          "height": 21,
+          "top": 74.984375,
+          "right": 612.46875,
+          "bottom": 95.984375,
+          "left": 328
+        },
+        "textRects": [
+          {
+            "top": 74.984375,
+            "right": 612.46875,
+            "bottom": 95.984375,
+            "left": 328,
+            "width": 284.46875,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "",
+        "text": "Choose a valid retention policy before confirming.",
+        "rect": {
+          "x": 328,
+          "y": 99.78125,
+          "width": 359.46875,
+          "height": 21,
+          "top": 99.78125,
+          "right": 687.46875,
+          "bottom": 120.78125,
+          "left": 328
+        },
+        "textRects": [
+          {
+            "top": 99.78125,
+            "right": 687.46875,
+            "bottom": 120.78125,
+            "left": 328,
+            "width": 359.46875,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-label ",
+        "text": "Audit Action",
+        "rect": {
+          "x": 288,
+          "y": 181.578125,
+          "width": 92.875,
+          "height": 21,
+          "top": 181.578125,
+          "right": 380.875,
+          "bottom": 202.578125,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": 181.578125,
+            "right": 380.875,
+            "bottom": 202.578125,
+            "left": 288,
+            "width": 92.875,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-control ",
+        "text": "",
+        "rect": {
+          "x": 380.875,
+          "y": 171.578125,
+          "width": 220,
+          "height": 42.796875,
+          "top": 171.578125,
+          "right": 600.875,
+          "bottom": 214.375,
+          "left": 380.875
+        },
+        "textRects": [],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-help ",
+        "text": "Use the exact Audit Action name when filtering.",
+        "rect": {
+          "x": 288,
+          "y": 230.375,
+          "width": 944,
+          "height": 24.796875,
+          "top": 230.375,
+          "right": 1232,
+          "bottom": 255.171875,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": 231.375,
+            "right": 633.109375,
+            "bottom": 252.375,
+            "left": 288,
+            "width": 345.109375,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-label ",
+        "text": "Retention reason",
+        "rect": {
+          "x": 288,
+          "y": 354.765625,
+          "width": 128.265625,
+          "height": 21,
+          "top": 354.765625,
+          "right": 416.265625,
+          "bottom": 375.765625,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": 354.765625,
+            "right": 416.265625,
+            "bottom": 375.765625,
+            "left": 288,
+            "width": 128.265625,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-control tl-control--textarea ",
+        "text": "Actor Zoe Nunez compared subject 東京-42 and reason Revision reçue à 09:45.",
+        "rect": {
+          "x": 416.265625,
+          "y": 303.171875,
+          "width": 230,
+          "height": 67.59375,
+          "top": 303.171875,
+          "right": 646.265625,
+          "bottom": 370.765625,
+          "left": 416.265625
+        },
+        "textRects": [],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "break-word",
+          "textOverflow": "clip",
+          "whiteSpace": "pre-wrap",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-error ",
+        "text": "Choose a valid retention policy before confirming.",
+        "rect": {
+          "x": 288,
+          "y": 382.5625,
+          "width": 944,
+          "height": 14.390625,
+          "top": 382.5625,
+          "right": 1232,
+          "bottom": 396.953125,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": 383.75,
+            "right": 300,
+            "bottom": 395.75,
+            "left": 288,
+            "width": 12,
+            "height": 12
+          },
+          {
+            "top": 381.5625,
+            "right": 573.59375,
+            "bottom": 397.5625,
+            "left": 304,
+            "width": 269.59375,
+            "height": 16
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "14.4px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-label ",
+        "text": "Subject",
+        "rect": {
+          "x": 288,
+          "y": 438.953125,
+          "width": 59.90625,
+          "height": 21,
+          "top": 438.953125,
+          "right": 347.90625,
+          "bottom": 459.953125,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": 438.953125,
+            "right": 347.90625,
+            "bottom": 459.953125,
+            "left": 288,
+            "width": 59.90625,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-control ",
+        "text": "",
+        "rect": {
+          "x": 347.90625,
+          "y": 428.953125,
+          "width": 220,
+          "height": 42.796875,
+          "top": 428.953125,
+          "right": 567.90625,
+          "bottom": 471.75,
+          "left": 347.90625
+        },
+        "textRects": [],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-help ",
+        "text": "Help text names how this filter affects Timeline entries.",
+        "rect": {
+          "x": 288,
+          "y": 487.75,
+          "width": 944,
+          "height": 24.796875,
+          "top": 487.75,
+          "right": 1232,
+          "bottom": 512.546875,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": 488.75,
+            "right": 688.8125,
+            "bottom": 509.75,
+            "left": 288,
+            "width": 400.8125,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-error ",
+        "text": "Error text stays adjacent to the field.",
+        "rect": {
+          "x": 288,
+          "y": 528.546875,
+          "width": 944,
+          "height": 14.390625,
+          "top": 528.546875,
+          "right": 1232,
+          "bottom": 542.9375,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": 529.734375,
+            "right": 300,
+            "bottom": 541.734375,
+            "left": 288,
+            "width": 12,
+            "height": 12
+          },
+          {
+            "top": 527.546875,
+            "right": 502.796875,
+            "bottom": 543.546875,
+            "left": 304,
+            "width": 198.796875,
+            "height": 16
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "14.4px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-label ",
+        "text": "Severity",
+        "rect": {
+          "x": 288,
+          "y": 746.515625,
+          "width": 63.578125,
+          "height": 21,
+          "top": 746.515625,
+          "right": 351.578125,
+          "bottom": 767.515625,
+          "left": 288
+        },
+        "textRects": [
+          {
+            "top": 746.515625,
+            "right": 351.578125,
+            "bottom": 767.515625,
+            "left": 288,
+            "width": 63.578125,
+            "height": 21
+          }
+        ],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-control tl-control--select ",
+        "text": "Info\nWarning\nDanger",
+        "rect": {
+          "x": 351.578125,
+          "y": 736.515625,
+          "width": 178,
+          "height": 41,
+          "top": 736.515625,
+          "right": 529.578125,
+          "bottom": 777.515625,
+          "left": 351.578125
+        },
+        "textRects": [],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "normal",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "pre",
+          "wordBreak": "normal"
+        }
+      },
+      {
+        "theme": "light",
+        "className": "tl-control",
+        "text": "",
+        "rect": {
+          "x": 288,
+          "y": 809.515625,
+          "width": 220,
+          "height": 42.796875,
+          "top": 809.515625,
+          "right": 508,
+          "bottom": 852.3125,
+          "left": 288
+        },
+        "textRects": [],
+        "clippingAncestors": [],
+        "computed": {
+          "fontFamily": "\"Threadline Geist\", Inter, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24.8px",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "whiteSpace": "normal",
+          "wordBreak": "normal"
+        }
+      }
+    ]
+  },
+  "screenshots": {
+    "viewport": ".planning/phases/257-trust-and-brand-the-served-storybook-preview/artifacts/after/p02-six-routes-after-20261116-form-1280-after-png",
+    "foundationBodySample": null,
+    "lowerContent": null
+  },
+  "limitations": [
+    "Managed headless browser chrome zoom is not observable; CSS zoom and visualViewport scale are recorded at each width.",
+    "A table-wrap horizontal scroll is recorded as an intentional scroll container, not classified as document clipping."
+  ]
+}

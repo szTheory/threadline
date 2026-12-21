@@ -53,10 +53,10 @@ test.describe("operator Find cluster mobile UAT", () => {
     await page.getByTestId("transaction-link").first().click();
     await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+$/);
 
-    await expect(page.locator(".tl-short-content")).toBeVisible();
+    await expect(page.locator(".tl-transaction-summary")).toBeVisible();
     await expect(page.locator(".tl-value--redacted").first()).toBeVisible();
 
-    const copy = page.locator(".tl-copy").first();
+    const copy = page.locator("button[data-tl-copy]").first();
     await expect(copy).toBeVisible();
     await expect(copy).toBeEnabled();
 

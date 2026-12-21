@@ -1,0 +1,10 @@
+{
+  "attempt": "p260-09-task1-browser-r1",
+  "command": "mix verify.example_browser --project=desktop-chromium operator-storybook.spec.ts --grep 'Phase260 focused component.*(components/overlays/tooltip|components/overlays/popover|components/overlays/dropdown)' --retries=0",
+  "result": "environment failure before assertions",
+  "selected_cases": 3,
+  "browser_launch": "Chromium exited with SIGTRAP because the sandbox denied macOS Mach bootstrap registration; no component assertion executed.",
+  "database": "dedicated example test database partition 2026111894 at 127.0.0.1:5433",
+  "application_port": 4231,
+  "preserved_runner_artifacts": "examples/threadline_phoenix/e2e/test-results/operator-storybook-operato-*"
+}

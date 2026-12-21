@@ -155,7 +155,7 @@ test.describe("operator surface screenshots", () => {
     //     row (actor_live.ex:156, rendered `<dt>Kind</dt><dd>user</dd>` by
     //     `UI.kv`, ui.ex:441-450) rather than a loose page-wide text regex.
     const actorRef = page
-      .locator(`.tl-secondary-ref[title=${JSON.stringify(leavingAgentId)}]`)
+      .locator(`.tl-secondary-ref[data-tl-copy=${JSON.stringify(leavingAgentId)}]`)
       .first();
     await expect(actorRef).toBeVisible();
     const kindRow = page.locator(".tl-kv__row", {
@@ -168,7 +168,7 @@ test.describe("operator surface screenshots", () => {
 
     await page.goto("/audit/evidence");
     await expect(page.getByTestId("evidence-table").first()).toBeVisible();
-    await expect(page.locator('.tl-secondary-ref[title*="walk-retention-offboarded-co"]')).toBeVisible();
+    await expect(page.locator('.tl-secondary-ref[data-tl-copy*="walk-retention-offboarded-co"]')).toBeVisible();
     await capture(page, testInfo, "evidence");
 
     await page.goto("/audit/coverage");
@@ -181,7 +181,7 @@ test.describe("operator surface screenshots", () => {
     await capture(page, testInfo, "redaction");
 
     await page.goto("/audit/policy/retention");
-    await expect(page.getByRole("heading", { name: "Retention window" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
     await capture(page, testInfo, "retention");
 
     await page.goto("/audit/exports");
@@ -211,13 +211,13 @@ test.describe("operator surface screenshots", () => {
     await capture(page, testInfo, "support-acme-timeline");
 
     await page.goto("/audit/evidence");
-    await expect(page.getByText("Evidence unavailable")).toBeVisible();
+    await expect(page.getByText("Results aren’t turned on")).toBeVisible();
     await capture(page, testInfo, "support-evidence-denied");
 
     await page.goto("/audit/coverage");
-    const coverageAlert = page.locator("[role='alert']").first();
-    await expect(coverageAlert.getByRole("heading", { name: "Coverage unavailable" })).toBeVisible();
-    await expect(coverageAlert).toContainText("Coverage is unavailable in this support lane");
+    const coverageAlert = page.locator("#tl-main").first();
+    await expect(coverageAlert.getByRole("heading", { name: "Coverage isn’t turned on" })).toBeVisible();
+    await expect(coverageAlert).toContainText("Coverage isn’t turned on");
     await expect(coverageAlert.getByText("mix threadline.health.coverage")).toBeVisible();
     await capture(page, testInfo, "support-coverage-denied");
   });

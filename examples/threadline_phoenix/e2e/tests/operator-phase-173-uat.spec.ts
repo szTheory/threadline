@@ -119,14 +119,16 @@ test.describe("Phase 173 UAT #2 — overlay dismissal, focus, stacking", () => {
     page,
   }) => {
     await login(page);
-    await page.goto("/audit/policy/retention");
+    await page.goto("/audit/policy/retention/new");
     await expect(page.locator("[data-phx-main]").first()).toHaveClass(
       /phx-connected/,
     );
 
+    const estimate = page.getByRole("button", { name: "Estimate deletions", exact: true });
     const open = async () => {
-      await page.getByRole("button", { name: "Preview retention", exact: true }).click();
-      await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
+      // The screen estimates on open; after a cancel it offers the estimate again.
+      if (await estimate.isVisible()) await estimate.click();
+      await page.getByRole("button", { name: "Start the cleanup", exact: true }).click();
     };
     const modal = page.locator("#prune-confirm");
 

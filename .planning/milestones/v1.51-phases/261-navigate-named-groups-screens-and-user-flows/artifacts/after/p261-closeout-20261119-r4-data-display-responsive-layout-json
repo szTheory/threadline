@@ -1,0 +1,204 @@
+{
+  "route": "/dev/storybook/components/guides/data_display",
+  "fixtureMarker": "Data Display component guide",
+  "widths": [
+    320,
+    375,
+    768,
+    1280
+  ],
+  "measurements": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [],
+      "requiredContent": null
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 375,
+        "scrollWidth": 375,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [],
+      "requiredContent": null
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [],
+      "requiredContent": null
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "visualViewportScale": 1,
+        "cssZoom": "1",
+        "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+      },
+      "document": {
+        "clientWidth": 1280,
+        "scrollWidth": 1280,
+        "scrollHeight": 900,
+        "horizontalOverflow": 0
+      },
+      "threadlineThemes": [],
+      "storybook": {
+        "colorModeEnabled": "",
+        "selectedColorMode": "system",
+        "systemScheme": "light"
+      },
+      "targets": [],
+      "requiredContent": null
+    }
+  ],
+  "tableScroll": null,
+  "verticalScroll": {
+    "before": [
+      {
+        "tagName": "section",
+        "id": "psb-sidebar",
+        "className": "psb psb:text-gray-600 psb:dark:text-slate-400 psb:lg:block psb:fixed psb:z-20 psb:lg:z-auto psb:w-80 psb:lg:w-60 psb:text-base psb:lg:text-sm psb:h-screen psb:flex psb:flex-col psb:flex-grow psb:bg-slate-50 psb:dark:bg-slate-800 psb:lg:pt-20 psb:pb-32 psb:px-4 psb:overflow-y-auto",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 900
+        },
+        "clientHeight": 900,
+        "scrollHeight": 2390,
+        "scrollTop": 0
+      },
+      {
+        "tagName": "div",
+        "id": "psb-live-container",
+        "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+        "rect": {
+          "x": 240,
+          "y": 0,
+          "width": 1040,
+          "height": 900
+        },
+        "clientHeight": 900,
+        "scrollHeight": 988,
+        "scrollTop": 0
+      }
+    ],
+    "after": [
+      {
+        "tagName": "section",
+        "id": "psb-sidebar",
+        "className": "psb psb:text-gray-600 psb:dark:text-slate-400 psb:lg:block psb:fixed psb:z-20 psb:lg:z-auto psb:w-80 psb:lg:w-60 psb:text-base psb:lg:text-sm psb:h-screen psb:flex psb:flex-col psb:flex-grow psb:bg-slate-50 psb:dark:bg-slate-800 psb:lg:pt-20 psb:pb-32 psb:px-4 psb:overflow-y-auto",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 900
+        },
+        "clientHeight": 900,
+        "scrollHeight": 2390,
+        "scrollTop": 1490
+      },
+      {
+        "tagName": "div",
+        "id": "psb-live-container",
+        "className": "psb psb:pt-28 psb:lg:pt-16 psb:left-0 psb:lg:left-60 psb:absolute psb:h-[calc(100vh_-_7rem)] psb:md:h-screen psb:w-full psb:lg:w-[calc(100%_-_15rem)] psb:px-4 psb:lg:px-12 psb:overflow-auto psb:bg-white psb:dark:bg-slate-900 psb:overflow-x-hidden",
+        "rect": {
+          "x": 240,
+          "y": 0,
+          "width": 1040,
+          "height": 900
+        },
+        "clientHeight": 900,
+        "scrollHeight": 988,
+        "scrollTop": 88
+      }
+    ]
+  },
+  "lowerContent": {
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "visualViewportScale": 1,
+      "cssZoom": "1",
+      "browserChromeZoom": "not observable in the managed headless browser; not inferred from device scale"
+    },
+    "document": {
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "scrollHeight": 900,
+      "horizontalOverflow": 0
+    },
+    "threadlineThemes": [],
+    "storybook": {
+      "colorModeEnabled": "",
+      "selectedColorMode": "system",
+      "systemScheme": "light"
+    },
+    "targets": []
+  },
+  "screenshots": {
+    "viewport": ".planning/phases/261-navigate-named-groups-screens-and-user-flows/artifacts/after/p261-closeout-20261119-r4-data-display-1280-local-png",
+    "narrow": ".planning/phases/261-navigate-named-groups-screens-and-user-flows/artifacts/after/p261-closeout-20261119-r4-data-display-320-local-png",
+    "foundationBodySample": null,
+    "lowerContent": ".planning/phases/261-navigate-named-groups-screens-and-user-flows/artifacts/after/p261-closeout-20261119-r4-data-display-lower-content-local-png"
+  },
+  "limitations": [
+    "Managed headless browser chrome zoom is not observable; CSS zoom and visualViewport scale are recorded at each width.",
+    "A table-wrap horizontal scroll is recorded as an intentional scroll container, not classified as document clipping."
+  ]
+}

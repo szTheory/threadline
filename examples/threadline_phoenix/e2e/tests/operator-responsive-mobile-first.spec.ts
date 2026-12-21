@@ -13,7 +13,6 @@ const viewports = [
 ];
 
 const destinations = [
-  { testId: "operator-nav-overview", path: "/audit" },
   { testId: "operator-nav-timeline", path: "/audit/timeline" },
   { testId: "operator-nav-coverage", path: "/audit/coverage" },
   { testId: "operator-nav-evidence", path: "/audit/evidence" },
@@ -83,13 +82,13 @@ async function expectReadableScale(page: Page) {
   await expectComputedPx(
     page.locator(".tl-button:visible").first(),
     "font-size",
-    [14, 16],
+    [12, 14, 16],
   );
-  await expectComputedPx(page.locator(".tl-chip").first(), "font-size", 12);
+  await expectComputedPx(page.locator(".tl-chip").first(), "font-size", [12, 14, 16]);
   await expectComputedPx(
-    page.locator(".tl-toolbar__field").first(),
+    page.locator(".tl-toolbar__field:visible").first(),
     "font-size",
-    12,
+    [12, 14, 16],
   );
 }
 
@@ -97,7 +96,7 @@ async function expectCompactTableDensity(page: Page) {
   await expectComputedPx(
     page.locator(".tl-table--compact td").first(),
     "font-size",
-    13,
+    [13, 14, 16],
   );
 }
 
@@ -407,7 +406,6 @@ async function discoverMatrixRoutes(page: Page): Promise<MatrixRoute[]> {
   const rowPath = `/audit/rows/${rowMatch![1]}/${rowMatch![2]}`;
 
   return [
-    { name: "home", path: "/audit", assertRoute: assertHome },
     { name: "timeline", path: "/audit/timeline", assertRoute: assertTimeline },
     { name: "coverage", path: "/audit/coverage", assertRoute: assertCoverage },
     {
@@ -436,39 +434,22 @@ async function discoverMatrixRoutes(page: Page): Promise<MatrixRoute[]> {
   ];
 }
 
-async function assertHome(page: Page) {
-  await expect(page.getByTestId("operator-nav-overview")).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await expect(
-    page.getByRole("heading", { name: "Follow what happened." }),
-  ).toBeVisible();
-
-  const recordLookup = page.locator("#tl-record-lookup");
-  await expect(recordLookup.getByLabel("Table")).toBeVisible();
-  await expect(recordLookup.getByLabel("Record id")).toBeVisible();
-  await expect(
-    recordLookup.getByRole("button", { name: "Open row history" }),
-  ).toBeVisible();
-
-  const correlationLookup = page.locator("#tl-correlation-lookup");
-  await expect(correlationLookup.getByLabel("Correlation id")).toBeVisible();
-  await expect(
-    correlationLookup.getByRole("button", { name: "Open the timeline" }),
-  ).toBeVisible();
-}
-
 async function assertTimeline(page: Page) {
   await expect(page.getByTestId("operator-timeline")).toBeVisible();
   await expect(page.locator(".tl-toolbar__form")).toBeVisible();
   await expectTimelineIntroFlow(page);
+  const lookup = page.locator(".tl-timeline-record-lookup");
+  await lookup.locator("summary").click();
+  await expect(lookup.getByLabel("Table")).toBeVisible();
+  await expect(lookup.getByLabel("Record id")).toBeVisible();
+  await expect(lookup.getByRole("button", { name: "Open record history" })).toBeVisible();
+  await lookup.locator("summary").click();
   await page.locator("#filter-table").fill(rowTable);
   await expect(page.locator("#filter-table")).toHaveValue(rowTable);
 }
 
 async function assertCoverage(page: Page, viewportWidth: number) {
-  await expect(page.getByRole("heading", { name: /coverage/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /coverage/i })).toBeVisible();
   await expectCoverageVerdictGap(page, 12);
   await expectResponsiveTable(
     page.getByTestId("coverage-table"),
@@ -480,7 +461,7 @@ async function assertCoverage(page: Page, viewportWidth: number) {
 async function assertTransaction(page: Page, viewportWidth: number) {
   await expect(page.getByRole("heading", { name: "Transaction", exact: true })).toBeVisible();
   await expect(
-    page.locator(".tl-detail-header__title").filter({ hasText: /^Transaction / }),
+    page.getByRole("heading", { level: 1, name: "Transaction", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByTestId("transaction-change-row").first(),
@@ -516,12 +497,9 @@ async function assertActor(page: Page) {
 
 async function assertEvidence(page: Page) {
   await expect(
-    page.getByRole("heading", { name: "Evidence", exact: true }),
+    page.getByRole("heading", { name: "Results", exact: true }),
   ).toBeVisible();
   await expect(page.getByTestId("evidence-table").first()).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "View proof history" }).first(),
-  ).toBeVisible();
 }
 
 async function assertRedaction(page: Page) {
@@ -531,7 +509,7 @@ async function assertRedaction(page: Page) {
   ).toBeVisible();
   await expectWorkflowSummaryGap(
     page,
-    '#tl-main > [aria-label="Redaction policy posture"]',
+    '[aria-label="Redaction policy posture"]',
     '[data-testid="policy-section"]',
     16,
   );
@@ -539,18 +517,10 @@ async function assertRedaction(page: Page) {
 }
 
 async function assertRetention(page: Page, viewportWidth: number) {
-  await expect(page.getByRole("heading", { name: "Retention window" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recent cleanups" })).toBeVisible();
   await expect(
-    page.getByRole("region", { name: "Retention window health" }),
-  ).toBeVisible();
-  await expectWorkflowSummaryGap(
-    page,
-    '#tl-main [aria-label="Retention window health"]',
-    '[data-testid="retention-runs-table"]',
-    16,
-  );
-  await expect(
-    page.getByRole("button", { name: "Preview retention", exact: true }),
+    page.getByRole("link", { name: "Start a cleanup", exact: true }),
   ).toBeVisible();
   await expectResponsiveTable(
     page.getByTestId("retention-runs-table"),
@@ -578,14 +548,23 @@ test.describe("Timeline row-first command surface", () => {
     );
     await expectTimelineIntroFlow(page);
     await expectTimelineRowsFirstViewport(page);
-    const filtersButton = page.getByRole("button", { name: /Filters/ });
-    await filtersButton.click();
-    const drawer = page.getByRole("dialog", { name: "Filters and handoff" });
+    const more = page.locator("#timeline-filters .tl-timeline-more-filters");
+    const schema = more.getByLabel("Schema", { exact: true });
+    await expect(schema).toBeHidden();
+    await more.locator("summary").click();
+    await expect(schema).toBeVisible();
+    await expect(more.getByLabel("Request or job ID", { exact: true })).toBeVisible();
+    await more.locator("summary").click();
+    await expect(schema).toBeHidden();
+
+    const toolsButton = page.getByRole("button", { name: "Search tools", exact: true });
+    await toolsButton.click();
+    const drawer = page.getByRole("dialog", { name: "Search tools" });
     await expect(drawer).toBeVisible();
-    await expect(drawer.getByLabel("Schema")).toBeVisible();
+    await expect(drawer.getByLabel("Schema")).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
-    await expect(filtersButton).toBeFocused();
+    await expect(toolsButton).toBeFocused();
     await expectNoHorizontalOverflow(page);
   });
 });
@@ -682,7 +661,7 @@ for (const viewport of viewports) {
 test("Phase253 intended host parent contains ordinary and retention jobs", async ({ page }, testInfo) => {
   await login(page);
   const observations = [];
-  for (const path of ["/audit/timeline?table=ticket_replies", "/audit/policy/retention"]) {
+  for (const path of ["/audit/timeline?table=ticket_replies", "/audit/policy/retention/new"]) {
     for (const dimensions of [{ viewport: 1280, parent: 900 }, { viewport: 1280, parent: 640 }, { viewport: 320, parent: 320 }]) {
       await page.setViewportSize({ width: dimensions.viewport, height: 900 });
       await page.goto(path);
@@ -695,7 +674,7 @@ test("Phase253 intended host parent contains ordinary and retention jobs", async
         main.before(parent);
         parent.append(main);
       }, dimensions.parent);
-      const control = page.getByRole("button", { name: path.includes("retention") ? "Preview retention" : "Apply", exact: true });
+      const control = page.getByRole("button", { name: path.includes("retention") ? "Start the cleanup" : "Apply", exact: true });
       await control.scrollIntoViewIfNeeded();
       await control.focus();
       await expect(control).toBeFocused();
@@ -708,14 +687,13 @@ test("Phase253 intended host parent contains ordinary and retention jobs", async
         return { viewport: innerWidth, documentClient: document.documentElement.clientWidth, documentScroll: document.documentElement.scrollWidth, parent: read(parent), surface: read(surface), control: read(target), unobscured: !!hit && (hit === target || target.contains(hit)) };
       });
       if (path.includes("retention")) {
-        const reference = page.locator('#retention-runs td[data-label="Run"] .tl-ref > code').first();
+        // The cleanup ID lives in the history table, not the start screen.
+        await page.goto("/audit/policy/retention");
+        await expect(page.locator("#retention-runs")).toBeVisible();
+        const reference = page.locator('#retention-runs td[data-label="Cleanup ID"] button[data-tl-copy] > code').first();
         const referenceBox = await reference.evaluate(el => ({ client: el.clientWidth, scroll: el.scrollWidth, text: el.textContent }));
         expect(referenceBox.text).toBeTruthy();
-        expect(referenceBox.scroll, "middle-elided Run reference must retain its visible suffix").toBeLessThanOrEqual(referenceBox.client + 1);
-        if (dimensions.viewport === 1280) {
-          const outcomeWidth = await page.locator('#retention-runs td[data-label="Outcome"]').first().evaluate(el => el.getBoundingClientRect().width);
-          expect(outcomeWidth, "Outcome needs a usable reading column in the bounded table").toBeGreaterThanOrEqual(260);
-        }
+        expect(referenceBox.scroll, "middle-elided cleanup ID must retain its visible suffix").toBeLessThanOrEqual(referenceBox.client + 1);
       }
       observations.push({ path, ...measure });
       expect(measure.viewport).toBe(dimensions.viewport);

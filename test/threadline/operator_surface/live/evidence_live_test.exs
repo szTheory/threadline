@@ -105,7 +105,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            %{conn: conn} do
         insert_evidence(subject_ref: %{"run_id" => "direct-copy-ref"})
         {:ok, _view, html} = live(conn, "/audit/evidence")
-        assert html =~ "Copy subject ref"
+        assert html =~ "Copy reference"
         assert html =~ "window.__tlCopyBound = true"
         original = Application.get_env(:threadline, :operator_surface_embed_scripts)
 
@@ -117,9 +117,28 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         Application.put_env(:threadline, :operator_surface_embed_scripts, false)
         {:ok, _view, disabled} = live(conn, "/audit/evidence")
-        refute disabled =~ "Copy subject ref"
+        refute disabled =~ "Copy reference"
         refute disabled =~ "window.__tlCopyBound = true"
         assert disabled =~ "direct-copy-ref"
+      end
+
+      test "cleanup evidence sits under Audit cleanup, other evidence keeps its own place", %{
+        conn: conn
+      } do
+        cleanup =
+          URI.encode_query(%{
+            "subject" => "retention_run",
+            "subject_ref_json" => Jason.encode!(%{"org_slug" => "acme"})
+          })
+
+        {:ok, _view, html} = live(conn, "/audit/evidence?#{cleanup}")
+        assert html =~ ~s(aria-label="Breadcrumb")
+        assert html =~ ~s(href="/audit/policy/retention")
+        refute html =~ "Show full reference"
+        refute html =~ "Recording details"
+
+        {:ok, _view, plain} = live(conn, "/audit/evidence")
+        refute plain =~ ~s(aria-label="Breadcrumb")
       end
 
       test "every supported exact recorded writer pair is bounded by its subject", %{conn: conn} do
@@ -148,12 +167,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             })
 
           {:ok, _view, html} = live(conn, "/audit/evidence?#{query}")
-          assert html =~ "Recorded provenance"
           assert html =~ "Threadline writer via record_#{subject}"
-          assert html =~ "Snapshot recorded at"
+          assert html =~ "Recorded"
 
-          assert html =~
-                   "caller-overridable recorded metadata, not verified or authenticated identity"
+          refute html =~ "The caller supplies these details."
 
           assert html =~ "2026-05-26T12:00:00.000000Z"
           refute html =~ "private-provenance-canary-251"
@@ -225,8 +242,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert count_occurrences(render(latest), ~s(<article class="tl-record-card)) == 1
         {:ok, history, html} = live(conn, "/audit/evidence?#{query}&mode=history")
         assert count_occurrences(render(history), ~s(<article class="tl-record-card)) == 3
-        assert html =~ "Append-only history"
-        assert html =~ "Snapshot recorded at"
+        assert html =~ "All cleanup results"
+        assert html =~ "Recorded"
         refute html =~ "same-time-private-canary-251"
       end
 
@@ -236,9 +253,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live(conn, "/audit/evidence")
 
-        assert html =~ "Evidence unavailable"
-        assert html =~ "Evidence is unavailable in this support lane"
-        assert html =~ "This is not a permissions issue."
+        assert html =~ "Results aren’t turned on"
+        assert html =~ "Your app hasn’t enabled Results."
+
         assert html =~ "mix threadline.evidence.show"
         refute html =~ "What can Threadline prove right now?"
       end
@@ -280,30 +297,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live(conn, "/audit/evidence")
 
         assert html =~ "Evidence"
-        # Density (196-06): the latest-mode lede prose is gone — the "Latest projection"
-        # Mode chip in the Evidence scope card carries the projection semantics instead.
-        refute html =~ "Latest evidence is a projection over append-only evidence history"
-        assert count_occurrences(html, ~s(aria-label="Evidence workflow summary")) == 1
-
-        assert byte_index(html, ~s(class="tl-page__header")) <
-                 byte_index(html, ~s(aria-label="Evidence workflow summary"))
-
-        assert html =~ ~s|href="/audit/evidence"|
-        assert html =~ "Evidence scope"
-        assert html =~ "Latest projection"
-        assert html =~ "All evidence subjects"
+        refute html =~ "Evidence scope"
+        assert html =~ "Audit cleanup"
         refute html =~ ~s(class="tl-trust-rail")
         refute html =~ ~s(aria-label="Evidence navigation")
         refute html =~ "What can Threadline prove right now?"
         refute html =~ "Proof chain"
         refute html =~ "proof state"
-        assert html =~ "View proof history"
-        assert html =~ "Proven"
+        refute html =~ "Proven"
         assert html =~ "Inferred"
         assert html =~ "Unsupported"
 
-        assert html =~
-                 "Latest projection and append-only history describe recorded Threadline evidence"
+        refute html =~ "A verdict applies to the saved snapshot."
 
         refute html =~ "private-detail-canary"
         refute html =~ "private-provenance-canary"
@@ -324,13 +329,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ "Failed export evidence"
         assert html =~ "export_delivery"
-        assert html =~ "View proof history"
 
         refute html =~
                  ">Unsupported</span>\n                          <span>Failed export evidence"
       end
 
-      test "opens proof history before support navigation", %{conn: conn} do
+      test "opens support navigation from the result group footer", %{conn: conn} do
         insert_evidence(
           subject: "export_delivery",
           subject_ref: %{"export_id" => "export-123"},
@@ -340,17 +344,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, view, html} = live(conn, "/audit/evidence")
 
-        assert html =~ "View proof history"
         assert html =~ "Open exports"
-        assert has_element?(view, ".tl-evidence__group-footer a", "Filter to subject")
+        assert has_element?(view, ".tl-evidence__group-footer a", "See only Export delivery")
         assert has_element?(view, ".tl-evidence__group-footer a", "Open exports")
-
-        [card_support_position | _] =
-          html
-          |> :binary.matches("Open exports")
-          |> Enum.reverse()
-
-        assert :binary.match(html, "View proof history") < card_support_position
       end
 
       test "renders carry-to-exports link for the current proof history context", %{conn: conn} do
@@ -496,14 +492,67 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             "/audit/evidence?subject=retention_run&subject_ref_json=#{subject_ref_json}&mode=history"
           )
 
-        assert html =~ "Viewing append-only proof history for one evidence subject reference."
-        assert html =~ "Back to latest for retention_run"
+        assert html =~ "All cleanup results"
+        assert html =~ "Back to latest results"
         assert html =~ "May 26, 12:05 PM UTC"
         assert html =~ "May 26, 12:00 PM UTC"
         assert html =~ "2026-05-26T12:05:00.000000Z"
       end
 
-      test "scopes a successful no-match to the selected subject reference", %{conn: conn} do
+      test "history and return to latest preserve the exact selected subject reference", %{
+        conn: conn
+      } do
+        reference = %{"run_id" => "walk-retention-offboarded-co"}
+
+        insert_evidence(
+          subject_ref: reference,
+          recorded_at: ~U[2026-05-26 12:00:00.000000Z],
+          summary_status: "completed"
+        )
+
+        insert_evidence(
+          subject_ref: reference,
+          recorded_at: ~U[2026-05-26 12:05:00.000000Z],
+          summary_status: "completed"
+        )
+
+        query =
+          URI.encode_query(%{
+            "subject" => "retention_run",
+            "subject_ref_json" => Jason.encode!(reference)
+          })
+
+        {:ok, _view, latest_html} = live(conn, "/audit/evidence?#{query}")
+        assert latest_html =~ "walk-retention-offboarded-co"
+        refute latest_html =~ "whether capture was complete, or whether other activity occurred"
+
+        history_query =
+          URI.encode_query(%{
+            "subject" => "retention_run",
+            "subject_ref_json" => Jason.encode!(reference),
+            "mode" => "history"
+          })
+
+        {:ok, view, _history_html} = live(conn, "/audit/evidence?#{history_query}")
+        assert render(view) =~ "All cleanup results"
+        assert render(view) =~ "walk-retention-offboarded-co"
+
+        view
+        |> element("a", "Back to latest results")
+        |> render_click()
+
+        latest_query =
+          URI.encode_query(%{
+            "subject" => "retention_run",
+            "subject_ref_json" => Jason.encode!(reference),
+            "mode" => "latest"
+          })
+
+        assert_patch(view, "/audit/evidence?#{latest_query}")
+        assert render(view) =~ "walk-retention-offboarded-co"
+      end
+
+      test "renders a not-found state for a selected subject reference", %{conn: conn} do
         subject_ref_json = URI.encode_www_form(~s({"run_id":"missing-evidence-123"}))
 
         {:ok, _view, html} =
@@ -512,15 +561,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             "/audit/evidence?subject=retention_run&subject_ref_json=#{subject_ref_json}"
           )
 
-        assert html =~ "No Threadline evidence for this selection"
+        assert html =~ "Cleanup result not found"
 
-        assert html =~
-                 "No evidence was recorded for this subject and reference. This does not establish whether other activity occurred."
+        assert html =~ "This result doesn’t exist or may have been removed."
 
-        assert html =~ "retention_run"
-        assert html =~ "missing-evidence-123"
-        assert html =~ "evidence-claim-boundary"
-        refute html =~ "Evidence is unavailable for this selection"
+        refute html =~ "missing-evidence-123"
+        refute html =~ "evidence-claim-boundary"
+        refute html =~ "Threadline couldn’t load the saved results"
       end
 
       test "source contract: Evidence reads pass resolved storage schema opts" do
@@ -602,10 +649,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       {:ok, conn: build_conn()}
     end
 
-    test "keeps a selected reference visible and retries a failed read without implying no match",
-         %{
-           conn: conn
-         } do
+    test "retries a failed read without implying no match", %{conn: conn} do
       subject_ref_json = URI.encode_www_form(~s({"run_id":"read-failure-123"}))
 
       {:ok, view, html} =
@@ -614,22 +658,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           "/audit-unavailable/evidence?subject=retention_run&subject_ref_json=#{subject_ref_json}"
         )
 
-      assert html =~
-               "Evidence is unavailable for this selection. Retry the read; no empty result is implied."
+      assert html =~ "Results unavailable"
+      assert html =~ "Threadline couldn’t load the saved results. Try again."
 
       assert html =~ "Retry"
-      assert html =~ "retention_run"
-      assert html =~ "read-failure-123"
-      refute html =~ "No Threadline evidence for this selection"
-      refute html =~ "No evidence was recorded for this subject and reference."
+      refute html =~ "Cleanup result not found"
+      refute html =~ "This result doesn’t exist or may have been removed."
       refute html =~ "synthetic evidence read outage"
 
       html = view |> element("button[phx-click=retry]") |> render_click()
 
-      assert html =~
-               "Evidence is unavailable for this selection. Retry the read; no empty result is implied."
-
-      assert html =~ "read-failure-123"
+      assert html =~ "Results unavailable"
+      assert html =~ "Threadline couldn’t load the saved results. Try again."
       refute html =~ "synthetic evidence read outage"
     end
   end

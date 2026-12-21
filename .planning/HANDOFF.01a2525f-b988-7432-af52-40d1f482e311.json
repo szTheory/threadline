@@ -1,0 +1,107 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-12-09T18:46:27.775Z",
+  "session_id": "01a2525f-b988-7432-af52-40d1f482e311",
+  "role": null,
+  "role_id": null,
+  "context": "default",
+  "phase": null,
+  "phase_name": null,
+  "phase_dir": null,
+  "plan": null,
+  "task": 1,
+  "total_tasks": 3,
+  "milestone": "v1.57",
+  "status": "paused",
+  "completed_tasks": [
+    {
+      "id": 1,
+      "name": "Apply Evidence and Audit cleanup design feedback and check the local Storybook",
+      "status": "done",
+      "progress": "Implemented in the existing working tree; product changes remain uncommitted."
+    }
+  ],
+  "remaining_tasks": [
+    {
+      "id": 2,
+      "name": "Review the outstanding diff and distinguish post-archive fixes from pre-existing UI/catalog edits",
+      "status": "not_started"
+    },
+    {
+      "id": 3,
+      "name": "Reopen local Storybook for design review and scope any fresh mounted verification within the existing limits",
+      "status": "not_started"
+    }
+  ],
+  "blockers": [],
+  "async_jobs": [],
+  "human_actions_pending": [],
+  "decisions": [
+    {
+      "decision": "Lead Audit cleanup with recent outcomes and order columns Started, Status, Rows deleted, Cleanup ID",
+      "rationale": "The routine job is to see when a cleanup started and whether it finished. Failure details belong with failed status.",
+      "phase": null
+    },
+    {
+      "decision": "Lead Evidence with one saved result and its reference and keep sidebar capabilities consistent across scenes",
+      "rationale": "Reviewers need a record they can share or compare. Static anchors show hover and never navigate the mounted app.",
+      "phase": null
+    }
+  ],
+  "uncommitted_files": [
+    " M .planning/MILESTONE-ARC.md",
+    " M .planning/conventions/operator-language-and-journey-curation.md",
+    " M AGENTS.md",
+    " M GLOSSARY.md",
+    " M examples/threadline_phoenix/e2e/support/operator-investigation-pair.ts",
+    " M examples/threadline_phoenix/e2e/support/operator-journey-inventory.json",
+    " M examples/threadline_phoenix/e2e/support/operator-route-evidence.test.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-accessibility.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-component-contracts.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-earned-flows.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-features.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-home-nav-mobile.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-motion.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-phase-173-uat.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-phase-175-uat.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-phase-178-uat.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-prove-mobile.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-responsive-mobile-first.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-route-states.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-screenshot-regression.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-screenshots.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-shell-home.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-stress.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-timeline-investigation-flow.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-transaction-evidence.spec.ts",
+    " M examples/threadline_phoenix/e2e/tests/operator-zoom-proof.spec.ts",
+    " M examples/threadline_phoenix/lib/threadline_phoenix/demo/manifest.ex",
+    " M examples/threadline_phoenix/lib/threadline_phoenix_web/controllers/page_controller.ex",
+    " M examples/threadline_phoenix/lib/threadline_phoenix_web/controllers/page_html.ex",
+    " M examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/evidence_fixtures.ex",
+    " M examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex",
+    " M examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/investigation_preview.ex",
+    " M examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/retention_preview.ex",
+    " M examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/wrapper.ex",
+    " M examples/threadline_phoenix/priv/static/assets/css/storybook.css",
+    " M examples/threadline_phoenix/priv/static/assets/storybook.js",
+    " M examples/threadline_phoenix/storybook/components/actions/button.story.exs",
+    " M examples/threadline_phoenix/storybook/components/actions/link.story.exs",
+    " M examples/threadline_phoenix/storybook/components/data/data_table.story.exs",
+    " M examples/threadline_phoenix/storybook/components/display/card.story.exs",
+    " M examples/threadline_phoenix/storybook/components/display/divider.story.exs",
+    " M examples/threadline_phoenix/storybook/components/display/full_value.story.exs",
+    " M examples/threadline_phoenix/storybook/components/display/ref.story.exs",
+    " M examples/threadline_phoenix/storybook/components/display/stack.story.exs",
+    " M examples/threadline_phoenix/storybook/components/display/stat_tile.story.exs",
+    " M examples/threadline_phoenix/storybook/components/forms/combobox.story.exs",
+    " M examples/threadline_phoenix/storybook/components/forms/error.story.exs",
+    " M examples/threadline_phoenix/storybook/components/forms/field.story.exs",
+    " M examples/threadline_phoenix/storybook/components/forms/field_group.story.exs"
+  ],
+  "uncommitted_files_total": 170,
+  "uncommitted_files_elided": 120,
+  "next_action": "Inspect the outstanding Evidence and Audit cleanup diff before deciding the remaining verification scope. Restore the local Storybook on port 4100 from the owning checkout when design review resumes.",
+  "context_notes": "Post-archive design feedback for v1.57. Phase 270 and the milestone are complete. No active phase, plan, or successor milestone. Product edits are uncommitted and mixed with pre-existing UI work. Latest Storybook compile, catalog source ownership, served story checks, and bounded hover/cursor checks passed during development. Archived mounted proof predates the follow-up. Preview port 4100 is currently down. The shared local listener on 5433 remains. Prior mounted/browser limits still apply."
+}

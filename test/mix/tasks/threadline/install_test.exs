@@ -9,7 +9,8 @@ defmodule Mix.Tasks.Threadline.InstallTest do
   @suffixes [
     "_threadline_audit_schema.exs",
     "_threadline_semantics_schema.exs",
-    "_threadline_governance_schema.exs"
+    "_threadline_governance_schema.exs",
+    "_threadline_retention_run_provenance.exs"
   ]
 
   setup do
@@ -109,7 +110,7 @@ defmodule Mix.Tasks.Threadline.InstallTest do
     output = run_install(tmp)
     files = generated(tmp)
 
-    assert length(files) == 3
+    assert length(files) == 4
 
     for file <- files do
       relative = Path.relative_to(file, tmp)
@@ -139,7 +140,7 @@ defmodule Mix.Tasks.Threadline.InstallTest do
     output = run_install(tmp)
     files = generated(tmp)
 
-    assert length(files) == 3
+    assert length(files) == 4
     refute output =~ "No `:storage_schema` is configured"
 
     audit = Enum.find(files, &String.ends_with?(&1, "_threadline_audit_schema.exs"))
@@ -165,7 +166,7 @@ defmodule Mix.Tasks.Threadline.InstallTest do
 
     output = run_install(tmp)
 
-    assert length(generated(tmp)) == 3
+    assert length(generated(tmp)) == 4
     refute output =~ "No `:storage_schema` is configured"
   end
 

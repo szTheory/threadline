@@ -20,7 +20,7 @@ Choose the route that matches the change:
 
 **Requirements:**
 
-- Elixir 1.15+ (the CI current lane runs 1.17.3, pinned in `.tool-versions`)
+- Elixir 1.17+ (the CI current lane runs 1.17.3, pinned in `.tool-versions`)
 - OTP 26+ (the CI current lane runs OTP 27.3.4.15, pinned in `.tool-versions`)
 - PostgreSQL 14+ (PostgreSQL 16 recommended; matches CI and `docker-compose.yml`)
 - Node.js 22 — only for the browser end-to-end lane, which is the last step of
@@ -33,7 +33,7 @@ shells; CI's Node steps request the 22 line). CI reads the Erlang and Elixir pin
 from that file through `erlef/setup-beam` in strict mode, so a CI job and an asdf
 (or mise) shell in a fresh clone run the same BEAM build rather than two versions
 that merely share a major number. The pin names the lane CI runs, not the only version that
-works: the supported floor (Elixir 1.15 / OTP 26) is proven separately by the CI
+works: the supported floor (Elixir 1.17 / OTP 27) is proven separately by the CI
 min lane.
 
 CI also runs a `latest` lane, `Build and test (latest)`, on the newest stable
@@ -46,7 +46,7 @@ is plain `mix test`. The pins are refreshed at each milestone close.
 
 If you work on another supported version, override the pin for your shell
 instead of editing the committed file. With asdf, set `ASDF_ERLANG_VERSION` and
-`ASDF_ELIXIR_VERSION` (for example `ASDF_ELIXIR_VERSION=1.15.8-otp-26`);
+`ASDF_ELIXIR_VERSION` (for example `ASDF_ELIXIR_VERSION=1.17.3-otp-27`);
 `asdf current elixir` then reports the environment variable as the source.
 
 1. Clone the repository.
@@ -630,6 +630,31 @@ GitHub Actions workflow: `.github/workflows/ci.yml`. **Live runs (branch `main`)
 | `verify-bump-rehearsal` | `mix verify.bump_rehearsal` — simulates the next-minor release commit in a throwaway clone and runs every doc-contract test file it finds by filename (at least 30, or the gate fails), the changelog contract and `mix verify.release` against it, so a born-red release cause fails the pull request that introduces it rather than the publish gate |
 | `verify-deps-audit` | `mix verify.deps_audit` — asserts Hex >= 2.6.0 and runs `deps.unlock --check-unused` + `hex.audit` over `mix.lock`, `bench/mix.lock` and `examples/threadline_phoenix/mix.lock`; then `bin/verify-deps-audit --self-test` proves the gate goes red on a known-vulnerable fixture lock and on an old Hex |
 | `verify-repo-hygiene` | `bin/verify-repo-hygiene` (also `mix verify.repo_hygiene` in `ci.all`): scans tracked text files only for machine-local paths (user homes, home-relative paths, macOS temp roots) against the scoped, reason-carrying `.github/repo-hygiene-allowlist.tsv`, and fails on any unused allowlist entry; then `bin/verify-repo-hygiene --self-test` proves it goes red on runtime-built fixtures |
+
+### Fast local feedback and `act`
+
+Start with the cheapest relevant checks: formatting, whitespace, source/fixture
+ownership and data parsing. Then run the narrow named verification entrypoints
+for changed owners before a long local suite or hosted CI. For a proposed push,
+run as much of the relevant verification locally as practical and record exact
+commands and scope; this makes a hosted pass more likely without claiming that
+local services and runners exactly match GitHub.
+
+Use `act` for a specific workflow question, not as the default edit/test loop.
+The simple `verify-repo-hygiene` and `verify-release-shape` jobs can be useful
+local candidates. First inspect the workflow and confirm the job does not depend
+on hosted-only service behavior, secrets, GitHub API/context, artifact fan-in,
+or browser/release infrastructure that `act` cannot faithfully provide. Keep
+required GitHub checks authoritative and document any local/hosted difference.
+`act` uses Docker even for jobs without service containers: identify the selected
+job, use task-identifiable resources, and clean up only that run's containers and
+networks afterward. Never use a Docker-wide prune for task cleanup.
+
+When CI or release/CD finishes, inspect job durations and the measured critical
+path for duplicate setup/proofs, slow checks and avoidable waits. Propose or make
+low-risk changes only when evidence supports them, preserving coverage, required
+checks and failure visibility; record before/after timings when a follow-up run
+can prove the effect.
 
 ### Removed CI proofs and what still catches them
 

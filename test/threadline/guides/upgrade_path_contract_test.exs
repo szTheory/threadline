@@ -5,7 +5,7 @@ defmodule Threadline.UpgradePathContractTest do
 
   @repo_root File.cwd!()
   @guide_heading "## Toolchain support policy"
-  @min_row "| `min` | `~> 1.15` (CI pin `1.15.8`) | `26.2.5.21` | `15` | Supported floor |"
+  @min_row "| `min` | `~> 1.17` (CI pin `1.17.3`) | `27.3.4.15` | `15` | Supported floor |"
 
   defp read_rel!(segments) when is_list(segments) do
     @repo_root |> Path.join(Path.join(segments)) |> File.read!()
@@ -313,7 +313,7 @@ defmodule Threadline.UpgradePathContractTest do
       {"the min row",
        {String.replace(guide, @min_row <> "\n", ""), mix_exs, yaml, tool_versions}},
       {"the declared Elixir constraint",
-       {guide, String.replace(mix_exs, "elixir: \"~> 1.15\"", "elixir: \"~> 1.16\""), yaml,
+       {guide, String.replace(mix_exs, "elixir: \"~> 1.17\"", "elixir: \"~> 1.18\""), yaml,
         tool_versions}},
       {"the minimum CI PostgreSQL source",
        {guide, mix_exs, replace_lane_value(yaml, "min", "pg", "14"), tool_versions}},

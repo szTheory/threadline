@@ -1,0 +1,12 @@
+defmodule ThreadlinePhoenixWeb.Storybook.Components.DataIndex do
+  use PhoenixStorybook.Index
+
+  def folder_name, do: "Data"
+  def folder_icon, do: {:fa, "table", :thin}
+  def folder_index, do: 3
+  def folder_open?, do: true
+
+  def entry("data_table"), do: [name: "Data Table", index: 0]
+  def entry("data_panel"), do: [name: "Data Panel", index: 1]
+  def entry("stale_banner"), do: [name: "Stale Banner", index: 2]
+end

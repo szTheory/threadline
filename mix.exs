@@ -33,14 +33,14 @@ defmodule Threadline.MixProject do
     [
       app: :threadline,
       version: @version,
-      # Support contract: Elixir 1.15 floor / 1.17.3 current, OTP 26 min / 27 current,
+      # Support contract: Elixir 1.17 floor / 1.17.3 current, OTP 27 min / 27 current,
       # PostgreSQL 15 min / 16 current. The floor is honored by the CI `min` lane (full
-      # suite on 1.15/OTP26/PG15) — NOT by raising this requirement. Do not bump "~> 1.15"
+      # suite on 1.17/OTP27/PG15) — NOT by raising this requirement. Do not bump "~> 1.17"
       # to a newer minor: that would strand applications on the supported floor.
       # The CI `latest` lane also runs the suite on the newest stable Elixir/OTP/
       # PostgreSQL (exact pins in ci.yml). That is tested-on evidence, not a support
       # promise, and never a reason to raise this requirement.
-      elixir: "~> 1.15",
+      elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
@@ -107,7 +107,7 @@ defmodule Threadline.MixProject do
       {:lazy_html, "~> 0.1.0", only: :test},
       # Test-only. Powers ExUnitProperties property tests for generated
       # identifier names. Never reaches consumers of the published package.
-      # 1.4 floors at Elixir ~> 1.14, so the 1.15 support floor holds; the
+      # 1.4 floors at Elixir ~> 1.14, so the 1.17 support floor holds; the
       # dependency floor guard in the test suite enforces this invariant.
       {:stream_data, "~> 1.4", only: :test},
       # Test-only. Parses .github issue forms as real YAML so the
@@ -115,13 +115,12 @@ defmodule Threadline.MixProject do
       # instead of pattern-matching prose. Never reaches consumers of the
       # published package.
       #
-      # Pinned to the 2.11.x series deliberately. 2.12 floors at Elixir
-      # ~> 1.17 and 2.12.0 at ~> 1.18; either would silently falsify this
-      # package's own Elixir 1.15 support floor, since a test-only dependency
-      # still has to install on the minimum supported lane. 2.11.0 floors at
-      # ~> 1.8. Use `~> 2.11.0` rather than `~> 2.11` — the latter admits
-      # 2.12.x and reintroduces the break. The dependency floor guard in the
-      # test suite enforces this invariant.
+      # Pinned to the 2.11.x series deliberately. 2.12.0 floors at Elixir
+      # ~> 1.18, above this package's own 1.17 support floor, since a test-only
+      # dependency still has to install on the minimum supported lane. 2.11.0
+      # floors at ~> 1.8. Use `~> 2.11.0` rather than `~> 2.11` — the latter
+      # admits 2.12.x and reintroduces the break. The dependency floor guard in
+      # the test suite enforces this invariant.
       {:yaml_elixir, "~> 2.11.0", only: :test, runtime: false}
     ]
   end
@@ -645,6 +644,7 @@ defmodule Threadline.MixProject do
           Mix.Tasks.Threadline.Install,
           Mix.Tasks.Threadline.Gen.Triggers,
           Mix.Tasks.Threadline.Gen.RowHistoryIndex,
+          Mix.Tasks.Threadline.Gen.RetentionRunProvenance,
           Mix.Tasks.Threadline.VerifyCoverage,
           Mix.Tasks.Threadline.Continuity,
           Mix.Tasks.Threadline.Retention.Purge,

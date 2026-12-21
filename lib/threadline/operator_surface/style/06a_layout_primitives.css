@@ -1,0 +1,624 @@
+  .tl-divider {
+    inline-size: 100%;
+    margin: 0;
+    border: 0;
+    border-block-start: 1px solid var(--tl-color-border);
+  }
+
+  .tl-card {
+    display: grid;
+    gap: var(--tl-space-3);
+    min-width: 0;
+    padding: var(--tl-panel-padding);
+    border: 1px solid var(--tl-color-border);
+    border-radius: var(--tl-radius-lg);
+    background: var(--tl-color-surface);
+  }
+
+  .tl-card__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--tl-space-2);
+  }
+
+  .tl-card__title {
+    margin: 0;
+    font-size: var(--tl-font-size-body);
+    line-height: var(--tl-line-body);
+    font-weight: var(--tl-weight-strong);
+    text-wrap: balance;
+  }
+
+  .tl-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-space-2);
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-label);
+    line-height: var(--tl-line-label);
+  }
+
+  .tl-card__body {
+    min-width: 0;
+    margin: 0;
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-body);
+    line-height: var(--tl-line-body);
+    overflow-wrap: anywhere;
+  }
+
+  .tl-card__body > p:first-child {
+    margin-block-start: 0;
+  }
+
+  .tl-card__body > p:last-child {
+    margin-block-end: 0;
+  }
+
+  .tl-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-space-2);
+  }
+
+  .tl-spinner {
+    display: inline-block;
+    width: var(--tl-space-5);
+    height: var(--tl-space-5);
+    flex: 0 0 auto;
+    vertical-align: middle;
+    color: var(--tl-color-accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tl-spinner > path {
+      animation: tl-spin var(--tl-motion-spin) linear infinite;
+      transform-origin: center;
+      transform-box: view-box;
+    }
+  }
+
+  @keyframes tl-spin {
+    to { transform: rotate(1turn); }
+  }
+
+  .tl-avatar {
+    display: inline-block;
+    width: var(--tl-space-10);
+    height: var(--tl-space-10);
+    flex: 0 0 auto;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+  }
+
+  .tl-avatar-tooltip .tl-tooltip::after {
+    inset-inline-start: calc((var(--tl-space-10) - var(--tl-space-2)) / 2);
+  }
+
+  /*
+   * Layout primitives — stack/cluster own the group
+   * spacing rhythm via flexbox `gap` over the semantic --tl-gap-* tokens.
+   * No raw child margins: gap is the single source of inter-child spacing.
+   */
+  .tl-stack {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .tl-stack--tight {
+    gap: var(--tl-space-1);
+  }
+
+  .tl-stack--inline {
+    gap: var(--tl-gap-inline);
+  }
+
+  .tl-stack--stack {
+    gap: var(--tl-gap-stack);
+  }
+
+  .tl-stack--section {
+    gap: var(--tl-gap-section);
+  }
+
+  .tl-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-gap-inline);
+    min-width: 0;
+  }
+
+  .tl-cluster--start {
+    justify-content: flex-start;
+  }
+
+  .tl-cluster--end {
+    justify-content: flex-end;
+  }
+
+  /*
+   * data_panel — the state-coordinating shell. Flat page-stack section: one
+   * card boundary per logical unit, so the panel itself
+   * is NOT wrapped in a card. Inner rhythm uses the semantic gap tokens.
+   */
+  .tl-data-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tl-gap-stack);
+    min-width: 0;
+  }
+
+  /*
+   * The data region cross-fades on a state swap (happy <-> loading <-> empty <->
+   * error). A `transition` can't fire here — data_panel swaps states by rendering
+   * different child markup, never by toggling the region's own opacity, so the
+   * value never changes. We use an opacity-in `animation` instead: when the caller
+   * supplies an id, the region's id is state-keyed (`{id}-region-{state}`), so a
+   * state swap makes LiveView replace the element and the fade replays; within :ok
+   * the id is stable so streamed <tr> updates do not re-trigger it. Opacity-
+   * only so it degrades cleanly; the reduced-motion blanket collapses it near-
+   * instantly, with no per-component handling.
+   */
+  .tl-data-panel__region {
+    animation: tl-fade-in var(--tl-motion-fast) var(--tl-ease-standard);
+    min-width: 0;
+  }
+
+  .tl-data-panel__pager {
+    min-width: 0;
+  }
+
+  .tl-toolbar.tl-cluster {
+    display: grid;
+    align-items: stretch;
+  }
+
+  .tl-toolbar.tl-cluster > .tl-toolbar__actions {
+    justify-content: flex-end;
+  }
+
+  .tl-toolbar.is-disabled {
+    pointer-events: none;
+  }
+
+  /*
+   * detail_header — title + metadata kv + actions. Rhythm: <h2> title,
+   * actions clustered to the trailing edge on the same top row, kv metadata a
+   * smaller break before the metadata rows.
+   */
+  .tl-detail-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tl-space-4);
+    min-width: 0;
+  }
+
+  .tl-detail-header__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--tl-gap-inline);
+    min-width: 0;
+  }
+
+  .tl-detail-header__title {
+    margin: 0;
+    font-size: var(--tl-font-size-title);
+    line-height: var(--tl-line-heading);
+    font-weight: var(--tl-weight-strong);
+    text-wrap: balance;
+    min-width: 0;
+  }
+
+  .tl-detail-header__actions {
+    flex: 0 0 auto;
+  }
+
+  /* Flat summary item. Keep the label attached to the value and reserve
+     semantic color for the value that carries the status. */
+  .tl-card--metric {
+    display: grid;
+    align-content: start;
+    gap: var(--tl-space-1);
+    min-width: 0;
+    padding-block: var(--tl-space-3);
+    border-block-start: 1px solid var(--tl-color-border);
+    overflow-wrap: anywhere;
+  }
+
+  .tl-card--metric[data-status="danger"] .tl-card__metric {
+    color: var(--tl-color-danger);
+  }
+
+  .tl-card--metric[data-status="warning"] .tl-card__metric {
+    color: var(--tl-color-warning-text);
+  }
+
+  .tl-card--metric[data-status="success"] .tl-card__metric {
+    color: var(--tl-color-success-text);
+  }
+
+  .tl-card--metric[data-status="info"] .tl-card__metric {
+    color: var(--tl-color-info-text);
+  }
+
+  .tl-card--metric[data-status] .tl-card__metric .tl-link {
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .tl-card--metric > .tl-hint {
+    margin: 0;
+  }
+
+  .tl-card__metric-label {
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-sm);
+    line-height: var(--tl-line-metadata);
+  }
+
+  .tl-card__metric {
+    font-size: var(--tl-space-5);
+    line-height: var(--tl-line-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tl-card__metric--number {
+    font-size: var(--tl-font-size-heading);
+  }
+
+  .tl-viewport {
+    max-height: var(--tl-viewport-max-height);
+    overflow: auto;
+    border: 1px solid var(--tl-color-border);
+    border-radius: var(--tl-radius-lg);
+    background: var(--tl-color-surface-raised);
+    box-shadow: var(--tl-shadow-subtle);
+  }
+
+  .tl-change-list {
+    display: block;
+    background: var(--tl-color-surface);
+    border: 1px solid var(--tl-color-border);
+    border-radius: var(--tl-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--tl-shadow-subtle);
+  }
+
+  .tl-change {
+    padding: var(--tl-space-4);
+    border-bottom: 1px solid var(--tl-color-border);
+    background: transparent;
+    box-shadow: inset var(--tl-space-1) 0 0 transparent;
+    transition-property: background-color, box-shadow;
+    transition-duration: var(--tl-motion-fast);
+    transition-timing-function: var(--tl-ease-standard);
+  }
+
+  .tl-change:last-child {
+    border-bottom: none;
+  }
+
+  .tl-change:hover {
+    background: var(--tl-color-surface-raised);
+  }
+
+  .tl-timeline-results {
+    container: tl-timeline-results / inline-size;
+    margin-block-start: var(--tl-space-6);
+    border: 0;
+    border-block: 1px solid var(--tl-color-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .tl-timeline-results:empty {
+    border: 0;
+  }
+
+  .tl-timeline-row {
+    position: relative;
+    padding: var(--tl-space-3) var(--tl-space-2);
+    box-shadow: none;
+    transition-property: background-color;
+  }
+
+  .tl-timeline-row:has(.tl-timeline-row__transaction) .tl-change__meta {
+    padding-inline-end: calc(var(--tl-space-8) + var(--tl-space-3));
+  }
+
+  .tl-timeline-row-navigation .tl-timeline-row:has([data-tl-row-transaction]) {
+    cursor: pointer;
+  }
+
+  .threadline-ui .tl-timeline-row__transaction {
+    position: absolute;
+    inset-block-start: var(--tl-space-2);
+    inset-inline-end: var(--tl-space-2);
+    display: grid;
+    place-items: center;
+    inline-size: var(--tl-space-8);
+    block-size: var(--tl-space-8);
+    border-radius: var(--tl-radius-sm);
+  }
+
+  .tl-timeline-row:hover .tl-timeline-row__transaction:not([inert]),
+  .tl-timeline-row__transaction:focus-visible {
+    background: var(--tl-color-accent-soft);
+  }
+
+  .tl-timeline-row .tl-change__summary {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--tl-space-1) var(--tl-space-5);
+  }
+
+  .tl-timeline-row .tl-change__meta {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    justify-items: start;
+    align-items: baseline;
+    row-gap: var(--tl-space-1);
+  }
+
+  .tl-timeline-row .tl-change__time {
+    grid-column: 2;
+  }
+
+  .tl-timeline-row .tl-change__table {
+    padding-inline: 0;
+    background: transparent;
+  }
+
+  .tl-timeline-row__actor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    min-inline-size: 0;
+    gap: 0 var(--tl-space-2);
+    margin: 0;
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-sm);
+  }
+
+  .tl-timeline-row__actor dd {
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @container tl-timeline-results (min-width: 42rem) {
+    .tl-timeline-row:has(.tl-timeline-row__transaction) {
+      padding-inline-end: calc(var(--tl-space-8) + var(--tl-space-3));
+    }
+
+    .tl-timeline-row:has(.tl-timeline-row__transaction) .tl-change__meta {
+      padding-inline-end: 0;
+    }
+
+    .tl-timeline-row .tl-change__summary {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      align-items: baseline;
+    }
+
+    .tl-timeline-row .tl-change__meta {
+      grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 10rem);
+    }
+
+    .tl-timeline-row .tl-change__time {
+      grid-column: 3;
+    }
+
+  }
+
+  .tl-change--insert {
+    box-shadow: inset var(--tl-space-1) 0 0 var(--tl-color-op-insert-text);
+  }
+
+  .tl-change--update {
+    box-shadow: inset var(--tl-space-1) 0 0 var(--tl-color-op-update-text);
+  }
+
+  .tl-change--delete {
+    box-shadow: inset var(--tl-space-1) 0 0 var(--tl-color-op-delete-text);
+  }
+
+  .tl-change--featured {
+    border-top: 1px solid var(--tl-color-border);
+    box-shadow: inset var(--tl-space-1) 0 0 var(--tl-color-brand-rail), var(--tl-shadow-subtle);
+  }
+
+  .tl-change__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-space-2);
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-label);
+    line-height: var(--tl-line-label);
+  }
+
+  .tl-change__op {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tl-control-height-badge);
+    padding: 0 var(--tl-space-2);
+    border-radius: var(--tl-radius-pill);
+    background: var(--tl-color-info-bg);
+    color: var(--tl-color-accent-strong);
+    font-weight: var(--tl-weight-strong);
+    text-transform: uppercase;
+  }
+
+  .tl-change__op--insert {
+    background: var(--tl-color-op-insert-bg);
+    color: var(--tl-color-op-insert-text);
+  }
+
+  .tl-change__op--update {
+    background: var(--tl-color-op-update-bg);
+    color: var(--tl-color-op-update-text);
+  }
+
+  .tl-change__op--delete {
+    background: var(--tl-color-op-delete-bg);
+    color: var(--tl-color-op-delete-text);
+  }
+
+  .tl-change__summary {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--tl-space-3);
+    align-items: center;
+    min-width: 0;
+  }
+
+  .tl-change__detail {
+    min-width: 0;
+  }
+
+  .tl-change__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tl-space-2);
+    justify-content: flex-start;
+    min-width: 0;
+  }
+
+  /* Canonical metadata row. */
+  .tl-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-space-2);
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-label);
+    line-height: var(--tl-line-label);
+  }
+
+  .tl-meta-row code {
+    color: var(--tl-color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tl-change__table,
+  .tl-change__field,
+  .tl-change__field-name {
+    font-family: var(--tl-font-mono);
+    font-size: var(--tl-font-size-label);
+  }
+
+  .tl-change__table,
+  .tl-change__field {
+    border-radius: var(--tl-radius-sm);
+    background: var(--tl-color-surface);
+  }
+
+  .tl-change__table {
+    padding: 0 var(--tl-space-1);
+    color: var(--tl-color-text);
+  }
+
+  .tl-change__time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tl-change__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tl-space-1);
+    margin-top: var(--tl-space-3);
+  }
+
+  .tl-change__field {
+    padding: var(--tl-space-1) var(--tl-space-2);
+    color: var(--tl-color-text);
+  }
+
+  .tl-change__field-name {
+    font-weight: var(--tl-weight-strong);
+  }
+
+  .tl-change__before {
+    color: var(--tl-color-danger);
+    text-decoration: line-through;
+  }
+
+  .tl-change__omitted {
+    color: var(--tl-color-muted);
+    font-style: italic;
+  }
+
+  .tl-change__after {
+    color: var(--tl-color-accent-strong);
+  }
+
+  .tl-transaction {
+    padding: var(--tl-space-4);
+    border-bottom: 1px solid var(--tl-color-border);
+    margin-bottom: var(--tl-space-4);
+  }
+
+  .tl-transaction__breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-space-2);
+    margin-bottom: var(--tl-space-3);
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-label);
+    line-height: var(--tl-line-label);
+  }
+
+  .tl-transaction__breadcrumbs > :not(:first-child)::before {
+    content: "/";
+    margin-right: var(--tl-space-2);
+    color: var(--tl-color-border-strong);
+  }
+
+  .tl-transaction__breadcrumbs > .tl-link {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  /*
+   * Narrow-viewport truncation: the current/last crumb (the
+   * location label, which can be a long table/correlation name) ellipsis-clips so
+   * the header never forces horizontal scroll at 320px. Ancestor crumbs stay
+   * links and wrap via the trail's flex-wrap.
+   */
+  .tl-transaction__breadcrumbs-current {
+    display: inline-block;
+    max-width: clamp(12ch, 50vw, 40ch);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+
+  .tl-transaction__title {
+    margin: var(--tl-space-1) 0 0;
+    font-size: var(--tl-font-size-heading);
+    line-height: var(--tl-line-heading);
+    font-weight: var(--tl-weight-strong);
+    text-wrap: balance;
+  }
+
+  .tl-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--tl-color-surface-raised);
+  }
+

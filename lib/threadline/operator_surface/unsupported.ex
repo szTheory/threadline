@@ -5,34 +5,35 @@ defmodule Threadline.OperatorSurface.Unsupported do
 
   @descriptors %{
     coverage_unavailable: %{
-      title: "Coverage unavailable",
-      body:
-        "Coverage is unavailable in this support lane. This is not a permissions issue. Run the coverage check from the host app.",
-      fallback_label: "Try instead",
+      title: "Coverage isn’t turned on",
+      body: "Your app hasn’t enabled Coverage. Run the coverage check in your app.",
+      icon: :shield,
+      fallback_label: "Run in your app",
       fallback_value: "mix threadline.health.coverage",
       fallback_kind: :generic
     },
     policy_redaction_unavailable: %{
-      title: "Redaction policy unavailable",
-      body:
-        "Redaction policy status is unavailable in this support lane. This is not a permissions issue. Run the policy command from the host app.",
-      fallback_label: "Try instead",
+      title: "Audit field rules aren’t turned on",
+      body: "Your app hasn’t enabled Audit field rules. Run the policy command in your app.",
+      icon: :lock,
+      fallback_label: "Run in your app",
       fallback_value: "mix threadline.policy.show",
       fallback_kind: :generic
     },
     evidence_unavailable: %{
-      title: "Evidence unavailable",
-      body:
-        "Evidence is unavailable in this support lane. This is not a permissions issue. Use mix threadline.evidence.show or the Threadline.Evidence API instead.",
-      fallback_label: "Try instead",
+      title: "Results aren’t turned on",
+      body: "Your app hasn’t enabled Results. Use the command below or the Results API instead.",
+      icon: :evidence,
+      fallback_label: "Run in your app",
       fallback_value: "mix threadline.evidence.show",
       fallback_kind: :generic
     },
     retention_unavailable: %{
-      title: "Retention history unavailable",
+      title: "Audit cleanup isn’t turned on",
       body:
-        "Retention history is unavailable in this support lane. This is not a permissions issue. Run the retention command from the host app.",
-      fallback_label: "Try instead",
+        "Your app hasn’t enabled Audit cleanup. To see what a cleanup would delete, run this command in your app.",
+      icon: :archive,
+      fallback_label: "Run in your app",
       fallback_value: "mix threadline.retention.purge --dry-run",
       fallback_kind: :operational
     }

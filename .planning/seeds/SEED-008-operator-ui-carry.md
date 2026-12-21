@@ -1,29 +1,31 @@
 ---
 id: SEED-008
-status: dormant
+status: active
 planted: 2026-10-25
 planted_during: v1.47 Phase 246
 scope: small
 related: SEED-005
 register: .planning/phases/246-debt-closeout-and-critic-retirement/246-DEBT-REGISTER.md
-reopen_when: >-
-  the maintainer brings UI feedback, or the 1.0.0 UI work opens
-  (operator-UI design work is parked until 1.0.0)
+reopened: 2026-11-19
+reopened_reason: >-
+  The operator-UI program is active and the maintainer completed live review;
+  historical carry items need re-triage against current code and jobs.
 audit_acknowledged:
-  milestone: v1.47
-  at: 2026-10-29
-  status: dormant
+  milestone: v1.53
+  at: 2026-11-20
+  status: active
 ---
 
-# SEED-008: Operator-UI carry (parked with the UI)
+# SEED-008: Operator-UI backlog (reopened for current triage)
 
 ## Why
 
-Operator-UI design work is parked until 1.0.0. Several real but non-blocking UI findings
-from v1.46 and the v1.41 browser bring-up therefore have no milestone to land in. Phase 246
-(DEBT-01) routes them here so that "parked with the UI" names a real place. Without this
-seed they would be waived without a reason or lost. Each item below is a `routed` row in
-`246-DEBT-REGISTER.md`.
+Operator-UI design work is active as a multi-milestone program. Phase 246 (DEBT-01) routed
+the observations below here as non-blocking findings. Their original acknowledgment remains
+historical; it does not prove that each issue still exists or needs work. Re-check an item
+against the current route/job, production component, approved brand, and existing proof
+before promoting it. This seed is backlog, not a second UI inventory or a bundle of work
+automatically included in the current milestone.
 
 ## Scope
 
@@ -50,7 +52,37 @@ seed they would be waived without a reason or lost. Each item below is a `routed
 - **Degraded timeline twin.** Untangle the degraded timeline twin from v1.46 evidence
   custody. This is follow-up work for when the UI reopens (246-CONTEXT deferred ideas).
 
+## Scenario portfolio evidence (2026-11-20)
+
+A read-only scan found the fictional showcase concepts Chatly, Logistify, Finanza,
+Shopadelic, and Clinicly; Logistify spans operator-console, shipper-portal, and driver-app
+books. Their brand books and records were available in a preserved Fablebook snapshot; the
+current checkout keeps the twin catalog but not those host or brand files. Treat the
+material as scenario inspiration, not runnable adopters or production data.
+
+Keep the Acme help desk as Threadline's primary adoption story, Globex as a second tenant,
+and Offboarded Co only as a retention boundary. Add scenario variety incrementally through
+the existing PhoenixStorybook catalog and `operator-journey-inventory.json`, not a second
+registry. Logistify is the first useful variant: dispatch handoffs exercise human,
+service-account, and job actors, failed stops, reassignment, and time-ordered transactions.
+One follow-up journey could connect a driver's failed-stop report, a dispatcher
+reassignment, and the sync account recording the resulting status.
+The Actor History preview now uses a fictional `route-sync` service account and delivery
+records inspired by that setting. Vary the business context, actor mix, record changes,
+timestamps, and failure conditions while keeping Threadline's UI in the approved Threadline
+brand. Make ordinary values plausible and internally consistent; keep stress data separate.
+
+Shopadelic's order, inventory, and refund flows are a later candidate. Clinicly and Finanza
+can illustrate access denial or sensitive record changes only when the copy and scopes do not
+imply compliance guarantees Threadline does not make. Chatly and Classwell are lower-priority
+sources until the durable-record scenarios are covered. Create a new adopter concept only if
+the existing scenarios leave a concrete coverage gap. Connect every new ordinary/error/
+boundary scene to the existing route/job/state/fixture/proof inventory and keep mounted
+behavior checks separate from static previews.
+
 ## Done-when
 
-Each item is fixed or explicitly re-dispositioned inside the reopened UI work, and the
-10-failure browser baseline is replaced by regenerated, reviewed screenshots.
+Each item is revalidated and either connected to a current job and scheduled in a bounded
+milestone, or marked stale/closed with evidence. The ten historical screenshot failures are
+not a present-day baseline until the current owner reproduces the same set; regenerate only
+as part of a relevant UI slice with matched source-bound evidence.

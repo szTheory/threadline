@@ -4,6 +4,7 @@ defmodule Threadline.Retention.PrunerTest do
   alias Threadline.Capture.{AuditChange, AuditTransaction}
   alias Threadline.Governance.RetentionRun
   alias Threadline.Retention.Pruner
+  alias Threadline.Semantics.ActorRef
 
   @lock_key :erlang.phash2("threadline_retention_pruner")
   @worker_supervisor Threadline.Retention.PrunerTest.WorkerSupervisor
@@ -89,6 +90,78 @@ defmodule Threadline.Retention.PrunerTest do
     assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
     assert :ok = Pruner.trigger()
     assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 1 end)
+  end
+
+  test "a scheduled tick records nothing while retention is turned off" do
+    pid = start_application_supervisor!()
+    retention = Application.get_env(:threadline, :retention)
+
+    Application.put_env(:threadline, :retention, Keyword.put(retention, :enabled, false))
+    send(pid, :run_purge)
+    # A synchronous call returns only after the tick was handled.
+    _ = :sys.get_state(pid)
+    assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 0
+
+    Application.put_env(:threadline, :retention, retention)
+    send(pid, :run_purge)
+    assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 1 end)
+  end
+
+  test "runs record whether the schedule or a person started them, and their cutoff" do
+    pid = start_application_supervisor!()
+
+    send(pid, :run_purge)
+
+    assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 1 end,
+      timeout: 10_000
+    )
+
+    # The worker coalesces a manual trigger while the scheduled run is active;
+    # wait for it to finish before asking for the second, manual run.
+    assert_eventually(
+      fn -> Repo.all(RetentionRun, repo_opts()) |> Enum.all?(&(&1.status == "completed")) end,
+      timeout: 10_000
+    )
+
+    assert :ok = Pruner.trigger()
+
+    assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 2 end,
+      timeout: 10_000
+    )
+
+    assert_eventually(
+      fn -> Repo.all(RetentionRun, repo_opts()) |> Enum.all?(&(&1.status == "completed")) end,
+      timeout: 10_000
+    )
+
+    runs = Repo.all(RetentionRun, repo_opts())
+    assert Enum.sort(Enum.map(runs, & &1.origin)) == ["manual", "scheduled"]
+    assert Enum.all?(runs, &match?(%DateTime{}, &1.cutoff_at))
+  end
+
+  test "a confirmed cleanup keeps the operator who confirmed it" do
+    start_application_supervisor!()
+    assert {:ok, target} = Pruner.target_snapshot()
+    {:ok, actor} = ActorRef.new(:user, "ines.moreau")
+
+    assert :ok = Pruner.trigger_if_target(target, actor: actor)
+    assert_eventually(fn -> Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 1 end)
+
+    assert [%RetentionRun{origin: "manual", actor_ref: stored}] =
+             Repo.all(RetentionRun, repo_opts())
+
+    assert stored == actor
+  end
+
+  test "a request that joins an active run says so, while trigger/0 keeps returning :ok" do
+    start_application_supervisor!()
+    assert {:ok, target} = Pruner.target_snapshot()
+
+    Repo.insert!(%RetentionRun{status: "running", started_at: DateTime.utc_now()}, repo_opts())
+
+    assert {:ok, :already_active} = Pruner.trigger_if_target(target)
+    assert :ok = Pruner.trigger()
+    assert Repo.aggregate(RetentionRun, :count, :id, repo_opts()) == 1
   end
 
   test "application-owned startup marks running RetentionRuns older than 24h as failed" do

@@ -56,6 +56,8 @@ tmp/
 # Phase 243 generated machine/process-local custody receipts stay available locally.
 /.planning/phases/243-integrated-verification-and-review-preview/243-CANDIDATE-RECEIPT.json
 /.planning/phases/243-integrated-verification-and-review-preview/243-PREVIEW-RECEIPT.json
+# Playwright MCP browser session logs/screenshots are machine-local.
+/.playwright-mcp/
 # Playwright capture output is generated; reviewed tests/**-snapshots/ stay trackable.
 /examples/threadline_phoenix/e2e/artifacts/
 # Nondeterministic operator-surface output. Canonical fixtures under

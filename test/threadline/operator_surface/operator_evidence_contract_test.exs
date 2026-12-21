@@ -2,7 +2,7 @@ defmodule Threadline.OperatorSurface.EvidenceContract do
   @moduledoc false
   @ui ~w(page actions form overlay data display)
   @router "lib/threadline/operator_surface/router.ex"
-  @routes ~w(/ /timeline /transactions/:id /rows/:table/:record_id /transactions/:id/history/:table/:record_id /actors/:kind/:id /coverage /evidence /exports /policy/redaction /policy/retention)
+  @routes ~w(/ /timeline /transactions/:id /rows/:table/:record_id /transactions/:id/history/:table/:record_id /actors/:kind/:id /coverage /evidence /exports /policy/redaction /policy/retention /policy/retention/new)
   @control ~r/\b(?:phx-(?!(?:debounce|key|target|update|value-[a-z-]+)=)[a-z-]+|data-tl-copy|navigate|patch|href|action)=(?:"[^"\n]*"|\{[^\n]*)/
   @probe ~r/\btest(?:\.skip|\.fixme)?\(\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)/
 
@@ -218,7 +218,7 @@ defmodule Threadline.OperatorSurface.EvidenceContract do
     const root=process.cwd(), bundles=JSON.parse(process.argv[1]), mainPath=process.argv[2];
     const {candidateIdentity,serializeManifest}=require('./examples/threadline_phoenix/e2e/support/operator-evidence-manifest.ts');
     const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
-    const orderedCSS=['01_tokens.css','02_base_shell.css','03_page_home.css','04_controls.css','05_feedback.css','06_layout_primitives.css','07_find_detail.css','08_overlays_motion.css','09_responsive.css'].map(n=>fs.readFileSync(path.join(root,'lib/threadline/operator_surface/style',n),'utf8')).join('');
+    const orderedCSS=['01_tokens.css','02_base_shell.css','03_page_home.css','04a_controls_fields.css','04b_controls_buttons.css','04c_controls_date_picker.css','05_feedback.css','06a_layout_primitives.css','06b_layout_tables.css','07a_find_primitives.css','07b_detail_panels.css','08a_overlays.css','08b_feedback_motion.css','09_responsive.css'].map(n=>fs.readFileSync(path.join(root,'lib/threadline/operator_surface/style',n),'utf8')).join('');
     const catalog={}; let first, main; const selected=fs.realpathSync(mainPath);
     for(const bundle of bundles){
       const dir=fs.realpathSync(bundle);

@@ -31,6 +31,26 @@ Accrue and Fablebook are comparison inputs. Their unfinished work and local
 constraints do not become Threadline authority. Threadline's signed-off brand,
 actual product behavior and explicit host/compatibility policy remain decisive.
 
+## Reconcile the authoritative checkout before milestone setup
+
+After a context reset, do not assume the visible workspace root owns the newest
+planning state. Before any mutating GSD initialization or state command, compare
+the candidate checkout's STATE.md, ROADMAP.md, latest milestone archive, Git
+head/branch and dirty files. Resolve contradictory or stale worktrees first,
+confirm which checkout is authoritative, and preserve its unrelated in-progress
+edits and explicit safety stops. A newer completed archive plus a no-active-
+milestone state means selection should continue there; do not resume an already
+archived milestone from a stale root checkout.
+
+Keep the selection boundary clear: update the rolling arc with the researched
+proposal first. It is safe to refresh the no-active-milestone handoff in the
+current STATE.md, but do not mark a successor active. Only after the maintainer
+selects it should GSD create active PROJECT.md, REQUIREMENTS.md, ROADMAP.md,
+and STATE.md artifacts. Do not write phase plans during milestone selection.
+Hand-check the bespoke progress block after any state writer. Record the
+checkout reconciliation once in the dated scoping note so later milestones do
+not repeat the same investigation.
+
 ## Keep dependencies small and flat
 
 Prefer a small, straightforward local implementation or an appropriately licensed
@@ -88,6 +108,30 @@ concurrency, dependencies or retries by default. Runtime alone is not another
 approval gate. Do not dispatch extra CI merely to satisfy this policy when no
 useful measurement or regression proof is expected. Keep release/secret/spend
 authority and explicit resource/no-retry limits intact.
+
+Before a hosted CI or release gate, run the cheapest relevant consistency checks
+first, then the strongest practical local checks for the changed owners. This
+raises confidence before spending runner time; it does not claim a local run is
+identical to GitHub-hosted execution or replace required hosted checks. Preserve
+the exact command, selected scope and result so later CI failures can be compared
+against a known local baseline.
+
+Use GitHub `act` only when reproducing a concrete workflow question locally is
+useful. Prefer direct named Mix/script entrypoints for normal edit/verify loops.
+Before using `act`, identify the exact job and event and confirm its runner image,
+services, secrets, GitHub context, artifact fan-in and Docker requirements can be
+represented. Treat it as supplementary evidence when any hosted behavior differs;
+it is not a substitute for required GitHub checks, release authorization or live
+service validation. Record the local/hosted differences and stop any `act`-owned
+containers and networks after the run.
+
+Automated work must be resource-bounded and attributable. Name task-owned Docker
+projects/resources so they can be identified, inspect labels and mounts before
+cleanup, and remove only resources created for that task when they are no longer
+needed. Do not run global prune commands or delete shared images, volumes,
+databases or other projects' resources. Stop owned processes and database clients,
+and remove owned temporary artifacts, before a pause or handoff; verify the
+task-owned work has left no lingering CPU, memory, disk or connection consumers.
 
 
 ## Local verification preflight and one-shot limits

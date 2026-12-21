@@ -174,13 +174,13 @@ test.describe("Phase 178 PAGE-03 — transaction page centers within grid column
   for (const width of DESKTOP_CENTERING_WIDTHS) {
     // Home latent twin (RESEARCH Pitfall 1, RESOLVED: fold in). GREEN as of Plan 03
     // Task 1: `.tl-home` now carries `justify-self: center` (`03_page_home.css`, `.tl-home`).
-    test(`Home .tl-home is centered within column 2 at ${width}px (latent twin)`, async ({
+    test(`Timeline main is centered within column 2 at ${width}px (latent twin)`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/audit");
+      await page.goto("/audit/timeline");
 
-      const home = page.locator(".tl-home").first();
+      const home = page.locator("#tl-main").first();
       await expectCenteredWithinColumn(home);
       await expectNoHorizontalOverflow(page);
     });
@@ -396,18 +396,14 @@ async function expectVisibleWithPruneState(locator: Locator, page: Page) {
 }
 
 async function openPruneModal(page: Page) {
-  await page.goto("/audit/policy/retention");
+  await page.goto("/audit/policy/retention/new");
 
   const liveRoot = page.locator(LIVE_ROOT).first();
   await expect(liveRoot).toHaveClass(/phx-connected/);
 
-  const pruneButton = page
-    .getByRole("button", { name: "Preview retention", exact: true })
-    .first();
-  await expect(pruneButton).toBeVisible();
-  await expect(pruneButton).toBeEnabled();
-  await pruneButton.click();
-  await page.getByRole("button", { name: "Review and confirm", exact: true }).click();
+  // The screen estimates on open; wait for the count, then open the dialog.
+  await expect(page.getByTestId("retention-preview")).toBeVisible();
+  await page.getByRole("button", { name: "Start the cleanup", exact: true }).click();
 
   await expectVisibleWithPruneState(page.locator(PRUNE_MODAL), page);
   const content = page.locator(PRUNE_CONTENT);

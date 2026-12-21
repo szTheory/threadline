@@ -29,9 +29,11 @@ const ROUTE_IDS = [
   "route.redaction", "route.retention",
 ] as const;
 const STYLE_SEGMENTS = [
-  "01_tokens.css", "02_base_shell.css", "03_page_home.css", "04_controls.css",
-  "05_feedback.css", "06_layout_primitives.css", "07_find_detail.css",
-  "08_overlays_motion.css", "09_responsive.css",
+  "01_tokens.css", "02_base_shell.css", "03_page_home.css",
+  "04a_controls_fields.css", "04b_controls_buttons.css", "04c_controls_date_picker.css",
+  "05_feedback.css", "06a_layout_primitives.css", "06b_layout_tables.css",
+  "07a_find_primitives.css", "07b_detail_panels.css",
+  "08a_overlays.css", "08b_feedback_motion.css", "09_responsive.css",
 ] as const;
 
 export interface PreviewAsset extends ServedAsset {}
@@ -246,7 +248,8 @@ async function provePreview(url: string, browser: Browser): Promise<OperatorPrev
       await page.goto(route, { waitUntil: "domcontentloaded" });
       await expect(page.locator(".threadline-ui")).toBeVisible();
       await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-      if (new URL(page.url()).pathname !== new URL(route, url).pathname) throw new Error(`Authenticated route did not stay on its deep link: ${route}`);
+      const destination = route === "/audit" ? "/audit/timeline" : route;
+      if (new URL(page.url()).pathname !== destination) throw new Error(`Authenticated route did not reach its destination: ${route}`);
     }
     await Promise.all(pending);
     if (assetErrors.length) throw new Error(`Preview asset capture failed: ${assetErrors.join("; ")}`);

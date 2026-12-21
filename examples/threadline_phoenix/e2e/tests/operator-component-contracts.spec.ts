@@ -409,7 +409,7 @@ test.describe("Phase 177 UAT #4 — reconnect/offline CSS contract", () => {
     await expect(page.locator(".threadline-ui").first()).toBeVisible();
 
     const result = await page.evaluate(() => {
-      // Product contract (`08_overlays_motion.css`): the CSS selector is scoped
+      // Product contract (`08a_overlays.css`): the CSS selector is scoped
       // `[data-phx-main].phx-error .threadline-ui .tl-reconnect-banner` — LiveView's
       // client JS toggles `.phx-error` on the `[data-phx-main]` root, an ANCESTOR of
       // `.threadline-ui`, never on `.threadline-ui` itself. The simulation must match
@@ -427,7 +427,7 @@ test.describe("Phase 177 UAT #4 — reconnect/offline CSS contract", () => {
 
       const button = document.createElement("button");
       button.setAttribute("data-tl-mutating", "");
-      button.textContent = "Prune now";
+      button.textContent = "Permanently delete";
       root.prepend(button);
 
       const read = () => ({
@@ -451,7 +451,7 @@ test.describe("Phase 177 UAT #4 — reconnect/offline CSS contract", () => {
     expect(result.connected!.buttonPointerEvents).not.toBe("none");
 
     // Disconnected: banner revealed, mutating control dimmed + click-blocked.
-    expect(result.errored!.bannerDisplay).toBe("flex");
+    expect(result.errored!.bannerDisplay).toBe("block");
     expect(result.errored!.buttonOpacity).toBe("0.55");
     expect(result.errored!.buttonPointerEvents).toBe("none");
   });

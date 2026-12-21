@@ -1,0 +1,214 @@
+{
+  "route": "/dev/storybook/operations/exports",
+  "fixtureMarker": "Static Operations Export",
+  "staticExportScenes": [
+    {
+      "label": "Export ordinary static example",
+      "text": "ordinary — static example Showing the most recent 1 export job (newest first). Ready to hand off 1 job Completed Timeline export for walk-acme-4521-close requested by user/5bbaa26c-b...9e-88806fd8641d Copy Show full actor ref Actor Download export Started May 27, 11:40 AM UTC Completed May 27, 11:42 AM UTC Expires No expiration correlation_id walk-acme-4521-close Copy Source Timeline search Reopen source search",
+      "statuses": [
+        {
+          "role": "status",
+          "text": "Showing the most recent 1 export job (newest first)."
+        },
+        {
+          "role": "status",
+          "text": "Completed"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "label": "Export empty static example",
+      "text": "empty — static example No export jobs Start an export from Timeline to see its status here.",
+      "statuses": []
+    },
+    {
+      "label": "Export loading static example",
+      "text": "loading — static example Pending projection — no new read has completed.",
+      "statuses": [
+        {
+          "role": "status",
+          "text": "Pending projection — no new read has completed."
+        }
+      ]
+    },
+    {
+      "label": "Export error static example",
+      "text": "error — static example Export history could not be loaded Your saved jobs are unchanged; try refreshing this page. Static error projection.",
+      "statuses": [
+        {
+          "role": "alert",
+          "text": "Export history could not be loaded Your saved jobs are unchanged; try refreshing this page. Static error projection."
+        }
+      ]
+    },
+    {
+      "label": "Export denied static example",
+      "text": "denied — static example You do not have access to this audit data The audit data exists; your account needs audit:read.",
+      "statuses": [
+        {
+          "role": "alert",
+          "text": "You do not have access to this audit data The audit data exists; your account needs audit:read."
+        }
+      ]
+    },
+    {
+      "label": "Export partial static example",
+      "text": "partial — static example Showing the most recent 1 export job (newest first). Unavailable 1 job Completed Timeline export for walk-acme-4521-close requested by user/5bbaa26c-b...9e-88806fd8641d Copy Show full actor ref Actor File unavailable Started Not started Completed May 27, 11:42 AM UTC Expires No expiration correlation_id walk-acme-4521-close Copy Source Timeline search Reopen source search",
+      "statuses": [
+        {
+          "role": "status",
+          "text": "Showing the most recent 1 export job (newest first)."
+        },
+        {
+          "role": "status",
+          "text": "Completed"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": "File unavailable"
+        },
+        {
+          "role": "status",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "label": "Export zero static example",
+      "text": "zero — static example No export jobs Start an export from Timeline to see its status here.",
+      "statuses": []
+    },
+    {
+      "label": "Export many static example",
+      "text": "many — static example Showing the most recent 5 export jobs (newest first). Ready to hand off 1 job Completed Timeline export for walk-acme-4521-close requested by user/5bbaa26c-b...9e-88806fd8641d Copy Show full actor ref Actor Download export Started May 27, 11:40 AM UTC Completed May 27, 11:42 AM UTC Expires No expiration correlation_id walk-acme-4521-close Copy Source Timeline search Reopen source search Preparing 3 jobs Queued Timeline export for walk-acme-4521-close requested by user/5bbaa26c-b...9e-88806fd8641d Copy Show full actor ref Actor Queued Started Not started Completed Not completed Expires No expiration correlation_id walk-acme-4521-close Copy Source Timeline search Reopen source search Queued Timeline export for walk-acme-4521-close requested by user/5bbaa26c-b...9e-88806fd8641d Copy Show full actor ref Actor Queued Started Not started Completed Not completed Expires No expiration correlation_id walk-acme-4521-close Copy Source Timeline search Reopen source search Running Timeline export for walk-acme-4521-close requested by user/5bbaa26c-b...9e-88806fd8641d Copy Show full actor ref Actor Processing Started May 27, 11:40 AM UTC Completed Not completed Expires No expiration correlation_id walk-acme-4521-close Copy Source Timeline search Reopen source search Needs attention 1 job Failed Timeline export for walk-acme-4521-close requested by user/5bbaa26c-b...9e-88806fd8641d Copy Show full actor ref Actor Failed Started May 27, 11:40 AM UTC Completed May 27, 11:42 AM UTC Expires No expiration correlation_id walk-acme-4521-close Copy Source Timeline search Reopen source search Export failed. Reopen the source search, adjust filters if needed, and queue a new export.",
+      "statuses": [
+        {
+          "role": "status",
+          "text": "Showing the most recent 5 export jobs (newest first)."
+        },
+        {
+          "role": "status",
+          "text": "Completed"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": "Queued"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": "Queued"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": "Queued"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": "Queued"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": "Running"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": "Processing"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "alert",
+          "text": "Failed"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": "Failed"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "alert",
+          "text": "Export failed. Reopen the source search, adjust filters if needed, and queue a new export."
+        }
+      ]
+    },
+    {
+      "label": "Export long_text static example",
+      "text": "long_text — static example Showing the most recent 1 export job (newest first). Needs attention 1 job Failed Timeline export for Audit Transa...nd reviewer. requested by user/5bbaa26c-b...9e-88806fd8641d Copy Show full actor ref Actor Failed Started May 27, 11:40 AM UTC Completed May 27, 11:42 AM UTC Expires No expiration correlation_id Audit Transacti...econd reviewer. Copy Show full correlation_id filter Source Timeline search Reopen source search Export failed. Reopen the source search, adjust filters if needed, and queue a new export.",
+      "statuses": [
+        {
+          "role": "status",
+          "text": "Showing the most recent 1 export job (newest first)."
+        },
+        {
+          "role": "alert",
+          "text": "Failed"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "status",
+          "text": "Failed"
+        },
+        {
+          "role": "status",
+          "text": ""
+        },
+        {
+          "role": "alert",
+          "text": "Export failed. Reopen the source search, adjust filters if needed, and queue a new export."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "route": "/dev/storybook/components/guides/data_display",
+  "fixtureMarker": "Data Display component guide",
+  "nativeDocumentation": {
+    "purpose": {
+      "text": "Data Display component guide",
+      "outsideThreadlineTheme": true
+    },
+    "docBody": {
+      "text": "Browse one production component at a time. Each component story has its own fixture provenance, operational limit, and separately linkable meaningful variations.\n\nFixture provenance: individual component stories use deterministic Storybook fixtures. Storybook documentation only. Static previews do not query host data or establish mounted permissions, route behavior, pagination, or refresh.\n\nReference and metadata\n\nReference\nKey Value\nCode Block\n\nPage controls\n\nPage Header\nPager\nToolbar\nDetail Header\nTabs\nSegmented Control\n\nData components\n\nData Table\nData Panel",
+      "provenance": "individual component stories use deterministic Storybook fixtures",
+      "limitation": "Storybook documentation only. Static previews do not query host data or establish mounted permissions, route behavior, pagination, or refresh.",
+      "outsideThreadlineTheme": true
+    }
+  },
+  "ownerLinks": [
+    "/dev/storybook/components/display/ref",
+    "/dev/storybook/components/display/kv",
+    "/dev/storybook/components/display/code_block",
+    "/dev/storybook/components/page/page_header",
+    "/dev/storybook/components/page/pager",
+    "/dev/storybook/components/page/toolbar",
+    "/dev/storybook/components/page/detail_header",
+    "/dev/storybook/components/page/tabs",
+    "/dev/storybook/components/page/segmented_control",
+    "/dev/storybook/components/data/data_table",
+    "/dev/storybook/components/data/data_panel"
+  ],
+  "productPreviewCount": 0
+}

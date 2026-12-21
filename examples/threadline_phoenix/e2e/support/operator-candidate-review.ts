@@ -11,7 +11,7 @@ const sha = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).d
 const acceptedIndexPath = ".planning/phases/238-current-main-preview-and-acceptance-baseline/238-EVIDENCE-INDEX.md";
 const acceptedReceiptPath = ".planning/phases/238-current-main-preview-and-acceptance-baseline/238-ISOLATION-RECEIPT.json";
 const acceptedTable = /\| (Eleven routes \+ degraded|Dark states|System\/light states) \| `([^`]+)` \| (\d+) \| `([a-f0-9]{64})` \| `([a-f0-9]{64})` \|/g;
-const stylesheetParts = ["01_tokens.css", "02_base_shell.css", "03_page_home.css", "04_controls.css", "05_feedback.css", "06_layout_primitives.css", "07_find_detail.css", "08_overlays_motion.css", "09_responsive.css"];
+const stylesheetParts = ["01_tokens.css", "02_base_shell.css", "03_page_home.css", "04a_controls_fields.css", "04b_controls_buttons.css", "04c_controls_date_picker.css", "05_feedback.css", "06a_layout_primitives.css", "06b_layout_tables.css", "07a_find_primitives.css", "07b_detail_panels.css", "08a_overlays.css", "08b_feedback_motion.css", "09_responsive.css"];
 
 interface EvidenceCapture {
   id: string; route: string; state: string; condition: string; outputPath: string; outputSha256: string;

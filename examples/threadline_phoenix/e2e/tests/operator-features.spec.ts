@@ -140,7 +140,7 @@ test.describe("operator surface — pass-3 features", () => {
     await login(page);
     await page.goto("/audit/policy/retention");
     await expect(
-      page.getByRole("heading", { name: "Retention window" }),
+      page.getByRole("heading", { name: "Audit cleanup" }),
     ).toBeVisible();
     const table = page.getByTestId("retention-runs-table");
     await expect(table.getByText("Failed").first()).toBeVisible();
@@ -148,11 +148,11 @@ test.describe("operator surface — pass-3 features", () => {
     await expect(table.getByText("18342")).toBeVisible();
   });
 
-  test("evidence overview shows all three verdicts", async ({ page }) => {
+  test("evidence overview shows the verdict qualifiers", async ({ page }) => {
     await login(page);
     await page.goto("/audit/evidence");
     await expect(page.getByTestId("evidence-table").first()).toBeVisible();
-    await expect(page.getByText("Proven").first()).toBeVisible();
+    await expect(page.getByText("Proven")).toHaveCount(0);
     await expect(page.getByText("Inferred").first()).toBeVisible();
     await expect(page.getByText("Unsupported").first()).toBeVisible();
   });
@@ -173,10 +173,16 @@ test.describe("operator surface — pass-3 features", () => {
 
   test("active actor default 24h view is non-empty", async ({ page }) => {
     await login(page);
-    // The active agent's recent closes appear on the default timeline; pivot to
-    // their actor page and confirm the default window renders transactions.
+    // Open a recent change, then use its transaction's actor link to inspect activity.
     await page.goto("/audit/timeline");
-    const actorLink = page.locator('a[href^="/audit/actors/user/"]').first();
+    const userChange = page.getByTestId("timeline-row").filter({
+      has: page.locator('button[data-tl-copy^="user/"]'),
+    }).first();
+    await userChange.getByTestId("transaction-link").click();
+    await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+/);
+    const actorLink = page
+      .locator('.tl-transaction-summary__facts a[href^="/audit/actors/user/"]')
+      .first();
     await expect(actorLink).toBeVisible();
     await actorLink.click();
     await expect(page).toHaveURL(/\/audit\/actors\/user\//);
@@ -192,12 +198,12 @@ test.describe("operator surface — pass-3 features", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await login(page);
     await page.goto(`/audit/timeline?table=${encodeURIComponent("ticket_replies")}`);
-    const copyBtn = page.locator("button.tl-copy[data-tl-copy]").first();
+    const copyBtn = page.locator("button[data-tl-copy]").first();
     await expect(copyBtn).toBeVisible();
     const expectedCopy = await copyBtn.getAttribute("data-tl-copy");
     expect(expectedCopy).toBeTruthy();
     await copyBtn.click();
-    await expect(copyBtn).toHaveClass(/is-copied/);
+    await expect(page.locator(".tl-copy-toast").first()).toContainText("Copied to clipboard");
     const clip = await page.evaluate(() => navigator.clipboard.readText());
     expect(clip).toBe(expectedCopy);
   });
@@ -206,7 +212,7 @@ test.describe("operator surface — pass-3 features", () => {
     await login(page, supportEmail);
     await page.goto("/audit/timeline");
     await expect(page.getByTestId("operator-scope")).toBeVisible();
-    await expect(page.getByText("Scoped view")).toBeVisible();
+    await expect(page.getByText("Read-only support access")).toBeVisible();
   });
 
   test("support user sees governance and export surfaces as unavailable without enabled controls", async ({
@@ -222,12 +228,12 @@ test.describe("operator surface — pass-3 features", () => {
     await expect(nav.getByTestId("operator-nav-exports")).toHaveCount(0);
 
     await page.goto("/audit/evidence");
-    await expect(page.getByRole("alert").filter({ hasText: "Evidence unavailable" })).toBeVisible();
+    await expect(page.getByText("Results aren’t turned on")).toBeVisible();
     await expect(page.getByRole("link", { name: "Carry to Exports" })).toHaveCount(0);
 
     await page.goto("/audit/policy/redaction");
     await expect(
-      page.getByRole("alert").filter({ hasText: "Redaction policy unavailable" }),
+      page.getByText("Audit field rules aren’t turned on"),
     ).toBeVisible();
     await expect(
       page.locator("#tl-main").getByRole("button", { name: /redact|delete|apply/i }),
@@ -235,9 +241,9 @@ test.describe("operator surface — pass-3 features", () => {
 
     await page.goto("/audit/policy/retention");
     await expect(
-      page.getByRole("alert").filter({ hasText: "Retention history unavailable" }),
+      page.getByText("Audit cleanup isn’t turned on"),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Prune now" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Permanently delete" })).toHaveCount(0);
 
     await page.goto("/audit/exports");
     await expect(page.getByRole("alert").filter({ hasText: "Export access needed" })).toBeVisible();

@@ -71,11 +71,11 @@ Threadline does not claim support for Phoenix, LiveView, HTML, PubSub, or Sigra 
 
 ## Toolchain support policy
 
-The Elixir requirement in `mix.exs` is `~> 1.15`. The `min` lane is the supported floor; `current` and `latest` show versions exercised by CI and are tested-on evidence, not additional support promises.
+The Elixir requirement in `mix.exs` is `~> 1.17`. The `min` lane is the supported floor; `current` and `latest` show versions exercised by CI and are tested-on evidence, not additional support promises.
 
 | Lane | Elixir | OTP | PostgreSQL | Meaning |
 | --- | --- | --- | --- | --- |
-| `min` | `~> 1.15` (CI pin `1.15.8`) | `26.2.5.21` | `15` | Supported floor |
+| `min` | `~> 1.17` (CI pin `1.17.3`) | `27.3.4.15` | `15` | Supported floor |
 | `current` | `1.17.3-otp-27` | `27.3.4.15` | `16` | Tested-on only; not a support promise |
 | `latest` | `1.20.4` | `29.1.1` | `18.6` | Tested-on only; not a support promise |
 
@@ -167,9 +167,11 @@ mount should use `adopter_acknowledges_unauthenticated: true`; the value must be
 authentication. Reuse the same host-owned callback for LiveView and HTTP export
 requests, as shown in [the authorization guide](operator-surface.md#security-and-authorization-fail-closed-default).
 
-**Retention.** On `/audit/policy/retention`, start with **Preview retention**,
-then **Review and confirm**. Enter the exact displayed policy name before
-**Prune now**. Empty or incorrect input does not start or audit a prune;
+**Retention.** **Start a cleanup** on `/audit/policy/retention` opens `/audit/policy/retention/new`.
+The screen estimates as soon as it opens. If the estimate fails,
+**Estimate deletions** retries it. Then **Start the cleanup** opens the
+confirmation dialog. Enter the exact displayed policy name before
+**Permanently delete**. Empty or incorrect input does not start or audit a prune;
 **Keep audit data** or Escape cancels and requires a new preview next time.
 The preview reads sequential, non-atomic estimates for the global configured
 worker store. An operator's or tenant's query scope does not narrow that store.
@@ -184,6 +186,15 @@ If the mismatch persists, the host owner must align the existing Repo, storage
 schema and Retention configuration with the worker and restart it as needed.
 The UI does not automatically replay a prune. The existing worker entrypoint
 Pruner.trigger/0 is unchanged. See [Retention preview and confirmation](operator-surface.md#retention-preview-and-confirmation).
+
+**Cleanup run provenance.** Each cleanup run now records whether the schedule or a
+person started it (`origin`), who confirmed a manual cleanup in the Admin (`actor_ref`)
+and how far back it reached (`cutoff_at`), and the
+Audit cleanup page shows both. New installs get the two columns from
+`mix threadline.install`. Existing installs run `mix threadline.gen.retention_run_provenance`,
+then `mix ecto.migrate`; both columns are nullable, the migration is safe to run twice,
+and runs recorded earlier show no origin, actor or cutoff. Until you migrate, reading and
+recording cleanup runs fails, so migrate before you deploy this release.
 
 **Fonts.** The embedded Admin fonts now come from the approved
 [brand assets](../brand/assets/README.md#fonts). The old

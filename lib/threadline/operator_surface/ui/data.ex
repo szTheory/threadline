@@ -39,14 +39,16 @@ if Code.ensure_loaded?(Phoenix.Component) do
       <table class={["tl-table", "tl-table--responsive", @class]} {@rest}>
         <thead>
           <tr>
-            <th :for={col <- @col}><%= col.label %></th>
-            <th :if={@action != []} class="tl-table__actions"></th>
+            <th :for={col <- @col} scope="col"><%= col.label %></th>
+            <th :if={@action != []} class="tl-table__actions" scope="col">
+              <span class="tl-sr-only">Actions</span>
+            </th>
           </tr>
         </thead>
         <tbody id={@tbody_id} phx-update={@stream && "stream"}>
           <tr :for={row <- @data_rows} id={@row_id && @row_id.(row)} data-status={@row_status && @row_status.(row)}>
             <td :for={col <- @col} data-label={col.label}><%= render_slot(col, row) %></td>
-            <td :if={@action != []} class="tl-table__actions"><%= render_slot(@action, row) %></td>
+            <td :if={@action != []} class="tl-table__actions" data-label="Actions"><%= render_slot(@action, row) %></td>
           </tr>
         </tbody>
       </table>
@@ -122,7 +124,9 @@ if Code.ensure_loaded?(Phoenix.Component) do
         class={@class}
         {@rest}
       >
-        <:title :if={@title != []}><%= render_slot(@title) %></:title>
+        <:title>
+          <%= if @title != [], do: render_slot(@title), else: "Could not load audit data" %>
+        </:title>
         <%= render_slot(@inner_block) %>
         <:actions :if={@actions != []}><%= render_slot(@actions) %></:actions>
       </.empty_state>
@@ -159,10 +163,9 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
     def stale_banner(assigns) do
       ~H"""
-      <div class={["tl-alert", "tl-alert--warning", @class]} role="status" {@rest}>
-        <Icon.icon name={:refresh} class="tl-alert__icon" />
+      <Display.alert variant="warning" icon={:refresh} class={@class} {@rest}>
         Could not refresh - showing last known <%= @object_label %> from <%= @as_of || "the last successful refresh" %>. Retry.
-      </div>
+      </Display.alert>
       """
     end
 
@@ -181,8 +184,8 @@ if Code.ensure_loaded?(Phoenix.Component) do
     )
 
     attr(:logs_label, :string,
-      default: "operator logs",
-      doc: "Where operators should check after retrying unavailable data"
+      default: "your application's logs",
+      doc: "Where to check if retrying unavailable data fails"
     )
 
     attr(:class, :any, default: nil)
@@ -223,7 +226,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
       ~H"""
       <.empty_state variant="unavailable" role="alert" icon={:cloud_off} class={@class} {@rest}>
         <:title>Audit data is temporarily unavailable</:title>
-        This is not a permissions issue. Retry, then check <%= @logs_label %>.
+        This is not a permissions issue. Retry. If it fails again, check <%= @logs_label %>.
       </.empty_state>
       """
     end
@@ -250,7 +253,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
       ~H"""
       <.error_state class={@class} {@rest}>
         <:title>Could not load audit data</:title>
-        Retry, then check logs.
+        Retry. If it fails again, check your application's logs.
       </.error_state>
       """
     end
@@ -329,7 +332,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
             <% @state == :error -> %>
               <.error_state>
                 <:title>Could not load audit data</:title>
-                Retry, then check logs.
+                Retry. If it fails again, check your application's logs.
               </.error_state>
             <% @state == :empty -> %>
               <.empty_state role="status">

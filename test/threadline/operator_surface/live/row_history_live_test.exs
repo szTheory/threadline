@@ -121,6 +121,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert {:ok, lv, _html} = live(conn, "/audit/rows/users/snapshot-intent?as_of=not-a-date")
       assert has_element?(lv, "[role=alert]", "This snapshot time is invalid.")
+      assert has_element?(lv, "[role=alert] a", "View latest snapshot")
       refute has_element?(lv, "h4", "Snapshot as of")
       refute has_element?(lv, ".tl-subview__panel", "Latest must not be substituted")
       refute_receive {:snapshot_query, _}, 100
@@ -188,13 +189,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert has_element?(
                lv,
                ~s|[data-testid="row-history-drawer"]|,
-               "Row history: ticket_replies / reply-1"
+               "Row history: ticket_replies"
              )
 
       refute has_element?(lv, "[data-earned-flow]")
       refute has_element?(lv, "[data-persona]")
       refute has_element?(lv, "[data-jtbd]")
-      assert html =~ "Snapshot as of"
+      assert html =~ "tl-row-history-drawer__snapshot-time"
       assert html =~ "Customer-visible answer"
       refute html =~ "/transactions/"
     end
@@ -218,7 +219,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                  "/audit/rows/users/row-before-horizon?as_of=#{DateTime.to_iso8601(before_horizon)}"
                )
 
-      assert html =~ "Snapshot as of"
+      assert html =~ "tl-row-history-drawer__snapshot-time"
       assert html =~ "This row snapshot did not exist at the selected time."
       assert html =~ "Choose a later point in row history."
       refute html =~ "Record did not exist at this time."
@@ -254,7 +255,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                  "/audit/rows/users/row-deleted-state?as_of=#{DateTime.to_iso8601(deleted_at)}"
                )
 
-      assert html =~ "Snapshot as of"
+      assert html =~ "tl-row-history-drawer__snapshot-time"
       assert html =~ "This row snapshot was deleted at the selected time."
       assert html =~ "Choose an earlier point in row history."
       refute html =~ "Record was deleted at this time."
@@ -539,7 +540,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert {:ok, _lv, html} = live(conn, path)
 
-      assert html =~ "Row history: users / #{String.slice("row-scoped-live", 0, 14)}"
+      assert html =~ "Row history: users"
       assert html =~ "Scoped Alpha"
       refute html =~ "Admin Secret"
     end

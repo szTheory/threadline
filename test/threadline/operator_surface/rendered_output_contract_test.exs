@@ -78,8 +78,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       {:job, ~r/(?<![A-Za-z0-9])J\d+(?![A-Za-z0-9])/i}
     ]
 
-    # Historical Phase 238 receipts stay immutable while the current candidate
-    # gets its own reviewed receipt set after intentional Phase 239 edits.
+    # Historical Phase 238 receipts remain frozen while the active representative
+    # nodes below move the record lookup into Timeline.
     @pre_edit_receipts %{
       "start.record_lookup" => %{
         elements: 20,
@@ -110,7 +110,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         sha256: "eb676f68c6ff8f1073d2974ca829b9997a4695ad5734cc8ac2027dd676833c2a"
       }
     }
-
     @phase_240_receipts %{
       "start.record_lookup" => %{
         elements: 20,
@@ -169,7 +168,44 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                                      "751e613b8b7c5717a339c3ca1bc734983cbed71502db8efff0352316b0302c3a"
                                  })
 
-    @representative_node_ids @pre_edit_receipts |> Map.keys() |> Enum.sort()
+    # The current operator entry point is Timeline. Keep the earlier Home
+    # lookup receipts as historical evidence, and pin the replacement controls
+    # in their current Timeline location.
+    # The v1.57 design review consolidated the Results states, reworked the Audit
+    # cleanup controls and the shared toolbar, and rebuilt the row-history drawer.
+    # Keep the historical maps above intact and pin the reviewed current structures.
+    @current_candidate_receipts %{
+      "evidence.carry_to_exports" => %{
+        elements: 1,
+        sha256: "16250bb948aa1f2dcb3d36d78418c9b151fcf49fa5cb438c710588f2f8859810"
+      },
+      "exports.evidence_context" => %{
+        elements: 30,
+        sha256: "d52ee327034e59e9e5b9af79c472dd3461bd319aa4442e93c86662a288714829"
+      },
+      "exports.timeline_context" => %{
+        elements: 29,
+        sha256: "fa2c330cbfad18ee9b8e261422223f4c1f361dd80b22a791b55d6add16218592"
+      },
+      "row_history.shell" => %{
+        elements: 182,
+        sha256: "ce48268ed2ded6152f2fb189a07d08e072fada1b238d2c2b027f08bcb07fd531"
+      },
+      "timeline.carry_to_exports" => %{
+        elements: 4,
+        sha256: "eb676f68c6ff8f1073d2974ca829b9997a4695ad5734cc8ac2027dd676833c2a"
+      },
+      "timeline.filters" => %{
+        elements: 143,
+        sha256: "5e7a052000bdb46b96b63e26af9dae3a013c3041b9c569692631d8681061b405"
+      },
+      "timeline.record_lookup" => %{
+        elements: 14,
+        sha256: "e54e0aa2d3e2c3e752259feebc6c01f7fc6aa919c31027e3a3c4f530955fa392"
+      }
+    }
+
+    @representative_node_ids @current_candidate_receipts |> Map.keys() |> Enum.sort()
 
     setup_all do
       original_export_interval = Application.get_env(:threadline, :export_status_poll_ms)
@@ -325,18 +361,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                scan_planning_vocabulary("host-data-control", "Customer note for Phase 201")
     end
 
-    test "seven current structures match the Phase 251 scoped Coverage receipts", %{conn: conn} do
+    test "previous Home receipts remain historical while the active inventory uses Timeline" do
+      assert @pre_edit_receipts["start.record_lookup"] == %{
+               elements: 20,
+               sha256: "f2434dc7348b02c0d74ea212cc6f8fd074b724d9b31f64ca5ce98235a10c3b87"
+             }
+
+      assert @pre_edit_receipts["start.correlation_lookup"] == %{
+               elements: 12,
+               sha256: "a8ec0f2609ec9ec3493564f90e772008ab6e9284a2230635920cc2a1682cdb1b"
+             }
+
+      for historical_node <- ["start.record_lookup", "start.correlation_lookup"] do
+        assert Map.has_key?(@phase_240_receipts, historical_node)
+        refute Map.has_key?(@current_candidate_receipts, historical_node)
+      end
+
+      # The shell pin moved through three reviewed phases before the current one.
+      assert @phase_250_receipts["row_history.shell"].elements == 123
+      assert @phase_251_receipts["row_history.shell"].elements == 123
+      assert @phase_251_coverage_receipts["row_history.shell"].elements == 123
+    end
+
+    test "seven current structures match the reviewed Timeline landing receipts", %{conn: conn} do
       receipts =
         conn
         |> representative_render_inventory()
         |> Map.new(fn {node_id, html} -> {node_id, structure_receipt(node_id, html)} end)
 
       assert Map.keys(receipts) |> Enum.sort() ==
-               Map.keys(@phase_251_coverage_receipts) |> Enum.sort()
+               Map.keys(@current_candidate_receipts) |> Enum.sort()
 
       assert Enum.all?(receipts, fn {_id, receipt} -> receipt.elements > 0 end)
 
-      assert receipts == @phase_251_coverage_receipts
+      assert receipts == @current_candidate_receipts
     end
 
     test "canonical structure ignores copy and provenance but detects meaningful mutations" do
@@ -376,7 +434,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert :ok = validate_exception_registry([])
 
       valid = %{
-        node_id: "start.record_lookup",
+        node_id: "timeline.record_lookup",
         before: 20,
         after: 21,
         delta: 1,
@@ -389,16 +447,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert {:error, {:unknown_node_id, "Carry to Exports"}} =
                validate_exception_registry([%{valid | node_id: "Carry to Exports"}])
 
-      assert {:error, {:delta_mismatch, "start.record_lookup"}} =
+      assert {:error, {:delta_mismatch, "timeline.record_lookup"}} =
                validate_exception_registry([%{valid | delta: 2}])
 
-      assert {:error, {:invalid_measurement, "start.record_lookup"}} =
+      assert {:error, {:invalid_measurement, "timeline.record_lookup"}} =
                validate_exception_registry([%{valid | before: "20"}])
 
-      assert {:error, {:invalid_rationale, "start.record_lookup"}} =
+      assert {:error, {:invalid_rationale, "timeline.record_lookup"}} =
                validate_exception_registry([%{valid | rationale: ""}])
 
-      assert {:error, {:invalid_expiry, "start.record_lookup"}} =
+      assert {:error, {:invalid_expiry, "timeline.record_lookup"}} =
                validate_exception_registry([%{valid | expiry: "eventually"}])
 
       assert {:error, {:too_many_entries, 4}} =
@@ -610,8 +668,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp sha256(bytes), do: :crypto.hash(:sha256, bytes) |> Base.encode16(case: :lower)
 
     defp representative_render_inventory(conn) do
-      {:ok, _start, start_html} = live(conn, "/audit")
-
       {:ok, _timeline_export, timeline_export_html} =
         live(
           conn,
@@ -641,11 +697,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           "/audit/timeline?from=2026-05-01T00:00&to=2026-05-06T23:59&table=ticket_replies&correlation_id=req_ef3"
         )
 
-      start_panels = select_trees!(start_html, ".tl-home__earned-panel", 2)
-
       %{
-        "start.record_lookup" => tree_html(Enum.at(start_panels, 0)),
-        "start.correlation_lookup" => tree_html(Enum.at(start_panels, 1)),
+        "timeline.record_lookup" => select_one!(timeline_html, "form#tl-record-lookup"),
+        "timeline.filters" => select_one!(timeline_html, "form#timeline-filters"),
         "exports.timeline_context" =>
           select_one!(timeline_export_html, ~s([data-testid="timeline-export-context"])),
         "exports.evidence_context" =>
