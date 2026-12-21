@@ -924,8 +924,9 @@ jobs:
     # suite executes every catalog, representative and focused-component test.
     # The 2026-12-20 run hit the old 540 s step cap at test ~158/177 of the
     # Storybook spec alone, so the budget now covers a complete green leg.
-    # Step 20 min; job 24 min = step + setup + upload margin.
-    timeout-minutes: 24
+    # Step 30 min; job 34 min = step + setup + upload margin. The mobile leg
+    # runs ~20 min on a green suite (2026-12-21 hit the old 20 min cap).
+    timeout-minutes: 34
     env:
       DB_HOST: localhost
       DB_PORT: 5432
@@ -1047,7 +1048,7 @@ jobs:
       # `maxFailures: 5` now applies per leg: each leg aborts after its own 5th
       # failure, so a fully red run can retain up to 10 traces across both legs.
       - name: Run example Playwright suite
-        timeout-minutes: 20
+        timeout-minutes: 30
         env:
           THREADLINE_ZOOM_ACCEPT: "1"
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/operator-ci-executed-${{ matrix.project }}-${{ github.run_id }}.json

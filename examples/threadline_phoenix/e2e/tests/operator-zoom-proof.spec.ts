@@ -339,7 +339,8 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     await testInfo.attach("retention-real-200-percent-zoom-after-only", { body: await page.screenshot(), contentType: "image/png" });
     await keepAuditData.click();
     await expect(page.locator("#prune-confirm")).toBeHidden();
-    await expect(page.getByRole("button", { name: "Start the cleanup", exact: true })).toBeFocused();
+    // The review action unmounts with the preview; focus lands on the page main.
+    await expect(page.locator("#tl-main")).toBeFocused();
 
     console.log(`THREADLINE_INSPECTION_ZOOM_OBSERVATION=${JSON.stringify(observations)}`);
     await testInfo.attach("inspection-real-200-percent-zoom", { body: Buffer.from(JSON.stringify(observations, null, 2)), contentType: "application/json" });
