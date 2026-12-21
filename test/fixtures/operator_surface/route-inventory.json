@@ -530,19 +530,14 @@
       "label": "record-lookup phx-submit={if !@editable_preview, do: \"open-row-history\"}"
     },
     {
-      "id": "control.retention-history-live.44fd934622",
-      "kind": "control",
-      "label": "retention-history-live phx-mounted={JS.focus(to: \"#estimate-deletions\")}"
-    },
-    {
       "id": "control.retention-history-live.4adf44b0d2",
       "kind": "control",
       "label": "retention-history-live phx-disable-with=\"Starting cleanup…\""
     },
     {
-      "id": "control.retention-history-live.b2db62d869",
+      "id": "control.retention-history-live.dada6c9350",
       "kind": "control",
-      "label": "retention-history-live phx-click={JS.push(\"close_prune_modal\")}>"
+      "label": "retention-history-live phx-click={JS.push(\"close_prune_modal\") |> JS.focus(to: \""
     },
     {
       "id": "control.retention-history-live.dbea7e2c72",

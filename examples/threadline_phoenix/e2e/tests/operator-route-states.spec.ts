@@ -1611,10 +1611,10 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   // Focus returns to a retention control (the trigger, or the estimate after a
   // re-render); the poll reports the actual element when it lands elsewhere.
   await expect
-    .poll(() => page.evaluate(() => document.activeElement?.textContent?.trim() ?? ""), {
-      message: "focus must return to a retention control after Escape",
+    .poll(() => page.evaluate(() => document.activeElement?.id ?? ""), {
+      message: "focus must land on the page main region after Escape",
     })
-    .toMatch(/^(Start the cleanup|Estimate deletions)$/);
+    .toMatch(/^(tl-main|estimate-deletions)$/);
   await expect(page.getByTestId("retention-preview")).toHaveCount(0);
   await expect(page.getByText("Prune request accepted", { exact: false })).toHaveCount(0);
 
@@ -1624,10 +1624,10 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
   await dialog.getByRole("button", { name: "Keep audit data", exact: true }).click();
   await expect(dialog).toBeHidden();
   await expect
-    .poll(() => page.evaluate(() => document.activeElement?.textContent?.trim() ?? ""), {
-      message: "focus must return to a retention control after cancel",
+    .poll(() => page.evaluate(() => document.activeElement?.id ?? ""), {
+      message: "focus must land on the page main region after cancel",
     })
-    .toMatch(/^(Start the cleanup|Estimate deletions)$/);
+    .toMatch(/^(tl-main|estimate-deletions)$/);
   await expect(page.getByTestId("retention-preview")).toHaveCount(0);
 
   // Neither cancel path recorded a cleanup.

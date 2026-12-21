@@ -1341,19 +1341,6 @@
     {
       "anchors": [
         {
-          "anchor": "phx-mounted={JS.focus(to: \"#estimate-deletions\")}",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/retention_history_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.retention-history-live.44fd934622",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "phx-disable-with=\"Starting cleanup…\"",
           "kind": "control",
           "occurrence": 1,
@@ -1367,14 +1354,14 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click={JS.push(\"close_prune_modal\")}>",
+          "anchor": "phx-click={JS.push(\"close_prune_modal\") |> JS.focus(to: \"#tl-main\")}>",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/retention_history_live.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.retention-history-live.b2db62d869",
+      "id": "control.retention-history-live.dada6c9350",
       "kind": "control"
     },
     {

@@ -317,6 +317,8 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     expect(retentionZoom.zoomFactor).toBe(2);
     await expect(page.locator("#retention-runs")).toBeVisible();
     const start = page.getByRole("button", { name: "Start the cleanup", exact: true });
+    // The review action appears once the on-open estimate settles.
+    await expect(start).toBeVisible();
     observations.push({ ...await observePage(page, "Retention history", [
       ["Start the cleanup", start],
     ], true), tabZoom: retentionZoom });
