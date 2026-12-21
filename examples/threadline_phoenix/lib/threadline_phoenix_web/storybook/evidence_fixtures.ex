@@ -44,6 +44,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.EvidenceFixtures do
   end
 
   @doc false
+  def running do
+    record = %{evidence_record() | summary_status: "running", detail: %{}}
+    from_records([record])
+  end
+
+  @doc false
   def long_reference do
     record = evidence_record()
 

@@ -3855,11 +3855,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert function_exported?(evidence_live, :presentation, 1)
   end
 
-  test "Cleanup results story covers the loaded, boundary, not-found, read-failure and disabled states" do
+  test "Results screen covers completed, running, long reference, not found, read failure and disabled" do
     fixtures = ThreadlinePhoenixWeb.Storybook.EvidenceFixtures
     preview = ThreadlinePhoenixWeb.Storybook.EvidencePreview
     evidence_live = Threadline.OperatorSurface.Live.EvidenceLive
-    story = ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CleanupResultsStory
+    completed = ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CleanupCompletedStory
 
     ordinary_fixture = fixtures.ordinary()
     ordinary_row = ordinary_fixture.groups |> hd() |> Map.fetch!(:rows) |> hd()
@@ -3877,28 +3877,36 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                :verdict_status
              ])
 
-    html = render_story(story)
+    states = [
+      {completed, ["Completed"]},
+      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.StillRunningStory, ["Running"]},
+      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.LongReferenceStory,
+       ["north-america-warehouse"]},
+      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NotFoundStory,
+       ["Cleanup result not found", "This result doesn’t exist or may have been removed."]},
+      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.CouldNotLoadStory,
+       ["Results unavailable"]},
+      {ThreadlinePhoenixWeb.Storybook.Screens.Evidence.NotEnabledStory,
+       ["Results aren’t turned on", "Your app hasn’t enabled Results."]}
+    ]
 
-    for expected <- [
-          "Loaded",
-          "Long reference",
-          "Not found",
-          "Could not load",
-          "Results aren’t turned on",
-          "Completed",
-          "north-america-warehouse",
-          "Cleanup result not found",
-          "Results unavailable",
-          "Your app hasn’t enabled Results."
-        ] do
-      assert html =~ expected
+    for {story, expected} <- states do
+      html = render_story(story)
+
+      for text <- expected do
+        assert html =~ text, "#{inspect(story)} must render #{inspect(text)}"
+      end
+
+      assert html =~ ~s|data-threadline-screen-preview="true"|
+      assert html =~ ~s|data-tl-theme="storybook"|
+      refute Regex.match?(~r/<[^>]+\sdata-phx-main(?:\s|=|>)/, html)
+      assert source_doc(story) =~ "EvidenceLive.presentation/1"
+
+      ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
+      assert length(ids) == length(Enum.uniq(ids))
     end
 
-    assert html =~ ~s|data-threadline-screen-preview="true"|
-    assert html =~ ~s|data-tl-theme="storybook"|
-    refute Regex.match?(~r/<[^>]+\sdata-phx-main(?:\s|=|>)/, html)
-    assert source_doc(story) =~ "EvidenceLive.presentation/1"
-    assert html =~ "mix threadline.evidence.show"
+    html = render_story(completed)
 
     flow = ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory
     flow_html = render_story(flow)
@@ -3909,9 +3917,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
       assert Enum.all?(application_links, &Regex.match?(~r/\binert(?:\s|=|>)/, &1))
     end
-
-    ids = Regex.scan(~r/<[^>]+\bid="([^"]+)"/, html, capture: :all_but_first) |> List.flatten()
-    assert length(ids) == length(Enum.uniq(ids))
 
     assert flow_html =~ ~s|<main id="evidence-first-select-main"|
     assert flow_html =~ ~s|class="tl-skip-link" href="#evidence-first-select-main"|

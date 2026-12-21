@@ -28,7 +28,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
 
     ## Results screen examples
 
-    - [Cleanup results states](/dev/storybook/screens/evidence/cleanup_results)
+    - [Cleanup completed](/dev/storybook/screens/evidence/cleanup_completed)
     - [Saved result section](/dev/storybook/sections/saved_evidence)
 
     These deterministic scenes use the shared production Retention and Evidence
