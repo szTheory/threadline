@@ -7,6 +7,7 @@ defmodule Threadline.Export.OrchestratorTest do
   alias Threadline.Governance.ExportJob
   alias Threadline.Storage.Local
   alias Threadline.Test.Repo
+  alias Threadline.Test.Txid
 
   @export_events [[:threadline, :export, :completed], [:threadline, :export, :failed]]
 
@@ -135,7 +136,6 @@ defmodule Threadline.Export.OrchestratorTest do
   end
 
   defmodule RemoteRecordingStorage do
-    alias Threadline.Test.Txid
     @behaviour Threadline.Storage
 
     @impl true

@@ -1,6 +1,4 @@
 defmodule Threadline.DeprecationParityTest do
-  alias Threadline.Test.Txid
-
   @moduledoc """
   Pins the exact deprecated-entry-point inventory for `Threadline`,
   `Threadline.Query` and `Threadline.Investigation` (D-11, API-08).
@@ -17,6 +15,7 @@ defmodule Threadline.DeprecationParityTest do
 
   alias Threadline.Capture.{AuditChange, AuditTransaction}
   alias Threadline.Semantics.{ActorRef, AuditAction}
+  alias Threadline.Test.Txid
 
   @repo Threadline.Test.Repo
 

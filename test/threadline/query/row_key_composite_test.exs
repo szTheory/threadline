@@ -16,6 +16,7 @@ defmodule Threadline.Query.RowKeyCompositeTest do
   alias Threadline.Capture.{AuditChange, AuditTransaction, TriggerSQL}
   alias Threadline.Test.MigrationHarness, as: Harness
   alias Threadline.Test.RowHistory
+  alias Threadline.Test.Txid
 
   @line_items "rk_line_items"
   @dropped_pairs "rk_dropped_pairs"
@@ -62,7 +63,6 @@ defmodule Threadline.Query.RowKeyCompositeTest do
   end
 
   defmodule RkDroppedPair do
-    alias Threadline.Test.Txid
     use Ecto.Schema
 
     @primary_key false

@@ -11,11 +11,11 @@ defmodule Threadline.Query.ScopeFailClosedTest do
   alias Threadline.Capture.{AuditChange, AuditTransaction}
   alias Threadline.Semantics.{ActorRef, AuditAction}
   alias Threadline.Test.Repo
+  alias Threadline.Test.Txid
 
   @repo Repo
 
   defmodule FakeUser do
-    alias Threadline.Test.Txid
     use Ecto.Schema
 
     @primary_key {:id, :string, autogenerate: false}

@@ -1,6 +1,5 @@
 defmodule Threadline.RetentionTest.FailOnNthDeleteRepo do
   alias Threadline.Test.Repo
-  alias Threadline.Test.Txid
 
   @configuration_key {__MODULE__, :configuration}
 
@@ -42,6 +41,7 @@ defmodule Threadline.RetentionTest.FailOnNthDeleteRepo do
 end
 
 defmodule Threadline.RetentionTest do
+  alias Threadline.Test.Txid
   use Threadline.DataCase
 
   import Threadline.TelemetryHelpers, only: [attach_telemetry!: 1]

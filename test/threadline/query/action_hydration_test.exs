@@ -13,12 +13,12 @@ defmodule Threadline.Query.ActionHydrationTest do
   alias Threadline.Query
   alias Threadline.Semantics.{ActorRef, AuditAction}
   alias Threadline.Test.Repo
+  alias Threadline.Test.Txid
 
   @repo Repo
   @query_event Keyword.fetch!(Repo.config(), :telemetry_prefix) ++ [:query]
 
   defmodule FakeUser do
-    alias Threadline.Test.Txid
     use Ecto.Schema
 
     @primary_key {:id, :string, autogenerate: false}

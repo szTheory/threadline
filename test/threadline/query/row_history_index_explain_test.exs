@@ -12,6 +12,7 @@ defmodule Threadline.Query.RowHistoryIndexExplainTest do
   alias Ecto.Query, as: EctoQuery
   alias Threadline.Capture.AuditTransaction
   alias Threadline.Query
+  alias Threadline.Test.Txid
 
   @noise_tables ~w(rk_explain_noise_0 rk_explain_noise_1 rk_explain_noise_2 rk_explain_noise_3)
   @keys_per_table 1000
@@ -19,7 +20,6 @@ defmodule Threadline.Query.RowHistoryIndexExplainTest do
   @seed_source "row_history_index_explain_test"
 
   defmodule RkExplainUser do
-    alias Threadline.Test.Txid
     use Ecto.Schema
 
     @primary_key {:id, :string, autogenerate: false}

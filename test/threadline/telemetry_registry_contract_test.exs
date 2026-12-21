@@ -1,6 +1,4 @@
 defmodule Threadline.TelemetryRegistryContractTest do
-  alias Threadline.Test.Txid
-
   @moduledoc """
   Runtime allowlist and static-scan contract for `Threadline.Telemetry`.
 
@@ -30,6 +28,7 @@ defmodule Threadline.TelemetryRegistryContractTest do
   alias Threadline.OperatorSurface.ThemeAuthPlug
   alias Threadline.Retention
   alias Threadline.Semantics.ActorRef
+  alias Threadline.Test.Txid
 
   @repo Threadline.Test.Repo
 

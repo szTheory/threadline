@@ -17,6 +17,7 @@ defmodule Threadline.Query.RowKeyLegacyTest do
   alias Threadline.Test.LegacyTriggerSQL
   alias Threadline.Test.MigrationHarness, as: Harness
   alias Threadline.Test.RowHistory
+  alias Threadline.Test.Txid
 
   @table "rk_legacy_items"
   @legacy_function "rk_legacy_capture_v0_10_2"
@@ -61,7 +62,6 @@ defmodule Threadline.Query.RowKeyLegacyTest do
   end
 
   defmodule RkLegacyItem do
-    alias Threadline.Test.Txid
     use Ecto.Schema
 
     schema "rk_legacy_items" do

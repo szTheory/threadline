@@ -211,6 +211,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
     alias Threadline.Capture.{AuditChange, AuditTransaction}
     alias Threadline.Governance.ExportJob
     alias Threadline.Query.FilterParams
+    alias Threadline.Test.Txid
 
     @endpoint Threadline.OperatorSurface.ExportControllerTest.Endpoint
     @repo Threadline.Test.Repo
@@ -243,7 +244,6 @@ if Code.ensure_loaded?(Phoenix.Controller) do
     end
 
     defmodule NoPathStorageStub do
-      alias Threadline.Test.Txid
       @behaviour Threadline.Storage
 
       @impl true
@@ -1086,7 +1086,6 @@ if Code.ensure_loaded?(Phoenix.Controller) do
   end
 
   defmodule Threadline.OperatorSurface.ExportControllerScopedTest do
-    alias Threadline.Test.Txid
     @moduledoc false
     use ExUnit.Case, async: false
 
@@ -1095,6 +1094,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
     import Threadline.StorageSchemaCase
 
     alias Threadline.Capture.{AuditChange, AuditTransaction}
+    alias Threadline.Test.Txid
 
     @endpoint Threadline.OperatorSurface.ExportControllerTest.ScopedEndpoint
     @repo Threadline.Test.Repo
@@ -1164,8 +1164,6 @@ if Code.ensure_loaded?(Phoenix.Controller) do
   end
 
   defmodule Threadline.OperatorSurface.ExportControllerScopeNoFnTest do
-    alias Threadline.Test.Txid
-
     @moduledoc """
     D-20 fail-closed matrix (233-04 Task 2): an export mount whose
     authorize_fn returns a non-nil scope with no scope_query_fn configured
@@ -1179,6 +1177,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
     import Threadline.StorageSchemaCase
 
     alias Threadline.Capture.{AuditChange, AuditTransaction}
+    alias Threadline.Test.Txid
 
     @endpoint Threadline.OperatorSurface.ExportControllerTest.ScopeNoFnEndpoint
     @repo Threadline.Test.Repo

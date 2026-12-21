@@ -1,9 +1,9 @@
 defmodule Threadline.InvestigationTest do
-  alias Threadline.Test.Txid
   use Threadline.DataCase
   import Ecto.Query
 
   alias Threadline.Capture.{AuditChange, AuditTransaction}
+  alias Threadline.Test.Txid
 
   alias Threadline.Investigation.{
     IncidentBundle,

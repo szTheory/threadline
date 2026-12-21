@@ -1,5 +1,4 @@
 defmodule Threadline.StorageSchemaPrefixContractTest do
-  alias Threadline.Test.Txid
   use ExUnit.Case, async: true
 
   @owned_schemas [
@@ -36,6 +35,7 @@ defmodule Threadline.StorageSchemaPrefixContractTest do
 end
 
 defmodule Threadline.StorageSchemaCaseContractTest do
+  alias Threadline.Test.Txid
   use ExUnit.Case, async: false
 
   import Ecto.Query

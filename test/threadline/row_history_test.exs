@@ -1,6 +1,4 @@
 defmodule Threadline.RowHistoryTest do
-  alias Threadline.Test.Txid
-
   @moduledoc """
   Covers `Threadline.row_history/3` (D-01, D-03, D-04, D-12): the 200-row
   bounded default, `:limit` overrides, the retired `row_history/4` shape as a
@@ -14,6 +12,7 @@ defmodule Threadline.RowHistoryTest do
 
   alias Threadline.Capture.{AuditChange, AuditTransaction}
   alias Threadline.Investigation.LinkedChange
+  alias Threadline.Test.Txid
 
   @truncated_event [:threadline, :row_history, :truncated]
 
