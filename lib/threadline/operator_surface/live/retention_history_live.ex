@@ -45,6 +45,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:prune_modal_open, false)
         |> assign(:prune_confirmation_error, nil)
         |> assign(:prune_submitting, false)
+        |> assign(:refocus_cleanup_trigger, false)
         |> assign(:mutation_revision, nil)
         |> assign(:runs_state, :loading)
         |> assign(:runs_count, 0)
@@ -232,7 +233,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def handle_event("open_prune_modal", _params, socket) do
       with :ok <- authorize_prune(socket), {:ok, _preview} <- confirmed_preview(socket) do
-        {:noreply, assign(socket, prune_modal_open: true, prune_confirmation_error: nil)}
+        {:noreply,
+         assign(socket,
+           prune_modal_open: true,
+           prune_confirmation_error: nil,
+           refocus_cleanup_trigger: false
+         )}
       else
         _ -> {:noreply, preview_failed(socket)}
       end
@@ -350,7 +356,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         preview_state: :idle,
         preview_request: nil,
         prune_modal_open: false,
-        prune_confirmation_error: nil
+        prune_confirmation_error: nil,
+        refocus_cleanup_trigger: true
       )
     end
 
@@ -412,7 +419,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   </UI.Display.alert>
                 </:notice>
                 <:preview_action>
-                  <button type="button" class="tl-button tl-button--secondary" phx-click="preview_retention" disabled={@preview_state == :loading or @prune_submitting} data-tl-mutating data-tl-server-disabled={if(@preview_state == :loading or @prune_submitting, do: "true", else: "false")} phx-disable-with="Generating preview…">
+                  <button id="estimate-deletions" type="button" class="tl-button tl-button--secondary" phx-click="preview_retention" disabled={@preview_state == :loading or @prune_submitting} data-tl-mutating data-tl-server-disabled={if(@preview_state == :loading or @prune_submitting, do: "true", else: "false")} phx-disable-with="Generating preview…">
                     Estimate deletions
                   </button>
                 </:preview_action>
@@ -459,6 +466,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   prune_now handler and is never shipped to the client for a
                   client-side comparison. The danger button copy names the
                   irreversible consequence (not "Continue"). --%>
+            <%!-- Focus the cleanup trigger after the patch that closes the
+                  confirmation; pop_focus alone fires before the re-render. --%>
+            <span
+              :if={@refocus_cleanup_trigger}
+              id="cleanup-trigger-refocus"
+              phx-mounted={JS.focus(to: "#estimate-deletions")}
+              aria-hidden="true"
+            >
+            </span>
             <.prune_modal
               :if={@prune_modal_open}
               prune_copy={@prune_copy}
@@ -482,7 +498,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp prune_modal(assigns) do
       ~H"""
-            <UI.Overlay.modal id="prune-confirm" show={true} on_cancel={JS.pop_focus() |> JS.push("close_prune_modal")}>
+            <UI.Overlay.modal id="prune-confirm" show={true} on_cancel={JS.push("close_prune_modal")}>
               <h2 id="prune-confirm-title" class="tl-modal__title"><%= @prune_copy.title %></h2>
               <p id="prune-confirm-description" class="tl-modal__body">
                 <%= @prune_copy.scope_explanation %>
@@ -513,7 +529,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   <%= @confirmation_error %>
                 </UI.Display.alert>
                 <div class="tl-modal__actions">
-                  <button type="button" class="tl-button tl-button--secondary" phx-click={JS.pop_focus() |> JS.push("close_prune_modal")}>
+                  <button type="button" class="tl-button tl-button--secondary" phx-click={JS.push("close_prune_modal")}>
                     <%= @prune_copy.cancel_label %>
                   </button>
                   <button type="submit" class="tl-button tl-button--danger" data-tl-mutating data-tl-server-disabled={if(@submitting, do: "true", else: "false")} disabled={@submitting} phx-disable-with="Starting cleanup…">
