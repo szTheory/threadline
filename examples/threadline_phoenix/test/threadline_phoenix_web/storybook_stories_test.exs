@@ -1011,7 +1011,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                    Enum.map(inputs, &"storybook/components/forms/#{&1}.story.exs")
 
         "UI.Display.value/1" ->
-          assert caller == "storybook/screens/transactions/acme_4521_excerpt.story.exs"
+          assert caller == "storybook/screens/transactions/reply_and_close.story.exs"
           assert story_sources[caller] =~ "<UI.Display.value"
 
         "UI.Data.empty_state/1" ->
@@ -1686,8 +1686,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "Acme transaction excerpt keeps native documentation outside the product composition" do
     stories = [
       {
-        ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory,
-        "screens/transactions/acme_4521_excerpt.story.exs",
+        ThreadlinePhoenixWeb.Storybook.Screens.Transactions.ReplyAndCloseStory,
+        "screens/transactions/reply_and_close.story.exs",
         "Acme ticket #4521",
         ["seeded reply", "ticket closure"],
         ["route.transaction", "proof-4521-db"],
@@ -2196,7 +2196,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute Regex.match?(~r/<form\b/i, html)
     assert html =~ ~s|data-tl-copy="#{fixture.correlation}"|
 
-    story_source = story_file!("screens/transactions/acme_4521_excerpt.story.exs")
+    story_source = story_file!("screens/transactions/reply_and_close.story.exs")
     assert story_source =~ "InvestigationPreview.transaction"
 
     refute story_source =~ "Demo.Seed"
@@ -2316,7 +2316,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                ])
            )
 
-    story_path = "screens/transactions/acme_4521_excerpt.story.exs"
+    story_path = "screens/transactions/reply_and_close.story.exs"
     story_source = story_file!(story_path)
 
     resource_reference =
@@ -2919,7 +2919,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   end
 
   defp render_acme_4521_story(theme) do
-    module = ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory
+    module = ThreadlinePhoenixWeb.Storybook.Screens.Transactions.ReplyAndCloseStory
     Code.ensure_loaded!(module)
 
     Phoenix.LiveViewTest.render_component(

@@ -169,7 +169,12 @@
         {"id":"source-txn-empty-branch","path":"lib/threadline/operator_surface/live/transaction_live.ex","locator":"if Enum.empty?(@bundle.changes) do"},
         {"id":"source-txn-list-branch","path":"lib/threadline/operator_surface/live/transaction_live.ex","locator":"<.change_list\n                changes={@streams.changes}\n                all_changes={@bundle.changes}\n                count={length(@bundle.changes)}\n                base_path={@base_path}\n                timeline_context_query={@timeline_context_query}\n              />"},
         {"id":"source-txn-state-long","path":"test/threadline/operator_surface/transaction_live_test.exs","locator":"test \"diff cells truncate long values and expose a gated copy bound to the full value (D-04)\""},
-        {"id":"source-transaction-story-acme-4521","path":"examples/threadline_phoenix/storybook/screens/transactions/acme_4521_excerpt.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory"},
+        {"id":"source-transaction-story-acme-4521","path":"examples/threadline_phoenix/storybook/screens/transactions/reply_and_close.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.Screens.Transactions.ReplyAndCloseStory"},
+        {"id":"source-transaction-story-integer-user-id","path":"examples/threadline_phoenix/storybook/screens/transactions/integer_user_id.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.IntegerUserIdStory"},
+        {"id":"source-transaction-story-carrier-scan","path":"examples/threadline_phoenix/storybook/screens/transactions/carrier_scan.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.CarrierScanStory"},
+        {"id":"source-transaction-story-long-identifiers","path":"examples/threadline_phoenix/storybook/screens/transactions/long_identifiers.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.LongIdentifiersStory"},
+        {"id":"source-transaction-story-redacted-values","path":"examples/threadline_phoenix/storybook/screens/transactions/redacted_values.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.RedactedValuesStory"},
+        {"id":"source-transaction-story-transaction-unavailable","path":"examples/threadline_phoenix/storybook/screens/transactions/transaction_unavailable.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.TransactionUnavailableStory"},
         {"id":"source-transaction-story-audit-changes","path":"examples/threadline_phoenix/storybook/sections/audit_changes.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory"}
       ],
       "proofRefs": [
@@ -1151,7 +1156,12 @@
         {"id":"operations-pure-fixtures","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def operations_retention(scene)"},
         {"id":"catalog-coverage-table","path":"examples/threadline_phoenix/storybook/sections/coverage_table.story.exs","locator":"CoverageLive.coverage_table","kind":"storybook-section"},
         {"id":"operations-coverage-readiness","path":"examples/threadline_phoenix/storybook/sections/coverage_verdict.story.exs","locator":"Components.coverage_verdict","limitation":"Static supplied Coverage verdict only; no live schema read, authorization, refresh or remediation is performed."},
-        {"id":"catalog-transaction-screen-acme-4521-excerpt","path":"examples/threadline_phoenix/storybook/screens/transactions/acme_4521_excerpt.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory"},
+        {"id":"catalog-transaction-screen-acme-4521-excerpt","path":"examples/threadline_phoenix/storybook/screens/transactions/reply_and_close.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.Screens.Transactions.ReplyAndCloseStory"},
+        {"id":"catalog-transaction-screen-integer-user-id","path":"examples/threadline_phoenix/storybook/screens/transactions/integer_user_id.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.IntegerUserIdStory"},
+        {"id":"catalog-transaction-screen-carrier-scan","path":"examples/threadline_phoenix/storybook/screens/transactions/carrier_scan.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.CarrierScanStory"},
+        {"id":"catalog-transaction-screen-long-identifiers","path":"examples/threadline_phoenix/storybook/screens/transactions/long_identifiers.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.LongIdentifiersStory"},
+        {"id":"catalog-transaction-screen-redacted-values","path":"examples/threadline_phoenix/storybook/screens/transactions/redacted_values.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.RedactedValuesStory"},
+        {"id":"catalog-transaction-screen-transaction-unavailable","path":"examples/threadline_phoenix/storybook/screens/transactions/transaction_unavailable.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.TransactionUnavailableStory"},
         {"id":"catalog-acme-4521-investigation-flow","path":"examples/threadline_phoenix/storybook/user_flows/acme_4521_investigation.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory"},
         {"id":"catalog-page-breadcrumbs-component","path":"examples/threadline_phoenix/storybook/components/page/breadcrumbs.story.exs","locator":"def function, do: &UI.Page.breadcrumbs/1","kind":"storybook-component"},
         {"id":"catalog-page-active-filters-component","path":"examples/threadline_phoenix/storybook/components/page/active_filters.story.exs","locator":"def function, do: &Filters.active_filter_summary/1","kind":"storybook-component"},
@@ -2814,7 +2824,7 @@
         {"id": "scenario-4521-write", "path": "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/anchors.ex", "locator": "Support.reply_and_close("},
         {"id": "scenario-4521-redaction", "path": "examples/threadline_phoenix/lib/threadline_phoenix/demo/seed/anchors.ex", "locator": "internal_note_body: \"synthetic-secret-canary-239-6f71\""},
         {"id": "scenario-4521-db-contract", "path": "examples/threadline_phoenix/test/threadline_phoenix/demo_contract_test.exs", "locator": "test \"#4521 row and reply snapshots match the represented close event\""},
-        {"id":"scenario-4521-story-excerpt","path":"examples/threadline_phoenix/storybook/screens/transactions/acme_4521_excerpt.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.Screens.Transactions.Acme4521ExcerptStory"},
+        {"id":"scenario-4521-story-excerpt","path":"examples/threadline_phoenix/storybook/screens/transactions/reply_and_close.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.Screens.Transactions.ReplyAndCloseStory"},
         {"id":"scenario-4521-story-flow","path":"examples/threadline_phoenix/storybook/user_flows/acme_4521_investigation.story.exs","locator":"ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory","limitation":"Storybook starts from the RelayDesk demo shortcut, which supplies the seeded request or job ID. The preview does not resolve ticket numbers or query the database. Its record ID is a visual fixture."}
       ],
       "proofRefs": [
