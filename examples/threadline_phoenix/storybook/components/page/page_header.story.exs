@@ -19,7 +19,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory do
 
         Give each screen one main heading. Use the section heading for a distinct
         group of content, row headings for individual records, and quieter text for
-        identifiers and timestamps. See the [Acme transaction screen](/dev/storybook/screens/transactions/acme_4521_excerpt)
+        identifiers and timestamps. See the [Acme transaction screen](/dev/storybook/screens/transactions/reply_and_close)
         for these roles together.
         """)
     }

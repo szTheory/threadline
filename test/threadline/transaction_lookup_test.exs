@@ -1,4 +1,6 @@
 defmodule Threadline.TransactionLookupTest do
+  alias Threadline.Test.Txid
+
   @moduledoc """
   Covers `Threadline.audit_transaction/2`, `Threadline.transaction_context/2`,
   and their `!` siblings (D-01, D-07..D-19) — the facade lookups built on the
@@ -19,7 +21,7 @@ defmodule Threadline.TransactionLookupTest do
   @query_event Keyword.fetch!(Repo.config(), :telemetry_prefix) ++ [:query]
 
   defp insert_transaction(attrs, storage_schema \\ "threadline") do
-    defaults = %{txid: System.unique_integer([:positive]), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
     @repo.insert!(
       AuditTransaction.changeset(Map.merge(defaults, attrs)),

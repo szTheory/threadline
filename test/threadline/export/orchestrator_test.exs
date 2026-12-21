@@ -7,6 +7,7 @@ defmodule Threadline.Export.OrchestratorTest do
   alias Threadline.Governance.ExportJob
   alias Threadline.Storage.Local
   alias Threadline.Test.Repo
+  alias Threadline.Test.Txid
 
   @export_events [[:threadline, :export, :completed], [:threadline, :export, :failed]]
 
@@ -533,7 +534,7 @@ defmodule Threadline.Export.OrchestratorTest do
     txn =
       Repo.insert!(
         AuditTransaction.changeset(%{
-          txid: :rand.uniform(1_000_000_000),
+          txid: Txid.next(),
           occurred_at: captured_at
         }),
         repo_opts(storage_schema)

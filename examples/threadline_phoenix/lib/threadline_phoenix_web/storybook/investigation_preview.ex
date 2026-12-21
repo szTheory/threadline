@@ -13,17 +13,28 @@ defmodule ThreadlinePhoenixWeb.Storybook.InvestigationPreview do
   attr(:id_prefix, :string, default: "acme-timeline")
   attr(:preview_transaction_path, :string, default: nil)
   attr(:fixture, :map, default: nil)
+  # A Timeline vignette is the whole screen in one situation. `:results` renders
+  # a result set; `:empty` and `:error` render the screen's own empty and
+  # read-failure states, so a story never invents a state the app cannot show.
+  attr(:state, :atom, default: :results, values: [:results, :empty, :error])
+  attr(:filters, :map, default: nil)
+  attr(:changes, :list, default: nil)
+  attr(:match_count, :integer, default: nil)
 
   def timeline(assigns) do
     transaction = assigns.fixture || Fixtures.acme_4521_transaction()
 
-    filters =
+    default_filters =
       Map.put(Manifest.acme_close_timeline_filters(), "correlation_id", transaction.correlation)
+
+    filters = assigns.filters || default_filters
+    changes = assigns.changes || timeline_changes(transaction)
 
     assigns =
       assigns
       |> assign(:filters, filters)
-      |> assign(:changes, timeline_changes(transaction))
+      |> assign(:changes, changes)
+      |> assign(:match_count, assigns.match_count || length(changes))
       |> assign(:record_tables, ["ticket_replies", "tickets"])
       |> assign(:record_lookup, %{table: "", record_id: "", error: nil})
 
@@ -45,22 +56,33 @@ defmodule ThreadlinePhoenixWeb.Storybook.InvestigationPreview do
           />
         </:lookup>
       </Filters.timeline_command>
-      <Changes.change_list
-        changes={@changes}
-        cursor={nil}
-        base_path="/audit"
-        filters_raw={@filters}
-        filter_query={URI.encode_query(@filters)}
-        static_preview={true}
-        preview_transaction_path={@preview_transaction_path}
-      />
-      <UI.Page.pager shown={length(@changes)} match_count={length(@changes)} older_event={nil} newer_event={nil} />
+      <%= case @state do %>
+        <% :empty -> %>
+          <Filters.results_empty timeline_path="/audit/timeline" filters_raw={@filters} static_preview />
+        <% :error -> %>
+          <Filters.results_error timeline_path="/audit/timeline" static_preview />
+        <% :results -> %>
+          <Changes.change_list
+            changes={@changes}
+            cursor={nil}
+            base_path="/audit"
+            filters_raw={@filters}
+            filter_query={URI.encode_query(@filters)}
+            static_preview={true}
+            preview_transaction_path={@preview_transaction_path}
+          />
+          <UI.Page.pager shown={length(@changes)} match_count={@match_count} older_event={nil} newer_event={nil} />
+      <% end %>
     </.operator_screen>
     """
   end
 
   attr(:id_prefix, :string, default: "acme-transaction")
-  attr(:timeline_href, :string, default: "/dev/storybook/screens/timeline")
+
+  attr(:timeline_href, :string,
+    default: "/dev/storybook/screens/timeline/several_changes_one_transaction"
+  )
+
   attr(:row_history_href, :string, default: nil)
   attr(:fixture, :map, default: nil)
 
@@ -72,7 +94,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.InvestigationPreview do
       |> assign(:transaction, transaction)
       |> assign(:changes, transaction_change_rows(transaction.changes, assigns.id_prefix))
       |> assign(:captured_at, Manifest.last_tuesday())
-      |> assign_new(:timeline_href, fn -> "/dev/storybook/screens/timeline" end)
+      |> assign_new(:timeline_href, fn ->
+        "/dev/storybook/screens/timeline/several_changes_one_transaction"
+      end)
       |> assign_new(:row_history_href, fn -> nil end)
 
     ~H"""
@@ -129,7 +153,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.InvestigationPreview do
 
   attr(:id_prefix, :string, default: "acme-row-history")
   attr(:fixture, :map, default: nil)
-  attr(:timeline_href, :string, default: "/dev/storybook/screens/timeline")
+
+  attr(:timeline_href, :string,
+    default: "/dev/storybook/screens/timeline/several_changes_one_transaction"
+  )
 
   def row_history_drawer(assigns) do
     transaction = assigns.fixture || Fixtures.acme_4521_transaction()

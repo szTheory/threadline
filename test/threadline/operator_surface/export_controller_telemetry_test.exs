@@ -27,6 +27,8 @@ if Code.ensure_loaded?(Phoenix.Controller) do
   end
 
   defmodule Threadline.OperatorSurface.ExportControllerTelemetryTest do
+    alias Threadline.Test.Txid
+
     @moduledoc """
     TELE-01: the chunked operator-surface download emits exactly one export
     outcome event after its `reduce_while`, including on a client
@@ -148,7 +150,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       txn =
         @repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()

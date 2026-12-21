@@ -16,6 +16,7 @@ defmodule Threadline.Query.RowKeyCompositeTest do
   alias Threadline.Capture.{AuditChange, AuditTransaction, TriggerSQL}
   alias Threadline.Test.MigrationHarness, as: Harness
   alias Threadline.Test.RowHistory
+  alias Threadline.Test.Txid
 
   @line_items "rk_line_items"
   @dropped_pairs "rk_dropped_pairs"
@@ -137,7 +138,7 @@ defmodule Threadline.Query.RowKeyCompositeTest do
       transaction =
         Repo.insert!(
           AuditTransaction.changeset(%AuditTransaction{}, %{
-            txid: System.unique_integer([:positive]),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now(:microsecond)
           }),
           repo_opts()

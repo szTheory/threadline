@@ -17,6 +17,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   end
 
   defmodule Threadline.OperatorSurface.BreadcrumbTest do
+    alias Threadline.Test.Txid
+
     @moduledoc """
     NAV-01 / D-12 / D-13 drill-down breadcrumb trail regression guard.
 
@@ -55,7 +57,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       Repo.insert!(
         AuditTransaction.changeset(%{
-          txid: :rand.uniform(1_000_000_000),
+          txid: Txid.next(),
           occurred_at: DateTime.utc_now(),
           actor_ref: %{"type" => "user", "id" => "breadcrumb_actor"}
         }),
@@ -77,7 +79,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       Repo.insert!(
         AuditTransaction.changeset(%{
-          txid: :rand.uniform(1_000_000_000),
+          txid: Txid.next(),
           occurred_at: DateTime.utc_now(),
           actor_ref: %{"type" => "user", "id" => "breadcrumb_current"}
         }),

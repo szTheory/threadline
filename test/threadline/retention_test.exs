@@ -41,6 +41,7 @@ defmodule Threadline.RetentionTest.FailOnNthDeleteRepo do
 end
 
 defmodule Threadline.RetentionTest do
+  alias Threadline.Test.Txid
   use Threadline.DataCase
 
   import Threadline.TelemetryHelpers, only: [attach_telemetry!: 1]
@@ -59,7 +60,7 @@ defmodule Threadline.RetentionTest do
 
   defp insert_transaction(storage_schema, attrs) do
     defaults = %{
-      txid: System.unique_integer([:positive]),
+      txid: Txid.next(),
       occurred_at: DateTime.utc_now(:microsecond)
     }
 

@@ -15,6 +15,7 @@ defmodule Threadline.DeprecationParityTest do
 
   alias Threadline.Capture.{AuditChange, AuditTransaction}
   alias Threadline.Semantics.{ActorRef, AuditAction}
+  alias Threadline.Test.Txid
 
   @repo Threadline.Test.Repo
 
@@ -70,7 +71,7 @@ defmodule Threadline.DeprecationParityTest do
   end
 
   defp insert_transaction(attrs \\ %{}, storage_schema \\ "threadline") do
-    defaults = %{txid: System.unique_integer([:positive]), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
     @repo.insert!(
       AuditTransaction.changeset(Map.merge(defaults, attrs)),

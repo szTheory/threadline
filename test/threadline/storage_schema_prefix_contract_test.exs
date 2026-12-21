@@ -35,6 +35,7 @@ defmodule Threadline.StorageSchemaPrefixContractTest do
 end
 
 defmodule Threadline.StorageSchemaCaseContractTest do
+  alias Threadline.Test.Txid
   use ExUnit.Case, async: false
 
   import Ecto.Query
@@ -57,7 +58,7 @@ defmodule Threadline.StorageSchemaCaseContractTest do
 
   test "repo option helpers support insert, fetch, delete, and clean for custom storage" do
     opts = StorageSchemaCase.repo_opts("audit")
-    txn = insert_transaction!(opts, %{txid: System.unique_integer([:positive])})
+    txn = insert_transaction!(opts, %{txid: Txid.next()})
 
     assert %AuditTransaction{id: id} = Repo.get!(AuditTransaction, txn.id, opts)
 
@@ -121,7 +122,7 @@ defmodule Threadline.StorageSchemaCaseContractTest do
   end
 
   defp insert_transaction!(opts, attrs) do
-    defaults = %{txid: System.unique_integer([:positive]), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
     defaults
     |> Map.merge(attrs)

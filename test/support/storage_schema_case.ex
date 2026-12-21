@@ -1,4 +1,6 @@
 defmodule Threadline.StorageSchemaCase do
+  alias Threadline.Test.Txid
+
   @moduledoc """
   Test helpers for exercising Threadline-owned tables in explicit storage schemas.
   """
@@ -205,7 +207,7 @@ defmodule Threadline.StorageSchemaCase do
 
     transaction =
       %{
-        txid: System.unique_integer([:positive]),
+        txid: Txid.next(),
         occurred_at: now,
         source: "storage_schema_integration",
         meta: %{"sentinel" => label},

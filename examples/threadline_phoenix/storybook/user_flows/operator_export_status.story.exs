@@ -35,12 +35,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorExportStatusStory do
 
     ~H"""
     <div class="psb-user-flow" aria-label="Download an investigation export">
-      <nav aria-label="Export download steps">
-        <ol class="psb-user-flow__steps">
-          <li><a href="#export-flow-step-open">Open Exports</a></li>
-          <li><a href="#export-flow-step-review">Find and download the export for ticket #4521</a></li>
-        </ol>
-      </nav>
 
       <section id="export-flow-step-open" class="psb-user-flow__step" aria-labelledby="export-flow-step-open-title">
         <header>

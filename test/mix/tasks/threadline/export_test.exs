@@ -1,4 +1,5 @@
 defmodule Mix.Tasks.Threadline.ExportTest do
+  alias Threadline.Test.Txid
   use Threadline.DataCase
 
   import ExUnit.CaptureIO
@@ -14,7 +15,7 @@ defmodule Mix.Tasks.Threadline.ExportTest do
     txn =
       @repo.insert!(
         AuditTransaction.changeset(%{
-          txid: System.unique_integer([:positive]),
+          txid: Txid.next(),
           occurred_at: DateTime.utc_now()
         }),
         repo_opts()

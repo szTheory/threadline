@@ -1,4 +1,6 @@
 defmodule Threadline.TelemetryRaisingHandlerTest do
+  alias Threadline.Test.Txid
+
   @moduledoc """
   D-13: a crashing adopter handler never breaks export or purge.
 
@@ -56,7 +58,7 @@ defmodule Threadline.TelemetryRaisingHandlerTest do
   end
 
   defp insert_transaction(attrs \\ %{}) do
-    defaults = %{txid: System.unique_integer([:positive]), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
     Repo.insert!(
       AuditTransaction.changeset(Map.merge(defaults, attrs)),

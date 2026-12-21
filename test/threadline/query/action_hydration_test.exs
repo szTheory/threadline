@@ -13,6 +13,7 @@ defmodule Threadline.Query.ActionHydrationTest do
   alias Threadline.Query
   alias Threadline.Semantics.{ActorRef, AuditAction}
   alias Threadline.Test.Repo
+  alias Threadline.Test.Txid
 
   @repo Repo
   @query_event Keyword.fetch!(Repo.config(), :telemetry_prefix) ++ [:query]
@@ -27,7 +28,7 @@ defmodule Threadline.Query.ActionHydrationTest do
   end
 
   defp insert_transaction(attrs, storage_schema \\ "threadline") do
-    defaults = %{txid: System.unique_integer([:positive]), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
     @repo.insert!(
       AuditTransaction.changeset(Map.merge(defaults, attrs)),

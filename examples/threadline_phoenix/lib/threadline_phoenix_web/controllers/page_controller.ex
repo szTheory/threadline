@@ -9,7 +9,7 @@ defmodule ThreadlinePhoenixWeb.PageController do
   alias ThreadlinePhoenix.Repo
 
   def storybook_timeline(conn, _params),
-    do: redirect(conn, to: "/dev/storybook/screens/timeline")
+    do: redirect(conn, to: "/dev/storybook/screens/timeline/several_changes_one_transaction")
 
   def storybook_export_history(conn, _params),
     do: redirect(conn, to: "/dev/storybook/sections/export_job_history")

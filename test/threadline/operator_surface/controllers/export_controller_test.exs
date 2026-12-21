@@ -211,6 +211,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
     alias Threadline.Capture.{AuditChange, AuditTransaction}
     alias Threadline.Governance.ExportJob
     alias Threadline.Query.FilterParams
+    alias Threadline.Test.Txid
 
     @endpoint Threadline.OperatorSurface.ExportControllerTest.Endpoint
     @repo Threadline.Test.Repo
@@ -481,7 +482,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       txn =
         @repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -514,7 +515,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       txn =
         @repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -1093,6 +1094,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
     import Threadline.StorageSchemaCase
 
     alias Threadline.Capture.{AuditChange, AuditTransaction}
+    alias Threadline.Test.Txid
 
     @endpoint Threadline.OperatorSurface.ExportControllerTest.ScopedEndpoint
     @repo Threadline.Test.Repo
@@ -1135,7 +1137,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       txn =
         @repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now(),
             source: source
           }),
@@ -1175,6 +1177,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
     import Threadline.StorageSchemaCase
 
     alias Threadline.Capture.{AuditChange, AuditTransaction}
+    alias Threadline.Test.Txid
 
     @endpoint Threadline.OperatorSurface.ExportControllerTest.ScopeNoFnEndpoint
     @repo Threadline.Test.Repo
@@ -1195,7 +1198,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       txn =
         @repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now(),
             source: "support"
           }),

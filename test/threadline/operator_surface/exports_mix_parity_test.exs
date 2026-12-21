@@ -19,6 +19,8 @@ if Code.ensure_loaded?(Phoenix.Controller) do
   end
 
   defmodule Threadline.OperatorSurface.ExportsMixParityTest do
+    alias Threadline.Test.Txid
+
     @moduledoc """
     EXPO-05 byte-equality parity test (D-28).
 
@@ -229,7 +231,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       txn =
         @repo.insert!(
           AuditTransaction.changeset(%{
-            txid: :rand.uniform(1_000_000_000),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()

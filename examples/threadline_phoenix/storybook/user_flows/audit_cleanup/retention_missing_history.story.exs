@@ -28,12 +28,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionMissingHistoryStory 
 
     ~H"""
     <div class="psb-user-flow" data-storybook-guide>
-      <nav aria-label="Missing history walkthrough">
-        <ol class="psb-user-flow__steps">
-          <li><a href="#retention-missing-step-period">Check the retention period</a></li>
-          <li><a href="#retention-missing-step-runs">See when history was deleted</a></li>
-        </ol>
-      </nav>
 
       <section id="retention-missing-step-period" class="psb-user-flow__step" aria-labelledby="retention-missing-title-period">
         <header>

@@ -48,7 +48,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Wrapper do
 
   def operator_screen(assigns) do
     ~H"""
-    <div data-threadline-screen-preview="true">
+    <div
+      data-threadline-screen-preview="true"
+      data-threadline-static-preview={@static_preview && "true"}
+    >
       <UI.Page.shell
         theme="storybook"
         theme_mode="storybook"

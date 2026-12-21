@@ -3,6 +3,7 @@ defmodule Threadline.InvestigationTest do
   import Ecto.Query
 
   alias Threadline.Capture.{AuditChange, AuditTransaction}
+  alias Threadline.Test.Txid
 
   alias Threadline.Investigation.{
     IncidentBundle,
@@ -25,7 +26,7 @@ defmodule Threadline.InvestigationTest do
   end
 
   defp insert_transaction(attrs \\ %{}, storage_schema \\ "threadline") do
-    defaults = %{txid: System.unique_integer([:positive]), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
     @repo.insert!(
       AuditTransaction.changeset(Map.merge(defaults, attrs)),

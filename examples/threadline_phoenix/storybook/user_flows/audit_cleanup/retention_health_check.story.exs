@@ -36,13 +36,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionHealthCheckStory do
 
     ~H"""
     <div class="psb-user-flow" data-storybook-guide>
-      <nav aria-label="Cleanup health scenarios">
-        <ul class="psb-user-flow__steps">
-          <li><a href="#retention-health-scenario-working">Cleanup is working</a></li>
-          <li><a href="#retention-health-scenario-failed">A cleanup failed</a></li>
-          <li><a href="#retention-health-scenario-off">Cleanup is off</a></li>
-        </ul>
-      </nav>
 
       <section id="retention-health-scenario-working" class="psb-user-flow__step" aria-labelledby="retention-health-title-working">
         <header>

@@ -37,14 +37,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.RetentionStartCleanupStory do
 
     ~H"""
     <div class="psb-user-flow" data-storybook-guide>
-      <nav aria-label="Start a cleanup walkthrough">
-        <ol class="psb-user-flow__steps">
-          <li><a href="#retention-start-step-open">Open Start a cleanup</a></li>
-          <li><a href="#retention-start-step-estimate">Estimate the deletion</a></li>
-          <li><a href="#retention-start-step-review">Start the cleanup</a></li>
-          <li><a href="#retention-start-step-follow">Follow the cleanup</a></li>
-        </ol>
-      </nav>
 
       <section id="retention-start-step-open" class="psb-user-flow__step" aria-labelledby="retention-start-title-open">
         <header>

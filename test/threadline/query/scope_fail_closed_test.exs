@@ -11,6 +11,7 @@ defmodule Threadline.Query.ScopeFailClosedTest do
   alias Threadline.Capture.{AuditChange, AuditTransaction}
   alias Threadline.Semantics.{ActorRef, AuditAction}
   alias Threadline.Test.Repo
+  alias Threadline.Test.Txid
 
   @repo Repo
 
@@ -279,7 +280,7 @@ defmodule Threadline.Query.ScopeFailClosedTest do
   end
 
   defp insert_transaction(attrs \\ %{}, storage_schema \\ "threadline") do
-    defaults = %{txid: System.unique_integer([:positive]), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
     @repo.insert!(
       AuditTransaction.changeset(Map.merge(defaults, attrs)),

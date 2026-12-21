@@ -1,4 +1,5 @@
 defmodule Threadline.Retention.PrunerTest do
+  alias Threadline.Test.Txid
   use Threadline.DataCase, async: false
 
   alias Threadline.Capture.{AuditChange, AuditTransaction}
@@ -452,7 +453,7 @@ defmodule Threadline.Retention.PrunerTest do
   defp insert_expired_transaction! do
     Repo.insert!(
       AuditTransaction.changeset(%AuditTransaction{}, %{
-        txid: System.unique_integer([:positive]),
+        txid: Txid.next(),
         occurred_at: DateTime.utc_now(:microsecond)
       }),
       repo_opts()

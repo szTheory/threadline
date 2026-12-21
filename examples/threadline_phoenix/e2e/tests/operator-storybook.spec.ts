@@ -127,7 +127,7 @@ const representativeStories = [
   { category: "disclosures", path: "/dev/storybook/components/guides/overlays", marker: "Overlay component directory" },
   {
     category: "transaction excerpt",
-    path: "/dev/storybook/screens/transactions/acme_4521_excerpt",
+    path: "/dev/storybook/screens/transactions/reply_and_close",
     marker: "Acme ticket #4521",
   },
   {
@@ -929,7 +929,7 @@ const pageStoryDocumentation = {
     provenance: "deterministic Storybook content",
     limitation: "They do not establish mounted authorization, keyboard focus lifecycle, host routing, refresh, exports, or mutations.",
   },
-  "/dev/storybook/screens/transactions/acme_4521_excerpt": {
+  "/dev/storybook/screens/transactions/reply_and_close": {
     purpose: "Acme #4521 transaction excerpt",
     provenance: "fixture-manifest-ticket",
     limitation: "Static composition establishes no route, authorization, query, database, clipboard, focus or mutation behavior, and no human comprehension.",
@@ -3999,7 +3999,7 @@ async function collectReportedStoryScenario(
       };
       break;
     }
-    case "/dev/storybook/screens/transactions/acme_4521_excerpt": {
+    case "/dev/storybook/screens/transactions/reply_and_close": {
       const preview = page.locator('[data-threadline-screen-preview="true"] .threadline-ui').first();
       await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Acme ticket #4521");
       await expect(preview.getByTestId("operator-nav-shell")).toBeVisible();
@@ -4910,7 +4910,7 @@ test("transaction summary handles optional facts, long references, and unavailab
   await expect(unavailable.getByText("Transaction details unavailable")).toBeVisible();
   await expect(unavailable.getByRole("link", { name: "Open timeline" })).toHaveAttribute(
     "href",
-    "/dev/storybook/screens/timeline",
+    "/dev/storybook/screens/timeline/several_changes_one_transaction",
   );
 
   await page.goto("/dev/storybook/sections/audit_changes#similar-ticket-updates");
@@ -5411,7 +5411,7 @@ for (const story of representativeStories) {
   test("Acme #4521 transaction preview uses full Storybook content width at the shell breakpoint", async ({
     page,
   }, testInfo) => {
-    const storyPath = "/dev/storybook/screens/transactions/acme_4521_excerpt";
+    const storyPath = "/dev/storybook/screens/transactions/reply_and_close";
     const preview = page.locator('[data-threadline-screen-preview="true"] .threadline-ui');
     const responsiveContentSelectors = [
       ".tl-page__title",
@@ -5583,7 +5583,7 @@ for (const story of representativeStories) {
         const documentRoot = document.documentElement;
 
         return {
-          route: "/dev/storybook/screens/transactions/acme_4521_excerpt",
+          route: "/dev/storybook/screens/transactions/reply_and_close",
           viewportWidth,
           root: {
             rect: {
