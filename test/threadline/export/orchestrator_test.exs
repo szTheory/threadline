@@ -135,6 +135,7 @@ defmodule Threadline.Export.OrchestratorTest do
   end
 
   defmodule RemoteRecordingStorage do
+    alias Threadline.Test.Txid
     @behaviour Threadline.Storage
 
     @impl true
@@ -533,7 +534,7 @@ defmodule Threadline.Export.OrchestratorTest do
     txn =
       Repo.insert!(
         AuditTransaction.changeset(%{
-          txid: Threadline.Test.Txid.next(),
+          txid: Txid.next(),
           occurred_at: captured_at
         }),
         repo_opts(storage_schema)

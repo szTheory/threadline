@@ -50,6 +50,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   end
 
   defmodule Threadline.OperatorSurface.CopyContractTest do
+    alias Threadline.Test.Txid
     use Threadline.DataCase, async: false
     import Phoenix.Component
 
@@ -498,7 +499,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         Repo.insert!(
           AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: occurred_at,
             actor_ref: %{"type" => "user", "id" => "copy-contract-operator"},
             source: "support"

@@ -61,6 +61,7 @@ defmodule Threadline.Query.RowKeyLegacyTest do
   end
 
   defmodule RkLegacyItem do
+    alias Threadline.Test.Txid
     use Ecto.Schema
 
     schema "rk_legacy_items" do
@@ -183,7 +184,7 @@ defmodule Threadline.Query.RowKeyLegacyTest do
   defp insert_transaction! do
     Repo.insert!(
       AuditTransaction.changeset(%AuditTransaction{}, %{
-        txid: Threadline.Test.Txid.next(),
+        txid: Txid.next(),
         occurred_at: DateTime.utc_now(:microsecond)
       }),
       repo_opts()

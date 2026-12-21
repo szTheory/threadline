@@ -19,6 +19,7 @@ defmodule Threadline.Query.RowHistoryIndexExplainTest do
   @seed_source "row_history_index_explain_test"
 
   defmodule RkExplainUser do
+    alias Threadline.Test.Txid
     use Ecto.Schema
 
     @primary_key {:id, :string, autogenerate: false}
@@ -57,7 +58,7 @@ defmodule Threadline.Query.RowHistoryIndexExplainTest do
   defp seed_index_data! do
     transaction =
       %{
-        txid: Threadline.Test.Txid.next(),
+        txid: Txid.next(),
         occurred_at: DateTime.utc_now(),
         source: @seed_source
       }

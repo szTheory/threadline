@@ -18,6 +18,7 @@ defmodule Threadline.Query.ActionHydrationTest do
   @query_event Keyword.fetch!(Repo.config(), :telemetry_prefix) ++ [:query]
 
   defmodule FakeUser do
+    alias Threadline.Test.Txid
     use Ecto.Schema
 
     @primary_key {:id, :string, autogenerate: false}
@@ -27,7 +28,7 @@ defmodule Threadline.Query.ActionHydrationTest do
   end
 
   defp insert_transaction(attrs, storage_schema \\ "threadline") do
-    defaults = %{txid: Threadline.Test.Txid.next(), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
     @repo.insert!(
       AuditTransaction.changeset(Map.merge(defaults, attrs)),

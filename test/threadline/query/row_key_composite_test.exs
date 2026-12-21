@@ -62,6 +62,7 @@ defmodule Threadline.Query.RowKeyCompositeTest do
   end
 
   defmodule RkDroppedPair do
+    alias Threadline.Test.Txid
     use Ecto.Schema
 
     @primary_key false
@@ -137,7 +138,7 @@ defmodule Threadline.Query.RowKeyCompositeTest do
       transaction =
         Repo.insert!(
           AuditTransaction.changeset(%AuditTransaction{}, %{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now(:microsecond)
           }),
           repo_opts()

@@ -12,6 +12,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   end
 
   defmodule Threadline.OperatorSurface.RowHistoryComponentTest do
+    alias Threadline.Test.Txid
     use ExUnit.Case, async: false
     import Phoenix.LiveViewTest
     import Ecto.Query
@@ -334,7 +335,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp insert_transaction(attrs) do
-      defaults = %{txid: Threadline.Test.Txid.next(), occurred_at: DateTime.utc_now()}
+      defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
       Repo.insert!(
         AuditTransaction.changeset(Map.merge(defaults, attrs)),

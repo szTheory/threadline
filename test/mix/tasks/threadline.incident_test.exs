@@ -1,4 +1,5 @@
 defmodule Mix.Tasks.Threadline.IncidentTest do
+  alias Threadline.Test.Txid
   use Threadline.DataCase
 
   import ExUnit.CaptureIO
@@ -18,7 +19,7 @@ defmodule Mix.Tasks.Threadline.IncidentTest do
     txn =
       @repo.insert!(
         AuditTransaction.changeset(%{
-          txid: Threadline.Test.Txid.next(),
+          txid: Txid.next(),
           occurred_at: DateTime.utc_now(),
           actor_ref: %{"type" => "user", "id" => "u1"}
         }),

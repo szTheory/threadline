@@ -1,4 +1,5 @@
 defmodule Threadline.ExportPublicContractTest do
+  alias Threadline.Test.Txid
   @moduledoc false
   use Threadline.DataCase, async: false
 
@@ -23,7 +24,7 @@ defmodule Threadline.ExportPublicContractTest do
 
   defp insert_transaction(attrs \\ %{}) do
     defaults = %{
-      txid: Threadline.Test.Txid.next(),
+      txid: Txid.next(),
       occurred_at: ~U[2026-10-01 12:00:00.000000Z]
     }
 

@@ -44,6 +44,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   end
 
   defmodule Threadline.OperatorSurface.Live.ActorLiveTest do
+    alias Threadline.Test.Txid
     use Threadline.DataCase, async: false
 
     use Threadline.OperatorSurfaceCase,
@@ -67,7 +68,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp insert_transaction(attrs, storage_schema \\ "threadline") do
       defaults = %{
-        txid: Threadline.Test.Txid.next(),
+        txid: Txid.next(),
         occurred_at: DateTime.utc_now()
       }
 
@@ -137,7 +138,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       # Insert an event older than 24h (the default window)
       repo.insert!(
         AuditTransaction.changeset(%{
-          txid: Threadline.Test.Txid.next(),
+          txid: Txid.next(),
           occurred_at: DateTime.utc_now() |> DateTime.add(-48, :hour),
           actor_ref: %{"type" => "user", "id" => "window_test"}
         }),
@@ -160,7 +161,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now(),
             actor_ref: %{"type" => "user", "id" => "tx_test"}
           }),
@@ -461,6 +462,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   end
 
   defmodule Threadline.OperatorSurface.Live.ActorLiveScopedTest do
+    alias Threadline.Test.Txid
     use Threadline.DataCase, async: false
 
     use Threadline.OperatorSurfaceCase,
@@ -479,7 +481,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp insert_transaction(attrs, storage_schema \\ "threadline") do
       defaults = %{
-        txid: Threadline.Test.Txid.next(),
+        txid: Txid.next(),
         occurred_at: DateTime.utc_now()
       }
 
@@ -513,7 +515,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       repo.insert!(
         AuditTransaction.changeset(%{
-          txid: Threadline.Test.Txid.next(),
+          txid: Txid.next(),
           occurred_at: DateTime.utc_now(),
           actor_ref: %{"type" => "user", "id" => "scoped_actor"},
           source: "admin"

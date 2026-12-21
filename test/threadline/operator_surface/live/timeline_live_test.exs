@@ -297,6 +297,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   end
 
   defmodule Threadline.OperatorSurface.Live.TimelineLiveTest do
+    alias Threadline.Test.Txid
     use Threadline.DataCase, async: false
 
     use Threadline.OperatorSurfaceCase,
@@ -355,7 +356,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: occurred_at,
             actor_ref: actor_ref,
             source: Keyword.get(opts, :source, "support"),
@@ -395,7 +396,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           storage_opts
@@ -1607,6 +1608,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   end
 
   defmodule Threadline.OperatorSurface.Live.TimelineLiveSchemaBackedTest do
+    alias Threadline.Test.Txid
     use Threadline.DataCase, async: false
 
     use Threadline.OperatorSurfaceCase,
@@ -1742,7 +1744,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: occurred_at,
             actor_ref: actor_ref,
             source: Keyword.get(opts, :source, "support"),
@@ -2034,6 +2036,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   # -------------------------------------------------------------------
 
   defmodule Threadline.OperatorSurface.Live.TimelineLiveScopedTest do
+    alias Threadline.Test.Txid
     use Threadline.DataCase, async: false
 
     use Threadline.OperatorSurfaceCase,
@@ -2073,7 +2076,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: occurred_at,
             actor_ref: actor_ref,
             action_id: action && action.id,
@@ -2375,6 +2378,7 @@ end
 
 if Code.ensure_loaded?(Phoenix.LiveView) do
   defmodule Threadline.OperatorSurface.Live.TimelineLiveTransitionTest do
+    alias Threadline.Test.Txid
     use Threadline.DataCase, async: false
 
     use Threadline.OperatorSurfaceCase,
@@ -2408,7 +2412,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       transaction =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now(),
             actor_ref: actor_ref,
             source: "plan-239-04-mounted-test",
@@ -2539,6 +2543,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   end
 
   defmodule Threadline.OperatorSurface.Live.TimelineLiveNilScopeWithFnTest do
+    alias Threadline.Test.Txid
+
     @moduledoc """
     D-20 (233-04 Task 2): authorize_fn returning `:ok` keeps the scope nil
     even when a `scope_query_fn` is configured at mount — the nil scope
@@ -2569,7 +2575,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       txn =
         repo.insert!(
           AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now(),
             source: "support"
           }),

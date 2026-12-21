@@ -1,5 +1,6 @@
 defmodule Threadline.RetentionTest.FailOnNthDeleteRepo do
   alias Threadline.Test.Repo
+  alias Threadline.Test.Txid
 
   @configuration_key {__MODULE__, :configuration}
 
@@ -59,7 +60,7 @@ defmodule Threadline.RetentionTest do
 
   defp insert_transaction(storage_schema, attrs) do
     defaults = %{
-      txid: Threadline.Test.Txid.next(),
+      txid: Txid.next(),
       occurred_at: DateTime.utc_now(:microsecond)
     }
 

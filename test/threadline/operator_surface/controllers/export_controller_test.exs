@@ -243,6 +243,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
     end
 
     defmodule NoPathStorageStub do
+      alias Threadline.Test.Txid
       @behaviour Threadline.Storage
 
       @impl true
@@ -481,7 +482,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       txn =
         @repo.insert!(
           AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -514,7 +515,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       txn =
         @repo.insert!(
           AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now()
           }),
           repo_opts()
@@ -1085,6 +1086,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
   end
 
   defmodule Threadline.OperatorSurface.ExportControllerScopedTest do
+    alias Threadline.Test.Txid
     @moduledoc false
     use ExUnit.Case, async: false
 
@@ -1135,7 +1137,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       txn =
         @repo.insert!(
           AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now(),
             source: source
           }),
@@ -1162,6 +1164,8 @@ if Code.ensure_loaded?(Phoenix.Controller) do
   end
 
   defmodule Threadline.OperatorSurface.ExportControllerScopeNoFnTest do
+    alias Threadline.Test.Txid
+
     @moduledoc """
     D-20 fail-closed matrix (233-04 Task 2): an export mount whose
     authorize_fn returns a non-nil scope with no scope_query_fn configured
@@ -1195,7 +1199,7 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       txn =
         @repo.insert!(
           AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now(),
             source: "support"
           }),

@@ -74,6 +74,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   end
 
   defmodule Threadline.OperatorSurface.RowHistoryLiveTest do
+    alias Threadline.Test.Txid
     use ExUnit.Case, async: false
 
     use Threadline.OperatorSurfaceCase,
@@ -465,7 +466,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp insert_transaction(attrs) do
-      defaults = %{txid: Threadline.Test.Txid.next(), occurred_at: DateTime.utc_now()}
+      defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
       Repo.insert!(
         AuditTransaction.changeset(Map.merge(defaults, attrs)),
@@ -491,6 +492,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   end
 
   defmodule Threadline.OperatorSurface.RowHistoryLiveScopedTest do
+    alias Threadline.Test.Txid
     use ExUnit.Case, async: false
 
     use Threadline.OperatorSurfaceCase,
@@ -546,7 +548,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp insert_transaction(attrs) do
-      defaults = %{txid: Threadline.Test.Txid.next(), occurred_at: DateTime.utc_now()}
+      defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
       Repo.insert!(
         AuditTransaction.changeset(Map.merge(defaults, attrs)),

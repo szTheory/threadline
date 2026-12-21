@@ -1,4 +1,5 @@
 defmodule Threadline.ExportTest do
+  alias Threadline.Test.Txid
   use Threadline.DataCase
 
   import Threadline.TelemetryHelpers, only: [attach_telemetry!: 1]
@@ -11,7 +12,7 @@ defmodule Threadline.ExportTest do
   @repo Threadline.Test.Repo
 
   defp insert_transaction(attrs \\ %{}, storage_schema \\ "threadline") do
-    defaults = %{txid: Threadline.Test.Txid.next(), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
     @repo.insert!(
       AuditTransaction.changeset(Map.merge(defaults, attrs)),

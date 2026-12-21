@@ -1,4 +1,5 @@
 defmodule Threadline.QueryTest do
+  alias Threadline.Test.Txid
   use Threadline.DataCase
   import Ecto.Query
 
@@ -14,7 +15,7 @@ defmodule Threadline.QueryTest do
   # ── Helpers ──────────────────────────────────────────────────────────────
 
   defp insert_transaction(attrs \\ %{}, storage_schema \\ "threadline") do
-    defaults = %{txid: Threadline.Test.Txid.next(), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
     @repo.insert!(
       AuditTransaction.changeset(Map.merge(defaults, attrs)),

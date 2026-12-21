@@ -1,4 +1,6 @@
 defmodule Threadline.RowHistoryTest do
+  alias Threadline.Test.Txid
+
   @moduledoc """
   Covers `Threadline.row_history/3` (D-01, D-03, D-04, D-12): the 200-row
   bounded default, `:limit` overrides, the retired `row_history/4` shape as a
@@ -27,7 +29,7 @@ defmodule Threadline.RowHistoryTest do
   end
 
   defp insert_transaction(attrs \\ %{}, storage_schema \\ "threadline") do
-    defaults = %{txid: Threadline.Test.Txid.next(), occurred_at: DateTime.utc_now()}
+    defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 
     @repo.insert!(
       AuditTransaction.changeset(Map.merge(defaults, attrs)),
