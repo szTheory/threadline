@@ -78,7 +78,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.InvestigationPreview do
   end
 
   attr(:id_prefix, :string, default: "acme-transaction")
-  attr(:timeline_href, :string, default: "/dev/storybook/screens/timeline/several_changes_one_transaction")
+
+  attr(:timeline_href, :string,
+    default: "/dev/storybook/screens/timeline/several_changes_one_transaction"
+  )
+
   attr(:row_history_href, :string, default: nil)
   attr(:fixture, :map, default: nil)
 
@@ -90,7 +94,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.InvestigationPreview do
       |> assign(:transaction, transaction)
       |> assign(:changes, transaction_change_rows(transaction.changes, assigns.id_prefix))
       |> assign(:captured_at, Manifest.last_tuesday())
-      |> assign_new(:timeline_href, fn -> "/dev/storybook/screens/timeline/several_changes_one_transaction" end)
+      |> assign_new(:timeline_href, fn ->
+        "/dev/storybook/screens/timeline/several_changes_one_transaction"
+      end)
       |> assign_new(:row_history_href, fn -> nil end)
 
     ~H"""
@@ -147,7 +153,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.InvestigationPreview do
 
   attr(:id_prefix, :string, default: "acme-row-history")
   attr(:fixture, :map, default: nil)
-  attr(:timeline_href, :string, default: "/dev/storybook/screens/timeline/several_changes_one_transaction")
+
+  attr(:timeline_href, :string,
+    default: "/dev/storybook/screens/timeline/several_changes_one_transaction"
+  )
 
   def row_history_drawer(assigns) do
     transaction = assigns.fixture || Fixtures.acme_4521_transaction()
