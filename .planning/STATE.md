@@ -2,11 +2,11 @@
 gsd_state_version: "1.0"
 milestone: v1.57
 milestone_name: Evidence review
-status: Design review handoff complete
-stopped_at: "2026-12-19. Storybook design review handoff complete on gsd/v1.54-handoff (PR #113; merge not granted). Corrections extracted into 270-LEARNINGS.md and .planning/conventions/operator-ui-review-checklist.md. No next milestone selected."
-last_updated: "2026-12-20T00:07:18.000Z"
-last_activity: 2026-12-19
-last_activity_desc: Design review learnings extracted; pre-emptive UI review checklist added; v1.57 handoff complete
+status: Landed on main
+stopped_at: "2026-12-21. PR #113 squash-merged to main (8e94d9b2) with a BREAKING CHANGE footer raising the support floor to Elixir 1.17 / OTP 27; origin/main CI green. release-please opened PR #114 (2.0.0), not merged. Next milestone: v1.58 Operator catalog consistency."
+last_updated: "2026-12-21T02:50:00.000Z"
+last_activity: 2026-12-21
+last_activity_desc: v1.57 landed on main; browser lane green after clearing the stale-spec backlog; support floor raised
 state_head: b5724ea26fd6ae520cd25e39dc048e624f6b95e5
 progress:
   total_phases: 1
@@ -26,7 +26,7 @@ current_phase_name: null
 See [PROJECT](PROJECT.md), the archived [v1.57 requirements](milestones/v1.57-REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The [v1.57 audit](milestones/v1.57-MILESTONE-AUDIT.md) retains closeout findings and proof limits.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.57 design handoff complete. Next milestone recommended in MILESTONE-ARC: operator catalog consistency sweep, then Coverage readiness.
+**Current focus:** v1.57 is landed and green on main. Next milestone recommended in MILESTONE-ARC: operator catalog consistency sweep, then Coverage readiness. Release PR #114 (2.0.0) awaits the maintainer.
 
 ## Current Position
 
