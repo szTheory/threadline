@@ -490,13 +490,19 @@
   }
 
   /* One saved result is the page's content, so it sits directly on the page
-     rather than inside a card of its own. */
-  .tl-evidence__record {
+     rather than inside a card of its own. It keeps the shared record-card
+     class as the stable hook for the browser suites; the surface is gone. */
+  .tl-record-card.tl-evidence__record {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: var(--tl-space-4);
     max-inline-size: 70ch;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .tl-evidence .tl-record-list {

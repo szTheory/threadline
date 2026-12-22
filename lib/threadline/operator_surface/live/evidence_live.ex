@@ -270,9 +270,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def saved_evidence(assigns) do
       ~H"""
-      <article class="tl-evidence__record">
+      <article class="tl-record-card tl-evidence__record">
         <header class="tl-evidence__record-header">
-          <h3 class="tl-evidence__record-title">
+          <h3 class="tl-record-card__title tl-evidence__record-title">
             <span class={["tl-chip", Presentation.status_modifier(@row.summary_status)]}>
               {@row.proof_label}
             </span>

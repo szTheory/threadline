@@ -4508,6 +4508,27 @@
     margin-bottom: var(--tl-space-3);
   }
 
+  /* A plain section is page content, not a card: heading and rows sit directly
+     on the page, separated by a rule instead of a raised surface. */
+  .tl-section--plain {
+    margin-bottom: var(--tl-space-6);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .tl-section--plain .tl-section__header {
+    padding: 0 0 var(--tl-space-2);
+    background: transparent;
+    border-bottom: 1px solid var(--tl-color-border);
+  }
+
+  .tl-section--plain .tl-policy__overview {
+    padding: var(--tl-space-3) 0 0;
+  }
+
   .tl-section__header {
     padding: var(--tl-space-2) var(--tl-space-4);
     background: var(--tl-color-surface);
@@ -4550,6 +4571,19 @@
     gap: var(--tl-space-1);
     flex: 0 1 16rem;
     min-inline-size: min(12rem, 100%);
+  }
+
+  .tl-policy__schema-label {
+    color: var(--tl-color-muted);
+    font-size: var(--tl-font-size-sm);
+    font-weight: var(--tl-weight-regular);
+  }
+
+  .tl-policy__schema-value {
+    margin: 0;
+    font-family: var(--tl-font-mono);
+    font-size: var(--tl-font-size-dense);
+    line-height: var(--tl-line-mono);
   }
 
   .tl-policy__overview {
@@ -5839,22 +5873,24 @@
     gap: var(--tl-space-1);
   }
 
-  /* One saved result is the page's content, so it gets a surface of its own.
-     The limits below stay text-only: a second card would flatten the hierarchy. */
+  /* One saved result is the page's content, so it sits directly on the page
+     rather than inside a card of its own. It keeps the shared record-card
+     class as the stable hook for the browser suites; the surface is gone. */
   .tl-record-card.tl-evidence__record {
-    align-items: start;
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     gap: var(--tl-space-4);
     max-inline-size: 70ch;
-    padding: var(--tl-panel-padding);
-    border: 1px solid var(--tl-color-border);
-    border-radius: var(--tl-radius-lg);
-    background: var(--tl-color-surface-raised);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
     box-shadow: none;
   }
 
-  .tl-record-card.tl-evidence__record + .tl-evidence__record {
-    margin-block-start: 0;
+  .tl-evidence .tl-record-list {
+    gap: var(--tl-space-6);
   }
 
   .tl-evidence__record-header {
@@ -5866,12 +5902,28 @@
   }
 
   .tl-evidence__record-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-space-2);
+    margin: 0;
     font-size: 1.125rem;
     line-height: var(--tl-line-heading);
+    font-weight: var(--tl-weight-strong);
   }
 
+  /* The facts breathe on spacing alone; row rules would add noise to a short
+     list the operator reads top to bottom. */
   .tl-evidence__facts {
     margin: 0;
+  }
+
+  .tl-evidence__facts .tl-kv__row {
+    padding-block: var(--tl-space-3);
+  }
+
+  .tl-evidence__facts .tl-kv__row + .tl-kv__row {
+    border-block-start: 0;
   }
 
   .tl-evidence__facts .tl-kv__row:first-child {

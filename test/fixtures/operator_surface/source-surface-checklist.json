@@ -887,19 +887,6 @@
     {
       "anchors": [
         {
-          "anchor": "phx-disable-with=\"Inspecting policy…\"",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/policy_redaction_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.generated.phase241.c05c91e406",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "phx-mounted={JS.focus(to: \"##{@history_focus_return_id}\") |> JS.push(\"clear_history_focus_return\")}",
           "kind": "control",
           "occurrence": 1,
@@ -1276,14 +1263,14 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click={unless @static_preview, do: \"refresh-policy-inspection\"}",
+          "anchor": "phx-change={if @choosable? and not @static_preview, do: \"select-schema\"}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/policy_redaction_live.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.policy-redaction-live.c80b76aacd",
+      "id": "control.policy-redaction-live.6c73729061",
       "kind": "control"
     },
     {
@@ -1302,14 +1289,14 @@
     {
       "anchors": [
         {
-          "anchor": "phx-submit={unless @static_preview, do: \"select-schema\"} class=\"tl-policy__controls\" aria-label=\"Redaction host schema\">",
+          "anchor": "phx-submit={if @choosable? and not @static_preview, do: \"select-schema\"}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/policy_redaction_live.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.policy-redaction-live.cfdea48d30",
+      "id": "control.policy-redaction-live.ce3c333919",
       "kind": "control"
     },
     {

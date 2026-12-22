@@ -239,9 +239,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           })
 
         {:ok, latest, _} = live(conn, "/audit/evidence?#{query}")
-        assert count_occurrences(render(latest), ~s(<article class="tl-evidence__record)) == 1
+
+        assert count_occurrences(
+                 render(latest),
+                 ~s(<article class="tl-record-card tl-evidence__record)
+               ) == 1
+
         {:ok, history, html} = live(conn, "/audit/evidence?#{query}&mode=history")
-        assert count_occurrences(render(history), ~s(<article class="tl-evidence__record)) == 3
+
+        assert count_occurrences(
+                 render(history),
+                 ~s(<article class="tl-record-card tl-evidence__record)
+               ) == 3
+
         assert html =~ "All cleanup results"
         assert html =~ "Recorded"
         refute html =~ "same-time-private-canary-251"
