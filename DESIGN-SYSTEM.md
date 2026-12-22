@@ -26,6 +26,8 @@ These conventions apply to every operator screen and its Storybook entry. Follow
 - **Page title only for content.** The page H1 belongs to a screen with content. A page-level state (not found, could not load, unavailable) uses the shared page-state block instead of an H1 plus a card.
 - **Page-level states use `tl-page-state`.** One block: icon, title, body, optional command block, optional actions. Use it for not found, read failure and unavailable. Do not use the empty-state card for a page-level state.
 - **Empty states are for empty content regions.** Use `tl-empty` for an empty list or table inside a content screen; add `tl-empty--flush` when it should align with the content edge.
+- **A page's own content is not a card.** When a block *is* what the page is about (a saved result, the policy posture, a verdict summary), it sits directly on the page: a heading, the facts, and spacing. Reserve cards for repeated items in a list or for genuinely self-contained panels. Reach for `tl-section--plain` instead of a raised surface.
+- **No step the interface can take for you.** When a control has one possible value, show the value instead of a picker. When a selection can apply itself, apply it on change instead of adding an Apply button. When reloading the page re-runs the work, do not add a refresh button.
 - **Storybook chrome uses Storybook fonts.** Storybook headings, descriptions, state indexes and guides use the Storybook flow font. Threadline fonts belong inside the product preview only.
 - **No invented origin.** Do not add a "Back to ..." action that assumes where the operator came from. Use the breadcrumb or the navigation.
 

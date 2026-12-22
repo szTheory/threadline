@@ -489,22 +489,18 @@
     gap: var(--tl-space-1);
   }
 
-  /* One saved result is the page's content, so it gets a surface of its own.
-     The limits below stay text-only: a second card would flatten the hierarchy. */
-  .tl-record-card.tl-evidence__record {
-    align-items: start;
+  /* One saved result is the page's content, so it sits directly on the page
+     rather than inside a card of its own. */
+  .tl-evidence__record {
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     gap: var(--tl-space-4);
     max-inline-size: 70ch;
-    padding: var(--tl-panel-padding);
-    border: 1px solid var(--tl-color-border);
-    border-radius: var(--tl-radius-lg);
-    background: var(--tl-color-surface-raised);
-    box-shadow: none;
   }
 
-  .tl-record-card.tl-evidence__record + .tl-evidence__record {
-    margin-block-start: 0;
+  .tl-evidence .tl-record-list {
+    gap: var(--tl-space-6);
   }
 
   .tl-evidence__record-header {
@@ -516,12 +512,28 @@
   }
 
   .tl-evidence__record-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-space-2);
+    margin: 0;
     font-size: 1.125rem;
     line-height: var(--tl-line-heading);
+    font-weight: var(--tl-weight-strong);
   }
 
+  /* The facts breathe on spacing alone; row rules would add noise to a short
+     list the operator reads top to bottom. */
   .tl-evidence__facts {
     margin: 0;
+  }
+
+  .tl-evidence__facts .tl-kv__row {
+    padding-block: var(--tl-space-3);
+  }
+
+  .tl-evidence__facts .tl-kv__row + .tl-kv__row {
+    border-block-start: 0;
   }
 
   .tl-evidence__facts .tl-kv__row:first-child {
