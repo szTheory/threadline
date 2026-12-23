@@ -273,7 +273,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <article class="tl-record-card tl-evidence__record">
         <header class="tl-evidence__record-header">
           <h3 class="tl-record-card__title tl-evidence__record-title">
-            <span>{@row.proof_label}</span>
+            <span class={["tl-chip", Presentation.status_modifier(@row.summary_status)]}>
+              {@row.proof_label}
+            </span>
             <span
               :if={@row.verdict_status != "proven"}
               class={["tl-chip", Presentation.status_modifier(@row.verdict_status)]}

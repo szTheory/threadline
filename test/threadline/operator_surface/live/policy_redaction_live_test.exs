@@ -327,21 +327,29 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           assert_policy_unavailable(failed)
 
           assert {:noreply, still_failed} =
-                   PolicyRedactionLive.handle_event("refresh-policy-inspection", %{}, failed)
+                   PolicyRedactionLive.handle_params(
+                     %{"schema" => "public"},
+                     "http://localhost/audit/policy/redaction?schema=public",
+                     failed
+                   )
 
           assert_policy_unavailable(still_failed)
 
           recovered = Phoenix.Component.assign(still_failed, :threadline_repo, Repo)
 
           assert {:noreply, recovered} =
-                   PolicyRedactionLive.handle_event("refresh-policy-inspection", %{}, recovered)
+                   PolicyRedactionLive.handle_params(
+                     %{"schema" => "public"},
+                     "http://localhost/audit/policy/redaction?schema=public",
+                     recovered
+                   )
 
           assert recovered.assigns.schema_param == "public"
           assert recovered.assigns.report.summary.config_matches_deployed > 0
         end
       end
 
-      test "failed refresh clears the previous comparison rather than leaving match assurance",
+      test "a failed reinspection clears the previous comparison rather than leaving match assurance",
            %{conn: conn} do
         {:ok, view, _html} = live(conn, "/audit/policy/redaction")
         socket = :sys.get_state(view.pid).socket
@@ -349,30 +357,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         socket = Phoenix.Component.assign(socket, :threadline_repo, unavailable_adapter(:catalog))
 
         assert {:noreply, failed} =
-                 PolicyRedactionLive.handle_event("refresh-policy-inspection", %{}, socket)
+                 PolicyRedactionLive.handle_params(
+                   %{"schema" => "public"},
+                   "http://localhost/audit/policy/redaction?schema=public",
+                   socket
+                 )
 
         assert_policy_unavailable(failed)
-      end
-
-      test "refresh ignores disabled policy access and an invalid selected schema" do
-        for {enabled, error, schema} <- [{false, nil, "public"}, {true, "invalid", "Public"}] do
-          socket = %Phoenix.LiveView.Socket{
-            assigns: %{
-              __changed__: %{},
-              threadline_policy_enabled: enabled,
-              form_error: error,
-              schema_param: schema,
-              report: nil
-            }
-          }
-
-          assert {:noreply, ^socket} =
-                   PolicyRedactionLive.handle_event(
-                     "refresh-policy-inspection",
-                     %{},
-                     socket
-                   )
-        end
       end
 
       test "declares the host-schema picker as its form capability" do
@@ -415,7 +406,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ "Redaction policy"
         assert html =~ "Check whether installed database triggers match"
-        assert html =~ "Refresh policy inspection"
         assert html =~ ~s(class="tl-policy__controls")
         assert html =~ "This inspection compares current deployed trigger definitions only."
 
@@ -512,7 +502,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "support"
         assert html =~ "support.tickets"
         assert html =~ ~s|name="schema"|
-        assert html =~ "Apply schema"
         assert html =~ ~s|href="/audit/timeline?table_schema=support&amp;table=tickets"|
         refute html =~ @alpha
       end
@@ -523,7 +512,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Could not load redaction policy for Public"
         assert html =~ "Use public schema"
         assert html =~ ~s|href="/audit/policy/redaction?schema=public"|
-        refute html =~ "Refresh policy inspection"
         refute html =~ @alpha
       end
 
@@ -532,9 +520,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ ~s|id="policy-redaction-schema"|
         assert html =~ ~s|name="schema"|
-        assert html =~ "Apply schema"
 
-        render_submit(view, "select-schema", %{"schema" => "public"})
+        render_change(view, "select-schema", %{"schema" => "public"})
 
         assert_patch(view, "/audit/policy/redaction?schema=public")
       end
@@ -545,16 +532,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            } do
         Application.put_env(:threadline, :trigger_capture, tables: %{@delta => []})
 
-        {:ok, view, html} = live(conn, "/audit/policy/redaction")
+        {:ok, _view, html} = live(conn, "/audit/policy/redaction")
         delta_row = row_html(html, @delta)
 
         assert delta_row =~ "Drift detected"
         assert delta_row =~ "No deployed Threadline trigger found for configured table."
-        assert html =~ "Refresh policy inspection"
 
-        render_click(view, "refresh-policy-inspection")
-
-        refreshed_html = render(view)
+        # A page refresh re-runs the inspection; there is no in-page refresh control.
+        {:ok, _reloaded, refreshed_html} = live(conn, "/audit/policy/redaction")
         assert row_html(refreshed_html, @delta) =~ "Drift detected"
         refute refreshed_html =~ "Configured policy matches deployed trigger policy"
       end
@@ -581,7 +566,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~
                "Policy inspection is unavailable for schema public. Retry the inspection before treating policy as matched."
 
-      assert html =~ "Refresh policy inspection"
       refute html =~ "private-policy-outage-canary-241"
       refute html =~ "No configured policy to compare"
       refute html =~ "Configured policy matches deployed trigger policy"

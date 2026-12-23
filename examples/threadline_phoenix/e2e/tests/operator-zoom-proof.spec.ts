@@ -254,7 +254,7 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     await expect(posture).toContainText("Tables with drift");
     const row = page.locator("details.tl-policy__row").filter({ has: page.getByText("posts", { exact: true }) });
     observations.push({ ...await observePage(page, "Redaction policy", [
-      ["Refresh policy inspection", page.getByRole("button", { name: "Refresh policy inspection", exact: true })],
+      ["Check coverage", page.getByRole("link", { name: "Check coverage", exact: true })],
       ["Exact posts policy disclosure", row.locator("summary")],
     ], true), tabZoom: policyZoom });
     await page.keyboard.press("Enter");

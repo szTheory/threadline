@@ -334,9 +334,6 @@ test.describe("operator accessibility baseline", () => {
         await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
         const posture = page.getByRole("region", { name: "Redaction policy posture" });
         await expect(posture).toContainText("current deployed trigger definitions only");
-        const refreshPolicy = page.getByRole("button", { name: "Refresh policy inspection", exact: true });
-        await refreshPolicy.focus();
-        await expectNonObscuredFocused(refreshPolicy, page);
         const row = page.locator("details.tl-policy__row").filter({ has: page.getByText("posts", { exact: true }) });
         const disclosure = row.locator("summary");
         await disclosure.focus();

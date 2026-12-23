@@ -2978,8 +2978,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ ~s|data-tl-theme="storybook"|
     open_details = assert_policy_details_open!(html)
     assert length(open_details) == 2
-    assert html =~ ~r/<button\b[^>]*disabled[^>]*>\s*Apply schema/
-    assert html =~ ~r/<select\b[^>]*id="policy-redaction-schema"/
+    refute html =~ "Apply schema"
+    refute html =~ "Refresh policy inspection"
+    refute html =~ ~r/<select\b[^>]*id="policy-redaction-schema"/
+    assert html =~ ~s|class="tl-policy__schema-value">public<|
     refute html =~ ~s|phx-submit="select-schema"|
 
     assert Enum.all?(policy_detail_tags(default_inspection_html), &(!policy_detail_open?(&1)))
@@ -3161,7 +3163,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     html = render_story(guide)
     assert html =~ "data-storybook-guide"
-    assert html =~ "Refresh policy inspection"
+    refute html =~ "Refresh policy inspection"
     refute html =~ ~s|phx-click="refresh-policy-inspection"|
     assert guide_source =~ "def render(assigns)"
     assert guide_source =~ "data-storybook-guide"
@@ -3176,8 +3178,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "proof-redaction-2",
           "authorized administrator",
           "host schema",
-          "apply schema",
-          "refresh policy inspection",
+          "re-runs on selection",
+          "refresh the page",
           "configured",
           "deployed",
           "could not inspect",

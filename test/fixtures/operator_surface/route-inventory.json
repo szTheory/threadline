@@ -350,11 +350,6 @@
       "label": "filters data-tl-copy={@search_url}"
     },
     {
-      "id": "control.generated.phase241.c05c91e406",
-      "kind": "control",
-      "label": "phx-disable-with=\"Inspecting policy…\""
-    },
-    {
       "id": "control.generated.transaction_live.23102906f6",
       "kind": "control",
       "label": "transaction_live phx-mounted={JS.focus(to: \"##{@history_focus_return_id}\") |> JS.push(\"clear_history_focus_return\")}"
@@ -505,9 +500,9 @@
       "label": "policy-redaction-live navigate={timeline_table_path(@base_path, row.table_name, "
     },
     {
-      "id": "control.policy-redaction-live.c80b76aacd",
+      "id": "control.policy-redaction-live.6c73729061",
       "kind": "control",
-      "label": "policy-redaction-live phx-click={unless @static_preview, do: \"refresh-policy-ins"
+      "label": "policy-redaction-live phx-change={if @choosable? and not @static_preview, do: \"s"
     },
     {
       "id": "control.policy-redaction-live.cdbc8bb285",
@@ -515,9 +510,9 @@
       "label": "policy-redaction-live navigate={action.path} inert={@static_preview}>"
     },
     {
-      "id": "control.policy-redaction-live.cfdea48d30",
+      "id": "control.policy-redaction-live.ce3c333919",
       "kind": "control",
-      "label": "policy-redaction-live phx-submit={unless @static_preview, do: \"select-schema\"} c"
+      "label": "policy-redaction-live phx-submit={if @choosable? and not @static_preview, do: \"s"
     },
     {
       "id": "control.policy-redaction.navigate.7a66b5c7b9",

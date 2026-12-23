@@ -25,12 +25,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorRedactionInspectionSt
 
     ## Inspect the current rules
 
-    1. In **Redaction**, choose the database schema under **Host schema** and select **Apply schema**.
-    2. Select **Refresh policy inspection** to check the rules currently installed in the database.
+    1. In **Redaction**, the inspection runs for the host schema as soon as the page opens. If
+       your app has more than one schema, choose it under **Host schema**; the inspection re-runs
+       on selection.
+    2. Refresh the page to inspect again; the page re-runs the comparison when it loads.
     3. Open a delivery table. Compare **Configured** (what you expect) and **Deployed**
        (what the database uses). Check which fields are left out and which are redacted.
     4. If a trigger is missing, check the deployment. If a table appears under **Could not inspect**,
-       try refreshing the inspection. If the selected schema is invalid, select **Use public schema**
+       refresh the page to inspect again. If the selected schema is invalid, select **Use public schema**
        to see the rules for the public schema.
 
     ## Redaction screen outcomes
@@ -62,7 +64,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorRedactionInspectionSt
         <header>
           <h2 class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#redaction-step-triggers">Check the delivery audit rules</a></h2>
           <p class="psb-user-flow__description">
-            Choose the database schema under <strong>Host schema</strong> and select <strong>Apply schema</strong>.
+            The inspection runs for the host schema when the page opens; choose another schema under
+            <strong>Host schema</strong> if your app has more than one.
             Open a delivery table to check that <strong>Configured</strong> and <strong>Deployed</strong> agree
             on which fields to redact or leave out.
           </p>
@@ -87,7 +90,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorRedactionInspectionSt
           <h2 class="psb-user-flow__step-title"><a class="psb-example-anchor" href="#redaction-step-review">Follow up on problems</a></h2>
           <p class="psb-user-flow__description">
             If a trigger is missing, check the deployment. If a table appears under <strong>Could not inspect</strong>,
-            select <strong>Refresh policy inspection</strong> to try again.
+            refresh the page to inspect again.
           </p>
         </header>
         <nav aria-label="Redaction outcomes">

@@ -94,20 +94,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
        |> assign(:sections, [])}
     end
 
-    def handle_event(
-          "refresh-policy-inspection",
-          _params,
-          %{assigns: %{threadline_policy_enabled: true, form_error: nil}} = socket
-        ) do
-      handle_params(
-        %{"schema" => socket.assigns.schema_param},
-        "#{socket.assigns.base_path}/policy/redaction",
-        socket
-      )
-    end
-
-    def handle_event("refresh-policy-inspection", _params, socket), do: {:noreply, socket}
-
     def render(assigns) do
       ~H"""
       <UI.Page.shell
@@ -164,7 +150,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         schema={@schema}
         available_schemas={@available_schemas}
         static_preview={@static_preview}
-        refresh={is_nil(@form_error)}
       />
 
       <.inspection_results
@@ -217,7 +202,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         />
 
         <%= for section <- @sections do %>
-          <section class="tl-section tl-policy__section" data-testid="policy-section">
+          <section class="tl-section tl-section--plain tl-policy__section" data-testid="policy-section">
             <div class="tl-section__header">
               <h3 class="tl-section__title"><%= section.title %> (<%= length(section.rows) %>)</h3>
             </div>
@@ -412,35 +397,37 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:schema, :string, required: true)
     attr(:available_schemas, :list, default: [])
-    attr(:refresh, :boolean, required: true)
     attr(:static_preview, :boolean, default: false)
 
     defp schema_form(assigns) do
+      # One schema is not a choice: show it. Several schemas change the
+      # inspection on selection, so there is no separate Apply step.
       assigns =
-        assign(
-          assigns,
+        assigns
+        |> assign(
           :options,
           Enum.map(schema_options(assigns.available_schemas, assigns.schema), &{&1, &1})
         )
+        |> assign(:choosable?, length(assigns.available_schemas) > 1)
 
       ~H"""
-      <.dynamic_tag tag_name={if @static_preview, do: "div", else: "form"} phx-submit={unless @static_preview, do: "select-schema"} class="tl-policy__controls" aria-label="Redaction host schema">
+      <.dynamic_tag
+        tag_name={if @choosable? and not @static_preview, do: "form", else: "div"}
+        id={@choosable? && "policy-redaction-schema-form"}
+        phx-change={if @choosable? and not @static_preview, do: "select-schema"}
+        phx-submit={if @choosable? and not @static_preview, do: "select-schema"}
+        class="tl-policy__controls"
+        aria-label="Redaction host schema"
+      >
         <div class="tl-policy__schema">
-          <UI.Form.label for="policy-redaction-schema">Host schema</UI.Form.label>
-          <UI.Form.input id="policy-redaction-schema" name="schema" type="select" options={@options} value={@schema} />
+          <%= if @choosable? do %>
+            <UI.Form.label for="policy-redaction-schema">Host schema</UI.Form.label>
+            <UI.Form.input id="policy-redaction-schema" name="schema" type="select" options={@options} value={@schema} />
+          <% else %>
+            <span class="tl-policy__schema-label">Host schema</span>
+            <p class="tl-policy__schema-value">{@schema}</p>
+          <% end %>
         </div>
-        <UI.Display.cluster>
-          <UI.Actions.button type="submit" variant="primary" disabled={@static_preview}>Apply schema</UI.Actions.button>
-          <UI.Actions.button
-            :if={@refresh}
-            variant="secondary"
-            phx-click={unless @static_preview, do: "refresh-policy-inspection"}
-            phx-disable-with="Inspecting policy…"
-            disabled={@static_preview}
-          >
-            Refresh policy inspection
-          </UI.Actions.button>
-        </UI.Display.cluster>
       </.dynamic_tag>
       """
     end
@@ -479,7 +466,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:actions, redaction_contextual_actions(assigns))
 
       ~H"""
-      <section class="tl-section tl-policy__posture" aria-label="Redaction policy posture">
+      <section class="tl-section tl-section--plain tl-policy__posture" aria-label="Redaction policy posture">
         <header class="tl-section__header">
           <h2 class="tl-section__title">
             <%= cond do %>
