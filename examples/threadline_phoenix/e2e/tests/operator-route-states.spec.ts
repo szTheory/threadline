@@ -263,11 +263,7 @@ test("Redaction policy comparison stays safe, keyboard-operable, and responsive"
 
   const main = page.locator("#tl-main");
   await expect(main.getByRole("heading", { name: "Redaction policy" })).toBeVisible();
-  const refresh = main.getByRole("button", { name: "Refresh policy inspection", exact: true });
-  await expect(refresh).toBeVisible();
-  await expect(
-    main.getByLabel("Host schema", { exact: true }),
-  ).toBeVisible();
+  await expect(main.locator(".tl-policy__controls")).toContainText("Host schema");
   await expect(main.getByText("This inspection compares current deployed trigger definitions only.")).toBeVisible();
   await expect(main.getByText(/does not establish whether historical audit rows or downstream exports were redacted/)).toBeVisible();
 
@@ -301,8 +297,9 @@ test("Redaction policy comparison stays safe, keyboard-operable, and responsive"
   ]) expect(rendered).not.toContain(canary);
   await expect(main.locator("[data-tl-copy]")).toHaveCount(0);
 
-  await refresh.click();
-  await expect(refresh).toBeVisible();
+  // Reloading the page re-runs the inspection; there is no in-page refresh control.
+  await page.reload();
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(posts).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });

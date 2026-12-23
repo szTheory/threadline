@@ -365,7 +365,9 @@ test.describe("operator motion contracts with reduced motion", () => {
     await expect(row).toHaveAttribute("open", "");
     await expect(row.getByRole("table")).toBeVisible();
     expectDurationList((await computedStyle(row, "::details-content")).transitionDuration, "0.001s");
-    await page.getByRole("button", { name: "Refresh policy inspection", exact: true }).click();
+    // Reloading the page re-runs the inspection; there is no in-page refresh control.
+    await page.reload();
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expect(row.getByText("Deployed matches config", { exact: true })).toBeVisible();
   });
   test("Timeline record lookup opens immediately with reduced motion", async ({ page }) => {
