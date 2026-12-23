@@ -188,8 +188,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         sha256: "fa2c330cbfad18ee9b8e261422223f4c1f361dd80b22a791b55d6add16218592"
       },
       "row_history.shell" => %{
-        elements: 190,
-        sha256: "47a2cb4fef1c3d03ec3dfb9398704aed372bc7f5b5b147dc8276c6bd47bc6b4b"
+        elements: 193,
+        sha256: "60ffa92b5866041502e65a759d03b99f71ecf60e612d63c5cd9f5c97cc7024af"
       },
       "timeline.carry_to_exports" => %{
         elements: 4,

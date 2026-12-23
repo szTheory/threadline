@@ -269,7 +269,7 @@ async function expectThemePickerSelected(page: Page, theme: "dark" | "system") {
   const shell = page.getByTestId("operator-nav-shell");
   const selectedOption = shell.locator(`button[name="theme"][value="${theme}"]`);
   await expect(selectedOption).toHaveAttribute("aria-pressed", "true");
-  await expect(selectedOption.locator(".tl-theme-picker__selected")).toContainText("✓");
+  await expect(selectedOption.locator(".tl-theme-picker__selected")).toBeVisible();
   const style = await selectedOption.evaluate((element) => {
     const computed = window.getComputedStyle(element);
     return {

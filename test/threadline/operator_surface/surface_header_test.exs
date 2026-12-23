@@ -140,7 +140,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ ~s|name="_csrf_token"|
       assert html =~ ~s|id="tl-shell-nav-display" class="tl-shell-nav__label">Display</h2>|
       assert html =~ ~s|class="tl-theme-picker__selected"|
-      assert html =~ "✓"
+      refute html =~ "✓"
 
       theme_buttons =
         Regex.scan(~r/<button\b[^>]*name="theme"[^>]*>.*?<\/button>/s, html)
