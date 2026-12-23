@@ -134,8 +134,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 value={value}
                 aria-pressed={if(@theme == value, do: "true", else: "false")}
               >
-                <span class="tl-theme-picker__selected" aria-hidden="true"></span>
                 <span>{label}</span>
+                <span class="tl-theme-picker__selected" aria-hidden="true"></span>
               </button>
             </div>
           </div>
@@ -151,8 +151,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 value={value}
                 aria-pressed={if(@time == value, do: "true", else: "false")}
               >
-                <span class="tl-theme-picker__selected" aria-hidden="true"></span>
                 <span>{label}</span>
+                <span class="tl-theme-picker__selected" aria-hidden="true"></span>
               </button>
             </div>
           </div>

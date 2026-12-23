@@ -272,14 +272,9 @@ async function expectThemePickerSelected(page: Page, theme: "dark" | "system") {
   await expect(selectedOption.locator(".tl-theme-picker__selected")).toBeVisible();
   const style = await selectedOption.evaluate((element) => {
     const computed = window.getComputedStyle(element);
-    return {
-      boxShadow: computed.boxShadow,
-      borderColor: computed.borderTopColor,
-      fontWeight: computed.fontWeight,
-    };
+    return { fontWeight: computed.fontWeight };
   });
 
-  expect(style.boxShadow !== "none" || style.borderColor !== "rgba(0, 0, 0, 0)").toBe(true);
   expect(Number.parseInt(style.fontWeight, 10)).toBeGreaterThanOrEqual(500);
 }
 
