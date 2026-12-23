@@ -81,10 +81,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       scope_query_fn = Keyword.get(opts, :scope_query_fn)
       repo = Keyword.get(opts, :repo)
       schemas = Keyword.get(opts, :schemas, %{})
-      session_theme = session["tl_theme"] || session[:tl_theme]
-      theme_config = Keyword.get(opts, :theme, :dark)
-      theme = (session_theme || theme_config) |> normalize_theme()
-      time = normalize_time(session["tl_time"] || session[:tl_time])
+      {theme, time} = display_preferences(session, opts)
 
       socket =
         socket
@@ -236,6 +233,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp session_user(_session), do: nil
+
+    defp display_preferences(session, opts) do
+      session_theme = session["tl_theme"] || session[:tl_theme]
+      theme_config = Keyword.get(opts, :theme, :dark)
+
+      {
+        normalize_theme(session_theme || theme_config),
+        normalize_time(session["tl_time"] || session[:tl_time])
+      }
+    end
 
     defp normalize_theme(theme) when theme in [:light, "light"], do: "light"
     defp normalize_theme(theme) when theme in [:system, "system"], do: "system"

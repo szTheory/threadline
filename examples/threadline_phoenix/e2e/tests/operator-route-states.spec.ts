@@ -1174,7 +1174,7 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
     const panel = shell.locator(".tl-shell-nav__panel");
     if (!(await panel.isVisible())) await shell.locator(".tl-shell-nav__toggle").click();
     const themeButton = page
-      .getByTestId("operator-nav-group-theme")
+      .getByTestId("operator-nav-group-display")
       .getByRole("button", { name: theme === "dark" ? "Dark" : "Light", exact: true });
     await themeButton.click();
     await expect(page.locator(".threadline-ui")).toHaveAttribute("data-tl-theme", theme);

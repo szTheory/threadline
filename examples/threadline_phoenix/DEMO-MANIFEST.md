@@ -49,7 +49,7 @@ See [DEMO_USERS.md](./DEMO_USERS.md) for passwords and walkthrough step mapping.
 | Key | Value | Used for |
 |-----|-------|----------|
 | Acme #4521 close | `walk-acme-4521-close` | Semantic correlation on close transaction |
-| Org Y retention evidence | `walk-retention-offboarded-co` | `Threadline.Evidence` run id / subject ref |
+| Org Y retention evidence | `7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70` | `Threadline.Evidence` run id / subject ref |
 | Redaction policy snapshot | `walk-demo-redaction-policy` | WALK-04 exercise 2; `claim_assessment.status` expected `inferred_posture` |
 
 Evidence `subject_ref` for org Y purge names `offboarded-co` and org UUID `93cba30e-e2d5-5d95-9c50-7023f4c3eda5`
