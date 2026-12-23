@@ -3736,7 +3736,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute saved_section =~ "Proven"
     assert saved_section =~ "View result for"
     assert html =~ "separate from the cleanup log."
-    assert html =~ "walk-retention-offboarded-co"
+    assert html =~ "7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"
     refute html =~ "Browse cleanup evidence"
     refute html =~ "Saved cleanup results"
 

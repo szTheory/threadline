@@ -132,15 +132,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
-    test "renders immediate native POST theme buttons with stable CSRF and pressed state" do
-      html = render_header(%{theme: "system"})
+    test "renders immediate native POST display preferences with stable CSRF and pressed state" do
+      html = render_header(%{theme: "system", time: "local"})
 
       assert html =~ ~s|action="/audit/theme"|
       assert html =~ ~s|method="post"|
       assert html =~ ~s|name="_csrf_token"|
-      assert html =~ ~s|id="tl-shell-nav-theme" class="tl-shell-nav__label">Theme</legend>|
+      assert html =~ ~s|id="tl-shell-nav-display" class="tl-shell-nav__label">Display</h2>|
       assert html =~ ~s|class="tl-theme-picker__selected"|
-      assert html =~ "Selected"
+      refute html =~ "✓"
 
       theme_buttons =
         Regex.scan(~r/<button\b[^>]*name="theme"[^>]*>.*?<\/button>/s, html)
@@ -152,7 +152,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         [button] = Enum.filter(theme_buttons, &String.contains?(&1, ~s|value="#{value}"|))
 
         assert button =~ ~s|type="submit"|
-        assert button =~ ~s|aria-label="#{label}"|
         assert button =~ ~r/aria-pressed="(?:true|false)"/
         assert button =~ ~r/>#{label}<\/span>/
       end
@@ -161,6 +160,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert Enum.any?(theme_buttons, fn button ->
                String.contains?(button, ~s|value="system"|) and
+                 String.contains?(button, ~s|aria-pressed="true"|)
+             end)
+
+      time_buttons =
+        Regex.scan(~r/<button\b[^>]*name="time"[^>]*>.*?<\/button>/s, html)
+        |> Enum.map(&List.first/1)
+
+      assert length(time_buttons) == 2
+      assert Enum.count(time_buttons, &String.contains?(&1, ~s|aria-pressed="true"|)) == 1
+
+      assert Enum.any?(time_buttons, fn button ->
+               String.contains?(button, ~s|value="local"|) and
                  String.contains?(button, ~s|aria-pressed="true"|)
              end)
 
@@ -250,14 +261,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ ~s|data-testid="operator-nav-group-investigate"|
       assert html =~ ~s|data-testid="operator-nav-group-readiness"|
       assert html =~ ~s|data-testid="operator-nav-group-evidence"|
-      assert html =~ ~s|data-testid="operator-nav-group-theme"|
+      assert html =~ ~s|data-testid="operator-nav-group-display"|
 
       html = render_header(%{coverage_enabled: false})
 
       assert html =~ ~s|data-testid="operator-nav-group-investigate"|
       refute html =~ ~s|data-testid="operator-nav-group-readiness"|
       assert html =~ ~s|data-testid="operator-nav-group-evidence"|
-      assert html =~ ~s|data-testid="operator-nav-group-theme"|
+      assert html =~ ~s|data-testid="operator-nav-group-display"|
 
       html =
         render_header(%{
@@ -270,7 +281,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ ~s|data-testid="operator-nav-group-readiness"|
       refute html =~ ~s|data-testid="operator-nav-group-evidence"|
       refute html =~ ">Results &amp; exports</h2>"
-      assert html =~ ~s|data-testid="operator-nav-group-theme"|
+      assert html =~ ~s|data-testid="operator-nav-group-display"|
     end
 
     defp render_header(overrides \\ %{}) do

@@ -230,16 +230,16 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     ], true), tabZoom: coverageZoom });
 
     await visit("/audit/evidence");
-    const seeded = page.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
+    const seeded = page.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"]') });
     await expect(seeded).toHaveCount(1);
     const reference = (await seeded.locator("code[data-tl-copy]").getAttribute("data-tl-copy"))!;
-    expect(JSON.parse(reference).run_id).toBe("walk-retention-offboarded-co");
+    expect(JSON.parse(reference).run_id).toBe("7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70");
     await visit(`/audit/evidence?subject=retention_run&subject_ref_json=${encodeURIComponent(reference)}`);
     const evidenceZoom = await setAndReadTabZoom(context, page);
     expect(evidenceZoom.tabId).toBe(coverageZoom.tabId);
     // The selected result card carries the copyable run reference.
     await expect(
-      page.locator(".tl-record-card").first().locator('code[data-tl-copy*="walk-retention-offboarded-co"]'),
+      page.locator(".tl-record-card").first().locator('code[data-tl-copy*="7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"]'),
     ).toBeVisible();
     // The card itself is not focusable; its copyable reference is the reachable control.
     const resultCard = page.locator(".tl-record-card").first();

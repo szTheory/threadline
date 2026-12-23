@@ -167,7 +167,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             })
 
           {:ok, _view, html} = live(conn, "/audit/evidence?#{query}")
-          assert html =~ "Threadline writer via record_#{subject}"
+          assert html =~ ~s(<dt>Recorded by</dt>)
+          assert html =~ ~s(<dd>Threadline</dd>)
           assert html =~ "Recorded"
 
           refute html =~ "The caller supplies these details."
@@ -212,7 +213,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
           {:ok, _view, html} = live(conn, "/audit/evidence?#{query}")
           assert html =~ expected
-          refute html =~ "Threadline writer via"
+          refute html =~ ~s(<dd>Threadline</dd>)
 
           for canary <-
                 ~w(private-writer-canary-251 private-entrypoint-canary-251 private-map-canary-251 private-actor-canary-251 private-detail-canary-251),
@@ -512,7 +513,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       test "history and return to latest preserve the exact selected subject reference", %{
         conn: conn
       } do
-        reference = %{"run_id" => "walk-retention-offboarded-co"}
+        reference = %{"run_id" => "7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"}
 
         insert_evidence(
           subject_ref: reference,
@@ -533,7 +534,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           })
 
         {:ok, _view, latest_html} = live(conn, "/audit/evidence?#{query}")
-        assert latest_html =~ "walk-retention-offboarded-co"
+        assert latest_html =~ "7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"
         refute latest_html =~ "whether capture was complete, or whether other activity occurred"
 
         history_query =
@@ -545,7 +546,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, view, _history_html} = live(conn, "/audit/evidence?#{history_query}")
         assert render(view) =~ "All cleanup results"
-        assert render(view) =~ "walk-retention-offboarded-co"
+        assert render(view) =~ "7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"
 
         view
         |> element("a", "Back to latest results")
@@ -559,7 +560,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           })
 
         assert_patch(view, "/audit/evidence?#{latest_query}")
-        assert render(view) =~ "walk-retention-offboarded-co"
+        assert render(view) =~ "7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"
       end
 
       test "renders a not-found state for a selected subject reference", %{conn: conn} do

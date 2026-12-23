@@ -279,7 +279,8 @@ if Code.ensure_loaded?(Phoenix.Component) do
     attr(:policy_enabled, :boolean, default: false)
     attr(:evidence_enabled, :boolean, default: false)
     attr(:exports_enabled, :boolean, default: false)
-    attr(:theme_picker_enabled, :boolean, default: true)
+    attr(:display_preferences_enabled, :boolean, default: true)
+    attr(:time, :string, default: "utc", values: ~w(utc local))
     attr(:theme_mode, :string, default: "fixed", values: ~w(fixed storybook))
     attr(:static_preview, :boolean, default: false)
     attr(:id_prefix, :string, default: "tl")
@@ -297,6 +298,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
       <div
         class="threadline-ui"
         data-tl-theme={if @theme_mode == "storybook", do: "storybook", else: @theme}
+        data-tl-time={@time}
       >
         <Threadline.OperatorSurface.Style.css />
         <Script.js :if={@script} />
@@ -312,7 +314,8 @@ if Code.ensure_loaded?(Phoenix.Component) do
           policy_enabled={@policy_enabled}
           evidence_enabled={@evidence_enabled}
           exports_enabled={@exports_enabled}
-          theme_picker_enabled={@theme_picker_enabled}
+          display_preferences_enabled={@display_preferences_enabled}
+          time={@time}
           static_preview={@static_preview}
           id_prefix={@id_prefix}
           current={@current}

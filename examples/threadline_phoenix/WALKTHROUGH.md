@@ -519,19 +519,19 @@ Answers use only the shipped **`/audit`** operator surface and documented **`mix
 **Do:**
 
 1. Open **`http://localhost:4000/audit/evidence`**
-2. Locate evidence subject **`retention_run`** with subject ref **`walk-retention-offboarded-co`**
+2. Locate evidence subject **`retention_run`** with subject ref **`7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70`**
 3. Confirm summary status / narrative references org Y offboard
 4. Open **`http://localhost:4000/audit`** and filter timeline to org **`offboarded-co`** activity (org slug / meta as available on mounted filters)
 5. Optional CLI parity from `examples/threadline_phoenix/`:
 
    ```bash
    mix threadline.evidence.show --subject retention_run \
-     --subject-ref-json '{"run_id":"walk-retention-offboarded-co"}'
+     --subject-ref-json '{"run_id":"7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"}'
    ```
 
 **Expected outcome:**
 
-- Evidence record **`walk-retention-offboarded-co`** present with **`proven`**-grade retention purge narrative for **`offboarded-co`**
+- Evidence record **`7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70`** present with **`proven`**-grade retention purge narrative for **`offboarded-co`**
 - Org Y scoped timeline on **`/audit`** is **empty** (negative check — no audit rows remain for offboarded org)
 - No contradiction between evidence detail and empty operator timeline
 
@@ -539,7 +539,7 @@ Answers use only the shipped **`/audit`** operator surface and documented **`mix
 
 | Route | Scope | Filters | Drill-down |
 |-------|-------|---------|------------|
-| `/audit/evidence` | Admin | subject `retention_run`, ref `walk-retention-offboarded-co` | evidence detail |
+| `/audit/evidence` | Admin | subject `retention_run`, ref `7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70` | evidence detail |
 | `/audit` | Cross-org admin | org-scoped to `offboarded-co` / org UUID `93cba30e-e2d5-5d95-9c50-7023f4c3eda5` | should return no rows |
 
 **Verify:** Optional — `demo_contract_test.exs` describes `"offboarded-co audit footprint purged with manifest retention evidence"`.
@@ -616,20 +616,20 @@ Document these fields — not full JSON blobs: **`subject`**, **`subject_ref`** 
 **Do:**
 
 1. Open **`http://localhost:4000/audit/evidence`**
-2. Filter or locate subject **`retention_run`** with subject ref **`run_id: walk-retention-offboarded-co`**
+2. Filter or locate subject **`retention_run`** with subject ref **`run_id: 7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70`**
 3. Confirm evidence detail shows org Y offboard narrative
 4. Open **`http://localhost:4000/audit`** and scope to org **`offboarded-co`** — confirm timeline is **empty** (negative check)
 5. CLI parity from **`examples/threadline_phoenix/`**:
 
    ```bash
    mix threadline.evidence.show --subject retention_run \
-     --subject-ref-json '{"run_id":"walk-retention-offboarded-co"}'
+     --subject-ref-json '{"run_id":"7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"}'
    ```
 
 **Expected outcome:**
 
 - **`subject`:** `retention_run`
-- **`subject_ref`:** `run_id` = **`walk-retention-offboarded-co`**; org slug **`offboarded-co`**
+- **`subject_ref`:** `run_id` = **`7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70`**; org slug **`offboarded-co`**
 - **`summary_status`:** **`completed`**
 - **`claim_assessment.status`:** **`proven`** (retention purge narrative matches empty org Y audit footprint)
 - Org Y scoped **`/audit`** timeline remains **empty** — no contradiction with evidence detail
@@ -639,7 +639,7 @@ Document these fields — not full JSON blobs: **`subject`**, **`subject_ref`** 
 | Field | Expected |
 |-------|----------|
 | subject | `retention_run` |
-| subject_ref | `run_id` → `walk-retention-offboarded-co` |
+| subject_ref | `run_id` → `7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70` |
 | summary_status | `completed` |
 | claim_assessment.status | `proven` |
 
@@ -647,7 +647,7 @@ Document these fields — not full JSON blobs: **`subject`**, **`subject_ref`** 
 
 | Route | Scope | Filters | Drill-down |
 |-------|-------|---------|------------|
-| `/audit/evidence` | Admin | subject `retention_run`, ref `walk-retention-offboarded-co` | evidence detail |
+| `/audit/evidence` | Admin | subject `retention_run`, ref `7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70` | evidence detail |
 | `/audit` | Cross-org admin | org `offboarded-co` | should return no rows |
 
 **Verify:** Optional — `demo_contract_test.exs` `"offboarded-co audit footprint purged with manifest retention evidence"`.
@@ -841,7 +841,7 @@ Shared demo password: **`password123456`** (override with `DEMO_SEED_PASSWORD` w
 
 | Subject | Subject ref key | Value | Expected `claim_assessment.status` |
 |---------|-----------------|-------|-----------------------------------|
-| `retention_run` | `run_id` | `walk-retention-offboarded-co` | `proven` |
+| `retention_run` | `run_id` | `7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70` | `proven` |
 | `retention_policy` | `policy` | `walk-demo-retention-policy` | _(policy row — not WALK-04 focus)_ |
 | `redaction_policy` | `policy` | `walk-demo-redaction-policy` | `inferred_posture` |
 | `trigger_coverage` | `snapshot` | `walk-demo-trigger-coverage` | `proven` |

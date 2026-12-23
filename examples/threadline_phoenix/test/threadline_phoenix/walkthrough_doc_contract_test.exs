@@ -10,7 +10,7 @@ defmodule ThreadlinePhoenix.WalkthroughDocContractTest do
     for literal <- [
           "4521",
           "4518",
-          "walk-retention-offboarded-co",
+          "7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70",
           "2026-05-26T14:30:00Z",
           "demo_last_tuesday",
           "demo_epoch",

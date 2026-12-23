@@ -15,6 +15,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.AppShellStory do
         <.operator_screen
           current={:exports}
           id_prefix="shell-full"
+          display_preferences
           coverage_enabled
           policy_enabled
           evidence_enabled

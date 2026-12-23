@@ -295,15 +295,15 @@ test.describe("operator accessibility baseline", () => {
       await page.goto("/audit/coverage");
         await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
       await openOperatorNav(page);
-      const picker = page.getByTestId("operator-nav-group-theme");
+      const picker = page.getByTestId("operator-nav-group-display");
       await picker.getByRole("button", { name: theme, exact: true }).click();
 
       await page.goto("/audit/evidence");
       await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-      const seeded = page.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
+      const seeded = page.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"]') });
       await expect(seeded).toHaveCount(1);
       const reference = (await seeded.locator("code[data-tl-copy]").getAttribute("data-tl-copy"))!;
-      expect(JSON.parse(reference).run_id).toBe("walk-retention-offboarded-co");
+      expect(JSON.parse(reference).run_id).toBe("7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70");
       for (const width of [320, 768, 1280]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto("/audit/coverage?schema=public");
@@ -500,14 +500,14 @@ test.describe("operator accessibility baseline", () => {
 
     await page.goto("/audit");
     await openOperatorNav(page);
-    const themeGroup = page.getByTestId("operator-nav-group-theme");
+    const themeGroup = page.getByTestId("operator-nav-group-display");
     await expect(themeGroup).toBeVisible();
     await expect(themeGroup.locator('form[action="/audit/theme"]')).toBeVisible();
     await expect(themeGroup.locator('input[name="_csrf_token"]')).toHaveCount(1);
 
     const selectedTheme = themeGroup.locator('button[name="theme"][aria-pressed="true"]');
     await expect(selectedTheme).toHaveCount(1);
-    await expect(selectedTheme.locator(".tl-theme-picker__selected")).toContainText("Selected");
+    await expect(selectedTheme.locator(".tl-theme-picker__selected")).toBeVisible();
     for (const theme of ["System", "Light", "Dark"]) {
       const button = themeGroup.getByRole("button", { name: theme, exact: true });
       await expect(button).toBeVisible();
@@ -534,7 +534,7 @@ test.describe("operator accessibility baseline", () => {
   }) => {
     await page.goto("/audit");
 
-    const themeGroup = page.getByTestId("operator-nav-group-theme");
+    const themeGroup = page.getByTestId("operator-nav-group-display");
     await openOperatorNav(page);
     const system = themeGroup.getByRole("button", { name: "System", exact: true });
     if (process.env.THREADLINE_E2E_THEME === "system") {
@@ -607,7 +607,7 @@ test.describe("operator accessibility baseline", () => {
 
     for (const theme of ["light", "dark"]) {
       await openOperatorNav(page);
-      const group = page.getByTestId("operator-nav-group-theme");
+      const group = page.getByTestId("operator-nav-group-display");
       await group.getByRole("button", { name: new RegExp(`^${theme}$`, "i") }).click();
       await expect(page.locator(".threadline-ui")).toHaveAttribute(
         "data-tl-theme",
@@ -803,7 +803,7 @@ test.describe("operator accessibility baseline", () => {
     for (const theme of ["Light", "Dark", "System"] as const) {
       await page.goto("/audit");
       await openOperatorNav(page);
-      const themeGroup = page.getByTestId("operator-nav-group-theme");
+      const themeGroup = page.getByTestId("operator-nav-group-display");
       const themeButton = themeGroup.getByRole("button", { name: theme, exact: true });
       if ((await themeButton.getAttribute("aria-pressed")) !== "true") await themeButton.click();
       await expect(page.locator(".threadline-ui").first()).toHaveAttribute("data-tl-theme", theme.toLowerCase());

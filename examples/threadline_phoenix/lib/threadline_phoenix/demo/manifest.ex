@@ -71,7 +71,7 @@ defmodule ThreadlinePhoenix.Demo.Manifest do
   @hero_delete_number 4518
 
   @correlation_acme_close "walk-acme-4521-close"
-  @evidence_run_offboarded "walk-retention-offboarded-co"
+  @evidence_run_offboarded "7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"
   @evidence_retention_policy_ref %{"policy" => "walk-demo-retention-policy"}
   @evidence_redaction_policy_ref %{"policy" => "walk-demo-redaction-policy"}
   @evidence_trigger_coverage_ref %{"snapshot" => "walk-demo-trigger-coverage"}

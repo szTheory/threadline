@@ -19,7 +19,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
     Route: `route.evidence` at `/audit/evidence`.
 
     Scenario: `scenario.offboarded-co-retention-boundary` uses the seeded
-    `walk-retention-offboarded-co` retention reference.
+    `7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70` retention reference.
 
     The Retention handoff URL carries `subject=retention_run`; it selects the
     subject only. The reviewer chooses the exact Offboarded Co reference in the

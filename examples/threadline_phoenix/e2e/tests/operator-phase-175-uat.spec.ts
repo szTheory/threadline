@@ -52,7 +52,7 @@ test.describe("Phase 175 UAT — runtime theme picker (real user flow)", () => {
     // selected with immediate submit buttons. (ThemeController persists the choice in the
     // session; light/system shell rendering is covered by the desktop-chromium-light lane.)
     const form = await page.evaluate(() => {
-      const f = document.querySelector(".tl-theme-picker__form") as HTMLFormElement | null;
+      const f = document.querySelector(".tl-display-preferences__form") as HTMLFormElement | null;
       if (!f) return null;
       const csrf = f.querySelector('input[name="_csrf_token"]') as HTMLInputElement | null;
       const options = Array.from(
@@ -68,7 +68,7 @@ test.describe("Phase 175 UAT — runtime theme picker (real user flow)", () => {
         hasCsrf: !!csrf && (csrf.value || "").length > 0,
         values: options.map((button) => button.value).sort(),
         selected: selected.map((button) => button.value),
-        selectedLabels: selected.map((button) => button.querySelector(".tl-theme-picker__selected")?.textContent),
+        selectedMarks: selected.map((button) => Boolean(button.querySelector(".tl-theme-picker__selected"))),
         submitTypes: options.map((button) => button.type),
         apply,
       };
@@ -80,7 +80,7 @@ test.describe("Phase 175 UAT — runtime theme picker (real user flow)", () => {
     expect(form!.hasCsrf).toBe(true);
     expect(form!.values).toEqual(["dark", "light", "system"]);
     expect(form!.selected).toEqual([await root(page).getAttribute("data-tl-theme")]);
-    expect(form!.selectedLabels).toEqual([expect.stringContaining("Selected")]);
+    expect(form!.selectedMarks).toEqual([true]);
     expect(form!.submitTypes).toEqual(["submit", "submit", "submit"]);
     expect(form!.apply).toBe(false);
   });

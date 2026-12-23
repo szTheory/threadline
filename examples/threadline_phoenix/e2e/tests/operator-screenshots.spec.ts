@@ -138,7 +138,7 @@ test.describe("operator surface screenshots", () => {
     // actor activity detail surface") well before this round; the page now
     // shows the actor id inside `<UI.ref>`'s truncated-with-full-in-title
     // `.tl-secondary-ref` span (same pattern already used below for the
-    // evidence page's `walk-retention-offboarded-co` ref), not as literal
+    // evidence page's `7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70` ref), not as literal
     // visible text — `getByText` on the un-truncated UUID can never match.
     //
     // WR-09: three restorations over the prior round's replacement.
@@ -168,7 +168,7 @@ test.describe("operator surface screenshots", () => {
 
     await page.goto("/audit/evidence");
     await expect(page.getByTestId("evidence-table").first()).toBeVisible();
-    await expect(page.locator('.tl-secondary-ref[data-tl-copy*="walk-retention-offboarded-co"]')).toBeVisible();
+    await expect(page.locator('.tl-secondary-ref[data-tl-copy*="7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"]')).toBeVisible();
     await capture(page, testInfo, "evidence");
 
     await page.goto("/audit/coverage");

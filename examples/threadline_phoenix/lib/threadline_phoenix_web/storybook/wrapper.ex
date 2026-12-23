@@ -44,6 +44,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Wrapper do
   attr(:static_preview, :boolean, default: true)
   attr(:script, :boolean, default: false)
   attr(:id_prefix, :string, default: "tl")
+  attr(:display_preferences, :boolean, default: false)
+  attr(:time, :string, default: "utc")
   slot(:inner_block, required: true)
 
   def operator_screen(assigns) do
@@ -54,6 +56,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Wrapper do
     >
       <UI.Page.shell
         theme="storybook"
+        header_theme="dark"
         theme_mode="storybook"
         base_path={@base_path}
         current={@current}
@@ -62,7 +65,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Wrapper do
         policy_enabled={@policy_enabled}
         evidence_enabled={@evidence_enabled}
         exports_enabled={@exports_enabled}
-        theme_picker_enabled={false}
+        display_preferences_enabled={@display_preferences}
+        time={@time}
         static_preview={@static_preview}
         script={@script}
         scoped={@scoped}

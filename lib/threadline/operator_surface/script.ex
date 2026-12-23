@@ -40,9 +40,50 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       [
         mutation_binding(),
         timeline_window_binding(),
+        time_display_binding(),
         @interactions
       ]
       |> IO.iodata_to_binary()
+    end
+
+    # The server renders UTC. When the operator chose Local, rewrite each
+    # rendered <time> in their browser zone. Idempotent: the write is skipped
+    # when the text already matches, so the MutationObserver cannot loop.
+    defp time_display_binding do
+      """
+      (function () {
+        if (window.__tlTimeBound) return;
+        window.__tlTimeBound = true;
+
+        var formatter = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+        function localize(root) {
+          if (!root || root.getAttribute("data-tl-time") !== "local") return;
+          root.querySelectorAll("time[datetime]").forEach(function (element) {
+            var date = new Date(element.getAttribute("datetime"));
+            if (isNaN(date.getTime())) return;
+            var next = formatter.format(date);
+            if (element.textContent.trim() !== next) element.textContent = next;
+          });
+        }
+
+        function run() {
+          document.querySelectorAll(".threadline-ui").forEach(localize);
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", run);
+        } else {
+          run();
+        }
+
+        new MutationObserver(run).observe(document.documentElement, {
+          subtree: true,
+          childList: true,
+          characterData: true
+        });
+      })();
+      """
     end
 
     defp timeline_window_binding do
