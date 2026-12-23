@@ -190,6 +190,11 @@
       "label": "evidence-live navigate={@carry_path} inert={@static_preview} class=\"tl-link tl-l"
     },
     {
+      "id": "control.evidence-live.c794863198",
+      "kind": "control",
+      "label": "evidence-live data-tl-copy={@row.subject_ref_json}"
+    },
+    {
       "id": "control.evidence-live.df8f07d057",
       "kind": "control",
       "label": "evidence-live href={action.path} inert={@static_preview}>{action.label}</UI.Acti"

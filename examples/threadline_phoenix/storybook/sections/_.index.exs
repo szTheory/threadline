@@ -13,6 +13,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.SectionsIndex do
   def entry("coverage_verdict"), do: [name: "Coverage readiness", index: 3]
   def entry("audit_changes"), do: [name: "Audit changes", index: 7]
   def entry("cleanup_history"), do: [name: "Cleanup history", index: 10]
-  def entry("saved_evidence"), do: [name: "Saved evidence result", index: 9]
+  def entry("saved_evidence"), do: [name: "Saved result", index: 9]
   def entry("transaction_summary"), do: [name: "Transaction summary", index: 8]
 end

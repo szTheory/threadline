@@ -269,10 +269,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:static_preview, :boolean, default: false)
 
     def saved_evidence(assigns) do
+      assigns = assign(assigns, :identity, record_identity(assigns.row.subject_ref))
+
       ~H"""
       <article class="tl-record-card tl-evidence__record">
         <header class="tl-evidence__record-header">
-          <h3 class="tl-record-card__title tl-evidence__record-title">
+          <p class="tl-evidence__record-status">
             <span class={["tl-chip", Presentation.status_modifier(@row.summary_status)]}>
               {@row.proof_label}
             </span>
@@ -282,17 +284,36 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             >
               {Presentation.status_label(@row.verdict_status)}
             </span>
+            <span :if={@identity.context} class="tl-evidence__record-org">{@identity.context}</span>
+          </p>
+          <h3 :if={@show_reference} class="tl-record-card__title tl-evidence__record-title">
+            <UI.Display.inline_copy
+              value={@row.subject_ref_json}
+              label="Copy reference"
+              hint={@identity.title}
+            >
+              <code
+                class="tl-secondary-ref"
+                data-tl-copy={@row.subject_ref_json}
+                title={@row.subject_ref_json}
+              >
+                {@identity.title || @row.proof_label}
+              </code>
+            </UI.Display.inline_copy>
           </h3>
         </header>
-        <UI.Display.kv class="tl-evidence__facts">
-          <:item key="Recorded">
-            <time datetime={Presentation.exact_time(@row.recorded_at)} title={Presentation.exact_time(@row.recorded_at)}>{Presentation.human_time(@row.recorded_at)}</time>
-          </:item>
-          <:item key="Recorded by">{@row.recorded_provenance}</:item>
-          <:item :if={@show_reference} key="Reference">
-            <UI.Display.ref value={@row.subject_ref} display_value={reference_label(@row.subject_ref)} copy_label="Copy reference" title={@row.subject_ref_json} inline />
-          </:item>
-        </UI.Display.kv>
+        <dl class="tl-evidence__facts">
+          <div>
+            <dt>Recorded</dt>
+            <dd>
+              <time datetime={Presentation.exact_time(@row.recorded_at)} title={Presentation.exact_time(@row.recorded_at)}>{Presentation.human_time(@row.recorded_at)}</time>
+            </dd>
+          </div>
+          <div>
+            <dt>Recorded by</dt>
+            <dd>{@row.recorded_provenance}</dd>
+          </div>
+        </dl>
       </article>
       """
     end
@@ -531,6 +552,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @doc false
     def reference_label(%{"org_slug" => slug}) when is_binary(slug), do: slug
     def reference_label(_ref), do: nil
+
+    # The saved result's own name: the run (or policy) it records, with the
+    # organization as context. Subjects without either fall back to the
+    # reference the copy control already carries.
+    defp record_identity(ref) when is_map(ref) do
+      title = Map.get(ref, "run_id") || Map.get(ref, "policy") || Map.get(ref, "org_slug")
+      org = Map.get(ref, "org_slug")
+
+      %{title: title, context: if(org && org != title, do: org)}
+    end
+
+    defp record_identity(_ref), do: %{title: nil, context: nil}
 
     defp not_found_detail?(request, groups, read_unavailable, form_error) do
       (is_map(request.subject_ref) or not is_nil(form_error)) and groups == [] and

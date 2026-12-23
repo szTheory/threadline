@@ -471,6 +471,19 @@
     {
       "anchors": [
         {
+          "anchor": "data-tl-copy={@row.subject_ref_json}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/evidence_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.evidence-live.c794863198",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "href={action.path} inert={@static_preview}>{action.label}</UI.Actions.link>",
           "kind": "control",
           "occurrence": 1,

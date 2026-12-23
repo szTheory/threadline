@@ -1078,9 +1078,12 @@ test("Evidence keeps selected subject/reference through latest and proof-history
   expect(selectedReference).not.toBeNull();
   expect(JSON.parse(selectedReference!).run_id).toBe("walk-retention-offboarded-co");
 
-  const latestLabels = latestCard.locator(".tl-record-card__title > span");
-  await expect(latestLabels.nth(0)).toHaveText("Completed");
-  await expect(latestLabels).toHaveCount(1);
+  const latestStatus = latestCard.locator(".tl-evidence__record-status .tl-chip");
+  await expect(latestStatus.nth(0)).toHaveText("Completed");
+  await expect(latestStatus).toHaveCount(1);
+  await expect(latestCard.locator(".tl-evidence__record-title")).toContainText(
+    "walk-retention-offboarded-co"
+  );
 
   const historyUrl = new URL("/audit/evidence", page.url());
   historyUrl.searchParams.set("subject", "retention_run");
@@ -1090,7 +1093,7 @@ test("Evidence keeps selected subject/reference through latest and proof-history
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page.getByRole("heading", { name: "All cleanup results", exact: true })).toBeVisible();
   await expect(page.locator(".tl-evidence__selection code.tl-secondary-ref")).toHaveAttribute("data-tl-copy", selectedReference!);
-  const historyLabels = await page.locator(".tl-record-card__title").allTextContents();
+  const historyLabels = await page.locator(".tl-evidence__record-status .tl-chip").allTextContents();
   const normalizedLabels = historyLabels.map((label) => label.replace(/\s+/g, " ").trim());
   expect(normalizedLabels).toEqual(expect.arrayContaining(["Completed", "Running", "Queued"]));
 
