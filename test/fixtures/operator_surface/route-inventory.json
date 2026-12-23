@@ -705,6 +705,11 @@
       "label": "surface-header href={\"#{@base_path}/exports\"} inert={@static_preview} current={@"
     },
     {
+      "id": "control.surface-header.5f2e864a56",
+      "kind": "control",
+      "label": "surface-header action={\"#{@base_path}/theme\"}"
+    },
+    {
       "id": "control.surface-header.6d0a42c30c",
       "kind": "control",
       "label": "surface-header href={timeline_path(@base_path)} inert={@static_preview} aria-lab"
@@ -718,11 +723,6 @@
       "id": "control.surface-header.a8a43631d5",
       "kind": "control",
       "label": "surface-header href={\"#{@base_path}/policy/redaction\"} inert={@static_preview} c"
-    },
-    {
-      "id": "control.surface-header.action.964445b83e",
-      "kind": "control",
-      "label": "surface-header action={\"#{@base_path}/theme\"} method=\"post\" class=\"tl-theme-picker__form\">"
     },
     {
       "id": "control.surface-header.af87efa171",
@@ -1328,6 +1328,11 @@
       "id": "state.operator-route-states.spec.239.008386555a22",
       "kind": "state",
       "label": "Timeline keeps populated query identity while an applied replacement is pending"
+    },
+    {
+      "id": "state.operator-shell-home.13a612e442",
+      "kind": "state",
+      "label": "Local renders browser-zone times and UTC restores the recorded time"
     },
     {
       "id": "state.operator-shell-home.1d31daa972",

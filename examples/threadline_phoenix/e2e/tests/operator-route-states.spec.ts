@@ -1071,18 +1071,18 @@ test("Evidence keeps selected subject/reference through latest and proof-history
 
   const latestCard = page
     .locator(".tl-record-card")
-    .filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
+    .filter({ has: page.locator('code[data-tl-copy*="7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"]') });
   await expect(latestCard).toHaveCount(1);
   const referenceCode = latestCard.locator("code.tl-secondary-ref");
   const selectedReference = await referenceCode.getAttribute("data-tl-copy");
   expect(selectedReference).not.toBeNull();
-  expect(JSON.parse(selectedReference!).run_id).toBe("walk-retention-offboarded-co");
+  expect(JSON.parse(selectedReference!).run_id).toBe("7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70");
 
   const latestStatus = latestCard.locator(".tl-evidence__record-status .tl-chip");
   await expect(latestStatus.nth(0)).toHaveText("Completed");
   await expect(latestStatus).toHaveCount(1);
   await expect(latestCard.locator(".tl-evidence__record-title")).toContainText(
-    "walk-retention-offboarded-co"
+    "7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"
   );
 
   const historyUrl = new URL("/audit/evidence", page.url());
@@ -1147,7 +1147,7 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
   await page.setViewportSize({ width: 320, height: 900 });
 
   const expectedReference = {
-    run_id: "walk-retention-offboarded-co",
+    run_id: "7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70",
     org_slug: "offboarded-co",
     organization_id: "93cba30e-e2d5-5d95-9c50-7023f4c3eda5",
   };
@@ -1181,7 +1181,7 @@ test("Evidence review stays keyboard-operable at 320 CSS pixels in both themes",
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const latestCard = page
       .locator(".tl-record-card")
-      .filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
+      .filter({ has: page.locator('code[data-tl-copy*="7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"]') });
     await expect(latestCard).toHaveCount(1);
     const selectedReference = await latestCard.locator("code.tl-secondary-ref").getAttribute("data-tl-copy");
     expect(selectedReference).not.toBeNull();
@@ -2069,7 +2069,7 @@ test("Phase251 Evidence recorded provenance", async ({ page, browser }) => {
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const main = page.locator("#tl-main");
   await expect(main.locator(".tl-evidence__facts").first()).toBeVisible();
-  const card = main.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
+  const card = main.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"]') });
   await expect(card).toHaveCount(1);
   await expect(card).toContainText("Recorded");
   const selectedReference = await card.locator("code.tl-secondary-ref").getAttribute("data-tl-copy");

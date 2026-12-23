@@ -68,6 +68,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <UI.Page.shell
         theme={@threadline_theme}
+        time={@threadline_time}
         coverage={@threadline_coverage || %{uncovered_count: 0}}
         base_path={@base_path}
         error={@threadline_coverage_error}
@@ -495,7 +496,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       entrypoint = "record_" <> subject
 
       if metadata["writer"] == "threadline" and metadata["entrypoint"] == entrypoint do
-        "Threadline writer via " <> entrypoint
+        "Threadline"
       else
         "Custom or unrecognized recorded metadata (values hidden)."
       end

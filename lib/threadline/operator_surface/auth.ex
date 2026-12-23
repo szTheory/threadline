@@ -84,12 +84,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       session_theme = session["tl_theme"] || session[:tl_theme]
       theme_config = Keyword.get(opts, :theme, :dark)
       theme = (session_theme || theme_config) |> normalize_theme()
+      time = normalize_time(session["tl_time"] || session[:tl_time])
 
       socket =
         socket
         |> maybe_assign_session_user(session)
         |> maybe_assign_session_actor(session)
         |> Phoenix.Component.assign(:threadline_theme, theme)
+        |> Phoenix.Component.assign(:threadline_time, time)
         |> Phoenix.Component.assign(:threadline_repo, repo)
         |> Phoenix.Component.assign(:threadline_schemas, schemas)
         |> Phoenix.Component.assign(:threadline_scope_query_fn, scope_query_fn)
@@ -238,6 +240,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp normalize_theme(theme) when theme in [:light, "light"], do: "light"
     defp normalize_theme(theme) when theme in [:system, "system"], do: "system"
     defp normalize_theme(_theme), do: "dark"
+
+    defp normalize_time(time) when time in [:local, "local"], do: "local"
+    defp normalize_time(_time), do: "utc"
 
     defp assign_exports_enabled(socket, opts) do
       exports_enabled = Keyword.get(opts, :exports, true)

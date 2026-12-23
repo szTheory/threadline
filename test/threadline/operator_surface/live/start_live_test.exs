@@ -540,6 +540,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    test "posted time display values drive subsequent LiveView mounts", %{conn: conn} do
+      for time <- ~w(local utc) do
+        posted_conn =
+          conn
+          |> Plug.Conn.put_req_header("referer", "/audit_system")
+          |> post("/audit_system/theme", %{"time" => time})
+
+        assert redirected_to(posted_conn) == "/audit_system"
+        assert posted_conn.resp_cookies["tl_time"].value == time
+
+        {:ok, _view, html} =
+          live_timeline(posted_conn |> recycle(), "/audit_system/timeline")
+
+        assert html =~ ~s|data-tl-time="#{time}"|
+
+        selected =
+          html
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query("button[name='time'][aria-pressed='true']")
+
+        assert LazyHTML.attribute(selected, "value") == [time]
+      end
+    end
+
+    test "an invalid time display value does not persist", %{conn: conn} do
+      posted_conn =
+        conn
+        |> Plug.Conn.put_req_header("referer", "/audit_system/timeline")
+        |> post("/audit_system/theme", %{"time" => "sidereal"})
+
+      assert redirected_to(posted_conn) == "/audit_system/timeline"
+      refute Map.has_key?(posted_conn.resp_cookies, "tl_time")
+    end
+
     test "runtime theme redirect ignores off-surface referers", %{conn: conn} do
       posted_conn =
         conn

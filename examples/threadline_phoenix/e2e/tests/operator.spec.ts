@@ -55,7 +55,7 @@ test.describe("operator surface (demo fiction)", () => {
     await page.goto("/audit/evidence");
 
     await expect(page.getByText("retention_run").first()).toBeVisible();
-    await expect(page.locator('.tl-secondary-ref[data-tl-copy*="walk-retention-offboarded-co"]')).toBeVisible();
+    await expect(page.locator('.tl-secondary-ref[data-tl-copy*="7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"]')).toBeVisible();
   });
 
   test("ticket_replies row history shows redacted capture", async ({ page }) => {

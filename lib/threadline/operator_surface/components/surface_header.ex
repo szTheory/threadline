@@ -12,7 +12,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:policy_enabled, :boolean, default: false)
     attr(:evidence_enabled, :boolean, default: false)
     attr(:exports_enabled, :boolean, default: false)
-    attr(:theme_picker_enabled, :boolean, default: true)
+    attr(:display_preferences_enabled, :boolean, default: true)
+    attr(:time, :string, default: "utc")
     attr(:static_preview, :boolean, default: false)
     attr(:id_prefix, :string, default: "tl")
     attr(:current, :atom, default: nil)
@@ -92,7 +93,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <.nav_link :if={@policy_enabled} href={"#{@base_path}/policy/retention"} inert={@static_preview} current={@current} page={:retention}>Audit cleanup</.nav_link>
             <.nav_link :if={@exports_enabled} href={"#{@base_path}/exports"} inert={@static_preview} current={@current} page={:exports}>Exports</.nav_link>
           </section>
-          <.theme_picker :if={@theme_picker_enabled} base_path={@base_path} theme={@theme} id_prefix={@id_prefix} />
+          <.display_preferences :if={@display_preferences_enabled} base_path={@base_path} theme={@theme} time={@time} id_prefix={@id_prefix} static_preview={@static_preview} />
         </div>
       </nav>
       """
@@ -100,61 +101,63 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:base_path, :string, required: true)
     attr(:theme, :string, required: true)
+    attr(:time, :string, default: "utc")
     attr(:id_prefix, :string, default: "tl")
+    attr(:static_preview, :boolean, default: false)
 
-    defp theme_picker(assigns) do
+    # Display preferences: theme lane and time display. Two quiet segmented
+    # rows at the foot of the sidebar, one selected each, session-backed.
+    defp display_preferences(assigns) do
       ~H"""
-          <section
-            class="tl-shell-nav__group tl-theme-picker"
-            aria-labelledby={"#{@id_prefix}-shell-nav-theme"}
-            data-testid="operator-nav-group-theme"
-          >
-            <form action={"#{@base_path}/theme"} method="post" class="tl-theme-picker__form">
-              <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
-              <fieldset class="tl-theme-picker__options">
-                <legend id={"#{@id_prefix}-shell-nav-theme"} class="tl-shell-nav__label">Theme</legend>
-                <button
-                  class="tl-theme-picker__option"
-                  type="submit"
-                  name="theme"
-                  value="system"
-                  aria-label="System"
-                  aria-pressed={if(@theme == "system", do: "true", else: "false")}
-                >
-                  <span>System</span>
-                  <span :if={@theme == "system"} class="tl-theme-picker__selected" aria-hidden="true">
-                    <span>✓</span><span>Selected</span>
-                  </span>
-                </button>
-                <button
-                  class="tl-theme-picker__option"
-                  type="submit"
-                  name="theme"
-                  value="light"
-                  aria-label="Light"
-                  aria-pressed={if(@theme == "light", do: "true", else: "false")}
-                >
-                  <span>Light</span>
-                  <span :if={@theme == "light"} class="tl-theme-picker__selected" aria-hidden="true">
-                    <span>✓</span><span>Selected</span>
-                  </span>
-                </button>
-                <button
-                  class="tl-theme-picker__option"
-                  type="submit"
-                  name="theme"
-                  value="dark"
-                  aria-label="Dark"
-                  aria-pressed={if(@theme == "dark", do: "true", else: "false")}
-                >
-                  <span>Dark</span>
-                  <span :if={@theme == "dark"} class="tl-theme-picker__selected" aria-hidden="true">
-                    <span>✓</span><span>Selected</span>
-                  </span>
-                </button>
-              </fieldset>
-            </form>
-          </section>
+      <section
+        class="tl-shell-nav__group tl-display-preferences"
+        aria-labelledby={"#{@id_prefix}-shell-nav-display"}
+        data-testid="operator-nav-group-display"
+      >
+        <h2 id={"#{@id_prefix}-shell-nav-display"} class="tl-shell-nav__label">Display</h2>
+        <form
+          action={"#{@base_path}/theme"}
+          method="post"
+          class="tl-display-preferences__form"
+          inert={@static_preview}
+        >
+          <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+
+          <div class="tl-display-preferences__row">
+            <span id={"#{@id_prefix}-display-theme"} class="tl-display-preferences__label">Theme</span>
+            <div class="tl-theme-picker__options" role="group" aria-labelledby={"#{@id_prefix}-display-theme"}>
+              <button
+                :for={{value, label} <- [{"system", "System"}, {"light", "Light"}, {"dark", "Dark"}]}
+                class="tl-theme-picker__option"
+                type="submit"
+                name="theme"
+                value={value}
+                aria-pressed={if(@theme == value, do: "true", else: "false")}
+              >
+                <span>{label}</span>
+                <span :if={@theme == value} class="tl-theme-picker__selected" aria-hidden="true">✓</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tl-display-preferences__row">
+            <span id={"#{@id_prefix}-display-time"} class="tl-display-preferences__label">Time</span>
+            <div class="tl-theme-picker__options" role="group" aria-labelledby={"#{@id_prefix}-display-time"}>
+              <button
+                :for={{value, label} <- [{"local", "Local"}, {"utc", "UTC"}]}
+                class="tl-theme-picker__option"
+                type="submit"
+                name="time"
+                value={value}
+                aria-pressed={if(@time == value, do: "true", else: "false")}
+              >
+                <span>{label}</span>
+                <span :if={@time == value} class="tl-theme-picker__selected" aria-hidden="true">✓</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
       """
     end
 

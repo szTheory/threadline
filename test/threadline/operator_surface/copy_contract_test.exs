@@ -70,7 +70,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.Test.SourceFamily
 
     @coverage %{uncovered_count: 0, last_checked_at: ~U[2026-06-04 00:00:00Z]}
-    @expected_shell_groups ["Investigate", "Audit readiness", "Results & exports"]
+    @expected_shell_groups ["Investigate", "Audit readiness", "Results & exports", "Display"]
     @allowed_evidence_verdict_terms ["Inferred", "Unsupported"]
     @allowed_proof_contexts []
     @allowed_code_contexts ["code", "advanced details", "error details", "tooltips"]
@@ -128,7 +128,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       html = render_shell()
 
       assert shell_group_labels(html) == @expected_shell_groups
-      assert shell_theme_labels(html) == ["Theme"]
+      assert shell_theme_labels(html) == ["Theme", "Time"]
       assert html =~ ~s|href="/audit/timeline"|
       refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ~s|data-testid="operator-nav-timeline"|
@@ -529,7 +529,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp shell_theme_labels(html) do
-      ~r/<legend[^>]*class="[^"]*\btl-shell-nav__label\b[^"]*"[^>]*>(.*?)<\/legend>/s
+      ~r/<span[^>]*class="[^"]*\btl-display-preferences__label\b[^"]*"[^>]*>(.*?)<\/span>/s
       |> Regex.scan(html)
       |> Enum.map(fn [_, label] -> normalize_text(label) end)
     end

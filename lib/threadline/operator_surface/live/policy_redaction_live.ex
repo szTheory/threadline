@@ -98,6 +98,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <UI.Page.shell
         theme={@threadline_theme}
+        time={@threadline_time}
         coverage={@threadline_coverage || %{uncovered_count: 0}}
         base_path={@base_path}
         error={@threadline_coverage_error}

@@ -13,6 +13,13 @@ if Code.ensure_loaded?(Phoenix.Controller) do
       |> redirect(to: redirect_path(conn))
     end
 
+    def update(conn, %{"time" => time}) when time in ["local", "utc"] do
+      conn
+      |> put_session(:tl_time, time)
+      |> put_resp_cookie("tl_time", time, path: "/")
+      |> redirect(to: redirect_path(conn))
+    end
+
     def update(conn, _params) do
       redirect(conn, to: redirect_path(conn))
     end

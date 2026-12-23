@@ -135,6 +135,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <UI.Page.shell
         theme={@threadline_theme}
+        time={@threadline_time}
         coverage={@threadline_coverage}
         base_path={surface_root(@base_path)}
         error={@threadline_coverage_error}

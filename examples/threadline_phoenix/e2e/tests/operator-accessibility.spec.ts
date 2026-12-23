@@ -300,10 +300,10 @@ test.describe("operator accessibility baseline", () => {
 
       await page.goto("/audit/evidence");
       await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-      const seeded = page.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="walk-retention-offboarded-co"]') });
+      const seeded = page.locator(".tl-record-card").filter({ has: page.locator('code[data-tl-copy*="7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"]') });
       await expect(seeded).toHaveCount(1);
       const reference = (await seeded.locator("code[data-tl-copy]").getAttribute("data-tl-copy"))!;
-      expect(JSON.parse(reference).run_id).toBe("walk-retention-offboarded-co");
+      expect(JSON.parse(reference).run_id).toBe("7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70");
       for (const width of [320, 768, 1280]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto("/audit/coverage?schema=public");

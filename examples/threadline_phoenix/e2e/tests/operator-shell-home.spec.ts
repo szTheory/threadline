@@ -269,7 +269,7 @@ async function expectThemePickerSelected(page: Page, theme: "dark" | "system") {
   const shell = page.getByTestId("operator-nav-shell");
   const selectedOption = shell.locator(`button[name="theme"][value="${theme}"]`);
   await expect(selectedOption).toHaveAttribute("aria-pressed", "true");
-  await expect(selectedOption.locator(".tl-theme-picker__selected")).toContainText("Selected");
+  await expect(selectedOption.locator(".tl-theme-picker__selected")).toContainText("✓");
   const style = await selectedOption.evaluate((element) => {
     const computed = window.getComputedStyle(element);
     return {
@@ -351,5 +351,38 @@ test.describe("Phase 183 shell and Timeline browser perception", () => {
         await expectNoHorizontalOverflow(page);
       });
     }
+  });
+});
+
+test.describe("time display preference", () => {
+  test.use({ timezoneId: "America/New_York" });
+
+  test("Local renders browser-zone times and UTC restores the recorded time", async ({ page }) => {
+    await login(page);
+    await page.goto("/audit/evidence");
+    await expectLiveViewConnected(page);
+
+    const recorded = page.locator("#tl-main time[datetime]").first();
+    await expect(recorded).toContainText("UTC");
+
+    const iso = await recorded.getAttribute("datetime");
+    const expectedLocal = new Intl.DateTimeFormat("en-US", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "America/New_York",
+    }).format(new Date(iso!));
+
+    const toggle = page.locator(".tl-shell-nav__toggle");
+    if (await toggle.isVisible()) await toggle.click();
+    await page.getByRole("button", { name: "Local", exact: true }).click();
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+    await expect(page.locator(".threadline-ui").first()).toHaveAttribute("data-tl-time", "local");
+    await expect(page.locator("#tl-main time[datetime]").first()).toContainText(expectedLocal);
+    await expect(page.locator("#tl-main time[datetime]").first()).not.toContainText("UTC");
+
+    if (await toggle.isVisible()) await toggle.click();
+    await page.getByRole("button", { name: "UTC", exact: true }).click();
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+    await expect(page.locator("#tl-main time[datetime]").first()).toContainText("UTC");
   });
 });
