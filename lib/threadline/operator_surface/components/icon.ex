@@ -30,6 +30,31 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp paths(:calendar), do: ["M4 5h16v16H4z", "M8 3v4", "M16 3v4", "M4 10h16"]
     defp paths(:check), do: ["M20 6 9 17l-5-5"]
     defp paths(:chevron_down), do: ["m6 9 6 6 6-6"]
+    defp paths(:clock), do: ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18", "M12 7v5l3 2"]
+
+    defp paths(:globe),
+      do: [
+        "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18",
+        "M3 12h18",
+        "M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3Z"
+      ]
+
+    defp paths(:monitor), do: ["M3 5h18v11H3z", "M8 20h8", "M12 16v4"]
+    defp paths(:moon), do: ["M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"]
+
+    defp paths(:sun),
+      do: [
+        "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8",
+        "M12 2v2",
+        "M12 20v2",
+        "M4.9 4.9l1.4 1.4",
+        "M17.7 17.7l1.4 1.4",
+        "M2 12h2",
+        "M20 12h2",
+        "M4.9 19.1l1.4-1.4",
+        "M17.7 6.3l1.4-1.4"
+      ]
+
     defp paths(:chevron_right), do: ["m9 6 6 6-6 6"]
 
     defp paths(:cloud_off),

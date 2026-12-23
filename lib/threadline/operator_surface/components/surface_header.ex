@@ -127,14 +127,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <span id={"#{@id_prefix}-display-theme"} class="tl-display-preferences__label">Theme</span>
             <div class="tl-theme-picker__options" role="group" aria-labelledby={"#{@id_prefix}-display-theme"}>
               <button
-                :for={{value, label} <- [{"system", "System"}, {"light", "Light"}, {"dark", "Dark"}]}
+                :for={{value, label, icon} <- [{"system", "System", :monitor}, {"light", "Light", :sun}, {"dark", "Dark", :moon}]}
                 class="tl-theme-picker__option"
                 type="submit"
                 name="theme"
                 value={value}
+                aria-label={label}
+                title={label}
                 aria-pressed={if(@theme == value, do: "true", else: "false")}
               >
-                <span>{label}</span>
+                <Threadline.OperatorSurface.Components.Icon.icon name={icon} class="tl-theme-picker__icon" />
                 <span class="tl-theme-picker__selected" aria-hidden="true"></span>
               </button>
             </div>
@@ -144,14 +146,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <span id={"#{@id_prefix}-display-time"} class="tl-display-preferences__label">Time</span>
             <div class="tl-theme-picker__options" role="group" aria-labelledby={"#{@id_prefix}-display-time"}>
               <button
-                :for={{value, label} <- [{"local", "Local"}, {"utc", "UTC"}]}
+                :for={{value, label, icon} <- [{"local", "Local", :globe}, {"utc", "UTC", :clock}]}
                 class="tl-theme-picker__option"
                 type="submit"
                 name="time"
                 value={value}
+                aria-label={label}
+                title={label}
                 aria-pressed={if(@time == value, do: "true", else: "false")}
               >
-                <span>{label}</span>
+                <Threadline.OperatorSurface.Components.Icon.icon name={icon} class="tl-theme-picker__icon" />
                 <span class="tl-theme-picker__selected" aria-hidden="true"></span>
               </button>
             </div>
