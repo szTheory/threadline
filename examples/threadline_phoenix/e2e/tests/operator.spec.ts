@@ -51,10 +51,11 @@ test.describe("operator surface (demo fiction)", () => {
     );
   });
 
-  test("evidence detail lists retention_run proof", async ({ page }) => {
+  test("evidence detail shows the saved cleanup result", async ({ page }) => {
     await page.goto("/audit/evidence");
 
-    await expect(page.getByText("retention_run").first()).toBeVisible();
+    await expect(page.getByText("Completed").first()).toBeVisible();
+    await expect(page.getByText("Recorded by").first()).toBeVisible();
     await expect(page.locator('.tl-secondary-ref[data-tl-copy*="7d3f9c2a-1b4e-4c8d-9f2a-6e5b8d1c3a70"]')).toBeVisible();
   });
 
