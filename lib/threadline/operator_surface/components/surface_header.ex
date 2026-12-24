@@ -124,8 +124,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
 
           <div class="tl-display-preferences__row">
-            <span id={"#{@id_prefix}-display-theme"} class="tl-display-preferences__label">Theme</span>
-            <div class="tl-theme-picker__options" role="group" aria-labelledby={"#{@id_prefix}-display-theme"}>
+            <div class="tl-theme-picker__options" role="group" aria-label="Theme">
               <button
                 :for={{value, label, icon} <- [{"system", "System", :monitor}, {"light", "Light", :sun}, {"dark", "Dark", :moon}]}
                 class="tl-theme-picker__option"
@@ -137,14 +136,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 aria-pressed={if(@theme == value, do: "true", else: "false")}
               >
                 <Threadline.OperatorSurface.Components.Icon.icon name={icon} class="tl-theme-picker__icon" />
+                <span>{label}</span>
                 <span class="tl-theme-picker__selected" aria-hidden="true"></span>
               </button>
             </div>
           </div>
 
           <div class="tl-display-preferences__row">
-            <span id={"#{@id_prefix}-display-time"} class="tl-display-preferences__label">Time</span>
-            <div class="tl-theme-picker__options" role="group" aria-labelledby={"#{@id_prefix}-display-time"}>
+            <div class="tl-theme-picker__options" role="group" aria-label="Time">
               <button
                 :for={{value, label, icon} <- [{"local", "Local", :globe}, {"utc", "UTC", :clock}]}
                 class="tl-theme-picker__option"
@@ -156,6 +155,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 aria-pressed={if(@time == value, do: "true", else: "false")}
               >
                 <Threadline.OperatorSurface.Components.Icon.icon name={icon} class="tl-theme-picker__icon" />
+                <span>{label}</span>
                 <span class="tl-theme-picker__selected" aria-hidden="true"></span>
               </button>
             </div>

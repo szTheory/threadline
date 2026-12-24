@@ -23,7 +23,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorRedactionInspectionSt
     results. Their source, fixture, and owner references are recorded in
     `e2e/support/operator-journey-inventory.json`.
 
-    ## Inspect the current rules
+    ## Check that the rules are working
 
     1. In **Redaction**, the inspection runs for the host schema as soon as the page opens. If
        your app has more than one schema, choose it under **Host schema**; the inspection re-runs
