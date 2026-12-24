@@ -3140,7 +3140,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            ]
 
     assert flows_index_source =~
-             ~s|def entry("operator_redaction_inspection"), do: [name: "Inspect redaction policy", index: 1]|
+             ~s|def entry("operator_redaction_inspection"), do: [name: "Check redaction is working", index: 1]|
 
     actor_flow_entries =
       flows_index_source

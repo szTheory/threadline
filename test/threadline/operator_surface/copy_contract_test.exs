@@ -128,7 +128,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       html = render_shell()
 
       assert shell_group_labels(html) == @expected_shell_groups
-      assert shell_theme_labels(html) == ["Theme", "Time"]
+      assert shell_theme_labels(html) == ["System", "Light", "Dark", "Local", "UTC"]
       assert html =~ ~s|href="/audit/timeline"|
       refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ~s|data-testid="operator-nav-timeline"|
@@ -529,9 +529,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp shell_theme_labels(html) do
-      ~r/<span[^>]*class="[^"]*\btl-display-preferences__label\b[^"]*"[^>]*>(.*?)<\/span>/s
+      ~r/<button[^>]*class="[^"]*\btl-theme-picker__option\b[^"]*"[^>]*>(.*?)<\/button>/s
       |> Regex.scan(html)
-      |> Enum.map(fn [_, label] -> normalize_text(label) end)
+      |> Enum.map(fn [_, body] -> body |> String.replace(~r/<[^>]+>/, " ") |> normalize_text() end)
     end
 
     defp visible_text(html) do
