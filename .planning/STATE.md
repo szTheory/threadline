@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 milestone: v1.57
 milestone_name: Evidence review
 status: Landed on main
-stopped_at: "2026-12-21. PR #113 squash-merged to main (8e94d9b2) with a BREAKING CHANGE footer raising the support floor to Elixir 1.17 / OTP 27; origin/main CI green. release-please opened PR #114 (2.0.0), not merged. Next milestone: v1.58 Operator catalog consistency."
-last_updated: "2026-12-21T02:50:00.000Z"
-last_activity: 2026-12-21
-last_activity_desc: v1.57 landed on main; browser lane green after clearing the stale-spec backlog; support floor raised
-state_head: b5724ea26fd6ae520cd25e39dc048e624f6b95e5
+stopped_at: "Paused after the v1.58 display-preferences polish (a206bbb27, main green): next is the maintainer's review of the Exports/Transactions/Audit cleanup vignettes and the four flows, plus the identifier-size and 2.0.0 release decisions."
+last_updated: "2026-12-24T15:18:50.045Z"
+last_activity: 2026-12-24
+last_activity_desc: v1.58 operator catalog review loop; saved-result detail view, display preferences, realistic fixtures
+state_head: a206bbb27be9f81d0c2590a642c1417341303407
 progress:
   total_phases: 1
   completed_phases: 1
@@ -123,9 +123,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-09T19:00:39.807Z
+Last session: 2026-12-24T15:18:50.007Z
 
-Stopped at: Resumed 2026-12-09. Storybook restored on port 4100. Evidence first-review feedback is open (see MILESTONE-ARC.md); label and copy change uncommitted. Awaiting further maintainer feedback.
+Stopped at: Paused after the v1.58 display-preferences polish (a206bbb27, main green): next is the maintainer's review of the Exports/Transactions/Audit cleanup vignettes and the four flows, plus the identifier-size and 2.0.0 release decisions.
 
 Resume from the [milestone assessment](threads/2026-12-07-milestone-next-step-v1.57-assessment.md),
 [selection note](research/2026-12-07-evidence-review-milestone-selection.md),
