@@ -683,7 +683,10 @@
 
   .tl-theme-picker__option {
     position: relative;
-    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--tl-control-height-compact);
     min-height: var(--tl-hit-area);
     padding: 0 var(--tl-space-1);
     border: 0;
@@ -703,6 +706,11 @@
   .tl-theme-picker__option[aria-pressed="true"] {
     color: var(--tl-color-text);
     font-weight: var(--tl-weight-strong);
+  }
+
+  .tl-theme-picker__icon {
+    width: 16px;
+    height: 16px;
   }
 
   .tl-theme-picker__selected {

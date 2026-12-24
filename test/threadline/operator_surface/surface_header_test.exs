@@ -153,7 +153,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert button =~ ~s|type="submit"|
         assert button =~ ~r/aria-pressed="(?:true|false)"/
-        assert button =~ ~r/>#{label}<\/span>/
+        assert button =~ ~s|aria-label="#{label}"|
+        assert button =~ ~s|class="tl-icon tl-theme-picker__icon"|
       end
 
       assert Enum.count(theme_buttons, &String.contains?(&1, ~s|aria-pressed="true"|)) == 1
