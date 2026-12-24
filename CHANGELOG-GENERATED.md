@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.0.0](https://github.com/szTheory/threadline/compare/v1.2.0...v2.0.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* **operator-surface:** Elixir 1.15 and OTP 26 are no longer supported; the minimum is Elixir 1.17 / OTP 27.
+
+### Features
+
+* **operator-surface:** Start a cleanup screen, cleanup run provenance and the Admin Storybook catalog ([#113](https://github.com/szTheory/threadline/issues/113)) ([8e94d9b](https://github.com/szTheory/threadline/commit/8e94d9b2c03eca5ec95839971cd98e81035b8f1b))
+* **operator-ui:** let page content breathe and simplify the schema control ([#119](https://github.com/szTheory/threadline/issues/119)) ([e49a52b](https://github.com/szTheory/threadline/commit/e49a52b4ee36bef797ee15740a2a939c3c1631d8))
+* **results:** make a saved result a detail view ([#120](https://github.com/szTheory/threadline/issues/120)) ([99b085c](https://github.com/szTheory/threadline/commit/99b085cf086716c50bb56bade9eaaa454f97c86c))
+* **shell:** label the display choices and name the redaction job honestly ([#123](https://github.com/szTheory/threadline/issues/123)) ([a206bbb](https://github.com/szTheory/threadline/commit/a206bbb27be9f81d0c2590a642c1417341303407))
+* **shell:** quiet display preferences + realistic fixture data ([#121](https://github.com/szTheory/threadline/issues/121)) ([bba8cf1](https://github.com/szTheory/threadline/commit/bba8cf1d81b3e5d225d4c3edaa874cd894ccf362))
+* **storybook:** v1.58 catalog states — harness, Results, and screen vignettes ([#116](https://github.com/szTheory/threadline/issues/116)) ([43a1ac8](https://github.com/szTheory/threadline/commit/43a1ac81d77a68082416693dbbd75568c7526259))
+
+
+### Bug Fixes
+
+* **storybook:** drop the static-preview note and Apply tooltip ([#117](https://github.com/szTheory/threadline/issues/117)) ([d554c78](https://github.com/szTheory/threadline/commit/d554c78c11fde0ba85e090b1daaeb2fc89d3abe6))
+
 ## [1.2.0](https://github.com/szTheory/threadline/compare/v1.1.0...v1.2.0) (2026-11-14)
 
 

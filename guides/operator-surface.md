@@ -38,7 +38,7 @@ auth, and screen contract.
 def deps do
   [
     # ...
-    {:threadline, "~> 1.2.0"}
+    {:threadline, "~> 2.0.0"}
   ]
 end
 ```
