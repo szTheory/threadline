@@ -1,0 +1,68 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-12-28T17:00:51.783Z",
+  "session_id": "01a2a8af-6f0f-7882-8813-2366741c78a4",
+  "role": null,
+  "role_id": null,
+  "phase": null,
+  "phase_name": null,
+  "phase_dir": null,
+  "plan": null,
+  "task": 0,
+  "total_tasks": 0,
+  "status": "paused",
+  "completed_tasks": [
+    {
+      "id": 1,
+      "name": "Verified ten Storybook routes and diagnosed the release CI failure",
+      "status": "done"
+    }
+  ],
+  "remaining_tasks": [
+    {
+      "id": 2,
+      "name": "Capture v1.58 review feedback and title size preference",
+      "status": "not_started"
+    },
+    {
+      "id": 3,
+      "name": "Resolve release guide coverage and verify CI before publication",
+      "status": "not_started"
+    }
+  ],
+  "blockers": [
+    {
+      "description": "PR #114 failed the upgrade guide contract for 1.2.x → 2.0.x. Check actual upgrade coverage, correct guides/upgrade-path.md and rerun required CI before release.",
+      "type": "technical"
+    },
+    {
+      "description": "Publication requires explicit authorization",
+      "type": "human_action"
+    }
+  ],
+  "async_jobs": [],
+  "human_actions_pending": [
+    {
+      "action": "Review screens and flows",
+      "context": "Design steering including the saved-result ID size",
+      "blocking": true
+    },
+    {
+      "action": "Authorize publication separately",
+      "context": "Release 2.0.0",
+      "blocking": true
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Recommend keeping 28px pending feedback",
+      "rationale": "Matches the shared title token",
+      "phase": null
+    }
+  ],
+  "uncommitted_files": [
+    " M .planning/STATE.md"
+  ],
+  "next_action": "Check for design feedback and verify the live review links. Keep publication on hold until CI passes and the maintainer explicitly authorizes it.",
+  "context_notes": "Only the resume note was pending before this checkpoint. See .planning/.continue-here.md for review links. Phase 255 has an archived v1.49 summary. No active phase."
+}

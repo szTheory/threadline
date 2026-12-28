@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 milestone: v1.57
 milestone_name: Evidence review
 status: Landed on main
-stopped_at: "Paused after the v1.58 display-preferences polish (a206bbb27, main green): next is the maintainer's review of the Exports/Transactions/Audit cleanup vignettes and the four flows, plus the identifier-size and 2.0.0 release decisions."
-last_updated: "2026-12-24T15:18:50.045Z"
+stopped_at: "Paused at v1.58 design review. Await feedback and resolve PR #114 upgrade guide CI before authorized publication."
+last_updated: "2026-12-28T17:00:52.387Z"
 last_activity: 2026-12-24
 last_activity_desc: v1.58 operator catalog review loop; saved-result detail view, display preferences, realistic fixtures
-state_head: a206bbb27be9f81d0c2590a642c1417341303407
+state_head: 34de1acad64ece9bbb1d9e3c7a50e23d51b4284f
 progress:
   total_phases: 1
   completed_phases: 1
@@ -123,13 +123,13 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-24T15:18:50.007Z
+Last session: 2026-12-28T17:00:52.350Z
 
-Stopped at: Paused after the v1.58 display-preferences polish (a206bbb27, main green): next is the maintainer's review of the Exports/Transactions/Audit cleanup vignettes and the four flows, plus the identifier-size and 2.0.0 release decisions.
+Stopped at: Paused at v1.58 design review. Await feedback and resolve PR #114 upgrade guide CI before authorized publication.
 
-Resume from the [milestone assessment](threads/2026-12-07-milestone-next-step-v1.57-assessment.md),
-[selection note](research/2026-12-07-evidence-review-milestone-selection.md),
-and [primary-source research](research/2026-12-07-evidence-review-primary-sources.md).
+Resume file: [.continue-here.md](.continue-here.md)
+
+Release PR #114 requires explicit publishing authorization. Its 2.0.0 upgrade-path documentation contract failed CI.
 
 ## Next Actor
 
