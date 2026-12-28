@@ -21,8 +21,8 @@ Choose the route that matches the change:
 **Requirements:**
 
 - Elixir 1.17+ (the CI current lane runs 1.17.3, pinned in `.tool-versions`)
-- OTP 26+ (the CI current lane runs OTP 27.3.4.15, pinned in `.tool-versions`)
-- PostgreSQL 14+ (PostgreSQL 16 recommended; matches CI and `docker-compose.yml`)
+- OTP 27+ (the CI current lane runs OTP 27.3.4.15, pinned in `.tool-versions`)
+- PostgreSQL 15+ (PostgreSQL 16 recommended; matches CI and `docker-compose.yml`)
 - Node.js 22 — only for the browser end-to-end lane, which is the last step of
   the full verification gate described under Running tests below. Everything
   else, including the whole library test suite, runs without it.
