@@ -21,23 +21,27 @@
 
 ## Unreleased — highlights
 
-Audit cleanup in Threadline Admin has its own **Start a cleanup** screen, records
-who started each cleanup and how far back it reached, and says what to do after a
-failed cleanup. The capture layer and supported dependency ranges are unchanged.
+This release raises the minimum to Elixir 1.17 and OTP 27. In Threadline Admin,
+Audit cleanup gets its own **Start a cleanup** screen, records who started each
+cleanup and how far back it reached, and says what to do after a failed cleanup.
+The capture layer and Phoenix dependency ranges are unchanged.
 
 ### Breaking changes
 
-None to the supported capture, semantics or public mount APIs. Cleanup history
-now reads three columns that existing installs do not have yet; see the required
-action.
+- **Elixir 1.15 and OTP 26 are no longer supported.** The minimum is Elixir 1.17
+  and OTP 27. This applies to capture-only adopters too.
+
+No capture, semantics or public mount API changed.
 
 ### Required action
 
+- On Elixir 1.15 or 1.16, or on OTP 26, upgrade your toolchain before upgrading
+  Threadline.
 - Installs that already have the cleanup history table: run
   `mix threadline.gen.retention_run_provenance`, then `mix ecto.migrate`, before
   deploying. The migration is additive and safe to repeat. New installs get it
-  from `mix threadline.install`. Until the columns exist, reading cleanup history
-  fails. See the
+  from `mix threadline.install`. Until the three new columns exist, reading and
+  recording cleanup history fails. See the
   [upgrade guidance](guides/upgrade-path.md#current-unreleased-admin-changes).
 
 ### Changed
@@ -47,9 +51,15 @@ action.
   mounted Admin router); confirming returns to the history.
 - A failed newest cleanup shows when the next one runs and offers **Run cleanup
   again**; a failed row shows how many rows it deleted before it stopped.
-- Evidence for a cleanup keeps Audit cleanup selected in the sidebar and adds a
-  breadcrumb back. Evidence pages show recording details inline instead of
-  behind a disclosure.
+- **Evidence** is now labelled **Results** in the Admin navigation (**Cleanup
+  results** inside Audit cleanup). The `/evidence` route, modules and CLI keep
+  their names.
+- A saved result is laid out as a detail view, with its recording details shown
+  inline.
+- The sidebar has a new **Time** setting (Local or UTC) beside the theme choice.
+  UTC is the default.
+- The Redaction schema choice applies as soon as you select it, and the separate
+  refresh button is gone: reload the page to check again.
 
 ## [1.2.0] - 2026-11-14
 
