@@ -21,6 +21,10 @@
 
 ## Unreleased — highlights
 
+_Nothing yet for the next release._
+
+## [2.0.0] - 2026-12-28
+
 This release raises the minimum to Elixir 1.17 and OTP 27. In Threadline Admin,
 Audit cleanup gets its own **Start a cleanup** screen, records who started each
 cleanup and how far back it reached, and says what to do after a failed cleanup.
