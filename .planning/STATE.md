@@ -5,17 +5,17 @@ milestone_name: Full operator coverage
 current_phase: 272
 current_phase_name: Coverage Gaps Lead to Their Fix
 status: executing
-stopped_at: Completed 272-01-PLAN.md
-last_updated: "2026-12-29T18:34:38.574Z"
+stopped_at: Completed 272-02-PLAN.md
+last_updated: "2026-12-29T20:05:29.181Z"
 last_activity: 2026-12-29
 last_activity_desc: Phase 271 complete, transitioned to Phase 272
-state_head: 81d98317c82e8d4f891b595f08e605bbeaf4f55c
+state_head: 89fd1a60469b49f44b9d447c7a233e23ccf86983
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 7
-  completed_plans: 5
-  percent: 19
+  completed_plans: 6
+  percent: 24
 closeout_type: override_closeout
 ---
 
@@ -31,11 +31,11 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 272 of 277 (Coverage Gaps Lead to Their Fix)
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Executing Phase 272
 Last activity: 2026-12-29 — Phase 271 complete, transitioned to Phase 272
 
-Progress: [██░░░░░░░░] 19%
+Progress: [██░░░░░░░░] 24%
 
 
 ## Performance Metrics
@@ -57,6 +57,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 271 P03 | 20min | 2 tasks | 9 files |
 | Phase 271 P04 | 160min | 3 tasks | 29 files |
 | Phase 272 P01 | 35min | 3 tasks | 23 files |
+| Phase 272 P02 | 90min | 3 tasks | 30 files |
 
 ## Accumulated Context
 
@@ -94,6 +95,8 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 271]: Row history on a transaction is a patch link; href beside phx-click JS.patch also reloaded the page
 - [Phase 271]: Below 360px the header narrows the brand lockup to 104px so the approved coverage result stays on one row
 - [Phase 272]: Remediation builds each Coverage row's causes and runnable text from finding codes and details; Health.FixCommand alone decides when a mix command is offered
+- [Phase 272]: Verdict entries carry the table facts, so Coverage row remediation stays a pure function
+- [Phase 272]: A partitioned table has no View activity link, because its changes are recorded under the partition names
 
 ### Pending Todos
 
@@ -142,9 +145,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-29T18:34:38.394Z
+Last session: 2026-12-29T20:05:27.835Z
 
-Stopped at: Completed 272-01-PLAN.md
+Stopped at: Completed 272-02-PLAN.md
 
 Resume file: None
 
