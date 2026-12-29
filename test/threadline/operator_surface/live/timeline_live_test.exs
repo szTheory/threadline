@@ -308,6 +308,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     use Threadline.OperatorSurfaceCase,
       endpoint: Threadline.OperatorSurface.TimelineLiveTest.Endpoint
 
+    alias Threadline.Capture.TriggerSQL
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.Semantics.ActorRef
     alias Threadline.Semantics.AuditAction
@@ -1735,7 +1736,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       on_exit(fn -> Repo.query!(drop) end)
 
       Repo.query!("CREATE TABLE public.#{table} (id bigserial PRIMARY KEY)")
-      Repo.query!(Threadline.Capture.TriggerSQL.create_trigger(table))
+      Repo.query!(TriggerSQL.create_trigger(table))
     end
 
     defp poll!(view) do
