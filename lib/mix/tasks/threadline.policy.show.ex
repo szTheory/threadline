@@ -23,10 +23,11 @@ defmodule Mix.Tasks.Threadline.Policy.Show do
     * `drift_detected`
     * `could_not_introspect`
 
-  `--schema=NAME` selects the host schema whose redaction drift should be
-  inspected. NAME must be a PostgreSQL identifier (letters, digits and
-  underscores, at most 63 bytes) and an existing non-system schema, matched
-  exactly. It does not change Threadline's configured storage schema.
+  `--schema=NAME` validates NAME at the edge (identifier rule + `pg_namespace`
+  lookup) and selects the host schema whose redaction drift should be inspected.
+  NAME must be a PostgreSQL identifier (letters, digits and underscores, at most
+  63 bytes) and an existing non-system schema, matched exactly. It does not
+  change Threadline's configured storage schema.
   """
 
   use Mix.Task
