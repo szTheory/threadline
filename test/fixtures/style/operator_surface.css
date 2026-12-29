@@ -544,11 +544,27 @@
     }
   }
 
+  /* The coverage chip is a flex row in which only the schema name may
+     truncate. The gap moves to the status dot so none opens before the colon. */
   .tl-topbar__status .tl-chip {
     max-width: 100%;
+    min-width: 0;
+    gap: 0;
+    white-space: nowrap;
+  }
+
+  .tl-topbar__status .tl-chip::before {
+    margin-inline-end: var(--tl-space-1);
+  }
+
+  .tl-topbar__coverage-schema {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+  }
+
+  .tl-topbar__coverage-result {
+    flex: 0 0 auto;
   }
 
   .tl-topbar__status {
@@ -559,12 +575,6 @@
     gap: var(--tl-space-2);
     min-width: 0;
     white-space: nowrap;
-  }
-
-  .tl-topbar__stale {
-    color: var(--tl-color-muted);
-    font-size: var(--tl-font-size-xs);
-    font-variant-numeric: tabular-nums;
   }
 
   .tl-topbar__scope {
@@ -6307,7 +6317,7 @@
       flex-basis: auto;
     }
 
-    .tl-topbar__status .tl-chip {
+    .tl-topbar__coverage-schema {
       max-width: min(32ch, 32vw);
     }
 

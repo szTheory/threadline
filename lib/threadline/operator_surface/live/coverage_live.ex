@@ -141,26 +141,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <%= if @form_error do %>
               <.invalid_schema form_error={@form_error} base_path={@base_path} public?={@public_schema?} />
             <% else %>
-              <%= if unavailable_selected_schema?(@coverage_for_schema) do %>
-                <UI.Display.alert variant="error" data-testid="coverage-unavailable">
-                  Coverage could not be read for schema <%= @schema_param %>. Retry the inspection. No coverage result is confirmed.
-                </UI.Display.alert>
-              <% else %>
-                <%= if stale_selected_schema?(@coverage_for_schema) do %>
-                  <UI.Display.alert variant="warning">
-                    Showing last successful inspection from <%= last_label(@coverage_for_schema.last_checked_at) %>. The current refresh failed; these rows may be stale.
-                  </UI.Display.alert>
-                <% end %>
+              <Components.coverage_alert snapshot={@coverage_for_schema} schema={@schema_param} />
 
-                <Components.coverage_verdict snapshot={@coverage_for_schema} schema={@schema_param} />
+              <Components.coverage_verdict
+                :if={Components.result?(@coverage_for_schema)}
+                snapshot={@coverage_for_schema}
+                schema={@schema_param}
+              />
 
-                <.coverage_table
-                  :if={not Components.empty_snapshot?(@coverage_for_schema)}
-                  coverage_for_schema={@coverage_for_schema}
-                  schema_param={@schema_param}
-                  base_path={@base_path}
-                />
-              <% end %>
+              <.coverage_table
+                :if={Components.result?(@coverage_for_schema) and not Components.empty_snapshot?(@coverage_for_schema)}
+                coverage_for_schema={@coverage_for_schema}
+                schema_param={@schema_param}
+                base_path={@base_path}
+              />
             <% end %>
           <% else %>
             <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
@@ -184,7 +178,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               </:lede>
               <:meta>
                 Schema: <%= @schema_param %>
-                <%= if is_nil(@form_error) and @coverage_for_schema.last_checked_at do %>
+                <%= if is_nil(@form_error) and is_nil(@coverage_for_schema.error) and @coverage_for_schema.last_checked_at do %>
                   (<%= Presentation.checked_label(@coverage_for_schema.last_checked_at) %>)
                 <% end %>
               </:meta>
@@ -431,25 +425,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> CoverageSchemas.available()
     end
 
-    defp last_label(%DateTime{} = ts), do: Presentation.human_time(ts)
-    defp last_label(_), do: "never"
-
     defp coverage_path(base_path, schema) do
       "#{base_path}/coverage?#{URI.encode_query(%{"schema" => schema})}"
     end
-
-    defp stale_selected_schema?(%Snapshot{error: error}) when is_binary(error) do
-      String.trim(error) != ""
-    end
-
-    defp stale_selected_schema?(_), do: false
-
-    defp unavailable_selected_schema?(%Snapshot{error: error, last_checked_at: nil})
-         when is_binary(error) do
-      String.trim(error) != ""
-    end
-
-    defp unavailable_selected_schema?(_), do: false
 
     defp source_for(table) do
       if table in @baseline, do: "baseline", else: "config"

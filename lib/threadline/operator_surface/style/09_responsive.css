@@ -318,7 +318,7 @@
       flex-basis: auto;
     }
 
-    .tl-topbar__status .tl-chip {
+    .tl-topbar__coverage-schema {
       max-width: min(32ch, 32vw);
     }
 

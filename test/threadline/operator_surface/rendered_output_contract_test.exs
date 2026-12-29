@@ -174,6 +174,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # The v1.57 design review consolidated the Results states, reworked the Audit
     # cleanup controls and the shared toolbar, and rebuilt the row-history drawer.
     # Keep the historical maps above intact and pin the reviewed current structures.
+    # The header coverage chip then split into a schema span and a result span, so
+    # only the shell pin moved, by two elements.
     @current_candidate_receipts %{
       "evidence.carry_to_exports" => %{
         elements: 1,
@@ -188,8 +190,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         sha256: "fa2c330cbfad18ee9b8e261422223f4c1f361dd80b22a791b55d6add16218592"
       },
       "row_history.shell" => %{
-        elements: 214,
-        sha256: "72d43a1b3ed5b908ddd286e67636e8ab098379f28c8f3a807578b0477cfae841"
+        elements: 216,
+        sha256: "5d857994b740c1a350fdb9e2901bef7fb4b736e899eb069eb2d05d460895a1e1"
       },
       "timeline.carry_to_exports" => %{
         elements: 4,
@@ -805,12 +807,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           csrf_input? =
             tag == "input" and List.keyfind(attributes, "name", 0) == {"name", "_csrf_token"}
 
+          coverage_chip? =
+            List.keyfind(attributes, "data-testid", 0) == {"data-testid", "coverage-status"}
+
           normalized_attributes =
             attributes
             |> Enum.reject(fn {name, _value} -> name in @planning_attributes end)
             |> Enum.map(fn
               {"value", _value} when csrf_input? -> {"value", "<csrf-token>"}
               {"class", value} -> {"class", normalize_class(value)}
+              {"title", value} when coverage_chip? -> {"title", normalize_checked_time(value)}
               attribute -> attribute
             end)
             |> Enum.sort()
@@ -836,6 +842,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       Enum.reduce(nodes, 0, fn {_tag, _attributes, children}, count ->
         count + 1 + count_elements(children)
       end)
+    end
+
+    # The coverage chip title carries when the schema was checked. Only that clock
+    # value is replaced, so the rest of the title stays part of the receipt.
+    defp normalize_checked_time(title) do
+      String.replace(
+        title,
+        ~r/(Today|[A-Z][a-z]{2} \d{1,2}(, \d{4})?), \d{1,2}:\d{2} [AP]M UTC/,
+        "<checked-at>"
+      )
     end
 
     defp normalize_class(value) do
