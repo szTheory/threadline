@@ -5,6 +5,9 @@ defmodule Mix.Tasks.Threadline.Health.Coverage do
   Shows trigger coverage as reported by `Threadline.Health.trigger_coverage/1`,
   with a three-section table (default) or JSON output (`--json`).
 
+  "Covered" here means an enabled capture trigger exists; the `FINDINGS` section
+  says whether that table records correctly.
+
   Viewer by default (exits 0); `--strict` turns `:error`-severity findings into exit 1.
   Uncovered tables never fail `--strict`; use `mix threadline.verify_coverage` for the positive-list gate.
 
@@ -73,11 +76,12 @@ defmodule Mix.Tasks.Threadline.Health.Coverage do
 
   A schema is reportable when it is not `information_schema`, not a `pg_%`
   system schema, and not itself a member of a PostgreSQL extension (for
-  example a schema attached with `ALTER EXTENSION ... ADD SCHEMA`) — the
-  storage schema stays included. A schema with zero reportable tables and
-  zero findings is omitted from the output entirely; a schema is still
-  reported if it has findings but no reportable tables, so a finding never
-  disappears.
+  example a schema attached with `ALTER EXTENSION ... ADD SCHEMA`).
+  Threadline's own tables in the storage schema are not reportable tables, so
+  a dedicated storage schema appears only if it has findings. A schema with
+  zero reportable tables and zero findings is omitted from the output
+  entirely; a schema is still reported if it has findings but no reportable
+  tables, so a finding never disappears.
 
   Default (table) output gains a leading `SCHEMA` column on the main table,
   then a per-schema rollup (`SCHEMA COVERED UNCOVERED EXPECTED FINDINGS`),

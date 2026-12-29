@@ -17,11 +17,29 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
       mix threadline.verify_coverage
       mix threadline.verify_coverage --schema=NAME
 
-  Prints a `TABLE` / `STATUS` report to stdout, then a line containing `summary:`
-  with counts. Exits with status **1** if any expected table is missing or
-  uncovered, or if `Threadline.Health.trigger_findings/1` reports an `:error`
-  finding for an expected table; exits **0** when all expected tables are
-  covered and no expected table has an error finding.
+  Prints a `TABLE` / `STATUS` report for the expected tables to stdout. STATUS is
+  one of:
+
+  - `covered` - the table has an enabled capture trigger and no error finding.
+  - `needs_fix` - a finding says the table is not recorded correctly. A partition
+    of a faulty partitioned table is `needs_fix` too.
+  - `uncovered` - the table has no capture trigger.
+  - `expected` - the table has no capture trigger and is also an expected gap
+    (`expected_uncovered_tables`). The task prints a note, because the two
+    config keys contradict each other.
+  - `missing` - the schema has no table with that name.
+
+  A `summary:` line counts the expected tables that are `covered`. A `result:`
+  line then states the result for the whole schema, the same one the Coverage
+  page shows: `Ready`, `Not ready` or `No tables found`, with the number of
+  tables in each state.
+
+  ## Exit status
+
+  Exits with status **1** if any expected table is `missing`, `uncovered` or
+  `needs_fix`, or if the schema cannot be inspected ("couldn't check"). Exits
+  **0** otherwise. Tables not in `:expected_tables` never fail the task: when
+  they are the reason the result is `Not ready`, they are named as not gated.
 
   Table names in output are public-schema metadata only (same scope as `Health`).
 
@@ -71,17 +89,15 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
     _ = load_capture_config!()
 
     verdict = inspect_schema!(repo, schema)
-    needs_fix = Verdict.tables(verdict, :needs_fix)
-    violations = CoveragePolicy.violations(verdict.coverage, expected)
-    counts = CoveragePolicy.summary_counts(verdict.coverage, expected)
+    rows = expected_rows(verdict, expected)
     partition = CoveragePolicy.partition_findings(verdict.findings, expected)
+    failed? = violated(rows) > 0 or partition.gated != []
 
-    print_report(expected, verdict.coverage, needs_fix, counts)
+    print_report(rows, verdict)
+    unless failed?, do: print_not_gated_tables(verdict, expected)
     print_findings(partition)
 
-    if violations != [] or partition.gated != [] or Enum.any?(expected, &(&1 in needs_fix)) do
-      exit({:shutdown, 1})
-    end
+    if failed?, do: exit({:shutdown, 1})
   end
 
   defp inspect_schema!(repo, schema) do
@@ -191,16 +207,27 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
     )
   end
 
-  defp print_report(expected, coverage, needs_fix, counts) do
-    by_table = Map.new(coverage, fn {st, name} -> {name, st} end)
+  # One `{table, status}` per expected table, sorted by name.
+  defp expected_rows(verdict, expected) do
+    states = Map.new(verdict.tables, &{&1.table, &1.state})
 
-    rows =
-      expected
-      |> Enum.uniq()
-      |> Enum.sort()
-      |> Enum.map(&{&1, table_status(&1, by_table, needs_fix)})
+    expected
+    |> Enum.uniq()
+    |> Enum.sort()
+    |> Enum.map(&{&1, row_status(Map.get(states, &1))})
+  end
 
-    table_w = max(5, rows |> Enum.map(&byte_size(elem(&1, 0))) |> Enum.max(fn -> 5 end))
+  defp row_status(nil), do: "missing"
+  defp row_status(:needs_fix), do: "needs_fix"
+  defp row_status(:covered), do: "covered"
+  defp row_status(:expected_gap), do: "expected"
+  defp row_status(:not_covered), do: "uncovered"
+
+  defp violated(rows),
+    do: Enum.count(rows, fn {_table, status} -> status in ~w(missing uncovered needs_fix) end)
+
+  defp print_report(rows, verdict) do
+    table_w = rows |> Enum.map(&byte_size(elem(&1, 0))) |> Enum.max(fn -> 0 end)
     table_w = max(table_w, byte_size("TABLE"))
 
     header = String.pad_trailing("TABLE", table_w) <> "  STATUS"
@@ -209,22 +236,57 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
     Mix.shell().info(header)
     Mix.shell().info(rule)
 
-    for {t, st} <- rows do
-      Mix.shell().info(String.pad_trailing(t, table_w) <> "  " <> st)
+    for {table, status} <- rows do
+      Mix.shell().info(String.pad_trailing(table, table_w) <> "  " <> status)
     end
 
+    print_contradictions(rows, verdict)
+
+    covered = Enum.count(rows, &match?({_table, "covered"}, &1))
+
     Mix.shell().info(
-      "summary: #{counts.covered}/#{counts.expected} expected tables covered (#{counts.violated} violated)"
+      "summary: #{covered}/#{length(rows)} expected tables covered (#{violated(rows)} violated)"
     )
+
+    Mix.shell().info(result_line(verdict))
   end
 
-  defp table_status(table, by_table, needs_fix) do
-    if table in needs_fix, do: "needs_fix", else: coverage_status(Map.fetch(by_table, table))
+  # A table both expected to be audited and expected to be a gap. An error
+  # finding can still make it needs_fix, so this reads the coverage entry.
+  defp print_contradictions(rows, verdict) do
+    gaps = for {:expected_uncovered, table} <- verdict.coverage, into: MapSet.new(), do: table
+
+    for {table, _status} <- rows, MapSet.member?(gaps, table) do
+      Mix.shell().info(
+        "note: #{table} is in :expected_tables and in expected_uncovered_tables; " <>
+          "remove it from one."
+      )
+    end
   end
 
-  defp coverage_status({:ok, :covered}), do: "covered"
-  defp coverage_status({:ok, :uncovered}), do: "uncovered"
-  defp coverage_status(:error), do: "missing"
+  defp result_line(%Verdict{} = verdict) do
+    "result: #{result_name(verdict.status)} (" <>
+      "#{Verdict.count(verdict, :covered)} covered, " <>
+      "#{Verdict.count(verdict, :needs_fix)} needs_fix, " <>
+      "#{Verdict.count(verdict, :not_covered)} uncovered, " <>
+      "#{Verdict.count(verdict, :expected_gap)} expected)"
+  end
+
+  defp result_name(:ready), do: "Ready"
+  defp result_name(:not_ready), do: "Not ready"
+  defp result_name(:empty), do: "No tables found"
+
+  # Printed only when the task passes: whatever keeps the schema Not ready is
+  # then in tables the host never listed.
+  defp print_not_gated_tables(%Verdict{status: :not_ready} = verdict, expected) do
+    blocking =
+      Verdict.tables(verdict, :needs_fix) ++ Verdict.tables(verdict, :not_covered)
+
+    names = Enum.sort(blocking -- expected)
+    Mix.shell().info("not gated (not in :expected_tables): " <> Enum.join(names, ", "))
+  end
+
+  defp print_not_gated_tables(_verdict, _expected), do: :ok
 
   defp print_findings(%{gated: gated, not_gated: not_gated, warnings: warnings}) do
     Mix.shell().info("")
