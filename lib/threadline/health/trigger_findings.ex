@@ -23,12 +23,13 @@ defmodule Threadline.Health.TriggerFindings do
 
   @doc false
   # One catalog pass returning {findings for the requested schemas, findings for
-  # every schema, partition findings keyed by each ancestor}. A partition can
-  # inherit a finding from a parent in another schema, and a parent records
-  # wrongly when a partition below it does. Telemetry counts the first list, and
-  # fires once.
+  # every schema, partition findings keyed by each ancestor, triggers partitions
+  # declare keyed by each ancestor}. A partition can inherit a finding from a
+  # parent in another schema, and a parent records wrongly when a partition
+  # below it does. Telemetry counts the first list, and fires once.
   @spec run_with_all(keyword()) ::
-          {[Finding.t()], [Finding.t()], %{{String.t(), String.t()} => [Finding.t()]}}
+          {[Finding.t()], [Finding.t()], %{{String.t(), String.t()} => [Finding.t()]},
+           %{{String.t(), String.t()} => [map()]}}
   def run_with_all(opts) do
     repo = Keyword.fetch!(opts, :repo)
     requested_schemas = normalize_schema(opts)
@@ -68,7 +69,7 @@ defmodule Threadline.Health.TriggerFindings do
 
     emit_telemetry(findings)
 
-    {findings, all_findings, by_ancestor(below)}
+    {findings, all_findings, by_ancestor(below), declared_below(partitions)}
   end
 
   defp inherits?(partitions, %{schema: schema, table: table}),
@@ -101,6 +102,17 @@ defmodule Threadline.Health.TriggerFindings do
   # trigger reports that.
   defp switched_off_here?(%{parent_enabled: parent_enabled} = copy),
     do: not fires?(copy) and parent_enabled not in ["D", "R"]
+
+  # Adding capture to a table above one of these would double its records.
+  defp declared_below(partitions) do
+    pairs =
+      for rows <- Map.values(partitions),
+          %{inherited?: false, ancestors: ancestors} = row <- rows,
+          ancestor <- ancestors,
+          do: {ancestor, Map.take(row, [:schema, :table, :trigger])}
+
+    pairs |> Enum.sort() |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+  end
 
   defp by_ancestor(below) do
     pairs = for {finding, ancestors} <- below, ancestor <- ancestors, do: {ancestor, finding}

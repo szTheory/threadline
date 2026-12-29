@@ -357,7 +357,7 @@ Each table in the selected schema has one state:
 
 | State | What it means | Row action |
 |-------|---------------|------------|
-| **Needs a fix** | A finding says changes are not recorded correctly: the trigger is disabled or fires only for replica sessions, records the wrong key, is duplicated, or shares its capture function with another table. A partition of such a table needs a fix too, and so does a partitioned table when one of its partitions has the trigger switched off. | None. Run `mix threadline.health.coverage` to see why. |
+| **Needs a fix** | A finding says changes are not recorded correctly: the trigger is disabled or fires only for replica sessions, records the wrong key, is duplicated, or shares its capture function with another table. A partition of such a table needs a fix too, and so does a partitioned table when one of its partitions has the trigger switched off or records each write twice. | None. Run `mix threadline.health.coverage` to see why. |
 | **Not covered** | The table has no Threadline trigger. | **Add capture** |
 | **Expected gap** | You chose not to record this table. It does not block Ready. | None |
 | **Covered** | An enabled trigger and no error finding. | **View activity** |
@@ -404,7 +404,11 @@ Coverage is shown only to users `coverage_authorize_fn` permits, and it denies b
 
 Covered rows link to Timeline activity. Public-schema links omit `table_schema`; non-public links include `table_schema=NAME&table=TABLE`.
 
-Not covered rows expose **Add capture** details with the generator command and follow-up verification. After applying trigger migrations, run:
+Not covered rows expose **Add capture** details with the generator command and follow-up verification.
+
+Capture on a partitioned table covers every partition, and a second trigger on a partition records its writes twice. So a Not covered partition offers no command; its row says to add capture to the partitioned table above it. When partitions already have their own capture, the parent's row shows no command to copy. It gives the command with the `DROP TRIGGER` statements to add to the same migration.
+
+After applying trigger migrations, run:
 
     mix threadline.verify_coverage
 

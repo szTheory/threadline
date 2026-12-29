@@ -41,6 +41,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Ecto.Adapters.SQL
     alias Mix.Tasks.Threadline.VerifyCoverage
     alias Threadline.Capture.TriggerSQL
+    alias Threadline.Health
     alias Threadline.Health.Verdict
     alias Threadline.Test.LegacyTriggerSQL
 
@@ -172,6 +173,55 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute output =~ "not gated (not in :expected_tables)"
 
       for table <- ["gap_t", "gapfault_t"], do: assert(output =~ contradiction_note(table))
+    end
+
+    test "the page offers capture on the partitioned table, not on its partitions",
+         %{conn: conn} do
+      partitioned!("parted", ["eu", "us"])
+
+      {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
+      html = render(view)
+
+      assert offered_command(html, "parted") ==
+               "mix threadline.gen.triggers --tables #{@schema}.parted"
+
+      for partition <- ["parted_eu", "parted_us"] do
+        assert offered_command(html, partition) == nil
+
+        assert uncovered_actions(html, partition) ==
+                 "Add capture to #{@schema}.parted to cover this partition"
+      end
+
+      # Running everything the page offers leaves the tree Ready.
+      query!(TriggerSQL.create_trigger("#{@schema}.parted"))
+
+      assert {:ok, %{status: :ready}} = Verdict.fetch(@repo, @schema)
+    end
+
+    test "a parent whose partition has capture is not offered the command on its own",
+         %{conn: conn} do
+      partitioned!("parted", ["eu"])
+      query!(TriggerSQL.create_trigger("#{@schema}.parted_eu"))
+
+      {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
+      html = render(view)
+
+      assert offered_command(html, "parted") == nil
+
+      actions = uncovered_actions(html, "parted")
+
+      drop =
+        ~s|DROP TRIGGER "threadline_audit_#{@schema}_parted_eu" ON "#{@schema}"."parted_eu";|
+
+      assert actions =~ "mix threadline.gen.triggers --tables #{@schema}.parted"
+      assert actions =~ drop
+
+      # Following that text: the parent's migration plus the drop.
+      query!(TriggerSQL.create_trigger("#{@schema}.parted"))
+      query!(drop)
+
+      assert {:ok, %{status: :ready}} = Verdict.fetch(@repo, @schema)
+      assert Health.trigger_findings(repo: @repo, schema: @schema) == []
     end
 
     test "a listed expected gap prints expected, says why, and passes" do
@@ -409,21 +459,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # The parent and its partition each get capture, so the partition carries
     # its own trigger beside the parent's copy.
     defp partition_captured_twice! do
-      doubled_tree!()
+      partitioned!("doubled", ["eu"])
       query!(TriggerSQL.create_trigger("#{@schema}.doubled"))
       query!(TriggerSQL.create_trigger("#{@schema}.doubled_eu"))
     end
 
-    defp doubled_tree! do
+    defp partitioned!(table, regions) do
       query!(
-        "CREATE TABLE #{@schema}.doubled (id bigint NOT NULL, region text NOT NULL, " <>
+        "CREATE TABLE #{@schema}.#{table} (id bigint NOT NULL, region text NOT NULL, " <>
           "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
       )
 
-      query!(
-        "CREATE TABLE #{@schema}.doubled_eu PARTITION OF #{@schema}.doubled " <>
-          "FOR VALUES IN ('eu')"
-      )
+      for region <- regions do
+        query!(
+          "CREATE TABLE #{@schema}.#{table}_#{region} PARTITION OF #{@schema}.#{table} " <>
+            "FOR VALUES IN ('#{region}')"
+        )
+      end
+    end
+
+    # The command an Add capture row shows, or nil when it shows none.
+    defp offered_command(html, table) do
+      case Regex.run(~r/data-tl-copy="(mix threadline[^"]* #{@schema}\.#{table})"/, html) do
+        [_, command] -> command
+        nil -> nil
+      end
+    end
+
+    defp uncovered_actions(html, table) do
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(~s([data-testid="coverage-table"] tbody tr.tl-table__row--uncovered))
+      |> Enum.find(&(cell_text(&1, "TABLE") == table))
+      |> cell_text("Actions")
+      |> String.replace(~r/\s+/, " ")
     end
 
     defp drop_schema! do

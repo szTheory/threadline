@@ -492,6 +492,44 @@ defmodule Threadline.Health.VerdictTest do
     end
   end
 
+  describe "where a Not covered partitioned table gets capture" do
+    setup do
+      partitioned!("#{@schema}.events", "region")
+      partition!("#{@schema}.events_eu", "#{@schema}.events", "'eu'")
+      :ok
+    end
+
+    test "a partition is pointed at the table above it" do
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+      assert %{capture_via: nil, captured_below: []} = entry(verdict, "events")
+      assert %{capture_via: {@schema, "events"}} = entry(verdict, "events_eu")
+    end
+
+    test "a partition of an expected gap keeps its own command" do
+      Application.put_env(:threadline, :health, expected_uncovered_tables: ["events"])
+
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+      assert %{capture_via: nil} = entry(verdict, "events_eu")
+    end
+
+    test "a parent knows which partitions already have their own capture" do
+      query!(TriggerSQL.create_trigger("#{@schema}.events_eu"))
+
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+
+      assert %{
+               state: :not_covered,
+               captured_below: [
+                 %{
+                   schema: @schema,
+                   table: "events_eu",
+                   trigger: "threadline_audit_verdict_rules_events_eu"
+                 }
+               ]
+             } = entry(verdict, "events")
+    end
+  end
+
   describe "states and status" do
     test "an expected gap with a disabled trigger needs a fix" do
       table!("gap_t")

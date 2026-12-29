@@ -537,30 +537,60 @@ defmodule Threadline.OperatorSurface.Presentation do
   def coverage_remediation(table_name, opts \\ []) do
     table_name = to_string(table_name)
     schema = opts |> Keyword.get(:schema, "public") |> to_string()
+    safe? = copy_safe_identifier?(schema) and copy_safe_identifier?(table_name)
+    command = "mix threadline.gen.triggers --tables #{schema}.#{table_name}"
 
-    if copy_safe_identifier?(schema) and copy_safe_identifier?(table_name) do
-      %{
-        label: "Add capture",
-        command: "mix threadline.gen.triggers --tables #{schema}.#{table_name}",
-        follow_up:
+    case Keyword.get(opts, :captured_below, []) do
+      [] when safe? ->
+        add_capture(
+          command,
           "Run mix threadline.verify_coverage --schema=#{schema} after applying the migration."
-      }
-    else
-      verifier =
-        if copy_safe_identifier?(schema) do
-          "then run mix threadline.verify_coverage --schema=#{schema}"
-        else
-          "then verify coverage for schema #{schema}"
-        end
+        )
 
-      %{
-        label: "Add capture",
-        command: nil,
-        follow_up:
-          "Create and apply a host-owned trigger migration for #{schema}.#{table_name}, #{verifier}. No command is generated because an identifier is not safe to copy."
-      }
+      [] ->
+        add_capture(nil, manual_capture(schema, table_name))
+
+      below ->
+        add_capture(nil, replacing_capture(safe? && command, schema, table_name, below))
     end
   end
+
+  defp add_capture(command, follow_up),
+    do: %{label: "Add capture", command: command, follow_up: follow_up}
+
+  defp manual_capture(schema, table_name) do
+    verifier =
+      if copy_safe_identifier?(schema) do
+        "then run mix threadline.verify_coverage --schema=#{schema}"
+      else
+        "then verify coverage for schema #{schema}"
+      end
+
+    "Create and apply a host-owned trigger migration for #{schema}.#{table_name}, #{verifier}. " <>
+      "No command is generated because an identifier is not safe to copy."
+  end
+
+  # The command alone would leave each partition below with two triggers, so it
+  # is written out beside the drops instead of offered for copying.
+  defp replacing_capture(command, schema, table_name, below) do
+    drops =
+      Enum.map_join(below, " ", fn %{schema: s, table: t, trigger: name} ->
+        "DROP TRIGGER #{quote_sql(name)} ON #{quote_sql(s)}.#{quote_sql(t)};"
+      end)
+
+    how =
+      if command do
+        "Run #{command}, add this SQL to the migration it writes, then apply it:"
+      else
+        "Create and apply a host-owned trigger migration for #{schema}.#{table_name} " <>
+          "that also runs:"
+      end
+
+    "Partitions below already have capture, so this command alone would record their " <>
+      "writes twice. #{how} #{drops}"
+  end
+
+  defp quote_sql(name), do: ~s("#{String.replace(name, "\"", "\"\"")}")
 
   @spec actor_transaction_summary(nil | [map()]) :: String.t()
   def actor_transaction_summary(nil), do: "Changes unavailable"

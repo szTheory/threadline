@@ -68,6 +68,10 @@ coverage data. No public function signature, tuple shape or config key changed.
   these screens.
 - The header states one schema's result, such as
   `public: Not ready (2 tables)`, instead of a count of audited tables.
+- A Not covered partition offers no **Add capture** command; its row names the
+  partitioned table to add capture to. A partitioned table whose partitions
+  already have capture shows the `DROP TRIGGER` statements to put in the same
+  migration instead of a command to copy.
 - `[:threadline, :health, :findings_checked]` now also fires on each operator
   page load and coverage poll, with the counts for the schema it checked.
 - `Threadline.Continuity.assert_capture_ready!/2` accepts mixed-case schema

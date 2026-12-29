@@ -203,6 +203,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:static_preview, :boolean, default: false)
 
     def coverage_table(assigns) do
+      entries = Map.new(assigns.coverage_for_schema.entries, &{&1.table, &1})
+      assigns = assign(assigns, :entries, entries)
+
       ~H"""
                 <div class="tl-table-wrap" data-testid="coverage-table">
                   <table aria-label={"Coverage for schema #{@schema_param}"} class="tl-table tl-table--coverage tl-table--compact tl-table--sticky tl-table--actionable tl-table--responsive">
@@ -223,14 +226,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                         </tr>
                       <% end %>
                       <%= for table <- @coverage_for_schema.tables[:uncovered] do %>
-                        <% remediation = Presentation.coverage_remediation(table, schema: @schema_param) %>
+                        <% entry = Map.get(@entries, table, %{capture_via: nil, captured_below: []}) %>
+                        <% remediation = Presentation.coverage_remediation(table, schema: @schema_param, captured_below: entry.captured_below) %>
                         <tr class="tl-table__row--uncovered">
                           <td data-label="TABLE"><code><%= table %></code></td>
                           <td data-label="STATUS"><span class="tl-chip tl-chip--danger">Not covered</span></td>
                           <td data-label="SOURCE">missing trigger</td>
                           <td data-label="Actions" class="tl-table__actions">
                             <div class="tl-coverage-actions">
-                              <details class="tl-row-action tl-row-action--capture">
+                              <span :if={entry.capture_via} class="tl-hint tl-row-action__hint">Add capture to <code>{qualified(entry.capture_via)}</code> to cover this partition</span>
+                              <details :if={!entry.capture_via} class="tl-row-action tl-row-action--capture">
                                 <summary class="tl-row-action__summary">
                                   <Threadline.OperatorSurface.Components.Icon.icon name={:warning} class="tl-button__icon" />
                                   <span><%= remediation.label %></span>
@@ -432,6 +437,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp coverage_path(base_path, schema) do
       "#{base_path}/coverage?#{URI.encode_query(%{"schema" => schema})}"
     end
+
+    defp qualified({schema, table}), do: "#{schema}.#{table}"
 
     defp source_for(table) do
       if table in @baseline, do: "baseline", else: "config"

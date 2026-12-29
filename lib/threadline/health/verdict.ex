@@ -6,7 +6,7 @@ defmodule Threadline.Health.Verdict do
   # reads this; none of them derives a state from coverage tuples itself.
 
   alias Threadline.Health
-  alias Threadline.Health.{Finding, TriggerCatalog, TriggerFindings}
+  alias Threadline.Health.{ExpectedGaps, Finding, TriggerCatalog, TriggerFindings}
 
   defstruct schema: nil, status: :empty, tables: [], coverage: [], findings: []
 
@@ -18,7 +18,9 @@ defmodule Threadline.Health.Verdict do
           state: state(),
           coverage: Health.coverage_status(),
           findings: [Finding.t()],
-          inherited_from: {String.t(), String.t()} | nil
+          inherited_from: {String.t(), String.t()} | nil,
+          capture_via: {String.t(), String.t()} | nil,
+          captured_below: [%{schema: String.t(), table: String.t(), trigger: String.t()}]
         }
 
   @type t :: %__MODULE__{
@@ -36,12 +38,13 @@ defmodule Threadline.Health.Verdict do
   def fetch(repo, schema) do
     coverage = Health.trigger_coverage(repo: repo, schema: schema)
 
-    {_own, findings, from_partitions} =
+    {_own, findings, from_partitions, declared_below} =
       TriggerFindings.run_with_all(repo: repo, schema: schema)
 
     ancestors = TriggerCatalog.partition_ancestors(repo, schema)
+    verdict = build(schema, coverage, findings, ancestors, from_partitions)
 
-    {:ok, build(schema, coverage, findings, ancestors, from_partitions)}
+    {:ok, place_capture(verdict, ancestors, declared_below)}
   rescue
     e -> {:error, e}
   end
@@ -84,6 +87,31 @@ defmodule Threadline.Health.Verdict do
     }
   end
 
+  # Says where a Not covered table of a partitioned tree gets capture. A table
+  # above covers its partitions (`capture_via`, the topmost one that is not an
+  # expected gap), and a partition that already has a trigger of its own would
+  # then record twice (`captured_below`).
+  defp place_capture(%__MODULE__{schema: schema} = verdict, ancestors, declared_below) do
+    gaps = ExpectedGaps.with_config([])
+
+    entries =
+      Enum.map(verdict.tables, fn
+        %{state: :not_covered, table: table} = entry ->
+          above = ancestors |> Map.get(table, []) |> Enum.reverse()
+
+          %{
+            entry
+            | capture_via: Enum.find(above, fn {_schema, name} -> name not in gaps end),
+              captured_below: Map.get(declared_below, {schema, table}, [])
+          }
+
+        entry ->
+          entry
+      end)
+
+    %{verdict | tables: entries}
+  end
+
   @doc "Table names in the given state, sorted."
   @spec tables(t(), state()) :: [String.t()]
   def tables(%__MODULE__{tables: entries}, state) do
@@ -102,7 +130,9 @@ defmodule Threadline.Health.Verdict do
       state: state(coverage_status, findings),
       coverage: coverage_status,
       findings: findings,
-      inherited_from: inherited_from
+      inherited_from: inherited_from,
+      capture_via: nil,
+      captured_below: []
     }
   end
 

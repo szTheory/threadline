@@ -32,7 +32,7 @@ defmodule Threadline.Health do
   """
 
   alias Ecto.Adapters.SQL
-  alias Threadline.Health.{CoverageSchemas, LegacyKeyFindings, TriggerFindings}
+  alias Threadline.Health.{CoverageSchemas, ExpectedGaps, LegacyKeyFindings, TriggerFindings}
   alias Threadline.StorageSchema
 
   @typedoc "A status assigned to a host table by trigger coverage."
@@ -178,7 +178,7 @@ defmodule Threadline.Health do
 
     all_tables = fetch_all_user_tables(repo, schema)
     covered_tables = repo |> fetch_threadline_covered_tables([schema]) |> Enum.map(&elem(&1, 1))
-    expected_uncovered = compute_expected_uncovered()
+    expected_uncovered = ExpectedGaps.with_config(@expected_uncovered_baseline)
 
     result = classify(schema, all_tables, covered_tables, expected_uncovered)
 
@@ -240,7 +240,7 @@ defmodule Threadline.Health do
     all_rows = CoverageSchemas.all_tables(repo)
     schemas = all_rows |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
     covered_rows = fetch_threadline_covered_tables(repo, schemas)
-    expected_uncovered = compute_expected_uncovered()
+    expected_uncovered = ExpectedGaps.with_config(@expected_uncovered_baseline)
 
     tables_by_schema = Enum.group_by(all_rows, &elem(&1, 0), &elem(&1, 1))
     covered_by_schema = Enum.group_by(covered_rows, &elem(&1, 0), &elem(&1, 1))
@@ -289,15 +289,5 @@ defmodule Threadline.Health do
 
     %{rows: rows} = SQL.query!(repo, sql, [schemas])
     Enum.map(rows, fn [schema, table] -> {schema, table} end)
-  end
-
-  defp compute_expected_uncovered do
-    health_cfg = Application.get_env(:threadline, :health, [])
-    configured = Keyword.get(health_cfg, :expected_uncovered_tables, [])
-    audit_anyway = Keyword.get(health_cfg, :audit_anyway, [])
-
-    (@expected_uncovered_baseline ++ configured)
-    |> Enum.uniq()
-    |> Enum.reject(&(&1 in audit_anyway))
   end
 end
