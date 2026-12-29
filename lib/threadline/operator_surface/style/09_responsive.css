@@ -523,3 +523,18 @@
       justify-content: center;
     }
   }
+
+  /* At 320px the header result has to share a row with the brand, or the header
+     grows and pushes the first rows off screen. The lockup stays above its
+     96px minimum. */
+  @media (max-width: 359px) {
+    .tl-topbar {
+      padding-inline: var(--tl-space-2);
+    }
+
+    .tl-topbar__brand-logo {
+      width: 104px;
+      height: 26px;
+      flex-basis: 104px;
+    }
+  }
