@@ -4,18 +4,18 @@ milestone: v1.58
 milestone_name: Full operator coverage
 current_phase: 272
 current_phase_name: Coverage Gaps Lead to Their Fix
-status: planning
-stopped_at: Phase 271 complete, ready to plan Phase 272
-last_updated: "2026-12-29T17:43:16.825Z"
+status: executing
+stopped_at: Completed 272-01-PLAN.md
+last_updated: "2026-12-29T18:34:38.574Z"
 last_activity: 2026-12-29
 last_activity_desc: Phase 271 complete, transitioned to Phase 272
-state_head: b1cfa7bec34132758545af580bb8c78446f5046b
+state_head: 81d98317c82e8d4f891b595f08e605bbeaf4f55c
 progress:
   total_phases: 7
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
-  percent: 14
+  total_plans: 7
+  completed_plans: 5
+  percent: 19
 closeout_type: override_closeout
 ---
 
@@ -31,11 +31,11 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 272 of 277 (Coverage Gaps Lead to Their Fix)
-Plan: Not started
-Status: Ready to plan
+Plan: 2 of 3
+Status: Executing Phase 272
 Last activity: 2026-12-29 — Phase 271 complete, transitioned to Phase 272
 
-Progress: [█░░░░░░░░░] 14%
+Progress: [██░░░░░░░░] 19%
 
 
 ## Performance Metrics
@@ -56,6 +56,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 271 P02 | 25min | 2 tasks | 10 files |
 | Phase 271 P03 | 20min | 2 tasks | 9 files |
 | Phase 271 P04 | 160min | 3 tasks | 29 files |
+| Phase 272 P01 | 35min | 3 tasks | 23 files |
 
 ## Accumulated Context
 
@@ -92,6 +93,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 271]: Every surface reads the permitted coverage snapshot at render time; a denied, failed or stale check names no table and claims nothing
 - [Phase 271]: Row history on a transaction is a patch link; href beside phx-click JS.patch also reloaded the page
 - [Phase 271]: Below 360px the header narrows the brand lockup to 104px so the approved coverage result stays on one row
+- [Phase 272]: Remediation builds each Coverage row's causes and runnable text from finding codes and details; Health.FixCommand alone decides when a mix command is offered
 
 ### Pending Todos
 
@@ -140,9 +142,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-29T15:46:55.148Z
+Last session: 2026-12-29T18:34:38.394Z
 
-Stopped at: Phase 271 complete, ready to plan Phase 272
+Stopped at: Completed 272-01-PLAN.md
 
 Resume file: None
 
