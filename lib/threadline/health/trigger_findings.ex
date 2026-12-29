@@ -24,12 +24,13 @@ defmodule Threadline.Health.TriggerFindings do
   @doc false
   # One catalog pass returning {findings for the requested schemas, findings for
   # every schema, partition findings keyed by each ancestor, triggers partitions
-  # declare keyed by each ancestor}. A partition can inherit a finding from a
+  # declare keyed by each ancestor, declared trigger names keyed by
+  # {schema, table}}. A partition can inherit a finding from a
   # parent in another schema, and a parent records wrongly when a partition
   # below it does. Telemetry counts the first list, and fires once.
   @spec run_with_all(keyword()) ::
           {[Finding.t()], [Finding.t()], %{{String.t(), String.t()} => [Finding.t()]},
-           %{{String.t(), String.t()} => [map()]}}
+           %{{String.t(), String.t()} => [map()]}, %{{String.t(), String.t()} => [String.t()]}}
   def run_with_all(opts) do
     repo = Keyword.fetch!(opts, :repo)
     requested_schemas = normalize_schema(opts)
@@ -69,7 +70,9 @@ defmodule Threadline.Health.TriggerFindings do
 
     emit_telemetry(findings)
 
-    {findings, all_findings, by_ancestor(below), declared_below(partitions)}
+    names = Enum.group_by(triggers, &{&1.schema, &1.table}, & &1.trigger)
+
+    {findings, all_findings, by_ancestor(below), declared_below(partitions), names}
   end
 
   defp inherits?(partitions, %{schema: schema, table: table}),
@@ -234,7 +237,9 @@ defmodule Threadline.Health.TriggerFindings do
     ]
   end
 
-  defp canonical_trigger_name(schema, table) do
+  @doc false
+  # The name `gen.triggers` gives this table's trigger, or nil if it has none.
+  def canonical_trigger_name(schema, table) do
     Naming.trigger_name(%{schema: schema, table: table})
   rescue
     ArgumentError -> nil
@@ -284,7 +289,8 @@ defmodule Threadline.Health.TriggerFindings do
     }
   end
 
-  defp drop_statements(schema, table, names) do
+  @doc false
+  def drop_statements(schema, table, names) do
     Enum.map(names, fn name ->
       "DROP TRIGGER #{quote_identifier(name)} ON " <>
         "#{quote_identifier(schema)}.#{quote_identifier(table)};"
@@ -372,7 +378,7 @@ defmodule Threadline.Health.TriggerFindings do
          config,
          live_cols
        ) do
-    declared = find_override(config, "#{schema}.#{table}")
+    declared = override_columns(config, "#{schema}.#{table}")
 
     if Enum.all?(declared, &MapSet.member?(live_cols, &1)),
       do: Map.put(extra, :statements, index_statements(schema, table, declared)),
@@ -422,7 +428,7 @@ defmodule Threadline.Health.TriggerFindings do
     qualified = "#{trigger.schema}.#{trigger.table}"
     live_pk = Map.get(keys, trigger.relid)
 
-    case find_override(config, qualified) do
+    case override_columns(config, qualified) do
       nil ->
         case live_pk do
           nil -> {nil, :no_primary_key, %{}}
@@ -446,7 +452,9 @@ defmodule Threadline.Health.TriggerFindings do
     end
   end
 
-  defp find_override(config, qualified) do
+  @doc false
+  # The `primary_key:` columns configured for a `schema.table` name, or nil.
+  def override_columns(config, qualified) do
     Enum.find_value(config, fn {key, entry} ->
       if Naming.qualified(key) == qualified, do: Keyword.get(entry, :primary_key)
     end)

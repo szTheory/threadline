@@ -33,7 +33,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Ecto.Adapters.SQL
     alias Threadline.Capture.TriggerSQL
-    alias Threadline.Health.{Finding, Verdict}
+    alias Threadline.Health.{Finding, TriggerFindings, Verdict}
     alias Threadline.OperatorSurface.Coverage.Snapshot
     alias Threadline.OperatorSurface.Live.CoverageLive
     alias Threadline.OperatorSurface.Live.CoverageLive.Components
@@ -221,15 +221,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ ~s|class="tl-command-copy"|
         assert html =~ "mix threadline.gen.triggers --tables public."
 
-        assert html =~
-                 "Run mix threadline.verify_coverage --schema=public after applying the migration."
+        assert html =~ "Apply the migration, then select Check again."
 
         assert html =~ ~s|data-tl-copy="mix threadline.gen.triggers --tables public.|
         assert html =~ ~s|aria-label="Copy command for public.|
         refute html =~ ~s|<span class="tl-remediation__action">Add capture</span>|
 
         assert html =~ @next_step
-        assert html =~ "after applying the migration"
+        refute html =~ "mix threadline.verify_coverage"
         refute html =~ "apply the generated migration"
 
         row_actions =
@@ -827,8 +826,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "table=coverage_link_target"
         assert html =~ "mix threadline.gen.triggers --tables tenant_demo.coverage_link_uncovered"
 
-        assert html =~
-                 "Run mix threadline.verify_coverage --schema=tenant_demo after applying the migration."
+        assert html =~ "Apply the migration, then select Check again."
 
         assert html =~
                  ~s|data-tl-copy="mix threadline.gen.triggers --tables tenant_demo.coverage_link_uncovered"|
@@ -896,7 +894,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
 
       test "a mixed-case table gets a command", %{conn: conn} do
-        drifted!(~s|"Members"|, "Members")
+        drifted!("Members")
 
         {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
 
@@ -906,7 +904,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
 
       test "a name a shell would misread gets no command and says why", %{conn: conn} do
-        drifted!(~s|"odd-name"|, "odd_name")
+        drifted!("odd-name")
 
         {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
         row = row_of(view, "odd-name")
@@ -917,7 +915,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       test "a table named like a Threadline table gets no command and says why",
            %{conn: conn} do
-        drifted!("audit_actions", "audit_actions")
+        drifted!("audit_actions")
 
         {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
         row = row_of(view, "audit_actions")
@@ -992,13 +990,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
 
       # A trigger whose recorded key no longer matches the table's primary key.
-      defp drifted!(sql_name, trigger_suffix) do
-        qualified = "#{@rows_schema}.#{sql_name}"
+      # The trigger carries the name gen.triggers would give it.
+      defp drifted!(table) do
+        qualified = ~s|#{@rows_schema}."#{table}"|
+
+        trigger =
+          TriggerFindings.canonical_trigger_name(@rows_schema, table) ||
+            "threadline_audit_uncanonical"
 
         run!("CREATE TABLE #{qualified} (a int NOT NULL, b int NOT NULL, PRIMARY KEY (a))")
 
         run!(
-          "CREATE TRIGGER threadline_audit_#{@rows_schema}_#{trigger_suffix} " <>
+          ~s|CREATE TRIGGER "#{trigger}" | <>
             "AFTER INSERT ON #{qualified} FOR EACH ROW " <>
             ~s|EXECUTE FUNCTION "threadline"."threadline_capture_changes"('b')|
         )
@@ -1202,7 +1205,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
 
       test "no command on the page contains an unsafe name", %{conn: conn} do
-        for schema <- @scratch do
+        # Mixed case means nothing to a shell, so that schema gets its command.
+        {:ok, view, _html} = live(conn, coverage_url("Mixed"))
+
+        assert has_element?(
+                 view,
+                 ~s|[data-tl-copy="mix threadline.gen.triggers --tables Mixed.scratch_orders"]|
+               )
+
+        for schema <- @scratch -- ["Mixed"] do
           {:ok, _view, html} = live(conn, coverage_url(schema))
           document = LazyHTML.from_fragment(html)
 

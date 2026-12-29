@@ -199,7 +199,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert {:ok, %{status: :ready}} = Verdict.fetch(@repo, @schema)
     end
 
-    test "a parent whose partition has capture is not offered the command on its own",
+    test "a parent whose partition has capture is offered the command only with the drop",
          %{conn: conn} do
       partitioned!("parted", ["eu"])
       query!(TriggerSQL.create_trigger("#{@schema}.parted_eu"))
@@ -207,14 +207,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
       html = render(view)
 
-      assert offered_command(html, "parted") == nil
+      assert offered_command(html, "parted") ==
+               "mix threadline.gen.triggers --tables #{@schema}.parted"
 
       actions = uncovered_actions(html, "parted")
 
       drop =
         ~s|DROP TRIGGER "threadline_audit_#{@schema}_parted_eu" ON "#{@schema}"."parted_eu";|
 
-      assert actions =~ "mix threadline.gen.triggers --tables #{@schema}.parted"
+      assert actions =~ "1. Command"
+      assert actions =~ "2. SQL"
       assert actions =~ drop
 
       # Following that text: the parent's migration plus the drop.

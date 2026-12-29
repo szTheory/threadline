@@ -5,6 +5,7 @@ defmodule Threadline.Health.Verdict do
   # per table and a status for the schema. Every surface that reports coverage
   # reads this; none of them derives a state from coverage tuples itself.
 
+  alias Threadline.Capture.TriggerCaptureConfig
   alias Threadline.Health
   alias Threadline.Health.{ExpectedGaps, Finding, TriggerCatalog, TriggerFindings}
 
@@ -20,7 +21,12 @@ defmodule Threadline.Health.Verdict do
           findings: [Finding.t()],
           inherited_from: {String.t(), String.t()} | nil,
           capture_via: {String.t(), String.t()} | nil,
-          captured_below: [%{schema: String.t(), table: String.t(), trigger: String.t()}]
+          captured_below: [%{schema: String.t(), table: String.t(), trigger: String.t()}],
+          partitioned?: boolean(),
+          identifiable?: boolean(),
+          override_unneeded?: boolean(),
+          other_triggers: [String.t()],
+          expected_gap?: boolean()
         }
 
   @type t :: %__MODULE__{
@@ -38,13 +44,14 @@ defmodule Threadline.Health.Verdict do
   def fetch(repo, schema) do
     coverage = Health.trigger_coverage(repo: repo, schema: schema)
 
-    {_own, findings, from_partitions, declared_below} =
+    {_own, findings, from_partitions, declared_below, declared} =
       TriggerFindings.run_with_all(repo: repo, schema: schema)
 
     ancestors = TriggerCatalog.partition_ancestors(repo, schema)
+    facts = facts(repo, schema)
     verdict = build(schema, coverage, findings, ancestors, from_partitions)
 
-    {:ok, place_capture(verdict, ancestors, declared_below)}
+    {:ok, place(verdict, facts, ancestors, declared_below, declared)}
   rescue
     e -> {:error, e}
   end
@@ -87,30 +94,83 @@ defmodule Threadline.Health.Verdict do
     }
   end
 
-  # Says where a Not covered table of a partitioned tree gets capture. A table
-  # above covers its partitions (`capture_via`, the topmost one that is not an
-  # expected gap), and a partition that already has a trigger of its own would
-  # then record twice (`captured_below`).
-  defp place_capture(%__MODULE__{schema: schema} = verdict, ancestors, declared_below) do
+  @doc false
+  # Adds what the catalog says about each table to a built result. Pure, so
+  # fixtures can use it. `facts` maps a table name to any of `:partitioned?`,
+  # `:identifiable?` and `:override_unneeded?`, and `declared` maps
+  # `{schema, table}` to the names of the triggers declared on it.
+  #
+  # It also says where a Not covered table of a partitioned tree gets capture. A
+  # table above covers its partitions (`capture_via`, the topmost one that is
+  # not an expected gap), and a partition that already has a trigger of its own
+  # would then record twice (`captured_below`).
+  @spec place(t(), map(), map(), map(), map()) :: t()
+  def place(%__MODULE__{} = verdict, facts, ancestors, declared_below, declared) do
     gaps = ExpectedGaps.with_config([])
 
     entries =
-      Enum.map(verdict.tables, fn
-        %{state: :not_covered, table: table} = entry ->
-          above = ancestors |> Map.get(table, []) |> Enum.reverse()
+      Enum.map(verdict.tables, fn %{table: table} = entry ->
+        key = {verdict.schema, table}
 
-          %{
-            entry
-            | capture_via: Enum.find(above, fn {_schema, name} -> name not in gaps end),
-              captured_below: Map.get(declared_below, {schema, table}, [])
-          }
+        known =
+          Map.take(Map.get(facts, table, %{}), [
+            :partitioned?,
+            :identifiable?,
+            :override_unneeded?
+          ])
 
-        entry ->
-          entry
+        entry
+        |> Map.merge(known)
+        |> Map.put(:expected_gap?, table in gaps)
+        |> Map.put(:other_triggers, other_triggers(key, Map.get(declared, key, [])))
+        |> place_capture(Map.get(ancestors, table, []), Map.get(declared_below, key, []), gaps)
       end)
 
     %{verdict | tables: entries}
   end
+
+  defp place_capture(%{state: :not_covered} = entry, ancestors, below, gaps) do
+    via =
+      ancestors |> Enum.reverse() |> Enum.find(fn {_schema, name} -> name not in gaps end)
+
+    %{entry | capture_via: via, captured_below: below}
+  end
+
+  defp place_capture(entry, _ancestors, _below, _gaps), do: entry
+
+  defp other_triggers(_key, []), do: []
+
+  defp other_triggers({schema, table}, names) do
+    canonical = TriggerFindings.canonical_trigger_name(schema, table)
+
+    names |> Enum.reject(&(&1 == canonical)) |> Enum.sort()
+  end
+
+  # A table is identifiable by its primary key, or by a `primary_key:` entry
+  # with an index that can stand in for one. An entry on a table that has a
+  # primary key stops the generated migration, so it has to go first.
+  defp facts(repo, schema) do
+    config = TriggerCaptureConfig.load()
+
+    repo
+    |> TriggerCatalog.table_facts(schema)
+    |> Map.new(fn {table, fact} ->
+      columns = TriggerFindings.override_columns(config, "#{schema}.#{table}")
+
+      {table,
+       %{
+         partitioned?: fact.partitioned?,
+         identifiable?: identifiable?(repo, fact, columns),
+         override_unneeded?: fact.primary_key? and columns != nil
+       }}
+    end)
+  end
+
+  defp identifiable?(_repo, %{primary_key?: true}, _columns), do: true
+  defp identifiable?(_repo, _fact, nil), do: false
+
+  defp identifiable?(repo, %{oid: oid}, columns),
+    do: TriggerCatalog.qualifying_override_index?(repo, oid, columns)
 
   @doc "Table names in the given state, sorted."
   @spec tables(t(), state()) :: [String.t()]
@@ -132,7 +192,12 @@ defmodule Threadline.Health.Verdict do
       findings: findings,
       inherited_from: inherited_from,
       capture_via: nil,
-      captured_below: []
+      captured_below: [],
+      partitioned?: false,
+      identifiable?: true,
+      override_unneeded?: false,
+      other_triggers: [],
+      expected_gap?: false
     }
   end
 

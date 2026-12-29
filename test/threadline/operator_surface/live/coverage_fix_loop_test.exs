@@ -498,8 +498,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert_recorded!(view, "events")
         assert chip(view, "events_eu") == "Covered"
 
-        query!("INSERT INTO #{@schema}.events (id, region) VALUES (1, 'eu')")
-        assert recorded("events_eu") == 1
+        insert = "INSERT INTO #{@schema}.events (id, region) VALUES (1, 'eu')"
+        assert records_by(insert, "events_eu") == 1
       end
 
       test "a hand-named trigger on a table that needs a fix is dropped with it",
@@ -535,8 +535,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert_recorded!(view, "orders")
 
-        query!("INSERT INTO #{@schema}.orders (a, b, c) VALUES (1, 2, 3)")
-        assert recorded("orders") == 1
+        insert = "INSERT INTO #{@schema}.orders (a, b, c) VALUES (1, 2, 3)"
+        assert records_by(insert, "orders") == 1
       end
     end
 
@@ -705,9 +705,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       query!(TriggerSQL.create_trigger("#{@schema}.#{table}", :default, primary_key: columns))
     end
 
-    defp records_per_write(table) do
+    defp records_per_write(table),
+      do: records_by("INSERT INTO #{@schema}.#{table} DEFAULT VALUES", table)
+
+    # Audit rows outlive a test, so only the ones this statement adds count.
+    defp records_by(statement, table) do
       before = recorded(table)
-      query!("INSERT INTO #{@schema}.#{table} DEFAULT VALUES")
+      query!(statement)
       recorded(table) - before
     end
 

@@ -2,11 +2,11 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   @moduledoc false
 
   # What one Coverage row says and offers, built from its Verdict entry: the
-  # cause of each finding on the table, the other table to fix when the fault is
-  # not its own, and text to copy that runs as written. It reads finding codes
-  # and details, never a finding's message.
+  # cause of each finding on the table, or that nothing records it, the other
+  # table to fix when the fix is not its own, and text to copy that runs as
+  # written. It reads finding codes and details, never a finding's message.
 
-  alias Threadline.Health.{Finding, FixCommand}
+  alias Threadline.Health.{Finding, FixCommand, TriggerFindings}
 
   @typedoc "Sentence parts; `{:code, value}` renders as code."
   @type text :: [String.t() | {:code, String.t()}]
@@ -19,7 +19,11 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
           step: pos_integer() | nil
         }
 
-  @type pointer :: %{kind: :parent | :partition, schema: String.t(), table: String.t()}
+  @type pointer :: %{
+          kind: :parent | :partition | :cover,
+          schema: String.t(),
+          table: String.t()
+        }
 
   @type t :: %{
           causes: [text()],
@@ -56,6 +60,8 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   @doc false
   @spec for_entry(String.t(), Threadline.Health.Verdict.entry()) :: t()
+  def for_entry(schema, %{state: :not_covered} = entry), do: uncovered(schema, entry)
+
   def for_entry(schema, %{table: table, findings: findings} = entry) do
     {own, others} =
       Enum.split_with(findings, &match?(%Finding{schema: ^schema, table: ^table}, &1))
@@ -63,14 +69,103 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     own = Enum.sort_by(own, &{&1.severity != :error, rank(&1.code)})
 
     {command, no_command} = command(schema, table, own)
+    drops = other_drops(schema, table, entry.other_triggers, command, own)
 
     %{
       causes: own |> Enum.map(&cause/1) |> Enum.uniq(),
       pointers: pointers(entry.inherited_from, own, others),
-      steps: Enum.uniq(Enum.flat_map(own, &precondition/1)) ++ no_command,
-      blocks: blocks(schema, own, command)
+      steps: Enum.uniq(Enum.flat_map(own, &precondition/1)) ++ no_command ++ listed(entry, own),
+      blocks: blocks(schema, own, command, drops)
     }
   end
+
+  # Nothing records a Not covered table under the name Threadline looks for. A
+  # partition of an uncaptured parent gets its capture there.
+  defp uncovered(schema, %{capture_via: nil, table: table} = entry) do
+    {command, no_command} =
+      case FixCommand.command([{schema, table}]) do
+        {:error, reason} -> {nil, [no_command(reason)]}
+        command -> {command, []}
+      end
+
+    drops =
+      TriggerFindings.drop_statements(schema, table, entry.other_triggers) ++
+        Enum.flat_map(entry.captured_below, fn below ->
+          TriggerFindings.drop_statements(below.schema, below.table, [below.trigger])
+        end)
+
+    %{
+      causes: [uncovered_cause(entry)],
+      pointers: [],
+      steps: uncovered_preconditions(entry) ++ no_command,
+      blocks: uncovered_blocks(entry, command, drops)
+    }
+  end
+
+  defp uncovered(_schema, entry) do
+    %{
+      causes: [uncovered_cause(entry)],
+      pointers: [pointer(:cover, entry.capture_via)],
+      steps: [],
+      blocks: []
+    }
+  end
+
+  defp uncovered_cause(%{captured_below: [_ | _]}) do
+    [
+      "Partitions below have their own capture, " <>
+        "so adding it here alone would record their changes twice."
+    ]
+  end
+
+  defp uncovered_cause(%{other_triggers: [_ | _]}) do
+    [
+      "A trigger with another name records changes here, " <>
+        "so adding capture alone would record them twice."
+    ]
+  end
+
+  defp uncovered_cause(%{identifiable?: false}),
+    do: ["No capture, and no primary key to identify rows."]
+
+  defp uncovered_cause(_entry), do: ["No capture, so changes aren't recorded."]
+
+  defp uncovered_preconditions(%{identifiable?: false}), do: [add_key()]
+  defp uncovered_preconditions(%{override_unneeded?: true}), do: [remove_override()]
+  defp uncovered_preconditions(_entry), do: []
+
+  defp uncovered_blocks(_entry, nil, []), do: []
+  defp uncovered_blocks(_entry, nil, drops), do: [sql_block(drops, [@add_with_capture], nil)]
+
+  defp uncovered_blocks(entry, command, []) do
+    follow_up = if entry.override_unneeded?, do: @apply_and_restart, else: @apply_migration
+
+    [command_block(command, [follow_up], nil)]
+  end
+
+  defp uncovered_blocks(_entry, command, drops), do: numbered_blocks(command, drops)
+
+  # Triggers under another name keep recording beside the one a command adds.
+  # A duplicate finding already drops them.
+  defp other_drops(schema, table, names, command, findings) do
+    if command && not Enum.any?(findings, &(&1.code == :duplicate_capture_trigger)),
+      do: TriggerFindings.drop_statements(schema, table, names),
+      else: []
+  end
+
+  # A table the host chose not to record still has to be fixed once it has
+  # capture that does not work.
+  defp listed(%{expected_gap?: true}, [_ | _]) do
+    [
+      [
+        "Listed in ",
+        {:code, "expected_uncovered_tables"},
+        ", but its capture still needs a fix."
+      ]
+    ]
+  end
+
+  defp listed(_entry, _findings), do: []
 
   # SQL runs in this order: a trigger is turned on before others are dropped.
   defp rank(:capture_trigger_disabled), do: 0
@@ -164,29 +259,10 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   defp list(names), do: Enum.join(names, ", ")
 
   # What has to be true before the command below it can work.
-  defp precondition(%{code: :pk_drift, details: %{reason: :no_primary_key}}) do
-    [
-      [
-        "First add a primary key, or name a unique index as ",
-        {:code, "primary_key:"},
-        " in ",
-        {:code, ":trigger_capture"},
-        " and restart your app."
-      ]
-    ]
-  end
+  defp precondition(%{code: :pk_drift, details: %{reason: :no_primary_key}}), do: [add_key()]
 
-  defp precondition(%{code: :pk_drift, details: %{reason: :override_on_table_with_primary_key}}) do
-    [
-      [
-        "First remove ",
-        {:code, "primary_key:"},
-        " from this table's ",
-        {:code, ":trigger_capture"},
-        " entry."
-      ]
-    ]
-  end
+  defp precondition(%{code: :pk_drift, details: %{reason: :override_on_table_with_primary_key}}),
+    do: [remove_override()]
 
   defp precondition(%{
          code: :pk_drift,
@@ -203,6 +279,26 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   end
 
   defp precondition(_finding), do: []
+
+  defp add_key do
+    [
+      "First add a primary key, or name a unique index as ",
+      {:code, "primary_key:"},
+      " in ",
+      {:code, ":trigger_capture"},
+      " and restart your app."
+    ]
+  end
+
+  defp remove_override do
+    [
+      "First remove ",
+      {:code, "primary_key:"},
+      " from this table's ",
+      {:code, ":trigger_capture"},
+      " entry."
+    ]
+  end
 
   # The one command that covers every finding needing capture generated again,
   # or the sentence saying why none is shown.
@@ -273,11 +369,12 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   # At most one SQL block and one command. When dropping triggers needs capture
   # generated in the same migration, the two are numbered steps.
-  defp blocks(schema, findings, command) do
-    statements = statements(findings)
+  defp blocks(schema, findings, command, drops) do
+    statements = statements(findings, drops)
 
     numbered? =
-      is_binary(command) and statements != [] and Enum.any?(findings, &missing_canonical?/1)
+      is_binary(command) and statements != [] and
+        (drops != [] or Enum.any?(findings, &missing_canonical?/1))
 
     fix =
       if numbered?,
@@ -298,20 +395,23 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     ]
   end
 
-  defp statements(findings) do
-    dropped =
-      for %{code: :duplicate_capture_trigger, details: %{extra: extra}} <- findings,
-          name <- extra,
-          do: name
-
+  # A trigger that is about to be dropped is not turned on first.
+  defp statements(findings, drops) do
     findings
-    |> Enum.reject(fn
-      %{code: :capture_trigger_disabled, details: %{trigger: trigger}} -> trigger in dropped
-      _finding -> false
-    end)
+    |> Enum.reject(&dropped?(&1, findings, drops))
     |> Enum.flat_map(&Map.get(&1.details, :statements, []))
+    |> Enum.concat(drops)
     |> Enum.uniq()
   end
+
+  defp dropped?(%{code: :capture_trigger_disabled, details: details}, findings, drops) do
+    Enum.any?(findings, fn
+      %{code: :duplicate_capture_trigger, details: %{extra: extra}} -> details.trigger in extra
+      _finding -> false
+    end) or Enum.any?(drops, &String.contains?(&1, ~s(DROP TRIGGER "#{details.trigger}" )))
+  end
+
+  defp dropped?(_finding, _findings, _drops), do: false
 
   defp sql_blocks([], _findings), do: []
 

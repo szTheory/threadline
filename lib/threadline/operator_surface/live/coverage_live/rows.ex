@@ -6,7 +6,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Threadline.OperatorSurface.Components.Icon
     alias Threadline.OperatorSurface.Coverage.Remediation
-    alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
 
     @baseline ~w(schema_migrations)
@@ -38,6 +37,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               :for={table <- @coverage_for_schema.tables[:uncovered]}
               entry={Map.fetch!(@entries, table)}
               schema={@schema_param}
+              base_path={@base_path}
               static_preview={@static_preview}
             />
             <.expected_gap_row :for={table <- @coverage_for_schema.tables[:expected_uncovered]} table={table} />
@@ -85,16 +85,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:entry, :map, required: true)
     attr(:schema, :string, required: true)
+    attr(:base_path, :string, required: true)
     attr(:static_preview, :boolean, required: true)
 
     defp not_covered_row(assigns) do
-      remediation =
-        Presentation.coverage_remediation(assigns.entry.table,
-          schema: assigns.schema,
-          captured_below: assigns.entry.captured_below
-        )
-
-      assigns = assign(assigns, :remediation, remediation)
+      assigns = assign(assigns, :fix, Remediation.for_entry(assigns.schema, assigns.entry))
 
       ~H"""
       <tr class="tl-table__row--uncovered">
@@ -102,21 +97,22 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <td data-label="STATUS"><span class="tl-chip tl-chip--danger">Not covered</span></td>
         <td data-label="DETAILS" class="tl-table__actions">
           <div class="tl-coverage-actions">
-            <p class="tl-coverage-cause">No capture, so changes aren't recorded.</p>
-            <span :if={@entry.capture_via} class="tl-hint tl-row-action__hint">Add capture to <code>{qualified(@entry.capture_via)}</code> to cover this partition</span>
-            <details :if={!@entry.capture_via} class="tl-row-action tl-row-action--capture">
+            <p :for={cause <- @fix.causes} class="tl-coverage-cause"><.sentence parts={cause} /></p>
+            <p :for={pointer <- @fix.pointers} class="tl-coverage-pointer"><.pointer pointer={pointer} linked={pointer.schema != @schema} base_path={@base_path} static_preview={@static_preview} /></p>
+            <details :if={@fix.pointers == []} class="tl-row-action tl-row-action--capture">
               <summary class="tl-row-action__summary">
                 <Icon.icon name={:warning} class="tl-button__icon" />
-                <span>{@remediation.label}</span>
+                <span>Add capture</span>
               </summary>
               <div class="tl-row-action__body">
+                <p :for={step <- @fix.steps} class="tl-coverage-step"><.sentence parts={step} /></p>
                 <.fix_block
-                  :if={@remediation.command}
-                  block={%{kind: :command, value: @remediation.command, copy?: true, follow_up: [@remediation.follow_up], step: nil}}
+                  :for={block <- @fix.blocks}
+                  block={block}
                   table={"#{@schema}.#{@entry.table}"}
                   static_preview={@static_preview}
                 />
-                <span :if={!@remediation.command} class="tl-hint tl-row-action__hint">{@remediation.follow_up}</span>
+                <p class="tl-hint tl-row-action__hint">Not meant to be recorded? Add it to <code>expected_uncovered_tables</code> and restart your app.</p>
               </div>
             </details>
           </div>
@@ -176,6 +172,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # Punctuation sits against the name, so these templates stay on one line.
     defp pointer(%{pointer: %{kind: :parent}} = assigns) do
       ~H"Fix <.table_name pointer={@pointer} linked={@linked} base_path={@base_path} static_preview={@static_preview} />. This partition uses its capture."
+    end
+
+    defp pointer(%{pointer: %{kind: :cover}} = assigns) do
+      ~H"Add capture to <.table_name pointer={@pointer} linked={@linked} base_path={@base_path} static_preview={@static_preview} /> to cover this partition"
     end
 
     defp pointer(assigns) do

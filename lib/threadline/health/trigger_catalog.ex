@@ -277,6 +277,30 @@ defmodule Threadline.Health.TriggerCatalog do
     end)
   end
 
+  @doc """
+  What the catalog says about each table of `schema`: its oid, whether it is a
+  partitioned table and whether it has a primary key.
+  """
+  @spec table_facts(module(), String.t()) :: %{
+          String.t() => %{oid: integer(), partitioned?: boolean(), primary_key?: boolean()}
+        }
+  def table_facts(repo, schema) do
+    sql = """
+    SELECT c.relname, c.oid::bigint, c.relkind = 'p',
+           EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.oid AND i.indisprimary)
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = $1
+      AND c.relkind IN ('r', 'p')
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [schema])
+
+    Map.new(rows, fn [table, oid, partitioned?, primary_key?] ->
+      {table, %{oid: oid, partitioned?: partitioned?, primary_key?: primary_key?}}
+    end)
+  end
+
   defp row_to_map([schema, table, relid, trigger, enabled, nargs, args, function_schema, function]) do
     %{
       schema: schema,
