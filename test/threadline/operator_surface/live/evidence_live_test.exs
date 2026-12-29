@@ -4,6 +4,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def authorize_exports(_mirror),
       do: Application.get_env(:threadline, :test_allow_exports, true)
+
+    # Deny by default, as a mount with no `coverage_authorize_fn` does.
+    def authorize_coverage(_mirror),
+      do: Application.get_env(:threadline, :test_allow_evidence_coverage, false)
   end
 
   defmodule Threadline.OperatorSurface.EvidenceLiveTest.UnavailableRepo do
@@ -26,6 +30,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         adopter_acknowledges_unauthenticated: true,
         evidence_authorize_fn: &Auth.authorize/1,
         export_authorize_fn: &Auth.authorize_exports/1,
+        coverage_authorize_fn: &Auth.authorize_coverage/1,
         repo: Threadline.Test.Repo
       )
     end
@@ -626,6 +631,36 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           assert html =~ "audit-evidence"
           refute html =~ "threadline-evidence"
         end)
+      end
+    end
+
+    describe "the Check coverage link on a saved Audit coverage result" do
+      setup do
+        insert_evidence(
+          subject: "trigger_coverage",
+          subject_ref: %{"snapshot" => "coverage-link"}
+        )
+
+        on_exit(fn -> Application.delete_env(:threadline, :test_allow_evidence_coverage) end)
+        :ok
+      end
+
+      test "is hidden without coverage permission", %{conn: conn} do
+        for path <- ["/audit/evidence", "/audit/evidence?subject=trigger_coverage"] do
+          {:ok, view, html} = live(conn, path)
+
+          assert html =~ "coverage-link", path
+          refute html =~ "Check coverage", path
+          refute has_element?(view, ~s(a[href="/audit/coverage"])), path
+        end
+      end
+
+      test "is shown with coverage permission", %{conn: conn} do
+        Application.put_env(:threadline, :test_allow_evidence_coverage, true)
+
+        {:ok, view, _html} = live(conn, "/audit/evidence?subject=trigger_coverage")
+
+        assert has_element?(view, ~s(a[href="/audit/coverage"]), "Check coverage")
       end
     end
 
