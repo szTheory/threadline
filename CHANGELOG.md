@@ -38,8 +38,9 @@ coverage data. No public function signature, tuple shape or config key changed.
   `trigger_findings/1` now reports it on the partition, and every partitioned
   table above it needs a fix.
   `mix threadline.verify_coverage` fails when a table in `:expected_tables`
-  needs a fix, including a listed partition of a faulty parent. Run
-  `mix threadline.health.coverage` to see why.
+  needs a fix, including a listed partition of a faulty parent. It counts the
+  finding behind that row as gated and names its table, even in another schema.
+  Run `mix threadline.health.coverage` to see why.
 - **Coverage output and telemetry counts change.** Threadline's seven tables are
   left out of the configured storage schema, and only there. The `covered` and
   `uncovered` measurements of `[:threadline, :health, :checked]` can move, and a

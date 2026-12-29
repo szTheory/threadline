@@ -144,6 +144,32 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           refute text_of(html, ".tl-coverage-verdict__next-step code") =~ "a;b"
         end
       end
+
+      test "names every schema at once when the causes are in more than one" do
+        findings = [
+          drift_finding("tenant_a", "orders"),
+          drift_finding("tenant_b", "members_eu")
+        ]
+
+        snapshot =
+          "tenant_a"
+          |> Verdict.build(
+            [{:covered, "members"}, {:covered, "orders"}],
+            findings,
+            %{},
+            %{{"tenant_a", "members"} => [drift_finding("tenant_b", "members_eu")]}
+          )
+          |> Snapshot.from_verdict()
+
+        html =
+          render_component(&Components.coverage_verdict/1, %{
+            snapshot: snapshot,
+            schema: "tenant_a"
+          })
+
+        assert text_of(html, ".tl-coverage-verdict__next-step") ==
+                 "Run mix threadline.health.coverage --all-schemas to see why tables need a fix."
+      end
     end
 
     describe "mount /audit/coverage" do
@@ -1037,19 +1063,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp snapshot_with_errors(schema, coverage, broken_tables) do
-      findings =
-        for table <- broken_tables do
-          %Finding{
-            code: :pk_drift,
-            severity: :error,
-            schema: schema,
-            table: table,
-            message: "drift",
-            details: %{}
-          }
-        end
+      findings = for table <- broken_tables, do: drift_finding(schema, table)
 
       schema |> Verdict.build(coverage, findings) |> Snapshot.from_verdict()
+    end
+
+    defp drift_finding(schema, table) do
+      %Finding{
+        code: :pk_drift,
+        severity: :error,
+        schema: schema,
+        table: table,
+        message: "drift",
+        details: %{}
+      }
     end
 
     defp text_of(html, selector) do

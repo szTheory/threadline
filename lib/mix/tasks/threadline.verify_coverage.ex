@@ -49,7 +49,9 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
   `Threadline.Health.trigger_findings/1` and prints a `FINDINGS` section:
 
   - An `:error` finding for a table in `:expected_tables` fails the task
-    (`exit({:shutdown, 1})`), the same as a missing or uncovered table.
+    (`exit({:shutdown, 1})`), the same as a missing or uncovered table. So does
+    a finding on another table that makes a listed table `needs_fix`, such as
+    one on its partitioned parent; a `note:` line names that table.
   - An `:error` finding for a table **not** in `:expected_tables` is printed
     under a heading marking it as not gated, and never fails the
     task, so the positive-list contract stays intact.
@@ -91,10 +93,11 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
 
     verdict = inspect_schema!(repo, schema)
     rows = expected_rows(verdict, expected)
-    partition = CoveragePolicy.partition_findings(verdict.findings, expected)
+    partition = partition_findings(verdict, expected)
     failed? = violated(rows) > 0 or partition.gated != []
 
     print_report(rows, verdict)
+    print_causes(verdict, expected)
     unless failed?, do: print_not_gated_tables(verdict, expected)
     print_findings(partition)
 
@@ -112,6 +115,34 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
             Exception.message(exception)
         )
     end
+  end
+
+  # An error finding a listed table carries gates the task even when it names
+  # another table: a parent above a partition, or a partition below a parent.
+  defp partition_findings(verdict, expected) do
+    partition = CoveragePolicy.partition_findings(verdict.findings, expected)
+    carried = Enum.map(carried_errors(verdict, expected), &elem(&1, 1))
+    gated = Enum.uniq(partition.gated ++ carried)
+
+    %{partition | gated: gated, not_gated: partition.not_gated -- gated}
+  end
+
+  # `{listed table, error finding}` for every finding behind a listed row.
+  defp carried_errors(verdict, expected) do
+    for %{table: table, findings: findings} <- verdict.tables,
+        table in expected,
+        %{severity: :error} = finding <- findings,
+        do: {table, finding}
+  end
+
+  # Says why a listed table needs a fix when the finding names another table.
+  defp print_causes(verdict, expected) do
+    for {table, finding} <- carried_errors(verdict, expected),
+        {finding.schema, finding.table} != {verdict.schema, table},
+        uniq: true do
+      "note: #{table} needs a fix because of the finding on #{finding.schema}.#{finding.table}."
+    end
+    |> Enum.each(&Mix.shell().info/1)
   end
 
   # A malformed :trigger_capture config makes TriggerCaptureConfig.load/0

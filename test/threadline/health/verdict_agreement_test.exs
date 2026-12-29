@@ -46,6 +46,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     @repo Threadline.Test.Repo
     @schema "verdict_agreement"
+    @parent_schema "verdict_agreement_parent"
     @global_function ~s|"threadline"."threadline_capture_changes"|
 
     # One table per way a table can be, all in one schema.
@@ -205,6 +206,73 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert reason == {:shutdown, 1}
       assert mix_rows(output) == %{"parted_eu" => "needs_fix"}
       assert output =~ "summary: 0/1 expected tables covered (1 violated)"
+      # The finding that fails the listed row is gated, though it names the parent.
+      assert output =~ inherited_note("parted_eu", "#{@schema}.parted")
+      assert output =~ "findings: 1 gated error(s), 0 not-gated error(s), 0 warning(s)"
+      refute output =~ "NOT GATED"
+    end
+
+    test "a parent in another schema is named by the task and the page", %{conn: conn} do
+      query!("CREATE SCHEMA #{@parent_schema}")
+
+      query!(
+        "CREATE TABLE #{@parent_schema}.orders (id bigint NOT NULL, region text NOT NULL, " <>
+          "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+      )
+
+      query!(
+        "CREATE TABLE #{@schema}.orders_eu PARTITION OF #{@parent_schema}.orders " <>
+          "FOR VALUES IN ('eu')"
+      )
+
+      query!(TriggerSQL.create_trigger("#{@parent_schema}.orders"))
+
+      query!(
+        "ALTER TABLE #{@parent_schema}.orders " <>
+          "DISABLE TRIGGER threadline_audit_#{@parent_schema}_orders"
+      )
+
+      {reason, output} = verify_coverage(["orders_eu"])
+
+      assert reason == {:shutdown, 1}
+      assert mix_rows(output) == %{"orders_eu" => "needs_fix"}
+      assert output =~ inherited_note("orders_eu", "#{@parent_schema}.orders")
+      assert output =~ ~r/^ERROR +capture_trigger_disabled +#{@parent_schema}\.orders /m
+      assert output =~ "findings: 1 gated error(s), 0 not-gated error(s), 0 warning(s)"
+      refute output =~ "findings: none"
+
+      {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
+
+      assert render(element(view, ".tl-coverage-verdict__next-step")) =~
+               "mix threadline.health.coverage --schema=#{@parent_schema}</code>"
+    end
+
+    test "a listed parent fails on a partition in another schema that is switched off" do
+      query!("CREATE SCHEMA #{@parent_schema}")
+
+      query!(
+        "CREATE TABLE #{@schema}.orders (id bigint NOT NULL, region text NOT NULL, " <>
+          "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+      )
+
+      query!(
+        "CREATE TABLE #{@parent_schema}.orders_eu PARTITION OF #{@schema}.orders " <>
+          "FOR VALUES IN ('eu')"
+      )
+
+      query!(TriggerSQL.create_trigger("#{@schema}.orders"))
+
+      query!(
+        "ALTER TABLE #{@parent_schema}.orders_eu " <>
+          "DISABLE TRIGGER threadline_audit_#{@schema}_orders"
+      )
+
+      {reason, output} = verify_coverage(["orders"])
+
+      assert reason == {:shutdown, 1}
+      assert mix_rows(output) == %{"orders" => "needs_fix"}
+      assert output =~ inherited_note("orders", "#{@parent_schema}.orders_eu")
+      assert output =~ "findings: 1 gated error(s), 0 not-gated error(s), 0 warning(s)"
     end
 
     test "a schema with no tables is No tables found everywhere", %{conn: conn} do
@@ -229,6 +297,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert_raise Mix.Error, ~r/couldn't check schema #{@schema}/, fn ->
         verify_coverage(["covered_t"])
       end
+    end
+
+    defp inherited_note(table, source) do
+      "note: #{table} needs a fix because of the finding on #{source}."
     end
 
     defp contradiction_note(table) do
@@ -331,7 +403,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       )
     end
 
-    defp drop_schema!, do: query!("DROP SCHEMA IF EXISTS #{@schema} CASCADE")
+    defp drop_schema! do
+      for schema <- [@schema, @parent_schema] do
+        query!("DROP SCHEMA IF EXISTS #{schema} CASCADE")
+      end
+    end
 
     defp query!(sql), do: SQL.query!(@repo, sql, [])
 

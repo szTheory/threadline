@@ -282,7 +282,7 @@ A disabled or replica-only trigger is also no longer counted as covered by `trig
 | Status | Meaning | Fails the task |
 |--------|---------|----------------|
 | `covered` | Enabled trigger and no error finding. | No |
-| `needs_fix` | An error finding for the table or for a partitioned table above it, or a partition below it whose copy of the trigger is switched off. | Yes |
+| `needs_fix` | An error finding for the table or for a partitioned table above it, or a partition below it whose copy of the trigger is switched off. The finding can name that other table; a `note:` line says so. | Yes |
 | `uncovered` | No capture trigger. | Yes |
 | `expected` | No capture trigger, and the table is also an expected gap. The task prints a note because the two config keys contradict each other. | No |
 | `missing` | The schema has no table with that name. | Yes |

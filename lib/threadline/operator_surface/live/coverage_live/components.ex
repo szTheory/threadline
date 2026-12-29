@@ -117,7 +117,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp next_step(assigns) do
-      {command, subject} = coverage_check(assigns.schema)
+      {command, subject} =
+        case cause_schemas(assigns.snapshot) do
+          [] -> coverage_check(assigns.schema)
+          [schema] -> coverage_check(schema)
+          _several -> {"mix threadline.health.coverage --all-schemas", ""}
+        end
 
       assigns =
         assigns
@@ -134,6 +139,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <p class="tl-coverage-verdict__next-step">Run <code>{@command}</code>{@subject} to see why tables need a fix{@ending}</p>
       """
+    end
+
+    # The schemas whose findings are behind the Needs a fix rows. A partition's
+    # cause can be on a parent in another schema, and a parent's on a partition.
+    defp cause_schemas(%{entries: entries}) do
+      for %{state: :needs_fix, findings: findings} <- entries,
+          %{severity: :error, schema: schema} <- findings,
+          uniq: true,
+          do: schema
     end
 
     # A schema name goes into a copyable command only when it is safe to paste
