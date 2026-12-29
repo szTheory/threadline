@@ -157,7 +157,7 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
         uniq: true do
       "note: #{table} needs a fix because of the finding on #{finding.schema}.#{finding.table}."
     end
-    |> Enum.each(&Mix.shell().info/1)
+    |> Enum.each(fn note -> Mix.shell().info(note) end)
   end
 
   # A malformed :trigger_capture config makes TriggerCaptureConfig.load/0
