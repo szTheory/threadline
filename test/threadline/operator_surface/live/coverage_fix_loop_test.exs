@@ -515,7 +515,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         apply_copied!(view, "events", tmp)
 
-        assert_recorded!(view, "events")
+        check_again!(view, "events")
         assert chip(view, "events_eu") == "Covered"
 
         insert = "INSERT INTO #{@schema}.events (id, region) VALUES (1, 'eu')"
@@ -591,11 +591,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       for statement <- String.split(sql, "\n"), do: query!(statement)
     end
 
-    defp assert_recorded!(view, table) do
+    defp check_again!(view, table) do
       view |> element("button", "Check again") |> render_click()
 
       assert chip(view, table) == "Covered"
       assert header_text(view) == "#{@schema}: Ready"
+    end
+
+    defp assert_recorded!(view, table) do
+      check_again!(view, table)
       assert activity_query(view, table) == %{"table_schema" => @schema, "table" => table}
     end
 

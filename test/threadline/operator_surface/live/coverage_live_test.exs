@@ -1374,6 +1374,127 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    describe "where a row leads" do
+      @lead_schema "coverage_lead"
+      @lead_table "timeline_probe_zq"
+
+      setup do
+        drop = fn ->
+          run!("DROP SCHEMA IF EXISTS #{@lead_schema} CASCADE")
+          run!("DROP TABLE IF EXISTS public.#{@lead_table}")
+          # Audit rows outlive their table, and Timeline would list them.
+          run!("DELETE FROM threadline.audit_changes WHERE table_name = '#{@lead_table}'")
+        end
+
+        drop.()
+        run!("CREATE SCHEMA #{@lead_schema}")
+        on_exit(drop)
+      end
+
+      test "View activity lists only the records of that schema", %{conn: conn} do
+        for schema <- ["public", @lead_schema] do
+          run!("CREATE TABLE #{schema}.#{@lead_table} (id bigserial PRIMARY KEY)")
+        end
+
+        run!(TriggerSQL.create_trigger(@lead_table))
+        run!(TriggerSQL.create_trigger("#{@lead_schema}.#{@lead_table}"))
+
+        for schema <- ["public", @lead_schema],
+            do: run!("INSERT INTO #{schema}.#{@lead_table} DEFAULT VALUES")
+
+        for schema <- ["public", @lead_schema] do
+          {:ok, view, _html} = live(conn, coverage_url(schema))
+
+          [href] = links(row_of(view, @lead_table))
+
+          {:ok, _timeline, html} =
+            view |> element(~s|a[href="#{href}"]|) |> render_click() |> follow_redirect(conn)
+
+          assert listed_transactions(html) == [transaction_of(schema)]
+        end
+      end
+
+      test "a partitioned table points at its partitions, which link", %{conn: conn} do
+        run!(
+          "CREATE TABLE #{@lead_schema}.events (id bigint NOT NULL, region text NOT NULL, " <>
+            "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+        )
+
+        run!(
+          "CREATE TABLE #{@lead_schema}.events_eu " <>
+            "PARTITION OF #{@lead_schema}.events FOR VALUES IN ('eu')"
+        )
+
+        run!(TriggerSQL.create_trigger("#{@lead_schema}.events"))
+
+        {:ok, view, _html} = live(conn, coverage_url(@lead_schema))
+        parent = row_of(view, "events")
+
+        assert links(parent) == []
+        assert text_in(parent, ".tl-hint") == "Changes are listed under each partition."
+        assert [partition_link] = links(row_of(view, "events_eu"))
+        assert partition_link =~ "table=events_eu"
+      end
+
+      test "loading, opening a fix and checking again only read", %{conn: conn} do
+        run!("CREATE TABLE #{@lead_schema}.orders (id bigserial PRIMARY KEY)")
+        run!("CREATE TABLE #{@lead_schema}.members (id bigserial PRIMARY KEY)")
+        run!(TriggerSQL.create_trigger("#{@lead_schema}.members"))
+        record_queries!()
+
+        {:ok, view, _html} = live(conn, coverage_url(@lead_schema))
+        view |> element(~s|summary[phx-value-table="orders"]|) |> render_click()
+        view |> element("button", "Check again") |> render_click()
+
+        queries = recorded_queries([])
+
+        assert Enum.any?(queries, &(&1 =~ "c.relkind = 'p'"))
+
+        for query <- queries do
+          assert query =~ ~r/\A\s*(SELECT|WITH)\b/i
+        end
+      end
+
+      defp transaction_of(schema) do
+        %{rows: [[id]]} =
+          SQL.query!(
+            Threadline.Test.Repo,
+            "SELECT transaction_id::text FROM threadline.audit_changes " <>
+              "WHERE table_schema = $1 AND table_name = $2",
+            [schema, @lead_table]
+          )
+
+        id
+      end
+
+      defp listed_transactions(html) do
+        html
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query(~s([data-testid="transaction-link"]))
+        |> LazyHTML.attribute("href")
+        |> Enum.map(&(&1 |> URI.parse() |> Map.fetch!(:path) |> Path.basename()))
+      end
+
+      defp record_queries! do
+        handler = "coverage-reads-#{System.unique_integer([:positive])}"
+        event = Threadline.Test.Repo.config()[:telemetry_prefix] ++ [:query]
+        :ok = :telemetry.attach(handler, event, &__MODULE__.forward_query/4, self())
+        on_exit(fn -> :telemetry.detach(handler) end)
+      end
+
+      @doc false
+      def forward_query(_event, _measurements, %{query: query}, test_pid),
+        do: send(test_pid, {:repo_query, query})
+
+      defp recorded_queries(seen) do
+        receive do
+          {:repo_query, query} -> recorded_queries([query | seen])
+        after
+          50 -> Enum.reverse(seen)
+        end
+      end
+    end
+
     describe "schema selection" do
       @scratch ["Mixed", "a.b", "my-schema", ~s(q";x)]
       @longest String.duplicate("z", 63)
