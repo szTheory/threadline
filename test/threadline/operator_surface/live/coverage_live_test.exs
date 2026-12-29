@@ -1477,7 +1477,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       defp record_queries! do
         handler = "coverage-reads-#{System.unique_integer([:positive])}"
-        event = Threadline.Test.Repo.config()[:telemetry_prefix] ++ [:query]
+        repo = Threadline.Test.Repo
+        event = repo.config()[:telemetry_prefix] ++ [:query]
         :ok = :telemetry.attach(handler, event, &__MODULE__.forward_query/4, self())
         on_exit(fn -> :telemetry.detach(handler) end)
       end
