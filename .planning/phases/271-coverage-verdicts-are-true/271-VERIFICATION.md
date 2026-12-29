@@ -1,8 +1,8 @@
 ---
 phase: 271-coverage-verdicts-are-true
-verified: 2026-12-29T16:30:00Z
-status: gaps_found
-score: 13/15 must-haves verified
+verified: 2026-12-29T17:41:11Z
+status: passed
+score: 15/15 must-haves verified
 covered_files:
   - ".planning/phases/271-coverage-verdicts-are-true/271-01-PLAN.md"
   - ".planning/phases/271-coverage-verdicts-are-true/271-01-SUMMARY.md"
@@ -32,11 +32,13 @@ covered_files:
   - "guides/domain-reference.md"
   - "guides/operator-surface.md"
   - "guides/production-checklist.md"
+  - "guides/upgrading-to-0.11.md"
   - "lib/mix/tasks/threadline.health.coverage.ex"
   - "lib/mix/tasks/threadline.policy.show.ex"
   - "lib/mix/tasks/threadline.verify_coverage.ex"
   - "lib/threadline/health.ex"
   - "lib/threadline/health/coverage_schemas.ex"
+  - "lib/threadline/health/expected_gaps.ex"
   - "lib/threadline/health/finding.ex"
   - "lib/threadline/health/legacy_key_findings.ex"
   - "lib/threadline/health/trigger_catalog.ex"
@@ -80,120 +82,118 @@ covered_files:
   - "test/threadline/operator_surface/live/policy_redaction_live_test.exs"
   - "test/threadline/operator_surface/live/timeline_live_test.exs"
   - "test/threadline/operator_surface/policy_show_mix_test.exs"
+  - "test/threadline/operator_surface/presentation_test.exs"
   - "test/threadline/operator_surface/rendered_output_contract_test.exs"
   - "test/threadline/operator_surface/style_byte_lock_test.exs"
   - "test/threadline/operator_surface/surface_header_test.exs"
   - "test/threadline/operator_surface/transaction_live_test.exs"
   - "test/threadline/public_surface_contract_test.exs"
   - "test/threadline/verify_coverage_task_test.exs"
-covered_digest: "v5:sha256:8335a3d306ccd12182bc49176153061ef635e8b80ef2dbbfdc6a78bb0ca0b8e4"
+covered_digest: "v5:sha256:d670aad67ffbdd75fcfc9c516ad9b3531c9a14580a9d6a47ca66610f784a23d7"
 behavior_unverified: 0
 overrides_applied: 0
-gaps:
-  - truth: "A table with a disabled trigger, key drift, a duplicate trigger or a shared capture function never shows as Covered and its schema never shows as Ready (roadmap criterion 2, COV-02)"
-    status: partial
-    reason: "A partition with a second Threadline trigger (its own beside the parent's clone, or clones from two levels) records every write twice, yet reads Covered and its schema reads Ready. verify_coverage exits 0 with 'findings: none'. Reproduced on PostgreSQL 16, including by running the capture command the Coverage page offers on each Not covered row."
-    artifacts:
-      - path: "lib/threadline/health/trigger_catalog.ex"
-        issue: "identification_predicate/0 keeps only t.tgparentid = 0, so duplicate detection never sees a cloned trigger"
-      - path: "lib/threadline/health/trigger_findings.ex"
-        issue: "duplicate_findings/1 groups declared triggers only; switched_off_clones covers disabled clones, not extra ones"
-    missing:
-      - "Count every Threadline row trigger on a physical relation, clones included, and report :duplicate_capture_trigger on a relation with more than one (own plus clone, or clones from two levels)"
-      - "Carry that finding to every partitioned table above the relation, as switched-off clones already are"
-      - "Make the finding's fix name a trigger that can be dropped. A clone cannot be dropped on its own, and the current duplicate_message would name the clone as the extra, because the canonical name is the partition's own"
-      - "Red-first tests for an audited table attached as a partition, capture added to parent and partition, and the multi-level tree; add the case to the agreement matrix"
-      - "Guide and CHANGELOG line for the new finding case"
+re_verification:
+  previous_status: gaps_found
+  previous_score: 13/15
+  gaps_closed:
+    - "A table with a disabled trigger, key drift, a duplicate trigger or a shared capture function never shows as Covered and its schema never shows as Ready (roadmap criterion 2, COV-02)"
+    - "mix ci.all and the example browser lane pass (previously uncertain)"
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 271: Coverage Verdicts Are True Verification Report
 
 **Phase Goal:** An operator can trust every Coverage verdict, and only permitted users receive coverage data
-**Verified:** 2026-12-29T16:30:00Z at `1bbccbf78`
-**Status:** gaps_found
-**Re-verification:** No, initial verification
+**Verified:** 2026-12-29T17:41:11Z at `034f2a37e`
+**Status:** passed
+**Re-verification:** Yes, after gap closure (`916d55e31`, `2bdd2caa7`)
 
 ## Goal Achievement
 
-One BLOCKER. The page, header and Mix task agree with each other, but in one
-duplicate-trigger shape all three are wrong in the same way.
+The duplicate-capture gap on partitions is closed. No generated partition tree
+read a doubled table as Covered, or its schema as Ready. Three warnings or notes
+remain; none changes a verdict.
 
 ### Observable Truths
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | No Threadline table appears among gaps or counts, default or dedicated storage (COV-01) | VERIFIED | Own probe: dedicated schema gives `[]` / `:empty`; `public` storage with all seven names lists none, and a trigger on an own table yields no finding. Same names in a host schema are listed |
-| 2 | Disabled, drifted, duplicate or shared triggers never read Covered or Ready; page, header and task agree (COV-02, COV-03) | FAILED | Plain tables, shared functions, faulty parents and switched-off clones read Needs a fix. A duplicate on a partition reads Covered and Ready (see Gaps Summary) |
-| 3 | A failed inspection reads Couldn't check, never Ready; a shown result names its schema and time (COV-04) | VERIFIED | `Snapshot.failed/3` keeps rows only for the same schema; tests for first failure, refresh, poll, malformed config and changed schema pass |
-| 4 | Every schema offered in the Coverage selector opens, including mixed case (COV-07) | VERIFIED | Probe: every `available/1` entry validates (`p_Mixed`, `a.b`); lowercased, 64-byte, NUL and system names are not found |
-| 5 | A user without coverage permission sees no coverage data and runs no coverage catalog query (COV-08) | VERIFIED | `denied_access_test.exs` drives 13 routes and forced events with a query and telemetry probe and a positive control; passes. Read per D-18: Redaction keeps its own permission |
-| 6 | A partition of a faulty parent needs a fix, and a switched-off partition fails its parents (D-03, CR-01) | VERIFIED | `Verdict.build/5` and `switched_off_clones/1`; agreement matrix passes |
-| 7 | `verify_coverage` prints the page's states and result, fails only for listed tables or a failed inspection, no crash on a listed expected gap (D-07, D-08) | VERIFIED | Code read; `verdict_agreement_test.exs` and `verify_coverage_task_test.exs` pass |
-| 8 | `trigger_coverage/1` keeps its three statuses (D-05) | VERIFIED | `health.ex` `classify/4` |
-| 9 | No unsafe name appears inside a command (D-14) | VERIFIED | `copy_safe_identifier?/1` is anchored with `\A...\z`; tests pass |
-| 10 | At 390px the header result stays visible and only the schema name truncates | VERIFIED | Browser spec, both Chromium projects, passed |
-| 11 | Timeline suggestions come only from a successful permitted snapshot; otherwise no claim (D-17) | VERIFIED | `timeline_live/helpers.ex` `audited_tables/1`, `coverage_known?/1`; tests pass |
-| 12 | Results hides "Check coverage" without coverage permission (D-18) | VERIFIED | `evidence_live.ex`; tests pass |
-| 13 | Storybook, example tests and browser specs show the shipped wording | VERIFIED | `mix verify.example` 198/0; coverage browser spec 20 passed; story renders the production component |
-| 14 | Guides and CHANGELOG tell an upgrader what changed and what to do (D-19) | VERIFIED | `CHANGELOG.md` Unreleased has Required action before Changed and Fixed |
-| 15 | `mix ci.all` and the example browser lane pass, or each failure is shown identical on the base commit | UNCERTAIN (WARNING) | Not re-run in full at HEAD. Compile, format, Credo, Dialyzer, focused tests and example suite pass. 271-04 reports browser failures without a base comparison. Decision: no human input needed; the gap-closure plan ends with both gates |
+| 1 | No Threadline table appears among gaps or counts, default or dedicated storage (COV-01) | VERIFIED | Regression: health and verdict tests pass; partition rows also drop storage-owned tables |
+| 2 | Disabled, drifted, duplicate or shared triggers never read Covered or Ready; page, header and task agree (COV-02, COV-03) | VERIFIED | Cloned triggers are counted. All three earlier reproductions have tests; agreement matrix and random-tree probe pass |
+| 3 | A failed inspection reads Couldn't check, never Ready; a shown result names its schema and time (COV-04) | VERIFIED | Regression: page and header tests pass; the new capture placement runs inside the same rescue |
+| 4 | Every schema offered in the Coverage selector opens, including mixed case (COV-07) | VERIFIED | Regression: health and page tests pass; selector code unchanged |
+| 5 | A user without coverage permission sees no coverage data and runs no coverage catalog query (COV-08) | VERIFIED | `denied_access_test.exs` passes, including its positive control |
+| 6 | A partition of a faulty parent needs a fix, and a switched-off partition fails its parents (D-03, CR-01) | VERIFIED | Tests pass; random trees with disabled and replica-only copies agree with recorded rows |
+| 7 | `verify_coverage` prints the page's states and result, fails only for listed tables or a failed inspection (D-07, D-08) | VERIFIED | Task and agreement tests pass, including a partition captured twice |
+| 8 | `trigger_coverage/1` keeps its three statuses (D-05) | VERIFIED | `health.ex` change only moves the expected-gap list to `expected_gaps.ex` |
+| 9 | No unsafe name appears inside a command (D-14) | VERIFIED | The command is withheld for unsafe names; new `DROP TRIGGER` text quotes identifiers; tests pass |
+| 10 | At 390px the header result stays visible and only the schema name truncates | VERIFIED | Header untouched; browser lane passed in `mix ci.all` (reported, below) |
+| 11 | Timeline suggestions come only from a successful permitted snapshot (D-17) | VERIFIED | `timeline_live_test.exs` passes |
+| 12 | Results hides "Check coverage" without coverage permission (D-18) | VERIFIED | `evidence_live_test.exs` passes |
+| 13 | Storybook, example tests and browser specs show the shipped wording | VERIFIED | Unchanged wording still covered by `mix ci.all`. The two new row variants have no story (Anti-Patterns) |
+| 14 | Guides and CHANGELOG tell an upgrader what changed and what to do (D-19) | VERIFIED | Required action entry for partition duplicates; three guides updated; contract tests pass |
+| 15 | `mix ci.all` and the example browser lane pass | VERIFIED | Passed at `2bdd2caa7` per the launching agent and `271-REVIEW-FIX.md` (browser lane 825 passed, 69 skipped, 2 passed on retry). Not re-run by this pass. Later commits change planning documents only |
 
-**Score:** 13/15 truths verified (0 present, behavior-unverified)
+**Score:** 15/15 truths verified (0 present, behavior-unverified)
 
 ### Deferred Items
 
-None. No later phase covers duplicate detection. Phase 272 covers cause, fix and
-recheck for findings that already exist.
+None.
+
+### Advisory (New Scope, Unevidenced)
+
+None.
 
 ### Required Artifacts
 
 | Artifact | Status | Details |
 |----------|--------|---------|
-| `lib/threadline/health/verdict.ex` | VERIFIED | Hidden, LiveView-free, used by all surfaces |
-| `lib/threadline/health/coverage_schemas.ex` | VERIFIED | Bind-parameter lookup with length, NUL and UTF-8 guards |
-| `lib/threadline/operator_surface/components/surface_header.ex` | VERIFIED | Result text, title, separate schema span |
-| `test/threadline/health/verdict_test.exs`, `verdict_agreement_test.exs` | VERIFIED | Real PostgreSQL; no partition-duplicate case |
-| `test/threadline/operator_surface/coverage/denied_access_test.exs` | VERIFIED | Has a positive control |
-| `CHANGELOG.md`, `operator-coverage-readiness.spec.ts` | VERIFIED | |
+| `lib/threadline/health/trigger_catalog.ex` | VERIFIED | `partition_triggers/1` reads declared and cloned triggers |
+| `lib/threadline/health/trigger_findings.ex` | VERIFIED | `inherited_duplicate/2`; findings reach every ancestor |
+| `lib/threadline/health/verdict.ex` | VERIFIED | `place_capture/3` sets `capture_via` and `captured_below` |
+| `lib/threadline/health/expected_gaps.ex` | VERIFIED | Shared by `Health` and `Verdict` |
+| `lib/threadline/operator_surface/presentation.ex` | VERIFIED | Withholds the command and writes the drops |
+| `test/threadline/health/verdict_test.exs`, `verdict_agreement_test.exs` | VERIFIED | Real PostgreSQL; assert records per write |
 
 ### Key Link Verification
 
-`verify.key-links` reports 0 of 7 because it searches for file paths and Elixir
-uses module aliases. Each was checked by hand.
-
 | From | To | Status | Details |
 |------|----|--------|---------|
-| `snapshot.ex` | `verdict.ex` | WIRED | `Verdict.fetch/2` |
-| `threadline.verify_coverage.ex` | `verdict.ex` | WIRED | `Verdict.fetch/2` |
-| `on_mount.ex` | `snapshot.ex` | WIRED | `Snapshot.load/3` on mount and poll |
-| `coverage_live.ex` | `coverage_schemas.ex` | WIRED | `validate/2`, `available/1` |
-| `surface_header.ex` | Snapshot | WIRED | Reads status, counts, time and error from the `coverage` assign |
-| `timeline_live.ex` | `on_mount.ex` assign | WIRED | `@threadline_coverage` |
-| `coverage_verdict.story.exs` | `coverage_live/components.ex` | WIRED | `&Components.coverage_verdict/1` |
+| `verdict.ex` | `trigger_findings.ex` | WIRED | `run_with_all/1` returns partition findings and declared triggers by ancestor |
+| `trigger_findings.ex` | `trigger_catalog.ex` | WIRED | `partition_triggers/1` |
+| `snapshot.ex` | `coverage_live.ex` table | WIRED | `entries` carries `capture_via` and `captured_below` |
+| `coverage_live.ex` | `presentation.ex` | WIRED | `coverage_remediation/2` receives `captured_below` |
+
+Links checked in the previous pass are in unchanged files or pass their tests.
 
 ### Data-Flow Trace (Level 4)
 
 | Artifact | Data | Source | Status |
 |----------|------|--------|--------|
-| Coverage page and header chip | Snapshot | `Verdict.fetch/2`, live catalog queries | FLOWING |
-| Timeline suggestions | `snapshot.entries` | Same permitted snapshot | FLOWING |
-| Mix task report | Verdict | `Verdict.fetch/2` | FLOWING |
+| Coverage table partition rows | `capture_via`, `captured_below` | Live catalog queries through `Verdict.fetch/2` | FLOWING |
 
 ### Behavioral Spot-Checks
 
-All database work used a throwaway PostgreSQL 16 container on port 5433,
-removed afterwards.
+All database work used throwaway PostgreSQL containers on port 5433, removed
+afterwards.
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| Ten coverage test files | `DB_PORT=5433 mix test <files>` | 285 tests, 0 failures | PASS |
-| Contract, operator surface, health and policy tests | `DB_PORT=5433 mix test <files>` | 1856 tests, 0 failures, 1 excluded | PASS |
-| Example app | `DB_PORT=5433 mix verify.example` | 198 tests, 0 failures | PASS |
-| Coverage browser spec | `DB_PORT=5433 CI=true mix verify.example_browser operator-coverage-readiness.spec.ts` | 20 passed | PASS |
-| Static checks | strict compile, `mix format --check-formatted`, `mix verify.credo`, `mix verify.dialyzer` | clean, 0 Dialyzer errors | PASS |
-| Attach an audited table as a partition | own probe | 2 audit rows for 1 insert; `:ready`, both `:covered` | FAIL |
-| Run the page's offered command on parent and partition | own probe | 2 audit rows for 1 insert; `result: Ready`, `findings: none`, exit 0 | FAIL |
-| Triggers on two levels of a three-level tree | own probe | 2 audit rows for 1 insert; `:ready` | FAIL |
+| Coverage, verdict, task, page and permission tests (PostgreSQL 16) | `DB_PORT=5433 mix test <13 files>` | 403 tests, 0 failures | PASS |
+| Health, documentation and surface contracts | `DB_PORT=5433 mix test <files>` | 343 tests, 0 failures | PASS |
+| Source size and repository hygiene | `DB_PORT=5433 mix test <3 files>` | 102 tests, 0 failures | PASS |
+| Support floor and latest lane | health, task, page and presentation tests on PostgreSQL 15.19 and 18.6 | 242 tests, 0 failures on each | PASS |
+| Random partition trees, PostgreSQL 16 | own probe: 810 trees, 394 with a doubled write | No doubled table read Covered or Ready | PASS |
+| The same probe on PostgreSQL 15.19 and 18.6 | 120 trees each | No verdict disagreed with the recorded rows | PASS |
+| Follow each finding's statements, one at a time | same probe | Every tree ended with no findings and no doubled or lost write | PASS |
+| Follow what the Coverage page offers | same probe, generator triggers only, 300 trees | One record per write in every tree | PASS |
+
+Probe shapes: two to four levels, siblings, two schemas, own and hand-named
+triggers, disabled, replica-only, always and `ONLY` states, and expected gaps.
+Ground truth was the number of `audit_changes` rows per insert. A table above a
+doubled partition with no trigger of its own reads Not covered or Expected gap,
+which the probe accepts.
 
 ### Probe Execution
 
@@ -204,8 +204,8 @@ No probe scripts are declared by this phase. Not applicable.
 | Requirement | Status | Evidence |
 |-------------|--------|----------|
 | COV-01 | SATISFIED | Truth 1 |
-| COV-02 | BLOCKED | Truth 2. `REQUIREMENTS.md` marks it Complete; it should stay open until the gap closes |
-| COV-03 | SATISFIED | All surfaces read one result (truths 2, 7) |
+| COV-02 | SATISFIED | Truth 2 |
+| COV-03 | SATISFIED | Truths 2 and 7 |
 | COV-04 | SATISFIED | Truth 3 |
 | COV-07 | SATISFIED | Truth 4 |
 | COV-08 | SATISFIED | Truth 5 |
@@ -215,58 +215,42 @@ No orphaned requirements.
 ### Decision Coverage
 
 All trackable CONTEXT.md decisions are honored by shipped artifacts (19/19).
-WR-02's fix narrows D-17 wording to tables whose trigger still records.
 
 ### Test Quality Audit
 
 | Test File | Linked Req | Skipped | Circular | Assertion Level | Verdict |
 |-----------|------------|---------|----------|-----------------|---------|
-| `health/verdict_test.exs`, `verdict_agreement_test.exs` | COV-01, 02, 03 | 0 | No | Behavioral | Misses the partition-duplicate shape |
-| `live/coverage_live_test.exs`, `surface_header_test.exs` | COV-04, 07 | 0 | No | Value and behavioral | OK |
-| `coverage/denied_access_test.exs`, `timeline_live_test.exs`, `evidence_live_test.exs` | COV-08 | 0 | No | Behavioral | OK |
+| `health/verdict_test.exs` | COV-02 | 0 | No | Behavioral (runs the fix text, counts rows) | OK |
+| `health/verdict_agreement_test.exs` | COV-02, 03 | 0 | No | Behavioral | OK |
+| `presentation_test.exs` | COV-02 | 0 | No | Value | OK |
 
 **Disabled tests on requirements:** 0. **Circular patterns:** 0.
 **Insufficient assertions:** 0.
 
 ### Anti-Patterns Found
 
-No debt markers or new skipped tests in the phase diff. The source size contract
-passes.
+No debt markers or new skipped tests in the gap commits.
 
 | File | Pattern | Severity | Impact |
 |------|---------|----------|--------|
-| `coverage_live.ex` | A Not covered partition offers its own "Add capture" (deferred to 272) | WARNING | It is one route into the truth 2 gap |
+| `coverage_table.story.exs` | No story or browser check shows the "Add capture to the table above" row or the parent with `DROP TRIGGER` text, including at 390px | WARNING | Catalog gap for two new row variants. Tests cover their text; the hint style wraps anywhere |
+| `trigger_findings.ex` | In a tree of three or more levels with a switched-off trigger, a leaf's `ENABLE` statement can name a copy that another finding drops | INFO | Run as one migration it fails and rolls back. One statement at a time it converges. Verdicts stay truthful. Candidate for Phase 272 |
+| `health.ex` | A hand-written trigger outside the `threadline_audit_` prefix that calls the capture function reads Not covered, so the page offers capture that doubles it | INFO | The double is then reported as Needs a fix. Predates this phase; not specific to partitions |
 | `policy_redaction_live.ex` | Selector can offer dotted or hyphenated schemas it cannot open (deferred in CONTEXT) | INFO | Outside the Coverage selector |
-| `threadline.verify_coverage.ex` | A database failure in `validate_schema!/2` raises without the "couldn't check" text; untested | INFO | Still exits non-zero |
+| `threadline.verify_coverage.ex` | A database failure in `validate_schema!/2` raises without the "couldn't check" text | INFO | Still exits non-zero |
 | `on_mount.ex` | IN-01: more catalog queries per page load, cost unmeasured | INFO | Deferred by the review fix |
 
 ### Human Verification Required
 
-None. Every item was checked or decided by automation.
+None.
 
 ### Gaps Summary
 
-`271-REVIEW-FIX.md` noted this from reading the code and left it unreproduced.
-It is real.
-
-Reproduction, in an empty schema:
-
-1. Create a table partitioned by list and one partition of it.
-2. Open Coverage. Both rows read Not covered, and each offers
-   `mix threadline.gen.triggers --tables ...`.
-3. Apply both. PostgreSQL clones the parent's trigger onto the partition, which
-   now also has its own.
-4. Insert one row. `audit_changes` gets two rows.
-5. Coverage, the header and `verify_coverage` report Ready, with both tables
-   Covered and no findings.
-
-Attaching an already audited table as a partition reaches the same state, which
-is a likely step when an existing table is partitioned. Duplicate detection
-predates this phase, but criterion 2 names duplicate triggers and this phase
-now states Ready with authority. It is the same blind spot CR-01 closed for
-switched-off clones.
+No gaps. A partition with its own trigger beside an inherited one, and clones
+from two levels, now read Needs a fix on the partition and on every partitioned
+table above it. The page no longer offers capture that would create that state.
 
 ---
 
-_Verified: 2026-12-29T16:30:00Z_
+_Verified: 2026-12-29T17:41:11Z_
 _Verifier: Claude (gsd-verifier)_
