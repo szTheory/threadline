@@ -6569,5 +6569,16 @@
       height: 26px;
       flex-basis: 104px;
     }
+
+    /* Font widths differ by platform, so the chip must not rely on fitting: the
+       status takes the space left beside the brand instead of wrapping, and the
+       schema name truncates first. A scope label still gets its own row. */
+    .tl-topbar__status:not(:has(.tl-topbar__scope)) {
+      flex-basis: 0;
+    }
+
+    .tl-topbar__status .tl-chip {
+      padding-inline: var(--tl-space-1);
+    }
   }
 </style>
