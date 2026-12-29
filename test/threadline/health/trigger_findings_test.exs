@@ -386,6 +386,136 @@ defmodule Threadline.Health.TriggerFindingsTest do
     end
   end
 
+  describe "details.statements" do
+    @statements_schema "hlth_find_state"
+
+    test "a disabled trigger carries the statement its message offers" do
+      captured!("orders")
+
+      run!(
+        "ALTER TABLE hlth_find_state.orders " <>
+          "DISABLE TRIGGER threadline_audit_hlth_find_state_orders"
+      )
+
+      assert [%{details: %{statements: [statement]}, message: message}] = findings("orders")
+
+      assert statement ==
+               ~s(ALTER TABLE "hlth_find_state"."orders" ) <>
+                 ~s(ENABLE TRIGGER "threadline_audit_hlth_find_state_orders";)
+
+      assert String.ends_with?(message, statement)
+    end
+
+    test "a duplicate lists each DROP as its own statement" do
+      captured!("orders")
+      extra!("audit_copy_a", "orders")
+      extra!("audit_copy_b", "orders")
+
+      assert [%{details: %{statements: statements}}] = findings("orders")
+
+      assert statements == [
+               ~s(DROP TRIGGER "audit_copy_a" ON "hlth_find_state"."orders";),
+               ~s(DROP TRIGGER "audit_copy_b" ON "hlth_find_state"."orders";)
+             ]
+    end
+
+    test "a doubled partition turns a switched-off copy on before the DROP" do
+      run!(
+        "CREATE TABLE hlth_find_state.events (id bigint NOT NULL, region text NOT NULL, " <>
+          "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+      )
+
+      run!(
+        "CREATE TABLE hlth_find_state.events_eu PARTITION OF hlth_find_state.events " <>
+          "FOR VALUES IN ('eu')"
+      )
+
+      run!(TriggerSQL.create_trigger("hlth_find_state.events"))
+      run!(TriggerSQL.create_trigger("hlth_find_state.events_eu"))
+
+      run!(
+        "ALTER TABLE hlth_find_state.events_eu " <>
+          "DISABLE TRIGGER threadline_audit_hlth_find_state_events"
+      )
+
+      assert [%{details: %{statements: statements}}] = findings("events_eu")
+
+      assert statements == [
+               ~s(ALTER TABLE "hlth_find_state"."events_eu" ) <>
+                 ~s(ENABLE TRIGGER "threadline_audit_hlth_find_state_events";),
+               ~s(DROP TRIGGER "threadline_audit_hlth_find_state_events_eu" ) <>
+                 ~s(ON "hlth_find_state"."events_eu";)
+             ]
+    end
+
+    test "an override with no index carries the statements that build one" do
+      override_without_index!(["user_id", "account_id"])
+
+      assert [%{details: %{reason: :override_without_qualifying_index} = details}] =
+               findings("memberships")
+
+      table = ~s("hlth_find_state"."memberships")
+
+      assert details.statements == [
+               ~s(ALTER TABLE #{table} ALTER COLUMN "user_id" SET NOT NULL;),
+               ~s(ALTER TABLE #{table} ALTER COLUMN "account_id" SET NOT NULL;),
+               ~s|CREATE UNIQUE INDEX ON #{table} ("user_id", "account_id");|
+             ]
+    end
+
+    test "an override naming a column the table lacks carries no statements" do
+      override_without_index!(["account_id", "member_id"])
+
+      assert [%{details: %{reason: :override_without_qualifying_index} = details}] =
+               findings("memberships")
+
+      refute Map.has_key?(details, :statements)
+    end
+
+    defp override_without_index!(columns) do
+      previous = Application.fetch_env(:threadline, :trigger_capture)
+
+      on_exit(fn ->
+        case previous do
+          {:ok, value} -> Application.put_env(:threadline, :trigger_capture, value)
+          :error -> Application.delete_env(:threadline, :trigger_capture)
+        end
+      end)
+
+      table = "#{@statements_schema}.memberships"
+      run!("CREATE TABLE #{table} (account_id bigint NOT NULL, user_id bigint NOT NULL)")
+
+      # Capture can only be installed while the index exists, so it goes after.
+      run!("CREATE UNIQUE INDEX memberships_pair ON #{table} (account_id, user_id)")
+      run!(TriggerSQL.create_trigger(table, :default, primary_key: ["account_id", "user_id"]))
+      run!("DROP INDEX #{@statements_schema}.memberships_pair")
+
+      Application.put_env(:threadline, :trigger_capture,
+        tables: %{"#{@statements_schema}.memberships" => [primary_key: columns]}
+      )
+    end
+
+    defp captured!(table) do
+      run!("CREATE TABLE hlth_find_state.#{table} (id bigserial PRIMARY KEY)")
+      run!(TriggerSQL.create_trigger("hlth_find_state.#{table}"))
+    end
+
+    defp extra!(name, table) do
+      run!(
+        "CREATE TRIGGER #{name} AFTER INSERT ON hlth_find_state.#{table} FOR EACH ROW " <>
+          ~s|EXECUTE FUNCTION "threadline"."threadline_capture_changes"()|
+      )
+    end
+
+    defp findings(table) do
+      [repo: @repo, schema: "hlth_find_state"]
+      |> Health.trigger_findings()
+      |> Enum.filter(&(&1.table == table))
+    end
+
+    defp run!(sql), do: SQL.query!(@repo, sql, [])
+  end
+
   describe "shared_capture_function" do
     setup do
       for schema <- ["hlth_share", "hlth_share_x", "hlth_share_y"] do

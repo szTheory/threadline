@@ -124,8 +124,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       drifted_row = row_html(view, "tl-table__row--needs-fix")
       assert drifted_row =~ "drifted"
-      assert drifted_row =~ "Threadline found a capture problem."
-      assert drifted_row =~ "mix threadline.health.coverage --schema=#{@schema}"
+      assert drifted_row =~ "Capture records"
+      assert drifted_row =~ "mix threadline.gen.triggers --tables #{@schema}.drifted"
       refute drifted_row =~ "Add capture"
 
       assert header_text(view) == "#{@schema}: Not ready (1 table)"
@@ -296,8 +296,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
 
-      assert render(element(view, ".tl-coverage-verdict__next-step")) =~
-               "mix threadline.health.coverage --schema=#{@parent_schema}</code>"
+      assert has_element?(
+               view,
+               ~s|.tl-coverage-pointer a[href="/audit/coverage?schema=#{@parent_schema}"]|,
+               "#{@parent_schema}.orders"
+             )
     end
 
     test "a listed parent fails on a partition in another schema that is switched off" do

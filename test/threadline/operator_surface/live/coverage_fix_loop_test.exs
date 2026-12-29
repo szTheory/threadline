@@ -38,11 +38,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       endpoint: Threadline.OperatorSurface.CoverageFixLoopTest.Endpoint
 
     alias Ecto.Adapters.SQL
-    alias Threadline.Capture.TriggerSQL
+    alias Threadline.Capture.{Naming, TriggerSQL}
+    alias Threadline.Test.LegacyTriggerSQL
     alias Threadline.Test.MigrationHarness, as: Harness
 
     @repo Threadline.Test.Repo
     @schema "coverage_fix_loop"
+    @global_function ~s|"threadline"."threadline_capture_changes"|
+    @apply_migration "Apply the migration, then select Check again."
+    @add_to_migration "Add this to a migration so every environment gets it, " <>
+                        "apply it, then select Check again."
 
     setup_all do
       start_endpoint!(@endpoint)
@@ -103,6 +108,306 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         apply_copied!(view, "orders", tmp)
 
         assert_recorded!(view, "orders")
+      end
+    end
+
+    describe "capture that runs only during replication" do
+      test "the copied ENABLE ALWAYS statement gives Covered and Ready",
+           %{conn: conn, tmp: tmp} do
+        healthy_table!("orders")
+        query!("ALTER TABLE #{@schema}.orders ENABLE REPLICA TRIGGER #{trigger("orders")}")
+
+        view = open!(conn)
+
+        assert causes(view, "orders") == [
+                 "Capture runs only during replication, so your app's changes aren't recorded."
+               ]
+
+        assert copy_values(view, "orders") == [
+                 ~s|ALTER TABLE "#{@schema}"."orders" ENABLE ALWAYS TRIGGER "#{trigger("orders")}";|
+               ]
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+      end
+    end
+
+    describe "a write recorded twice" do
+      test "with the canonical trigger present, only the DROP is copied", %{conn: conn, tmp: tmp} do
+        healthy_table!("orders")
+        extra_trigger!("audit_copy", "orders")
+        assert records_per_write("orders") == 2
+
+        view = open!(conn)
+
+        assert causes(view, "orders") == [
+                 "2 capture triggers record every change more than once."
+               ]
+
+        assert copy_values(view, "orders") == [
+                 ~s|DROP TRIGGER "audit_copy" ON "#{@schema}"."orders";|
+               ]
+
+        assert follow_ups(view, "orders") == [@add_to_migration]
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+        assert records_per_write("orders") == 1
+      end
+
+      test "without it, step 1 generates capture and step 2 drops the others",
+           %{conn: conn, tmp: tmp} do
+        table!("orders")
+        extra_trigger!("audit_copy_a", "orders")
+        extra_trigger!("audit_copy_b", "orders")
+
+        view = open!(conn)
+
+        assert copy_values(view, "orders") == [
+                 command("orders"),
+                 ~s|DROP TRIGGER "audit_copy_a" ON "#{@schema}"."orders";\n| <>
+                   ~s|DROP TRIGGER "audit_copy_b" ON "#{@schema}"."orders";|
+               ]
+
+        assert block_labels(view, "orders") == ["1. Command", "2. SQL"]
+
+        assert follow_ups(view, "orders") == [
+                 "Add the SQL from step 2 to the migration this writes.",
+                 "Add this to the migration from step 1, apply it, then select Check again."
+               ]
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+        assert records_per_write("orders") == 1
+      end
+
+      test "on a partition with its own capture, only its own trigger is dropped",
+           %{conn: conn, tmp: tmp} do
+        partitioned!("events", "events_eu")
+        query!(TriggerSQL.create_trigger("#{@schema}.events"))
+        query!(TriggerSQL.create_trigger("#{@schema}.events_eu"))
+
+        view = open!(conn)
+
+        assert causes(view, "events_eu") == [
+                 "This partition has its own capture on top of its parent's."
+               ]
+
+        assert copy_values(view, "events_eu") == [
+                 ~s|DROP TRIGGER "#{trigger("events_eu")}" ON "#{@schema}"."events_eu";|
+               ]
+
+        assert follow_ups(view, "events_eu") == [
+                 @add_to_migration <> " Don't add capture to this partition again."
+               ]
+
+        assert pointers(view, "events") == ["Fix partition #{@schema}.events_eu."]
+        assert copy_values(view, "events") == []
+
+        apply_copied!(view, "events_eu", tmp)
+
+        assert_recorded!(view, "events_eu")
+      end
+    end
+
+    describe "a capture key that no longer matches" do
+      test "a changed primary key", %{conn: conn, tmp: tmp} do
+        drifted_table!("orders")
+
+        view = open!(conn)
+
+        assert causes(view, "orders") == [
+                 "Capture records a, b as the key, but the table's key is a, b, c."
+               ]
+
+        assert copy_values(view, "orders") == [command("orders")]
+        assert has_element?(view, ~s|button[aria-label="Copy command for #{@schema}.orders"]|)
+        assert follow_ups(view, "orders") == [@apply_migration]
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+      end
+
+      test "a mixed-case table name", %{conn: conn, tmp: tmp} do
+        drifted_table!("OrderLines", ~s|"OrderLines"|)
+
+        view = open!(conn)
+
+        assert copy_values(view, "OrderLines") == [command("OrderLines")]
+
+        apply_copied!(view, "OrderLines", tmp)
+
+        assert_recorded!(view, "OrderLines")
+      end
+
+      test "a recorded key column that is gone", %{conn: conn, tmp: tmp} do
+        healthy_table!("orders")
+        query!("ALTER TABLE #{@schema}.orders RENAME COLUMN id TO order_id")
+
+        view = open!(conn)
+
+        assert causes(view, "orders") == [
+                 "Capture records key column id, which the table no longer has."
+               ]
+
+        assert copy_values(view, "orders") == [command("orders")]
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+      end
+
+      test "an older trigger on a table keyed by something else", %{conn: conn, tmp: tmp} do
+        query!("CREATE TABLE #{@schema}.orders (code text PRIMARY KEY)")
+
+        query!(
+          LegacyTriggerSQL.v0_10_2_create_trigger(@schema, "orders", "#{@global_function}()")
+        )
+
+        view = open!(conn)
+
+        assert causes(view, "orders") == [
+                 "An older trigger records id, but the table's key is code."
+               ]
+
+        assert copy_values(view, "orders") == [command("orders")]
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+      end
+
+      test "a dropped primary key asks for one first", %{conn: conn, tmp: tmp} do
+        healthy_table!("orders")
+        query!("ALTER TABLE #{@schema}.orders DROP CONSTRAINT orders_pkey")
+
+        view = open!(conn)
+
+        assert causes(view, "orders") == [
+                 "The table has no primary key, so a change can't be matched to its record."
+               ]
+
+        assert steps(view, "orders") == [
+                 "First add a primary key, or name a unique index as primary_key: " <>
+                   "in :trigger_capture and restart your app."
+               ]
+
+        assert copy_values(view, "orders") == [command("orders")]
+
+        query!(
+          "ALTER TABLE #{@schema}.orders " <>
+            "ADD COLUMN uid uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY"
+        )
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+      end
+    end
+
+    describe "a primary_key: entry in :trigger_capture" do
+      test "without a unique index, the copied SQL builds one", %{conn: conn, tmp: tmp} do
+        join_table!("memberships")
+        override!("memberships", ["account_id", "user_id"])
+        query!("DROP INDEX #{@schema}.memberships_pair")
+        query!("ALTER TABLE #{@schema}.memberships ALTER COLUMN account_id DROP NOT NULL")
+
+        view = open!(conn)
+
+        assert causes(view, "memberships") == [
+                 "primary_key: names account_id, user_id, which have no unique index."
+               ]
+
+        table = ~s|"#{@schema}"."memberships"|
+
+        assert copy_values(view, "memberships") == [
+                 Enum.join(
+                   [
+                     ~s|ALTER TABLE #{table} ALTER COLUMN "account_id" SET NOT NULL;|,
+                     ~s|ALTER TABLE #{table} ALTER COLUMN "user_id" SET NOT NULL;|,
+                     ~s|CREATE UNIQUE INDEX ON #{table} ("account_id", "user_id");|
+                   ],
+                   "\n"
+                 )
+               ]
+
+        assert follow_ups(view, "memberships") == [
+                 "Writes to this table wait while the index builds. " <>
+                   "Run this, then select Check again."
+               ]
+
+        apply_copied!(view, "memberships", tmp)
+
+        assert_recorded!(view, "memberships")
+      end
+
+      test "on a table that now has a primary key, is removed first", %{conn: conn, tmp: tmp} do
+        join_table!("memberships")
+        override!("memberships", ["account_id", "user_id"])
+        query!("ALTER TABLE #{@schema}.memberships ADD COLUMN id bigserial PRIMARY KEY")
+
+        view = open!(conn)
+
+        assert causes(view, "memberships") == [
+                 "Config sets primary_key: for a table that has a primary key."
+               ]
+
+        assert steps(view, "memberships") == [
+                 "First remove primary_key: from this table's :trigger_capture entry."
+               ]
+
+        assert copy_values(view, "memberships") == [command("memberships")]
+
+        assert follow_ups(view, "memberships") == [
+                 "Apply the migration, restart your app, then select Check again."
+               ]
+
+        Application.delete_env(:threadline, :trigger_capture)
+
+        apply_copied!(view, "memberships", tmp)
+
+        assert_recorded!(view, "memberships")
+      end
+    end
+
+    describe "tables sharing a capture function" do
+      test "one command lists every affected table", %{conn: conn, tmp: tmp} do
+        query!(
+          "CREATE FUNCTION #{@schema}.threadline_capture_changes_shared() RETURNS trigger " <>
+            "LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END $$"
+        )
+
+        for table <- ["accounts", "orders"] do
+          table!(table)
+
+          query!(
+            "CREATE TRIGGER #{trigger(table)} AFTER INSERT OR UPDATE OR DELETE " <>
+              "ON #{@schema}.#{table} FOR EACH ROW " <>
+              "EXECUTE FUNCTION #{@schema}.threadline_capture_changes_shared('id')"
+          )
+        end
+
+        view = open!(conn)
+
+        assert causes(view, "orders") == [
+                 "Shares a capture function with #{@schema}.accounts, " <>
+                   "so one can apply the other's field rules."
+               ]
+
+        both =
+          "mix threadline.gen.triggers --tables #{@schema}.accounts,#{@schema}.orders"
+
+        assert copy_values(view, "accounts") == [both]
+        assert copy_values(view, "orders") == [both]
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+        assert chip(view, "accounts") == "Covered"
       end
     end
 
@@ -169,10 +474,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp chip(view, table), do: view |> row(table) |> text(~s(td[data-label="STATUS"]))
 
-    defp causes(view, table) do
+    defp causes(view, table), do: texts(view, table, ".tl-coverage-cause")
+    defp steps(view, table), do: texts(view, table, ".tl-coverage-step")
+    defp pointers(view, table), do: texts(view, table, ".tl-coverage-pointer")
+    defp follow_ups(view, table), do: texts(view, table, ".tl-fix .tl-row-action__hint")
+    defp block_labels(view, table), do: texts(view, table, ".tl-command-copy__label")
+
+    defp texts(view, table, selector) do
       view
       |> row(table)
-      |> LazyHTML.query(".tl-coverage-cause")
+      |> LazyHTML.query(selector)
       |> Enum.map(&(&1 |> LazyHTML.text() |> squish()))
     end
 
@@ -197,11 +508,90 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> String.trim()
     end
 
-    defp trigger(table), do: "threadline_audit_#{@schema}_#{table}"
+    defp trigger(table), do: Naming.trigger_name(%{schema: @schema, table: table})
+
+    defp command(table), do: "mix threadline.gen.triggers --tables #{@schema}.#{table}"
+
+    defp table!(table),
+      do: query!("CREATE TABLE #{@schema}.#{table} (id bigserial PRIMARY KEY)")
 
     defp healthy_table!(table) do
-      query!("CREATE TABLE #{@schema}.#{table} (id bigserial PRIMARY KEY)")
+      table!(table)
       query!(TriggerSQL.create_trigger("#{@schema}.#{table}"))
+    end
+
+    # A second trigger calling Threadline capture under a hand-written name.
+    defp extra_trigger!(name, table) do
+      query!(
+        "CREATE TRIGGER #{name} AFTER INSERT OR UPDATE OR DELETE ON #{@schema}.#{table} " <>
+          "FOR EACH ROW EXECUTE FUNCTION #{@global_function}()"
+      )
+    end
+
+    # The trigger records the key (a, b); the live primary key then becomes
+    # (a, b, c).
+    defp drifted_table!(table, sql_name \\ nil) do
+      name = sql_name || table
+
+      query!(
+        "CREATE TABLE #{@schema}.#{name} " <>
+          "(a int NOT NULL, b int NOT NULL, c int NOT NULL, PRIMARY KEY (a, b))"
+      )
+
+      query!(TriggerSQL.create_trigger("#{@schema}.#{table}"))
+
+      query!(
+        ~s|ALTER TABLE #{@schema}.#{name} DROP CONSTRAINT "#{table}_pkey", | <>
+          "ADD PRIMARY KEY (a, b, c)"
+      )
+    end
+
+    defp partitioned!(table, partition) do
+      query!(
+        "CREATE TABLE #{@schema}.#{table} (id bigint NOT NULL, region text NOT NULL, " <>
+          "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+      )
+
+      query!(
+        "CREATE TABLE #{@schema}.#{partition} PARTITION OF #{@schema}.#{table} " <>
+          "FOR VALUES IN ('eu')"
+      )
+    end
+
+    # A table with no primary key, captured through a `primary_key:` override.
+    defp join_table!(table) do
+      query!(
+        "CREATE TABLE #{@schema}.#{table} " <>
+          "(account_id bigint NOT NULL, user_id bigint NOT NULL)"
+      )
+
+      query!("CREATE UNIQUE INDEX #{table}_pair ON #{@schema}.#{table} (account_id, user_id)")
+    end
+
+    defp override!(table, columns) do
+      Application.put_env(:threadline, :trigger_capture,
+        tables: %{"#{@schema}.#{table}" => [primary_key: columns]}
+      )
+
+      query!(TriggerSQL.create_trigger("#{@schema}.#{table}", :default, primary_key: columns))
+    end
+
+    defp records_per_write(table) do
+      before = recorded(table)
+      query!("INSERT INTO #{@schema}.#{table} DEFAULT VALUES")
+      recorded(table) - before
+    end
+
+    defp recorded(table) do
+      %{rows: [[count]]} =
+        SQL.query!(
+          @repo,
+          "SELECT count(*) FROM threadline.audit_changes " <>
+            "WHERE table_schema = $1 AND table_name = $2",
+          [@schema, table]
+        )
+
+      count
     end
 
     defp query!(sql), do: SQL.query!(@repo, sql, [])

@@ -145,11 +145,8 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
 
       assert String.contains?(
                component_src,
-               "Add capture to each Not covered table, apply the migration, then select Check again."
+               "Apply each fix outside Threadline, then select Check again."
              )
-
-      assert String.contains?(component_src, "to see why tables need a fix")
-      assert String.contains?(component_src, "mix threadline.health.coverage")
 
       assert String.contains?(live_src, ~s|class="tl-button tl-button--secondary"|)
 

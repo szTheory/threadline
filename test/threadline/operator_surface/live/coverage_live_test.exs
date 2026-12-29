@@ -39,6 +39,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Live.CoverageLive.Components
     alias Threadline.OperatorSurface.Presentation
 
+    @next_step "Apply each fix outside Threadline, then select Check again."
+
     setup_all do
       # Pitfall 13 test seam — lower the poll interval to the floor so on_mount
       # doesn't raise (the floor is 5_000 ms; below that ArgumentError).
@@ -118,57 +120,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     describe "next step on the coverage summary" do
-      @not_covered "Add capture to each Not covered table, apply the migration, then select Check again."
-
-      test "names the action for what is wrong, in the selected schema" do
-        for {schema, coverage, broken, sentence} <- [
-              {"public", [{:uncovered, "orders"}], [], @not_covered},
-              {"public", [{:covered, "orders"}], ["orders"],
-               "Run mix threadline.health.coverage to see why tables need a fix."},
-              {"public", [{:covered, "orders"}, {:uncovered, "members"}], ["orders"],
-               "Run mix threadline.health.coverage to see why tables need a fix, then add capture to Not covered tables."},
-              {"tenant_a", [{:covered, "orders"}], ["orders"],
-               "Run mix threadline.health.coverage --schema=tenant_a to see why tables need a fix."},
-              {"a;b", [{:covered, "orders"}], ["orders"],
-               "Run mix threadline.health.coverage for schema a;b to see why tables need a fix."},
-              {"a;b", [{:covered, "orders"}, {:uncovered, "members"}], ["orders"],
-               "Run mix threadline.health.coverage for schema a;b to see why tables need a fix, then add capture to Not covered tables."}
+      test "says the same for a Needs a fix or Not covered result, and nothing for Ready" do
+        for {coverage, broken, sentence} <- [
+              {[{:uncovered, "orders"}], [], @next_step},
+              {[{:covered, "orders"}], ["orders"], @next_step},
+              {[{:covered, "orders"}, {:uncovered, "members"}], ["orders"], @next_step},
+              {[{:covered, "orders"}], [], ""}
             ] do
           html =
             render_component(&Components.coverage_verdict/1, %{
-              snapshot: snapshot_with_errors(schema, coverage, broken),
-              schema: schema
+              snapshot: snapshot_with_errors("tenant_a", coverage, broken),
+              schema: "tenant_a"
             })
 
           assert text_of(html, ".tl-coverage-verdict__next-step") == sentence
-          refute text_of(html, ".tl-coverage-verdict__next-step code") =~ "a;b"
         end
-      end
-
-      test "names every schema at once when the causes are in more than one" do
-        findings = [
-          drift_finding("tenant_a", "orders"),
-          drift_finding("tenant_b", "members_eu")
-        ]
-
-        snapshot =
-          "tenant_a"
-          |> Verdict.build(
-            [{:covered, "members"}, {:covered, "orders"}],
-            findings,
-            %{},
-            %{{"tenant_a", "members"} => [drift_finding("tenant_b", "members_eu")]}
-          )
-          |> Snapshot.from_verdict()
-
-        html =
-          render_component(&Components.coverage_verdict/1, %{
-            snapshot: snapshot,
-            schema: "tenant_a"
-          })
-
-        assert text_of(html, ".tl-coverage-verdict__next-step") ==
-                 "Run mix threadline.health.coverage --all-schemas to see why tables need a fix."
       end
     end
 
@@ -214,8 +180,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Not covered"
         assert html =~ "Expected gaps"
 
-        assert html =~
-                 "Add capture to each Not covered table, apply the migration, then select Check again."
+        assert html =~ @next_step
 
         assert html =~ ~s|aria-label="Coverage schema"|
         assert html =~ ~s|name="schema"|
@@ -263,8 +228,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ ~s|aria-label="Copy command for public.|
         refute html =~ ~s|<span class="tl-remediation__action">Add capture</span>|
 
-        assert html =~ "Add capture to each Not covered table"
-        assert html =~ "apply the migration"
+        assert html =~ @next_step
+        assert html =~ "after applying the migration"
         refute html =~ "apply the generated migration"
 
         row_actions =
@@ -868,6 +833,202 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~
                  ~s|data-tl-copy="mix threadline.gen.triggers --tables tenant_demo.coverage_link_uncovered"|
       end
+    end
+
+    describe "what a Needs a fix row offers" do
+      @rows_schema "coverage_rows"
+      @rows_parent "coverage_rows_parent"
+      @unsafe_note "No command is shown because this name isn't safe to paste into a shell. " <>
+                     "Add capture with your own migration."
+
+      setup do
+        for schema <- [@rows_schema, @rows_parent] do
+          run!("DROP SCHEMA IF EXISTS #{schema} CASCADE")
+          run!("CREATE SCHEMA #{schema}")
+        end
+
+        on_exit(fn ->
+          for schema <- [@rows_schema, @rows_parent],
+              do: run!("DROP SCHEMA IF EXISTS #{schema} CASCADE")
+        end)
+      end
+
+      test "a partition of a faulty parent names the parent and offers nothing", %{conn: conn} do
+        partitioned!(@rows_schema, @rows_schema)
+        disable!(@rows_schema, "events", "threadline_audit_#{@rows_schema}_events")
+
+        {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
+        row = row_of(view, "events_eu")
+
+        assert text_in(row, ".tl-coverage-pointer") ==
+                 "Fix #{@rows_schema}.events. This partition uses its capture."
+
+        assert copies(row) == []
+        assert links(row) == []
+      end
+
+      test "a fault on a partition below names the partition and offers nothing", %{conn: conn} do
+        partitioned!(@rows_schema, @rows_schema)
+        disable!(@rows_schema, "events_eu", "threadline_audit_#{@rows_schema}_events")
+
+        {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
+        row = row_of(view, "events")
+
+        assert text_in(row, ".tl-coverage-pointer") ==
+                 "Fix partition #{@rows_schema}.events_eu."
+
+        assert copies(row) == []
+        assert links(row) == []
+      end
+
+      test "a named table in another schema links to Coverage for that schema", %{conn: conn} do
+        partitioned!(@rows_parent, @rows_schema)
+        disable!(@rows_parent, "events", "threadline_audit_#{@rows_parent}_events")
+
+        {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
+        row = row_of(view, "events_eu")
+
+        assert text_in(row, ".tl-coverage-pointer") ==
+                 "Fix #{@rows_parent}.events. This partition uses its capture."
+
+        assert links(row) == [coverage_url(@rows_parent)]
+        assert copies(row) == []
+      end
+
+      test "a mixed-case table gets a command", %{conn: conn} do
+        drifted!(~s|"Members"|, "Members")
+
+        {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
+
+        assert copies(row_of(view, "Members")) == [
+                 "mix threadline.gen.triggers --tables #{@rows_schema}.Members"
+               ]
+      end
+
+      test "a name a shell would misread gets no command and says why", %{conn: conn} do
+        drifted!(~s|"odd-name"|, "odd_name")
+
+        {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
+        row = row_of(view, "odd-name")
+
+        assert text_in(row, ".tl-coverage-step") == @unsafe_note
+        assert copies(row) == []
+      end
+
+      test "a table named like a Threadline table gets no command and says why",
+           %{conn: conn} do
+        drifted!("audit_actions", "audit_actions")
+
+        {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
+        row = row_of(view, "audit_actions")
+
+        assert text_in(row, ".tl-coverage-step") ==
+                 "No command is shown: mix threadline.gen.triggers refuses a table named " <>
+                   "like a Threadline table. Rename it, or list it in " <>
+                   "expected_uncovered_tables and restart your app."
+
+        assert copies(row) == []
+      end
+
+      test "a name with a control character shows SQL with no copy control", %{conn: conn} do
+        table = "ctl" <> <<1>> <> "name"
+        quoted = ~s|#{@rows_schema}."#{table}"|
+        run!("CREATE TABLE #{quoted} (id bigserial PRIMARY KEY)")
+
+        run!(
+          "CREATE TRIGGER threadline_audit_ctl AFTER INSERT ON #{quoted} FOR EACH ROW " <>
+            ~s|EXECUTE FUNCTION "threadline"."threadline_capture_changes"()|
+        )
+
+        disable!(@rows_schema, ~s|"#{table}"|, "threadline_audit_ctl")
+
+        {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
+        document = view |> render() |> LazyHTML.from_fragment()
+        row = LazyHTML.query(document, "tr.tl-table__row--needs-fix")
+
+        assert text_in(row, "code.tl-remediation__command") =~ "ENABLE TRIGGER"
+        assert copies(row) == []
+      end
+
+      test "a finding code this page does not know says so and names the check" do
+        finding = %Finding{
+          code: :added_in_a_later_release,
+          severity: :error,
+          schema: "public",
+          table: "orders",
+          message: "never read",
+          details: %{}
+        }
+
+        snapshot =
+          "public"
+          |> Verdict.build([{:covered, "orders"}], [finding])
+          |> Snapshot.from_verdict()
+
+        html =
+          render_component(&CoverageLive.coverage_table/1, %{
+            coverage_for_schema: snapshot,
+            schema_param: "public",
+            base_path: "/audit"
+          })
+
+        assert text_of(html, ".tl-coverage-cause") == "Threadline found a capture problem."
+        assert text_of(html, "code.tl-remediation__command") == "mix threadline.health.coverage"
+        refute html =~ "never read"
+      end
+
+      defp partitioned!(parent_schema, partition_schema) do
+        run!(
+          "CREATE TABLE #{parent_schema}.events (id bigint NOT NULL, region text NOT NULL, " <>
+            "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+        )
+
+        run!(
+          "CREATE TABLE #{partition_schema}.events_eu " <>
+            "PARTITION OF #{parent_schema}.events FOR VALUES IN ('eu')"
+        )
+
+        run!(TriggerSQL.create_trigger("#{parent_schema}.events"))
+      end
+
+      # A trigger whose recorded key no longer matches the table's primary key.
+      defp drifted!(sql_name, trigger_suffix) do
+        qualified = "#{@rows_schema}.#{sql_name}"
+
+        run!("CREATE TABLE #{qualified} (a int NOT NULL, b int NOT NULL, PRIMARY KEY (a))")
+
+        run!(
+          "CREATE TRIGGER threadline_audit_#{@rows_schema}_#{trigger_suffix} " <>
+            "AFTER INSERT ON #{qualified} FOR EACH ROW " <>
+            ~s|EXECUTE FUNCTION "threadline"."threadline_capture_changes"('b')|
+        )
+      end
+
+      defp disable!(schema, table, trigger),
+        do: run!("ALTER TABLE #{schema}.#{table} DISABLE TRIGGER #{trigger}")
+
+      defp run!(sql), do: SQL.query!(Threadline.Test.Repo, sql, [])
+
+      defp row_of(view, table) do
+        view
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query(~s([data-testid="coverage-table"] tbody tr))
+        |> Enum.find(&(text_in(&1, ~s(td[data-label="TABLE"])) == table))
+      end
+
+      defp text_in(node, selector) do
+        node
+        |> LazyHTML.query(selector)
+        |> LazyHTML.text()
+        |> String.replace(~r/\s+/, " ")
+        |> String.trim()
+      end
+
+      defp copies(row),
+        do: row |> LazyHTML.query("[data-tl-copy]") |> LazyHTML.attribute("data-tl-copy")
+
+      defp links(row), do: row |> LazyHTML.query("a") |> LazyHTML.attribute("href")
     end
 
     describe "schema selection" do
