@@ -542,8 +542,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 </div>
                 <UI.Actions.link
                   :if={row_history_path}
-                  href={row_history_path}
-                  phx-click={unless @static_preview, do: JS.push_focus() |> JS.patch(row_history_path)}
+                  patch={unless @static_preview, do: row_history_path}
+                  href={if @static_preview, do: row_history_path}
+                  phx-click={unless @static_preview, do: JS.push_focus()}
                   id={row_history_focus_id(change, @id_prefix)}
                   class="tl-change__history-link"
                   aria-describedby={Enum.join(

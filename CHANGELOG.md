@@ -66,6 +66,8 @@ coverage data. No public function signature, tuple shape or config key changed.
   crashes trigger findings.
 - A long schema name no longer makes the Coverage page scroll sideways on a
   phone.
+- Selecting **Row history** on a transaction opens it in place. It no longer
+  reloads the page as well, which could leave **Close** doing nothing.
 - `mix threadline.verify_coverage` no longer crashes on an expected table that
   is also an expected gap.
 - A user without coverage permission no longer causes a catalog query from

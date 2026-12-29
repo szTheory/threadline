@@ -617,9 +617,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         )
       end
 
-      assert {:ok, _lv, html} = live(conn, "/audit/transactions/#{txn.id}")
+      assert {:ok, lv, html} = live(conn, "/audit/transactions/#{txn.id}")
 
       assert Regex.scan(~r/data-testid="row-history-link"/, html) |> length() == 1
+      # A patch link. A plain href beside phx-click also loads the whole page.
+      assert has_element?(lv, ~s|a[data-testid="row-history-link"][data-phx-link="patch"]|)
       assert html =~ ~s|href="/audit/transactions/#{txn.id}/history/users/row-one|
       assert html =~ ~s|data-tl-copy="row-one"|
       assert html =~ ~s|data-tl-copy="id=5, tenant_id=1"|
