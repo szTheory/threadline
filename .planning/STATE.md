@@ -5,17 +5,17 @@ milestone_name: Full operator coverage
 current_phase: 271
 current_phase_name: Coverage Verdicts Are True
 status: executing
-stopped_at: Completed 271-01-PLAN.md
-last_updated: "2026-12-29T12:21:35.836Z"
+stopped_at: Completed 271-02-PLAN.md
+last_updated: "2026-12-29T12:48:55.534Z"
 last_activity: 2026-12-29
 last_activity_desc: Completed 271-01-PLAN.md
-state_head: f04baaebdf38b789ba09a29382ca49b484af376a
+state_head: a63a1ff5397d226f61108b1955a9b498f2ab0f15
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
-  percent: 0
+  completed_plans: 2
+  percent: 7
 closeout_type: override_closeout
 ---
 
@@ -31,11 +31,11 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 271 of 277 (Coverage Verdicts Are True) — 1 of 7 in this milestone
-Plan: 2 of 4 (271-01 complete)
+Plan: 3 of 4 (271-01 and 271-02 complete)
 Status: Executing phase 271
-Last activity: 2026-12-29 — Completed 271-01-PLAN.md
+Last activity: 2026-12-29 — Completed 271-02-PLAN.md
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█░░░░░░░░░] 7%
 
 
 ## Performance Metrics
@@ -53,6 +53,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 267 P01 | 112m | 3 tasks | 10 files |
 | Phase 268 P01 | not measured | 3 tasks | 6 files |
 | Phase 271 P01 | 24min | 3 tasks | 34 files |
+| Phase 271 P02 | 25min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -84,6 +85,8 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 266]: Keep the routine healthy Redaction view quiet: no success alert or repeated matching heading/count. Show issue states first and the configured rules directly; qualify each table name with its audited-table schema. Keep a live schema selector only when multiple choices exist, and do not create a general schema inventory without a source-supported operator job.
 - [Phase 266]: Do not equate a LiveView WebSocket with live database refresh. This route queries on entry, schema change, and explicit recheck; it has no polling or PubSub subscription. Omit “Last checked” because it does not change the operator's decision and could suggest automatic freshness.
 - [Phase 271]: One hidden Verdict owns per-table state and schema status; page, header and verify_coverage read it, and a failed inspection is never a status. verify_coverage still exits 1 only for listed tables or a failed inspection.
+- [Phase 271]: Coverage opens any existing non-system schema by exact lookup; every SQL or DDL path keeps the identifier rule
+- [Phase 271]: A set snapshot error means Couldn't check on page and header, whatever older data it holds
 
 ### Pending Todos
 
@@ -132,9 +135,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-29T12:21:35.795Z
+Last session: 2026-12-29T12:48:55.493Z
 
-Stopped at: Completed 271-01-PLAN.md
+Stopped at: Completed 271-02-PLAN.md
 
 Resume file: [.continue-here.md](.continue-here.md)
 
