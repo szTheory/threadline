@@ -26,7 +26,7 @@ defmodule Threadline.DocSpecCoverageContractTest do
       "Validates an internal transaction persistence record.",
     {Threadline.Governance.EvidenceRecord, :changeset, 2} =>
       "Validates an internal evidence persistence record.",
-    {Threadline.Health, :classify, 3} =>
+    {Threadline.Health, :classify, 4} =>
       "Classifies captured tables for the internal health report.",
     {Threadline.Health, :coverage_by_schema, 1} =>
       "Groups internal coverage rows by storage schema.",
@@ -36,6 +36,8 @@ defmodule Threadline.DocSpecCoverageContractTest do
       "Deletes an object through the internal S3 adapter contract.",
     {Threadline.Storage.S3, :get, 2} =>
       "Reads an object through the internal S3 adapter contract.",
+    {Threadline.StorageSchema, :owned_table?, 2} =>
+      "Tells internal health checks which relations are Threadline's own.",
     {Threadline.StorageSchema, :validate_identifier!, 3} =>
       "Validates identifiers for internal schema-owned SQL statements.",
     {Threadline.Telemetry, :emit_action_recorded, 1} =>
@@ -123,11 +125,11 @@ defmodule Threadline.DocSpecCoverageContractTest do
       pin_keys = Map.keys(@hidden_pin)
       baseline_keys = pin_keys -- @newly_hidden_keys
 
-      assert length(baseline_keys) == 23,
-             "the measured baseline has 23 existing explicit hidden entries before the eight transitions"
+      assert length(baseline_keys) == 24,
+             "the measured baseline has 24 explicit hidden entries besides the eight transitions"
 
       assert length(@newly_hidden_keys) == 8
-      assert map_size(@hidden_pin) == 31
+      assert map_size(@hidden_pin) == 32
 
       pinned_hidden =
         Enum.filter(pin_keys, fn key ->

@@ -6,7 +6,7 @@ defmodule Threadline.Health.Verdict do
   # reads this; none of them derives a state from coverage tuples itself.
 
   alias Threadline.Health
-  alias Threadline.Health.Finding
+  alias Threadline.Health.{Finding, TriggerCatalog, TriggerFindings}
 
   defstruct schema: nil, status: :empty, tables: [], coverage: [], findings: []
 
@@ -35,25 +35,33 @@ defmodule Threadline.Health.Verdict do
   @spec fetch(module(), String.t()) :: {:ok, t()} | {:error, Exception.t()}
   def fetch(repo, schema) do
     coverage = Health.trigger_coverage(repo: repo, schema: schema)
-    findings = Health.trigger_findings(repo: repo, schema: schema)
+    {_own, findings} = TriggerFindings.run_with_all(repo: repo, schema: schema)
+    ancestors = TriggerCatalog.partition_ancestors(repo, schema)
 
-    {:ok, build(schema, coverage, findings)}
+    {:ok, build(schema, coverage, findings, ancestors)}
   rescue
     e -> {:error, e}
   end
 
   @doc """
   Builds the result from already-fetched coverage tuples and findings. Pure.
+
+  `findings` may hold other schemas' findings. `ancestors` maps a table name to
+  its partition ancestors, nearest first, as `{schema, table}`: PostgreSQL
+  clones a parent's trigger onto each partition and only the parent is reported,
+  so a partition inherits its ancestors' error findings.
   """
-  @spec build(String.t(), [Health.coverage_entry()], [Finding.t()]) :: t()
-  def build(schema, coverage, findings) do
-    own_findings = Enum.filter(findings, &(&1.schema == schema))
-    by_table = Enum.group_by(own_findings, & &1.table)
+  @spec build(String.t(), [Health.coverage_entry()], [Finding.t()], %{
+          optional(String.t()) => [{String.t(), String.t()}]
+        }) :: t()
+  def build(schema, coverage, findings, ancestors \\ %{}) do
+    by_table = Enum.group_by(findings, &{&1.schema, &1.table})
 
     entries =
       coverage
       |> Enum.map(fn {coverage_status, table} ->
-        entry(table, coverage_status, Map.get(by_table, table, []))
+        own = Map.get(by_table, {schema, table}, [])
+        entry(table, coverage_status, own, inherited(Map.get(ancestors, table, []), by_table))
       end)
       |> Enum.sort_by(& &1.table)
 
@@ -62,7 +70,7 @@ defmodule Threadline.Health.Verdict do
       status: status(entries),
       tables: entries,
       coverage: coverage,
-      findings: own_findings
+      findings: Enum.filter(findings, &(&1.schema == schema))
     }
   end
 
@@ -76,14 +84,30 @@ defmodule Threadline.Health.Verdict do
   @spec count(t(), state()) :: non_neg_integer()
   def count(%__MODULE__{} = verdict, state), do: length(tables(verdict, state))
 
-  defp entry(table, coverage_status, findings) do
+  defp entry(table, coverage_status, own_findings, {inherited_findings, inherited_from}) do
+    findings = own_findings ++ inherited_findings
+
     %{
       table: table,
       state: state(coverage_status, findings),
       coverage: coverage_status,
       findings: findings,
-      inherited_from: nil
+      inherited_from: inherited_from
     }
+  end
+
+  # The ancestors' error findings, and the nearest ancestor that has one.
+  defp inherited(ancestors, by_table) do
+    faulty =
+      for ancestor <- ancestors,
+          errors <- [Enum.filter(Map.get(by_table, ancestor, []), &(&1.severity == :error))],
+          errors != [],
+          do: {ancestor, errors}
+
+    case faulty do
+      [] -> {[], nil}
+      [{nearest, _errors} | _] -> {Enum.flat_map(faulty, &elem(&1, 1)), nearest}
+    end
   end
 
   # An error finding wins over every bucket, including an expected gap. Warnings

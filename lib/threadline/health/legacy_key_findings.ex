@@ -82,13 +82,8 @@ defmodule Threadline.Health.LegacyKeyFindings do
           ":schema must be a string or a non-empty list of strings, got: #{inspect(value)}"
   end
 
-  defp reject_storage_own_tables(rows) do
-    storage_schema = StorageSchema.get()
-
-    Enum.reject(rows, fn row ->
-      row.schema == storage_schema and StorageSchema.threadline_table?(row.table)
-    end)
-  end
+  defp reject_storage_own_tables(rows),
+    do: Enum.reject(rows, &StorageSchema.owned_table?(&1.schema, &1.table))
 
   defp filter_by_schema(rows, nil), do: rows
   defp filter_by_schema(rows, schemas), do: Enum.filter(rows, &(&1.schema in schemas))

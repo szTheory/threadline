@@ -504,7 +504,9 @@ defmodule Threadline.OperatorSurface.CoverageMixTest do
     @many_count 33
 
     setup do
-      for schema <- [@adj_a, @adj_b, @omit_schema, @union_schema, @ext_schema] do
+      schemas = [@adj_a, @adj_b, @omit_schema, @union_schema, @ext_schema]
+
+      for schema <- schemas do
         SQL.query!(@repo, "DROP SCHEMA IF EXISTS #{schema} CASCADE", [])
         SQL.query!(@repo, "CREATE SCHEMA #{schema}", [])
       end
@@ -516,31 +518,31 @@ defmodule Threadline.OperatorSurface.CoverageMixTest do
       SQL.query!(@repo, "CREATE TABLE #{@adj_a}.items (id bigserial PRIMARY KEY)", [])
       SQL.query!(@repo, "CREATE TABLE #{@adj_b}.items (id bigserial PRIMARY KEY)", [])
 
-      # Omission: the schema's only table is an excluded audit-table name, no
-      # trigger, no finding — the schema must not appear in the output.
+      # Threadline's table names in another schema are host tables: listed.
       SQL.query!(
         @repo,
         "CREATE TABLE #{@omit_schema}.audit_changes (id bigserial PRIMARY KEY)",
         []
       )
 
-      # Union: the schema's only table is also an excluded audit-table name
-      # (so coverage classify/3 rejects it, leaving zero coverage rows), but
-      # it carries a disabled-trigger :error finding — the schema must still
-      # appear because a finding's schema is unioned in.
+      # Union: an extension-member schema is left out of coverage (zero coverage
+      # rows), but its disabled-trigger :error finding must still bring the
+      # schema into the report.
       SQL.query!(
         @repo,
-        "CREATE TABLE #{@union_schema}.audit_changes (id bigserial PRIMARY KEY)",
+        "CREATE TABLE #{@union_schema}.items (id bigserial PRIMARY KEY)",
         []
       )
 
-      SQL.query!(@repo, TriggerSQL.create_trigger("#{@union_schema}.audit_changes"), [])
+      SQL.query!(@repo, TriggerSQL.create_trigger("#{@union_schema}.items"), [])
 
       SQL.query!(
         @repo,
-        "ALTER TABLE #{@union_schema}.audit_changes DISABLE TRIGGER threadline_audit_#{@union_schema}_audit_changes",
+        "ALTER TABLE #{@union_schema}.items DISABLE TRIGGER threadline_audit_#{@union_schema}_items",
         []
       )
+
+      SQL.query!(@repo, "ALTER EXTENSION plpgsql ADD SCHEMA #{@union_schema}", [])
 
       # Extension-member schema: must be excluded even though public also
       # hosts an extension (citext), proving the pg_depend predicate — not
@@ -561,8 +563,9 @@ defmodule Threadline.OperatorSurface.CoverageMixTest do
 
       on_exit(fn ->
         SQL.query!(@repo, "ALTER EXTENSION plpgsql DROP SCHEMA #{@ext_schema}", [])
+        SQL.query!(@repo, "ALTER EXTENSION plpgsql DROP SCHEMA #{@union_schema}", [])
 
-        for schema <- [@adj_a, @adj_b, @omit_schema, @union_schema, @ext_schema] do
+        for schema <- schemas do
           SQL.query!(@repo, "DROP SCHEMA IF EXISTS #{schema} CASCADE", [])
         end
 
@@ -608,7 +611,7 @@ defmodule Threadline.OperatorSurface.CoverageMixTest do
       assert parsed["schemas"][@adj_b]["uncovered"] == ["items"]
     end
 
-    test "omission: a schema with only an excluded audit-table name and no finding is absent" do
+    test "omission: the storage schema holds only Threadline's own tables and is absent" do
       Mix.Task.reenable("threadline.health.coverage")
 
       output =
@@ -618,8 +621,8 @@ defmodule Threadline.OperatorSurface.CoverageMixTest do
 
       parsed = Jason.decode!(output)
 
-      refute Map.has_key?(parsed["schemas"], @omit_schema)
-      refute capture_io(fn -> Coverage.run(["--all-schemas"]) end) =~ @omit_schema
+      refute Map.has_key?(parsed["schemas"], StorageSchema.get())
+      assert parsed["schemas"][@omit_schema]["uncovered"] == ["audit_changes"]
       Mix.Task.reenable("threadline.health.coverage")
     end
 

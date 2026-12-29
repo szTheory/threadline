@@ -161,9 +161,9 @@ defmodule Threadline.Health.TriggerCatalog do
           %{function_schema: String.t(), function: String.t(), tables: [{String.t(), String.t()}]}
         ]
   def shared_functions(repo) do
+    # Schema and table stay separate columns: either may contain a dot.
     sql = """
-    SELECT pn.nspname, p.proname,
-           array_agg(DISTINCT n.nspname || '.' || c.relname ORDER BY n.nspname || '.' || c.relname)
+    SELECT DISTINCT pn.nspname, p.proname, n.nspname, c.relname
     FROM pg_trigger t
     JOIN pg_proc p ON p.oid = t.tgfoid
     JOIN pg_namespace pn ON pn.oid = p.pronamespace
@@ -172,24 +172,46 @@ defmodule Threadline.Health.TriggerCatalog do
     WHERE t.tgparentid = 0
       AND NOT t.tgisinternal
       AND p.proname LIKE '#{@function_name_like}' ESCAPE '\\'
-    GROUP BY pn.nspname, p.proname
-    HAVING count(DISTINCT t.tgrelid) > 1
     """
 
     %{rows: rows} = SQL.query!(repo, sql, [])
 
-    Enum.map(rows, fn [function_schema, function, qualified_tables] ->
-      %{
-        function_schema: function_schema,
-        function: function,
-        tables: Enum.map(qualified_tables, &split_qualified/1)
-      }
+    rows
+    |> Enum.group_by(
+      fn [function_schema, function, _schema, _table] -> {function_schema, function} end,
+      fn [_function_schema, _function, schema, table] -> {schema, table} end
+    )
+    |> Enum.filter(fn {_function, tables} -> length(tables) > 1 end)
+    |> Enum.map(fn {{function_schema, function}, tables} ->
+      %{function_schema: function_schema, function: function, tables: Enum.sort(tables)}
     end)
   end
 
-  defp split_qualified(qualified) do
-    [schema, table] = String.split(qualified, ".", parts: 2)
-    {schema, table}
+  @doc """
+  The partition ancestors of every partition in `schema`, nearest first, as
+  `%{table => [{schema, table}]}`. An ancestor can live in another schema.
+  """
+  @spec partition_ancestors(module(), String.t()) :: %{String.t() => [{String.t(), String.t()}]}
+  def partition_ancestors(repo, schema) do
+    sql = """
+    SELECT c.relname, an.nspname, a.relname
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    CROSS JOIN LATERAL pg_partition_ancestors(c.oid::regclass) WITH ORDINALITY AS p(relid, ord)
+    JOIN pg_class a ON a.oid = p.relid
+    JOIN pg_namespace an ON an.oid = a.relnamespace
+    WHERE n.nspname = $1
+      AND c.relispartition
+      AND c.relkind IN ('r', 'p')
+      AND a.oid <> c.oid
+    ORDER BY c.relname, p.ord
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [schema])
+
+    Enum.group_by(rows, &hd/1, fn [_table, ancestor_schema, ancestor_table] ->
+      {ancestor_schema, ancestor_table}
+    end)
   end
 
   defp row_to_map([schema, table, relid, trigger, enabled, nargs, args, function_schema, function]) do

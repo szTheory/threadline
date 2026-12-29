@@ -19,7 +19,14 @@ defmodule Threadline.Health.TriggerFindings do
 
   @doc false
   @spec run(keyword()) :: [Finding.t()]
-  def run(opts) do
+  def run(opts), do: opts |> run_with_all() |> elem(0)
+
+  @doc false
+  # One catalog pass returning {findings for the requested schemas, findings for
+  # every schema}. A partition can inherit a finding from a parent in another
+  # schema. Telemetry counts the first list, and fires once.
+  @spec run_with_all(keyword()) :: {[Finding.t()], [Finding.t()]}
+  def run_with_all(opts) do
     repo = Keyword.fetch!(opts, :repo)
     requested_schemas = normalize_schema(opts)
     # Called unwrapped, so a malformed :trigger_capture config raises the
@@ -35,16 +42,17 @@ defmodule Threadline.Health.TriggerFindings do
     columns = TriggerCatalog.live_columns(repo)
     shared_groups = TriggerCatalog.shared_functions(repo)
 
-    findings =
+    all_findings =
       (disabled_findings(triggers) ++
          duplicate_findings(triggers) ++
          key_findings(repo, triggers, keys, columns, config) ++ shared_findings(shared_groups))
-      |> filter_by_schema(requested_schemas)
       |> Enum.sort_by(&{&1.schema, &1.table, Atom.to_string(&1.code), &1.message})
+
+    findings = filter_by_schema(all_findings, requested_schemas)
 
     emit_telemetry(findings)
 
-    findings
+    {findings, all_findings}
   end
 
   defp normalize_schema(opts) do
@@ -73,13 +81,8 @@ defmodule Threadline.Health.TriggerFindings do
           ":schema must be a string or a non-empty list of strings, got: #{inspect(value)}"
   end
 
-  defp reject_storage_own_tables(rows) do
-    storage_schema = StorageSchema.get()
-
-    Enum.reject(rows, fn row ->
-      row.schema == storage_schema and StorageSchema.threadline_table?(row.table)
-    end)
-  end
+  defp reject_storage_own_tables(rows),
+    do: Enum.reject(rows, &StorageSchema.owned_table?(&1.schema, &1.table))
 
   defp filter_by_schema(findings, nil), do: findings
 
@@ -410,13 +413,11 @@ defmodule Threadline.Health.TriggerFindings do
   # with fewer than two tables after that is no longer a sharing problem
   # and is dropped.
   defp shared_findings(groups) do
-    storage_schema = StorageSchema.get()
-
     groups
     |> Enum.map(fn group ->
       tables =
         Enum.reject(group.tables, fn {schema, table} ->
-          schema == storage_schema and StorageSchema.threadline_table?(table)
+          StorageSchema.owned_table?(schema, table)
         end)
 
       %{group | tables: tables}

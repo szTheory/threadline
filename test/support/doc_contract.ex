@@ -13,7 +13,7 @@ defmodule Threadline.DocContract do
       "Validates an internal transaction persistence record.",
     {Threadline.Governance.EvidenceRecord, :changeset, 2} =>
       "Validates an internal evidence persistence record.",
-    {Threadline.Health, :classify, 3} =>
+    {Threadline.Health, :classify, 4} =>
       "Classifies captured tables for the internal health report.",
     {Threadline.Health, :coverage_by_schema, 1} =>
       "Groups internal coverage rows by storage schema.",
@@ -23,6 +23,8 @@ defmodule Threadline.DocContract do
       "Deletes an object through the internal S3 adapter contract.",
     {Threadline.Storage.S3, :get, 2} =>
       "Reads an object through the internal S3 adapter contract.",
+    {Threadline.StorageSchema, :owned_table?, 2} =>
+      "Tells internal health checks which relations are Threadline's own.",
     {Threadline.StorageSchema, :validate_identifier!, 3} =>
       "Validates identifiers for internal schema-owned SQL statements.",
     {Threadline.Telemetry, :emit_action_recorded, 1} =>
