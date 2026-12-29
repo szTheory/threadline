@@ -62,8 +62,9 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
 
   By default, this task verifies the `"public"` schema. Pass `--schema=NAME`
   to verify a non-`public` schema (e.g. `mix threadline.verify_coverage --schema=tenant_42`).
-  NAME is validated at the edge (regex + `pg_namespace` lookup); invalid input
-  exits 1 via `Mix.raise/1`.
+  NAME is any existing non-system schema, matched exactly (no case folding) and
+  bound as a query parameter. Any other value, including one longer than 63
+  bytes, exits 1 via `Mix.raise/1` as not found.
   """
 
   use Mix.Task
@@ -150,14 +151,7 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
         :ok
 
       {:error, _message} ->
-        if schema =~ ~r/\A[a-z_][a-z0-9_]{0,62}\z/ do
-          Mix.raise("threadline.verify_coverage: schema #{inspect(schema)} not found.")
-        else
-          Mix.raise(
-            "threadline.verify_coverage: schema #{inspect(schema)} is not a valid PostgreSQL identifier. " <>
-              "Expected lowercase letters, digits, and underscores starting with a letter or underscore (max 63 chars)."
-          )
-        end
+        Mix.raise("threadline.verify_coverage: schema #{inspect(schema)} not found.")
     end
   end
 

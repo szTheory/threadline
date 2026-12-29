@@ -279,10 +279,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    # The redaction diff puts the name into SQL, so the identifier rule applies
+    # before the catalog lookup.
     defp validate_schema(socket, schema) when is_binary(schema) do
-      socket
-      |> resolve_repo()
-      |> CoverageSchemas.validate(schema)
+      if identifier?(schema) do
+        socket
+        |> resolve_repo()
+        |> CoverageSchemas.validate(schema)
+      else
+        {:error, :not_an_identifier}
+      end
+    end
+
+    defp identifier?(schema) do
+      _ = StorageSchema.validate_identifier!(schema, :host_schema)
+      true
+    rescue
+      ArgumentError -> false
     end
 
     defp safe_available_schemas(socket) do

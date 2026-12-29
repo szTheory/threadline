@@ -54,10 +54,10 @@ defmodule Mix.Tasks.Threadline.Health.Coverage do
   A malformed `config :threadline, :trigger_capture` stops the task with
   `Mix.raise/1` before any findings are checked.
 
-  `--schema=NAME` validates NAME at the edge (regex + `pg_namespace` lookup)
-  and raises with `Mix.raise/1` on bad input. NAME must match
-  `~r/\\A[a-z_][a-z0-9_]{0,62}\\z/` (PostgreSQL identifier, conservative subset)
-  AND exist in `pg_namespace`. Default `"public"`.
+  `--schema=NAME` opens any existing non-system schema, matched exactly (no case
+  folding) and bound as a query parameter. Any other value, including one
+  longer than 63 bytes, raises with `Mix.raise/1` as not found. Default
+  `"public"`.
 
   An unknown or invalid switch (for example `--stict`, `--jsn`, or `--schema`
   with no value), or any stray positional argument (for example a dropped
@@ -281,14 +281,7 @@ defmodule Mix.Tasks.Threadline.Health.Coverage do
         :ok
 
       {:error, _message} ->
-        if schema =~ ~r/\A[a-z_][a-z0-9_]{0,62}\z/ do
-          Mix.raise("threadline.health.coverage: schema #{inspect(schema)} not found.")
-        else
-          Mix.raise(
-            "threadline.health.coverage: schema #{inspect(schema)} is not a valid PostgreSQL identifier. " <>
-              "Expected lowercase letters, digits, and underscores starting with a letter or underscore (max 63 chars)."
-          )
-        end
+        Mix.raise("threadline.health.coverage: schema #{inspect(schema)} not found.")
     end
   end
 

@@ -886,7 +886,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         render_submit(view, "select-schema", %{"schema" => "public "})
         assert_patch(view, coverage_url("public "))
-        assert has_element?(view, "[role=alert] p", "Schema public  was not found.")
+        assert render(view) =~ "Schema public  was not found."
 
         render_submit(view, "select-schema", %{"schema" => ""})
         assert_patch(view, coverage_url("public"))

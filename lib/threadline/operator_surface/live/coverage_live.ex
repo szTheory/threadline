@@ -33,6 +33,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:coverage_for_schema, initial)
         |> assign(:coverage_for_schema_name, "public")
         |> assign(:available_schemas, [])
+        |> assign(:public_schema?, false)
         |> assign(:form_error, nil)
 
       {:ok, socket}
@@ -53,11 +54,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     def handle_event("select-schema", %{"schema" => schema}, socket) when is_binary(schema) do
-      schema =
-        case String.trim(to_string(schema)) do
-          "" -> "public"
-          value -> value
-        end
+      # The value is a catalog name, so it is not trimmed: a schema name may
+      # contain spaces.
+      schema = if schema == "", do: "public", else: schema
 
       {:noreply,
        push_patch(socket,
@@ -140,7 +139,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             />
 
             <%= if @form_error do %>
-              <.render_invalid_schema schema={@schema_param} form_error={@form_error} base_path={@base_path} />
+              <.invalid_schema form_error={@form_error} base_path={@base_path} public?={@public_schema?} />
             <% else %>
               <%= if unavailable_selected_schema?(@coverage_for_schema) do %>
                 <UI.Display.alert variant="error" data-testid="coverage-unavailable">
@@ -290,16 +289,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
-    attr(:schema, :string, required: true)
     attr(:form_error, :string, required: true)
     attr(:base_path, :string, required: true)
+    attr(:public?, :boolean, required: true)
 
-    defp render_invalid_schema(assigns) do
+    @doc false
+    def invalid_schema(assigns) do
       ~H"""
       <UI.Display.alert variant="error">
         <p><%= @form_error %></p>
-        <p>Choose a schema from the list or use public schema.</p>
-        <.link navigate={coverage_path(@base_path, "public")} class="tl-button tl-button--secondary">
+        <p :if={@public?}>Choose a schema from the list or use public schema.</p>
+        <p :if={not @public?}>Choose a schema from the list.</p>
+        <.link :if={@public?} navigate={coverage_path(@base_path, "public")} class="tl-button tl-button--secondary">
           Use public schema
         </.link>
       </UI.Display.alert>
@@ -310,12 +311,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:available_schemas, :list, default: [])
 
     defp schema_form(assigns) do
-      assigns =
-        assign(
-          assigns,
-          :options,
-          Enum.map(schema_options(assigns.available_schemas, assigns.schema), &{&1, &1})
-        )
+      assigns = assign(assigns, :options, Enum.map(assigns.available_schemas, &{&1, &1}))
 
       ~H"""
       <form phx-submit="select-schema" class="tl-schema-picker" aria-label="Coverage schema">
@@ -326,7 +322,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
-    defp schema_display(schema) when is_binary(schema), do: schema
+    defp schema_display(schema) when is_binary(schema) do
+      if CoverageSchemas.displayable?(schema), do: schema, else: "Invalid schema"
+    end
+
     defp schema_display(_schema), do: "Invalid schema"
 
     defp validate_schema(socket, schema) when is_binary(schema) do
@@ -357,43 +356,53 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp load_selected_schema(socket, schema_param) do
       case safe_validate_schema(socket, schema_param) do
         {:ok, schema} ->
-          schemas =
-            case safe_available_schemas(socket) do
-              {:ok, available} -> available
-              {:error, :unavailable} -> ["public", schema]
-            end
-
           socket
           |> assign(:schema_param, schema)
-          |> assign(:available_schemas, schemas)
+          |> assign_schema_options([schema])
           |> assign(:form_error, nil)
           |> fetch_coverage_for_schema(schema)
 
         {:invalid, message} ->
-          schemas =
-            case safe_available_schemas(socket) do
-              {:ok, available} -> available
-              {:error, :unavailable} -> ["public"]
-            end
-
           socket
           |> assign(:schema_param, schema_display(schema_param))
-          |> assign(:available_schemas, schemas)
+          |> assign_schema_options([])
           |> assign_selected_snapshot(nil, Snapshot.empty(nil))
           |> assign(:form_error, message)
 
         {:unavailable, message} ->
-          schemas = ["public", schema_param]
-
           socket
           |> assign(:schema_param, schema_param)
-          |> assign(:available_schemas, schemas)
+          |> assign_schema_options([schema_param])
           |> assign(:form_error, nil)
           |> assign_selected_snapshot(
             schema_param,
             Snapshot.failed(socket.assigns[:coverage_for_schema], schema_param, message)
           )
       end
+    end
+
+    # The selector offers only what opens: the listed schemas, `public` when it
+    # exists, and `current` (a validated or uncheckable selection). A rejected
+    # value is never added.
+    defp assign_schema_options(socket, current) do
+      listed =
+        case safe_available_schemas(socket) do
+          {:ok, available} -> available
+          {:error, :unavailable} -> []
+        end
+
+      public? =
+        "public" in listed or match?({:ok, _}, safe_validate_schema(socket, "public"))
+
+      options =
+        (listed ++ current ++ if(public?, do: ["public"], else: []))
+        |> Enum.reject(&(&1 == ""))
+        |> Enum.uniq()
+        |> Enum.sort()
+
+      socket
+      |> assign(:available_schemas, options)
+      |> assign(:public_schema?, public?)
     end
 
     defp fetch_coverage_for_schema(socket, schema) do
@@ -427,15 +436,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp coverage_path(base_path, schema) do
       "#{base_path}/coverage?#{URI.encode_query(%{"schema" => schema})}"
-    end
-
-    defp schema_options(available_schemas, schema) do
-      (["public", schema] ++ List.wrap(available_schemas))
-      |> Enum.reject(&is_nil/1)
-      |> Enum.map(&to_string/1)
-      |> Enum.reject(&(&1 == ""))
-      |> Enum.uniq()
-      |> Enum.sort()
     end
 
     defp stale_selected_schema?(%Snapshot{error: error}) when is_binary(error) do
