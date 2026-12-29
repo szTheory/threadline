@@ -1593,28 +1593,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     describe "table suggestions come from the permitted coverage check" do
       @not_audited "is not audited"
 
-      test "lists public tables that are Covered or Needs a fix", %{conn: conn} do
+      test "lists the public tables whose trigger still records", %{conn: conn} do
         permit_coverage!()
-        audited_table!("timeline_suggest_fix")
-        Repo.query!("ALTER TABLE public.timeline_suggest_fix DISABLE TRIGGER USER")
+        duplicate_trigger_table!("timeline_suggest_fix")
+        audited_table!("timeline_suggest_off")
+        Repo.query!("ALTER TABLE public.timeline_suggest_off DISABLE TRIGGER USER")
 
         {:ok, view, _html} = mount_audit(conn)
 
         assert suggestion?(view, "threadline_ci_coverage_canary")
+        # Needs a fix, but still records.
         assert suggestion?(view, "timeline_suggest_fix")
-        # Not covered and Expected gap record nothing, so they are not suggested.
+        # A disabled trigger, Not covered and Expected gap record nothing.
+        refute suggestion?(view, "timeline_suggest_off")
         refute suggestion?(view, "threadline_verify_cov_uncovered")
         refute suggestion?(view, "schema_migrations")
       end
 
-      test "a table that needs a fix is not called unaudited", %{conn: conn} do
+      test "a table that needs a fix but records is not called unaudited", %{conn: conn} do
         permit_coverage!()
-        audited_table!("timeline_suggest_fix")
-        Repo.query!("ALTER TABLE public.timeline_suggest_fix DISABLE TRIGGER USER")
+        duplicate_trigger_table!("timeline_suggest_fix")
 
         {:ok, view, _html} = live(conn, "/audit/timeline?table=timeline_suggest_fix")
 
         refute render(view) =~ @not_audited
+      end
+
+      test "a table whose trigger is disabled is called unaudited", %{conn: conn} do
+        permit_coverage!()
+        audited_table!("timeline_suggest_off")
+        Repo.query!("ALTER TABLE public.timeline_suggest_off DISABLE TRIGGER USER")
+
+        {:ok, view, _html} = live(conn, "/audit/timeline?table=timeline_suggest_off")
+
+        assert render(view) =~ @not_audited
       end
 
       test "names an unknown table when the schema filter is blank or public", %{conn: conn} do
@@ -1737,6 +1749,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       Repo.query!("CREATE TABLE public.#{table} (id bigserial PRIMARY KEY)")
       Repo.query!(TriggerSQL.create_trigger(table))
+    end
+
+    # Two triggers record every write twice: Needs a fix, still recording.
+    defp duplicate_trigger_table!(table) do
+      audited_table!(table)
+
+      Repo.query!(
+        "CREATE TRIGGER audit_copy AFTER INSERT OR UPDATE OR DELETE ON public.#{table} " <>
+          ~s|FOR EACH ROW EXECUTE FUNCTION "threadline"."threadline_capture_changes"()|
+      )
     end
 
     defp poll!(view) do

@@ -398,7 +398,7 @@ When a check fails, the page and header read **Couldn't check**, never Ready, an
 
 ### Permissions
 
-Coverage is shown only to users `coverage_authorize_fn` permits, and it denies by default. Without it there is no header result, no Coverage data, no **Check coverage** link on Results, and the Timeline **Table** filter offers no suggestions and no message about tables that are not audited. Typing a table name still filters. With permission, Timeline suggests the `public` tables that are Covered or Needs a fix.
+Coverage is shown only to users `coverage_authorize_fn` permits, and it denies by default. Without it there is no header result, no Coverage data, no **Check coverage** link on Results, and the Timeline **Table** filter offers no suggestions and no message about tables that are not audited. Typing a table name still filters. With permission, Timeline suggests the `public` tables with an enabled capture trigger. A table that needs a fix is listed only while its trigger still records, so one with a disabled or replica-only trigger is not.
 
 ### Row actions and remediation
 

@@ -30,7 +30,8 @@ coverage data. No public function signature, tuple shape or config key changed.
 - **Timeline table suggestions now need coverage permission.** If your mount has
   no `coverage_authorize_fn`, the **Table** filter offers no suggestions and no
   message about tables that are not audited. Typing a table name still filters.
-  Pass `coverage_authorize_fn` to keep them.
+  Pass `coverage_authorize_fn` to keep them. The suggestions list the `public`
+  tables with an enabled capture trigger.
 - **A database that read Ready, or passed CI, may now read Not ready.** A table
   whose trigger is disabled, duplicated, shared with another table or recording
   the wrong key now needs a fix, and so does each partition of such a table.

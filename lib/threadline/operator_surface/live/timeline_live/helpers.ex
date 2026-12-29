@@ -576,11 +576,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     # Table suggestions and the unknown-table message read only the permitted
     # coverage snapshot, which lists `public`. A denied, failed or stale check
-    # names no table and claims nothing.
+    # names no table and claims nothing. Audited means a trigger is recording:
+    # a table that needs a fix counts only if its trigger still fires.
     @doc false
     def audited_tables(snapshot) do
       if coverage_known?(snapshot),
-        do: Enum.sort(snapshot.tables[:covered] ++ snapshot.tables[:needs_fix]),
+        do: for(%{coverage: :covered, table: table} <- snapshot.entries, do: table),
         else: []
     end
 
