@@ -388,6 +388,7 @@ async function discoverMatrixRoutes(page: Page): Promise<MatrixRoute[]> {
   expect(transactionHref).not.toBeNull();
 
   await page.goto(transactionHref!);
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+$/);
 
   const rowHistoryHref = await page
@@ -628,6 +629,7 @@ for (const viewport of viewports) {
         .getAttribute("href");
       expect(transactionHref).not.toBeNull();
       await page.goto(transactionHref!);
+      await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
       await expect(
         page.getByTestId("transaction-change-row").first(),
       ).toBeVisible();

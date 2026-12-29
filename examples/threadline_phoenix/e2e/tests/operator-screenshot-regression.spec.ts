@@ -30,6 +30,7 @@ async function discoverRowHistoryHref(page: Page) {
   const transactionHref = await transactionLink.getAttribute("href");
   expect(transactionHref).not.toBeNull();
   await page.goto(transactionHref!);
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
   const rowHistoryHref = await page
     .getByTestId("transaction-change-row")

@@ -271,6 +271,7 @@ async function discoverTransactionAndRowHistory(page: Page) {
   expect(transactionHref).not.toBeNull();
 
   await page.goto(transactionHref!);
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+$/);
 
   const rowHistoryHref = await page
@@ -592,6 +593,7 @@ test.describe("operator accessibility baseline", () => {
     );
     const { transactionHref } = await discoverTransactionAndRowHistory(page);
     await page.goto(transactionHref);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expect(page.locator(".threadline-ui")).toHaveAttribute(
       "data-tl-theme",
       "system",
@@ -931,6 +933,7 @@ test.describe("operator accessibility baseline", () => {
       await discoverTransactionAndRowHistory(page);
 
     await page.goto(transactionHref);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const rowHistoryLink = page
       .getByTestId("transaction-change-row")
       .filter({ hasText: rowTable })
