@@ -750,6 +750,8 @@ test.describe("operator accessibility baseline", () => {
     page,
   }) => {
     await page.goto(`/audit/exports?table=${encodeURIComponent(rowTable)}`);
+    // Joining the page redraws it, which would drop focus.
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     const exportContext = page.getByTestId("timeline-export-context");
     await expect(exportContext).toBeVisible();

@@ -67,7 +67,11 @@ test.describe("operator Find cluster mobile UAT", () => {
     page,
   }) => {
     await page.goto(`/audit/timeline?correlation_id=${encodeURIComponent(closeCorrelation)}`);
+    // A click before the page connects is lost.
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await page.getByTestId("transaction-link").first().click();
+    await expect(page.locator(".tl-transaction-summary")).toBeVisible();
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     await page
       .getByTestId("transaction-change-row")
