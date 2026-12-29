@@ -82,8 +82,9 @@ defmodule Mix.Tasks.Threadline.Policy.Show do
     end
   end
 
-  # The report puts NAME into SQL, so the identifier rule applies before the
-  # catalog lookup.
+  # RedactionPresenter.build_report/3 accepts only an identifier (NAME reaches
+  # SQL as a bind parameter), so the same rule applies before the catalog
+  # lookup.
   defp validate_schema!(repo, schema) do
     _ = validate_identifier!(schema)
 

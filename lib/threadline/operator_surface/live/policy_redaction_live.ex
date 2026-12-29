@@ -279,8 +279,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
-    # The redaction diff puts the name into SQL, so the identifier rule applies
-    # before the catalog lookup.
+    # RedactionPresenter.build_report/3 accepts only an identifier (the name
+    # reaches SQL as a bind parameter), so the same rule applies here first.
     defp validate_schema(socket, schema) when is_binary(schema) do
       if identifier?(schema) do
         socket
