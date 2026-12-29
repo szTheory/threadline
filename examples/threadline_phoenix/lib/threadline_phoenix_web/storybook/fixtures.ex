@@ -1,10 +1,17 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   @moduledoc false
 
-  alias Threadline.Health.Finding
+  alias Threadline.Capture.Naming
+  alias Threadline.Health.TriggerFindings
   alias Threadline.Health.Verdict
   alias Threadline.OperatorSurface.StressFixtures
   alias Threadline.OperatorSurface.Coverage.Snapshot
+
+  @coverage_checked_at ~U[2026-05-26 14:30:00Z]
+  @replydock_tables ~w(agents org_memberships organizations ticket_attachments ticket_replies tickets)
+  @long_table "customer_satisfaction_survey_response_attachment_archive_2019"
+  @long_off_table "outbound_carrier_return_label_delivery_attempt_history"
+  @unsafe_table "legacy-helpdesk import"
 
   @theme_modes ~w(dark light system)
 
@@ -293,33 +300,268 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       audience: "coverage-capable admin",
       purpose: "selected-schema readiness",
       snapshot:
-        Snapshot.from_coverage(
-          [
-            {:covered, "tickets"},
-            {:covered, "ticket_replies"},
-            {:covered, "organizations"},
-            {:expected_uncovered, "schema_migrations"}
-          ],
-          last_checked_at: ~U[2026-05-26 14:30:00Z]
+        coverage_snapshot(
+          covered(~w(tickets ticket_replies organizations)) ++
+            [{:expected_uncovered, "schema_migrations"}]
         )
     }
   end
 
   @doc false
   # A `public` snapshot in which `table` has a disabled capture trigger.
-  def operations_coverage_disabled_trigger(coverage, table) do
-    finding = %Finding{
-      code: :capture_trigger_disabled,
-      severity: :error,
+  def operations_coverage_disabled_trigger(coverage, table),
+    do: coverage_snapshot(coverage, findings: [switched_off(table)])
+
+  @doc false
+  # One Coverage screen: the schema's inspection result and what the page shows
+  # around it. Every result is built the way the page builds its own, from
+  # ReplyDock tables.
+  def coverage_screen(:all_recorded) do
+    coverage =
+      covered(@replydock_tables ++ ~w(ticket_events ticket_events_2026_11 ticket_events_2026_12))
+
+    snapshot =
+      coverage_snapshot(coverage,
+        ancestors: ticket_event_partitions(),
+        facts: %{"ticket_events" => %{partitioned?: true}}
+      )
+
+    scene(:all_recorded, snapshot)
+  end
+
+  def coverage_screen(:with_warning) do
+    warning =
+      TriggerFindings.legacy_warning(
+        trigger_row("organizations"),
+        MapSet.new(["id"]),
+        MapSet.new(["id"])
+      )
+
+    snapshot = coverage_snapshot(replydock(), findings: [warning])
+
+    scene(:with_warning, snapshot, open_fixes: ["organizations"])
+  end
+
+  def coverage_screen(:not_recorded) do
+    coverage = replydock(uncovered: ["ticket_attachments"])
+
+    scene(:not_recorded, coverage_snapshot(coverage), open_fixes: ["ticket_attachments"])
+  end
+
+  def coverage_screen(:no_primary_key) do
+    coverage = replydock() ++ [{:uncovered, "ticket_tags"}]
+    snapshot = coverage_snapshot(coverage, facts: %{"ticket_tags" => %{identifiable?: false}})
+
+    scene(:no_primary_key, snapshot, open_fixes: ["ticket_tags"])
+  end
+
+  def coverage_screen(:partitioned_not_recorded) do
+    coverage =
+      replydock() ++
+        [
+          {:uncovered, "ticket_events"},
+          {:covered, "ticket_events_2026_11"},
+          {:uncovered, "ticket_events_2026_12"}
+        ]
+
+    own = trigger_row("ticket_events_2026_11")
+
+    snapshot =
+      coverage_snapshot(coverage,
+        facts: %{"ticket_events" => %{partitioned?: true}},
+        ancestors: ticket_event_partitions(),
+        declared_below: %{{"public", "ticket_events"} => [own]},
+        declared: %{{"public", "ticket_events_2026_11"} => [own.trigger]}
+      )
+
+    scene(:partitioned_not_recorded, snapshot, open_fixes: ["ticket_events"])
+  end
+
+  def coverage_screen(:partition_needs_fix) do
+    coverage =
+      replydock() ++
+        covered(~w(ticket_events ticket_events_2026_11 ticket_events_2026_12))
+
+    # The partition carries its parent's trigger, switched off here only.
+    off = switched_off("ticket_events_2026_12", trigger_name("ticket_events"))
+
+    snapshot =
+      coverage_snapshot(coverage,
+        findings: [off],
+        from_partitions: %{{"public", "ticket_events"} => [off]},
+        ancestors: ticket_event_partitions(),
+        facts: %{"ticket_events" => %{partitioned?: true}}
+      )
+
+    scene(:partition_needs_fix, snapshot)
+  end
+
+  def coverage_screen(:capture_off),
+    do: scene(:capture_off, coverage_after_reply_import(:switched_off))
+
+  def coverage_screen(:recorded_twice) do
+    findings =
+      TriggerFindings.duplicate_finding("public", "tickets", [
+        trigger_row("tickets"),
+        %{trigger: "tickets_audit_capture"}
+      ])
+
+    scene(:recorded_twice, coverage_snapshot(replydock(), findings: findings))
+  end
+
+  def coverage_screen(:key_changed) do
+    finding =
+      TriggerFindings.pk_drift(
+        trigger_row("org_memberships"),
+        MapSet.new(["id"]),
+        MapSet.new(["agent_id", "organization_id"]),
+        :key_mismatch,
+        %{}
+      )
+
+    scene(:key_changed, coverage_snapshot(replydock(), findings: [finding]))
+  end
+
+  def coverage_screen(:shared_capture) do
+    findings =
+      TriggerFindings.shared_finding_group(%{
+        function_schema: "public",
+        function: Naming.function_name(%{schema: "public", table: "tickets"}),
+        tables: [{"public", "tickets"}, {"public", "tickets_archive"}]
+      })
+
+    coverage = replydock() ++ [{:covered, "tickets_archive"}]
+
+    scene(:shared_capture, coverage_snapshot(coverage, findings: findings))
+  end
+
+  def coverage_screen(:long_names) do
+    coverage = [
+      {:uncovered, @long_table},
+      {:covered, @long_off_table},
+      {:uncovered, @unsafe_table},
+      {:covered, "tickets"}
+    ]
+
+    snapshot = coverage_snapshot(coverage, findings: [switched_off(@long_off_table)])
+
+    scene(:long_names, snapshot, open_fixes: [@long_table, @unsafe_table])
+  end
+
+  def coverage_screen(:couldnt_check) do
+    snapshot = Snapshot.failed(nil, "public", "The database connection closed.")
+
+    scene(:couldnt_check, snapshot)
+  end
+
+  def coverage_screen(:earlier_results) do
+    earlier = coverage_snapshot(replydock(uncovered: ["ticket_attachments"]))
+    snapshot = Snapshot.failed(earlier, "public", "The database connection closed.")
+
+    scene(:earlier_results, snapshot)
+  end
+
+  def coverage_screen(:no_tables) do
+    snapshot = coverage_snapshot([], schema: "support_archive")
+
+    scene(:no_tables, snapshot,
+      schema: "support_archive",
+      available_schemas: ["public", "support_archive"]
+    )
+  end
+
+  def coverage_screen(:schema_not_found) do
+    scene(:schema_not_found, Snapshot.empty(nil),
+      schema: "support_2019",
+      header_schema: nil,
+      form_error: "Schema support_2019 was not found."
+    )
+  end
+
+  def coverage_screen(:not_enabled),
+    do: scene(:not_enabled, Snapshot.empty(nil), header_schema: nil)
+
+  @doc false
+  # The walkthrough's two results over the same tables: ticket reply capture was
+  # left switched off after a reply import, then turned back on.
+  def coverage_fix_flow do
+    %{
+      before: scene(:capture_off, coverage_after_reply_import(:switched_off)),
+      after: scene(:capture_back_on, coverage_after_reply_import(:switched_on))
+    }
+  end
+
+  defp coverage_after_reply_import(:switched_off),
+    do: coverage_snapshot(replydock(), findings: [switched_off("ticket_replies")])
+
+  defp coverage_after_reply_import(:switched_on), do: coverage_snapshot(replydock())
+
+  # One inspection result, built from the same steps as the page's own.
+  defp coverage_snapshot(coverage, opts \\ []) do
+    ancestors = Keyword.get(opts, :ancestors, %{})
+
+    opts
+    |> Keyword.get(:schema, "public")
+    |> Verdict.build(
+      coverage,
+      Keyword.get(opts, :findings, []),
+      ancestors,
+      Keyword.get(opts, :from_partitions, %{})
+    )
+    |> Verdict.place(
+      Keyword.get(opts, :facts, %{}),
+      ancestors,
+      Keyword.get(opts, :declared_below, %{}),
+      Keyword.get(opts, :declared, %{})
+    )
+    |> Snapshot.from_verdict(last_checked_at: @coverage_checked_at)
+  end
+
+  defp scene(name, snapshot, opts \\ []) do
+    schema = Keyword.get(opts, :schema, "public")
+
+    %{
+      scene: name,
+      schema: schema,
+      header_schema: Keyword.get(opts, :header_schema, schema),
+      snapshot: snapshot,
+      form_error: Keyword.get(opts, :form_error),
+      available_schemas: Keyword.get(opts, :available_schemas, ["public", "support"]),
+      open_fixes: MapSet.new(Keyword.get(opts, :open_fixes, [])),
+      base_path: "/audit"
+    }
+  end
+
+  defp covered(tables), do: Enum.map(tables, &{:covered, &1})
+
+  # ReplyDock's `public` schema: every table recorded unless named, plus Ecto's
+  # own table.
+  defp replydock(opts \\ []) do
+    uncovered = Keyword.get(opts, :uncovered, [])
+
+    Enum.map(@replydock_tables, fn table ->
+      {if(table in uncovered, do: :uncovered, else: :covered), table}
+    end) ++ [{:expected_uncovered, "schema_migrations"}]
+  end
+
+  defp ticket_event_partitions do
+    Map.new(~w(ticket_events_2026_11 ticket_events_2026_12), fn partition ->
+      {partition, [{"public", "ticket_events"}]}
+    end)
+  end
+
+  # A trigger under any other name reads as one added by hand.
+  defp trigger_name(table), do: TriggerFindings.canonical_trigger_name("public", table)
+
+  defp trigger_row(table), do: %{schema: "public", table: table, trigger: trigger_name(table)}
+
+  defp switched_off(table, trigger \\ nil) do
+    TriggerFindings.disabled_finding(%{
       schema: "public",
       table: table,
-      message: "The capture trigger on public.#{table} is disabled.",
-      details: %{}
-    }
-
-    "public"
-    |> Verdict.build(coverage, [finding])
-    |> Snapshot.from_verdict(last_checked_at: ~U[2026-05-26 14:30:00Z])
+      trigger: trigger || trigger_name(table),
+      enabled: "D"
+    })
   end
 
   @doc false

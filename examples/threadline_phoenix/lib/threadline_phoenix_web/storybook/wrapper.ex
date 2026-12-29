@@ -36,6 +36,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Wrapper do
   attr(:base_path, :string, default: "/audit")
   attr(:current, :atom, required: true)
   attr(:coverage, :map, default: %{uncovered_count: 0})
+  attr(:coverage_schema, :string, default: "public")
   attr(:coverage_enabled, :boolean, default: false)
   attr(:policy_enabled, :boolean, default: false)
   attr(:evidence_enabled, :boolean, default: false)
@@ -61,6 +62,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Wrapper do
         base_path={@base_path}
         current={@current}
         coverage={@coverage}
+        coverage_schema={@coverage_schema}
         coverage_enabled={@coverage_enabled}
         policy_enabled={@policy_enabled}
         evidence_enabled={@evidence_enabled}

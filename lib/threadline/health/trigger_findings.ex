@@ -171,7 +171,9 @@ defmodule Threadline.Health.TriggerFindings do
     |> Enum.map(&disabled_finding/1)
   end
 
-  defp disabled_finding(%{schema: schema, table: table, trigger: trigger, enabled: enabled}) do
+  @doc false
+  @spec disabled_finding(map()) :: Finding.t()
+  def disabled_finding(%{schema: schema, table: table, trigger: trigger, enabled: enabled}) do
     %Finding{
       code: :capture_trigger_disabled,
       severity: :error,
@@ -213,9 +215,12 @@ defmodule Threadline.Health.TriggerFindings do
     |> Enum.flat_map(fn {{schema, table}, group} -> duplicate_finding(schema, table, group) end)
   end
 
-  defp duplicate_finding(_schema, _table, [_single]), do: []
+  @doc false
+  # The findings for one table's triggers: none when there is only one.
+  @spec duplicate_finding(String.t(), String.t(), [map()]) :: [Finding.t()]
+  def duplicate_finding(_schema, _table, [_single]), do: []
 
-  defp duplicate_finding(schema, table, group) do
+  def duplicate_finding(schema, table, group) do
     names = group |> Enum.map(& &1.trigger) |> Enum.sort()
     canonical = canonical_trigger_name(schema, table)
     extra = Enum.reject(names, &(&1 == canonical))
@@ -475,7 +480,9 @@ defmodule Threadline.Health.TriggerFindings do
     end
   end
 
-  defp legacy_warning(%{schema: schema, table: table} = trigger, recorded, expected) do
+  @doc false
+  @spec legacy_warning(map(), MapSet.t(), MapSet.t()) :: Finding.t()
+  def legacy_warning(%{schema: schema, table: table} = trigger, recorded, expected) do
     %Finding{
       code: :legacy_trigger_no_pk_args,
       severity: :warning,
@@ -498,7 +505,9 @@ defmodule Threadline.Health.TriggerFindings do
       "Fix: #{regenerate(schema, table)}, then mix ecto.migrate."
   end
 
-  defp pk_drift(%{schema: schema, table: table} = trigger, recorded, expected, reason, extra) do
+  @doc false
+  @spec pk_drift(map(), MapSet.t(), MapSet.t() | nil, atom(), map()) :: Finding.t()
+  def pk_drift(%{schema: schema, table: table} = trigger, recorded, expected, reason, extra) do
     %Finding{
       code: :pk_drift,
       severity: :error,
@@ -599,7 +608,10 @@ defmodule Threadline.Health.TriggerFindings do
     |> Enum.flat_map(&shared_finding_group/1)
   end
 
-  defp shared_finding_group(%{function_schema: fschema, function: fname, tables: tables}) do
+  @doc false
+  # One finding per table sharing a capture function.
+  @spec shared_finding_group(map()) :: [Finding.t()]
+  def shared_finding_group(%{function_schema: fschema, function: fname, tables: tables}) do
     qualified_tables = tables |> Enum.map(fn {s, t} -> "#{s}.#{t}" end) |> Enum.sort()
     function_qualified = "#{fschema}.#{fname}"
 

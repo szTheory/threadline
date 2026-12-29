@@ -12,12 +12,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.Health.CoverageSchemas
     alias Threadline.OperatorSurface.Components.SurfaceHeader
     alias Threadline.OperatorSurface.Coverage.Snapshot
-    alias Threadline.OperatorSurface.Live.CoverageLive.Components
+    alias Threadline.OperatorSurface.Live.CoverageLive.Page
     alias Threadline.OperatorSurface.Live.CoverageLive.Rows
-    alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
-
-    import Threadline.OperatorSurface.Live.CoverageLive.Rows, only: [coverage_path: 2]
     alias Threadline.OperatorSurface.Unsupported
 
     # :threadline_coverage and :threadline_coverage_error are populated by
@@ -165,34 +162,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         main_class="tl-page"
       >
           <%= if @threadline_coverage_enabled do %>
-            <Components.check_announcement announcement={@announcement} />
-
-            <.coverage_header
+            <Page.body
               schema_param={@schema_param}
               form_error={@form_error}
-              coverage_for_schema={@coverage_for_schema}
+              public?={@public_schema?}
+              snapshot={@coverage_for_schema}
               available_schemas={@available_schemas}
+              base_path={@base_path}
+              open_fixes={@open_fixes}
+              announcement={@announcement}
             />
-
-            <%= if @form_error do %>
-              <.invalid_schema form_error={@form_error} base_path={@base_path} public?={@public_schema?} />
-            <% else %>
-              <Components.coverage_alert snapshot={@coverage_for_schema} schema={@schema_param} />
-
-              <Components.coverage_verdict
-                :if={Components.result?(@coverage_for_schema)}
-                snapshot={@coverage_for_schema}
-                schema={@schema_param}
-              />
-
-              <.coverage_table
-                :if={Components.result?(@coverage_for_schema) and not Components.empty_snapshot?(@coverage_for_schema)}
-                coverage_for_schema={@coverage_for_schema}
-                schema_param={@schema_param}
-                base_path={@base_path}
-                open_fixes={@open_fixes}
-              />
-            <% end %>
           <% else %>
             <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
               descriptor={Unsupported.descriptor(:coverage_unavailable)}
@@ -202,72 +181,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
-    attr(:schema_param, :string, required: true)
-    attr(:form_error, :string, default: nil)
-    attr(:coverage_for_schema, :map, required: true)
-    attr(:available_schemas, :list, default: [])
-
-    defp coverage_header(assigns) do
-      ~H"""
-            <UI.Page.page_header title="Audit coverage">
-              <:lede>
-                Selected-schema audit readiness and table-level capture gaps.
-              </:lede>
-              <:meta>
-                Schema: <%= @schema_param %>
-                <%= if is_nil(@form_error) and is_nil(@coverage_for_schema.error) and @coverage_for_schema.last_checked_at do %>
-                  (<%= Presentation.checked_label(@coverage_for_schema.last_checked_at) %>)
-                <% end %>
-              </:meta>
-              <:actions>
-                <.schema_form schema={@schema_param} available_schemas={@available_schemas} />
-                <UI.Actions.button
-                  icon={:refresh}
-                  phx-click="refresh"
-                  phx-disable-with="Checking…"
-                  disabled={not is_nil(@form_error)}
-                >
-                  Check again
-                </UI.Actions.button>
-              </:actions>
-            </UI.Page.page_header>
-      """
-    end
-
     defdelegate coverage_table(assigns), to: Rows
-
-    attr(:form_error, :string, required: true)
-    attr(:base_path, :string, required: true)
-    attr(:public?, :boolean, required: true)
-
-    @doc false
-    def invalid_schema(assigns) do
-      ~H"""
-      <UI.Display.alert variant="error">
-        <p><%= @form_error %></p>
-        <p :if={@public?}>Choose a schema from the list or use public schema.</p>
-        <p :if={not @public?}>Choose a schema from the list.</p>
-        <.link :if={@public?} navigate={coverage_path(@base_path, "public")} class="tl-button tl-button--secondary">
-          Use public schema
-        </.link>
-      </UI.Display.alert>
-      """
-    end
-
-    attr(:schema, :string, required: true)
-    attr(:available_schemas, :list, default: [])
-
-    defp schema_form(assigns) do
-      assigns = assign(assigns, :options, Enum.map(assigns.available_schemas, &{&1, &1}))
-
-      ~H"""
-      <form phx-submit="select-schema" class="tl-schema-picker" aria-label="Coverage schema">
-        <UI.Form.label for="coverage-schema">Schema</UI.Form.label>
-        <UI.Form.input id="coverage-schema" name="schema" type="select" options={@options} value={@schema} class="tl-schema-picker__control" />
-        <UI.Actions.button type="submit" variant="primary">Apply schema</UI.Actions.button>
-      </form>
-      """
-    end
+    defdelegate invalid_schema(assigns), to: Page
 
     defp schema_display(schema) when is_binary(schema) do
       if CoverageSchemas.displayable?(schema), do: schema, else: "Invalid schema"

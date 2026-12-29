@@ -135,26 +135,6 @@
       "label": "components navigate={\"#{@base_path}/timeline\"} inert={@static_preview}>"
     },
     {
-      "id": "control.coverage-live.67f5fe0dd1",
-      "kind": "control",
-      "label": "coverage-live phx-disable-with=\"Checking…\""
-    },
-    {
-      "id": "control.coverage.navigate.5be8e5d6cf",
-      "kind": "control",
-      "label": "coverage navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--secondary\">"
-    },
-    {
-      "id": "control.coverage.phx-click.f1a6f3f868",
-      "kind": "control",
-      "label": "coverage phx-click=\"refresh\""
-    },
-    {
-      "id": "control.coverage.phx-submit.3b3e7b3381",
-      "kind": "control",
-      "label": "coverage phx-submit=\"select-schema\""
-    },
-    {
       "id": "control.data.phx-mounted.c1734f2f05",
       "kind": "control",
       "label": "data phx-mounted={@focus_heading && JS.focus(to: \"##{@resolved_heading_id}\")}"
@@ -460,9 +440,29 @@
       "label": "overlay phx-mounted={@show && show_modal(@id)}"
     },
     {
+      "id": "control.page.3524a1b3fa",
+      "kind": "control",
+      "label": "page phx-click={if !@static_preview, do: \"refresh\"}"
+    },
+    {
+      "id": "control.page.68855ee921",
+      "kind": "control",
+      "label": "page phx-submit={if !@static_preview, do: \"select-schema\"}"
+    },
+    {
       "id": "control.page.71a0b6d074",
       "kind": "control",
       "label": "page href={crumb[:href]}"
+    },
+    {
+      "id": "control.page.c6ce80ff44",
+      "kind": "control",
+      "label": "page phx-disable-with=\"Checking…\""
+    },
+    {
+      "id": "control.page.c8cf9a8948",
+      "kind": "control",
+      "label": "page navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--"
     },
     {
       "id": "control.page.phx-click.4e46cc0ad7",
@@ -1295,6 +1295,11 @@
       "label": "a disabled capture trigger reads Needs a fix on the page and the header"
     },
     {
+      "id": "state.operator-coverage-readiness.3d46ceb6cb",
+      "kind": "state",
+      "label": "keeps public covered-row Timeline links scoped by table without table_schema"
+    },
+    {
       "id": "state.operator-coverage-readiness.f87c258e5e",
       "kind": "state",
       "label": "a long schema name keeps the header result visible at 390px"
@@ -1578,11 +1583,6 @@
       "id": "state.probe.00bcfb637b35",
       "kind": "state",
       "label": "transaction mobile opens from Timeline with semantic values and copy controls"
-    },
-    {
-      "id": "state.probe.01f898dbb288",
-      "kind": "state",
-      "label": "keeps public covered-row Timeline links scoped by table without table_schema"
     },
     {
       "id": "state.probe.02a3b7f54f0d",

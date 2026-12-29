@@ -12,6 +12,7 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
   import ExUnit.CaptureIO
 
   alias Mix.Tasks.Threadline.Health.Coverage
+  alias Threadline.Test.SourceFamily
 
   @router_path "lib/threadline/operator_surface/router.ex"
   @health_path "lib/threadline/health.ex"
@@ -112,7 +113,7 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
     end
 
     test "coverage_live.ex page heading and schema picker literals" do
-      src = File.read!(@coverage_lv_path)
+      src = SourceFamily.read!(@coverage_lv_path)
 
       assert String.contains?(src, "Audit coverage"),
              "expected literal page heading `Audit coverage` in #{@coverage_lv_path}"
@@ -129,18 +130,19 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
     end
 
     test "coverage_live.ex shows Check again with phx-click=refresh" do
-      src = File.read!(@coverage_lv_path)
+      src = SourceFamily.read!(@coverage_lv_path)
 
       assert String.contains?(src, "Check again"),
              "expected `Check again` literal in #{@coverage_lv_path}"
 
-      assert String.contains?(src, ~s|phx-click="refresh"|),
-             "expected `phx-click=\"refresh\"` attribute per D-30b in #{@coverage_lv_path}"
+      # A static preview of the page body has no server to tell.
+      assert String.contains?(src, ~s|phx-click={if !@static_preview, do: "refresh"}|),
+             "expected the live page to bind `refresh` per D-30b in #{@coverage_lv_path}"
     end
 
     test "coverage_live.ex locks the next-step copy and accent action classes" do
       component_src = File.read!(@coverage_components_path)
-      live_src = File.read!(@coverage_lv_path)
+      live_src = SourceFamily.read!(@coverage_lv_path)
       rows_src = File.read!(@coverage_rows_path)
 
       assert String.contains?(
@@ -159,16 +161,16 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
 
   describe "Phase 185 selected-schema readiness contracts (COV-01/COV-02/COV-03)" do
     test "coverage_live.ex owns one selected-schema verdict and native schema select" do
-      live_src = File.read!(@coverage_lv_path)
+      live_src = SourceFamily.read!(@coverage_lv_path)
       component_src = File.read!(@coverage_components_path)
 
       assert String.contains?(component_src, "Selected schema readiness")
       assert String.contains?(component_src, "tl-coverage-verdict")
       form_src = File.read!("lib/threadline/operator_surface/ui/form.ex")
-      assert live_src =~ ~s|<UI.Form.input id="coverage-schema" name="schema" type="select"|
+      assert live_src =~ ~s|<UI.Form.input id={@schema_select_id} name="schema" type="select"|
       assert form_src =~ ~s|def input(%{type: "select"} = assigns)|
       assert form_src =~ ~s|<select id={@id} name={@name}|
-      assert String.contains?(live_src, ~s|id="coverage-schema"|)
+      assert String.contains?(live_src, ~s|default: "coverage-schema"|)
       assert String.contains?(live_src, ~s|name="schema"|)
       refute String.contains?(live_src, ~s|<datalist|)
       refute String.contains?(live_src, ~s|list="coverage-schema-options"|)
@@ -275,7 +277,7 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
 
   describe "atom-safety refute (Pitfall 11, D-35 #12)" do
     test "coverage_live.ex source does NOT call String.to_atom (atom-leak vector closed)" do
-      src = File.read!(@coverage_lv_path)
+      src = SourceFamily.read!(@coverage_lv_path)
 
       refute src =~ ~r/String\.to_atom\b/,
              "atom-leak vector via String.to_atom in #{@coverage_lv_path}"
@@ -312,7 +314,7 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
     end
 
     test "coverage_live.ex source does NOT contain interpolated nspname = '#" do
-      src = File.read!(@coverage_lv_path)
+      src = SourceFamily.read!(@coverage_lv_path)
 
       refute src =~ ~r/nspname = '#/,
              "SQL-injection vector in #{@coverage_lv_path}"
