@@ -415,14 +415,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp schema_form(assigns) do
       # One schema is not a choice: show it. Several schemas change the
-      # inspection on selection, so there is no separate Apply step.
+      # inspection on selection, so there is no separate Apply step. Count the
+      # options, not the listed schemas: `public` stays offered when it has no
+      # host tables, so one other listed schema is still a choice.
+      options = schema_options(assigns.available_schemas, assigns.schema)
+
       assigns =
         assigns
-        |> assign(
-          :options,
-          Enum.map(schema_options(assigns.available_schemas, assigns.schema), &{&1, &1})
-        )
-        |> assign(:choosable?, length(assigns.available_schemas) > 1)
+        |> assign(:options, Enum.map(options, &{&1, &1}))
+        |> assign(:choosable?, length(options) > 1)
 
       ~H"""
       <.dynamic_tag

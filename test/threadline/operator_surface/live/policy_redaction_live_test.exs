@@ -535,6 +535,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
 
       test "schema picker patches to the selected host schema", %{conn: conn} do
+        # A second host schema of its own: Threadline's storage schema is not
+        # listed, so `public` alone offers no choice.
+        prepare_support_tickets!()
+
         {:ok, view, html} = live(conn, "/audit/policy/redaction")
 
         assert html =~ ~s|id="policy-redaction-schema"|
@@ -543,6 +547,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         render_change(view, "select-schema", %{"schema" => "public"})
 
         assert_patch(view, "/audit/policy/redaction?schema=public")
+      end
+
+      test "a single listed schema other than public can still be chosen", %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/policy/redaction")
+        socket = :sys.get_state(view.pid).socket
+        # What a host with no tables of its own in `public` lists.
+        assigns = Map.put(socket.assigns, :available_schemas, ["support"])
+
+        html = rendered_to_string(PolicyRedactionLive.render(assigns))
+
+        assert html =~ ~s|id="policy-redaction-schema"|
+        assert html =~ ~s|value="support"|
       end
 
       test "an empty configured policy with no deployed trigger is drift and can be reinspected",
