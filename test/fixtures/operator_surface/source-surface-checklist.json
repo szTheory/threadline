@@ -3546,14 +3546,40 @@
     {
       "anchors": [
         {
-          "anchor": "test(\"keeps public covered-row Timeline links scoped by table without table_schema\"",
+          "anchor": "test(\"keeps public covered-row Timeline links scoped by schema and table\"",
           "kind": "state",
           "occurrence": 1,
           "path": "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts"
         }
       ],
       "exclusion": "",
-      "id": "state.operator-coverage-readiness.3d46ceb6cb",
+      "id": "state.operator-coverage-readiness.07719eba19",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"the copied SQL turns capture back on, and Check again shows Ready\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-coverage-readiness.1b53cc5a33",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"a fix opened by keyboard stays open through Check again and a poll\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-coverage-readiness.542c160304",
       "kind": "state"
     },
     {

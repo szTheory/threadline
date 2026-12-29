@@ -339,7 +339,7 @@ test.describe("operator motion contracts with reduced motion", () => {
   test("inspection refresh and native disclosure preserve their outcomes with reduced motion", async ({ page }) => {
     await page.goto("/audit/coverage?schema=public");
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    const refreshCoverage = page.getByRole("button", { name: "Refresh coverage", exact: true });
+    const refreshCoverage = page.getByRole("button", { name: "Check again", exact: true });
     await refreshCoverage.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("region", { name: "Selected schema readiness" })).toContainText("public");

@@ -91,9 +91,10 @@ test("semantic inventory additions preserve the established voting identities an
     .sort((left: { identity: unknown }, right: { identity: unknown }) => JSON.stringify(left.identity).localeCompare(JSON.stringify(right.identity)));
   // The v1.57 design review consolidated the Results states and renamed the
   // Audit cleanup entries; the reviewed identity/voting/reason set is pinned here.
+  // Phase 272 renamed one Coverage title: public links now carry table_schema.
   assert.equal(
     createHash("sha256").update(JSON.stringify(stableValues)).digest("hex"),
-    "388f0957c2d77724e277366bd02c3739d5e8099d0c51978dd6988a1f24d31b30",
+    "2cc196e51d6efee5ebc58047fe7dc81d61581beaad095a53399cf82095d685be",
   );
 });
 

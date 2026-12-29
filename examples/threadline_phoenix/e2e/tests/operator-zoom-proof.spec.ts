@@ -226,7 +226,7 @@ test("inspection routes preserve exact scope and controls at verified real 200% 
     await expect(page.locator("#coverage-schema")).toHaveValue("public");
     observations.push({ ...await observePage(page, "Coverage", [
       ["Host schema", page.locator("#coverage-schema")],
-      ["Refresh coverage", page.getByRole("button", { name: "Refresh coverage", exact: true })],
+      ["Check again", page.getByRole("button", { name: "Check again", exact: true })],
     ], true), tabZoom: coverageZoom });
 
     await visit("/audit/evidence");

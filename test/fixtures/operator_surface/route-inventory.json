@@ -1295,9 +1295,19 @@
       "label": "a disabled capture trigger reads Needs a fix on the page and the header"
     },
     {
-      "id": "state.operator-coverage-readiness.3d46ceb6cb",
+      "id": "state.operator-coverage-readiness.07719eba19",
       "kind": "state",
-      "label": "keeps public covered-row Timeline links scoped by table without table_schema"
+      "label": "keeps public covered-row Timeline links scoped by schema and table"
+    },
+    {
+      "id": "state.operator-coverage-readiness.1b53cc5a33",
+      "kind": "state",
+      "label": "the copied SQL turns capture back on, and Check again shows Ready"
+    },
+    {
+      "id": "state.operator-coverage-readiness.542c160304",
+      "kind": "state",
+      "label": "a fix opened by keyboard stays open through Check again and a poll"
     },
     {
       "id": "state.operator-coverage-readiness.f87c258e5e",

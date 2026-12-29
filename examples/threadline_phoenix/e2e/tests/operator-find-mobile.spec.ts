@@ -104,9 +104,11 @@ test.describe("operator Find cluster mobile UAT", () => {
     page,
   }) => {
     await page.goto("/audit/coverage");
+    // A fix opened before the page connects would be closed again on join.
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     // WR-11: the remediation command lives inside a native <details> row
-    // action (`tl-row-action--capture`, coverage_live.ex:197) that renders
+    // action (`tl-row-action--capture`, coverage_live/rows.ex) that renders
     // collapsed by default — the summary ("Add capture") is visible
     // immediately, but its body (including the remediation command) is
     // hidden until the row is expanded. Make the expansion idempotent (read
