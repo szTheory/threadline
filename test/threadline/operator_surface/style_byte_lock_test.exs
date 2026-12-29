@@ -28,8 +28,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @golden_relative "test/fixtures/style/operator_surface.css"
     @golden_path Path.join(@root, @golden_relative)
 
-    @golden_sha256 "43bad04616e92d2b4e92a05d811e78b86951416a7ca1aad4f8e932bd14a9fd4e"
-    @rendered_sha256 "22f6a115a6db1ebcf49a3326ad491c18b28bd0ca554ce925040b932bea59441d"
+    @golden_sha256 "ae261c551d6bf329b764be16a8611af53a12204ae74a0893eded701460490d98"
+    @rendered_sha256 "73718b92ab5176b4a0587bc5facfbbca6503794c0f642f1394a527a1098ef933"
 
     @readme_relative "test/fixtures/style/README.md"
     @readme_path Path.join(@root, @readme_relative)

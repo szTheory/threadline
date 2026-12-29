@@ -324,6 +324,7 @@ test("a disabled capture trigger reads Needs a fix on the page and the header", 
     await expect(row).toContainText("Needs a fix");
     await expect(row).toContainText("Run the coverage check");
     await expect(row.getByText("Add capture")).toHaveCount(0);
+    await expect(row, "a row that needs a fix carries the same danger stripe as Not covered").not.toHaveCSS("box-shadow", "none");
     await expect(page.locator(".tl-coverage-verdict__status")).toHaveText("Not ready");
     await expect(page.locator(".tl-coverage-verdict__count dt")).toHaveText(["Covered", "Needs a fix", "Not covered", "Expected gaps"]);
     await expect(page.locator(".tl-coverage-verdict__count dd")).toHaveText(["0", "1", "0", "1"]);
