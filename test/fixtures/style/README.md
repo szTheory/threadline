@@ -37,6 +37,8 @@ Results and Redaction put their own content directly on the page: the saved resu
 
 The header coverage chip is now a flex row holding the schema name and the result as separate elements, so only a long schema name truncates and the result stays readable on a phone. The desktop width cap moves from the whole chip to the schema name, and the separate "stale" text rule is gone.
 
+The page header meta line now wraps long identifiers, so a 63-byte schema name no longer makes the Coverage page scroll sideways on a phone. This adds one `overflow-wrap` declaration and changes no other.
+
 ## Updating
 
 Only an intentional change to the rendered CSS may update this file. Phase 239 changed decorative Home card kickers from accent styling to neutral tokens, as required by the approved UI contract. That historical responsive follow-up retained the 32px Home lead on mobile, wrapped long active-filter values in a compact rectangular treatment, and kept Timeline fact cards at two columns on tablet before restoring three columns on wide desktop. The current Phase251 heading change supersedes that historical 32px exception. Phase 240 keeps row-history and investigation evidence immediate and puts clipboard status in normal flow so success and recovery messages do not cover values or controls.
