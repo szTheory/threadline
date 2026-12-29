@@ -64,6 +64,8 @@ coverage data. No public function signature, tuple shape or config key changed.
   dotted and hyphenated names. `--schema` accepts them too.
 - A dotted schema name or a table name such as `odd-name` no longer hides or
   crashes trigger findings.
+- A long schema name no longer makes the Coverage page scroll sideways on a
+  phone.
 - `mix threadline.verify_coverage` no longer crashes on an expected table that
   is also an expected gap.
 - A user without coverage permission no longer causes a catalog query from
