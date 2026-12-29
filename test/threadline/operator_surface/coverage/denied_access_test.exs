@@ -103,6 +103,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       conn: conn,
       transaction_id: transaction_id
     } do
+      start_cleanup_job!()
+
       # {path, text that proves the route rendered what it is allowed to show}
       routes = [
         {"/audit/timeline?table=does_not_exist_xyz", "Timeline"},
@@ -118,7 +120,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {"/audit/actors/user/probe-user", "probe-user"},
         {"/audit/exports", "Exports"},
         {"/audit/policy/retention", "Audit cleanup"},
-        {"/audit/policy/retention/new", "Audit cleanup"}
+        {"/audit/policy/retention/new", "Start a cleanup"}
       ]
 
       for {path, rendered} <- routes do
@@ -189,7 +191,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       static = html_response(conn, 200)
       {:ok, view, _html} = live(conn)
 
-      {view, [static, render(view)]}
+      {view, [static, render_async(view)]}
+    end
+
+    # Start a cleanup only renders while a cleanup job is running.
+    defp start_cleanup_job! do
+      original = Application.get_env(:threadline, :retention, [])
+      job = [enabled: true, interval_ms: :timer.hours(24), sleep_ms: 0]
+      Application.put_env(:threadline, :retention, Keyword.merge(original, job))
+      on_exit(fn -> Application.put_env(:threadline, :retention, original) end)
+
+      start_supervised!(
+        {Threadline.Retention.Pruner, [repo: Repo] ++ Keyword.delete(job, :enabled)}
+      )
     end
 
     defp assert_no_coverage_in(html, context) do
