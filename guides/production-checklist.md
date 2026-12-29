@@ -30,7 +30,7 @@ Threadline's strongest production posture comes from making coverage drift impos
 
 - [ ] **Header coverage result renders on every LV** — as a user `coverage_authorize_fn` permits, visit any operator-surface page and confirm the header reads `public: Ready` (muted). `public: Not ready (N tables)`, `public: No tables found` and `public: Couldn't check` are amber. It links to `/audit/coverage`.
 - [ ] **Coverage selected-schema audit readiness responds at `/audit/coverage`** — the page shows `Ready` or `Not ready` above the table list, with Covered / Needs a fix / Not covered / Expected gaps counts and a 30-second polling default.
-- [ ] **Mix-task parity for capture-only paths** — `mix threadline.health.coverage` prints the same data; `mix threadline.health.coverage --json` for machine consumption.
+- [ ] **Mix tasks for capture-only paths** — `mix threadline.verify_coverage` prints the page's states and result for `:expected_tables`. `mix threadline.health.coverage` lists coverage and findings (`--json` for machine consumption); it can read `covered` for a table that needs a fix, with the reason under `FINDINGS`. Both check `public` unless you pass `--schema=NAME`.
 - [ ] **Adopter-declared expected-uncovered set** — if you use Oban, vendor add-ons, or non-Threadline bookkeeping tables, declare them in `config :threadline, :health, expected_uncovered_tables: [...]`. Run `Threadline.Health.Policy.validate!/1` at boot to fail loudly on typos.
 - [ ] **Telemetry alert on failure** — subscribe to `[:threadline, :health, :checked, :error]` so sustained polling failures (e.g. DB connection issues) page someone. The page and header read **Couldn't check** while they last.
 

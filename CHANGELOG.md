@@ -41,7 +41,8 @@ coverage data. No public function signature, tuple shape or config key changed.
   `mix threadline.verify_coverage` fails when a table in `:expected_tables`
   needs a fix, including a listed partition of a faulty parent. It counts the
   finding behind that row as gated and names its table, even in another schema.
-  Run `mix threadline.health.coverage` to see why.
+  Run `mix threadline.health.coverage` to see why, with `--schema=NAME` outside
+  `public`.
 - **`mix threadline.verify_coverage` rejects unknown arguments.** A mistyped
   switch such as `--shema=tenant` used to check `public` silently. It now stops
   with an error, so fix any such argument in CI.
@@ -63,6 +64,8 @@ coverage data. No public function signature, tuple shape or config key changed.
   `public: Not ready (2 tables)`, instead of a count of audited tables.
 - `[:threadline, :health, :findings_checked]` now also fires on each operator
   page load and coverage poll, with the counts for the schema it checked.
+- `Threadline.Continuity.assert_capture_ready!/2` accepts mixed-case schema
+  names and raises "was not found" for a system schema.
 
 ### Fixed
 
@@ -71,7 +74,9 @@ coverage data. No public function signature, tuple shape or config key changed.
 - Timeline no longer says a table "is not audited" when only the `public` schema
   was checked. It says no audited table of that name is in `public`.
 - Every schema the Coverage selector offers now opens, including mixed-case,
-  dotted and hyphenated names. `--schema` accepts them too.
+  dotted and hyphenated names. `--schema` on `mix threadline.health.coverage`
+  and `mix threadline.verify_coverage` accepts them too.
+  `mix threadline.policy.show --schema` still takes identifiers only.
 - A dotted schema name or a table name such as `odd-name` no longer hides or
   crashes trigger findings.
 - A long schema name no longer makes the Coverage page scroll sideways on a
