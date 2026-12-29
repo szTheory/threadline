@@ -8,6 +8,18 @@ Threadline is an open-source audit trail library for Elixir teams using Phoenix,
 
 Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
 
+## Current Milestone: v1.58 Full operator coverage
+
+**Goal:** Every operator screen job works end to end and says only what is true, and every shared component, pattern, screen and real state is in Storybook, kept that way by a test.
+
+**Target features:**
+- Correct Coverage verdicts and point each gap to its fix (first, because these are bugs adopters can hit)
+- Resolve the leftover catalog sweep (checklist conflicts, "Evidence" wording, missing and impossible states)
+- Fail a test when a component, variant or screen is added without a story or a stated exemption
+- Cover primitives, patterns and areas, screens, and a walkthrough for every operator screen job
+
+**Delivery:** The maintainer asked (2026-12-29) for an autonomous run that follows the recommendations at every step, with feedback at the end rather than per step. Own green, reviewed PRs merge under the standing grant. No Hex publish without the maintainer.
+
 ## Current State
 
 See the [Storybook review learnings](ui-reviews/2026-12-07-storybook-journey-learnings.md)
@@ -264,6 +276,8 @@ The full prior milestone chronology remains in the [complete project snapshot](h
 
 ### Active
 
+- [ ] v1.58 requirements: see [REQUIREMENTS.md](REQUIREMENTS.md) (COV, SWP, CAT, FLOW).
+
 No successor milestone is selected. Re-rank after the maintainer's v1.57 Storybook design-feedback review.
 
 
@@ -480,4 +494,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-08 after v1.57 milestone closeout.*
+*Last updated: 2026-12-29 at the start of v1.58.*

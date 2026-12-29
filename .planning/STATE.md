@@ -1,22 +1,17 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.57
-milestone_name: Evidence review
-status: Landed on main
-stopped_at: "2.0.0 released to Hex (#124, #114, #125). v1.58 catalog review feedback is optional and can be absorbed by the next milestone."
-last_updated: "2026-12-28T17:00:52.387Z"
-last_activity: 2026-12-24
-last_activity_desc: v1.58 operator catalog review loop; saved-result detail view, display preferences, realistic fixtures
-state_head: 34de1acad64ece9bbb1d9e3c7a50e23d51b4284f
+milestone: v1.58
+milestone_name: Full operator coverage
+status: planning
+last_updated: "2026-12-29T11:35:02.606Z"
+last_activity: 2026-12-29
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 closeout_type: override_closeout
-current_phase: null
-current_phase_name: null
 ---
 
 # Project State: Threadline
@@ -30,10 +25,11 @@ See [PROJECT](PROJECT.md), the archived [v1.57 requirements](milestones/v1.57-RE
 
 ## Current Position
 
-Phase: Milestone v1.57 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Design review handoff complete; no next milestone selected
-Last activity: 2026-12-19 — Design review learnings extracted; pre-emptive UI review checklist added
+Status: Defining requirements
+Last activity: 2026-12-29 — Milestone v1.58 started
+
 
 ## Performance Metrics
 
