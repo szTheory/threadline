@@ -42,9 +42,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Mix.Tasks.Threadline.VerifyCoverage
     alias Threadline.Capture.TriggerSQL
     alias Threadline.Health.Verdict
+    alias Threadline.Test.LegacyTriggerSQL
 
     @repo Threadline.Test.Repo
     @schema "verdict_agreement"
+    @global_function ~s|"threadline"."threadline_capture_changes"|
+
+    # One table per way a table can be, all in one schema.
+    @matrix %{
+      "covered_t" => :covered,
+      "legacy_t" => :covered,
+      "disabled_t" => :needs_fix,
+      "replica_t" => :needs_fix,
+      "drifted_t" => :needs_fix,
+      "duplicate_t" => :needs_fix,
+      "shared_a" => :needs_fix,
+      "shared_b" => :needs_fix,
+      "gapfault_t" => :needs_fix,
+      "parted" => :needs_fix,
+      "parted_eu" => :needs_fix,
+      "bare_t" => :not_covered,
+      "gap_t" => :expected_gap
+    }
+    @page_chips %{
+      covered: "Covered",
+      needs_fix: "Needs a fix",
+      not_covered: "Not covered",
+      expected_gap: "Expected gap"
+    }
+    @mix_values %{
+      covered: "covered",
+      needs_fix: "needs_fix",
+      not_covered: "uncovered",
+      expected_gap: "expected"
+    }
 
     setup_all do
       start_endpoint!(@endpoint)
@@ -52,7 +83,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     setup do
-      original_verify_coverage = Application.get_env(:threadline, :verify_coverage)
+      originals =
+        for key <- [:verify_coverage, :health] do
+          {key, Application.fetch_env(:threadline, key)}
+        end
 
       drop_schema!()
       query!("CREATE SCHEMA #{@schema}")
@@ -60,10 +94,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       on_exit(fn ->
         drop_schema!()
 
-        case original_verify_coverage do
-          nil -> Application.delete_env(:threadline, :verify_coverage)
-          value -> Application.put_env(:threadline, :verify_coverage, value)
-        end
+        Enum.each(originals, fn
+          {key, {:ok, value}} -> Application.put_env(:threadline, key, value)
+          {key, :error} -> Application.delete_env(:threadline, key)
+        end)
       end)
 
       Mix.Task.reenable("threadline.verify_coverage")
@@ -102,12 +136,182 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert Verdict.count(verdict, :needs_fix) == 1
     end
 
+    test "every state reads the same on the page, the header and the Mix task", %{conn: conn} do
+      build_matrix!()
+
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+      assert Map.new(verdict.tables, &{&1.table, &1.state}) == @matrix
+      assert verdict.status == :not_ready
+
+      {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
+      html = render(view)
+
+      assert Map.new(page_rows(html)) ==
+               Map.new(@matrix, fn {table, state} -> {table, @page_chips[state]} end)
+
+      assert page_badge(html) == "Not ready"
+      assert header_text(view) == "#{@schema}: Not ready (10 tables)"
+
+      {reason, output} = verify_coverage(["absent_t" | Map.keys(@matrix)])
+
+      assert reason == {:shutdown, 1}
+
+      assert mix_rows(output) ==
+               @matrix
+               |> Map.new(fn {table, state} -> {table, @mix_values[state]} end)
+               |> Map.put("absent_t", "missing")
+
+      assert output =~ "summary: 2/14 expected tables covered (11 violated)"
+      assert output =~ "result: Not ready (2 covered, 9 needs_fix, 1 uncovered, 1 expected)"
+      refute output =~ "not gated (not in :expected_tables)"
+
+      for table <- ["gap_t", "gapfault_t"], do: assert(output =~ contradiction_note(table))
+    end
+
+    test "a listed expected gap prints expected, says why, and passes" do
+      table!("gap_t")
+      healthy_table!("covered_t")
+      Application.put_env(:threadline, :health, expected_uncovered_tables: ["gap_t"])
+
+      {reason, output} = verify_coverage(["covered_t", "gap_t"])
+
+      assert reason == :ok
+      assert mix_rows(output) == %{"covered_t" => "covered", "gap_t" => "expected"}
+      assert output =~ contradiction_note("gap_t")
+      assert output =~ "summary: 1/2 expected tables covered (0 violated)"
+      assert output =~ "result: Ready (1 covered, 0 needs_fix, 0 uncovered, 1 expected)"
+    end
+
+    test "problems only in unlisted tables pass and are named as not gated" do
+      healthy_table!("covered_t")
+      table!("bare_t")
+      disabled_table!("disabled_t")
+
+      {reason, output} = verify_coverage(["covered_t"])
+
+      assert reason == :ok
+      assert output =~ "result: Not ready (1 covered, 1 needs_fix, 1 uncovered, 0 expected)"
+      assert output =~ "not gated (not in :expected_tables): bare_t, disabled_t\n"
+    end
+
+    test "a listed partition of a faulty parent fails on its own" do
+      faulty_partitioned_table!()
+
+      {reason, output} = verify_coverage(["parted_eu"])
+
+      assert reason == {:shutdown, 1}
+      assert mix_rows(output) == %{"parted_eu" => "needs_fix"}
+      assert output =~ "summary: 0/1 expected tables covered (1 violated)"
+    end
+
+    test "a schema with no tables is No tables found everywhere", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
+
+      assert render(view) =~ "No tables found"
+      assert header_text(view) == "#{@schema}: No tables found"
+
+      {reason, output} = verify_coverage(["absent_t"])
+
+      assert reason == {:shutdown, 1}
+      assert mix_rows(output) == %{"absent_t" => "missing"}
+
+      assert output =~
+               "result: No tables found (0 covered, 0 needs_fix, 0 uncovered, 0 expected)"
+    end
+
+    test "a failed inspection exits with couldn't check, never a result" do
+      healthy_table!("covered_t")
+      Application.put_env(:threadline, :health, expected_uncovered_tables: :not_a_list)
+
+      assert_raise Mix.Error, ~r/couldn't check schema #{@schema}/, fn ->
+        verify_coverage(["covered_t"])
+      end
+    end
+
+    defp contradiction_note(table) do
+      "note: #{table} is in :expected_tables and in expected_uncovered_tables; " <>
+        "remove it from one."
+    end
+
+    defp build_matrix! do
+      healthy_table!("covered_t")
+      drifted_table!("drifted_t")
+      disabled_table!("disabled_t")
+      table!("bare_t")
+      table!("gap_t")
+      disabled_table!("gapfault_t")
+      faulty_partitioned_table!()
+
+      healthy_table!("replica_t")
+
+      query!(
+        "ALTER TABLE #{@schema}.replica_t " <>
+          "ENABLE REPLICA TRIGGER threadline_audit_#{@schema}_replica_t"
+      )
+
+      healthy_table!("duplicate_t")
+
+      query!(
+        "CREATE TRIGGER audit_copy AFTER INSERT OR UPDATE OR DELETE " <>
+          "ON #{@schema}.duplicate_t FOR EACH ROW EXECUTE FUNCTION #{@global_function}()"
+      )
+
+      query!(
+        "CREATE FUNCTION #{@schema}.threadline_capture_changes_shared() RETURNS trigger " <>
+          "LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END $$"
+      )
+
+      for table <- ["shared_a", "shared_b"] do
+        table!(table)
+
+        query!(
+          "CREATE TRIGGER threadline_audit_#{table} AFTER INSERT OR UPDATE OR DELETE " <>
+            "ON #{@schema}.#{table} FOR EACH ROW " <>
+            "EXECUTE FUNCTION #{@schema}.threadline_capture_changes_shared('id')"
+        )
+      end
+
+      table!("legacy_t")
+
+      query!(
+        LegacyTriggerSQL.v0_10_2_create_trigger(@schema, "legacy_t", "#{@global_function}()")
+      )
+
+      Application.put_env(:threadline, :health,
+        expected_uncovered_tables: ["gap_t", "gapfault_t"]
+      )
+    end
+
+    defp table!(table), do: query!("CREATE TABLE #{@schema}.#{table} (id bigserial PRIMARY KEY)")
+
+    defp disabled_table!(table) do
+      healthy_table!(table)
+
+      query!(
+        "ALTER TABLE #{@schema}.#{table} DISABLE TRIGGER threadline_audit_#{@schema}_#{table}"
+      )
+    end
+
+    defp faulty_partitioned_table! do
+      query!(
+        "CREATE TABLE #{@schema}.parted (id bigint NOT NULL, region text NOT NULL, " <>
+          "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+      )
+
+      query!(
+        "CREATE TABLE #{@schema}.parted_eu PARTITION OF #{@schema}.parted FOR VALUES IN ('eu')"
+      )
+
+      query!(TriggerSQL.create_trigger("#{@schema}.parted"))
+      query!("ALTER TABLE #{@schema}.parted DISABLE TRIGGER threadline_audit_#{@schema}_parted")
+    end
+
     defp drop_schema!, do: query!("DROP SCHEMA IF EXISTS #{@schema} CASCADE")
 
     defp query!(sql), do: SQL.query!(@repo, sql, [])
 
     defp healthy_table!(table) do
-      query!("CREATE TABLE #{@schema}.#{table} (id bigserial PRIMARY KEY)")
+      table!(table)
       query!(TriggerSQL.create_trigger("#{@schema}.#{table}"))
     end
 
