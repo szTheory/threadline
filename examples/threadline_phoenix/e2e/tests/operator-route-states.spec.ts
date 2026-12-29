@@ -1262,7 +1262,7 @@ test("Timeline delayed query exposes pending then real empty result with a long 
   await expect(correlationFilter).toHaveValue(longCorrelation);
   expect(longTable).toHaveLength(226);
   expect(longCorrelation).toHaveLength(232);
-  const tableWarning = page.locator(".tl-alert--info[role='status']").filter({ hasText: "Table filter" });
+  const tableWarning = page.locator(".tl-alert--info[role='status']").filter({ hasText: "No audited table named" });
   await expect(tableWarning).toBeVisible();
   await expect(tableWarning).toContainText(longTable);
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -1278,7 +1278,7 @@ test("Timeline delayed query exposes pending then real empty result with a long 
       documentWidth: document.documentElement.scrollWidth,
       fontStatus: document.fonts.status,
       alertText: Array.from(document.querySelectorAll<HTMLElement>("#tl-main .tl-alert--info"))
-        .filter((element) => element.textContent?.includes("Table filter"))
+        .filter((element) => element.textContent?.includes("No audited table named"))
         .map((element) => {
           const bounds = element.getBoundingClientRect();
           const range = document.createRange();
