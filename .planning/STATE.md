@@ -5,17 +5,17 @@ milestone_name: Full operator coverage
 current_phase: 271
 current_phase_name: Coverage Verdicts Are True
 status: executing
-stopped_at: Completed 271-02-PLAN.md
-last_updated: "2026-12-29T12:48:55.534Z"
+stopped_at: Completed 271-03-PLAN.md
+last_updated: "2026-12-29T13:08:26.870Z"
 last_activity: 2026-12-29
-last_activity_desc: Completed 271-01-PLAN.md
-state_head: a63a1ff5397d226f61108b1955a9b498f2ab0f15
+last_activity_desc: Completed 271-03-PLAN.md
+state_head: 630de36da0da64d85d2529b053d0aebbe1d72d34
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
-  percent: 7
+  completed_plans: 3
+  percent: 11
 closeout_type: override_closeout
 ---
 
@@ -31,11 +31,11 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 271 of 277 (Coverage Verdicts Are True) — 1 of 7 in this milestone
-Plan: 3 of 4 (271-01 and 271-02 complete)
+Plan: 4 of 4 (271-01, 271-02 and 271-03 complete)
 Status: Executing phase 271
-Last activity: 2026-12-29 — Completed 271-02-PLAN.md
+Last activity: 2026-12-29 — Completed 271-03-PLAN.md
 
-Progress: [█░░░░░░░░░] 7%
+Progress: [█░░░░░░░░░] 11%
 
 
 ## Performance Metrics
@@ -54,6 +54,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 268 P01 | not measured | 3 tasks | 6 files |
 | Phase 271 P01 | 24min | 3 tasks | 34 files |
 | Phase 271 P02 | 25min | 2 tasks | 10 files |
+| Phase 271 P03 | 20min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -87,6 +88,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 271]: One hidden Verdict owns per-table state and schema status; page, header and verify_coverage read it, and a failed inspection is never a status. verify_coverage still exits 1 only for listed tables or a failed inspection.
 - [Phase 271]: Coverage opens any existing non-system schema by exact lookup; every SQL or DDL path keeps the identifier rule
 - [Phase 271]: A set snapshot error means Couldn't check on page and header, whatever older data it holds
+- [Phase 271]: Every surface reads the permitted coverage snapshot at render time; a denied, failed or stale check names no table and claims nothing
 
 ### Pending Todos
 
@@ -135,9 +137,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-29T12:48:55.493Z
+Last session: 2026-12-29T13:08:26.818Z
 
-Stopped at: Completed 271-02-PLAN.md
+Stopped at: Completed 271-03-PLAN.md
 
 Resume file: [.continue-here.md](.continue-here.md)
 
