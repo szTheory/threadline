@@ -411,6 +411,135 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    describe "a table that isn't recorded yet" do
+      test "the copied command adds capture", %{conn: conn, tmp: tmp} do
+        table!("orders")
+
+        view = open!(conn)
+
+        assert causes(view, "orders") == ["No capture, so changes aren't recorded."]
+        assert copy_values(view, "orders") == [command("orders")]
+        assert follow_ups(view, "orders") == [@apply_migration]
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+      end
+
+      test "with no primary key, asks for one first", %{conn: conn, tmp: tmp} do
+        query!("CREATE TABLE #{@schema}.memberships (account_id bigint NOT NULL)")
+
+        view = open!(conn)
+
+        assert causes(view, "memberships") == [
+                 "No capture, and no primary key to identify rows."
+               ]
+
+        assert steps(view, "memberships") == [
+                 "First add a primary key, or name a unique index as primary_key: " <>
+                   "in :trigger_capture and restart your app."
+               ]
+
+        assert copy_values(view, "memberships") == [command("memberships")]
+
+        query!("ALTER TABLE #{@schema}.memberships ADD COLUMN id bigserial PRIMARY KEY")
+
+        apply_copied!(view, "memberships", tmp)
+
+        assert_recorded!(view, "memberships")
+      end
+
+      test "with a hand-named trigger, adds capture and drops it in one go",
+           %{conn: conn, tmp: tmp} do
+        table!("orders")
+        extra_trigger!("audit_copy", "orders")
+
+        view = open!(conn)
+
+        assert causes(view, "orders") == [
+                 "A trigger with another name records changes here, " <>
+                   "so adding capture alone would record them twice."
+               ]
+
+        assert copy_values(view, "orders") == [
+                 command("orders"),
+                 ~s|DROP TRIGGER "audit_copy" ON "#{@schema}"."orders";|
+               ]
+
+        assert block_labels(view, "orders") == ["1. Command", "2. SQL"]
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+        assert records_per_write("orders") == 1
+      end
+
+      test "above partitions with their own capture, both parts are copied",
+           %{conn: conn, tmp: tmp} do
+        partitioned!("events", "events_eu")
+        query!(TriggerSQL.create_trigger("#{@schema}.events_eu"))
+
+        view = open!(conn)
+
+        assert causes(view, "events") == [
+                 "Partitions below have their own capture, " <>
+                   "so adding it here alone would record their changes twice."
+               ]
+
+        assert copy_values(view, "events") == [
+                 command("events"),
+                 ~s|DROP TRIGGER "#{trigger("events_eu")}" ON "#{@schema}"."events_eu";|
+               ]
+
+        assert block_labels(view, "events") == ["1. Command", "2. SQL"]
+
+        apply_copied!(view, "events", tmp)
+
+        assert_recorded!(view, "events")
+        assert chip(view, "events_eu") == "Covered"
+
+        query!("INSERT INTO #{@schema}.events (id, region) VALUES (1, 'eu')")
+        assert recorded("events_eu") == 1
+      end
+
+      test "a hand-named trigger on a table that needs a fix is dropped with it",
+           %{conn: conn, tmp: tmp} do
+        query!(
+          "CREATE TABLE #{@schema}.orders " <>
+            "(a int NOT NULL, b int NOT NULL, c int NOT NULL, PRIMARY KEY (a, b))"
+        )
+
+        query!(
+          "CREATE TRIGGER audit_copy AFTER INSERT OR UPDATE OR DELETE " <>
+            "ON #{@schema}.orders FOR EACH ROW " <>
+            "EXECUTE FUNCTION #{@global_function}('a', 'b')"
+        )
+
+        query!(
+          "ALTER TABLE #{@schema}.orders DROP CONSTRAINT orders_pkey, " <>
+            "ADD PRIMARY KEY (a, b, c)"
+        )
+
+        view = open!(conn)
+
+        assert chip(view, "orders") == "Needs a fix"
+
+        assert copy_values(view, "orders") == [
+                 command("orders"),
+                 ~s|DROP TRIGGER "audit_copy" ON "#{@schema}"."orders";|
+               ]
+
+        assert block_labels(view, "orders") == ["1. Command", "2. SQL"]
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+
+        query!("INSERT INTO #{@schema}.orders (a, b, c) VALUES (1, 2, 3)")
+        assert recorded("orders") == 1
+      end
+    end
+
     describe "View activity" do
       test "names the schema for a public table too", %{conn: conn} do
         table = "fix_loop_public_probe"

@@ -530,6 +530,61 @@ defmodule Threadline.Health.VerdictTest do
     end
   end
 
+  describe "what the catalog says about each table" do
+    test "partitioned, identifiable, other trigger names and expected gaps" do
+      Application.put_env(:threadline, :health, expected_uncovered_tables: ["listed"])
+
+      query!("CREATE TABLE #{@schema}.plain (id bigserial PRIMARY KEY)")
+      query!("CREATE TABLE #{@schema}.keyless (a int NOT NULL)")
+      query!("CREATE TABLE #{@schema}.indexed (a int NOT NULL)")
+      query!("CREATE UNIQUE INDEX ON #{@schema}.indexed (a)")
+      query!("CREATE TABLE #{@schema}.listed (id bigserial PRIMARY KEY)")
+
+      query!(
+        "CREATE TABLE #{@schema}.parted (id int NOT NULL, PRIMARY KEY (id)) " <>
+          "PARTITION BY LIST (id)"
+      )
+
+      query!(
+        "CREATE TRIGGER hand_named AFTER INSERT ON #{@schema}.plain " <>
+          "FOR EACH ROW EXECUTE FUNCTION #{@global_function}('id')"
+      )
+
+      Application.put_env(:threadline, :trigger_capture,
+        tables: %{
+          "#{@schema}.indexed" => [primary_key: ["a"]],
+          "#{@schema}.plain" => [primary_key: ["id"]]
+        }
+      )
+
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+      entries = Map.new(verdict.tables, &{&1.table, &1})
+
+      assert entries["plain"].other_triggers == ["hand_named"]
+      assert entries["plain"].override_unneeded?
+      assert entries["plain"].identifiable?
+      assert entries["indexed"].identifiable?
+      refute entries["indexed"].override_unneeded?
+      refute entries["keyless"].identifiable?
+      assert entries["keyless"].other_triggers == []
+      assert entries["listed"].expected_gap?
+      assert entries["parted"].partitioned?
+      refute entries["plain"].partitioned?
+    end
+
+    test "a result built without the catalog has every fact at its default" do
+      assert [entry] = Verdict.build("public", [{:uncovered, "orders"}], []).tables
+
+      assert %{
+               partitioned?: false,
+               identifiable?: true,
+               override_unneeded?: false,
+               other_triggers: [],
+               expected_gap?: false
+             } = entry
+    end
+  end
+
   describe "states and status" do
     test "an expected gap with a disabled trigger needs a fix" do
       table!("gap_t")

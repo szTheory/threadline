@@ -165,7 +165,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert connected =~ @tracked
       assert connected =~ @untracked
       assert connected =~ ~s|data-testid="coverage-status"|
-      assert drain(:catalog_query) != []
+      # The table facts query is among what the probe sees for a permitted user.
+      assert Enum.any?(drain(:catalog_query), &(&1 =~ "c.relkind = 'p'"))
       health = drain(:health_event)
       assert [:threadline, :health, :checked] in health
       assert [:threadline, :health, :findings_checked] in health

@@ -1031,6 +1031,128 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       defp links(row), do: row |> LazyHTML.query("a") |> LazyHTML.attribute("href")
     end
 
+    describe "what a Not covered row offers" do
+      @open_schema "coverage_open"
+      @open_parent "coverage_open_parent"
+      @opt_out "Not meant to be recorded? Add it to expected_uncovered_tables " <>
+                 "and restart your app."
+
+      setup do
+        for schema <- [@open_schema, @open_parent] do
+          run!("DROP SCHEMA IF EXISTS #{schema} CASCADE")
+          run!("CREATE SCHEMA #{schema}")
+        end
+
+        health = Application.fetch_env(:threadline, :health)
+        capture = Application.fetch_env(:threadline, :trigger_capture)
+
+        on_exit(fn ->
+          for schema <- [@open_schema, @open_parent],
+              do: run!("DROP SCHEMA IF EXISTS #{schema} CASCADE")
+
+          restore_env(:health, health)
+          restore_env(:trigger_capture, capture)
+        end)
+      end
+
+      test "names the other way out of Not covered", %{conn: conn} do
+        run!("CREATE TABLE #{@open_schema}.orders (id bigserial PRIMARY KEY)")
+
+        {:ok, view, _html} = live(conn, coverage_url(@open_schema))
+
+        assert text_in(row_of(view, "orders"), "details .tl-row-action__body > p") == @opt_out
+      end
+
+      test "a partition of an uncaptured parent points at it", %{conn: conn} do
+        uncaptured_partition!(@open_schema, @open_schema)
+
+        {:ok, view, _html} = live(conn, coverage_url(@open_schema))
+        row = row_of(view, "events_eu")
+
+        assert text_in(row, ".tl-coverage-pointer") ==
+                 "Add capture to #{@open_schema}.events to cover this partition"
+
+        assert copies(row) == []
+        assert links(row) == []
+      end
+
+      test "a parent in another schema is linked", %{conn: conn} do
+        uncaptured_partition!(@open_parent, @open_schema)
+
+        {:ok, view, _html} = live(conn, coverage_url(@open_schema))
+        row = row_of(view, "events_eu")
+
+        assert links(row) == [coverage_url(@open_parent)]
+        assert copies(row) == []
+      end
+
+      test "a table named like a Threadline table gets no command and says why",
+           %{conn: conn} do
+        run!("CREATE TABLE #{@open_schema}.audit_actions (id bigserial PRIMARY KEY)")
+
+        {:ok, view, _html} = live(conn, coverage_url(@open_schema))
+        row = row_of(view, "audit_actions")
+
+        assert text_in(row, ".tl-coverage-step") =~ "No command is shown: mix"
+        assert text_in(row, ".tl-coverage-step") =~ "like a Threadline table"
+        assert copies(row) == []
+      end
+
+      test "an unneeded primary_key: entry is removed before the command", %{conn: conn} do
+        run!("CREATE TABLE #{@open_schema}.orders (id bigserial PRIMARY KEY)")
+
+        Application.put_env(:threadline, :trigger_capture,
+          tables: %{"#{@open_schema}.orders" => [primary_key: ["id"]]}
+        )
+
+        {:ok, view, _html} = live(conn, coverage_url(@open_schema))
+        row = row_of(view, "orders")
+
+        assert text_in(row, ".tl-coverage-step") ==
+                 "First remove primary_key: from this table's :trigger_capture entry."
+
+        assert text_in(row, ".tl-fix .tl-row-action__hint") ==
+                 "Apply the migration, restart your app, then select Check again."
+      end
+
+      test "a Needs a fix table also listed as expected says so and keeps its fix",
+           %{conn: conn} do
+        run!("CREATE TABLE #{@open_schema}.orders (id bigserial PRIMARY KEY)")
+        run!(TriggerSQL.create_trigger("#{@open_schema}.orders"))
+
+        run!(
+          "ALTER TABLE #{@open_schema}.orders " <>
+            "DISABLE TRIGGER threadline_audit_#{@open_schema}_orders"
+        )
+
+        Application.put_env(:threadline, :health, expected_uncovered_tables: ["orders"])
+
+        {:ok, view, _html} = live(conn, coverage_url(@open_schema))
+        row = row_of(view, "orders")
+
+        assert text_in(row, ".tl-coverage-step") ==
+                 "Listed in expected_uncovered_tables, but its capture still needs a fix."
+
+        assert [statement] = copies(row)
+        assert statement =~ "ENABLE TRIGGER"
+      end
+
+      defp uncaptured_partition!(parent_schema, partition_schema) do
+        run!(
+          "CREATE TABLE #{parent_schema}.events (id bigint NOT NULL, region text NOT NULL, " <>
+            "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+        )
+
+        run!(
+          "CREATE TABLE #{partition_schema}.events_eu " <>
+            "PARTITION OF #{parent_schema}.events FOR VALUES IN ('eu')"
+        )
+      end
+
+      defp restore_env(key, {:ok, value}), do: Application.put_env(:threadline, key, value)
+      defp restore_env(key, :error), do: Application.delete_env(:threadline, key)
+    end
+
     describe "schema selection" do
       @scratch ["Mixed", "a.b", "my-schema", ~s(q";x)]
       @longest String.duplicate("z", 63)

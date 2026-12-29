@@ -369,69 +369,6 @@ defmodule Threadline.OperatorSurface.PresentationTest do
       assert Presentation.expected_gap_count_label(1) == "1 expected gap"
       assert Presentation.expected_gap_count_label(2) == "2 expected gaps"
     end
-
-    test "returns concrete remediation guidance for a table" do
-      assert Presentation.coverage_remediation("tickets") == %{
-               label: "Add capture",
-               command: "mix threadline.gen.triggers --tables public.tickets",
-               follow_up:
-                 "Run mix threadline.verify_coverage --schema=public after applying the migration."
-             }
-    end
-
-    test "keeps the exact table name and manual path for unsupported identifiers" do
-      assert Presentation.coverage_remediation("unsafe; touch /tmp/pwned") == %{
-               label: "Add capture",
-               command: nil,
-               follow_up:
-                 "Create and apply a host-owned trigger migration for public.unsafe; touch /tmp/pwned, then run mix threadline.verify_coverage --schema=public. No command is generated because an identifier is not safe to copy."
-             }
-    end
-
-    test "builds a schema-qualified command for a safe non-public schema" do
-      assert Presentation.coverage_remediation("tickets", schema: "tenant_iso") == %{
-               label: "Add capture",
-               command: "mix threadline.gen.triggers --tables tenant_iso.tickets",
-               follow_up:
-                 "Run mix threadline.verify_coverage --schema=tenant_iso after applying the migration."
-             }
-    end
-
-    test "keeps exact identifiers and withholds the command when the schema is unsafe" do
-      assert Presentation.coverage_remediation(" tickets ", schema: "tenant iso") == %{
-               label: "Add capture",
-               command: nil,
-               follow_up:
-                 "Create and apply a host-owned trigger migration for tenant iso. tickets , then verify coverage for schema tenant iso. No command is generated because an identifier is not safe to copy."
-             }
-    end
-  end
-
-  describe "capture guidance for a table whose partitions already have capture" do
-    @below [
-      %{schema: "public", table: "events_eu", trigger: "threadline_audit_events_eu"},
-      %{schema: "Odd Schema", table: "events_us", trigger: ~s(audit "us")}
-    ]
-
-    test "withholds the command and writes the drops the same migration needs" do
-      assert %{label: "Add capture", command: nil, follow_up: follow_up} =
-               Presentation.coverage_remediation("events", captured_below: @below)
-
-      assert follow_up ==
-               "Partitions below already have capture, so this command alone would record their " <>
-                 "writes twice. Run mix threadline.gen.triggers --tables public.events, add this " <>
-                 "SQL to the migration it writes, then apply it: " <>
-                 ~s(DROP TRIGGER "threadline_audit_events_eu" ON "public"."events_eu"; ) <>
-                 ~s(DROP TRIGGER "audit ""us""" ON "Odd Schema"."events_us";)
-    end
-
-    test "keeps the drops when the table's name is not safe to copy" do
-      assert %{command: nil, follow_up: follow_up} =
-               Presentation.coverage_remediation("Events", captured_below: @below)
-
-      assert follow_up =~ "Create and apply a host-owned trigger migration for public.Events"
-      assert follow_up =~ ~s(DROP TRIGGER "threadline_audit_events_eu" ON "public"."events_eu";)
-    end
   end
 
   describe "find actor transaction summaries" do
