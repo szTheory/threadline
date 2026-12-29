@@ -10,6 +10,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @ui_form_policy {:has_forms, "schema selector owning ?schema= URL state"}
 
     alias Threadline.Health.CoverageSchemas
+    alias Threadline.OperatorSurface.Components.SurfaceHeader
     alias Threadline.OperatorSurface.Coverage.Snapshot
     alias Threadline.OperatorSurface.Live.CoverageLive.Components
     alias Threadline.OperatorSurface.Live.CoverageLive.Rows
@@ -36,6 +37,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:available_schemas, [])
         |> assign(:public_schema?, false)
         |> assign(:form_error, nil)
+        # Open fixes are held here so a patch does not close them.
+        |> assign(:open_fixes, MapSet.new())
+        |> assign(:manual_checks, 0)
+        |> assign(:announcement, nil)
 
       {:ok, socket}
     end
@@ -73,6 +78,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
        |> assign_selected_snapshot(nil, Snapshot.empty(nil))}
     end
 
+    def handle_event("toggle-fix", %{"table" => table}, socket) when is_binary(table) do
+      if socket.assigns[:threadline_coverage_enabled] &&
+           Enum.any?(socket.assigns.coverage_for_schema.entries, &(&1.table == table)) do
+        {:noreply, update(socket, :open_fixes, &toggle(&1, table))}
+      else
+        {:noreply, socket}
+      end
+    end
+
+    def handle_event("toggle-fix", _params, socket), do: {:noreply, socket}
+
     def handle_event("refresh", _params, socket) do
       cond do
         not socket.assigns[:threadline_coverage_enabled] ->
@@ -100,7 +116,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           new_ref = Process.send_after(self(), :threadline_refresh_coverage, interval)
           socket = assign(socket, :threadline_timer_ref, new_ref)
 
-          {:noreply, socket}
+          {:noreply, announce(socket)}
       end
     end
 
@@ -112,6 +128,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
 
       :ok
+    end
+
+    defp toggle(open, table) do
+      if MapSet.member?(open, table),
+        do: MapSet.delete(open, table),
+        else: MapSet.put(open, table)
+    end
+
+    # Only a manual check is announced. The count makes a repeated result new.
+    defp announce(socket) do
+      %{coverage_for_schema: snapshot, coverage_for_schema_name: schema} = socket.assigns
+      count = socket.assigns.manual_checks + 1
+      text = SurfaceHeader.result_text(snapshot, snapshot.error, schema)
+
+      socket
+      |> assign(:manual_checks, count)
+      |> assign(:announcement, %{id: count, text: text})
     end
 
     def render(assigns) do
@@ -132,6 +165,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         main_class="tl-page"
       >
           <%= if @threadline_coverage_enabled do %>
+            <Components.check_announcement announcement={@announcement} />
+
             <.coverage_header
               schema_param={@schema_param}
               form_error={@form_error}
@@ -155,6 +190,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 coverage_for_schema={@coverage_for_schema}
                 schema_param={@schema_param}
                 base_path={@base_path}
+                open_fixes={@open_fixes}
               />
             <% end %>
           <% else %>
@@ -188,6 +224,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 <UI.Actions.button
                   icon={:refresh}
                   phx-click="refresh"
+                  phx-disable-with="Checking…"
                   disabled={not is_nil(@form_error)}
                 >
                   Check again
@@ -328,10 +365,22 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp assign_selected_snapshot(socket, schema, snapshot) do
       socket
+      |> reset_on_new_schema(schema)
       |> assign(:coverage_for_schema, snapshot)
       |> assign(:coverage_for_schema_name, schema)
       |> assign(:threadline_coverage, snapshot)
       |> assign(:threadline_coverage_error, snapshot.error)
+    end
+
+    # Another schema's rows start closed and unannounced.
+    defp reset_on_new_schema(socket, schema) do
+      if socket.assigns[:coverage_for_schema_name] == schema do
+        socket
+      else
+        socket
+        |> assign(:open_fixes, MapSet.new())
+        |> assign(:announcement, nil)
+      end
     end
 
     defp resolve_repo(socket) do

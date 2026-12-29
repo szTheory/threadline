@@ -218,7 +218,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ "Add capture"
         assert html =~ ~s|<details class="tl-row-action tl-row-action--capture">|
-        assert html =~ ~s|<summary class="tl-row-action__summary">|
+        assert html =~ ~s|<summary class="tl-row-action__summary" phx-click="toggle-fix"|
         assert html =~ ~s|class="tl-command-copy"|
         assert html =~ "mix threadline.gen.triggers --tables public."
 
@@ -1239,7 +1239,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, view, _html} = live(conn, coverage_url(@warned_schema))
         row = row_of(view, "orders")
 
-        assert text_in(row, ~s(td[data-label="STATUS"])) == "Covered Warning"
+        assert row
+               |> LazyHTML.query(~s(td[data-label="STATUS"] .tl-chip))
+               |> Enum.map(&LazyHTML.text/1) == ["Covered", "Warning"]
+
         assert text_in(row, ".tl-coverage-cause") == @warning_cause
         assert [_activity] = links(row)
 

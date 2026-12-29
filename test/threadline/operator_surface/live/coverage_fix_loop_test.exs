@@ -621,7 +621,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp squish(string), do: string |> String.replace(~r/\s+/, " ") |> String.trim()
 
-    defp chip(view, table), do: view |> row(table) |> text(~s(td[data-label="STATUS"]))
+    # A warned row carries two chips.
+    defp chip(view, table),
+      do: view |> texts(table, ~s(td[data-label="STATUS"] .tl-chip)) |> Enum.join(" ")
 
     defp causes(view, table), do: texts(view, table, ".tl-coverage-cause")
     defp steps(view, table), do: texts(view, table, ".tl-coverage-step")

@@ -4325,6 +4325,13 @@
     white-space: normal;
   }
 
+  .tl-coverage-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tl-space-1);
+    min-width: 0;
+  }
+
   .tl-coverage-cause,
   .tl-coverage-pointer,
   .tl-coverage-step {

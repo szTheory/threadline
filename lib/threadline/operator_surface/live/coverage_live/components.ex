@@ -4,6 +4,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     use Phoenix.Component
 
+    alias Threadline.OperatorSurface.Coverage.Remediation
     alias Threadline.OperatorSurface.Coverage.Snapshot
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI.Display
@@ -99,6 +100,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
+    attr(:announcement, :map, default: nil)
+
+    # Read out after a manual check. The region stays in the page so that its
+    # new content is announced.
+    def check_announcement(assigns) do
+      ~H"""
+      <p class="tl-sr-only" role="status" aria-live="polite" data-testid="coverage-announcement"><span :if={@announcement} id={"coverage-announcement-#{@announcement.id}"}>{@announcement.text}</span></p>
+      """
+    end
+
     def empty_snapshot?(%Snapshot{status: :empty, last_checked_at: %DateTime{}}), do: true
     def empty_snapshot?(_), do: false
 
@@ -120,10 +131,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp badge_label(%{status: :not_ready}), do: "Not ready"
 
     # One sentence saying what to do next. Each row carries its own cause and
-    # fix, so it is the same for every Not ready result. A Ready schema needs
-    # none, and a result that could not be refreshed offers none.
+    # fix, so it is the same for every Not ready result. A Ready schema mentions
+    # only warnings, and a result that could not be refreshed offers nothing.
     defp next_step(%{snapshot: %{error: error}} = assigns) when is_binary(error), do: ~H""
-    defp next_step(%{snapshot: %{status: :ready}} = assigns), do: ~H""
+
+    defp next_step(%{snapshot: %{status: :ready, entries: entries}} = assigns) do
+      assigns = assign(assigns, :warned, Enum.count(entries, &Remediation.warned?/1))
+
+      ~H"""
+      <p :if={@warned == 1} class="tl-coverage-verdict__next-step">1 table has a warning. It does not block Ready.</p>
+      <p :if={@warned > 1} class="tl-coverage-verdict__next-step">{@warned} tables have warnings. They do not block Ready.</p>
+      """
+    end
 
     defp next_step(assigns) do
       ~H"""

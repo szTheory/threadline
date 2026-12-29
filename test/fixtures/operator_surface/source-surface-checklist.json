@@ -328,6 +328,19 @@
     {
       "anchors": [
         {
+          "anchor": "phx-disable-with=\"Checking…\"",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/coverage_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.coverage-live.67f5fe0dd1",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--secondary\">",
           "kind": "control",
           "occurrence": 1,
@@ -1466,6 +1479,19 @@
       ],
       "exclusion": "",
       "id": "control.rows.75fb443554",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={if !@static_preview, do: \"toggle-fix\"} phx-value-table={@table}>",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/coverage_live/rows.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.rows.8ff296c382",
       "kind": "control"
     },
     {

@@ -14,10 +14,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:schema_param, :string, required: true)
     attr(:base_path, :string, required: true)
     attr(:static_preview, :boolean, default: false)
+    attr(:open_fixes, :any, default: [])
 
     def coverage_table(assigns) do
       entries = Map.new(assigns.coverage_for_schema.entries, &{&1.table, &1})
-      assigns = assign(assigns, :entries, entries)
+
+      {warned, covered} =
+        Enum.split_with(
+          assigns.coverage_for_schema.tables[:covered],
+          &Remediation.warned?(Map.fetch!(entries, &1))
+        )
+
+      assigns = assign(assigns, entries: entries, warned: warned, covered: covered)
 
       ~H"""
       <div class="tl-table-wrap" data-testid="coverage-table">
@@ -39,10 +47,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               schema={@schema_param}
               base_path={@base_path}
               static_preview={@static_preview}
+              open?={table in @open_fixes}
+            />
+            <.warned_row
+              :for={table <- @warned}
+              entry={Map.fetch!(@entries, table)}
+              schema={@schema_param}
+              base_path={@base_path}
+              static_preview={@static_preview}
+              open?={table in @open_fixes}
             />
             <.expected_gap_row :for={table <- @coverage_for_schema.tables[:expected_uncovered]} table={table} />
             <.covered_row
-              :for={table <- @coverage_for_schema.tables[:covered]}
+              :for={table <- @covered}
               table={table}
               schema={@schema_param}
               base_path={@base_path}
@@ -87,6 +104,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:schema, :string, required: true)
     attr(:base_path, :string, required: true)
     attr(:static_preview, :boolean, required: true)
+    attr(:open?, :boolean, required: true)
 
     defp not_covered_row(assigns) do
       assigns = assign(assigns, :fix, Remediation.for_entry(assigns.schema, assigns.entry))
@@ -99,25 +117,87 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <div class="tl-coverage-actions">
             <p :for={cause <- @fix.causes} class="tl-coverage-cause"><.sentence parts={cause} /></p>
             <p :for={pointer <- @fix.pointers} class="tl-coverage-pointer"><.pointer pointer={pointer} linked={pointer.schema != @schema} base_path={@base_path} static_preview={@static_preview} /></p>
-            <details :if={@fix.pointers == []} class="tl-row-action tl-row-action--capture">
-              <summary class="tl-row-action__summary">
-                <Icon.icon name={:warning} class="tl-button__icon" />
-                <span>Add capture</span>
-              </summary>
-              <div class="tl-row-action__body">
-                <p :for={step <- @fix.steps} class="tl-coverage-step"><.sentence parts={step} /></p>
-                <.fix_block
-                  :for={block <- @fix.blocks}
-                  block={block}
-                  table={"#{@schema}.#{@entry.table}"}
-                  static_preview={@static_preview}
-                />
-                <p class="tl-hint tl-row-action__hint">Not meant to be recorded? Add it to <code>expected_uncovered_tables</code> and restart your app.</p>
-              </div>
-            </details>
+            <.disclosed_fix
+              :if={@fix.pointers == []}
+              label="Add capture"
+              fix={@fix}
+              table={@entry.table}
+              schema={@schema}
+              open?={@open?}
+              static_preview={@static_preview}
+            >
+              <p class="tl-hint tl-row-action__hint">Not meant to be recorded? Add it to <code>expected_uncovered_tables</code> and restart your app.</p>
+            </.disclosed_fix>
           </div>
         </td>
       </tr>
+      """
+    end
+
+    attr(:entry, :map, required: true)
+    attr(:schema, :string, required: true)
+    attr(:base_path, :string, required: true)
+    attr(:static_preview, :boolean, required: true)
+    attr(:open?, :boolean, required: true)
+
+    # Covered, with something Threadline could not check. The fix is optional.
+    defp warned_row(assigns) do
+      assigns = assign(assigns, :fix, Remediation.for_entry(assigns.schema, assigns.entry))
+
+      ~H"""
+      <tr class="tl-table__row--covered tl-table__row--warning">
+        <td data-label="TABLE"><code>{@entry.table}</code></td>
+        <td data-label="STATUS">
+          <span class="tl-coverage-status"><span class="tl-chip tl-chip--success">Covered</span> <span class="tl-chip tl-chip--warning">Warning</span></span>
+        </td>
+        <td data-label="DETAILS" class="tl-table__actions">
+          <div class="tl-coverage-actions">
+            <p :for={cause <- @fix.causes} class="tl-coverage-cause"><.sentence parts={cause} /></p>
+            <.view_activity table={@entry.table} schema={@schema} base_path={@base_path} static_preview={@static_preview} />
+            <.disclosed_fix
+              :if={@fix.blocks != [] or @fix.steps != []}
+              label="Optional fix"
+              fix={@fix}
+              table={@entry.table}
+              schema={@schema}
+              open?={@open?}
+              static_preview={@static_preview}
+            />
+          </div>
+        </td>
+      </tr>
+      """
+    end
+
+    attr(:label, :string, required: true)
+    attr(:fix, :map, required: true)
+    attr(:table, :string, required: true)
+    attr(:schema, :string, required: true)
+    attr(:open?, :boolean, required: true)
+    attr(:static_preview, :boolean, required: true)
+    slot(:inner_block)
+
+    # The LiveView holds which fixes are open. A static preview has no server to
+    # tell, so it leaves the element to the browser.
+    defp disclosed_fix(assigns) do
+      ~H"""
+      <details class="tl-row-action tl-row-action--capture" open={@open?}>
+        <summary class="tl-row-action__summary" phx-click={if !@static_preview, do: "toggle-fix"} phx-value-table={@table}>
+          <Icon.icon name={:warning} class="tl-button__icon" />
+          <span>{@label}</span>
+          <span class="tl-sr-only">{" for #{@schema}.#{@table}"}</span>
+        </summary>
+        <div class="tl-row-action__body">
+          <p :for={step <- @fix.steps} class="tl-coverage-step"><.sentence parts={step} /></p>
+          <.fix_block
+            :for={block <- @fix.blocks}
+            block={block}
+            table={"#{@schema}.#{@table}"}
+            static_preview={@static_preview}
+          />
+          {render_slot(@inner_block)}
+        </div>
+      </details>
       """
     end
 
@@ -153,10 +233,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <td data-label="STATUS"><span class="tl-chip tl-chip--success">Covered</span></td>
         <td data-label="DETAILS" class="tl-table__actions">
           <div class="tl-coverage-actions">
-            <.link inert={@static_preview} navigate={timeline_table_path(@base_path, @table, @schema)} class="tl-button tl-button--compact tl-button--ghost">
-              <Icon.icon name={:search} class="tl-button__icon" />
-              View activity
-            </.link>
+            <.view_activity table={@table} schema={@schema} base_path={@base_path} static_preview={@static_preview} />
           </div>
         </td>
       </tr>
@@ -193,6 +270,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp table_name(assigns),
       do: ~H"<code>{qualified({@pointer.schema, @pointer.table})}</code>"
+
+    attr(:table, :string, required: true)
+    attr(:schema, :string, required: true)
+    attr(:base_path, :string, required: true)
+    attr(:static_preview, :boolean, required: true)
+
+    defp view_activity(assigns) do
+      ~H"""
+      <.link inert={@static_preview} navigate={timeline_table_path(@base_path, @table, @schema)} class="tl-button tl-button--compact tl-button--ghost">
+        <Icon.icon name={:search} class="tl-button__icon" />
+        View activity
+      </.link>
+      """
+    end
 
     attr(:block, :map, required: true)
     attr(:table, :string, required: true)

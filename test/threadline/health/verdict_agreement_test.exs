@@ -153,8 +153,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
       html = render(view)
 
+      # The legacy trigger is covered, and says it could not be fully checked.
       assert Map.new(page_rows(html)) ==
-               Map.new(@matrix, fn {table, state} -> {table, @page_chips[state]} end)
+               @matrix
+               |> Map.new(fn {table, state} -> {table, @page_chips[state]} end)
+               |> Map.put("legacy_t", "Covered Warning")
 
       assert page_badge(html) == "Not ready"
       assert header_text(view) == "#{@schema}: Not ready (14 tables)"
@@ -537,7 +540,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> LazyHTML.from_fragment()
       |> LazyHTML.query(~s([data-testid="coverage-table"] tbody tr))
       |> Enum.map(fn row ->
-        {cell_text(row, "TABLE"), cell_text(row, "STATUS")}
+        chips = LazyHTML.query(row, ~s(td[data-label="STATUS"] .tl-chip))
+
+        {cell_text(row, "TABLE"), Enum.map_join(chips, " ", &LazyHTML.text/1)}
       end)
     end
 

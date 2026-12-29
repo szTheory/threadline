@@ -59,6 +59,12 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   @apply_and_restart "Apply the migration, restart your app, then select Check again."
 
   @doc false
+  # A Covered table that Threadline could not check something about.
+  @spec warned?(Threadline.Health.Verdict.entry()) :: boolean()
+  def warned?(%{state: :covered, findings: findings}), do: findings != []
+  def warned?(_entry), do: false
+
+  @doc false
   @spec for_entry(String.t(), Threadline.Health.Verdict.entry()) :: t()
   def for_entry(schema, %{state: :not_covered} = entry), do: uncovered(schema, entry)
 

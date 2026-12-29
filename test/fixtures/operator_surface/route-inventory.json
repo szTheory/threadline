@@ -135,6 +135,11 @@
       "label": "components navigate={\"#{@base_path}/timeline\"} inert={@static_preview}>"
     },
     {
+      "id": "control.coverage-live.67f5fe0dd1",
+      "kind": "control",
+      "label": "coverage-live phx-disable-with=\"Checking…\""
+    },
+    {
       "id": "control.coverage.navigate.5be8e5d6cf",
       "kind": "control",
       "label": "coverage navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--secondary\">"
@@ -578,6 +583,11 @@
       "id": "control.rows.75fb443554",
       "kind": "control",
       "label": "rows navigate={timeline_table_path(@base_path, @table, @schema)} class=\"tl-butto"
+    },
+    {
+      "id": "control.rows.8ff296c382",
+      "kind": "control",
+      "label": "rows phx-click={if !@static_preview, do: \"toggle-fix\"} phx-value-table={@table}>"
     },
     {
       "id": "control.saved-search-modal.00f9f9196c",

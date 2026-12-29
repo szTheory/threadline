@@ -43,7 +43,7 @@ Coverage rows that need a fix now carry the same danger stripe as rows that are 
 
 Below 360px the header tightens its side padding and narrows the brand lockup to 104px, so a result such as `public: Not ready (8 tables)` stays on the brand row. Without this the header wrapped at 320px and pushed the first Timeline row almost off screen.
 
-The Coverage table has three columns, and each row shows the cause of its state with the text to run. SQL and commands wrap inside a labelled block that takes the row's full width on a phone, and the separate Copy button rule is gone because the text itself copies.
+The Coverage table has three columns, and each row shows the cause of its state with the text to run. SQL and commands wrap inside a labelled block that takes the row's full width on a phone, and the separate Copy button rule is gone because the text itself copies. A warned table shows two chips that wrap together in the status cell.
 
 ## Updating
 
