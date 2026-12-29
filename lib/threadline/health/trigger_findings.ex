@@ -172,7 +172,6 @@ defmodule Threadline.Health.TriggerFindings do
   end
 
   @doc false
-  @spec disabled_finding(map()) :: Finding.t()
   def disabled_finding(%{schema: schema, table: table, trigger: trigger, enabled: enabled}) do
     %Finding{
       code: :capture_trigger_disabled,
