@@ -4,6 +4,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     use Phoenix.Component
 
+    alias Threadline.OperatorSurface.Presentation
+
     attr(:coverage, :map, required: true)
     attr(:coverage_schema, :string, default: "public")
     attr(:base_path, :string, required: true)
@@ -24,10 +26,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def surface_header(assigns) do
       {scope_label, scope_description} = scope_copy(assigns[:scope])
 
+      state = coverage_state(assigns.coverage, assigns.error, assigns.coverage_schema)
+
       assigns =
         assigns
         |> assign(:scope_label, scope_label)
         |> assign(:scope_description, scope_description)
+        |> assign(:coverage_state, state)
 
       ~H"""
       <a class="tl-skip-link" href={"##{@id_prefix}-main"}>Skip to main content</a>
@@ -44,18 +49,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         ><%= @scope_label %></span>
         <%= if @coverage_enabled do %>
           <a
-            class={["tl-chip", if(@error || not last_checked?(@coverage) || coverage_count(@coverage, :uncovered_count) > 0, do: "tl-chip--warning", else: "tl-chip--muted")]}
+            class={["tl-chip", if(@coverage_state == :ready, do: "tl-chip--muted", else: "tl-chip--warning")]}
             href={coverage_href(@base_path, @coverage_schema)}
             inert={@static_preview}
             data-testid="coverage-status"
             data-coverage-schema={@coverage_schema}
-            title={if @coverage_schema, do: "Coverage scope: schema #{@coverage_schema}. Other schemas were not inspected.", else: "No selected-schema coverage inspection is confirmed."}
+            title={coverage_title(@coverage_state, @coverage, @coverage_schema)}
           >
-            <%= coverage_label(@coverage, @error, @coverage_schema) %>
+            <span :if={@coverage_state != :not_inspected} class="tl-topbar__coverage-schema"><%= @coverage_schema %></span><span class="tl-topbar__coverage-result"><%= coverage_result(@coverage_state, @coverage) %></span>
           </a>
-        <% end %>
-        <%= if @error && last_checked?(@coverage) do %>
-          <span class="tl-topbar__stale">stale (last checked <%= seconds_ago(@coverage) %>s ago)</span>
         <% end %>
         </div>
       </header>
@@ -189,33 +191,44 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp timeline_path(base_path) when is_binary(base_path), do: "#{base_path}/timeline"
     defp timeline_path(_), do: "#"
 
-    defp seconds_ago(%{last_checked_at: %DateTime{} = ts}) do
-      DateTime.diff(DateTime.utc_now(), ts, :second)
-    end
-
-    defp coverage_label(coverage, error, schema) do
+    # The chip states the result of one schema's inspection. Anything without a
+    # known status reads as not inspected, never as Ready.
+    defp coverage_state(coverage, error, schema) do
       cond do
-        not is_binary(schema) or schema == "" ->
-          "Coverage not inspected"
-
-        error && last_checked?(coverage) ->
-          "#{schema}: Coverage refresh failed"
-
-        error ->
-          "#{schema}: Coverage unavailable"
-
-        not last_checked?(coverage) ->
-          "Coverage not inspected"
-
-        coverage_count(coverage, :uncovered_count) > 0 ->
-          "#{schema}: #{coverage_count(coverage, :uncovered_count)} not audited"
-
-        true ->
-          "#{schema}: #{coverage_count(coverage, :covered_count)} audited"
+        not is_binary(schema) or schema == "" -> :not_inspected
+        # Coverage is nil when the account may not see it.
+        not is_map(coverage) -> :not_inspected
+        error || Map.get(coverage, :error) -> :failed
+        not last_checked?(coverage) -> :not_inspected
+        true -> Map.get(coverage, :status, :not_inspected)
       end
     end
 
-    defp coverage_count(coverage, key), do: Map.get(coverage, key, 0)
+    # The text after the schema name. The name is its own element so that only
+    # it can be truncated.
+    defp coverage_result(:not_inspected, _coverage), do: "Coverage not inspected"
+    defp coverage_result(:failed, _coverage), do: ": Couldn't check"
+    defp coverage_result(:empty, _coverage), do: ": No tables found"
+    defp coverage_result(:ready, _coverage), do: ": Ready"
+
+    defp coverage_result(:not_ready, coverage) do
+      count = coverage.needs_fix_count + coverage.uncovered_count
+      tables = if count == 1, do: "1 table", else: "#{count} tables"
+
+      ": Not ready (#{tables})"
+    end
+
+    defp coverage_title(:not_inspected, _coverage, _schema), do: "No schema has been checked."
+
+    defp coverage_title(:failed, %{last_checked_at: %DateTime{} = ts}, schema),
+      do: "Couldn't check schema #{schema}. Last result: #{Presentation.human_time(ts)}."
+
+    defp coverage_title(:failed, _coverage, schema),
+      do: "Couldn't check schema #{schema}. No result yet."
+
+    defp coverage_title(_state, %{last_checked_at: ts}, schema),
+      do:
+        "Schema #{schema}, checked #{Presentation.human_time(ts)}. Other schemas were not checked."
 
     defp coverage_href(base_path, schema) when is_binary(schema) and schema not in ["", "public"],
       do: "#{base_path}/coverage?" <> URI.encode_query(%{"schema" => schema})

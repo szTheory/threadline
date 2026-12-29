@@ -1,51 +1,87 @@
-# v1.49 Requirements: Storybook-led Core Investigation UI
+# Requirements: Threadline v1.58 Full operator coverage
 
-**Status:** Approved for planning and execution by the maintainer on 2026-11-15. This is a planning milestone, not a package-version promise. v1.48 remains complete and closed.
-
-## Goal
-
-Make one existing Support investigation coherent to review visually across its complete route journey, using PhoenixStorybook to explore improvements while leaving supported product behavior stable.
+**Defined:** 2026-12-29
+**Core Value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
 
 ## v1 Requirements
 
-### Investigation mapping
+### Coverage you can trust
 
-- [x] **INV-01**: A maintainer can trace the `job.acme-4521-investigation` task through its existing Home, Timeline, Transaction, History drawer and Row history steps using the current route/job/state inventory, canonical ordinary Acme #4521 fixture, audience, actor/access context, domain meaning and expected outcome.
-- [x] **INV-02**: The investigation map identifies which compositions can reuse production UI faithfully and records a reason for each excluded step or state; it does not duplicate the whole-app inventory or force five full-page stories.
+- [x] **COV-01**: An operator never sees Threadline's own tables as their gaps, on the default or a dedicated storage schema.
+- [x] **COV-02**: An operator never sees a table as Covered, or a schema as Ready, while that table has an error finding (disabled trigger, key drift, duplicate trigger, shared capture function).
+- [x] **COV-03**: The Coverage page, the header indicator and `mix threadline.verify_coverage` agree on the same verdict for the same database.
+- [x] **COV-04**: An operator sees "Couldn't check" (never Ready) when inspection fails, and sees which schema and time the shown result belongs to.
+- [ ] **COV-05**: Each table that needs attention states its cause and the matching copyable fix; warnings are visible without blocking Ready.
+- [ ] **COV-06**: After applying a fix an operator can check again, and a Covered table leads to its Timeline.
+- [x] **COV-07**: Every schema offered in the selector opens, including mixed-case names.
+- [x] **COV-08**: A user without coverage permission receives no coverage data or object names and causes no catalog query.
 
-### Storybook review
+### Leftover sweep
 
-- [ ] **STORY-01**: PhoenixStorybook includes a bounded set of deterministic, read-only examples for the highest-value render compositions in the core investigation wherever they can faithfully reuse production renderers without substantial extraction or duplicate markup.
-- [x] **STORY-02**: Each included example is connected to the investigation job and identifies its audience/actor, access context, domain meaning, route or flow step, fixture and represented state using the existing inventory as the coverage ledger.
-- [ ] **STORY-03**: A maintainer can use the represented examples to review task purpose, hierarchy, Threadline vocabulary, content density and responsive composition across the selected investigation; ordinary product data stays distinct from any long-content stress case.
+- [ ] **SWP-01**: The UI review checklist and DESIGN-SYSTEM.md give one non-contradicting rule for screen states and for preview controls.
+- [ ] **SWP-02**: Operator-visible copy and stories follow GLOSSARY.md (no "Evidence" where "Results" is meant).
+- [ ] **SWP-03**: Fixtures and demo data show only statuses the library can write, and each scenario's data is coherent.
+- [ ] **SWP-04**: The saved-result identifier title is sized at 24px on the token scale.
 
-### Behavior and evidence
+### Catalog coverage
 
-- [ ] **VERIFY-01**: The existing mounted Home → Timeline → Transaction → History drawer → Row history journey continues to prove the supported route, query, return and focus behavior after visual changes; static Storybook examples make no claim to prove those behaviors.
-- [ ] **EVIDENCE-01**: Changed owners have focused keyboard/accessibility and responsive checks, and matched visual evidence is attributable to the source revision, route/state, fixture, container, viewport, theme and zoom; the review records findings and explicit proof limits without claiming human comprehension.
+- [ ] **CAT-01**: A test fails when a shared component, declared variant or operator screen has neither a story nor a stated exemption.
+- [ ] **CAT-02**: Every shared primitive has stories showing each variant, size and state it supports.
+- [ ] **CAT-03**: Every reused pattern and area shows its normal, empty, loading, error and long-content cases where those can happen.
+- [ ] **CAT-04**: Every operator screen (including Coverage, Actor history, Row history and Results; Home only redirects to Timeline, so it is exempt) has a story for each situation that changes what the operator concludes or does next.
+- [ ] **CAT-05**: Every story renders without error in both themes and fits a 390px width, checked automatically.
 
-## Future Requirements
+### Operator job walkthroughs
 
-- Systematic Storybook coverage for other supported jobs, routes, screens, states, actors and domain language across later UI milestones.
-- Additional coherent task slices selected from the existing route/job inventory and maintainer feedback; do not set an arbitrary screen quota or finish date.
-- Revisit deferred SEED-008 findings when a later milestone's selected flow and evidence make them directly relevant.
-- A separate persistence/connection-safety preflight only if evidence promotes it ahead of the UI program.
+- [ ] **FLOW-01**: Every operator screen job in the journey inventory has a user flow from entry through decision to outcome.
+- [ ] **FLOW-02**: Actor history carries the selected actor and time window into transaction detail and back to Timeline.
+- [ ] **FLOW-03**: A support user limited by scope sees an honest outcome at each flow step, never data outside the scope.
+- [ ] **FLOW-04**: Each flow's claims about live behaviour have a mounted test owner.
+
+## v2 Requirements
+
+- Storage-size view for audit data (size, oldest change, growth)
+- CLI/API for LLM agents (SEED-261125-gbu)
+- Domain-clear adopter scenarios (SEED-261120-y84)
 
 ## Out of Scope
 
-- Reopening v1.48 or changing the approved brand, Phoenix LiveView/HEEx implementation, public APIs, authorization, database behavior or operator workflow unless a specific pilot blocker is proven and separately scoped.
-- React migration, speculative Fablebook adoption/adapter, public Storybook distribution, new dependency, duplicated screen implementation, live database stories, or fake navigation, access, query, focus or mutation behavior.
-- Repeating the whole-app inventory, broad rebrand/catalog rebuild, wholesale cleanup of SEED-008, unrelated retention/export/safety fixes, package publication, or a new CI job/giant screenshot matrix.
-- Treating Retention mobile scrolling or its resolved ID/Outcome allocation as a defect. The 640px-host summary compression remains an unattributed review lead unless current matched evidence establishes impact.
+| Feature | Reason |
+|---------|--------|
+| Running migrations or fixes from the UI | The UI copies commands; the host owns schema changes |
+| All-schema coverage dashboard, legacy-key scans on screen | Cost and no demonstrated job |
+| New public API or routes beyond what a listed requirement needs | Semver cost |
+| Developer install and DBA tuning journeys | Not operator-UI jobs |
+| Every theme × width × data combination as separate stories | Unbounded; themes and width are checks (CAT-05) |
+| Hex publish | Maintainer's action |
 
 ## Traceability
 
 | Requirement | Phase | Status |
-| --- | --- | --- |
-| INV-01 | Phase 254 | Complete |
-| INV-02 | Phase 254 | Complete |
-| STORY-01 | Phase 255 | Pending |
-| STORY-02 | Phase 254 | Complete |
-| STORY-03 | Phase 255 | Pending |
-| VERIFY-01 | Phase 256 | Pending |
-| EVIDENCE-01 | Phase 256 | Pending |
+|-------------|-------|--------|
+| COV-01 | Phase 271 | Complete |
+| COV-02 | Phase 271 | Complete |
+| COV-03 | Phase 271 | Complete |
+| COV-04 | Phase 271 | Complete |
+| COV-05 | Phase 272 | Pending |
+| COV-06 | Phase 272 | Pending |
+| COV-07 | Phase 271 | Complete |
+| COV-08 | Phase 271 | Complete |
+| SWP-01 | Phase 273 | Pending |
+| SWP-02 | Phase 273 | Pending |
+| SWP-03 | Phase 273 | Pending |
+| SWP-04 | Phase 273 | Pending |
+| CAT-01 | Phase 273 | Pending |
+| CAT-02 | Phase 274 | Pending |
+| CAT-03 | Phase 275 | Pending |
+| CAT-04 | Phase 276 | Pending |
+| CAT-05 | Phase 273 | Pending |
+| FLOW-01 | Phase 277 | Pending |
+| FLOW-02 | Phase 277 | Pending |
+| FLOW-03 | Phase 277 | Pending |
+| FLOW-04 | Phase 277 | Pending |
+
+Coverage: 21/21 v1 requirements mapped, each to exactly one phase.
+
+---
+*Requirements defined: 2026-12-29*

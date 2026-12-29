@@ -23,15 +23,18 @@ defmodule Mix.Tasks.Threadline.Policy.Show do
     * `drift_detected`
     * `could_not_introspect`
 
-  `--schema=NAME` validates NAME at the edge (regex + `pg_namespace` lookup)
-  and selects the host schema whose redaction drift should be inspected.
-  It does not change Threadline's configured storage schema.
+  `--schema=NAME` validates NAME at the edge (identifier rule + `pg_namespace`
+  lookup) and selects the host schema whose redaction drift should be inspected.
+  NAME must be a PostgreSQL identifier (letters, digits and underscores, at most
+  63 bytes) and an existing non-system schema, matched exactly. It does not
+  change Threadline's configured storage schema.
   """
 
   use Mix.Task
 
   alias Threadline.Health.CoverageSchemas
   alias Threadline.Policy.RedactionPresenter
+  alias Threadline.StorageSchema
 
   @impl Mix.Task
   def run(argv) do
@@ -79,21 +82,29 @@ defmodule Mix.Tasks.Threadline.Policy.Show do
     end
   end
 
+  # RedactionPresenter.build_report/3 accepts only an identifier (NAME reaches
+  # SQL as a bind parameter), so the same rule applies before the catalog
+  # lookup.
   defp validate_schema!(repo, schema) do
+    _ = validate_identifier!(schema)
+
     case CoverageSchemas.validate(repo, schema) do
       {:ok, _schema} ->
         :ok
 
       {:error, _message} ->
-        if schema =~ ~r/\A[a-z_][a-z0-9_]{0,62}\z/ do
-          Mix.raise("threadline.policy.show: schema #{inspect(schema)} not found.")
-        else
-          Mix.raise(
-            "threadline.policy.show: schema #{inspect(schema)} is not a valid PostgreSQL identifier. " <>
-              "Expected lowercase letters, digits, and underscores starting with a letter or underscore (max 63 chars)."
-          )
-        end
+        Mix.raise("threadline.policy.show: schema #{inspect(schema)} not found.")
     end
+  end
+
+  defp validate_identifier!(schema) do
+    StorageSchema.validate_identifier!(schema, :host_schema)
+  rescue
+    ArgumentError ->
+      Mix.raise(
+        "threadline.policy.show: schema #{inspect(schema)} is not a valid PostgreSQL identifier. " <>
+          "Expected letters, digits, and underscores starting with a letter or underscore (max 63 chars)."
+      )
   end
 
   defp render_human(report) do

@@ -2,6 +2,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.AppShellStory do
   use PhoenixStorybook.Story, :page
 
   import ThreadlinePhoenixWeb.Storybook.Wrapper
+  alias Threadline.OperatorSurface.Coverage.Snapshot
   alias Threadline.OperatorSurface.UI
 
   def doc,
@@ -20,7 +21,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.AppShellStory do
           policy_enabled
           evidence_enabled
           exports_enabled
-          coverage={%{covered_count: 3, uncovered_count: 0, last_checked_at: ~U[2026-05-27 12:00:00Z]}}
+          coverage={coverage_snapshot()}
         >
           <UI.Page.page_header title="Exports" />
         </.operator_screen>
@@ -37,5 +38,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Groups.AppShellStory do
       </section>
     </div>
     """
+  end
+
+  defp coverage_snapshot do
+    Snapshot.from_coverage(
+      [{:covered, "memberships"}, {:covered, "tickets"}, {:covered, "users"}],
+      last_checked_at: ~U[2026-05-27 12:00:00Z]
+    )
   end
 end

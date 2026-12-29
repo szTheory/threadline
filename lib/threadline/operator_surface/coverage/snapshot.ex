@@ -1,67 +1,106 @@
 defmodule Threadline.OperatorSurface.Coverage.Snapshot do
   @moduledoc false
 
-  defstruct covered_count: 0,
+  alias Threadline.Health.Verdict
+
+  # `uncovered` keeps its name and means Not covered; a table that needs a fix
+  # is counted only under `needs_fix`.
+  defstruct schema: nil,
+            status: :empty,
+            covered_count: 0,
+            needs_fix_count: 0,
             uncovered_count: 0,
             expected_uncovered_count: 0,
             last_checked_at: nil,
             error: nil,
-            tables: [covered: [], uncovered: [], expected_uncovered: []]
+            entries: [],
+            tables: [covered: [], needs_fix: [], uncovered: [], expected_uncovered: []]
 
-  @type bucket :: :covered | :uncovered | :expected_uncovered
+  @type bucket :: :covered | :needs_fix | :uncovered | :expected_uncovered
   @type t :: %__MODULE__{
+          schema: String.t() | nil,
+          status: Verdict.status(),
           covered_count: non_neg_integer(),
+          needs_fix_count: non_neg_integer(),
           uncovered_count: non_neg_integer(),
           expected_uncovered_count: non_neg_integer(),
           last_checked_at: DateTime.t() | nil,
           error: String.t() | nil,
+          entries: [Verdict.entry()],
           tables: [{bucket(), [String.t()]}]
         }
 
   @doc """
-  `from_coverage/2` — builds a Snapshot from a `Threadline.Health.trigger_coverage/1`
-  result list.
+  Inspects `schema` and builds its Snapshot.
+
+  When the inspection fails, `previous` is kept with the error set only if it is
+  an earlier result for the same schema. Another schema's result is never reused.
+  """
+  @spec load(module(), String.t(), t() | nil) :: t()
+  def load(repo, schema, previous \\ nil) do
+    case Verdict.fetch(repo, schema) do
+      {:ok, verdict} ->
+        from_verdict(verdict)
+
+      {:error, exception} ->
+        Threadline.Telemetry.emit_health_checked_error(exception)
+        failed(previous, schema, Exception.message(exception))
+    end
+  end
+
+  @doc "The Snapshot for an inspection of `schema` that could not run."
+  @spec failed(t() | nil, String.t(), String.t()) :: t()
+  def failed(
+        %__MODULE__{schema: schema, last_checked_at: %DateTime{}} = previous,
+        schema,
+        message
+      ),
+      do: %{previous | error: message}
+
+  def failed(_previous, schema, message), do: %{empty(nil) | schema: schema, error: message}
+
+  @doc """
+  Builds a Snapshot from a `Threadline.Health.Verdict`.
 
   `:last_checked_at` is read from `opts` (defaults to `DateTime.utc_now/0`).
   """
-  def from_coverage(coverage, opts \\ []) when is_list(coverage) do
-    last_checked_at = Keyword.get(opts, :last_checked_at, DateTime.utc_now())
-
-    grouped =
-      Enum.reduce(coverage, %{covered: [], uncovered: [], expected_uncovered: []}, fn
-        {:covered, name}, acc -> Map.update!(acc, :covered, &[name | &1])
-        {:uncovered, name}, acc -> Map.update!(acc, :uncovered, &[name | &1])
-        {:expected_uncovered, name}, acc -> Map.update!(acc, :expected_uncovered, &[name | &1])
-      end)
-
+  @spec from_verdict(Verdict.t(), keyword()) :: t()
+  def from_verdict(%Verdict{} = verdict, opts \\ []) do
     tables = [
-      covered: Enum.sort(grouped.covered),
-      uncovered: Enum.sort(grouped.uncovered),
-      expected_uncovered: Enum.sort(grouped.expected_uncovered)
+      covered: Verdict.tables(verdict, :covered),
+      needs_fix: Verdict.tables(verdict, :needs_fix),
+      uncovered: Verdict.tables(verdict, :not_covered),
+      expected_uncovered: Verdict.tables(verdict, :expected_gap)
     ]
 
     %__MODULE__{
-      covered_count: length(grouped.covered),
-      uncovered_count: length(grouped.uncovered),
-      expected_uncovered_count: length(grouped.expected_uncovered),
-      last_checked_at: last_checked_at,
+      schema: verdict.schema,
+      status: verdict.status,
+      covered_count: length(tables[:covered]),
+      needs_fix_count: length(tables[:needs_fix]),
+      uncovered_count: length(tables[:uncovered]),
+      expected_uncovered_count: length(tables[:expected_uncovered]),
+      last_checked_at: Keyword.get(opts, :last_checked_at, DateTime.utc_now()),
       error: nil,
+      entries: verdict.tables,
       tables: tables
     }
   end
 
   @doc """
-  Empty snapshot — used when on_mount cannot fetch initial coverage and there
-  is no previous Snapshot to fall back on (e.g. very first render under error).
+  Builds a Snapshot from `Threadline.Health.trigger_coverage/1` tuples with no
+  findings, for fixtures and component tests. `:schema` defaults to `"public"`.
   """
-  def empty(last_checked_at \\ nil) do
-    %__MODULE__{
-      covered_count: 0,
-      uncovered_count: 0,
-      expected_uncovered_count: 0,
-      last_checked_at: last_checked_at,
-      error: nil,
-      tables: [covered: [], uncovered: [], expected_uncovered: []]
-    }
+  @spec from_coverage([Threadline.Health.coverage_entry()], keyword()) :: t()
+  def from_coverage(coverage, opts \\ []) when is_list(coverage) do
+    opts
+    |> Keyword.get(:schema, "public")
+    |> Verdict.build(coverage, [])
+    |> from_verdict(opts)
   end
+
+  @doc """
+  Empty snapshot: nothing has been inspected.
+  """
+  def empty(last_checked_at \\ nil), do: %__MODULE__{last_checked_at: last_checked_at}
 end

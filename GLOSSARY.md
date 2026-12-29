@@ -78,6 +78,34 @@ _Avoid_: Feature name as a substitute for the operator's goal
 The supported path through a job: why the operator starts, what they inspect or decide, and what outcome or next step completes the task. A static Storybook guide explains this path but does not prove mounted behavior.
 _Avoid_: Click sequence without the decision or outcome
 
+**Audit coverage**:
+Whether changes made now to the tables in one audited-table schema will be recorded correctly, judged at the moment of the check. It says nothing about history recorded earlier.
+_Avoid_: Compliance, complete history
+
+**Covered**:
+A table whose changes made now will be recorded correctly. A warning may accompany it when something could not be checked.
+_Avoid_: Trigger installed, which is not enough on its own
+
+**Needs a fix**:
+A table that has Threadline capture which is switched off or would record changes wrongly.
+_Avoid_: Covered, missing trigger
+
+**Not covered**:
+A table with no Threadline capture whose changes are not recorded.
+_Avoid_: Uncovered in operator copy
+
+**Expected gap**:
+A table the host application has deliberately chosen not to record.
+_Avoid_: Ignored table, excluded table (which refers to fields)
+
+**Ready**:
+The verdict for one audited-table schema at one moment when no table is Not covered or Needs a fix. If the check could not run, the verdict is "Couldn't check", never Ready.
+_Avoid_: Healthy, compliant
+
+**Couldn't check**:
+The result shown when Threadline could not inspect the named audited-table schema, so no current statement about its tables is made.
+_Avoid_: Ready, Not ready, unavailable
+
 ## User-facing vocabulary
 
 Internal terms and the operator-facing words they map to. UI copy uses the operator-facing term; module names, routes, CLI commands, and the API keep the internal name.

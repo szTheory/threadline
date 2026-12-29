@@ -36,15 +36,22 @@ defmodule Threadline.Health.TriggerCatalog do
     Enum.map(rows, &row_to_map/1)
   end
 
-  # The single definition of "this trigger is Threadline's", shared by
-  # threadline_triggers/1 and the relid subquery below so the union of
-  # conditions is written once. Assumes aliases t (pg_trigger), c (pg_class),
-  # n (pg_namespace of c) and p (pg_proc) are in scope.
+  # The triggers as declared, shared by threadline_triggers/1 and the relid
+  # subquery below so the conditions are written once. The copies PostgreSQL
+  # clones onto partitions are left out; partition_triggers/1 reads those.
   defp identification_predicate do
     """
     NOT t.tgisinternal
       AND t.tgparentid = 0
-      AND c.relkind IN ('r', 'p')
+      AND #{threadline_predicate()}
+    """
+  end
+
+  # The single definition of "this trigger is Threadline's". Assumes aliases
+  # t (pg_trigger), c (pg_class), n (pg_namespace of c) and p (pg_proc).
+  defp threadline_predicate do
+    """
+    c.relkind IN ('r', 'p')
       AND n.nspname <> 'information_schema'
       AND n.nspname NOT LIKE 'pg\\_%' ESCAPE '\\'
       AND (
@@ -68,6 +75,62 @@ defmodule Threadline.Health.TriggerCatalog do
       WHERE #{identification_predicate()}
     )
     """
+  end
+
+  @doc """
+  Every Threadline trigger on a partition: the ones the partition declares
+  itself, and the copies PostgreSQL cloned from a partitioned table above it
+  (`inherited?`). `parent_enabled` is the state of the trigger a copy was
+  cloned from, and `nil` for a declared trigger.
+
+  Each entry carries the partition's ancestors as `{schema, table}`, nearest
+  first. They can live in other schemas.
+  """
+  @spec partition_triggers(module()) :: [
+          %{
+            schema: String.t(),
+            table: String.t(),
+            trigger: String.t(),
+            enabled: String.t(),
+            inherited?: boolean(),
+            parent_enabled: String.t() | nil,
+            ancestors: [{String.t(), String.t()}]
+          }
+        ]
+  def partition_triggers(repo) do
+    sql = """
+    SELECT n.nspname, c.relname, t.tgname, t.tgenabled::text, t.tgparentid <> 0,
+           pt.tgenabled::text, an.nspname, a.relname
+    FROM pg_trigger t
+    LEFT JOIN pg_trigger pt ON pt.oid = t.tgparentid
+    JOIN pg_class c ON c.oid = t.tgrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    JOIN pg_proc p ON p.oid = t.tgfoid
+    CROSS JOIN LATERAL pg_partition_ancestors(c.oid::regclass) WITH ORDINALITY AS up(relid, ord)
+    JOIN pg_class a ON a.oid = up.relid
+    JOIN pg_namespace an ON an.oid = a.relnamespace
+    WHERE c.relispartition
+      AND (t.tgparentid <> 0 OR NOT t.tgisinternal)
+      AND a.oid <> c.oid
+      AND #{threadline_predicate()}
+    ORDER BY n.nspname, c.relname, t.tgname, up.ord
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [])
+
+    rows
+    |> Enum.chunk_by(&Enum.take(&1, 6))
+    |> Enum.map(fn [[schema, table, trigger, enabled, inherited?, parent | _] | _] = chunk ->
+      %{
+        schema: schema,
+        table: table,
+        trigger: trigger,
+        enabled: enabled,
+        inherited?: inherited?,
+        parent_enabled: parent,
+        ancestors: Enum.map(chunk, fn row -> row |> Enum.drop(6) |> List.to_tuple() end)
+      }
+    end)
   end
 
   @doc false
@@ -161,9 +224,9 @@ defmodule Threadline.Health.TriggerCatalog do
           %{function_schema: String.t(), function: String.t(), tables: [{String.t(), String.t()}]}
         ]
   def shared_functions(repo) do
+    # Schema and table stay separate columns: either may contain a dot.
     sql = """
-    SELECT pn.nspname, p.proname,
-           array_agg(DISTINCT n.nspname || '.' || c.relname ORDER BY n.nspname || '.' || c.relname)
+    SELECT DISTINCT pn.nspname, p.proname, n.nspname, c.relname
     FROM pg_trigger t
     JOIN pg_proc p ON p.oid = t.tgfoid
     JOIN pg_namespace pn ON pn.oid = p.pronamespace
@@ -172,24 +235,46 @@ defmodule Threadline.Health.TriggerCatalog do
     WHERE t.tgparentid = 0
       AND NOT t.tgisinternal
       AND p.proname LIKE '#{@function_name_like}' ESCAPE '\\'
-    GROUP BY pn.nspname, p.proname
-    HAVING count(DISTINCT t.tgrelid) > 1
     """
 
     %{rows: rows} = SQL.query!(repo, sql, [])
 
-    Enum.map(rows, fn [function_schema, function, qualified_tables] ->
-      %{
-        function_schema: function_schema,
-        function: function,
-        tables: Enum.map(qualified_tables, &split_qualified/1)
-      }
+    rows
+    |> Enum.group_by(
+      fn [function_schema, function, _schema, _table] -> {function_schema, function} end,
+      fn [_function_schema, _function, schema, table] -> {schema, table} end
+    )
+    |> Enum.filter(fn {_function, tables} -> length(tables) > 1 end)
+    |> Enum.map(fn {{function_schema, function}, tables} ->
+      %{function_schema: function_schema, function: function, tables: Enum.sort(tables)}
     end)
   end
 
-  defp split_qualified(qualified) do
-    [schema, table] = String.split(qualified, ".", parts: 2)
-    {schema, table}
+  @doc """
+  The partition ancestors of every partition in `schema`, nearest first, as
+  `%{table => [{schema, table}]}`. An ancestor can live in another schema.
+  """
+  @spec partition_ancestors(module(), String.t()) :: %{String.t() => [{String.t(), String.t()}]}
+  def partition_ancestors(repo, schema) do
+    sql = """
+    SELECT c.relname, an.nspname, a.relname
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    CROSS JOIN LATERAL pg_partition_ancestors(c.oid::regclass) WITH ORDINALITY AS p(relid, ord)
+    JOIN pg_class a ON a.oid = p.relid
+    JOIN pg_namespace an ON an.oid = a.relnamespace
+    WHERE n.nspname = $1
+      AND c.relispartition
+      AND c.relkind IN ('r', 'p')
+      AND a.oid <> c.oid
+    ORDER BY c.relname, p.ord
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [schema])
+
+    Enum.group_by(rows, &hd/1, fn [_table, ancestor_schema, ancestor_table] ->
+      {ancestor_schema, ancestor_table}
+    end)
   end
 
   defp row_to_map([schema, table, relid, trigger, enabled, nargs, args, function_schema, function]) do

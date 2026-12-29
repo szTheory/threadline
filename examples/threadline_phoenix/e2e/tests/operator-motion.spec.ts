@@ -48,6 +48,7 @@ async function discoverTicketReplyRecordId(page: Page) {
   expect(transactionHref).not.toBeNull();
 
   await page.goto(transactionHref!);
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+$/);
 
   const rowHistoryLink = page
@@ -431,6 +432,7 @@ test.describe("operator motion contracts with reduced motion", () => {
     const transactionHref = await transactionLink.getAttribute("href");
     expect(transactionHref).not.toBeNull();
     await page.goto(transactionHref!);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     const rowHistoryLink = page
       .getByTestId("transaction-change-row")

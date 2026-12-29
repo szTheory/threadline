@@ -279,10 +279,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    # RedactionPresenter.build_report/3 accepts only an identifier (the name
+    # reaches SQL as a bind parameter), so the same rule applies here first.
     defp validate_schema(socket, schema) when is_binary(schema) do
-      socket
-      |> resolve_repo()
-      |> CoverageSchemas.validate(schema)
+      if identifier?(schema) do
+        socket
+        |> resolve_repo()
+        |> CoverageSchemas.validate(schema)
+      else
+        {:error, :not_an_identifier}
+      end
+    end
+
+    defp identifier?(schema) do
+      _ = StorageSchema.validate_identifier!(schema, :host_schema)
+      true
+    rescue
+      ArgumentError -> false
     end
 
     defp safe_available_schemas(socket) do
@@ -402,14 +415,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp schema_form(assigns) do
       # One schema is not a choice: show it. Several schemas change the
-      # inspection on selection, so there is no separate Apply step.
+      # inspection on selection, so there is no separate Apply step. Count the
+      # options, not the listed schemas: `public` stays offered when it has no
+      # host tables, so one other listed schema is still a choice.
+      options = schema_options(assigns.available_schemas, assigns.schema)
+
       assigns =
         assigns
-        |> assign(
-          :options,
-          Enum.map(schema_options(assigns.available_schemas, assigns.schema), &{&1, &1})
-        )
-        |> assign(:choosable?, length(assigns.available_schemas) > 1)
+        |> assign(:options, Enum.map(options, &{&1, &1}))
+        |> assign(:choosable?, length(options) > 1)
 
       ~H"""
       <.dynamic_tag

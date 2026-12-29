@@ -314,10 +314,10 @@ let phase260FocusedStories = [
     variations: [
       { id: "info", componentId: "badge-story-single-info", role: "generic", name: "", text: "Running", state: "retention run in progress", fixture: "Presentation.status_label(:running)", modifierClass: "tl-chip--info", elementTag: "SPAN" },
       { id: "warning", componentId: "badge-story-single-warning", role: "generic", name: "", text: "Could not inspect", state: "redaction inspection unavailable", fixture: "Policy redaction status label", modifierClass: "tl-chip--warning", elementTag: "SPAN" },
-      { id: "danger", componentId: "badge-story-single-danger", role: "generic", name: "", text: "Needs capture", state: "table missing audit capture", fixture: "Presentation.status_label(:uncovered)", modifierClass: "tl-chip--danger", elementTag: "SPAN" },
+      { id: "danger", componentId: "badge-story-single-danger", role: "generic", name: "", text: "Not covered", state: "table that is not covered", fixture: "Coverage row chip label", modifierClass: "tl-chip--danger", elementTag: "SPAN" },
       { id: "success", componentId: "badge-story-single-success", role: "generic", name: "", text: "Completed", state: "retention run completed", fixture: "Presentation.status_label(:completed)", modifierClass: "tl-chip--success", elementTag: "SPAN" },
       { id: "accent", componentId: "badge-story-single-accent", role: "generic", name: "", text: "Correlated", state: "correlation label", fixture: "production-supported accent variant", modifierClass: "tl-chip--accent", elementTag: "SPAN" },
-      { id: "muted", componentId: "badge-story-single-muted", role: "generic", name: "", text: "public: 3 audited", state: "coverage summary", fixture: "selected-schema coverage count", modifierClass: "tl-chip--muted", elementTag: "SPAN" },
+      { id: "muted", componentId: "badge-story-single-muted", role: "generic", name: "", text: "public: Ready", state: "coverage summary", fixture: "header coverage result", modifierClass: "tl-chip--muted", elementTag: "SPAN" },
     ],
   },
   {
@@ -337,7 +337,7 @@ let phase260FocusedStories = [
       { id: "error", componentId: "alert-story-single-error", role: "alert", name: "", text: "Export history could not be loaded. Your saved jobs are unchanged; try refreshing this page.", state: "error alert with role=alert", fixture: "stable operator label", modifierClass: "tl-alert--error", elementTag: "DIV" },
       { id: "with_action", componentId: "alert-story-single-with-action", role: "status", name: "", text: "The latest cleanup failed Rows it already deleted stay deleted. The next cleanup (May 27, 1:00 PM UTC) continues from there. Start a cleanup", state: "warning alert with a titled message and one next step", fixture: "stable operator label", modifierClass: "tl-alert--warning", elementTag: "DIV" },
       { id: "error_with_action", componentId: "alert-story-single-error-with-action", role: "alert", name: "", text: "Export history couldn’t load Your saved jobs are unchanged. Try again", state: "error alert with a titled message and a retry action", fixture: "stable operator label", modifierClass: "tl-alert--error", elementTag: "DIV" },
-      { id: "long_text", componentId: "alert-story-single-long-text", role: "status", name: "", text: "Table filter `東京_support_ticket_delivery_attempts_archive` is not audited. Select an audited table or clear the table filter. Audited tables: ticket_replies, tickets", state: "long Unicode table name", fixture: "Timeline unknown-table message", modifierClass: "tl-alert--info", elementTag: "DIV" },
+      { id: "long_text", componentId: "alert-story-single-long-text", role: "status", name: "", text: "No audited table named `東京_support_ticket_delivery_attempts_archive` in the public schema. Select an audited table or clear the table filter. Audited tables: ticket_replies, tickets", state: "long Unicode table name", fixture: "Timeline unknown-table message", modifierClass: "tl-alert--info", elementTag: "DIV" },
     ],
   },
   {
@@ -719,13 +719,14 @@ let phase260FocusedStories = [
     productionFunction: "Threadline.OperatorSurface.Live.CoverageLive.Components.coverage_verdict/1",
     purpose: "Coverage readiness section",
     fixture: "fixture.coverage-readiness-ordinary",
-    fixtureDetails: "the fixed public schema snapshot with 3 covered, 0 needing capture, and 1 expected gap",
+    fixtureDetails: "the fixed public schema snapshot with 3 covered, 0 needing a fix, 0 not covered, and 1 expected gap",
     limitation: "The preview does not inspect the host database or perform authorization, schema selection, refresh, or remediation.",
     variations: [
-      { id: "tracked_ready", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "tracked-ready verdict with exact table counts", fixture: "Fixtures.operations_coverage_readiness()", modifierClass: "tl-coverage-verdict--tracked-ready", elementTag: "SECTION", textIncludes: ["Ready for tracked tables", "Coverage for public", "Expected gaps"], coverageHeading: "Coverage for public", coverageCounts: [{ label: "Covered", value: "3" }, { label: "Needs capture", value: "0" }, { label: "Expected gaps", value: "1" }] },
-      { id: "ready", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "complete coverage", fixture: "deterministic inspected schema", modifierClass: "tl-coverage-verdict--ready", elementTag: "SECTION", textIncludes: ["Ready", "Coverage for support"], coverageHeading: "Coverage for support", coverageCounts: [{ label: "Covered", value: "2" }, { label: "Needs capture", value: "0" }, { label: "Expected gaps", value: "0" }] },
-      { id: "not_ready", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "missing capture trigger", fixture: "deterministic inspected schema", modifierClass: "tl-coverage-verdict--not-ready", elementTag: "SECTION", textIncludes: ["Not ready", "Coverage for public"], coverageHeading: "Coverage for public", coverageCounts: [{ label: "Covered", value: "1" }, { label: "Needs capture", value: "1" }, { label: "Expected gaps", value: "0" }] },
-      { id: "empty", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "inspected empty schema", fixture: "deterministic inspected schema", modifierClass: "tl-coverage-verdict--empty", elementTag: "SECTION", textIncludes: ["No audited tables", "Coverage for support_archive"], coverageHeading: "Coverage for support_archive", coverageCounts: [{ label: "Covered", value: "0" }, { label: "Needs capture", value: "0" }, { label: "Expected gaps", value: "0" }] },
+      { id: "tracked_ready", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "tracked-ready verdict with exact table counts", fixture: "Fixtures.operations_coverage_readiness()", modifierClass: "tl-coverage-verdict--tracked-ready", elementTag: "SECTION", textIncludes: ["Ready", "Coverage for public", "Expected gaps"], coverageHeading: "Coverage for public", coverageCounts: [{ label: "Covered", value: "3" }, { label: "Needs a fix", value: "0" }, { label: "Not covered", value: "0" }, { label: "Expected gaps", value: "1" }] },
+      { id: "ready", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "complete coverage", fixture: "deterministic inspected schema", modifierClass: "tl-coverage-verdict--ready", elementTag: "SECTION", textIncludes: ["Ready", "Coverage for support"], coverageHeading: "Coverage for support", coverageCounts: [{ label: "Covered", value: "2" }, { label: "Needs a fix", value: "0" }, { label: "Not covered", value: "0" }, { label: "Expected gaps", value: "0" }] },
+      { id: "not_ready", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "table not covered", fixture: "deterministic inspected schema", modifierClass: "tl-coverage-verdict--not-ready", elementTag: "SECTION", textIncludes: ["Not ready", "Coverage for public", "Add capture to each Not covered table"], coverageHeading: "Coverage for public", coverageCounts: [{ label: "Covered", value: "1" }, { label: "Needs a fix", value: "0" }, { label: "Not covered", value: "1" }, { label: "Expected gaps", value: "0" }] },
+      { id: "needs_fix", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "disabled capture trigger", fixture: "Fixtures.operations_coverage_disabled_trigger/2", modifierClass: "tl-coverage-verdict--not-ready", elementTag: "SECTION", textIncludes: ["Not ready", "Coverage for public", "Run mix threadline.health.coverage to see why tables need a fix."], coverageHeading: "Coverage for public", coverageCounts: [{ label: "Covered", value: "1" }, { label: "Needs a fix", value: "1" }, { label: "Not covered", value: "0" }, { label: "Expected gaps", value: "0" }] },
+      { id: "empty", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "inspected empty schema", fixture: "deterministic inspected schema", modifierClass: "tl-coverage-verdict--empty", elementTag: "SECTION", textIncludes: ["No tables found", "Schema support_archive has no tables to check. Choose another schema."] },
     ],
   },
   {
@@ -2955,7 +2956,7 @@ async function collectCoverageMountedEvidence(page: Page, testInfo: TestInfo, ta
     expect(verdict.label).toBe("Selected schema readiness");
     expect(verdict.status?.text).toBeTruthy();
     expect(verdict.heading?.text).toBeTruthy();
-    expect(verdict.counts.map(({ label }) => label)).toEqual(["Covered", "Needs capture", "Expected gaps"]);
+    expect(verdict.counts.map(({ label }) => label)).toEqual(["Covered", "Needs a fix", "Not covered", "Expected gaps"]);
     expect(verdict.counts.every(({ value }) => /^\d+$/.test(value))).toBe(true);
     expect(verdict.nextStep?.text).toBeTruthy();
     expect(layout.document.horizontalOverflow).toBeLessThanOrEqual(1);
@@ -3021,10 +3022,10 @@ async function collectOrdinaryCoverageStoryEvidence(
   const expectedHeading = "Coverage for public";
   const expectedCounts = [
     { label: "Covered", value: "3" },
-    { label: "Needs capture", value: "0" },
+    { label: "Needs a fix", value: "0" },
+    { label: "Not covered", value: "0" },
     { label: "Expected gaps", value: "1" },
   ];
-  const expectedNextStep = "Run mix threadline.verify_coverage, then refresh.";
 
   await expectThreadlinePreview(page, story.marker);
   await expect(preview).toHaveCount(1);
@@ -3032,9 +3033,10 @@ async function collectOrdinaryCoverageStoryEvidence(
   await expect(storyContent).toHaveCount(1);
   await expect(storyContent).not.toHaveAttribute("aria-label");
   await expect(region).toHaveCount(1);
-  await expect(status).toHaveText("Ready for tracked tables");
+  await expect(status).toHaveText("Ready");
   await expect(heading).toHaveText(expectedHeading);
-  await expect(nextStep).toHaveText(expectedNextStep);
+  // A Ready schema needs no next step.
+  await expect(nextStep).toHaveCount(0);
 
   const responsiveMetrics = [];
   let hiddenCountNegativeControl = null;

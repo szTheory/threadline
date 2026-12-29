@@ -33,9 +33,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Ecto.Adapters.SQL
     alias Threadline.Capture.TriggerSQL
+    alias Threadline.Health.{Finding, Verdict}
     alias Threadline.OperatorSurface.Coverage.Snapshot
     alias Threadline.OperatorSurface.Live.CoverageLive
     alias Threadline.OperatorSurface.Live.CoverageLive.Components
+    alias Threadline.OperatorSurface.Presentation
 
     setup_all do
       # Pitfall 13 test seam — lower the poll interval to the floor so on_mount
@@ -65,31 +67,36 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         checked_at = ~U[2026-05-26 14:30:00Z]
 
         cases = [
-          {Snapshot.from_coverage([], last_checked_at: checked_at), "public", "empty",
-           "tl-chip--warning", "No audited tables", "Generate trigger migrations", nil},
+          {Snapshot.from_coverage([], last_checked_at: checked_at), "public", "empty", nil,
+           "No tables found"},
           {Snapshot.from_coverage([{:uncovered, "orders"}], last_checked_at: checked_at),
-           "tenant_a", "not-ready", "tl-chip--danger", "Not ready", "Fix rows marked Not audited",
-           "mix threadline.verify_coverage --schema=tenant_a"},
+           "tenant_a", "not-ready", "tl-chip--danger", "Not ready"},
           {Snapshot.from_coverage(
              [{:covered, "orders"}, {:expected_uncovered, "schema_migrations"}],
              last_checked_at: checked_at
-           ), "public", "tracked-ready", "tl-chip--success", "Ready for tracked tables",
-           "Run mix threadline.verify_coverage, then refresh.", "mix threadline.verify_coverage"},
+           ), "public", "tracked-ready", "tl-chip--success", "Ready"},
           {Snapshot.from_coverage([{:covered, "orders"}], last_checked_at: checked_at), "public",
-           "ready", "tl-chip--success", "Ready",
-           "Run mix threadline.verify_coverage, then refresh.", "mix threadline.verify_coverage"}
+           "ready", "tl-chip--success", "Ready"}
         ]
 
-        for {snapshot, schema, status, chip, label, next_step, command} <- cases do
+        for {snapshot, schema, status, chip, label} <- cases do
           html =
             render_component(&Components.coverage_verdict/1, %{snapshot: snapshot, schema: schema})
 
           assert html =~ "tl-coverage-verdict--#{status}"
-          assert html =~ chip
           assert html =~ label
-          assert html =~ "Coverage for #{schema}"
-          assert html =~ next_step
-          if command, do: assert(html =~ command)
+
+          if chip do
+            assert html =~ chip
+            assert html =~ "Coverage for #{schema}"
+          else
+            assert html =~ "Schema #{schema} has no tables to check. Choose another schema."
+            refute html =~ "Coverage for #{schema}"
+            refute html =~ "<dl"
+          end
+
+          if status in ["tracked-ready", "ready"],
+            do: refute(html =~ "tl-coverage-verdict__next-step")
         end
 
         inspected_empty = Snapshot.from_coverage([], last_checked_at: checked_at)
@@ -107,6 +114,61 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           })
 
         assert coverage_verdict_region(mounted_html) == coverage_verdict_region(shared_html)
+      end
+    end
+
+    describe "next step on the coverage summary" do
+      @not_covered "Add capture to each Not covered table, apply the migration, then select Refresh coverage."
+
+      test "names the action for what is wrong, in the selected schema" do
+        for {schema, coverage, broken, sentence} <- [
+              {"public", [{:uncovered, "orders"}], [], @not_covered},
+              {"public", [{:covered, "orders"}], ["orders"],
+               "Run mix threadline.health.coverage to see why tables need a fix."},
+              {"public", [{:covered, "orders"}, {:uncovered, "members"}], ["orders"],
+               "Run mix threadline.health.coverage to see why tables need a fix, then add capture to Not covered tables."},
+              {"tenant_a", [{:covered, "orders"}], ["orders"],
+               "Run mix threadline.health.coverage --schema=tenant_a to see why tables need a fix."},
+              {"a;b", [{:covered, "orders"}], ["orders"],
+               "Run mix threadline.health.coverage for schema a;b to see why tables need a fix."},
+              {"a;b", [{:covered, "orders"}, {:uncovered, "members"}], ["orders"],
+               "Run mix threadline.health.coverage for schema a;b to see why tables need a fix, then add capture to Not covered tables."}
+            ] do
+          html =
+            render_component(&Components.coverage_verdict/1, %{
+              snapshot: snapshot_with_errors(schema, coverage, broken),
+              schema: schema
+            })
+
+          assert text_of(html, ".tl-coverage-verdict__next-step") == sentence
+          refute text_of(html, ".tl-coverage-verdict__next-step code") =~ "a;b"
+        end
+      end
+
+      test "names every schema at once when the causes are in more than one" do
+        findings = [
+          drift_finding("tenant_a", "orders"),
+          drift_finding("tenant_b", "members_eu")
+        ]
+
+        snapshot =
+          "tenant_a"
+          |> Verdict.build(
+            [{:covered, "members"}, {:covered, "orders"}],
+            findings,
+            %{},
+            %{{"tenant_a", "members"} => [drift_finding("tenant_b", "members_eu")]}
+          )
+          |> Snapshot.from_verdict()
+
+        html =
+          render_component(&Components.coverage_verdict/1, %{
+            snapshot: snapshot,
+            schema: "tenant_a"
+          })
+
+        assert text_of(html, ".tl-coverage-verdict__next-step") ==
+                 "Run mix threadline.health.coverage --all-schemas to see why tables need a fix."
       end
     end
 
@@ -148,13 +210,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "selected schema:"
         refute html =~ ~s|class="tl-coverage-verdict__meta"|
         assert html =~ "Covered"
-        assert html =~ "Not audited"
+        assert html =~ "Needs a fix"
+        assert html =~ "Not covered"
         assert html =~ "Expected gaps"
 
         assert html =~
-                 "Fix rows marked Not audited, apply the migration, run mix threadline.verify_coverage, then refresh."
+                 "Add capture to each Not covered table, apply the migration, then select Refresh coverage."
 
-        assert html =~ "mix threadline.verify_coverage"
         assert html =~ ~s|aria-label="Coverage schema"|
         assert html =~ ~s|name="schema"|
         assert html =~ "Apply schema"
@@ -201,7 +263,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ ~s|aria-label="Copy public.|
         refute html =~ ~s|<span class="tl-remediation__action">Add capture</span>|
 
-        assert html =~ "Fix rows marked Not audited"
+        assert html =~ "Add capture to each Not covered table"
         assert html =~ "apply the migration"
         refute html =~ "apply the generated migration"
 
@@ -334,10 +396,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert has_element?(
                view,
                ~s([data-testid="coverage-status"]),
-               "phase251_selected_snapshot: 1 not audited"
+               "phase251_selected_snapshot: Not ready (1 table)"
              )
 
-      assert has_element?(view, "tr.tl-table__row--uncovered", "Not audited")
+      assert has_element?(view, "tr.tl-table__row--uncovered", "Not covered")
       SQL.query!(repo, "CREATE TABLE phase251_selected_snapshot.payments (id integer)", [])
       render_click(view, "refresh")
       refreshed = :sys.get_state(view.pid).socket.assigns
@@ -347,7 +409,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert has_element?(
                view,
                ~s([data-testid="coverage-status"]),
-               "phase251_selected_snapshot: 2 not audited"
+               "phase251_selected_snapshot: Not ready (2 tables)"
              )
 
       send(view.pid, :threadline_refresh_coverage)
@@ -370,14 +432,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert has_element?(
                view,
                "p",
-               "No tables found in schema phase251_empty_snapshot during this inspection. Other schemas were not inspected."
+               "Schema phase251_empty_snapshot has no tables to check. Choose another schema."
              )
 
       assert has_element?(
                view,
                ~s([data-testid="coverage-status"]),
-               "phase251_empty_snapshot: 0 audited"
+               "phase251_empty_snapshot: No tables found"
              )
+
+      refute render(view) =~ "Ready<"
+      refute has_element?(view, ~s([data-testid="coverage-table"]))
 
       refute render(view) =~ "All tables captured"
     end
@@ -434,48 +499,132 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     describe "selected-schema stale/error behavior" do
-      test "first read failure is unavailable rather than confirmed empty", %{conn: conn} do
+      test "a first failed inspection reads Couldn't check and shows no result", %{conn: conn} do
         force_coverage_read_failure!()
 
         {:ok, view, html} = live(conn, "/audit/coverage?schema=public")
 
-        assert html =~ "Schema: public"
+        assert has_element?(
+                 view,
+                 ~s([data-testid="coverage-unavailable"] .tl-alert__title),
+                 "Couldn't check public"
+               )
 
-        assert html =~
-                 "Coverage could not be read for schema public. Retry the inspection. No coverage result is confirmed."
+        assert has_element?(
+                 view,
+                 ~s([data-testid="coverage-unavailable"]),
+                 "There is no result for this schema. Select Refresh coverage to try again."
+               )
 
-        assert html =~ "Coverage unavailable"
-        assert html =~ "Refresh coverage"
+        assert has_element?(view, ~s([data-testid="coverage-status"]), "public: Couldn't check")
+        assert header_title(html) == "Couldn't check schema public. No result yet."
+        assert has_element?(view, "#coverage-schema")
+        assert has_element?(view, "button", "Refresh coverage")
+        refute has_element?(view, ".tl-coverage-verdict")
+        refute has_element?(view, ~s([data-testid="coverage-table"]))
+        refute html =~ "Ready"
         refute html =~ "No tables found"
-        refute html =~ "All tables captured"
-        refute html =~ ~s|data-testid="coverage-table"|
         refute html =~ "Enum.uniq"
-
-        assert render(view) =~ "No coverage result is confirmed."
       end
 
-      test "same-schema refresh failure preserves last-good rows and checked_at", %{conn: conn} do
+      test "a failed refresh keeps the same schema's rows, dated, and drops Ready",
+           %{conn: conn} do
         {:ok, view, html} = live(conn, "/audit/coverage?schema=public")
 
-        assert html =~ "Schema: public"
-        assert html =~ "Checked"
+        assert has_element?(view, ".tl-page__meta", "Checked")
         assert html =~ "schema_migrations"
-        assert html =~ ~s|data-testid="coverage-table"|
 
         force_coverage_read_failure!()
 
-        failed_html = render_click(view, "refresh")
+        render_click(view, "refresh")
 
-        assert failed_html =~ "Schema: public"
-        assert failed_html =~ "Checked"
-        assert failed_html =~ "Showing last successful inspection from "
-        assert failed_html =~ "The current refresh failed; these rows may be stale."
-        assert failed_html =~ "Coverage refresh failed"
-        assert failed_html =~ "schema_migrations"
-        assert failed_html =~ ~s|data-testid="coverage-table"|
-        refute failed_html =~ "No tables found"
-        refute failed_html =~ "All tables captured"
-        refute failed_html =~ ~s|class="tl-alert tl-alert--error"|
+        assert_stale_public_result(view)
+      end
+
+      test "one failed load emits the error event once", %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/coverage?schema=public")
+
+        original = Application.get_env(:threadline, :ecto_repos)
+        Application.put_env(:threadline, :ecto_repos, [Threadline.Test.UnreachableRepo])
+        on_exit(fn -> Application.put_env(:threadline, :ecto_repos, original) end)
+
+        event = [:threadline, :health, :checked, :error]
+        ref = Threadline.TelemetryHelpers.attach_telemetry!([event])
+
+        render_click(view, "refresh")
+
+        assert_receive {^event, ^ref, _measurements, _metadata}
+        refute_receive {^event, ^ref, _measurements, _metadata}, 0
+      end
+
+      test "a failed poll reads Couldn't check too", %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/coverage?schema=public")
+
+        force_coverage_read_failure!()
+
+        send(view.pid, :threadline_refresh_coverage)
+        render(view)
+
+        assert_stale_public_result(view)
+      end
+
+      test "a malformed :trigger_capture reads Couldn't check without its error text",
+           %{conn: conn} do
+        original = Application.get_env(:threadline, :trigger_capture)
+
+        on_exit(fn ->
+          if is_nil(original),
+            do: Application.delete_env(:threadline, :trigger_capture),
+            else: Application.put_env(:threadline, :trigger_capture, original)
+        end)
+
+        {:ok, view, _html} = live(conn, "/audit/coverage?schema=public")
+
+        Application.put_env(:threadline, :trigger_capture,
+          tables: %{"canary_271_table" => [exclude: :canary_271_column]}
+        )
+
+        refreshed = render_click(view, "refresh")
+
+        assert has_element?(view, ~s([data-testid="coverage-status"]), "public: Couldn't check")
+        assert text_of(refreshed, ".tl-coverage-verdict__status") == "Couldn't check"
+        refute refreshed =~ "canary_271"
+
+        {:ok, view, mounted} = live(conn, "/audit/coverage?schema=public")
+
+        assert has_element?(view, ~s([data-testid="coverage-unavailable"]))
+        refute mounted =~ "canary_271"
+        refute mounted =~ "Ready"
+      end
+
+      test "a failed refresh of a schema with no tables shows the alert only", %{conn: conn} do
+        repo = Threadline.Test.Repo
+        SQL.query!(repo, "CREATE SCHEMA coverage_stale_empty", [])
+        on_exit(fn -> SQL.query!(repo, "DROP SCHEMA coverage_stale_empty CASCADE", []) end)
+
+        {:ok, view, _html} = live(conn, "/audit/coverage?schema=coverage_stale_empty")
+        assert has_element?(view, ".tl-empty__title", "No tables found")
+
+        force_coverage_read_failure!()
+        refreshed = render_click(view, "refresh")
+
+        assert has_element?(
+                 view,
+                 ".tl-alert--warning .tl-alert__title",
+                 "Couldn't check coverage_stale_empty"
+               )
+
+        checked_at = :sys.get_state(view.pid).socket.assigns.coverage_for_schema.last_checked_at
+
+        # Nothing is shown below the alert, so it must not announce results.
+        assert text_of(refreshed, ".tl-alert--warning p:not(.tl-alert__title)") ==
+                 "No tables were found at #{Presentation.human_time(checked_at)}. " <>
+                   "Select Refresh coverage to try again."
+
+        refute has_element?(view, ".tl-coverage-verdict")
+        refute has_element?(view, ~s([data-testid="coverage-table"]))
+        refute refreshed =~ "No tables found"
+        refute refreshed =~ "Ready"
       end
 
       test "changed-schema read failure keeps the validated schema and offers retry", %{
@@ -503,10 +652,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         failed_html = render_patch(view, "/audit/coverage?schema=coverage_failed_tenant")
 
         assert failed_html =~ "Schema: coverage_failed_tenant"
-        assert failed_html =~ "Coverage unavailable"
 
-        assert failed_html =~
-                 "Coverage could not be read for schema coverage_failed_tenant. Retry the inspection. No coverage result is confirmed."
+        assert has_element?(
+                 view,
+                 ~s([data-testid="coverage-status"]),
+                 "coverage_failed_tenant: Couldn't check"
+               )
+
+        assert has_element?(
+                 view,
+                 ~s([data-testid="coverage-unavailable"] .tl-alert__title),
+                 "Couldn't check coverage_failed_tenant"
+               )
+
+        assert header_title(failed_html) ==
+                 "Couldn't check schema coverage_failed_tenant. No result yet."
 
         assert failed_html =~ ~s|id="coverage-schema"|
 
@@ -521,8 +681,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute failed_html =~ "schema_migrations"
         refute failed_html =~ ~s|data-testid="coverage-table"|
 
-        assert render_click(view, "refresh") =~
-                 "Coverage could not be read for schema coverage_failed_tenant."
+        render_click(view, "refresh")
+
+        assert has_element?(
+                 view,
+                 ~s([data-testid="coverage-unavailable"] .tl-alert__title),
+                 "Couldn't check coverage_failed_tenant"
+               )
       end
 
       test "successful empty, one-table, and multi-table reads remain distinct", %{conn: conn} do
@@ -558,9 +723,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert empty_html =~ "No tables found"
 
         assert empty_html =~
-                 "No tables found in schema coverage_empty_state during this inspection. Other schemas were not inspected."
+                 "Schema coverage_empty_state has no tables to check. Choose another schema."
 
-        refute empty_html =~ "Coverage unavailable"
+        refute empty_html =~ "Couldn&#39;t check"
 
         one_html = render_patch(view, "/audit/coverage?schema=coverage_one_state")
         assert one_html =~ "Coverage for coverage_one_state"
@@ -584,7 +749,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "Schema public was not found."
       end
 
-      test "?schema=Public fails the regex (uppercase rejected)", %{conn: conn} do
+      test "?schema=Public is not found when only public exists (no case folding)", %{conn: conn} do
         {:ok, _view, html} = live(conn, "/audit/coverage?schema=Public")
 
         # Renders the error alert with locked copy (D-33a).
@@ -607,7 +772,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Schema nonexistent_xyz_definitely_not_present was not found."
       end
 
-      test "?schema with semicolon (SQL-injection probe) fails the regex", %{conn: conn} do
+      test "?schema with semicolon (SQL-injection probe) is not found", %{conn: conn} do
         {:ok, _view, html} = live(conn, "/audit/coverage?schema=public;DROP")
 
         assert html =~ ~s|tl-alert--error|
@@ -642,7 +807,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Selected schema readiness"
         assert html =~ "Refresh coverage"
         assert html =~ "Add capture"
-        assert html =~ "Excluded from readiness"
+        assert html =~ "Does not block Ready"
         assert html =~ "View activity"
         assert html =~ ~s|tl-button tl-button--compact tl-button--ghost|
         refute html =~ "Open Timeline"
@@ -703,6 +868,247 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~
                  ~s|data-tl-copy="mix threadline.gen.triggers --tables tenant_demo.coverage_link_uncovered"|
       end
+    end
+
+    describe "schema selection" do
+      @scratch ["Mixed", "a.b", "my-schema", ~s(q";x)]
+      @longest String.duplicate("z", 63)
+
+      setup do
+        for schema <- [@longest | @scratch], do: create_scratch_schema!(schema)
+        :ok
+      end
+
+      test "every offered schema opens and lists its tables", %{conn: conn} do
+        {:ok, _view, html} = live(conn, "/audit/coverage")
+        options = option_values(html)
+
+        for schema <- @scratch, do: assert(schema in options)
+
+        for schema <- options do
+          {:ok, view, html} = live(conn, coverage_url(schema))
+
+          refute has_element?(view, ~s([data-testid="coverage-unavailable"]))
+          refute has_element?(view, "[role=alert]"), "#{inspect(schema)} showed an alert"
+          assert selected_option(html) == [schema]
+
+          assert has_element?(view, ~s([data-testid="coverage-table"])) or
+                   has_element?(view, ".tl-empty__title", "No tables found")
+        end
+
+        for schema <- @scratch do
+          {:ok, view, _html} = live(conn, coverage_url(schema))
+
+          refute has_element?(view, ~s([data-testid="coverage-unavailable"]))
+
+          assert has_element?(
+                   view,
+                   "tr.tl-table__row--uncovered code",
+                   "scratch_orders"
+                 )
+        end
+      end
+
+      test "the picker opens a mixed-case schema", %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/coverage")
+
+        view |> form("form.tl-schema-picker", %{"schema" => "Mixed"}) |> render_submit()
+
+        assert_patch(view, coverage_url("Mixed"))
+        assert has_element?(view, "tr.tl-table__row--uncovered code", "scratch_orders")
+      end
+
+      test "no command on the page contains an unsafe name", %{conn: conn} do
+        for schema <- @scratch do
+          {:ok, _view, html} = live(conn, coverage_url(schema))
+          document = LazyHTML.from_fragment(html)
+
+          commands =
+            LazyHTML.attribute(LazyHTML.query(document, "[data-tl-copy]"), "data-tl-copy") ++
+              [
+                LazyHTML.text(
+                  LazyHTML.query(
+                    document,
+                    "code.tl-remediation__command, .tl-coverage-verdict__next-step code"
+                  )
+                )
+              ]
+
+          refute Enum.any?(commands, &String.contains?(&1, schema)),
+                 "a command names #{inspect(schema)}: #{inspect(commands)}"
+        end
+      end
+
+      test "a value that is too long or unprintable is not found and never truncated",
+           %{conn: conn} do
+        for value <- [@longest <> "z", "public" <> <<0>>] do
+          {:ok, view, _html} = live(conn, coverage_url(value))
+
+          assert has_element?(view, "[role=alert] p", "That schema was not found.")
+          assert has_element?(view, ".tl-page__meta", "Schema: Invalid schema")
+          assert has_element?(view, ~s([data-testid="coverage-status"]), "Coverage not inspected")
+          refute has_element?(view, ~s([data-testid="coverage-table"]))
+          refute render(view) =~ "scratch_orders"
+        end
+
+        {:ok, view, _html} = live(conn, coverage_url(@longest))
+        assert has_element?(view, "tr.tl-table__row--uncovered code", "scratch_orders")
+      end
+
+      test "a system schema is not found", %{conn: conn} do
+        {:ok, view, _html} = live(conn, coverage_url("pg_catalog"))
+
+        assert has_element?(view, "[role=alert] p", "Schema pg_catalog was not found.")
+        refute has_element?(view, ~s([data-testid="coverage-table"]))
+      end
+
+      test "the selector never offers the value it rejected", %{conn: conn} do
+        {:ok, view, html} = live(conn, coverage_url("Nope"))
+
+        assert has_element?(view, "[role=alert] p", "Schema Nope was not found.")
+        refute "Nope" in option_values(html)
+        assert "public" in option_values(html)
+        assert has_element?(view, "[role=alert] a", "Use public schema")
+      end
+
+      test "Use public schema is offered only when public exists" do
+        assigns = %{form_error: "That schema was not found.", base_path: "/audit"}
+
+        with_public =
+          render_component(
+            &CoverageLive.invalid_schema/1,
+            Map.put(assigns, :public?, true)
+          )
+
+        without_public =
+          render_component(
+            &CoverageLive.invalid_schema/1,
+            Map.put(assigns, :public?, false)
+          )
+
+        assert with_public =~ "Use public schema"
+        assert with_public =~ "Choose a schema from the list or use public schema."
+        refute without_public =~ "public schema"
+        assert without_public =~ "Choose a schema from the list."
+      end
+
+      test "a schema holding only Threadline tables is not offered but opens by URL",
+           %{conn: conn} do
+        storage = Threadline.StorageSchema.get()
+        assert storage != "public"
+
+        {:ok, _view, html} = live(conn, "/audit/coverage")
+        refute storage in option_values(html)
+
+        {:ok, view, html} = live(conn, coverage_url(storage))
+        refute has_element?(view, "[role=alert]")
+        refute has_element?(view, ~s([data-testid="coverage-table"]))
+        assert has_element?(view, ".tl-empty__title", "No tables found")
+        assert selected_option(html) == [storage]
+      end
+
+      test "the select event keeps the value as sent and maps only an empty one to public",
+           %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/coverage")
+
+        render_submit(view, "select-schema", %{"schema" => "public "})
+        assert_patch(view, coverage_url("public "))
+        assert render(view) =~ "Schema public  was not found."
+
+        render_submit(view, "select-schema", %{"schema" => ""})
+        assert_patch(view, coverage_url("public"))
+        refute has_element?(view, "[role=alert]")
+      end
+    end
+
+    defp assert_stale_public_result(view) do
+      html = render(view)
+      checked_at = :sys.get_state(view.pid).socket.assigns.coverage_for_schema.last_checked_at
+      exact = Presentation.exact_time(checked_at)
+      human = Presentation.human_time(checked_at)
+
+      assert has_element?(view, ".tl-alert--warning .tl-alert__title", "Couldn't check public")
+
+      assert has_element?(
+               view,
+               ~s(.tl-alert--warning time[datetime="#{exact}"][title="#{exact}"]),
+               human
+             )
+
+      assert text_of(html, ".tl-alert--warning p:not(.tl-alert__title)") ==
+               "Showing results from #{human}. Select Refresh coverage to try again."
+
+      assert text_of(html, ".tl-coverage-verdict__status") == "Couldn't check"
+      assert has_element?(view, ~s([data-testid="coverage-status"]), "public: Couldn't check")
+      assert header_title(html) == "Couldn't check schema public. Last result: #{human}."
+      assert has_element?(view, ~s([data-testid="coverage-table"] code), "schema_migrations")
+      refute has_element?(view, ".tl-coverage-verdict__next-step")
+      refute has_element?(view, ".tl-page__meta", "Checked")
+      refute has_element?(view, ".tl-alert--error")
+      # The expected-gap row hint explains a category; it is not a result.
+      refute String.replace(html, "Does not block Ready", "") =~ "Ready"
+    end
+
+    defp header_title(html) do
+      [title] =
+        html
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query(~s([data-testid="coverage-status"]))
+        |> LazyHTML.attribute("title")
+
+      title
+    end
+
+    defp create_scratch_schema!(schema) do
+      repo = Threadline.Test.Repo
+      quoted = ~s(") <> String.replace(schema, ~s("), ~s("")) <> ~s(")
+
+      SQL.query!(repo, "DROP SCHEMA IF EXISTS #{quoted} CASCADE", [])
+      SQL.query!(repo, "CREATE SCHEMA #{quoted}", [])
+      SQL.query!(repo, "CREATE TABLE #{quoted}.scratch_orders (id integer)", [])
+      on_exit(fn -> SQL.query!(repo, "DROP SCHEMA IF EXISTS #{quoted} CASCADE", []) end)
+    end
+
+    defp coverage_url(schema), do: "/audit/coverage?" <> URI.encode_query(%{"schema" => schema})
+
+    defp option_values(html) do
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#coverage-schema option")
+      |> LazyHTML.attribute("value")
+    end
+
+    defp selected_option(html) do
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#coverage-schema option[selected]")
+      |> LazyHTML.attribute("value")
+    end
+
+    defp snapshot_with_errors(schema, coverage, broken_tables) do
+      findings = for table <- broken_tables, do: drift_finding(schema, table)
+
+      schema |> Verdict.build(coverage, findings) |> Snapshot.from_verdict()
+    end
+
+    defp drift_finding(schema, table) do
+      %Finding{
+        code: :pk_drift,
+        severity: :error,
+        schema: schema,
+        table: table,
+        message: "drift",
+        details: %{}
+      }
+    end
+
+    defp text_of(html, selector) do
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(selector)
+      |> LazyHTML.text()
+      |> String.replace(~r/\s+/, " ")
+      |> String.trim()
     end
 
     defp force_coverage_read_failure! do

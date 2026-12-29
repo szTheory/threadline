@@ -80,6 +80,7 @@
     white-space: nowrap;
   }
 
+  .tl-table__row--needs-fix,
   .tl-table__row--uncovered,
   .tl-table__row--failed {
     box-shadow: inset var(--tl-status-stripe-width) 0 0 var(--tl-color-danger);

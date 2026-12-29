@@ -407,6 +407,33 @@ defmodule Threadline.OperatorSurface.PresentationTest do
     end
   end
 
+  describe "capture guidance for a table whose partitions already have capture" do
+    @below [
+      %{schema: "public", table: "events_eu", trigger: "threadline_audit_events_eu"},
+      %{schema: "Odd Schema", table: "events_us", trigger: ~s(audit "us")}
+    ]
+
+    test "withholds the command and writes the drops the same migration needs" do
+      assert %{label: "Add capture", command: nil, follow_up: follow_up} =
+               Presentation.coverage_remediation("events", captured_below: @below)
+
+      assert follow_up ==
+               "Partitions below already have capture, so this command alone would record their " <>
+                 "writes twice. Run mix threadline.gen.triggers --tables public.events, add this " <>
+                 "SQL to the migration it writes, then apply it: " <>
+                 ~s(DROP TRIGGER "threadline_audit_events_eu" ON "public"."events_eu"; ) <>
+                 ~s(DROP TRIGGER "audit ""us""" ON "Odd Schema"."events_us";)
+    end
+
+    test "keeps the drops when the table's name is not safe to copy" do
+      assert %{command: nil, follow_up: follow_up} =
+               Presentation.coverage_remediation("Events", captured_below: @below)
+
+      assert follow_up =~ "Create and apply a host-owned trigger migration for public.Events"
+      assert follow_up =~ ~s(DROP TRIGGER "threadline_audit_events_eu" ON "public"."events_eu";)
+    end
+  end
+
   describe "find actor transaction summaries" do
     test "falls back when change data is unavailable" do
       assert Presentation.actor_transaction_summary(nil) == "Changes unavailable"

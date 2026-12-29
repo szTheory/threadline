@@ -1,0 +1,46 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-12-24T15:15:45.957Z",
+  "session_id": "177f73d4-e06b-45cf-b551-4bcf68e5a85f",
+  "role": null,
+  "role_id": null,
+  "phase": null,
+  "phase_name": null,
+  "phase_dir": null,
+  "plan": 0,
+  "task": 0,
+  "total_tasks": 0,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": 1, "name": "v1.58 catalog states: harness, screen vignette folders, flow step lists", "status": "done", "commit": "43a1ac81d"},
+    {"id": 2, "name": "Drop the static-preview note and the Apply preview tooltip", "status": "done", "commit": "d554c78c1"},
+    {"id": 3, "name": "Un-card Results and Redaction content; simplify the Redaction schema control", "status": "done", "commit": "e49a52b4e"},
+    {"id": 4, "name": "Saved-result detail view: status chip, run-ID title, facts band", "status": "done", "commit": "99b085cf0"},
+    {"id": 5, "name": "Display preferences (theme, local/UTC) with realistic fixture data", "status": "done", "commit": "bba8cf1d8"},
+    {"id": 6, "name": "Icons for the display preferences", "status": "done", "commit": "e86b36763"},
+    {"id": 7, "name": "Labels beside the icons; rename the redaction flow to Check redaction is working", "status": "done", "commit": "a206bbb27"}
+  ],
+  "remaining_tasks": [
+    {"id": 8, "name": "Decide the saved-result identifier weight (28px mono title vs 24px)", "status": "not_started"},
+    {"id": 9, "name": "Release 2.0.0: merge release-please PR #114 when the maintainer authorizes", "status": "not_started"},
+    {"id": 10, "name": "Continue the maintainer UI review of the Exports, Transactions and Audit cleanup vignettes and the four flows", "status": "not_started"}
+  ],
+  "blockers": [
+    {"description": "release-please PR #114 (2.0.0) is open and needs the maintainer's explicit publish authorization", "type": "human_action", "workaround": "none; wait for the maintainer's go-ahead"}
+  ],
+  "async_jobs": [],
+  "human_actions_pending": [
+    {"action": "Authorize or decline the 2.0.0 release (PR #114)", "context": "The support floor raise is a BREAKING CHANGE; publishing needs an explicit grant", "blocking": false},
+    {"action": "Choose the saved-result identifier size (28px vs 24px mono)", "context": "The 28px mono run-ID title may read heavy next to Familjen page titles", "blocking": false}
+  ],
+  "decisions": [
+    {"decision": "Work the operator catalog directly on main through short branches and squash PRs, merging when CI is green", "rationale": "No GSD phase is active; STATE.md has current_phase null and the maintainer reviews at the end of each batch", "phase": "v1.58"},
+    {"decision": "A saved result is a detail view: status chip, identifier title, label-above-value facts band; no card", "rationale": "Maintainer review: the key/value printout was tabular and flat", "phase": "v1.58"},
+    {"decision": "Running is blue, not yellow, in status chips", "rationale": "Yellow marks states needing attention (stale, drift); running is ordinary", "phase": "v1.58"},
+    {"decision": "Display preferences are two compact rows with icons plus tiny labels and an accent rule for the selected choice", "rationale": "Maintainer rejected the pill track, its radius and the signal dot as heavy and off-scale", "phase": "v1.58"},
+    {"decision": "Demo data must be realistic: UUID run IDs, plain provenance copy", "rationale": "A RetentionRun id is a UUID; 'Threadline writer via record_retention_run' leaked an internal entrypoint", "phase": "v1.58"}
+  ],
+  "uncommitted_files": [],
+  "next_action": "Restart the example dev server (cd examples/threadline_phoenix && mix phx.server), then hand the maintainer the review links for the Exports, Transactions and Audit cleanup vignettes and the four flows; answer the two open decisions (identifier size, 2.0.0 release).",
+  "context_notes": "This session ran the maintainer's operator-UI review loop for the v1.58 catalog. Each batch landed as a squash PR with main verified green (CI + Browser full project set). The Fablebook catalog at 127.0.0.1:4055 is a different project and a different session; a brief about realistic data and UX writing was sent to the 'fablebook' session (msg edc44329). Storybook folder URLs are not pages; link individual story URLs."
+}

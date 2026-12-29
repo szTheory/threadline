@@ -88,6 +88,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           read_unavailable={@read_unavailable}
           form_error={@form_error}
           exports_enabled={@threadline_exports_enabled}
+          coverage_enabled={@threadline_coverage_enabled}
         />
       </UI.Page.shell>
       """
@@ -124,6 +125,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:read_unavailable, :boolean, default: false)
     attr(:form_error, :string, default: nil)
     attr(:exports_enabled, :boolean, default: false)
+    attr(:coverage_enabled, :boolean, default: false)
     attr(:static_preview, :boolean, default: false)
 
     def presentation(assigns) do
@@ -165,6 +167,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 request={@request}
                 base_path={@base_path}
                 groups={@groups}
+                coverage_enabled={@coverage_enabled}
                 static_preview={@static_preview}
               />
             <% end %>
@@ -243,7 +246,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             />
           </div>
           <footer
-            :if={show_subject_link?(@request) or group_action(@base_path, @request, group.title)}
+            :if={show_subject_link?(@request) or group_action(@base_path, @request, group.title, @coverage_enabled)}
             class="tl-cluster tl-cluster--start tl-evidence__group-footer"
           >
             <.link
@@ -254,7 +257,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             >
               See only {evidence_subject_label(group.title)}
             </.link>
-            <%= if action = group_action(@base_path, @request, group.title) do %>
+            <%= if action = group_action(@base_path, @request, group.title, @coverage_enabled) do %>
               <UI.Actions.link href={action.path} inert={@static_preview}>{action.label}</UI.Actions.link>
             <% end %>
           </footer>
@@ -582,8 +585,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp evidence_subject_label("support_scope_posture"), do: "Support access"
     defp evidence_subject_label(subject), do: subject
 
-    defp group_action(_base_path, %{subject_ref: ref}, "retention_run") when is_map(ref), do: nil
-    defp group_action(base_path, _request, subject), do: support_action(base_path, subject)
+    defp group_action(_base_path, %{subject_ref: ref}, "retention_run", _coverage_enabled)
+         when is_map(ref),
+         do: nil
+
+    # The saved result is readable without coverage permission; its link is not.
+    defp group_action(_base_path, _request, "trigger_coverage", false), do: nil
+
+    defp group_action(base_path, _request, subject, _coverage_enabled),
+      do: support_action(base_path, subject)
 
     defp support_action(base_path, "retention_run") when is_binary(base_path),
       do: %{path: "#{base_path}/policy/retention", label: "Open Audit cleanup"}

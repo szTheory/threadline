@@ -33,6 +33,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:coverage_for_schema, initial)
         |> assign(:coverage_for_schema_name, "public")
         |> assign(:available_schemas, [])
+        |> assign(:public_schema?, false)
         |> assign(:form_error, nil)
 
       {:ok, socket}
@@ -53,11 +54,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     def handle_event("select-schema", %{"schema" => schema}, socket) when is_binary(schema) do
-      schema =
-        case String.trim(to_string(schema)) do
-          "" -> "public"
-          value -> value
-        end
+      # The value is a catalog name, so it is not trimmed: a schema name may
+      # contain spaces.
+      schema = if schema == "", do: "public", else: schema
 
       {:noreply,
        push_patch(socket,
@@ -140,36 +139,22 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             />
 
             <%= if @form_error do %>
-              <.render_invalid_schema schema={@schema_param} form_error={@form_error} base_path={@base_path} />
+              <.invalid_schema form_error={@form_error} base_path={@base_path} public?={@public_schema?} />
             <% else %>
-              <%= if unavailable_selected_schema?(@coverage_for_schema) do %>
-                <UI.Display.alert variant="error" data-testid="coverage-unavailable">
-                  Coverage could not be read for schema <%= @schema_param %>. Retry the inspection. No coverage result is confirmed.
-                </UI.Display.alert>
-              <% else %>
-                <%= if stale_selected_schema?(@coverage_for_schema) do %>
-                  <UI.Display.alert variant="warning">
-                    Showing last successful inspection from <%= last_label(@coverage_for_schema.last_checked_at) %>. The current refresh failed; these rows may be stale.
-                  </UI.Display.alert>
-                <% end %>
+              <Components.coverage_alert snapshot={@coverage_for_schema} schema={@schema_param} />
 
-                <Components.coverage_verdict snapshot={@coverage_for_schema} schema={@schema_param} />
+              <Components.coverage_verdict
+                :if={Components.result?(@coverage_for_schema)}
+                snapshot={@coverage_for_schema}
+                schema={@schema_param}
+              />
 
-                <%= if Components.empty_snapshot?(@coverage_for_schema) do %>
-                  <div class="tl-empty">
-                    <h3 class="tl-empty__title">No tables found</h3>
-                    <p class="tl-empty__body">
-                      No tables found in schema <%= @schema_param %> during this inspection. Other schemas were not inspected.
-                    </p>
-                  </div>
-                <% else %>
-                  <.coverage_table
-                    coverage_for_schema={@coverage_for_schema}
-                    schema_param={@schema_param}
-                    base_path={@base_path}
-                  />
-                <% end %>
-              <% end %>
+              <.coverage_table
+                :if={Components.result?(@coverage_for_schema) and not Components.empty_snapshot?(@coverage_for_schema)}
+                coverage_for_schema={@coverage_for_schema}
+                schema_param={@schema_param}
+                base_path={@base_path}
+              />
             <% end %>
           <% else %>
             <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
@@ -193,7 +178,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               </:lede>
               <:meta>
                 Schema: <%= @schema_param %>
-                <%= if is_nil(@form_error) and @coverage_for_schema.last_checked_at do %>
+                <%= if is_nil(@form_error) and is_nil(@coverage_for_schema.error) and @coverage_for_schema.last_checked_at do %>
                   (<%= Presentation.checked_label(@coverage_for_schema.last_checked_at) %>)
                 <% end %>
               </:meta>
@@ -218,6 +203,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:static_preview, :boolean, default: false)
 
     def coverage_table(assigns) do
+      entries = Map.new(assigns.coverage_for_schema.entries, &{&1.table, &1})
+      assigns = assign(assigns, :entries, entries)
+
       ~H"""
                 <div class="tl-table-wrap" data-testid="coverage-table">
                   <table aria-label={"Coverage for schema #{@schema_param}"} class="tl-table tl-table--coverage tl-table--compact tl-table--sticky tl-table--actionable tl-table--responsive">
@@ -225,15 +213,29 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       <tr><th>TABLE</th><th>STATUS</th><th>SOURCE</th><th>Actions</th></tr>
                     </thead>
                     <tbody>
+                      <%= for table <- @coverage_for_schema.tables[:needs_fix] do %>
+                        <tr class="tl-table__row--needs-fix">
+                          <td data-label="TABLE"><code><%= table %></code></td>
+                          <td data-label="STATUS"><span class="tl-chip tl-chip--danger">Needs a fix</span></td>
+                          <td data-label="SOURCE">trigger problem</td>
+                          <td data-label="Actions" class="tl-table__actions">
+                            <div class="tl-coverage-actions">
+                              <span class="tl-hint">Run the coverage check</span>
+                            </div>
+                          </td>
+                        </tr>
+                      <% end %>
                       <%= for table <- @coverage_for_schema.tables[:uncovered] do %>
-                        <% remediation = Presentation.coverage_remediation(table, schema: @schema_param) %>
+                        <% entry = Map.get(@entries, table, %{capture_via: nil, captured_below: []}) %>
+                        <% remediation = Presentation.coverage_remediation(table, schema: @schema_param, captured_below: entry.captured_below) %>
                         <tr class="tl-table__row--uncovered">
                           <td data-label="TABLE"><code><%= table %></code></td>
-                          <td data-label="STATUS"><span class="tl-chip tl-chip--danger">Not audited</span></td>
+                          <td data-label="STATUS"><span class="tl-chip tl-chip--danger">Not covered</span></td>
                           <td data-label="SOURCE">missing trigger</td>
                           <td data-label="Actions" class="tl-table__actions">
                             <div class="tl-coverage-actions">
-                              <details class="tl-row-action tl-row-action--capture">
+                              <span :if={entry.capture_via} class="tl-hint tl-row-action__hint">Add capture to <code>{qualified(entry.capture_via)}</code> to cover this partition</span>
+                              <details :if={!entry.capture_via} class="tl-row-action tl-row-action--capture">
                                 <summary class="tl-row-action__summary">
                                   <Threadline.OperatorSurface.Components.Icon.icon name={:warning} class="tl-button__icon" />
                                   <span><%= remediation.label %></span>
@@ -260,7 +262,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                           <td data-label="SOURCE"><%= source_for(table) %></td>
                           <td data-label="Actions" class="tl-table__actions">
                             <div class="tl-coverage-actions">
-                              <span class="tl-hint">Excluded from readiness</span>
+                              <span class="tl-hint">Does not block Ready</span>
                             </div>
                           </td>
                         </tr>
@@ -286,16 +288,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
-    attr(:schema, :string, required: true)
     attr(:form_error, :string, required: true)
     attr(:base_path, :string, required: true)
+    attr(:public?, :boolean, required: true)
 
-    defp render_invalid_schema(assigns) do
+    @doc false
+    def invalid_schema(assigns) do
       ~H"""
       <UI.Display.alert variant="error">
         <p><%= @form_error %></p>
-        <p>Choose a schema from the list or use public schema.</p>
-        <.link navigate={coverage_path(@base_path, "public")} class="tl-button tl-button--secondary">
+        <p :if={@public?}>Choose a schema from the list or use public schema.</p>
+        <p :if={not @public?}>Choose a schema from the list.</p>
+        <.link :if={@public?} navigate={coverage_path(@base_path, "public")} class="tl-button tl-button--secondary">
           Use public schema
         </.link>
       </UI.Display.alert>
@@ -306,12 +310,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:available_schemas, :list, default: [])
 
     defp schema_form(assigns) do
-      assigns =
-        assign(
-          assigns,
-          :options,
-          Enum.map(schema_options(assigns.available_schemas, assigns.schema), &{&1, &1})
-        )
+      assigns = assign(assigns, :options, Enum.map(assigns.available_schemas, &{&1, &1}))
 
       ~H"""
       <form phx-submit="select-schema" class="tl-schema-picker" aria-label="Coverage schema">
@@ -322,7 +321,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
-    defp schema_display(schema) when is_binary(schema), do: schema
+    defp schema_display(schema) when is_binary(schema) do
+      if CoverageSchemas.displayable?(schema), do: schema, else: "Invalid schema"
+    end
+
     defp schema_display(_schema), do: "Invalid schema"
 
     defp validate_schema(socket, schema) when is_binary(schema) do
@@ -353,75 +355,64 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp load_selected_schema(socket, schema_param) do
       case safe_validate_schema(socket, schema_param) do
         {:ok, schema} ->
-          schemas =
-            case safe_available_schemas(socket) do
-              {:ok, available} -> available
-              {:error, :unavailable} -> ["public", schema]
-            end
-
           socket
           |> assign(:schema_param, schema)
-          |> assign(:available_schemas, schemas)
+          |> assign_schema_options([schema])
           |> assign(:form_error, nil)
           |> fetch_coverage_for_schema(schema)
 
         {:invalid, message} ->
-          schemas =
-            case safe_available_schemas(socket) do
-              {:ok, available} -> available
-              {:error, :unavailable} -> ["public"]
-            end
-
           socket
           |> assign(:schema_param, schema_display(schema_param))
-          |> assign(:available_schemas, schemas)
+          |> assign_schema_options([])
           |> assign_selected_snapshot(nil, Snapshot.empty(nil))
           |> assign(:form_error, message)
 
         {:unavailable, message} ->
-          schemas = ["public", schema_param]
-
           socket
           |> assign(:schema_param, schema_param)
-          |> assign(:available_schemas, schemas)
+          # The database just failed; asking it about `public` again would only
+          # emit the error event a second time.
+          |> assign_schema_options([schema_param], check_public?: false)
           |> assign(:form_error, nil)
           |> assign_selected_snapshot(
             schema_param,
-            failed_snapshot(socket, schema_param, message)
+            Snapshot.failed(socket.assigns[:coverage_for_schema], schema_param, message)
           )
       end
     end
 
-    defp fetch_coverage_for_schema(socket, schema) do
-      repo = resolve_repo(socket)
-      now = DateTime.utc_now()
+    # The selector offers only what opens: the listed schemas, `public` when it
+    # exists, and `current` (a validated or uncheckable selection). A rejected
+    # value is never added.
+    defp assign_schema_options(socket, current, opts \\ []) do
+      listed =
+        case safe_available_schemas(socket) do
+          {:ok, available} -> available
+          {:error, :unavailable} -> []
+        end
 
-      try do
-        coverage = Threadline.Health.trigger_coverage(repo: repo, schema: schema)
-        snapshot = Snapshot.from_coverage(coverage, last_checked_at: now)
+      public? =
+        "public" in listed or
+          (Keyword.get(opts, :check_public?, true) and
+             match?({:ok, _}, safe_validate_schema(socket, "public")))
 
-        assign_selected_snapshot(socket, schema, snapshot)
-      rescue
-        e ->
-          message = Exception.message(e)
-          Threadline.Telemetry.emit_health_checked_error(e)
+      options =
+        (listed ++ current ++ if(public?, do: ["public"], else: []))
+        |> Enum.reject(&(&1 == ""))
+        |> Enum.uniq()
+        |> Enum.sort()
 
-          socket
-          |> assign_selected_snapshot(schema, failed_snapshot(socket, schema, message))
-      end
+      socket
+      |> assign(:available_schemas, options)
+      |> assign(:public_schema?, public?)
     end
 
-    defp failed_snapshot(socket, schema, message) do
-      previous = socket.assigns[:coverage_for_schema]
-      previous_schema = socket.assigns[:coverage_for_schema_name]
+    defp fetch_coverage_for_schema(socket, schema) do
+      snapshot =
+        Snapshot.load(resolve_repo(socket), schema, socket.assigns[:coverage_for_schema])
 
-      case {previous_schema, previous} do
-        {^schema, %Snapshot{last_checked_at: %DateTime{}} = last_good} ->
-          %{last_good | error: message}
-
-        _ ->
-          %{Snapshot.empty(nil) | error: message}
-      end
+      assign_selected_snapshot(socket, schema, snapshot)
     end
 
     defp assign_selected_snapshot(socket, schema, snapshot) do
@@ -443,34 +434,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> CoverageSchemas.available()
     end
 
-    defp last_label(%DateTime{} = ts), do: Presentation.human_time(ts)
-    defp last_label(_), do: "never"
-
     defp coverage_path(base_path, schema) do
       "#{base_path}/coverage?#{URI.encode_query(%{"schema" => schema})}"
     end
 
-    defp schema_options(available_schemas, schema) do
-      (["public", schema] ++ List.wrap(available_schemas))
-      |> Enum.reject(&is_nil/1)
-      |> Enum.map(&to_string/1)
-      |> Enum.reject(&(&1 == ""))
-      |> Enum.uniq()
-      |> Enum.sort()
-    end
-
-    defp stale_selected_schema?(%Snapshot{error: error}) when is_binary(error) do
-      String.trim(error) != ""
-    end
-
-    defp stale_selected_schema?(_), do: false
-
-    defp unavailable_selected_schema?(%Snapshot{error: error, last_checked_at: nil})
-         when is_binary(error) do
-      String.trim(error) != ""
-    end
-
-    defp unavailable_selected_schema?(_), do: false
+    defp qualified({schema, table}), do: "#{schema}.#{table}"
 
     defp source_for(table) do
       if table in @baseline, do: "baseline", else: "config"

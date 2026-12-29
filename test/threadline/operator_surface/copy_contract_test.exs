@@ -69,7 +69,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.Test.Repo
     alias Threadline.Test.SourceFamily
 
-    @coverage %{uncovered_count: 0, last_checked_at: ~U[2026-06-04 00:00:00Z]}
+    @coverage Threadline.OperatorSurface.Coverage.Snapshot.from_coverage([{:covered, "orders"}],
+                last_checked_at: ~U[2026-06-04 00:00:00Z]
+              )
     @expected_shell_groups ["Investigate", "Audit readiness", "Results & exports", "Display"]
     @allowed_evidence_verdict_terms ["Inferred", "Unsupported"]
     @allowed_proof_contexts []
@@ -220,7 +222,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             # naming lives in the page subtitle and the header's "Schema:" meta.
             "Selected-schema audit readiness",
             "Schema:",
-            "Needs capture",
+            "Needs a fix",
+            "Not covered",
             "Expected gap",
             "Add capture",
             "View activity"

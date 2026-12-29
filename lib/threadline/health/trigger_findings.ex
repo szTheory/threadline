@@ -19,7 +19,18 @@ defmodule Threadline.Health.TriggerFindings do
 
   @doc false
   @spec run(keyword()) :: [Finding.t()]
-  def run(opts) do
+  def run(opts), do: opts |> run_with_all() |> elem(0)
+
+  @doc false
+  # One catalog pass returning {findings for the requested schemas, findings for
+  # every schema, partition findings keyed by each ancestor, triggers partitions
+  # declare keyed by each ancestor}. A partition can inherit a finding from a
+  # parent in another schema, and a parent records wrongly when a partition
+  # below it does. Telemetry counts the first list, and fires once.
+  @spec run_with_all(keyword()) ::
+          {[Finding.t()], [Finding.t()], %{{String.t(), String.t()} => [Finding.t()]},
+           %{{String.t(), String.t()} => [map()]}}
+  def run_with_all(opts) do
     repo = Keyword.fetch!(opts, :repo)
     requested_schemas = normalize_schema(opts)
     # Called unwrapped, so a malformed :trigger_capture config raises the
@@ -35,16 +46,78 @@ defmodule Threadline.Health.TriggerFindings do
     columns = TriggerCatalog.live_columns(repo)
     shared_groups = TriggerCatalog.shared_functions(repo)
 
-    findings =
-      (disabled_findings(triggers) ++
-         duplicate_findings(triggers) ++
-         key_findings(repo, triggers, keys, columns, config) ++ shared_findings(shared_groups))
-      |> filter_by_schema(requested_schemas)
+    partitions =
+      repo
+      |> TriggerCatalog.partition_triggers()
+      |> reject_storage_own_tables()
+      |> Enum.group_by(&{&1.schema, &1.table})
+
+    # A partition that carries a copy of a trigger from above needs none of its
+    # own, so its declared triggers are extras. The duplicate finding is what
+    # there is to say about them: a key or enable fix would keep them.
+    declared = Enum.reject(triggers, &inherits?(partitions, &1))
+    below = partitions |> Map.values() |> Enum.flat_map(&inherited_copy_findings/1)
+
+    all_findings =
+      (disabled_findings(declared) ++
+         Enum.map(below, &elem(&1, 0)) ++
+         duplicate_findings(declared) ++
+         key_findings(repo, declared, keys, columns, config) ++ shared_findings(shared_groups))
       |> Enum.sort_by(&{&1.schema, &1.table, Atom.to_string(&1.code), &1.message})
+
+    findings = filter_by_schema(all_findings, requested_schemas)
 
     emit_telemetry(findings)
 
-    findings
+    {findings, all_findings, by_ancestor(below), declared_below(partitions)}
+  end
+
+  defp inherits?(partitions, %{schema: schema, table: table}),
+    do: partitions |> Map.get({schema, table}, []) |> Enum.any?(& &1.inherited?)
+
+  # `{finding, ancestors}` for one partition that has a copy of a trigger from
+  # above: the copies switched off here, and the triggers it declares beside
+  # them. While one of its own still fires, writes are not lost, so only the
+  # duplicate is reported.
+  defp inherited_copy_findings([%{ancestors: ancestors} | _] = rows) do
+    case Enum.split_with(rows, & &1.inherited?) do
+      {[], _declared} ->
+        []
+
+      {copies, own} ->
+        lost =
+          if Enum.any?(own, &fires?/1),
+            do: [],
+            else: copies |> Enum.filter(&switched_off_here?/1) |> Enum.map(&disabled_finding/1)
+
+        doubled = if own == [], do: [], else: [inherited_duplicate(copies, own)]
+
+        Enum.map(lost ++ doubled, &{&1, ancestors})
+    end
+  end
+
+  defp fires?(%{enabled: enabled}), do: enabled not in ["D", "R"]
+
+  # A copy switched off together with its parent is left out; the parent's own
+  # trigger reports that.
+  defp switched_off_here?(%{parent_enabled: parent_enabled} = copy),
+    do: not fires?(copy) and parent_enabled not in ["D", "R"]
+
+  # Adding capture to a table above one of these would double its records.
+  defp declared_below(partitions) do
+    pairs =
+      for rows <- Map.values(partitions),
+          %{inherited?: false, ancestors: ancestors} = row <- rows,
+          ancestor <- ancestors,
+          do: {ancestor, Map.take(row, [:schema, :table, :trigger])}
+
+    pairs |> Enum.sort() |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+  end
+
+  defp by_ancestor(below) do
+    pairs = for {finding, ancestors} <- below, ancestor <- ancestors, do: {ancestor, finding}
+
+    Enum.group_by(pairs, &elem(&1, 0), &elem(&1, 1))
   end
 
   defp normalize_schema(opts) do
@@ -73,13 +146,8 @@ defmodule Threadline.Health.TriggerFindings do
           ":schema must be a string or a non-empty list of strings, got: #{inspect(value)}"
   end
 
-  defp reject_storage_own_tables(rows) do
-    storage_schema = StorageSchema.get()
-
-    Enum.reject(rows, fn row ->
-      row.schema == storage_schema and StorageSchema.threadline_table?(row.table)
-    end)
-  end
+  defp reject_storage_own_tables(rows),
+    do: Enum.reject(rows, &StorageSchema.owned_table?(&1.schema, &1.table))
 
   defp filter_by_schema(findings, nil), do: findings
 
@@ -113,15 +181,20 @@ defmodule Threadline.Health.TriggerFindings do
 
   defp disabled_message(schema, table, trigger, "D") do
     "#{schema}.#{table}: the capture trigger \"#{trigger}\" is disabled; writes are not " <>
-      "being captured. Fix: ALTER TABLE #{quote_identifier(schema)}.#{quote_identifier(table)} " <>
-      "ENABLE TRIGGER #{quote_identifier(trigger)};"
+      "being captured. Fix: #{enable_statement(schema, table, trigger, "D")}"
   end
 
   defp disabled_message(schema, table, trigger, "R") do
     "#{schema}.#{table}: the capture trigger \"#{trigger}\" fires only for replica sessions " <>
       "under session_replication_role = replica; ordinary application writes are not being " <>
-      "captured. Fix: ALTER TABLE #{quote_identifier(schema)}.#{quote_identifier(table)} " <>
-      "ENABLE ALWAYS TRIGGER #{quote_identifier(trigger)};"
+      "captured. Fix: #{enable_statement(schema, table, trigger, "R")}"
+  end
+
+  defp enable_statement(schema, table, trigger, state) do
+    mode = if state == "R", do: "ENABLE ALWAYS TRIGGER", else: "ENABLE TRIGGER"
+
+    "ALTER TABLE #{quote_identifier(schema)}.#{quote_identifier(table)} " <>
+      "#{mode} #{quote_identifier(trigger)};"
   end
 
   # duplicate_capture_trigger: more than one Threadline trigger on the same
@@ -159,16 +232,46 @@ defmodule Threadline.Health.TriggerFindings do
   end
 
   defp duplicate_message(schema, table, names, extra) do
-    qualified = "#{schema}.#{table}"
+    "#{schema}.#{table}: #{length(names)} Threadline capture triggers record every write more " <>
+      "than once (#{Enum.join(names, ", ")}). Fix: #{drop_statements(schema, table, extra)} " <>
+      "then #{fix_command(schema, table)} to confirm the canonical trigger."
+  end
 
-    drops =
-      Enum.map_join(extra, " ", fn name ->
-        "DROP TRIGGER #{quote_identifier(name)} ON #{quote_identifier(schema)}.#{quote_identifier(table)};"
-      end)
+  # A copy cloned from a partitioned table cannot be dropped on its partition,
+  # so the partition's declared triggers are the ones to drop. Generating
+  # capture for the partition again would bring the duplicate back.
+  defp inherited_duplicate([%{schema: schema, table: table} = copy | _] = copies, own) do
+    inherited = copies |> Enum.map(& &1.trigger) |> Enum.sort()
+    extra = own |> Enum.map(& &1.trigger) |> Enum.sort()
+    names = Enum.sort(inherited ++ extra)
 
-    "#{qualified}: #{length(names)} Threadline capture triggers record every write more than " <>
-      "once (#{Enum.join(names, ", ")}). Fix: #{drops} then #{fix_command(schema, table)} " <>
-      "to confirm the canonical trigger."
+    # Dropping the only trigger that fires would stop capture, so a switched-off
+    # copy is turned on first.
+    turn_on =
+      if Enum.any?(own, &fires?/1) and not Enum.any?(copies, &fires?/1),
+        do: enable_statement(schema, table, copy.trigger, copy.enabled) <> " ",
+        else: ""
+
+    %Finding{
+      code: :duplicate_capture_trigger,
+      severity: :error,
+      schema: schema,
+      table: table,
+      message:
+        "#{schema}.#{table}: #{length(names)} Threadline capture triggers are on this " <>
+          "partition (#{Enum.join(names, ", ")}), and each enabled one records every write. " <>
+          "Inherited from the partitioned table above, and kept: #{Enum.join(inherited, ", ")}. " <>
+          "Fix: #{turn_on}#{drop_statements(schema, table, extra)} " <>
+          "Do not generate capture for this partition again.",
+      details: %{triggers: names, canonical: copy.trigger, extra: extra, inherited: inherited}
+    }
+  end
+
+  defp drop_statements(schema, table, names) do
+    Enum.map_join(names, " ", fn name ->
+      "DROP TRIGGER #{quote_identifier(name)} ON " <>
+        "#{quote_identifier(schema)}.#{quote_identifier(table)};"
+    end)
   end
 
   defp quote_identifier(name), do: ~s("#{String.replace(name, "\"", "\"\"")}")
@@ -410,13 +513,11 @@ defmodule Threadline.Health.TriggerFindings do
   # with fewer than two tables after that is no longer a sharing problem
   # and is dropped.
   defp shared_findings(groups) do
-    storage_schema = StorageSchema.get()
-
     groups
     |> Enum.map(fn group ->
       tables =
         Enum.reject(group.tables, fn {schema, table} ->
-          schema == storage_schema and StorageSchema.threadline_table?(table)
+          StorageSchema.owned_table?(schema, table)
         end)
 
       %{group | tables: tables}

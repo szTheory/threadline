@@ -360,11 +360,6 @@
       "label": "transaction_live phx-mounted={JS.focus(to: \"##{@history_focus_return_id}\") |> JS.push(\"clear_history_focus_return\")}"
     },
     {
-      "id": "control.generated.transaction_live.cb4ff57980",
-      "kind": "control",
-      "label": "transaction_live href={row_history_path}"
-    },
-    {
       "id": "control.overlay.0c0a4ac98f",
       "kind": "control",
       "label": "overlay phx-mounted={@show && !@static_preview && show_drawer_for_motion(@id, @m"
@@ -775,19 +770,29 @@
       "label": "transaction-live navigate={@timeline_path} class=\"tl-button tl-button--secondary"
     },
     {
+      "id": "control.transaction-live.083900f55d",
+      "kind": "control",
+      "label": "transaction-live patch={unless @static_preview, do: row_history_path}"
+    },
+    {
       "id": "control.transaction-live.4699217e4f",
       "kind": "control",
       "label": "transaction-live phx-viewport-top={unless @static_preview, do: \"prev-page\"}"
     },
     {
-      "id": "control.transaction-live.4af3d0bd3a",
-      "kind": "control",
-      "label": "transaction-live phx-click={unless @static_preview, do: JS.push_focus() |> JS.pa"
-    },
-    {
       "id": "control.transaction-live.549c5f15b1",
       "kind": "control",
       "label": "transaction-live href={timeline_correlation_path(surface_root(@base_path), corre"
+    },
+    {
+      "id": "control.transaction-live.8147ce4b7f",
+      "kind": "control",
+      "label": "transaction-live phx-click={unless @static_preview, do: JS.push_focus()}"
+    },
+    {
+      "id": "control.transaction-live.8296a7850a",
+      "kind": "control",
+      "label": "transaction-live href={if @static_preview, do: row_history_path}"
     },
     {
       "id": "control.transaction-live.9fc996bb5f",
@@ -1273,6 +1278,16 @@
       "id": "state.operator-component-contracts.spec.239.09df22e28860",
       "kind": "state",
       "label": "long toast and drawer content stay locally readable without page overflow"
+    },
+    {
+      "id": "state.operator-coverage-readiness.0584fbe37b",
+      "kind": "state",
+      "label": "a disabled capture trigger reads Needs a fix on the page and the header"
+    },
+    {
+      "id": "state.operator-coverage-readiness.f87c258e5e",
+      "kind": "state",
+      "label": "a long schema name keeps the header result visible at 390px"
     },
     {
       "id": "state.operator-earned-flows.051442b2a2",

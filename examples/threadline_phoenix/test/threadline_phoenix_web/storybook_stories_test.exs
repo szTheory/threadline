@@ -1316,7 +1316,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert {:arity, 1} = :erlang.fun_info(renderer, :arity)
 
     [variation | boundaries] = apply(coverage_module, :variations, [])
-    assert Enum.map(boundaries, & &1.id) == [:ready, :not_ready, :empty]
+    assert Enum.map(boundaries, & &1.id) == [:ready, :not_ready, :needs_fix, :empty]
     assert variation.id == :tracked_ready
     assert variation.description != ""
     assert is_nil(variation.note)
@@ -2385,9 +2385,15 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert verdict =~ "tl-coverage-verdict--tracked-ready"
     assert verdict =~ "Coverage for public"
 
-    for {label, count} <- [{"Covered", 3}, {"Needs capture", 0}, {"Expected gaps", 1}] do
-      assert verdict =~ "<dt>#{label}</dt>"
-      assert verdict =~ "<dd>#{count}</dd>"
+    assert verdict =~ ~r/tl-coverage-verdict__status[^>]*>\s*Ready\s*</
+
+    for {label, count} <- [
+          {"Covered", 3},
+          {"Needs a fix", 0},
+          {"Not covered", 0},
+          {"Expected gaps", 1}
+        ] do
+      assert verdict =~ ~r/<dt>#{label}<\/dt>\s*<dd>#{count}<\/dd>/
     end
 
     refute Regex.match?(
@@ -2402,7 +2408,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       ) and
         String.contains?(content, "<dt>Covered</dt>") and
         String.contains?(content, "<dd>3</dd>") and
-        String.contains?(content, "<dt>Needs capture</dt>") and
+        String.contains?(content, "<dt>Needs a fix</dt>") and
+        String.contains?(content, "<dt>Not covered</dt>") and
         String.contains?(content, "<dd>0</dd>") and
         String.contains?(content, "<dt>Expected gaps</dt>") and
         String.contains?(content, "<dd>1</dd>") and
@@ -2488,14 +2495,38 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            |> Enum.member?("proof-coverage-story-static")
   end
 
+  test "Coverage readiness shows the needs-a-fix and empty states" do
+    story = ThreadlinePhoenixWeb.Storybook.Sections.CoverageVerdictStory
+
+    [needs_fix, empty] =
+      for id <- [:needs_fix, :empty] do
+        variation = Enum.find(story.variations(), &(&1.id == id))
+        Phoenix.LiveViewTest.render_component(story.function(), variation.attributes)
+      end
+
+    assert needs_fix =~ "tl-coverage-verdict--not-ready"
+    assert needs_fix =~ ~r/tl-coverage-verdict__status[^>]*>\s*Not ready\s*</
+    assert needs_fix =~ ~r/<dt>Needs a fix<\/dt>\s*<dd>1<\/dd>/
+
+    assert needs_fix =~
+             "<code>mix threadline.health.coverage</code> to see why tables need a fix."
+
+    assert empty =~ "No tables found"
+    assert empty =~ "Schema support_archive has no tables to check. Choose another schema."
+    refute empty =~ "tl-coverage-verdict__status"
+  end
+
   test "Coverage by table previews the production table without a repeated verdict" do
     story = ThreadlinePhoenixWeb.Storybook.Sections.CoverageTableStory
     html = render_story(story)
 
     assert html =~ ~s|data-testid="coverage-table"|
-    assert html =~ "ticket_replies"
-    assert html =~ "Not audited"
+    assert html =~ ~r/<tr class="tl-table__row--needs-fix">.*?ticket_attachments.*?Needs a fix/s
+    assert html =~ ~r/<tr class="tl-table__row--uncovered">.*?ticket_replies.*?Not covered/s
+    assert html =~ "trigger problem"
+    assert html =~ "Run the coverage check"
     assert html =~ "Expected gap"
+    assert html =~ "Does not block Ready"
     assert html =~ "Covered"
     assert html =~ "Add capture"
     refute html =~ ~s|aria-label="Selected schema readiness"|

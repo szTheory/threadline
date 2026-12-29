@@ -35,6 +35,16 @@ Popovers and dropdown menus now grow from their top-left anchor (`transform-orig
 
 Results and Redaction put their own content directly on the page: the saved result and the policy posture and status sections drop the card surface and the row rules, and the Redaction host-schema control loses its Apply and Refresh buttons (a single schema renders as text, several apply on selection). Spacing separates the facts, and `tl-section--plain` carries the plain-section treatment.
 
+The header coverage chip is now a flex row holding the schema name and the result as separate elements, so only a long schema name truncates and the result stays readable on a phone. The desktop width cap moves from the whole chip to the schema name, and the separate "stale" text rule is gone.
+
+The page header meta line now wraps long identifiers, so a 63-byte schema name no longer makes the Coverage page scroll sideways on a phone. This adds one `overflow-wrap` declaration and changes no other.
+
+Coverage rows that need a fix now carry the same danger stripe as rows that are not covered. This adds one selector to the existing rule.
+
+Below 360px the header tightens its side padding and narrows the brand lockup to 104px, so a result such as `public: Not ready (8 tables)` stays on the brand row. Without this the header wrapped at 320px and pushed the first Timeline row almost off screen.
+
+Wider platform fonts (Linux) still wrapped it, so below 360px the status now takes only the space beside the brand, leaving the schema name to truncate, and the chip side padding drops to 4px. A header with a scope label keeps its old wrapping.
+
 ## Updating
 
 Only an intentional change to the rendered CSS may update this file. Phase 239 changed decorative Home card kickers from accent styling to neutral tokens, as required by the approved UI contract. That historical responsive follow-up retained the 32px Home lead on mobile, wrapped long active-filter values in a compact rectangular treatment, and kept Timeline fact cards at two columns on tablet before restoring three columns on wide desktop. The current Phase251 heading change supersedes that historical 32px exception. Phase 240 keeps row-history and investigation evidence immediate and puts clipboard status in normal flow so success and recovery messages do not cover values or controls.

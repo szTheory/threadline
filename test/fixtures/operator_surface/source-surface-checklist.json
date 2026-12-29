@@ -913,19 +913,6 @@
     {
       "anchors": [
         {
-          "anchor": "href={row_history_path}",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/transaction_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.generated.transaction_live.cb4ff57980",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "phx-mounted={@show && !@static_preview && show_drawer_for_motion(@id, @motion)}",
           "kind": "control",
           "occurrence": 1,
@@ -1971,6 +1958,19 @@
     {
       "anchors": [
         {
+          "anchor": "patch={unless @static_preview, do: row_history_path}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/transaction_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.transaction-live.083900f55d",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "phx-viewport-top={unless @static_preview, do: \"prev-page\"}",
           "kind": "control",
           "occurrence": 1,
@@ -1984,19 +1984,6 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click={unless @static_preview, do: JS.push_focus() |> JS.patch(row_history_path)}",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/transaction_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.transaction-live.4af3d0bd3a",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "href={timeline_correlation_path(surface_root(@base_path), correlation_id, @timeline_context_query)} class=\"tl-link tl-link--deep\" title=\"View changes with this request or job ID in Timeline\">",
           "kind": "control",
           "occurrence": 1,
@@ -2005,6 +1992,32 @@
       ],
       "exclusion": "",
       "id": "control.transaction-live.549c5f15b1",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={unless @static_preview, do: JS.push_focus()}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/transaction_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.transaction-live.8147ce4b7f",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "href={if @static_preview, do: row_history_path}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/transaction_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.transaction-live.8296a7850a",
       "kind": "control"
     },
     {
@@ -3489,6 +3502,32 @@
       ],
       "exclusion": "",
       "id": "state.operator-component-contracts.spec.239.09df22e28860",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"a disabled capture trigger reads Needs a fix on the page and the header\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-coverage-readiness.0584fbe37b",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"a long schema name keeps the header result visible at 390px\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-coverage-readiness.f87c258e5e",
       "kind": "state"
     },
     {

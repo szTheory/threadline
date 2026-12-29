@@ -318,7 +318,7 @@
       flex-basis: auto;
     }
 
-    .tl-topbar__status .tl-chip {
+    .tl-topbar__coverage-schema {
       max-width: min(32ch, 32vw);
     }
 
@@ -521,5 +521,31 @@
 
     .tl-coverage-readiness-story .tl-coverage-verdict__counts {
       justify-content: center;
+    }
+  }
+
+  /* At 320px the header result has to share a row with the brand, or the header
+     grows and pushes the first rows off screen. The lockup stays above its
+     96px minimum. */
+  @media (max-width: 359px) {
+    .tl-topbar {
+      padding-inline: var(--tl-space-2);
+    }
+
+    .tl-topbar__brand-logo {
+      width: 104px;
+      height: 26px;
+      flex-basis: 104px;
+    }
+
+    /* Font widths differ by platform, so the chip must not rely on fitting: the
+       status takes the space left beside the brand instead of wrapping, and the
+       schema name truncates first. A scope label still gets its own row. */
+    .tl-topbar__status:not(:has(.tl-topbar__scope)) {
+      flex-basis: 0;
+    }
+
+    .tl-topbar__status .tl-chip {
+      padding-inline: var(--tl-space-1);
     }
   }

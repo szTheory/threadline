@@ -349,11 +349,30 @@ mix threadline.incident <transaction_id>
 
 ## Coverage and audit readiness
 
-The operator surface ships selected-schema audit readiness at `/audit/coverage` by wrapping `Threadline.Health.trigger_coverage/1`. Every LV in the surface also renders a small "uncovered count" pill in its header so operators notice public-schema drift from any screen.
+The operator surface ships selected-schema audit readiness at `/audit/coverage`. It reads `Threadline.Health.trigger_coverage/1` together with `Threadline.Health.trigger_findings/1`, and `mix threadline.verify_coverage` reports the same result. Each page in the surface also shows that result for one schema in its header.
 
 ### Selected schema readiness
 
-The Coverage page renders one **Selected schema readiness** verdict before table triage. The verdict names the active schema, last checked time, covered count, Needs capture count, and expected gaps excluded from readiness. A schema is not ready when any table is marked Needs capture. A schema is ready for tracked tables when all tracked rows are covered and only expected gaps remain.
+Each table in the selected schema has one state:
+
+| State | What it means | Row action |
+|-------|---------------|------------|
+| **Needs a fix** | A finding says changes are not recorded correctly: the trigger is disabled or fires only for replica sessions, records the wrong key, is duplicated, or shares its capture function with another table. A partition of such a table needs a fix too, and so does a partitioned table when one of its partitions has the trigger switched off or records each write twice. | None. Run `mix threadline.health.coverage` to see why. |
+| **Not covered** | The table has no Threadline trigger. | **Add capture** |
+| **Expected gap** | You chose not to record this table. It does not block Ready. | None |
+| **Covered** | An enabled trigger and no error finding. | **View activity** |
+
+An error finding wins over every other state, including Expected gap. Warnings never change a state. Threadline's own tables in the storage schema are not listed.
+
+The summary card counts the tables in each state and names the schema result:
+
+- **Ready**: no table is Needs a fix or Not covered.
+- **Not ready**: at least one table is.
+- **No tables found**: the schema has no tables to check. This is never Ready, and no card is shown.
+
+### Header result
+
+The header names the schema and its result, for example `public: Ready` or `public: Not ready (2 tables)`. The count is the Needs a fix and Not covered tables. The other results are `Couldn't check` and `No tables found`, and `Coverage not inspected` means no schema has been checked. The tooltip gives the check time in UTC. The header checks `public`; on the Coverage page it follows the selected schema.
 
 ### Schema selection
 
@@ -361,9 +380,11 @@ Use the native **Schema** select on `/audit/coverage` to switch schemas. The sel
 
     /audit/coverage?schema=tenant_42
 
-The schema is validated at the LV edge (regex + `pg_namespace` lookup). Invalid input renders a schema-not-found message, keeps the picker usable, and offers **Use public schema** instead of showing stale rows from another schema.
+Any existing non-system schema opens, including mixed-case, dotted and hyphenated names. The name is matched exactly and passed to PostgreSQL as a query parameter. The storage schema is not offered when it holds only Threadline's tables. An unknown name renders a schema-not-found message, keeps the picker usable, and offers **Use public schema** when `public` exists.
 
-### Refresh and stale data
+A schema or table name goes into a copyable command only when it is safe to paste into a shell (lowercase letters, digits and underscores, not starting with a digit). Otherwise the page names it in prose.
+
+### Refresh and Couldn't check
 
 The page polls every 30 seconds by default. Override globally:
 
@@ -371,15 +392,23 @@ The page polls every 30 seconds by default. Override globally:
 config :threadline, :coverage_poll_ms, 30_000
 ```
 
-Floor is `5_000` ms — below this the two `pg_*` queries become a noisy neighbor on busy schemas.
+Floor is `5_000` ms. The header runs the same coverage and findings queries as the page on each page load and poll, so a shorter interval makes them a noisy neighbor on busy schemas. Each run emits `[:threadline, :health, :checked]` and `[:threadline, :health, :findings_checked]`.
 
-Manual refresh re-fetches the selected schema. If refresh fails after a prior success, the page keeps the last known results and last checked time, then shows a stale warning so operators do not mistake old counts for a fresh pass.
+When a check fails, the page and header read **Couldn't check**, never Ready, and no error text is shown. With no earlier result for that schema, the page shows no counts or rows. After a failed refresh it keeps the last results for the same schema, marked with the time they were checked. Select **Refresh coverage** to try again.
+
+### Permissions
+
+Coverage is shown only to users `coverage_authorize_fn` permits, and it denies by default. Without it there is no header result, no Coverage data, no **Check coverage** link on Results, and the Timeline **Table** filter offers no suggestions and no message about tables that are not audited. Typing a table name still filters. With permission, Timeline suggests the `public` tables with an enabled capture trigger. A table that needs a fix is listed only while its trigger still records, so one with a disabled or replica-only trigger is not.
 
 ### Row actions and remediation
 
 Covered rows link to Timeline activity. Public-schema links omit `table_schema`; non-public links include `table_schema=NAME&table=TABLE`.
 
-Needs capture rows expose **Add capture** details with the generator command and follow-up verification. After applying trigger migrations, run:
+Not covered rows expose **Add capture** details with the generator command and follow-up verification.
+
+Capture on a partitioned table covers every partition, and a second trigger on a partition records its writes twice. So a Not covered partition offers no command; its row says to add capture to the partitioned table above it. When partitions already have their own capture, the parent's row shows no command to copy. It gives the command with the `DROP TRIGGER` statements to add to the same migration.
+
+After applying trigger migrations, run:
 
     mix threadline.verify_coverage
 
@@ -387,16 +416,14 @@ For non-public schemas, run:
 
     mix threadline.verify_coverage --schema=NAME
 
-Expected gaps are excluded from readiness and do not show Add capture.
-
 ### Multi-schema adopters
 
-The surface header badge always queries the `"public"` schema — multi-schema is
-opt-in on the Coverage page only.
+Outside the Coverage page, the header and Timeline suggestions always check the
+`"public"` schema. Other schemas are opt-in on the Coverage page.
 
 ### Marking expected-uncovered tables
 
-Adopters typically have bookkeeping tables that are not application data (Oban, application metrics, vendor add-ons). Declare them so the readiness verdict lists them as `Expected gap` rather than `Needs capture`:
+Adopters typically have bookkeeping tables that are not application data (Oban, application metrics, vendor add-ons). Declare them so the Coverage page lists them as `Expected gap` rather than `Not covered`:
 
 ```elixir
 config :threadline, :health,

@@ -217,7 +217,7 @@ Threadline emits **`:telemetry.execute/3`** events (no attached handler is requi
 
 **When it fires.** After `Threadline.Health.trigger_findings/1` returns from its catalog pass.
 
-**What to measure.** `errors` and `warnings` are aggregate counts of findings across every non-system schema `trigger_findings/1` scanned (or the schema(s) passed via `:schema`) — telemetry does not stream the individual findings, only the two counts. A non-zero `errors` count means at least one table has a `:pk_drift`, `:shared_capture_function`, `:duplicate_capture_trigger`, or `:capture_trigger_disabled` finding.
+**What to measure.** `errors` and `warnings` are aggregate counts of findings across every non-system schema `trigger_findings/1` scanned (or the schema(s) passed via `:schema`) — telemetry does not stream the individual findings, only the two counts. The operator surface also fires this event on each page load and coverage poll, with the counts for the schema it checked. A non-zero `errors` count means at least one table has a `:pk_drift`, `:shared_capture_function`, `:duplicate_capture_trigger`, or `:capture_trigger_disabled` finding.
 
 **Metadata.** Empty map (`%{}`).
 
@@ -248,9 +248,17 @@ See also: `Threadline.Telemetry` on HexDocs for copy-paste attach examples.
 
 Each tuple names a user table the catalog query sees in the requested schema. `{:covered, name}` means Threadline’s `threadline_audit_*` trigger was found on that relation; `{:uncovered, name}` means it was not; `{:expected_uncovered, name}` means the table is intentionally not audited (`schema_migrations` baseline plus adopter-configured `:expected_uncovered_tables`). The third tuple variant is **additive** — existing callsites that pattern-match only `{:covered, _}` / `{:uncovered, _}` keep working unchanged.
 
-**Schema scope.** Pass `:schema` to query a non-`public` schema (e.g. `Threadline.Health.trigger_coverage(repo: MyApp.Repo, schema: "tenant_42")`). The lib does **NOT** validate `:schema` against `pg_namespace` — programmatic callers are responsible for sanitizing or trusting their own input. Surfaces that take untrusted input (the Operator-Surface coverage LV and the Mix tasks) validate at the edge with a regex + `pg_namespace` lookup.
+**What "covered" means here.** `trigger_coverage/1` reports that an enabled Threadline trigger exists. It does not read the findings, so a covered table is not proof that changes are recorded correctly: check `trigger_findings/1`. The Coverage page and `mix threadline.verify_coverage` combine the two, and read such a table as needing a fix.
 
-**Audit catalog tables.** `audit_transactions`, `audit_changes`, and `audit_actions` are **excluded** from the per-table list — they are not expected to carry capture triggers (CAP-10 / `Threadline.Health` `@moduledoc`). Do not expect them in `Health` output.
+**Schema scope.** Pass `:schema` to query a non-`public` schema (e.g. `Threadline.Health.trigger_coverage(repo: MyApp.Repo, schema: "tenant_42")`). The lib does **NOT** validate `:schema` against `pg_namespace` — programmatic callers are responsible for sanitizing or trusting their own input. Surfaces that take untrusted input (the Operator-Surface coverage LV and the Mix tasks) look the exact name up in `pg_namespace` with a query parameter, and refuse system schemas.
+
+**Threadline's own tables.** `audit_transactions`, `audit_changes`, `audit_actions`, `threadline_export_jobs`, `threadline_retention_runs`, `threadline_evidence_records` and `threadline_saved_views` are **excluded** from the per-table list in the configured storage schema only — they are not expected to carry capture triggers (CAP-10 / `Threadline.Health` `@moduledoc`). A host table with one of those names in another schema is listed.
+
+**Partitions.** PostgreSQL copies a partitioned table's trigger onto each partition, and `trigger_findings/1` reports only the parent. The Coverage page and `mix threadline.verify_coverage` give each partition its parent's error findings, so a partition of a faulty parent needs a fix too.
+
+A partition needs no capture of its own. One that has its own trigger beside the inherited copy, because both were generated or because an audited table was attached as a partition, records every write twice. `trigger_findings/1` reports `:duplicate_capture_trigger` on it, with a `DROP TRIGGER` for the partition's own trigger (PostgreSQL does not drop the inherited copy on its own), and every partitioned table above it needs a fix too. Do not generate capture for that partition again.
+
+A partition's copy of the trigger can also be disabled, or made replica-only, on its own (`ALTER TABLE <partition> DISABLE TRIGGER ...`). Writes to that partition are then lost, including writes made through the parent. `trigger_findings/1` reports `:capture_trigger_disabled` on the partition, and every partitioned table above it needs a fix too.
 
 **Trigger findings.** `Threadline.Health.trigger_findings/1` takes `repo:` (required) and an optional `:schema` (string or list); with `:schema` omitted it checks **every non-system schema**, unlike `trigger_coverage/1`'s `"public"` default — this is deliberate, because shapes such as same-named tables in two schemas or a per-table function shared across schemas cannot be seen one schema at a time. It returns a list of `%Threadline.Health.Finding{}` structs, sorted by `{schema, table, code}`, catalog-only (safe through PgBouncer transaction pooling and for a role with no table grants):
 
@@ -259,11 +267,11 @@ Each tuple names a user table the catalog query sees in the requested schema. `{
 | `:legacy_trigger_no_pk_args` | warning | The trigger was installed before primary keys were recorded and still keys implicitly on `id`. | `mix threadline.gen.triggers --tables <schema.table>`, then `mix ecto.migrate`. |
 | `:pk_drift` | error | The trigger's recorded key set no longer matches the table's actual (or configured) primary key. | Add or fix the `primary_key:` override or qualifying index as the message describes, then `mix threadline.gen.triggers --tables <schema.table>`. |
 | `:shared_capture_function` | error | A per-table capture function is referenced by triggers on more than one table. | `mix threadline.gen.triggers --tables a,b` — regenerate every affected table together, never one at a time. |
-| `:duplicate_capture_trigger` | error | More than one Threadline trigger is installed on the same table. | `DROP TRIGGER "<extra>" ON "<schema>"."<table>";`, then `mix threadline.gen.triggers --tables <schema.table>`. |
+| `:duplicate_capture_trigger` | error | More than one Threadline trigger is installed on the same table. | `DROP TRIGGER "<extra>" ON "<schema>"."<table>";`, then `mix threadline.gen.triggers --tables <schema.table>`. On a partition with an inherited trigger, only the `DROP TRIGGER`. |
 | `:capture_trigger_disabled` | error | The trigger is disabled (`'D'`) or fires only for replica sessions (`'R'`); writes are not being captured. | `ALTER TABLE "<schema>"."<table>" ENABLE TRIGGER "<name>";` (or `ENABLE ALWAYS TRIGGER` for `'R'`). |
 | `:unresolved_legacy_keys` | warning | Audit rows were captured before the table's trigger was regenerated and still carry an unresolved primary key; `row_history/3` cannot find them by key. | Run the backfill in [Upgrading to 0.11.0, Step 6](upgrading-to-0.11.md#step-6-optional-backfill-unresolved-primary-keys). |
 
-A disabled or replica-only trigger is also no longer counted as covered by `trigger_coverage/1` (see the Breaking changes entry in the CHANGELOG) — the two checks agree on what "captured" means. `mix threadline.verify_coverage` fails the gate on an `:error`-severity finding for a table in its `expected_tables` list; error findings for unlisted tables print under a "not gated" heading without failing, and warnings never fail the gate.
+A disabled or replica-only trigger is also no longer counted as covered by `trigger_coverage/1` (see the Breaking changes entry in the CHANGELOG). The other error findings do not change what `trigger_coverage/1` returns. `mix threadline.verify_coverage` fails the gate on an `:error`-severity finding for a table in its `expected_tables` list; error findings for unlisted tables print under a "not gated" heading without failing, and warnings never fail the gate.
 
 `:unresolved_legacy_keys` comes from a separate, public function, `Threadline.Health.legacy_key_findings/1`, which scans `audit_changes` rows (bounded and capped) and is not part of the catalog-only `trigger_findings/1` above; `mix threadline.verify_coverage` never calls it.
 
@@ -271,7 +279,19 @@ A disabled or replica-only trigger is also no longer counted as covered by `trig
 
 **`mix threadline.policy.show`.** Viewer-only parity for redaction drift: prints one summary line, one aligned `TABLE / STATUS / CONFIG / DEPLOYED / HINT` table, and detail blocks only for actionable rows. `--json` emits additive top-level counts plus `tables`, with stable status values `config_matches_deployed`, `drift_detected`, and `could_not_introspect`. `mix threadline.policy.show --schema=NAME` selects the audited host schema; `--schema=NAME` selects the audited host schema and not Threadline storage. For example, `mix threadline.policy.show --schema=support` inspects redaction drift for host tables in `support` and does not change Threadline's storage schema. `/audit/policy/redaction` is the LiveView companion for Phoenix adopters; both surfaces use the same rerun guidance and never show sample values.
 
-**`mix threadline.verify_coverage`.** Hosts configure `config :threadline, :verify_coverage, expected_tables: [...]` with the audited tables CI must protect. The task calls `Threadline.Health.trigger_coverage/1`, then `Threadline.Verify.CoveragePolicy.violations/2`, which applies **intersection semantics:** only names in `expected_tables` can fail the Mix task. A `{:uncovered, table}` tuple for a table **not** listed in `expected_tables` is informative output, not a Mix failure by itself. `{:expected_uncovered, _}` tuples are treated as covered-equivalent for the CI gate. It also supports a `--schema=NAME` flag with the same edge-validation contract as the new Mix task; default behavior is unchanged. It now also calls `Threadline.Health.trigger_findings/1` and fails on any `:error`-severity finding for a table in `expected_tables` — see **Trigger findings** above.
+**`mix threadline.verify_coverage`.** Hosts configure `config :threadline, :verify_coverage, expected_tables: [...]` with the audited tables CI must protect. Each listed table prints one status:
+
+| Status | Meaning | Fails the task |
+|--------|---------|----------------|
+| `covered` | Enabled trigger and no error finding. | No |
+| `needs_fix` | An error finding for the table or for a partitioned table above it, or a partition below it whose copy of the trigger is switched off. The finding can name that other table; a `note:` line says so. | Yes |
+| `uncovered` | No capture trigger. | Yes |
+| `expected` | No capture trigger, and the table is also an expected gap. The task prints a note because the two config keys contradict each other. | No |
+| `missing` | The schema has no table with that name. | Yes |
+
+The `summary:` line counts only `covered` tables. A `result:` line then gives the result for the whole schema, the same one the Coverage page shows: `Ready`, `Not ready` or `No tables found`, with the number of tables in each state.
+
+The task applies **intersection semantics**: it exits 1 only when a table in `expected_tables` is `missing`, `uncovered` or `needs_fix`, or when the schema cannot be checked. Unlisted tables never fail it. When the result is `Not ready` but the task passes, it names those tables as not gated. `--schema=NAME` accepts any existing non-system schema, matched exactly; the default is `public`.
 
 **Telemetry link.** When you need how those aggregate counts surface in metrics, see the [`[:threadline, :health, :checked]`](#threadline-health-checked) subsection under [`## Telemetry (operator reference)`](#telemetry-operator-reference).
 

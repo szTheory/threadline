@@ -42,10 +42,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.BadgeStory do
     [
       {:info, "Audit cleanup in progress", Presentation.status_label(:running)},
       {:warning, "Deployed redaction policy unavailable", "Could not inspect"},
-      {:danger, "Table missing audit capture", Presentation.status_label(:uncovered)},
+      {:danger, "Table that is not covered", "Not covered"},
       {:success, "Audit cleanup completed", Presentation.status_label(:completed)},
       {:accent, "Correlation label", "Correlated"},
-      {:muted, "Coverage summary", "public: 3 audited"}
+      {:muted, "Coverage summary", "public: Ready"}
     ]
     |> Enum.map(fn {variant, description, label} ->
       %Variation{

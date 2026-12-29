@@ -1,39 +1,42 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.57
-milestone_name: Evidence review
-status: Landed on main
-stopped_at: "2026-12-21. PR #113 squash-merged to main (8e94d9b2) with a BREAKING CHANGE footer raising the support floor to Elixir 1.17 / OTP 27; origin/main CI green. release-please opened PR #114 (2.0.0), not merged. Next milestone: v1.58 Operator catalog consistency."
-last_updated: "2026-12-21T02:50:00.000Z"
-last_activity: 2026-12-21
-last_activity_desc: v1.57 landed on main; browser lane green after clearing the stale-spec backlog; support floor raised
-state_head: b5724ea26fd6ae520cd25e39dc048e624f6b95e5
+milestone: v1.58
+milestone_name: Full operator coverage
+current_phase: 272
+current_phase_name: Coverage Gaps Lead to Their Fix
+status: planning
+stopped_at: Phase 271 complete, ready to plan Phase 272
+last_updated: "2026-12-29T17:43:16.825Z"
+last_activity: 2026-12-29
+last_activity_desc: Phase 271 complete, transitioned to Phase 272
+state_head: b1cfa7bec34132758545af580bb8c78446f5046b
 progress:
-  total_phases: 1
+  total_phases: 7
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_plans: 4
+  completed_plans: 4
+  percent: 14
 closeout_type: override_closeout
-current_phase: null
-current_phase_name: null
 ---
 
 # Project State: Threadline
 
 ## Project Reference
 
-See [PROJECT](PROJECT.md), the archived [v1.57 requirements](milestones/v1.57-REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The [v1.57 audit](milestones/v1.57-MILESTONE-AUDIT.md) retains closeout findings and proof limits.
+See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The [v1.57 audit](milestones/v1.57-MILESTONE-AUDIT.md) retains closeout findings and proof limits.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.57 is landed and green on main. Next milestone recommended in MILESTONE-ARC: operator catalog consistency sweep, then Coverage readiness. Release PR #114 (2.0.0) awaits the maintainer.
+**Current focus:** v1.58 Full operator coverage (Phases 271–277). Start with Phase 271, Coverage verdict correctness. 2.0.0 is released.
 
 ## Current Position
 
-Phase: Milestone v1.57 complete
-Plan: —
-Status: Design review handoff complete; no next milestone selected
-Last activity: 2026-12-19 — Design review learnings extracted; pre-emptive UI review checklist added
+Phase: 272 of 277 (Coverage Gaps Lead to Their Fix)
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-29 — Phase 271 complete, transitioned to Phase 272
+
+Progress: [█░░░░░░░░░] 14%
+
 
 ## Performance Metrics
 
@@ -49,11 +52,17 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 266 P03 | not fully measured; at least 34m from first preserved commit | 2 tasks | 8 files |
 | Phase 267 P01 | 112m | 3 tasks | 10 files |
 | Phase 268 P01 | not measured | 3 tasks | 6 files |
+| Phase 271 P01 | 24min | 3 tasks | 34 files |
+| Phase 271 P02 | 25min | 2 tasks | 10 files |
+| Phase 271 P03 | 20min | 2 tasks | 9 files |
+| Phase 271 P04 | 160min | 3 tasks | 29 files |
 
 ## Accumulated Context
 
 ### Decisions
 
+- [v1.58 roadmap, 2026-12-29]: Coverage verdict bugs land first (271), then the Coverage fix path (272). The omission test with a named pending-gap list (CAT-01) and the both-themes 390px story check (CAT-05) land in 273, before the catalog phases that close those gaps (274–276). Walkthroughs close the milestone (277).
+- [v1.58 delivery]: The maintainer asked for an autonomous run that follows recommendations at each step, with feedback at the end. Own green, reviewed PRs merge under the standing grant. No Hex publish without the maintainer.
 - [Phase 269]: Scope the correction to the Redaction inspection parser and database-free presenter regressions using generated trigger definitions. Preserve actual drift and unreadable results. Keep Evidence review on the rolling UI roadmap and the CLI/API proposal dormant.
 - [Phase 267]: Keep EXP-05, STORY-04, STORY-05, TRACE-02, and VERIFY-02 together as one complete Export presentation/catalog capability. Use current production renderers and deterministic fixtures, the existing Storybook rendering owner, and the omission-sensitive source/catalog owner. Run affected mounted Export checks only when production-visible changes need them. Fresh proof belongs to v1.55 and does not refresh archived verdicts.
 - [Phase 268]: Until background jobs persist a host-verifiable scope and workers reapply scope predicates, scoped sessions fail closed for background history and downloads; unscoped actor-owned jobs and scoped synchronous exports retain their existing contract.
@@ -77,6 +86,12 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 266]: Curate user-facing domain terms and canonical operator jobs, authorized actors, flows, states, fixtures, and proof in place. Use the existing journey inventory as the catalog source, promote only source-supported high-signal terms to GLOSSARY.md, and apply the first-time comprehension review before later screens are presented. See [operator-language-and-journey-curation.md](conventions/operator-language-and-journey-curation.md).
 - [Phase 266]: Keep the routine healthy Redaction view quiet: no success alert or repeated matching heading/count. Show issue states first and the configured rules directly; qualify each table name with its audited-table schema. Keep a live schema selector only when multiple choices exist, and do not create a general schema inventory without a source-supported operator job.
 - [Phase 266]: Do not equate a LiveView WebSocket with live database refresh. This route queries on entry, schema change, and explicit recheck; it has no polling or PubSub subscription. Omit “Last checked” because it does not change the operator's decision and could suggest automatic freshness.
+- [Phase 271]: One hidden Verdict owns per-table state and schema status; page, header and verify_coverage read it, and a failed inspection is never a status. verify_coverage still exits 1 only for listed tables or a failed inspection.
+- [Phase 271]: Coverage opens any existing non-system schema by exact lookup; every SQL or DDL path keeps the identifier rule
+- [Phase 271]: A set snapshot error means Couldn't check on page and header, whatever older data it holds
+- [Phase 271]: Every surface reads the permitted coverage snapshot at render time; a denied, failed or stale check names no table and claims nothing
+- [Phase 271]: Row history on a transaction is a patch link; href beside phx-click JS.patch also reloaded the page
+- [Phase 271]: Below 360px the header narrows the brand lockup to 104px so the approved coverage result stays on one row
 
 ### Pending Todos
 
@@ -86,6 +101,8 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 
 ### Blockers and Concerns
 
+- [v1.58, Phase 276]: CAT-04 names Home, but `StartLive` renders nothing and redirects `/` to Timeline. The roadmap treats Home as a stated exemption; confirm the wording with the maintainer at the end-of-milestone review.
+- [v1.58, Phase 271]: If correcting the verdict changes `mix threadline.verify_coverage` results or exit status for adopters, record the compatibility effect in `## Unreleased` and weigh semver during discuss.
 - During Phase 268 source research, a read-only agent accidentally invoked bare `pg_isready`, which defaults to the forbidden shared port 5432. The agent reported this was readiness-only; it ran no SQL queries or mutations. No further database probes are authorized. Preserve the existing 5432 stop; any later task checks must use the existing task-owned port 5433 only.
 - Do not probe or use shared PostgreSQL port 5432. A historical Phase 259 migration reached it with unknown effects; a later readiness probe made no mutation. Neither event authorizes inspection, rollback, or reuse. Use only the existing isolated task-owned database on port 5433 for database checks.
 - Keep the current PhoenixStorybook server on port 4100 and isolated Postgres service on port 5433 running; do not stop or duplicate the preview while continuing this work.
@@ -123,21 +140,20 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-09T19:00:39.807Z
+Last session: 2026-12-29T15:46:55.148Z
 
-Stopped at: Resumed 2026-12-09. Storybook restored on port 4100. Evidence first-review feedback is open (see MILESTONE-ARC.md); label and copy change uncommitted. Awaiting further maintainer feedback.
+Stopped at: Phase 271 complete, ready to plan Phase 272
 
-Resume from the [milestone assessment](threads/2026-12-07-milestone-next-step-v1.57-assessment.md),
-[selection note](research/2026-12-07-evidence-review-milestone-selection.md),
-and [primary-source research](research/2026-12-07-evidence-review-primary-sources.md).
+Resume file: None
+
+Release 2.0.0 is published; no release is pending.
 
 ## Next Actor
 
-The maintainer reviews the live PhoenixStorybook Evidence stories and gives
-design feedback. After that feedback is captured, the GSD orchestrator re-ranks
-the rolling UI candidates; no next milestone is preselected. Preserve the
-existing post-archive UI, catalog, test, and planning edits, safety stops, and
-preview/database protections.
+The GSD orchestrator runs v1.58 autonomously from Phase 271. The maintainer
+reviews at the end of the milestone. Preserve the existing post-archive UI,
+catalog, test, and planning edits, safety stops, and preview/database
+protections.
 
 ### Scope Limits and Carry-forwards
 
@@ -158,6 +174,5 @@ preview/database protections.
 
 ## Operator Next Steps
 
-- Review the live PhoenixStorybook Evidence stories using the routes handed off in chat.
-- After design feedback is captured, re-rank candidates before starting `$gsd-new-milestone`.
-- No next milestone is selected; no user action beyond the design review is needed before that ranking.
+- Run `/gsd-autonomous` (or `/gsd-discuss-phase 271`) to begin v1.58.
+- Maintainer feedback comes at the end of the milestone; no action is needed before then.

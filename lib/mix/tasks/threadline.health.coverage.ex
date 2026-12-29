@@ -5,6 +5,9 @@ defmodule Mix.Tasks.Threadline.Health.Coverage do
   Shows trigger coverage as reported by `Threadline.Health.trigger_coverage/1`,
   with a three-section table (default) or JSON output (`--json`).
 
+  "Covered" here means an enabled capture trigger exists; the `FINDINGS` section
+  says whether that table records correctly.
+
   Viewer by default (exits 0); `--strict` turns `:error`-severity findings into exit 1.
   Uncovered tables never fail `--strict`; use `mix threadline.verify_coverage` for the positive-list gate.
 
@@ -51,10 +54,10 @@ defmodule Mix.Tasks.Threadline.Health.Coverage do
   A malformed `config :threadline, :trigger_capture` stops the task with
   `Mix.raise/1` before any findings are checked.
 
-  `--schema=NAME` validates NAME at the edge (regex + `pg_namespace` lookup)
-  and raises with `Mix.raise/1` on bad input. NAME must match
-  `~r/\\A[a-z_][a-z0-9_]{0,62}\\z/` (PostgreSQL identifier, conservative subset)
-  AND exist in `pg_namespace`. Default `"public"`.
+  `--schema=NAME` opens any existing non-system schema, matched exactly (no case
+  folding) and bound as a query parameter. Any other value, including one
+  longer than 63 bytes, raises with `Mix.raise/1` as not found. Default
+  `"public"`.
 
   An unknown or invalid switch (for example `--stict`, `--jsn`, or `--schema`
   with no value), or any stray positional argument (for example a dropped
@@ -73,11 +76,12 @@ defmodule Mix.Tasks.Threadline.Health.Coverage do
 
   A schema is reportable when it is not `information_schema`, not a `pg_%`
   system schema, and not itself a member of a PostgreSQL extension (for
-  example a schema attached with `ALTER EXTENSION ... ADD SCHEMA`) — the
-  storage schema stays included. A schema with zero reportable tables and
-  zero findings is omitted from the output entirely; a schema is still
-  reported if it has findings but no reportable tables, so a finding never
-  disappears.
+  example a schema attached with `ALTER EXTENSION ... ADD SCHEMA`).
+  Threadline's own tables in the storage schema are not reportable tables, so
+  a dedicated storage schema appears only if it has findings. A schema with
+  zero reportable tables and zero findings is omitted from the output
+  entirely; a schema is still reported if it has findings but no reportable
+  tables, so a finding never disappears.
 
   Default (table) output gains a leading `SCHEMA` column on the main table,
   then a per-schema rollup (`SCHEMA COVERED UNCOVERED EXPECTED FINDINGS`),
@@ -277,14 +281,7 @@ defmodule Mix.Tasks.Threadline.Health.Coverage do
         :ok
 
       {:error, _message} ->
-        if schema =~ ~r/\A[a-z_][a-z0-9_]{0,62}\z/ do
-          Mix.raise("threadline.health.coverage: schema #{inspect(schema)} not found.")
-        else
-          Mix.raise(
-            "threadline.health.coverage: schema #{inspect(schema)} is not a valid PostgreSQL identifier. " <>
-              "Expected lowercase letters, digits, and underscores starting with a letter or underscore (max 63 chars)."
-          )
-        end
+        Mix.raise("threadline.health.coverage: schema #{inspect(schema)} not found.")
     end
   end
 

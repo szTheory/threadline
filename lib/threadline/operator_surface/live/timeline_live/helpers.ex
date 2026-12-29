@@ -574,6 +574,29 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp invalid_filter_target(_message), do: "named"
 
+    # Table suggestions and the unknown-table message read only the permitted
+    # coverage snapshot, which lists `public`. A denied, failed or stale check
+    # names no table and claims nothing. Audited means a trigger is recording:
+    # a table that needs a fix counts only if its trigger still fires.
+    @doc false
+    def audited_tables(snapshot) do
+      if coverage_known?(snapshot),
+        do: for(%{coverage: :covered, table: table} <- snapshot.entries, do: table),
+        else: []
+    end
+
+    @doc false
+    def unknown_table?(filters, snapshot) do
+      table = Keyword.get(filters, :table)
+
+      not is_nil(table) and coverage_known?(snapshot) and
+        Keyword.get(filters, :table_schema) in [nil, "public"] and
+        table not in audited_tables(snapshot)
+    end
+
+    defp coverage_known?(%{schema: "public", error: nil, last_checked_at: %DateTime{}}), do: true
+    defp coverage_known?(_snapshot), do: false
+
     @doc false
     def unknown_table_message(table, audited_tables) do
       table_name =
@@ -585,8 +608,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           value -> value
         end
 
+      # Only `public` was checked, and a blank Table schema queries every one.
       base =
-        "Table filter `#{table_name}` is not audited. Select an audited table or clear the table filter."
+        "No audited table named `#{table_name}` in the public schema. Select an audited table or clear the table filter."
 
       case audited_tables do
         [] -> base

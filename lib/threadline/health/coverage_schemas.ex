@@ -2,13 +2,16 @@ defmodule Threadline.Health.CoverageSchemas do
   @moduledoc false
 
   alias Ecto.Adapters.SQL
+  alias Threadline.StorageSchema
 
-  @schema_regex ~r/\A[a-z_][a-z0-9_]{0,62}\z/
+  # PostgreSQL's limit for a name, in bytes. It truncates a longer value, which
+  # could then match a different schema.
+  @max_name_bytes 63
 
   @doc """
   Validates a PostgreSQL schema name for user-facing coverage surfaces.
 
-  Names must be conservative lowercase identifiers and must exist in `pg_namespace`.
+  See `validate/2`.
   """
   @spec validate!(module(), String.t()) :: String.t()
   def validate!(repo, schema) when is_binary(schema) do
@@ -18,23 +21,57 @@ defmodule Threadline.Health.CoverageSchemas do
     end
   end
 
-  @doc false
+  @doc """
+  Accepts any existing non-system schema, looked up by its exact name.
+
+  The name reaches SQL only as a bind parameter, so there is no identifier
+  rule here. A caller that writes the name into SQL or DDL must also apply
+  `Threadline.StorageSchema.validate_identifier!/2`.
+  """
   @spec validate(module(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
   def validate(repo, schema) when is_binary(schema) do
-    if schema =~ @schema_regex do
-      sql = "SELECT 1 FROM pg_namespace WHERE nspname = $1 LIMIT 1"
-
-      case SQL.query!(repo, sql, [schema]) do
-        %{rows: []} -> {:error, "Schema #{schema} was not found."}
-        %{rows: _} -> {:ok, schema}
-      end
-    else
-      {:error, "Schema #{schema} was not found."}
+    cond do
+      not storable_name?(schema) -> not_found(schema)
+      exists?(repo, schema) -> {:ok, schema}
+      true -> not_found(schema)
     end
   end
 
   @doc """
+  Whether a rejected value is short and printable enough to show back.
+  """
+  @spec displayable?(String.t()) :: boolean()
+  def displayable?(schema),
+    do: byte_size(schema) <= @max_name_bytes and String.printable?(schema)
+
+  defp storable_name?(schema) do
+    byte_size(schema) <= @max_name_bytes and String.valid?(schema) and
+      not String.contains?(schema, <<0>>)
+  end
+
+  defp not_found(schema) do
+    if displayable?(schema),
+      do: {:error, "Schema #{schema} was not found."},
+      else: {:error, "That schema was not found."}
+  end
+
+  defp exists?(repo, schema) do
+    sql = """
+    SELECT 1 FROM pg_namespace
+    WHERE nspname = $1
+      AND nspname <> 'information_schema'
+      AND nspname NOT LIKE 'pg\\_%' ESCAPE '\\'
+    LIMIT 1
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [schema])
+    rows != []
+  end
+
+  @doc """
   Lists non-system schemas that contain ordinary tables.
+
+  The storage schema is left out when its only tables are Threadline's own.
   """
   @spec available(module()) :: [String.t()]
   def available(repo) do
@@ -47,7 +84,19 @@ defmodule Threadline.Health.CoverageSchemas do
     """
 
     %{rows: rows} = SQL.query!(repo, sql, [])
-    List.flatten(rows)
+    schemas = List.flatten(rows)
+    storage = StorageSchema.get()
+
+    if storage in schemas and only_owned_tables?(repo, storage),
+      do: List.delete(schemas, storage),
+      else: schemas
+  end
+
+  defp only_owned_tables?(repo, schema) do
+    sql = "SELECT tablename FROM pg_tables WHERE schemaname = $1"
+
+    %{rows: rows} = SQL.query!(repo, sql, [schema])
+    Enum.all?(rows, fn [table] -> StorageSchema.owned_table?(schema, table) end)
   end
 
   @doc """

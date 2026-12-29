@@ -64,6 +64,38 @@ defmodule Threadline.HealthTest do
                {:error, "Schema nonexistent_schema_xyz_definitely_not_present was not found."}
     end
 
+    test "looks an existing schema up by its exact name, without case folding" do
+      for schema <- ["HealthMixed", "health.dotted", ~s(health";quoted)] do
+        quoted = quoted_schema(schema)
+        SQL.query!(@repo, "DROP SCHEMA IF EXISTS #{quoted} CASCADE", [])
+        SQL.query!(@repo, "CREATE SCHEMA #{quoted}", [])
+        on_exit(fn -> SQL.query!(@repo, "DROP SCHEMA IF EXISTS #{quoted} CASCADE", []) end)
+
+        assert CoverageSchemas.validate(@repo, schema) == {:ok, schema}
+      end
+
+      assert CoverageSchemas.validate(@repo, "healthmixed") ==
+               {:error, "Schema healthmixed was not found."}
+
+      assert CoverageSchemas.validate(@repo, "HealthMixed ") ==
+               {:error, "Schema HealthMixed  was not found."}
+    end
+
+    test "does not open a system schema" do
+      for schema <- ["pg_catalog", "pg_toast", "information_schema"] do
+        assert CoverageSchemas.validate(@repo, schema) ==
+                 {:error, "Schema #{schema} was not found."}
+      end
+    end
+
+    test "rejects a value PostgreSQL cannot hold as a name before querying" do
+      # NoRepo does not exist, so any query would raise.
+      for value <- [String.duplicate("a", 64), "public" <> <<0>>, <<"public", 0xFF>>] do
+        assert CoverageSchemas.validate(NoRepo, value) ==
+                 {:error, "That schema was not found."}
+      end
+    end
+
     test "lists non-system schemas with ordinary tables" do
       schemas = CoverageSchemas.available(@repo)
 
@@ -71,7 +103,17 @@ defmodule Threadline.HealthTest do
       refute "information_schema" in schemas
       refute Enum.any?(schemas, &String.starts_with?(&1, "pg_"))
     end
+
+    test "omits a schema whose only tables are Threadline's own" do
+      storage = Threadline.StorageSchema.get()
+      assert storage != "public"
+
+      refute storage in CoverageSchemas.available(@repo)
+      assert CoverageSchemas.validate(@repo, storage) == {:ok, storage}
+    end
   end
+
+  defp quoted_schema(schema), do: ~s(") <> String.replace(schema, ~s("), ~s("")) <> ~s(")
 
   describe "trigger_coverage/1 — Phase 66 three-bucket policy (D-32, D-32a, D-32b, D-32c)" do
     setup do
@@ -212,10 +254,11 @@ defmodule Threadline.HealthTest do
     end
   end
 
-  describe "classify/3 — extracted per-table classifier (HLTH-02)" do
-    test "audit tables are rejected regardless of covered/expected status" do
+  describe "classify/4 — extracted per-table classifier (HLTH-02)" do
+    test "storage tables are rejected regardless of covered/expected status" do
       result =
         Threadline.Health.classify(
+          Threadline.StorageSchema.get(),
           ["audit_transactions", "audit_changes", "audit_actions", "users"],
           ["audit_transactions", "users"],
           ["audit_changes"]
@@ -224,23 +267,30 @@ defmodule Threadline.HealthTest do
       assert result == [{:covered, "users"}]
     end
 
+    test "the same names in another schema are host tables" do
+      result = Threadline.Health.classify("host_app", ["audit_actions"], [], [])
+      assert result == [{:uncovered, "audit_actions"}]
+    end
+
     test "covered beats expected_uncovered when a table is in both sets" do
-      result = Threadline.Health.classify(["users"], ["users"], ["users"])
+      result = Threadline.Health.classify("public", ["users"], ["users"], ["users"])
       assert result == [{:covered, "users"}]
     end
 
     test "expected_uncovered beats uncovered when a table is only in the expected set" do
-      result = Threadline.Health.classify(["schema_migrations"], [], ["schema_migrations"])
+      result =
+        Threadline.Health.classify("public", ["schema_migrations"], [], ["schema_migrations"])
+
       assert result == [{:expected_uncovered, "schema_migrations"}]
     end
 
     test "a table in neither set is uncovered" do
-      result = Threadline.Health.classify(["orphan"], [], [])
+      result = Threadline.Health.classify("public", ["orphan"], [], [])
       assert result == [{:uncovered, "orphan"}]
     end
   end
 
-  describe "trigger_coverage/1 result for public is unchanged after the classify/3 extraction" do
+  describe "trigger_coverage/1 result for public is unchanged after the classify/4 extraction" do
     test "matches the pre-extraction three-bucket result" do
       result = Threadline.Health.trigger_coverage(repo: @repo, schema: "public")
 

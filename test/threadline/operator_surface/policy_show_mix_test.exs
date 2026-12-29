@@ -263,10 +263,26 @@ defmodule Threadline.OperatorSurface.PolicyShowMixTest do
       Mix.Task.reenable("threadline.policy.show")
 
       assert_raise Mix.Error,
-                   ~r/threadline\.policy\.show: schema "Public" is not a valid PostgreSQL identifier/,
+                   ~r/threadline\.policy\.show: schema "bad-schema" is not a valid PostgreSQL identifier/,
                    fn ->
-                     Show.run(["--schema=Public"])
+                     Show.run(["--schema=bad-schema"])
                    end
+    end
+
+    test "--schema accepts a mixed-case schema and reports an unknown one as not found" do
+      Repo.query!(~s(DROP SCHEMA IF EXISTS "ShowMixed" CASCADE))
+      Repo.query!(~s(CREATE SCHEMA "ShowMixed"))
+      on_exit(fn -> Repo.query!(~s(DROP SCHEMA IF EXISTS "ShowMixed" CASCADE)) end)
+
+      Mix.Task.reenable("threadline.policy.show")
+      output = capture_io(fn -> Show.run(["--schema=ShowMixed", "--json"]) end)
+      assert Jason.decode!(output)["schema"] == "ShowMixed"
+
+      Mix.Task.reenable("threadline.policy.show")
+
+      assert_raise Mix.Error,
+                   ~r/threadline\.policy\.show: schema "Public" not found\./,
+                   fn -> Show.run(["--schema=Public"]) end
     end
   end
 

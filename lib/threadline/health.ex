@@ -4,7 +4,8 @@ defmodule Threadline.Health do
 
   `trigger_findings/1` and `legacy_key_findings/1` return health findings,
   while `trigger_coverage/1` lists covered, uncovered, and expected-uncovered
-  user tables.
+  user tables. Threadline's own tables in the configured storage schema are not
+  user tables and are left out.
 
   Queries the PostgreSQL system catalog to verify trigger installation status
   for all user tables.
@@ -31,7 +32,8 @@ defmodule Threadline.Health do
   """
 
   alias Ecto.Adapters.SQL
-  alias Threadline.Health.{CoverageSchemas, LegacyKeyFindings, TriggerFindings}
+  alias Threadline.Health.{CoverageSchemas, ExpectedGaps, LegacyKeyFindings, TriggerFindings}
+  alias Threadline.StorageSchema
 
   @typedoc "A status assigned to a host table by trigger coverage."
   @type coverage_status :: :covered | :uncovered | :expected_uncovered
@@ -54,7 +56,6 @@ defmodule Threadline.Health do
   @typedoc "An option accepted by `trigger_coverage/1`."
   @type trigger_coverage_opt :: Threadline.repo_opt() | {:schema, String.t()}
 
-  @audit_tables ~w(audit_transactions audit_changes audit_actions)
   @expected_uncovered_baseline ~w(schema_migrations)
 
   @doc """
@@ -132,8 +133,14 @@ defmodule Threadline.Health do
   @doc """
   Returns trigger coverage entries for user tables in a schema, defaulting to `"public"`.
 
-  Audit tables (`audit_transactions`, `audit_changes`, `audit_actions`) are
-  excluded from the result — they are not expected to have triggers (CAP-10).
+  "Covered" means an enabled Threadline trigger exists on the table, not that
+  recording is correct: a covered table can still have a drifted key or a
+  duplicate or shared trigger. Check `trigger_findings/1` for those.
+
+  Threadline's own seven tables (`audit_transactions`, `audit_changes`,
+  `audit_actions` and the four `threadline_*` tables) are left out of the
+  configured storage schema only; they are not expected to have triggers. A
+  host table with the same name in another schema is listed.
 
   A third tuple variant `{:expected_uncovered, name}` is supported for
   bookkeeping tables that are intentionally not audited (e.g. `schema_migrations`).
@@ -171,9 +178,9 @@ defmodule Threadline.Health do
 
     all_tables = fetch_all_user_tables(repo, schema)
     covered_tables = repo |> fetch_threadline_covered_tables([schema]) |> Enum.map(&elem(&1, 1))
-    expected_uncovered = compute_expected_uncovered()
+    expected_uncovered = ExpectedGaps.with_config(@expected_uncovered_baseline)
 
-    result = classify(all_tables, covered_tables, expected_uncovered)
+    result = classify(schema, all_tables, covered_tables, expected_uncovered)
 
     covered_count = Enum.count(result, &match?({:covered, _}, &1))
     uncovered_count = Enum.count(result, &match?({:uncovered, _}, &1))
@@ -189,14 +196,14 @@ defmodule Threadline.Health do
   end
 
   @doc false
-  @spec classify([String.t()], [String.t()], [String.t()]) ::
+  @spec classify(String.t(), [String.t()], [String.t()], [String.t()]) ::
           [{:covered | :uncovered | :expected_uncovered, String.t()}]
-  def classify(all_tables, covered_tables, expected_uncovered) do
+  def classify(schema, all_tables, covered_tables, expected_uncovered) do
     covered_set = MapSet.new(covered_tables)
     expected_set = MapSet.new(expected_uncovered)
 
     all_tables
-    |> Enum.reject(&(&1 in @audit_tables))
+    |> Enum.reject(&StorageSchema.owned_table?(schema, &1))
     |> Enum.map(fn table ->
       cond do
         MapSet.member?(covered_set, table) -> {:covered, table}
@@ -214,7 +221,7 @@ defmodule Threadline.Health do
   # Runs exactly two catalog queries total (one for tables via
   # Threadline.Health.CoverageSchemas.all_tables/1, one for covering
   # triggers), never a per-schema loop, and classifies every table through
-  # the same classify/3 trigger_coverage/1 itself calls, so the two paths
+  # the same classify/4 trigger_coverage/1 itself calls, so the two paths
   # agree by construction. Emits [:threadline, :health, :checked] exactly
   # once, with grand totals across every schema in the result.
   #
@@ -233,16 +240,18 @@ defmodule Threadline.Health do
     all_rows = CoverageSchemas.all_tables(repo)
     schemas = all_rows |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
     covered_rows = fetch_threadline_covered_tables(repo, schemas)
-    expected_uncovered = compute_expected_uncovered()
+    expected_uncovered = ExpectedGaps.with_config(@expected_uncovered_baseline)
 
     tables_by_schema = Enum.group_by(all_rows, &elem(&1, 0), &elem(&1, 1))
     covered_by_schema = Enum.group_by(covered_rows, &elem(&1, 0), &elem(&1, 1))
 
     result =
-      Map.new(tables_by_schema, fn {schema, tables} ->
-        covered = Map.get(covered_by_schema, schema, [])
-        {schema, classify(tables, covered, expected_uncovered)}
-      end)
+      for {schema, tables} <- tables_by_schema,
+          covered = Map.get(covered_by_schema, schema, []),
+          entries = classify(schema, tables, covered, expected_uncovered),
+          entries != [],
+          into: %{},
+          do: {schema, entries}
 
     all_tuples = result |> Map.values() |> List.flatten()
     covered_count = Enum.count(all_tuples, &match?({:covered, _}, &1))
@@ -280,15 +289,5 @@ defmodule Threadline.Health do
 
     %{rows: rows} = SQL.query!(repo, sql, [schemas])
     Enum.map(rows, fn [schema, table] -> {schema, table} end)
-  end
-
-  defp compute_expected_uncovered do
-    health_cfg = Application.get_env(:threadline, :health, [])
-    configured = Keyword.get(health_cfg, :expected_uncovered_tables, [])
-    audit_anyway = Keyword.get(health_cfg, :audit_anyway, [])
-
-    (@expected_uncovered_baseline ++ configured)
-    |> Enum.uniq()
-    |> Enum.reject(&(&1 in audit_anyway))
   end
 end

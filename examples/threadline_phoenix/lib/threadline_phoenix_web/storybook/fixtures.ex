@@ -1,6 +1,8 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   @moduledoc false
 
+  alias Threadline.Health.Finding
+  alias Threadline.Health.Verdict
   alias Threadline.OperatorSurface.StressFixtures
   alias Threadline.OperatorSurface.Coverage.Snapshot
 
@@ -301,6 +303,23 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           last_checked_at: ~U[2026-05-26 14:30:00Z]
         )
     }
+  end
+
+  @doc false
+  # A `public` snapshot in which `table` has a disabled capture trigger.
+  def operations_coverage_disabled_trigger(coverage, table) do
+    finding = %Finding{
+      code: :capture_trigger_disabled,
+      severity: :error,
+      schema: "public",
+      table: table,
+      message: "The capture trigger on public.#{table} is disabled.",
+      details: %{}
+    }
+
+    "public"
+    |> Verdict.build(coverage, [finding])
+    |> Snapshot.from_verdict(last_checked_at: ~U[2026-05-26 14:30:00Z])
   end
 
   @doc false

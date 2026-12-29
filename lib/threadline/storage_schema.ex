@@ -232,6 +232,13 @@ defmodule Threadline.StorageSchema do
     end
   end
 
+  @doc false
+  # Whether schema.table is one of Threadline's own storage tables. Unlike
+  # threadline_table?/1 it accepts any name PostgreSQL allows and does not
+  # raise on one, so catalog rows can be passed straight in.
+  @spec owned_table?(String.t(), String.t()) :: boolean()
+  def owned_table?(schema, table), do: schema == get() and table in @threadline_tables
+
   @doc "Returns whether a valid host table identifier names one of Threadline's storage tables; raises `ArgumentError` for malformed identifiers."
   @spec threadline_table?(String.t()) :: boolean()
   def threadline_table?(value) do

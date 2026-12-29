@@ -21,7 +21,82 @@
 
 ## Unreleased — highlights
 
-_Nothing yet for the next release._
+Coverage results are now accurate. A table that Threadline records wrongly no
+longer reads Covered or Ready, and only users with coverage permission see
+coverage data. No public function signature, tuple shape or config key changed.
+
+### Required action
+
+- **Timeline table suggestions now need coverage permission.** If your mount has
+  no `coverage_authorize_fn`, the **Table** filter offers no suggestions and no
+  message about tables that are not audited. Typing a table name still filters.
+  Pass `coverage_authorize_fn` to keep them. The suggestions list the `public`
+  tables with an enabled capture trigger.
+- **A database that read Ready, or passed CI, may now read Not ready.** A table
+  whose trigger is disabled, duplicated, shared with another table or recording
+  the wrong key now needs a fix, and so does each partition of such a table.
+  Disabling the trigger on one partition loses that partition's writes.
+  `trigger_findings/1` now reports it on the partition, and every partitioned
+  table above it needs a fix.
+  `mix threadline.verify_coverage` fails when a table in `:expected_tables`
+  needs a fix, including a listed partition of a faulty parent. It counts the
+  finding behind that row as gated and names its table, even in another schema.
+  Run `mix threadline.health.coverage` to see why, with `--schema=NAME` outside
+  `public`.
+- **A partition with its own capture trigger records every write twice.** This
+  happens when capture was generated for a partitioned table and also for one of
+  its partitions, or when an audited table was attached as a partition. It now
+  needs a fix, and so does every partitioned table above it. Run the
+  `DROP TRIGGER` statement in the finding, in a migration, and do not generate
+  capture for that partition again. Rows already recorded twice stay.
+- **`mix threadline.verify_coverage` rejects unknown arguments.** A mistyped
+  switch such as `--shema=tenant` used to check `public` silently. It now stops
+  with an error, so fix any such argument in CI.
+- **Coverage output and telemetry counts change.** Threadline's seven tables are
+  left out of the configured storage schema, and only there. The `covered` and
+  `uncovered` measurements of `[:threadline, :health, :checked]` can move, and a
+  host table such as `audit_actions` in another schema now appears.
+
+### Changed
+
+- `mix threadline.verify_coverage` prints `covered`, `needs_fix`, `uncovered`,
+  `expected` or `missing` per table, then a `result:` line for the whole schema.
+  The `summary:` line counts only `covered`.
+- The Coverage page, its header result and Timeline use one set of words:
+  Covered, Needs a fix, Not covered, Expected gap, Ready, Not ready and
+  Couldn't check. "Needs capture" and "Ready for tracked tables" are gone from
+  these screens.
+- The header states one schema's result, such as
+  `public: Not ready (2 tables)`, instead of a count of audited tables.
+- A Not covered partition offers no **Add capture** command; its row names the
+  partitioned table to add capture to. A partitioned table whose partitions
+  already have capture shows the `DROP TRIGGER` statements to put in the same
+  migration instead of a command to copy.
+- `[:threadline, :health, :findings_checked]` now also fires on each operator
+  page load and coverage poll, with the counts for the schema it checked.
+- `Threadline.Continuity.assert_capture_ready!/2` accepts mixed-case schema
+  names and raises "was not found" for a system schema.
+
+### Fixed
+
+- A failed coverage check reads Couldn't check instead of keeping the last
+  Ready.
+- Timeline no longer says a table "is not audited" when only the `public` schema
+  was checked. It says no audited table of that name is in `public`.
+- Every schema the Coverage selector offers now opens, including mixed-case,
+  dotted and hyphenated names. `--schema` on `mix threadline.health.coverage`
+  and `mix threadline.verify_coverage` accepts them too.
+  `mix threadline.policy.show --schema` still takes identifiers only.
+- A dotted schema name or a table name such as `odd-name` no longer hides or
+  crashes trigger findings.
+- A long schema name no longer makes the Coverage page scroll sideways on a
+  phone.
+- Selecting **Row history** on a transaction opens it in place. It no longer
+  reloads the page as well, which could leave **Close** doing nothing.
+- `mix threadline.verify_coverage` no longer crashes on an expected table that
+  is also an expected gap.
+- A user without coverage permission no longer causes a catalog query from
+  Timeline, and Results no longer links them to Coverage.
 
 ## [2.0.0] - 2026-12-28
 
