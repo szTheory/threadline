@@ -35,10 +35,13 @@ defmodule Threadline.Health.Verdict do
   @spec fetch(module(), String.t()) :: {:ok, t()} | {:error, Exception.t()}
   def fetch(repo, schema) do
     coverage = Health.trigger_coverage(repo: repo, schema: schema)
-    {_own, findings} = TriggerFindings.run_with_all(repo: repo, schema: schema)
+
+    {_own, findings, from_partitions} =
+      TriggerFindings.run_with_all(repo: repo, schema: schema)
+
     ancestors = TriggerCatalog.partition_ancestors(repo, schema)
 
-    {:ok, build(schema, coverage, findings, ancestors)}
+    {:ok, build(schema, coverage, findings, ancestors, from_partitions)}
   rescue
     e -> {:error, e}
   end
@@ -49,18 +52,25 @@ defmodule Threadline.Health.Verdict do
   `findings` may hold other schemas' findings. `ancestors` maps a table name to
   its partition ancestors, nearest first, as `{schema, table}`: PostgreSQL
   clones a parent's trigger onto each partition and only the parent is reported,
-  so a partition inherits its ancestors' error findings.
+  so a partition inherits its ancestors' error findings. `from_partitions` maps
+  `{schema, table}` to the findings of partitions below it whose own copy of
+  the trigger is off, because writes to those partitions are lost.
   """
-  @spec build(String.t(), [Health.coverage_entry()], [Finding.t()], %{
-          optional(String.t()) => [{String.t(), String.t()}]
-        }) :: t()
-  def build(schema, coverage, findings, ancestors \\ %{}) do
+  @spec build(
+          String.t(),
+          [Health.coverage_entry()],
+          [Finding.t()],
+          %{optional(String.t()) => [{String.t(), String.t()}]},
+          %{optional({String.t(), String.t()}) => [Finding.t()]}
+        ) :: t()
+  def build(schema, coverage, findings, ancestors \\ %{}, from_partitions \\ %{}) do
     by_table = Enum.group_by(findings, &{&1.schema, &1.table})
 
     entries =
       coverage
       |> Enum.map(fn {coverage_status, table} ->
-        own = Map.get(by_table, {schema, table}, [])
+        key = {schema, table}
+        own = Map.get(by_table, key, []) ++ Map.get(from_partitions, key, [])
         entry(table, coverage_status, own, inherited(Map.get(ancestors, table, []), by_table))
       end)
       |> Enum.sort_by(& &1.table)

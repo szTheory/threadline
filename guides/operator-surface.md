@@ -357,7 +357,7 @@ Each table in the selected schema has one state:
 
 | State | What it means | Row action |
 |-------|---------------|------------|
-| **Needs a fix** | A finding says changes are not recorded correctly: the trigger is disabled or fires only for replica sessions, records the wrong key, is duplicated, or shares its capture function with another table. A partition of such a table needs a fix too. | None. Run `mix threadline.health.coverage` to see why. |
+| **Needs a fix** | A finding says changes are not recorded correctly: the trigger is disabled or fires only for replica sessions, records the wrong key, is duplicated, or shares its capture function with another table. A partition of such a table needs a fix too, and so does a partitioned table when one of its partitions has the trigger switched off. | None. Run `mix threadline.health.coverage` to see why. |
 | **Not covered** | The table has no Threadline trigger. | **Add capture** |
 | **Expected gap** | You chose not to record this table. It does not block Ready. | None |
 | **Covered** | An enabled trigger and no error finding. | **View activity** |

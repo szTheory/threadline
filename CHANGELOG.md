@@ -34,6 +34,9 @@ coverage data. No public function signature, tuple shape or config key changed.
 - **A database that read Ready, or passed CI, may now read Not ready.** A table
   whose trigger is disabled, duplicated, shared with another table or recording
   the wrong key now needs a fix, and so does each partition of such a table.
+  Disabling the trigger on one partition loses that partition's writes.
+  `trigger_findings/1` now reports it on the partition, and every partitioned
+  table above it needs a fix.
   `mix threadline.verify_coverage` fails when a table in `:expected_tables`
   needs a fix, including a listed partition of a faulty parent. Run
   `mix threadline.health.coverage` to see why.

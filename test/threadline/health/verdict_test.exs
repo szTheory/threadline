@@ -223,6 +223,96 @@ defmodule Threadline.Health.VerdictTest do
     end
   end
 
+  describe "a partition whose own copy of the capture trigger is switched off" do
+    @partition_trigger "threadline_audit_verdict_rules_events"
+
+    setup do
+      query!("CREATE SCHEMA #{@other_schema}")
+
+      query!(
+        "CREATE TABLE #{@schema}.events (id bigint NOT NULL, region text NOT NULL, " <>
+          "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+      )
+
+      query!(
+        "CREATE TABLE #{@schema}.events_eu PARTITION OF #{@schema}.events FOR VALUES IN ('eu')"
+      )
+
+      query!(
+        "CREATE TABLE #{@other_schema}.events_us PARTITION OF #{@schema}.events " <>
+          "FOR VALUES IN ('us') PARTITION BY LIST (id)"
+      )
+
+      query!(
+        "CREATE TABLE #{@schema}.events_us_one PARTITION OF #{@other_schema}.events_us " <>
+          "FOR VALUES IN (1)"
+      )
+
+      query!(TriggerSQL.create_trigger("#{@schema}.events"))
+      :ok
+    end
+
+    test "disabled: the partition and every table above it need a fix" do
+      query!("ALTER TABLE #{@schema}.events_us_one DISABLE TRIGGER #{@partition_trigger}")
+
+      assert_partition_fault({@schema, "events_us_one"}, "D")
+    end
+
+    test "replica only: the partition and every table above it need a fix" do
+      query!("ALTER TABLE #{@schema}.events_us_one ENABLE REPLICA TRIGGER #{@partition_trigger}")
+
+      assert_partition_fault({@schema, "events_us_one"}, "R")
+    end
+
+    test "a fault on a middle partition is reported once and reaches both directions" do
+      query!("ALTER TABLE #{@other_schema}.events_us DISABLE TRIGGER #{@partition_trigger}")
+
+      assert [%{schema: @other_schema, table: "events_us"}] =
+               Health.trigger_findings(repo: @repo, schema: [@schema, @other_schema])
+
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+      assert Verdict.tables(verdict, :needs_fix) == ["events", "events_us_one"]
+      assert Verdict.tables(verdict, :covered) == ["events_eu"]
+
+      assert %{inherited_from: {@other_schema, "events_us"}} = entry(verdict, "events_us_one")
+    end
+
+    test "a partition attached without a fault leaves the whole tree ready" do
+      assert Health.trigger_findings(repo: @repo, schema: [@schema, @other_schema]) == []
+
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+      assert Verdict.tables(verdict, :covered) == ["events", "events_eu", "events_us_one"]
+      assert verdict.status == :ready
+    end
+
+    defp assert_partition_fault({schema, table}, enabled_state) do
+      assert [
+               %{
+                 code: :capture_trigger_disabled,
+                 severity: :error,
+                 schema: ^schema,
+                 table: ^table,
+                 message: message,
+                 details: %{trigger: @partition_trigger, enabled_state: ^enabled_state}
+               }
+             ] = Health.trigger_findings(repo: @repo, schema: [@schema, @other_schema])
+
+      assert message =~ ~s|ALTER TABLE "#{schema}"."#{table}"|
+
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+      assert Verdict.tables(verdict, :needs_fix) == ["events", "events_us_one"]
+      assert Verdict.tables(verdict, :covered) == ["events_eu"]
+      assert verdict.status == :not_ready
+      assert %{inherited_from: nil} = entry(verdict, "events")
+
+      assert {:ok, other} = Verdict.fetch(@repo, @other_schema)
+      assert Verdict.tables(other, :needs_fix) == ["events_us"]
+      assert [%{table: ^table}] = entry(other, "events_us").findings
+      # The struct's own finding list stays limited to the inspected schema.
+      assert other.findings == []
+    end
+  end
+
   describe "states and status" do
     test "an expected gap with a disabled trigger needs a fix" do
       table!("gap_t")

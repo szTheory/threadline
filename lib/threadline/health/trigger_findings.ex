@@ -23,9 +23,12 @@ defmodule Threadline.Health.TriggerFindings do
 
   @doc false
   # One catalog pass returning {findings for the requested schemas, findings for
-  # every schema}. A partition can inherit a finding from a parent in another
-  # schema. Telemetry counts the first list, and fires once.
-  @spec run_with_all(keyword()) :: {[Finding.t()], [Finding.t()]}
+  # every schema, partition findings keyed by each ancestor}. A partition can
+  # inherit a finding from a parent in another schema, and a parent records
+  # nothing for a partition whose own copy of the trigger is off. Telemetry
+  # counts the first list, and fires once.
+  @spec run_with_all(keyword()) ::
+          {[Finding.t()], [Finding.t()], %{{String.t(), String.t()} => [Finding.t()]}}
   def run_with_all(opts) do
     repo = Keyword.fetch!(opts, :repo)
     requested_schemas = normalize_schema(opts)
@@ -42,8 +45,15 @@ defmodule Threadline.Health.TriggerFindings do
     columns = TriggerCatalog.live_columns(repo)
     shared_groups = TriggerCatalog.shared_functions(repo)
 
+    clones =
+      repo
+      |> TriggerCatalog.switched_off_clones()
+      |> reject_storage_own_tables()
+      |> Enum.map(&{disabled_finding(&1), &1.ancestors})
+
     all_findings =
       (disabled_findings(triggers) ++
+         Enum.map(clones, &elem(&1, 0)) ++
          duplicate_findings(triggers) ++
          key_findings(repo, triggers, keys, columns, config) ++ shared_findings(shared_groups))
       |> Enum.sort_by(&{&1.schema, &1.table, Atom.to_string(&1.code), &1.message})
@@ -52,7 +62,13 @@ defmodule Threadline.Health.TriggerFindings do
 
     emit_telemetry(findings)
 
-    {findings, all_findings}
+    {findings, all_findings, by_ancestor(clones)}
+  end
+
+  defp by_ancestor(clones) do
+    pairs = for {finding, ancestors} <- clones, ancestor <- ancestors, do: {ancestor, finding}
+
+    Enum.group_by(pairs, &elem(&1, 0), &elem(&1, 1))
   end
 
   defp normalize_schema(opts) do

@@ -36,15 +36,22 @@ defmodule Threadline.Health.TriggerCatalog do
     Enum.map(rows, &row_to_map/1)
   end
 
-  # The single definition of "this trigger is Threadline's", shared by
-  # threadline_triggers/1 and the relid subquery below so the union of
-  # conditions is written once. Assumes aliases t (pg_trigger), c (pg_class),
-  # n (pg_namespace of c) and p (pg_proc) are in scope.
+  # The triggers as declared, shared by threadline_triggers/1 and the relid
+  # subquery below so the conditions are written once. The copies PostgreSQL
+  # clones onto partitions are left out; switched_off_clones/1 reads those.
   defp identification_predicate do
     """
     NOT t.tgisinternal
       AND t.tgparentid = 0
-      AND c.relkind IN ('r', 'p')
+      AND #{threadline_predicate()}
+    """
+  end
+
+  # The single definition of "this trigger is Threadline's". Assumes aliases
+  # t (pg_trigger), c (pg_class), n (pg_namespace of c) and p (pg_proc).
+  defp threadline_predicate do
+    """
+    c.relkind IN ('r', 'p')
       AND n.nspname <> 'information_schema'
       AND n.nspname NOT LIKE 'pg\\_%' ESCAPE '\\'
       AND (
@@ -68,6 +75,57 @@ defmodule Threadline.Health.TriggerCatalog do
       WHERE #{identification_predicate()}
     )
     """
+  end
+
+  @doc """
+  Copies of a Threadline trigger that were switched off on one partition: the
+  copy is disabled or replica-only while the trigger it was cloned from is
+  not. A copy switched off together with its parent is left out; the parent's
+  own trigger reports that.
+
+  Each entry carries the partition's ancestors as `{schema, table}`, nearest
+  first. They can live in other schemas.
+  """
+  @spec switched_off_clones(module()) :: [
+          %{
+            schema: String.t(),
+            table: String.t(),
+            trigger: String.t(),
+            enabled: String.t(),
+            ancestors: [{String.t(), String.t()}]
+          }
+        ]
+  def switched_off_clones(repo) do
+    sql = """
+    SELECT n.nspname, c.relname, t.tgname, t.tgenabled::text, an.nspname, a.relname
+    FROM pg_trigger t
+    JOIN pg_trigger pt ON pt.oid = t.tgparentid
+    JOIN pg_class c ON c.oid = t.tgrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    JOIN pg_proc p ON p.oid = t.tgfoid
+    CROSS JOIN LATERAL pg_partition_ancestors(c.oid::regclass) WITH ORDINALITY AS up(relid, ord)
+    JOIN pg_class a ON a.oid = up.relid
+    JOIN pg_namespace an ON an.oid = a.relnamespace
+    WHERE t.tgenabled IN ('D', 'R')
+      AND pt.tgenabled NOT IN ('D', 'R')
+      AND a.oid <> c.oid
+      AND #{threadline_predicate()}
+    ORDER BY n.nspname, c.relname, t.tgname, up.ord
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [])
+
+    rows
+    |> Enum.chunk_by(&Enum.take(&1, 4))
+    |> Enum.map(fn [[schema, table, trigger, enabled | _] | _] = chunk ->
+      %{
+        schema: schema,
+        table: table,
+        trigger: trigger,
+        enabled: enabled,
+        ancestors: Enum.map(chunk, fn [_, _, _, _, a_schema, a_table] -> {a_schema, a_table} end)
+      }
+    end)
   end
 
   @doc false

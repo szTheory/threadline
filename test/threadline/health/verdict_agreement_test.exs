@@ -61,6 +61,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       "gapfault_t" => :needs_fix,
       "parted" => :needs_fix,
       "parted_eu" => :needs_fix,
+      "cloned" => :needs_fix,
+      "cloned_eu" => :needs_fix,
+      "cloned_us" => :covered,
       "bare_t" => :not_covered,
       "gap_t" => :expected_gap
     }
@@ -150,7 +153,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                Map.new(@matrix, fn {table, state} -> {table, @page_chips[state]} end)
 
       assert page_badge(html) == "Not ready"
-      assert header_text(view) == "#{@schema}: Not ready (10 tables)"
+      assert header_text(view) == "#{@schema}: Not ready (12 tables)"
 
       {reason, output} = verify_coverage(["absent_t" | Map.keys(@matrix)])
 
@@ -161,8 +164,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                |> Map.new(fn {table, state} -> {table, @mix_values[state]} end)
                |> Map.put("absent_t", "missing")
 
-      assert output =~ "summary: 2/14 expected tables covered (11 violated)"
-      assert output =~ "result: Not ready (2 covered, 9 needs_fix, 1 uncovered, 1 expected)"
+      assert output =~ "summary: 3/17 expected tables covered (13 violated)"
+      assert output =~ "result: Not ready (3 covered, 11 needs_fix, 1 uncovered, 1 expected)"
       refute output =~ "not gated (not in :expected_tables)"
 
       for table <- ["gap_t", "gapfault_t"], do: assert(output =~ contradiction_note(table))
@@ -241,6 +244,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       table!("gap_t")
       disabled_table!("gapfault_t")
       faulty_partitioned_table!()
+      partition_switched_off!()
 
       healthy_table!("replica_t")
 
@@ -304,6 +308,27 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       query!(TriggerSQL.create_trigger("#{@schema}.parted"))
       query!("ALTER TABLE #{@schema}.parted DISABLE TRIGGER threadline_audit_#{@schema}_parted")
+    end
+
+    # The parent's trigger stays enabled; one partition's copy of it is off.
+    defp partition_switched_off! do
+      query!(
+        "CREATE TABLE #{@schema}.cloned (id bigint NOT NULL, region text NOT NULL, " <>
+          "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+      )
+
+      for region <- ["eu", "us"] do
+        query!(
+          "CREATE TABLE #{@schema}.cloned_#{region} PARTITION OF #{@schema}.cloned " <>
+            "FOR VALUES IN ('#{region}')"
+        )
+      end
+
+      query!(TriggerSQL.create_trigger("#{@schema}.cloned"))
+
+      query!(
+        "ALTER TABLE #{@schema}.cloned_eu DISABLE TRIGGER threadline_audit_#{@schema}_cloned"
+      )
     end
 
     defp drop_schema!, do: query!("DROP SCHEMA IF EXISTS #{@schema} CASCADE")

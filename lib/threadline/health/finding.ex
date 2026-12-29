@@ -25,7 +25,9 @@ defmodule Threadline.Health.Finding do
     trigger fires on one table, so every write is recorded more than once.
   - `:capture_trigger_disabled` (error) — a Threadline capture trigger is
     disabled, or fires only for replica sessions, so ordinary application
-    writes to the table are not being captured at all.
+    writes to the table are not being captured at all. When only one
+    partition's copy of a partitioned table's trigger is switched off, the
+    finding names that partition.
   - `:unresolved_legacy_keys` (warning) — audit rows were captured before the
     table's trigger was regenerated to record its key columns, so their
     `table_pk` is still unresolved. `history/3` cannot find them by their real

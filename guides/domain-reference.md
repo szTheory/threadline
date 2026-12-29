@@ -256,6 +256,8 @@ Each tuple names a user table the catalog query sees in the requested schema. `{
 
 **Partitions.** PostgreSQL copies a partitioned table's trigger onto each partition, and `trigger_findings/1` reports only the parent. The Coverage page and `mix threadline.verify_coverage` give each partition its parent's error findings, so a partition of a faulty parent needs a fix too.
 
+A partition's copy of the trigger can also be disabled, or made replica-only, on its own (`ALTER TABLE <partition> DISABLE TRIGGER ...`). Writes to that partition are then lost, including writes made through the parent. `trigger_findings/1` reports `:capture_trigger_disabled` on the partition, and every partitioned table above it needs a fix too.
+
 **Trigger findings.** `Threadline.Health.trigger_findings/1` takes `repo:` (required) and an optional `:schema` (string or list); with `:schema` omitted it checks **every non-system schema**, unlike `trigger_coverage/1`'s `"public"` default — this is deliberate, because shapes such as same-named tables in two schemas or a per-table function shared across schemas cannot be seen one schema at a time. It returns a list of `%Threadline.Health.Finding{}` structs, sorted by `{schema, table, code}`, catalog-only (safe through PgBouncer transaction pooling and for a role with no table grants):
 
 | Code | Severity | What it means | Fix |
@@ -280,7 +282,7 @@ A disabled or replica-only trigger is also no longer counted as covered by `trig
 | Status | Meaning | Fails the task |
 |--------|---------|----------------|
 | `covered` | Enabled trigger and no error finding. | No |
-| `needs_fix` | An error finding for the table, or for a partitioned table above it. | Yes |
+| `needs_fix` | An error finding for the table or for a partitioned table above it, or a partition below it whose copy of the trigger is switched off. | Yes |
 | `uncovered` | No capture trigger. | Yes |
 | `expected` | No capture trigger, and the table is also an expected gap. The task prints a note because the two config keys contradict each other. | No |
 | `missing` | The schema has no table with that name. | Yes |
