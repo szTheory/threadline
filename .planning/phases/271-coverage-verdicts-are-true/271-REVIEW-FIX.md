@@ -119,3 +119,51 @@ Run in the main checkout against a throwaway PostgreSQL 16 container on port
 
 _Fixer: Claude (gsd-code-fixer)_
 _Iteration: 1_
+
+## Gap closure: partition recorded twice (271-VERIFICATION, COV-02)
+
+**Disposition:** fixed. It also resolves "Noticed, not changed" above. The
+regression tests were run first and seen to fail (17 cases).
+
+### Detection
+
+**Commit:** 916d55e31
+
+- Cloned triggers are now counted. A partition with its own trigger beside an
+  inherited one is a `duplicate_capture_trigger` finding, and every partitioned
+  table above it needs a fix.
+- The finding drops only triggers the partition declares. A switched-off
+  inherited copy is turned on first, so capture does not stop. The tests run the
+  statements exactly as written, then check one record per write.
+- With clones from two levels and no declared trigger, the finding is on the
+  table above that has the droppable trigger.
+- A declared trigger that is to be dropped gets no key or enable finding, which
+  would have told the operator to keep it.
+
+### Add capture
+
+**Commit:** 2bdd2caa7
+
+The page's own command could create the state, both on a partition and on a
+parent whose partition already had capture.
+
+- A Not covered partition offers no command. Its row names the partitioned table.
+- Such a parent shows no command to copy. It shows the command with the
+  `DROP TRIGGER` statements to add to the same migration.
+
+Running `mix threadline.gen.triggers` by hand for both can still create the
+state. It is now reported. Rows already recorded twice stay.
+
+### Verification
+
+`mix ci.all` exited 0 at `2bdd2caa7`, in the main checkout, against a throwaway
+PostgreSQL 16 container on port 5433, removed afterwards.
+
+- Suite: 32 properties, 3599 tests, 0 failures, 3 excluded
+- Example app: 198 tests, 0 failures
+- Dialyzer: 0 errors
+- Browser lane: 825 passed, 69 skipped, 2 flaky that passed on retry
+  (`operator-accessibility.spec.ts`, the Exports and retention journeys, which
+  do not open Coverage). No screenshot baseline was updated.
+- The new row texts were also looked at on a partitioned schema at 390px and
+  1440px: no horizontal overflow. No Storybook state was added for them.
