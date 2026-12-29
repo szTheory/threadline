@@ -115,13 +115,11 @@ defmodule Threadline.MixProject do
       # instead of pattern-matching prose. Never reaches consumers of the
       # published package.
       #
-      # Pinned to the 2.11.x series deliberately. 2.12.0 floors at Elixir
-      # ~> 1.18, above this package's own 1.17 support floor, since a test-only
-      # dependency still has to install on the minimum supported lane. 2.11.0
-      # floors at ~> 1.8. Use `~> 2.11.0` rather than `~> 2.11` — the latter
-      # admits 2.12.x and reintroduces the break. The dependency floor guard in
-      # the test suite enforces this invariant.
-      {:yaml_elixir, "~> 2.11.0", only: :test, runtime: false}
+      # Held on the 2.13.x series. 2.13.0 is the first release that fixes
+      # EEF-CVE-2026-140436 and admits the 1.17 support floor; 2.12.0 floored at
+      # Elixir ~> 1.18, so a minor bump is checked against the floor first. The
+      # dependency floor guard in the test suite enforces this invariant.
+      {:yaml_elixir, "~> 2.13.0", only: :test, runtime: false}
     ]
   end
 
