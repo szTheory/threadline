@@ -598,6 +598,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                  "Couldn't check coverage_stale_empty"
                )
 
+        checked_at = :sys.get_state(view.pid).socket.assigns.coverage_for_schema.last_checked_at
+
+        # Nothing is shown below the alert, so it must not announce results.
+        assert text_of(refreshed, ".tl-alert--warning p:not(.tl-alert__title)") ==
+                 "No tables were found at #{Presentation.human_time(checked_at)}. " <>
+                   "Select Refresh coverage to try again."
+
         refute has_element?(view, ".tl-coverage-verdict")
         refute has_element?(view, ~s([data-testid="coverage-table"]))
         refute refreshed =~ "No tables found"

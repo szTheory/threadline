@@ -24,16 +24,30 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
+    # The earlier result had no tables, so there are no rows to show below.
+    def coverage_alert(%{snapshot: %{status: :empty}} = assigns) do
+      ~H"""
+      <Display.alert variant="warning" title={"Couldn't check #{@schema}"}>
+        <p>
+          No tables were found at <.checked_at at={@snapshot.last_checked_at} />. Select Refresh coverage to try again.
+        </p>
+      </Display.alert>
+      """
+    end
+
     def coverage_alert(assigns) do
       ~H"""
       <Display.alert variant="warning" title={"Couldn't check #{@schema}"}>
         <p>
-          Showing results from <time
-            datetime={Presentation.exact_time(@snapshot.last_checked_at)}
-            title={Presentation.exact_time(@snapshot.last_checked_at)}
-          >{Presentation.human_time(@snapshot.last_checked_at)}</time>. Select Refresh coverage to try again.
+          Showing results from <.checked_at at={@snapshot.last_checked_at} />. Select Refresh coverage to try again.
         </p>
       </Display.alert>
+      """
+    end
+
+    defp checked_at(assigns) do
+      ~H"""
+      <time datetime={Presentation.exact_time(@at)} title={Presentation.exact_time(@at)}>{Presentation.human_time(@at)}</time>
       """
     end
 
