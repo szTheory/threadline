@@ -516,6 +516,145 @@ defmodule Threadline.Health.TriggerFindingsTest do
     defp run!(sql), do: SQL.query!(@repo, sql, [])
   end
 
+  describe "the mix command in a message" do
+    @message_schema "hlth_find_state"
+
+    test "a name the generator accepts keeps each message byte for byte" do
+      legacy!("msg_legacy")
+      drifted!("msg_drift")
+      doubled!("msg_dup", ["audit_copy", "threadline_audit_hlth_find_state_msg_dup"])
+      shared!(["msg_a", "msg_b"])
+
+      assert message("msg_legacy", :legacy_trigger_no_pk_args) ==
+               ~s(hlth_find_state.msg_legacy: the capture trigger "threadline_audit_msg" ) <>
+                 "was installed before primary keys were recorded (it has no trigger " <>
+                 "arguments) and still records the id column. Fix: " <>
+                 "mix threadline.gen.triggers --tables hlth_find_state.msg_legacy, " <>
+                 "then mix ecto.migrate."
+
+      assert message("msg_drift", :pk_drift) ==
+               ~s(hlth_find_state.msg_drift: the capture trigger "threadline_audit_msg" ) <>
+                 "recorded key (b), but the expected key is (a). Fix: " <>
+                 "mix threadline.gen.triggers --tables hlth_find_state.msg_drift, " <>
+                 "then mix ecto.migrate."
+
+      assert message("msg_dup", :duplicate_capture_trigger) ==
+               "hlth_find_state.msg_dup: 2 Threadline capture triggers record every write " <>
+                 "more than once (audit_copy, threadline_audit_hlth_find_state_msg_dup). " <>
+                 ~s(Fix: DROP TRIGGER "audit_copy" ON "hlth_find_state"."msg_dup"; then ) <>
+                 "mix threadline.gen.triggers --tables hlth_find_state.msg_dup " <>
+                 "to confirm the canonical trigger."
+
+      assert message("msg_a", :shared_capture_function) ==
+               "hlth_find_state.msg_a: its capture trigger's function " <>
+                 "hlth_find_state.threadline_capture_changes_msg is also used by " <>
+                 "hlth_find_state.msg_b; hlth_find_state.msg_a may now apply another " <>
+                 "table's redaction rules. Fix: mix threadline.gen.triggers --tables " <>
+                 "hlth_find_state.msg_a,hlth_find_state.msg_b, then mix ecto.migrate."
+    end
+
+    test "a name a shell would misread gets the instruction in words" do
+      legacy!("odd-legacy")
+      drifted!("odd-drift")
+      doubled!("odd-dup", ["audit_copy_a", "audit_copy_b"])
+      shared!(["odd-shared", "msg_b"])
+
+      assert String.ends_with?(
+               message("odd-legacy", :legacy_trigger_no_pk_args),
+               "Fix: regenerate capture for this table, then mix ecto.migrate."
+             )
+
+      assert String.ends_with?(
+               message("odd-drift", :pk_drift),
+               "Fix: regenerate capture for this table, then mix ecto.migrate."
+             )
+
+      assert String.ends_with?(
+               message("odd-dup", :duplicate_capture_trigger),
+               ~s(Fix: DROP TRIGGER "audit_copy_a" ON "hlth_find_state"."odd-dup"; ) <>
+                 ~s(DROP TRIGGER "audit_copy_b" ON "hlth_find_state"."odd-dup"; then ) <>
+                 "regenerate capture for this table to confirm the canonical trigger."
+             )
+
+      # One unsafe name in a shared group withholds the command from every table.
+      for table <- ["odd-shared", "msg_b"] do
+        assert String.ends_with?(
+                 message(table, :shared_capture_function),
+                 "Fix: regenerate capture for these tables in one migration, " <>
+                   "then mix ecto.migrate."
+               )
+      end
+
+      for finding <- Health.trigger_findings(repo: @repo, schema: @message_schema) do
+        refute finding.message =~ "mix threadline.gen.triggers"
+      end
+    end
+
+    test "a table named like a Threadline table gets no command" do
+      drifted!("audit_actions")
+
+      assert String.ends_with?(
+               message("audit_actions", :pk_drift),
+               "Fix: regenerate capture for this table, then mix ecto.migrate."
+             )
+    end
+
+    defp message(table, code) do
+      [finding] =
+        [repo: @repo, schema: @message_schema]
+        |> Health.trigger_findings()
+        |> Enum.filter(&(&1.table == table and &1.code == code))
+
+      finding.message
+    end
+
+    defp legacy!(table) do
+      sql!(~s|CREATE TABLE hlth_find_state."#{table}" (id bigserial PRIMARY KEY)|)
+      trigger!("threadline_audit_msg", table, global_capture_function(), "")
+    end
+
+    defp drifted!(table) do
+      sql!(
+        ~s|CREATE TABLE hlth_find_state."#{table}" | <>
+          "(a int NOT NULL, b int NOT NULL, PRIMARY KEY (a))"
+      )
+
+      trigger!("threadline_audit_msg", table, global_capture_function(), "'b'")
+    end
+
+    defp doubled!(table, triggers) do
+      sql!(~s|CREATE TABLE hlth_find_state."#{table}" (id bigserial PRIMARY KEY)|)
+
+      for name <- triggers,
+          do: trigger!(name, table, global_capture_function(), "'id'")
+    end
+
+    defp shared!(tables) do
+      function = "hlth_find_state.threadline_capture_changes_msg"
+
+      sql!(
+        "CREATE FUNCTION #{function}() RETURNS trigger " <>
+          "LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END $$"
+      )
+
+      for table <- tables do
+        sql!(~s|CREATE TABLE hlth_find_state."#{table}" (id bigserial PRIMARY KEY)|)
+        trigger!("threadline_audit_msg", table, function, "'id'")
+      end
+    end
+
+    defp global_capture_function, do: ~s|"threadline"."threadline_capture_changes"|
+
+    defp trigger!(name, table, function, args) do
+      sql!(
+        ~s|CREATE TRIGGER #{name} AFTER INSERT ON hlth_find_state."#{table}" | <>
+          "FOR EACH ROW EXECUTE FUNCTION #{function}(#{args})"
+      )
+    end
+
+    defp sql!(sql), do: SQL.query!(@repo, sql, [])
+  end
+
   describe "shared_capture_function" do
     setup do
       for schema <- ["hlth_share", "hlth_share_x", "hlth_share_y"] do
