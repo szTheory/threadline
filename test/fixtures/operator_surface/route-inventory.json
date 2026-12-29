@@ -1275,6 +1275,16 @@
       "label": "long toast and drawer content stay locally readable without page overflow"
     },
     {
+      "id": "state.operator-coverage-readiness.0584fbe37b",
+      "kind": "state",
+      "label": "a disabled capture trigger reads Needs a fix on the page and the header"
+    },
+    {
+      "id": "state.operator-coverage-readiness.f87c258e5e",
+      "kind": "state",
+      "label": "a long schema name keeps the header result visible at 390px"
+    },
+    {
       "id": "state.operator-earned-flows.051442b2a2",
       "kind": "state",
       "label": "Timeline correlation filter applies within the selected time window"

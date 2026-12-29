@@ -267,14 +267,14 @@ test("Phase251 Coverage selected snapshot", async ({ page }) => {
     await page.goto(`/audit/coverage?schema=${selected}`);
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const status = page.getByTestId("coverage-status");
-    await expect(status).toContainText(`${selected}: 1 not audited`);
+    await expect(status).toContainText(`${selected}: Not ready (1 table)`);
     await expect(status).toHaveAttribute("href", `/audit/coverage?schema=${selected}`);
-    await expect(page.locator("tr.tl-table__row--uncovered")).toContainText("Not audited");
+    await expect(page.locator("tr.tl-table__row--uncovered")).toContainText("Not covered");
     await expect(page.locator("tr.tl-table__row--expected")).toContainText("Expected gap");
     const longTable = "payments_with_a_long_external_reference_for_operations";
     sql(`CREATE TABLE ${selected}.${longTable} (id integer PRIMARY KEY)`);
     await page.getByRole("button", { name: "Refresh coverage", exact: true }).click();
-    await expect(status).toContainText(`${selected}: 2 not audited`);
+    await expect(status).toContainText(`${selected}: Not ready (2 tables)`);
     expect(await page.locator("tr.tl-table__row--uncovered td[data-label=TABLE]").allTextContents()).toEqual(["invoices", longTable]);
     const longRow = page.locator("tr.tl-table__row--uncovered").filter({ hasText: longTable });
     const disclosure = longRow.locator("summary");
@@ -291,7 +291,7 @@ test("Phase251 Coverage selected snapshot", async ({ page }) => {
     await expectNoHorizontalOverflow(page);
     await page.reload();
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await expect(status).toContainText(`${selected}: 2 not audited`);
+    await expect(status).toContainText(`${selected}: Not ready (2 tables)`);
     await expect(page.locator('#coverage-schema option[value="public"]')).toHaveCount(1);
     await page.locator("#coverage-schema").selectOption("public");
     await page.getByRole("button", { name: "Apply schema", exact: true }).click();
@@ -299,10 +299,67 @@ test("Phase251 Coverage selected snapshot", async ({ page }) => {
     await expect(status).toContainText("public:");
     await page.goto(`/audit/coverage?schema=${empty}`);
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await expect(status).toContainText(`${empty}: 0 audited`);
-    await expect(page.getByText(`No tables found in schema ${empty} during this inspection. Other schemas were not inspected.`, { exact: true })).toBeVisible();
-    await expect(page.getByText("All tables captured", { exact: true })).toHaveCount(0);
+    await expect(status).toContainText(`${empty}: No tables found`);
+    await expect(page.getByRole("heading", { name: "No tables found", exact: true })).toBeVisible();
+    await expect(page.getByText(`Schema ${empty} has no tables to check. Choose another schema.`, { exact: true })).toBeVisible();
+    await expect(page.getByTestId("coverage-table")).toHaveCount(0);
+    await expect(page.locator(".tl-coverage-verdict__status")).toHaveCount(0);
+    await expect(status).not.toContainText("Ready");
     await expectNoHorizontalOverflow(page);
     expect(await page.evaluate(() => (window as any).__phase251CopyCounter.count)).toBe(0);
+  });
+});
+
+// A disabled Threadline trigger is present but records nothing. The row, the
+// counts, the badge and the header must all say so.
+test("a disabled capture trigger reads Needs a fix on the page and the header", async ({ page }) => {
+  await login(page);
+  await withPhase251CoverageFixture(page, async ({ selected, sql }) => {
+    sql(`CREATE TRIGGER threadline_audit_invoices AFTER INSERT ON ${selected}.invoices FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger(); ALTER TABLE ${selected}.invoices DISABLE TRIGGER threadline_audit_invoices`);
+    await page.goto(`/audit/coverage?schema=${selected}`);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+
+    const row = page.locator("tr.tl-table__row--needs-fix");
+    await expect(row).toContainText("invoices");
+    await expect(row).toContainText("Needs a fix");
+    await expect(row).toContainText("Run the coverage check");
+    await expect(row.getByText("Add capture")).toHaveCount(0);
+    await expect(page.locator(".tl-coverage-verdict__status")).toHaveText("Not ready");
+    await expect(page.locator(".tl-coverage-verdict__count dt")).toHaveText(["Covered", "Needs a fix", "Not covered", "Expected gaps"]);
+    await expect(page.locator(".tl-coverage-verdict__count dd")).toHaveText(["0", "1", "0", "1"]);
+    await expect(page.locator(".tl-coverage-verdict__next-step")).toHaveText(`Run mix threadline.health.coverage --schema=${selected} to see why tables need a fix.`);
+    await expect(page.getByTestId("coverage-status")).toContainText(`${selected}: Not ready (1 table)`);
+  });
+});
+
+// PostgreSQL allows 63-byte schema names. On a phone the header may shorten the
+// name, never the result.
+test("a long schema name keeps the header result visible at 390px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page);
+  await withPhase251CoverageFixture(page, async ({ selected, sql }) => {
+    const longSchema = `${selected}_${"archive_".repeat(6)}`.slice(0, 63);
+    sql(`CREATE SCHEMA ${longSchema}; CREATE TABLE ${longSchema}.invoices (id integer PRIMARY KEY)`);
+    try {
+      await page.goto(`/audit/coverage?schema=${longSchema}`);
+      await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+      const chip = page.getByTestId("coverage-status");
+      const result = chip.locator(".tl-topbar__coverage-result");
+      await expect(result).toHaveText(": Not ready (1 table)");
+      const widths = await chip.evaluate((element) => {
+        const measure = (selector: string) => {
+          const node = element.querySelector<HTMLElement>(selector)!;
+          return { client: node.clientWidth, scroll: node.scrollWidth, right: node.getBoundingClientRect().right };
+        };
+        return { chipRight: element.getBoundingClientRect().right, schema: measure(".tl-topbar__coverage-schema"), result: measure(".tl-topbar__coverage-result") };
+      });
+      expect(widths.schema.scroll, "the schema name is what gets shortened").toBeGreaterThan(widths.schema.client);
+      expect(widths.result.scroll, "the result is not shortened").toBeLessThanOrEqual(widths.result.client);
+      expect(widths.result.right, "the result stays inside the chip").toBeLessThanOrEqual(widths.chipRight + 1);
+      await expectBoxWithinViewport(result, 390);
+      await expectNoHorizontalOverflow(page);
+    } finally {
+      sql(`DROP SCHEMA ${longSchema} CASCADE`);
+    }
   });
 });

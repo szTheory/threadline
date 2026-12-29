@@ -3494,6 +3494,32 @@
     {
       "anchors": [
         {
+          "anchor": "test(\"a disabled capture trigger reads Needs a fix on the page and the header\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-coverage-readiness.0584fbe37b",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"a long schema name keeps the header result visible at 390px\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-coverage-readiness.f87c258e5e",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "test(\"Timeline correlation filter applies within the selected time window\"",
           "kind": "state",
           "occurrence": 1,

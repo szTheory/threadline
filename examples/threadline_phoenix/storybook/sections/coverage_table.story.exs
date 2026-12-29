@@ -2,22 +2,23 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CoverageTableStory do
   use PhoenixStorybook.Story, :page
 
   import ThreadlinePhoenixWeb.Storybook.Wrapper
-  alias Threadline.OperatorSurface.Coverage.Snapshot
   alias Threadline.OperatorSurface.Live.CoverageLive
+  alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
   def doc do
-    "See which tables are audited, which are excluded from readiness, and which need a trigger."
+    "See which tables need a fix, which are not covered, which are expected gaps, and which are covered."
   end
 
   def render(assigns) do
     snapshot =
-      Snapshot.from_coverage(
+      Fixtures.operations_coverage_disabled_trigger(
         [
           {:covered, "tickets"},
+          {:covered, "ticket_attachments"},
           {:uncovered, "ticket_replies"},
           {:expected_uncovered, "schema_migrations"}
         ],
-        last_checked_at: ~U[2026-05-26 14:30:00Z]
+        "ticket_attachments"
       )
 
     assigns = assign(assigns, :snapshot, snapshot)

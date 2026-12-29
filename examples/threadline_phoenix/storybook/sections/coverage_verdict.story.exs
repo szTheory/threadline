@@ -15,19 +15,19 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CoverageVerdictStory do
       header: MarkdownRenderer.markdown_to_html("Coverage readiness section"),
       body:
         MarkdownRenderer.markdown_to_html("""
-        Review audit readiness for a selected schema. The tracked-ready example uses
+        Review audit readiness for a selected schema. The first example uses
         `fixture.coverage-readiness-ordinary` for `route.coverage` and
         `job.operator-coverage-readiness`. Three tables are covered and
-        `schema_migrations` is an expected gap.
+        `schema_migrations` is an expected gap, so the schema is Ready.
 
         The preview renders the shared production `CoverageLive.Components.coverage_verdict/1`.
         The mounted Coverage route owns database reads, authorization, schema selection,
         refresh, and remediation. See [Coverage by table](/dev/storybook/sections/coverage_table)
         for individual table statuses and remediation guidance.
         The production renderer has no component `id` attribute; PhoenixStorybook provides the
-        direct variation anchor. Additional examples cover a schema with complete capture, a
-        missing trigger, and an inspected schema with no audited tables. A failed inspection is
-        reported by the Coverage screen before the readiness section renders.
+        direct variation anchor. Additional examples cover a schema where every table is
+        covered, a table that is not covered, a table that needs a fix, and a schema with no
+        tables to check. The Coverage screen reports a failed check above this section.
         """)
     }
   end
@@ -53,13 +53,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CoverageVerdictStory do
     [
       %Variation{
         id: :tracked_ready,
-        description:
-          "The public schema is ready for tracked tables, with one expected gap excluded.",
+        description: "The public schema is Ready. Its one expected gap does not block that.",
         attributes: %{snapshot: coverage.snapshot, schema: coverage.schema}
       },
       %Variation{
         id: :ready,
-        description: "All tracked tables in the support schema are covered.",
+        description: "Every table in the support schema is covered.",
         attributes: %{
           snapshot: inspected([{:covered, "tickets"}, {:covered, "ticket_replies"}]),
           schema: "support"
@@ -67,15 +66,27 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CoverageVerdictStory do
       },
       %Variation{
         id: :not_ready,
-        description: "Ticket replies are missing audit capture.",
+        description: "Ticket replies are not covered.",
         attributes: %{
           snapshot: inspected([{:covered, "tickets"}, {:uncovered, "ticket_replies"}]),
           schema: "public"
         }
       },
       %Variation{
+        id: :needs_fix,
+        description: "Ticket replies need a fix: their capture trigger is disabled.",
+        attributes: %{
+          snapshot:
+            Fixtures.operations_coverage_disabled_trigger(
+              [{:covered, "tickets"}, {:covered, "ticket_replies"}],
+              "ticket_replies"
+            ),
+          schema: "public"
+        }
+      },
+      %Variation{
         id: :empty,
-        description: "The archived support schema has no audited tables.",
+        description: "The archived support schema has no tables to check.",
         attributes: %{snapshot: inspected([]), schema: "support_archive"}
       }
     ]
