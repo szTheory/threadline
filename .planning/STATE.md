@@ -2,14 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v1.58
 milestone_name: Full operator coverage
-status: planning
-last_updated: "2026-12-29T11:35:02.606Z"
+current_phase: 271
+current_phase_name: Coverage Verdicts Are True
+status: executing
+stopped_at: Completed 271-01-PLAN.md
+last_updated: "2026-12-29T12:21:35.836Z"
 last_activity: 2026-12-29
+last_activity_desc: Completed 271-01-PLAN.md
+state_head: f04baaebdf38b789ba09a29382ca49b484af376a
 progress:
   total_phases: 7
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 4
+  completed_plans: 1
   percent: 0
 closeout_type: override_closeout
 ---
@@ -26,9 +31,9 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 271 of 277 (Coverage Verdicts Are True) — 1 of 7 in this milestone
-Plan: —
-Status: Ready to discuss/plan
-Last activity: 2026-12-29 — v1.58 roadmap created (21/21 requirements mapped)
+Plan: 2 of 4 (271-01 complete)
+Status: Executing phase 271
+Last activity: 2026-12-29 — Completed 271-01-PLAN.md
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -47,6 +52,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 266 P03 | not fully measured; at least 34m from first preserved commit | 2 tasks | 8 files |
 | Phase 267 P01 | 112m | 3 tasks | 10 files |
 | Phase 268 P01 | not measured | 3 tasks | 6 files |
+| Phase 271 P01 | 24min | 3 tasks | 34 files |
 
 ## Accumulated Context
 
@@ -77,6 +83,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 266]: Curate user-facing domain terms and canonical operator jobs, authorized actors, flows, states, fixtures, and proof in place. Use the existing journey inventory as the catalog source, promote only source-supported high-signal terms to GLOSSARY.md, and apply the first-time comprehension review before later screens are presented. See [operator-language-and-journey-curation.md](conventions/operator-language-and-journey-curation.md).
 - [Phase 266]: Keep the routine healthy Redaction view quiet: no success alert or repeated matching heading/count. Show issue states first and the configured rules directly; qualify each table name with its audited-table schema. Keep a live schema selector only when multiple choices exist, and do not create a general schema inventory without a source-supported operator job.
 - [Phase 266]: Do not equate a LiveView WebSocket with live database refresh. This route queries on entry, schema change, and explicit recheck; it has no polling or PubSub subscription. Omit “Last checked” because it does not change the operator's decision and could suggest automatic freshness.
+- [Phase 271]: One hidden Verdict owns per-table state and schema status; page, header and verify_coverage read it, and a failed inspection is never a status. verify_coverage still exits 1 only for listed tables or a failed inspection.
 
 ### Pending Todos
 
@@ -125,9 +132,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-28T17:00:52.350Z
+Last session: 2026-12-29T12:21:35.795Z
 
-Stopped at: 2.0.0 released to Hex (#124, #114, #125). v1.58 catalog review feedback is optional and can be absorbed by the next milestone.
+Stopped at: Completed 271-01-PLAN.md
 
 Resume file: [.continue-here.md](.continue-here.md)
 

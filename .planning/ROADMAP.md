@@ -54,10 +54,10 @@ v1.58 makes every operator screen job work end to end and say only what is true,
   3. When inspection fails the operator sees "Couldn't check", never Ready, and any result shown names the schema and time it belongs to.
   4. Every schema offered in the selector opens, including mixed-case names.
   5. A user without coverage permission sees no coverage data or object names on any surface, and their request runs no catalog query.
-**Plans**: 4 plans
+**Plans**: 1/4 plans executed
 
 Plans:
-- [ ] 271-01-PLAN.md — One shared verdict: page, header and verify_coverage agree
+- [x] 271-01-PLAN.md — One shared verdict: page, header and verify_coverage agree
 - [ ] 271-02-PLAN.md — Every offered schema opens; Couldn't check and stale results
 - [ ] 271-03-PLAN.md — Coverage data only for permitted users
 - [ ] 271-04-PLAN.md — Storybook, browser specs, guides, CHANGELOG and full gate
@@ -139,7 +139,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 271. Coverage Verdicts Are True | 0/TBD | Not started | - |
+| 271. Coverage Verdicts Are True | 1/4 | In Progress | - |
 | 272. Coverage Gaps Lead to Their Fix | 0/TBD | Not started | - |
 | 273. Consistent Rules and a Test for Missing Stories | 0/TBD | Not started | - |
 | 274. Primitive Stories | 0/TBD | Not started | - |
