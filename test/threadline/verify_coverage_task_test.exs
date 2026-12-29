@@ -120,6 +120,16 @@ defmodule Threadline.VerifyCoverageTaskTest do
     end
   end
 
+  test "an unknown switch or stray argument raises instead of checking public" do
+    for argv <- [["--shema=tenant"], ["schema=tenant"], ["--schema"]] do
+      Mix.Task.reenable("threadline.verify_coverage")
+
+      assert_raise Mix.Error, ~r/unknown or invalid option\(s\)/, fn ->
+        capture_io(fn -> VerifyCoverage.run(argv) end)
+      end
+    end
+  end
+
   describe "malformed :trigger_capture config (D-07)" do
     setup do
       original = Application.get_env(:threadline, :trigger_capture)

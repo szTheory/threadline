@@ -42,6 +42,9 @@ coverage data. No public function signature, tuple shape or config key changed.
   needs a fix, including a listed partition of a faulty parent. It counts the
   finding behind that row as gated and names its table, even in another schema.
   Run `mix threadline.health.coverage` to see why.
+- **`mix threadline.verify_coverage` rejects unknown arguments.** A mistyped
+  switch such as `--shema=tenant` used to check `public` silently. It now stops
+  with an error, so fix any such argument in CI.
 - **Coverage output and telemetry counts change.** Threadline's seven tables are
   left out of the configured storage schema, and only there. The `covered` and
   `uncovered` measurements of `[:threadline, :health, :checked]` can move, and a

@@ -67,6 +67,10 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
   NAME is any existing non-system schema, matched exactly (no case folding) and
   bound as a query parameter. Any other value, including one longer than 63
   bytes, exits 1 via `Mix.raise/1` as not found.
+
+  An unknown or invalid switch (for example `--shema=tenant`) or a stray
+  positional argument (for example `schema=tenant`) also raises, before the
+  repo starts.
   """
 
   use Mix.Task
@@ -77,7 +81,18 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _, _} = OptionParser.parse(argv, strict: [schema: :string])
+    {opts, extra, invalid} = OptionParser.parse(argv, strict: [schema: :string])
+
+    # A mistyped switch must not check `public` and report that result.
+    if invalid != [] or extra != [] do
+      bad = Enum.map(invalid, fn {name, _value} -> name end) ++ extra
+
+      Mix.raise(
+        "threadline.verify_coverage: unknown or invalid option(s): #{Enum.join(bad, ", ")}. " <>
+          "Valid option: --schema=NAME."
+      )
+    end
+
     schema = Keyword.get(opts, :schema, "public")
 
     Mix.Task.run("app.config", [])
