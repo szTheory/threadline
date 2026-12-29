@@ -65,6 +65,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       "cloned" => :needs_fix,
       "cloned_eu" => :needs_fix,
       "cloned_us" => :covered,
+      "doubled" => :needs_fix,
+      "doubled_eu" => :needs_fix,
       "bare_t" => :not_covered,
       "gap_t" => :expected_gap
     }
@@ -154,7 +156,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                Map.new(@matrix, fn {table, state} -> {table, @page_chips[state]} end)
 
       assert page_badge(html) == "Not ready"
-      assert header_text(view) == "#{@schema}: Not ready (12 tables)"
+      assert header_text(view) == "#{@schema}: Not ready (14 tables)"
 
       {reason, output} = verify_coverage(["absent_t" | Map.keys(@matrix)])
 
@@ -165,8 +167,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                |> Map.new(fn {table, state} -> {table, @mix_values[state]} end)
                |> Map.put("absent_t", "missing")
 
-      assert output =~ "summary: 3/17 expected tables covered (13 violated)"
-      assert output =~ "result: Not ready (3 covered, 11 needs_fix, 1 uncovered, 1 expected)"
+      assert output =~ "summary: 3/19 expected tables covered (15 violated)"
+      assert output =~ "result: Not ready (3 covered, 13 needs_fix, 1 uncovered, 1 expected)"
       refute output =~ "not gated (not in :expected_tables)"
 
       for table <- ["gap_t", "gapfault_t"], do: assert(output =~ contradiction_note(table))
@@ -317,6 +319,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       disabled_table!("gapfault_t")
       faulty_partitioned_table!()
       partition_switched_off!()
+      partition_captured_twice!()
 
       healthy_table!("replica_t")
 
@@ -400,6 +403,26 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       query!(
         "ALTER TABLE #{@schema}.cloned_eu DISABLE TRIGGER threadline_audit_#{@schema}_cloned"
+      )
+    end
+
+    # The parent and its partition each get capture, so the partition carries
+    # its own trigger beside the parent's copy.
+    defp partition_captured_twice! do
+      doubled_tree!()
+      query!(TriggerSQL.create_trigger("#{@schema}.doubled"))
+      query!(TriggerSQL.create_trigger("#{@schema}.doubled_eu"))
+    end
+
+    defp doubled_tree! do
+      query!(
+        "CREATE TABLE #{@schema}.doubled (id bigint NOT NULL, region text NOT NULL, " <>
+          "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+      )
+
+      query!(
+        "CREATE TABLE #{@schema}.doubled_eu PARTITION OF #{@schema}.doubled " <>
+          "FOR VALUES IN ('eu')"
       )
     end
 

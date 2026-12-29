@@ -313,6 +313,185 @@ defmodule Threadline.Health.VerdictTest do
     end
   end
 
+  describe "a partition that records through its own trigger and an inherited one" do
+    @parent_trigger "threadline_audit_verdict_rules_events"
+
+    setup do
+      partitioned!("#{@schema}.events", "region")
+      :ok
+    end
+
+    test "attaching an audited table needs a fix, and the fix leaves one record per write" do
+      query!(TriggerSQL.create_trigger("#{@schema}.events"))
+
+      query!(
+        "CREATE TABLE #{@schema}.events_old (id bigint NOT NULL, region text NOT NULL, " <>
+          "PRIMARY KEY (id, region))"
+      )
+
+      query!(TriggerSQL.create_trigger("#{@schema}.events_old"))
+
+      query!(
+        "ALTER TABLE #{@schema}.events ATTACH PARTITION #{@schema}.events_old " <>
+          "FOR VALUES IN ('old')"
+      )
+
+      assert records_per_write(1, "old") == 2
+
+      own = "threadline_audit_verdict_rules_events_old"
+      message = assert_doubled({@schema, "events_old"}, [own])
+
+      refute message =~ ~s|DROP TRIGGER "#{@parent_trigger}"|
+      refute message =~ "gen.triggers"
+
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+      assert Verdict.tables(verdict, :needs_fix) == ["events", "events_old"]
+      assert verdict.status == :not_ready
+
+      apply_fix!(message)
+
+      assert_one_record_per_write(2, "old")
+    end
+
+    test "capturing the parent and then the partition needs a fix" do
+      partition!("#{@schema}.events_eu", "#{@schema}.events", "'eu'")
+      query!(TriggerSQL.create_trigger("#{@schema}.events"))
+      query!(TriggerSQL.create_trigger("#{@schema}.events_eu"))
+
+      assert records_per_write(1, "eu") == 2
+
+      message =
+        assert_doubled({@schema, "events_eu"}, ["threadline_audit_verdict_rules_events_eu"])
+
+      apply_fix!(message)
+
+      assert_one_record_per_write(2, "eu")
+    end
+
+    test "triggers on two levels are reported where the droppable one is" do
+      three_levels!()
+      query!(TriggerSQL.create_trigger("#{@schema}.events"))
+      query!(TriggerSQL.create_trigger("#{@other_schema}.events_us"))
+
+      assert records_per_write(1, "us") == 2
+
+      message =
+        assert_doubled({@other_schema, "events_us"}, [
+          "threadline_audit_verdict_rules_other_events_us"
+        ])
+
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+      assert Verdict.tables(verdict, :needs_fix) == ["events", "events_us_one"]
+
+      assert %{inherited_from: {@other_schema, "events_us"}} = entry(verdict, "events_us_one")
+
+      apply_fix!(message)
+
+      assert_one_record_per_write(2, "us")
+    end
+
+    test "a trigger on the root and on a leaf two levels down is reported on the leaf" do
+      three_levels!()
+      query!(TriggerSQL.create_trigger("#{@schema}.events"))
+      query!(TriggerSQL.create_trigger("#{@schema}.events_us_one"))
+
+      message =
+        assert_doubled({@schema, "events_us_one"}, [
+          "threadline_audit_verdict_rules_events_us_one"
+        ])
+
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+      assert Verdict.tables(verdict, :needs_fix) == ["events", "events_us_one"]
+
+      apply_fix!(message)
+
+      assert_one_record_per_write(1, "us")
+    end
+
+    test "a doubled leaf under an uncaptured root still marks the root" do
+      three_levels!()
+      query!(TriggerSQL.create_trigger("#{@other_schema}.events_us"))
+      query!(TriggerSQL.create_trigger("#{@schema}.events_us_one"))
+
+      assert_doubled({@schema, "events_us_one"}, ["threadline_audit_verdict_rules_events_us_one"])
+
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+      assert Verdict.tables(verdict, :needs_fix) == ["events", "events_us_one"]
+    end
+
+    for {name, alter, enable} <- [
+          {"disabled", "DISABLE TRIGGER", "ENABLE TRIGGER"},
+          {"replica only", "ENABLE REPLICA TRIGGER", "ENABLE ALWAYS TRIGGER"}
+        ] do
+      test "a #{name} inherited copy beside an own trigger is turned on before the drop" do
+        partition!("#{@schema}.events_eu", "#{@schema}.events", "'eu'")
+        query!(TriggerSQL.create_trigger("#{@schema}.events"))
+        query!(TriggerSQL.create_trigger("#{@schema}.events_eu"))
+        query!("ALTER TABLE #{@schema}.events_eu #{unquote(alter)} #{@parent_trigger}")
+
+        message =
+          assert_doubled({@schema, "events_eu"}, ["threadline_audit_verdict_rules_events_eu"])
+
+        assert message =~
+                 ~s|#{unquote(enable)} "#{@parent_trigger}"; DROP TRIGGER "threadline_audit_verdict_rules_events_eu"|
+
+        apply_fix!(message)
+
+        assert_one_record_per_write(1, "eu")
+      end
+    end
+
+    test "a switched-off own trigger beside the copy is only ever dropped" do
+      partition!("#{@schema}.events_eu", "#{@schema}.events", "'eu'")
+      query!(TriggerSQL.create_trigger("#{@schema}.events"))
+      query!(TriggerSQL.create_trigger("#{@schema}.events_eu"))
+
+      query!(
+        "ALTER TABLE #{@schema}.events_eu " <>
+          "DISABLE TRIGGER threadline_audit_verdict_rules_events_eu"
+      )
+
+      message =
+        assert_doubled({@schema, "events_eu"}, ["threadline_audit_verdict_rules_events_eu"])
+
+      refute message =~ "ENABLE"
+
+      apply_fix!(message)
+
+      assert_one_record_per_write(1, "eu")
+    end
+
+    test "with both switched off, applying every fix records each write once" do
+      partition!("#{@schema}.events_eu", "#{@schema}.events", "'eu'")
+      query!(TriggerSQL.create_trigger("#{@schema}.events"))
+      query!(TriggerSQL.create_trigger("#{@schema}.events_eu"))
+      query!("ALTER TABLE #{@schema}.events_eu DISABLE TRIGGER #{@parent_trigger}")
+
+      query!(
+        "ALTER TABLE #{@schema}.events_eu " <>
+          "DISABLE TRIGGER threadline_audit_verdict_rules_events_eu"
+      )
+
+      findings = Health.trigger_findings(repo: @repo, schema: @schema)
+
+      assert Enum.map(findings, & &1.code) ==
+               [:capture_trigger_disabled, :duplicate_capture_trigger]
+
+      Enum.each(findings, &apply_fix!(&1.message))
+
+      assert_one_record_per_write(1, "eu")
+    end
+
+    test "two triggers on the parent are reported once, on the parent" do
+      partition!("#{@schema}.events_eu", "#{@schema}.events", "'eu'")
+      query!(TriggerSQL.create_trigger("#{@schema}.events"))
+      trigger!("audit_copy", "#{@schema}.events", @global_function, "")
+
+      assert [%{code: :duplicate_capture_trigger, table: "events"}] =
+               Health.trigger_findings(repo: @repo, schema: @schema)
+    end
+  end
+
   describe "states and status" do
     test "an expected gap with a disabled trigger needs a fix" do
       table!("gap_t")
@@ -379,6 +558,81 @@ defmodule Threadline.Health.VerdictTest do
   end
 
   defp entry(verdict, table), do: Enum.find(verdict.tables, &(&1.table == table))
+
+  defp partitioned!(table, column) do
+    query!(
+      "CREATE TABLE #{table} (id bigint NOT NULL, region text NOT NULL, " <>
+        "PRIMARY KEY (id, region)) PARTITION BY LIST (#{column})"
+    )
+  end
+
+  defp partition!(table, parent, values),
+    do: query!("CREATE TABLE #{table} PARTITION OF #{parent} FOR VALUES IN (#{values})")
+
+  # events -> events_us (another schema) -> events_us_one.
+  defp three_levels! do
+    query!("CREATE SCHEMA #{@other_schema}")
+
+    query!(
+      "CREATE TABLE #{@other_schema}.events_us PARTITION OF #{@schema}.events " <>
+        "FOR VALUES IN ('us') PARTITION BY LIST (id)"
+    )
+
+    partition!("#{@schema}.events_us_one", "#{@other_schema}.events_us", "1, 2")
+  end
+
+  # The one duplicate finding, on `{schema, table}`, dropping exactly `extra`.
+  defp assert_doubled({schema, table}, extra) do
+    assert [
+             %{
+               code: :duplicate_capture_trigger,
+               severity: :error,
+               schema: ^schema,
+               table: ^table,
+               message: message,
+               details: %{extra: ^extra}
+             }
+           ] = Health.trigger_findings(repo: @repo, schema: [@schema, @other_schema])
+
+    for name <- extra do
+      assert message =~ ~s|DROP TRIGGER "#{name}" ON "#{schema}"."#{table}";|
+    end
+
+    message
+  end
+
+  # Runs the statements in a finding's message exactly as written.
+  defp apply_fix!(message) do
+    statements = Regex.scan(~r/(?:ALTER TABLE|DROP TRIGGER) [^;]+;/, message)
+    assert statements != []
+
+    Enum.each(statements, fn [statement] -> query!(statement) end)
+  end
+
+  # How many audit rows one insert through the root produces.
+  defp records_per_write(id, region) do
+    count = fn ->
+      %{rows: [[n]]} =
+        query!(
+          ~s|SELECT count(*) FROM "threadline".audit_changes WHERE table_schema IN | <>
+            "('#{@schema}', '#{@other_schema}')"
+        )
+
+      n
+    end
+
+    before = count.()
+    query!("INSERT INTO #{@schema}.events (id, region) VALUES (#{id}, '#{region}')")
+
+    count.() - before
+  end
+
+  defp assert_one_record_per_write(id, region) do
+    assert Health.trigger_findings(repo: @repo, schema: [@schema, @other_schema]) == []
+    assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+    assert verdict.status == :ready
+    assert records_per_write(id, region) == 1
+  end
 
   defp owned_names(coverage) do
     for {_status, table} <- List.wrap(coverage), table in @owned, do: table

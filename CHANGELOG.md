@@ -43,6 +43,12 @@ coverage data. No public function signature, tuple shape or config key changed.
   finding behind that row as gated and names its table, even in another schema.
   Run `mix threadline.health.coverage` to see why, with `--schema=NAME` outside
   `public`.
+- **A partition with its own capture trigger records every write twice.** This
+  happens when capture was generated for a partitioned table and also for one of
+  its partitions, or when an audited table was attached as a partition. It now
+  needs a fix, and so does every partitioned table above it. Run the
+  `DROP TRIGGER` statement in the finding, in a migration, and do not generate
+  capture for that partition again. Rows already recorded twice stay.
 - **`mix threadline.verify_coverage` rejects unknown arguments.** A mistyped
   switch such as `--shema=tenant` used to check `public` silently. It now stops
   with an error, so fix any such argument in CI.
