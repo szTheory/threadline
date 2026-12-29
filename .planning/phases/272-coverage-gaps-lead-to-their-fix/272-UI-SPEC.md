@@ -1,0 +1,77 @@
+# Phase 272: Coverage Gaps Lead to Their Fix - UI Contract
+
+Decisions and cause copy: `272-CONTEXT.md`. Brand: `brand/BRAND.md`. No new tokens, colors or primitives; reuse `tl-table--coverage`, `tl-chip`, `tl-row-action`, `tl-command-copy`, `tl-hint`.
+
+## Page
+
+Order is unchanged: header (schema picker, `Check again`), alert, summary card, table.
+
+- Summary card: status and four counts as today, then at most one sentence.
+  - Needs a fix or Not covered: `Apply each fix outside Threadline, then select Check again.`
+  - Ready with warnings: `1 table has a warning. It does not block Ready.`
+  - Ready: none.
+- Table columns: `TABLE`, `STATUS`, `DETAILS` (replaces `SOURCE` and `Actions`).
+- Row order: Needs a fix, Not covered, Covered with a warning, Expected gap, Covered.
+
+## Row details
+
+| Row | Content, top to bottom |
+|---|---|
+| Needs a fix | cause; fix always visible |
+| Not covered | cause; `Add capture` disclosure with fix and the expected-gap sentence |
+| Pointer (partition or parent) | one sentence naming the table; no command |
+| Covered with warning | `Warning` chip in STATUS; cause; `View activity`; optional fix in a disclosure |
+| Expected gap | source sentence, `Does not block Ready` |
+| Covered | `View activity`, or `Changes are listed under each partition.` |
+
+Fix block: a small label (`SQL` or `Command`), mono text that wraps and copies on click with the shared toast, then one line saying what to do next. Two blocks for one migration are numbered 1 and 2. Nothing on the page runs a fix.
+
+## Interaction
+
+- `Check again` shows `Checking…`, keeps the schema and open disclosures, updates card, table and header, and announces the result once.
+- Failed checks keep Phase 271 behavior; alert copy says `Select Check again to try again.`
+- `View activity` sends `table_schema` and `table`.
+
+## Accessibility and responsive
+
+- Status and warning are words first, color second.
+- Each copy control names its table; disclosures are keyboard operable with visible focus and keep a stable accessible name.
+- At 390px SQL and names wrap, rows stack, nothing scrolls sideways. Both themes.
+
+## Storybook
+
+`Screens → Coverage` (`screens/coverage/`, `folder_name` `Coverage`). Each story is the whole screen from the shared page body with a matching header result; static, with inert controls and no preview notes.
+
+| Story file | Label |
+|---|---|
+| `all_recorded` | Every table recorded |
+| `with_warning` | Ready with a warning |
+| `not_recorded` | A table isn't recorded |
+| `no_primary_key` | Table without a primary key |
+| `partitioned_not_recorded` | Partitioned table not recorded (parent with SQL steps; partition pointing up) |
+| `partition_needs_fix` | A partition needs a fix |
+| `capture_off` | Capture switched off |
+| `recorded_twice` | Recorded twice |
+| `key_changed` | Primary key changed |
+| `shared_capture` | Two tables share capture |
+| `long_names` | Long names, and a name without a command |
+| `couldnt_check` | Couldn't check |
+| `earlier_results` | Earlier results shown |
+| `no_tables` | No tables found |
+| `schema_not_found` | Schema not found |
+| `not_enabled` | Coverage isn't turned on |
+
+There is no loading story: the page has no loading state. Keep the two Coverage section stories and add the new row types to `coverage_table`.
+
+Flow `user_flows/coverage_fix.story.exs`, "Fix a table that isn't recorded". ReplyDock data; `ticket_replies` capture left switched off after a reply import.
+
+1. **Find the table that isn't recorded** - `public: Not ready (1 table)`, one Needs a fix row.
+2. **Turn capture back on** - copy the SQL and run it on the database.
+3. **Check again** - `Ready`, `ticket_replies` Covered with `View activity`; counts add up to step 1.
+
+## Done when
+
+- [ ] Every row that needs attention shows a cause, and a fix or a pointer.
+- [ ] Copied text runs unchanged (mounted proof).
+- [ ] Each story renders in both themes at 390px without overflow.
+- [ ] Review checklist run; captures at 1440x900 and 390x844 inspected.
