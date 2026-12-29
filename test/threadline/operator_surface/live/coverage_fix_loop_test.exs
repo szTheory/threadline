@@ -133,6 +133,26 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    describe "a trigger from an older release" do
+      test "the optional command clears the warning", %{conn: conn, tmp: tmp} do
+        table!("orders")
+
+        query!(
+          LegacyTriggerSQL.v0_10_2_create_trigger(@schema, "orders", "#{@global_function}()")
+        )
+
+        view = open!(conn)
+
+        assert chip(view, "orders") == "Covered Warning"
+        assert copy_values(view, "orders") == [command("orders")]
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+        assert causes(view, "orders") == []
+      end
+    end
+
     describe "a write recorded twice" do
       test "with the canonical trigger present, only the DROP is copied", %{conn: conn, tmp: tmp} do
         healthy_table!("orders")

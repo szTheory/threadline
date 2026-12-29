@@ -143,6 +143,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       render_hook(view, "refresh", %{})
       assert_no_coverage_read("refresh")
 
+      render_hook(view, "toggle-fix", %{"table" => @untracked})
+      assert_no_coverage_in(render(view), "toggle-fix")
+      assert_no_coverage_read("toggle-fix")
+
       render_hook(view, "select-schema", %{"schema" => "threadline"})
       assert_patch(view, "/audit/coverage?schema=threadline")
       assert_no_coverage_read("select-schema")

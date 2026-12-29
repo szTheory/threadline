@@ -38,6 +38,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Live.CoverageLive
     alias Threadline.OperatorSurface.Live.CoverageLive.Components
     alias Threadline.OperatorSurface.Presentation
+    alias Threadline.Test.LegacyTriggerSQL
 
     @next_step "Apply each fix outside Threadline, then select Check again."
 
@@ -1218,6 +1219,155 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                  "#{@summary} .tl-sr-only",
                  "for #{@kept_schema}.orders"
                )
+      end
+    end
+
+    describe "a warned table" do
+      @warned_schema "coverage_warned"
+      @warning_cause "An older release installed this trigger, " <>
+                       "so Threadline can't detect a key change."
+
+      setup do
+        run!("DROP SCHEMA IF EXISTS #{@warned_schema} CASCADE")
+        run!("CREATE SCHEMA #{@warned_schema}")
+        on_exit(fn -> run!("DROP SCHEMA IF EXISTS #{@warned_schema} CASCADE") end)
+      end
+
+      test "stays Covered, shows why, and leaves the schema Ready", %{conn: conn} do
+        older!("orders")
+
+        {:ok, view, _html} = live(conn, coverage_url(@warned_schema))
+        row = row_of(view, "orders")
+
+        assert text_in(row, ~s(td[data-label="STATUS"])) == "Covered Warning"
+        assert text_in(row, ".tl-coverage-cause") == @warning_cause
+        assert [_activity] = links(row)
+
+        assert text_in(row, "details summary") ==
+                 "Optional fix for #{@warned_schema}.orders"
+
+        assert copies(row) == [
+                 "mix threadline.gen.triggers --tables #{@warned_schema}.orders"
+               ]
+
+        assert has_element?(
+                 view,
+                 ~s([data-testid="coverage-status"]),
+                 "#{@warned_schema}: Ready"
+               )
+
+        assert text_of(render(view), ".tl-coverage-verdict__next-step") ==
+                 "1 table has a warning. It does not block Ready."
+      end
+
+      test "the card counts several", %{conn: conn} do
+        older!("orders")
+        older!("members")
+
+        {:ok, view, _html} = live(conn, coverage_url(@warned_schema))
+
+        assert text_of(render(view), ".tl-coverage-verdict__next-step") ==
+                 "2 tables have warnings. They do not block Ready."
+      end
+
+      test "sorts below Not covered and above Expected gap and Covered", %{conn: conn} do
+        older!("e_warned")
+        healthy!("a_covered")
+        healthy!("d_broken")
+        older!("f_broken_too")
+        run!("CREATE TABLE #{@warned_schema}.b_uncovered (id bigserial PRIMARY KEY)")
+        run!("CREATE TABLE #{@warned_schema}.schema_migrations (version bigint)")
+
+        for {table, trigger} <- [{"d_broken", "d_broken"}, {"f_broken_too", "f_broken_too"}] do
+          run!(
+            "ALTER TABLE #{@warned_schema}.#{table} " <>
+              "DISABLE TRIGGER threadline_audit_#{@warned_schema}_#{trigger}"
+          )
+        end
+
+        {:ok, view, _html} = live(conn, coverage_url(@warned_schema))
+        document = view |> render() |> LazyHTML.from_fragment()
+
+        assert document
+               |> LazyHTML.query(~s([data-testid="coverage-table"] td[data-label="TABLE"] code))
+               |> Enum.map(&LazyHTML.text/1) ==
+                 ~w(d_broken f_broken_too b_uncovered e_warned schema_migrations a_covered)
+
+        # Errors come first, then warnings.
+        assert row_of(view, "f_broken_too")
+               |> LazyHTML.query(".tl-coverage-cause")
+               |> Enum.map(&LazyHTML.text/1) == [
+                 "Capture is switched off, so changes aren't recorded. " <>
+                   "Changes made while it was off are not in history.",
+                 @warning_cause
+               ]
+
+        # A Not ready card keeps only the fix sentence.
+        assert text_of(render(view), ".tl-coverage-verdict__next-step") == @next_step
+      end
+
+      defp healthy!(table) do
+        run!("CREATE TABLE #{@warned_schema}.#{table} (id bigserial PRIMARY KEY)")
+        run!(TriggerSQL.create_trigger("#{@warned_schema}.#{table}"))
+      end
+
+      defp older!(table) do
+        run!("CREATE TABLE #{@warned_schema}.#{table} (id bigserial PRIMARY KEY)")
+
+        run!(
+          LegacyTriggerSQL.v0_10_2_create_trigger(
+            @warned_schema,
+            table,
+            ~s|"threadline"."threadline_capture_changes"()|
+          )
+        )
+      end
+    end
+
+    describe "Check again feedback" do
+      @announcement ~s([data-testid="coverage-announcement"])
+
+      test "the button says it is checking", %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/coverage")
+
+        assert has_element?(view, ~s|button[phx-disable-with="Checking…"]|, "Check again")
+      end
+
+      test "a manual check announces the result once per check, the poll does not",
+           %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/coverage?schema=public")
+        region = ~s|#{@announcement}[role="status"][aria-live="polite"].tl-sr-only|
+
+        assert has_element?(view, region)
+        assert announced(view) == {"", []}
+
+        view |> element("button", "Check again") |> render_click()
+        {text, [first]} = announced(view)
+        assert text =~ ~r/\Apublic: (Ready|Not ready \(\d+ tables?\))\z/
+
+        send(view.pid, :threadline_refresh_coverage)
+        assert announced(view) == {text, [first]}
+
+        view |> element("button", "Check again") |> render_click()
+        {^text, [second]} = announced(view)
+        refute second == first
+      end
+
+      test "a failed manual check announces that it could not check", %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/coverage?schema=public")
+        force_coverage_read_failure!()
+
+        view |> element("button", "Check again") |> render_click()
+
+        assert {"public: Couldn't check", [_]} = announced(view)
+      end
+
+      # The region's text, and the ids of the elements carrying it.
+      defp announced(view) do
+        region = view |> render() |> LazyHTML.from_fragment() |> LazyHTML.query(@announcement)
+
+        {region |> LazyHTML.text() |> String.trim(),
+         region |> LazyHTML.query("span") |> LazyHTML.attribute("id")}
       end
     end
 
