@@ -4,6 +4,11 @@
 # Regenerate with: bin/ci-test-partitions --write-weights
 # The runner tolerates stale or missing weights for assignment; every discovered test
 # still runs exactly once. The committed-inventory CI contract rejects either condition.
+# Admission exception: health/verdict_test.exs (800ms) and
+# health/verdict_agreement_test.exs (700ms) use one local run each on Elixir
+# 1.17.3 / OTP 27 / PostgreSQL 16.14 (2026-12-29). Uncalibrated estimates in all
+# three files, not measured CI-lane results. Replace through normal successful CI
+# timing ingestion; existing weights unchanged.
 175 test/mix/tasks/threadline.evidence_show_test.exs
 95 test/mix/tasks/threadline.incident_test.exs
 38 test/mix/tasks/threadline/export_test.exs
@@ -80,6 +85,8 @@
 664 test/threadline/health/trigger_findings_key_test.exs
 160 test/threadline/health/trigger_findings_non_owner_test.exs
 3889 test/threadline/health/trigger_findings_test.exs
+700 test/threadline/health/verdict_agreement_test.exs
+800 test/threadline/health/verdict_test.exs
 482 test/threadline/health_findings_doc_contract_test.exs
 1792 test/threadline/health_test.exs
 49 test/threadline/how_threadline_works_doc_contract_test.exs
