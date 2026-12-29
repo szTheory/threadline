@@ -3,7 +3,7 @@ gsd_state_version: "1.0"
 milestone: v1.57
 milestone_name: Evidence review
 status: Landed on main
-stopped_at: "Paused at v1.58 design review. Await feedback and resolve PR #114 upgrade guide CI before authorized publication."
+stopped_at: "2.0.0 released to Hex (#124, #114, #125). v1.58 catalog review feedback is optional and can be absorbed by the next milestone."
 last_updated: "2026-12-28T17:00:52.387Z"
 last_activity: 2026-12-24
 last_activity_desc: v1.58 operator catalog review loop; saved-result detail view, display preferences, realistic fixtures
@@ -26,7 +26,7 @@ current_phase_name: null
 See [PROJECT](PROJECT.md), the archived [v1.57 requirements](milestones/v1.57-REQUIREMENTS.md), [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The [v1.57 audit](milestones/v1.57-MILESTONE-AUDIT.md) retains closeout findings and proof limits.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.57 is landed and green on main. Next milestone recommended in MILESTONE-ARC: operator catalog consistency sweep, then Coverage readiness. Release PR #114 (2.0.0) awaits the maintainer.
+**Current focus:** v1.57 is landed and green on main. Next milestone recommended in MILESTONE-ARC: operator catalog consistency sweep, then Coverage readiness. 2.0.0 is released.
 
 ## Current Position
 
@@ -125,11 +125,11 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 Last session: 2026-12-28T17:00:52.350Z
 
-Stopped at: Paused at v1.58 design review. Await feedback and resolve PR #114 upgrade guide CI before authorized publication.
+Stopped at: 2.0.0 released to Hex (#124, #114, #125). v1.58 catalog review feedback is optional and can be absorbed by the next milestone.
 
 Resume file: [.continue-here.md](.continue-here.md)
 
-Release PR #114 requires explicit publishing authorization. Its 2.0.0 upgrade-path documentation contract failed CI.
+Release 2.0.0 is published; no release is pending.
 
 ## Next Actor
 
