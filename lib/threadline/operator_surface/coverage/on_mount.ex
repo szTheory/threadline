@@ -70,64 +70,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       if interval < @floor_interval do
         raise ArgumentError,
-              "coverage poll interval must be >= #{@floor_interval} ms; below this, the two pg_* queries become a noisy neighbor on busy schemas (got #{interval})"
+              "coverage poll interval must be >= #{@floor_interval} ms; below this, the coverage queries become a noisy neighbor on busy schemas (got #{interval})"
       end
 
       interval
     end
 
     defp assign_initial_coverage(socket) do
-      repo = resolve_repo(socket)
-      now = DateTime.utc_now()
-
-      try do
-        coverage = Threadline.Health.trigger_coverage(repo: repo, schema: "public")
-        snapshot = Snapshot.from_coverage(coverage, last_checked_at: now)
-
-        socket
-        |> Phoenix.Component.assign(:threadline_coverage, snapshot)
-        |> Phoenix.Component.assign(:threadline_coverage_error, nil)
-      rescue
-        e ->
-          message = Exception.message(e)
-          Threadline.Telemetry.emit_health_checked_error(e)
-
-          socket
-          |> Phoenix.Component.assign(:threadline_coverage, %{
-            Snapshot.empty(nil)
-            | error: message
-          })
-          |> Phoenix.Component.assign(:threadline_coverage_error, message)
-      end
+      snapshot = Snapshot.load(resolve_repo(socket), "public", nil)
+      assign_coverage(socket, snapshot)
     end
 
     defp refresh_coverage(socket) do
       repo = resolve_repo(socket)
-      now = DateTime.utc_now()
       schema = socket.assigns[:coverage_for_schema_name] || "public"
+      previous = socket.assigns[:coverage_for_schema] || socket.assigns[:threadline_coverage]
 
-      try do
-        schema = validate_selected_schema!(repo, schema)
+      snapshot =
+        try do
+          Snapshot.load(repo, validate_selected_schema!(repo, schema), previous)
+        rescue
+          e ->
+            Threadline.Telemetry.emit_health_checked_error(e)
+            Snapshot.failed(previous, schema, Exception.message(e))
+        end
 
-        coverage = Threadline.Health.trigger_coverage(repo: repo, schema: schema)
-        snapshot = Snapshot.from_coverage(coverage, last_checked_at: now)
+      socket
+      |> assign_coverage(snapshot)
+      |> assign_selected_coverage(schema, snapshot)
+    end
 
-        socket
-        |> Phoenix.Component.assign(:threadline_coverage, snapshot)
-        |> Phoenix.Component.assign(:threadline_coverage_error, nil)
-        |> assign_selected_coverage(schema, snapshot)
-      rescue
-        e ->
-          message = Exception.message(e)
-          Threadline.Telemetry.emit_health_checked_error(e)
-
-          snapshot = failed_snapshot(socket, schema, message)
-
-          socket
-          |> Phoenix.Component.assign(:threadline_coverage, snapshot)
-          |> Phoenix.Component.assign(:threadline_coverage_error, message)
-          |> assign_selected_coverage(schema, snapshot)
-      end
+    defp assign_coverage(socket, snapshot) do
+      socket
+      |> Phoenix.Component.assign(:threadline_coverage, snapshot)
+      |> Phoenix.Component.assign(:threadline_coverage_error, snapshot.error)
     end
 
     defp assign_selected_coverage(socket, schema, snapshot) do
@@ -144,22 +120,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       case CoverageSchemas.validate(repo, schema) do
         {:ok, validated_schema} -> validated_schema
         {:error, message} -> raise ArgumentError, message
-      end
-    end
-
-    defp failed_snapshot(socket, schema, message) do
-      case {socket.assigns[:coverage_for_schema_name], socket.assigns[:coverage_for_schema]} do
-        {^schema, %Snapshot{last_checked_at: %DateTime{} = _last_checked_at} = last_good} ->
-          %{last_good | error: message}
-
-        _ ->
-          case socket.assigns[:threadline_coverage] do
-            %Snapshot{last_checked_at: %DateTime{} = _last_checked_at} = last_good ->
-              %{last_good | error: message}
-
-            _ ->
-              %{Snapshot.empty(nil) | error: message}
-          end
       end
     end
 

@@ -33,6 +33,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Ecto.Adapters.SQL
     alias Threadline.Capture.TriggerSQL
+    alias Threadline.Health.{Finding, Verdict}
     alias Threadline.OperatorSurface.Coverage.Snapshot
     alias Threadline.OperatorSurface.Live.CoverageLive
     alias Threadline.OperatorSurface.Live.CoverageLive.Components
@@ -65,31 +66,36 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         checked_at = ~U[2026-05-26 14:30:00Z]
 
         cases = [
-          {Snapshot.from_coverage([], last_checked_at: checked_at), "public", "empty",
-           "tl-chip--warning", "No audited tables", "Generate trigger migrations", nil},
+          {Snapshot.from_coverage([], last_checked_at: checked_at), "public", "empty", nil,
+           "No tables found"},
           {Snapshot.from_coverage([{:uncovered, "orders"}], last_checked_at: checked_at),
-           "tenant_a", "not-ready", "tl-chip--danger", "Not ready", "Fix rows marked Not audited",
-           "mix threadline.verify_coverage --schema=tenant_a"},
+           "tenant_a", "not-ready", "tl-chip--danger", "Not ready"},
           {Snapshot.from_coverage(
              [{:covered, "orders"}, {:expected_uncovered, "schema_migrations"}],
              last_checked_at: checked_at
-           ), "public", "tracked-ready", "tl-chip--success", "Ready for tracked tables",
-           "Run mix threadline.verify_coverage, then refresh.", "mix threadline.verify_coverage"},
+           ), "public", "tracked-ready", "tl-chip--success", "Ready"},
           {Snapshot.from_coverage([{:covered, "orders"}], last_checked_at: checked_at), "public",
-           "ready", "tl-chip--success", "Ready",
-           "Run mix threadline.verify_coverage, then refresh.", "mix threadline.verify_coverage"}
+           "ready", "tl-chip--success", "Ready"}
         ]
 
-        for {snapshot, schema, status, chip, label, next_step, command} <- cases do
+        for {snapshot, schema, status, chip, label} <- cases do
           html =
             render_component(&Components.coverage_verdict/1, %{snapshot: snapshot, schema: schema})
 
           assert html =~ "tl-coverage-verdict--#{status}"
-          assert html =~ chip
           assert html =~ label
-          assert html =~ "Coverage for #{schema}"
-          assert html =~ next_step
-          if command, do: assert(html =~ command)
+
+          if chip do
+            assert html =~ chip
+            assert html =~ "Coverage for #{schema}"
+          else
+            assert html =~ "Schema #{schema} has no tables to check. Choose another schema."
+            refute html =~ "Coverage for #{schema}"
+            refute html =~ "<dl"
+          end
+
+          if status in ["tracked-ready", "ready"],
+            do: refute(html =~ "tl-coverage-verdict__next-step")
         end
 
         inspected_empty = Snapshot.from_coverage([], last_checked_at: checked_at)
@@ -107,6 +113,35 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           })
 
         assert coverage_verdict_region(mounted_html) == coverage_verdict_region(shared_html)
+      end
+    end
+
+    describe "next step on the coverage summary" do
+      @not_covered "Add capture to each Not covered table, apply the migration, then select Refresh coverage."
+
+      test "names the action for what is wrong, in the selected schema" do
+        for {schema, coverage, broken, sentence} <- [
+              {"public", [{:uncovered, "orders"}], [], @not_covered},
+              {"public", [{:covered, "orders"}], ["orders"],
+               "Run mix threadline.health.coverage to see why tables need a fix."},
+              {"public", [{:covered, "orders"}, {:uncovered, "members"}], ["orders"],
+               "Run mix threadline.health.coverage to see why tables need a fix, then add capture to Not covered tables."},
+              {"tenant_a", [{:covered, "orders"}], ["orders"],
+               "Run mix threadline.health.coverage --schema=tenant_a to see why tables need a fix."},
+              {"a;b", [{:covered, "orders"}], ["orders"],
+               "Run mix threadline.health.coverage for schema a;b to see why tables need a fix."},
+              {"a;b", [{:covered, "orders"}, {:uncovered, "members"}], ["orders"],
+               "Run mix threadline.health.coverage for schema a;b to see why tables need a fix, then add capture to Not covered tables."}
+            ] do
+          html =
+            render_component(&Components.coverage_verdict/1, %{
+              snapshot: snapshot_with_errors(schema, coverage, broken),
+              schema: schema
+            })
+
+          assert text_of(html, ".tl-coverage-verdict__next-step") == sentence
+          refute text_of(html, ".tl-coverage-verdict__next-step code") =~ "a;b"
+        end
       end
     end
 
@@ -148,13 +183,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "selected schema:"
         refute html =~ ~s|class="tl-coverage-verdict__meta"|
         assert html =~ "Covered"
-        assert html =~ "Not audited"
+        assert html =~ "Needs a fix"
+        assert html =~ "Not covered"
         assert html =~ "Expected gaps"
 
         assert html =~
-                 "Fix rows marked Not audited, apply the migration, run mix threadline.verify_coverage, then refresh."
+                 "Add capture to each Not covered table, apply the migration, then select Refresh coverage."
 
-        assert html =~ "mix threadline.verify_coverage"
         assert html =~ ~s|aria-label="Coverage schema"|
         assert html =~ ~s|name="schema"|
         assert html =~ "Apply schema"
@@ -201,7 +236,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ ~s|aria-label="Copy public.|
         refute html =~ ~s|<span class="tl-remediation__action">Add capture</span>|
 
-        assert html =~ "Fix rows marked Not audited"
+        assert html =~ "Add capture to each Not covered table"
         assert html =~ "apply the migration"
         refute html =~ "apply the generated migration"
 
@@ -334,10 +369,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert has_element?(
                view,
                ~s([data-testid="coverage-status"]),
-               "phase251_selected_snapshot: 1 not audited"
+               "phase251_selected_snapshot: Not ready (1 table)"
              )
 
-      assert has_element?(view, "tr.tl-table__row--uncovered", "Not audited")
+      assert has_element?(view, "tr.tl-table__row--uncovered", "Not covered")
       SQL.query!(repo, "CREATE TABLE phase251_selected_snapshot.payments (id integer)", [])
       render_click(view, "refresh")
       refreshed = :sys.get_state(view.pid).socket.assigns
@@ -347,7 +382,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert has_element?(
                view,
                ~s([data-testid="coverage-status"]),
-               "phase251_selected_snapshot: 2 not audited"
+               "phase251_selected_snapshot: Not ready (2 tables)"
              )
 
       send(view.pid, :threadline_refresh_coverage)
@@ -370,14 +405,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert has_element?(
                view,
                "p",
-               "No tables found in schema phase251_empty_snapshot during this inspection. Other schemas were not inspected."
+               "Schema phase251_empty_snapshot has no tables to check. Choose another schema."
              )
 
       assert has_element?(
                view,
                ~s([data-testid="coverage-status"]),
-               "phase251_empty_snapshot: 0 audited"
+               "phase251_empty_snapshot: No tables found"
              )
+
+      refute render(view) =~ "Ready<"
+      refute has_element?(view, ~s([data-testid="coverage-table"]))
 
       refute render(view) =~ "All tables captured"
     end
@@ -444,7 +482,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~
                  "Coverage could not be read for schema public. Retry the inspection. No coverage result is confirmed."
 
-        assert html =~ "Coverage unavailable"
+        assert html =~ "public: Couldn&#39;t check"
         assert html =~ "Refresh coverage"
         refute html =~ "No tables found"
         refute html =~ "All tables captured"
@@ -470,7 +508,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert failed_html =~ "Checked"
         assert failed_html =~ "Showing last successful inspection from "
         assert failed_html =~ "The current refresh failed; these rows may be stale."
-        assert failed_html =~ "Coverage refresh failed"
+        assert failed_html =~ "public: Couldn&#39;t check"
         assert failed_html =~ "schema_migrations"
         assert failed_html =~ ~s|data-testid="coverage-table"|
         refute failed_html =~ "No tables found"
@@ -503,7 +541,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         failed_html = render_patch(view, "/audit/coverage?schema=coverage_failed_tenant")
 
         assert failed_html =~ "Schema: coverage_failed_tenant"
-        assert failed_html =~ "Coverage unavailable"
+        assert failed_html =~ "coverage_failed_tenant: Couldn&#39;t check"
 
         assert failed_html =~
                  "Coverage could not be read for schema coverage_failed_tenant. Retry the inspection. No coverage result is confirmed."
@@ -558,9 +596,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert empty_html =~ "No tables found"
 
         assert empty_html =~
-                 "No tables found in schema coverage_empty_state during this inspection. Other schemas were not inspected."
+                 "Schema coverage_empty_state has no tables to check. Choose another schema."
 
-        refute empty_html =~ "Coverage unavailable"
+        refute empty_html =~ "Couldn&#39;t check"
 
         one_html = render_patch(view, "/audit/coverage?schema=coverage_one_state")
         assert one_html =~ "Coverage for coverage_one_state"
@@ -642,7 +680,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Selected schema readiness"
         assert html =~ "Refresh coverage"
         assert html =~ "Add capture"
-        assert html =~ "Excluded from readiness"
+        assert html =~ "Does not block Ready"
         assert html =~ "View activity"
         assert html =~ ~s|tl-button tl-button--compact tl-button--ghost|
         refute html =~ "Open Timeline"
@@ -703,6 +741,31 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~
                  ~s|data-tl-copy="mix threadline.gen.triggers --tables tenant_demo.coverage_link_uncovered"|
       end
+    end
+
+    defp snapshot_with_errors(schema, coverage, broken_tables) do
+      findings =
+        for table <- broken_tables do
+          %Finding{
+            code: :pk_drift,
+            severity: :error,
+            schema: schema,
+            table: table,
+            message: "drift",
+            details: %{}
+          }
+        end
+
+      schema |> Verdict.build(coverage, findings) |> Snapshot.from_verdict()
+    end
+
+    defp text_of(html, selector) do
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(selector)
+      |> LazyHTML.text()
+      |> String.replace(~r/\s+/, " ")
+      |> String.trim()
     end
 
     defp force_coverage_read_failure! do

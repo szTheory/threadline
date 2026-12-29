@@ -51,7 +51,7 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
   use Mix.Task
 
   alias Threadline.Capture.TriggerCaptureConfig
-  alias Threadline.Health.CoverageSchemas
+  alias Threadline.Health.{CoverageSchemas, Verdict}
   alias Threadline.Verify.CoveragePolicy
 
   @impl Mix.Task
@@ -70,18 +70,30 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
     expected = resolve_expected_tables!()
     _ = load_capture_config!()
 
-    coverage = Threadline.Health.trigger_coverage(repo: repo, schema: schema)
-    violations = CoveragePolicy.violations(coverage, expected)
-    counts = CoveragePolicy.summary_counts(coverage, expected)
+    verdict = inspect_schema!(repo, schema)
+    needs_fix = Verdict.tables(verdict, :needs_fix)
+    violations = CoveragePolicy.violations(verdict.coverage, expected)
+    counts = CoveragePolicy.summary_counts(verdict.coverage, expected)
+    partition = CoveragePolicy.partition_findings(verdict.findings, expected)
 
-    findings = Threadline.Health.trigger_findings(repo: repo, schema: schema)
-    partition = CoveragePolicy.partition_findings(findings, expected)
-
-    print_report(expected, coverage, counts)
+    print_report(expected, verdict.coverage, needs_fix, counts)
     print_findings(partition)
 
-    if violations != [] or partition.gated != [] do
+    if violations != [] or partition.gated != [] or Enum.any?(expected, &(&1 in needs_fix)) do
       exit({:shutdown, 1})
+    end
+  end
+
+  defp inspect_schema!(repo, schema) do
+    case Verdict.fetch(repo, schema) do
+      {:ok, verdict} ->
+        verdict
+
+      {:error, exception} ->
+        Mix.raise(
+          "threadline.verify_coverage: couldn't check schema #{schema}. " <>
+            Exception.message(exception)
+        )
     end
   end
 
@@ -179,23 +191,14 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
     )
   end
 
-  defp print_report(expected, coverage, counts) do
+  defp print_report(expected, coverage, needs_fix, counts) do
     by_table = Map.new(coverage, fn {st, name} -> {name, st} end)
 
     rows =
       expected
       |> Enum.uniq()
       |> Enum.sort()
-      |> Enum.map(fn table ->
-        status =
-          case Map.fetch(by_table, table) do
-            {:ok, :covered} -> "covered"
-            {:ok, :uncovered} -> "uncovered"
-            :error -> "missing"
-          end
-
-        {table, status}
-      end)
+      |> Enum.map(&{&1, table_status(&1, by_table, needs_fix)})
 
     table_w = max(5, rows |> Enum.map(&byte_size(elem(&1, 0))) |> Enum.max(fn -> 5 end))
     table_w = max(table_w, byte_size("TABLE"))
@@ -214,6 +217,14 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
       "summary: #{counts.covered}/#{counts.expected} expected tables covered (#{counts.violated} violated)"
     )
   end
+
+  defp table_status(table, by_table, needs_fix) do
+    if table in needs_fix, do: "needs_fix", else: coverage_status(Map.fetch(by_table, table))
+  end
+
+  defp coverage_status({:ok, :covered}), do: "covered"
+  defp coverage_status({:ok, :uncovered}), do: "uncovered"
+  defp coverage_status(:error), do: "missing"
 
   defp print_findings(%{gated: gated, not_gated: not_gated, warnings: warnings}) do
     Mix.shell().info("")

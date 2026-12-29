@@ -523,6 +523,12 @@ defmodule Threadline.OperatorSurface.Presentation do
 
   @safe_generator_identifier ~r/\A[a-z_][a-z0-9_]{0,62}\z/
 
+  @doc """
+  Whether an identifier can be written into a command an operator will copy.
+  """
+  @spec copy_safe_identifier?(String.t()) :: boolean()
+  def copy_safe_identifier?(value), do: Regex.match?(@safe_generator_identifier, value)
+
   @spec coverage_remediation(term(), keyword()) :: %{
           label: String.t(),
           command: String.t() | nil,
@@ -532,7 +538,7 @@ defmodule Threadline.OperatorSurface.Presentation do
     table_name = to_string(table_name)
     schema = opts |> Keyword.get(:schema, "public") |> to_string()
 
-    if safe_generator_identifier?(schema) and safe_generator_identifier?(table_name) do
+    if copy_safe_identifier?(schema) and copy_safe_identifier?(table_name) do
       %{
         label: "Add capture",
         command: "mix threadline.gen.triggers --tables #{schema}.#{table_name}",
@@ -541,7 +547,7 @@ defmodule Threadline.OperatorSurface.Presentation do
       }
     else
       verifier =
-        if safe_generator_identifier?(schema) do
+        if copy_safe_identifier?(schema) do
           "then run mix threadline.verify_coverage --schema=#{schema}"
         else
           "then verify coverage for schema #{schema}"
@@ -650,8 +656,6 @@ defmodule Threadline.OperatorSurface.Presentation do
   end
 
   defp deterministic_json(value), do: Jason.encode!(value)
-
-  defp safe_generator_identifier?(value), do: Regex.match?(@safe_generator_identifier, value)
 
   defp fetch_axis(field, axis) do
     axis = normalize_axis(axis)

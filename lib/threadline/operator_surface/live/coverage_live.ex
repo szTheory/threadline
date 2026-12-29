@@ -155,20 +155,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
                 <Components.coverage_verdict snapshot={@coverage_for_schema} schema={@schema_param} />
 
-                <%= if Components.empty_snapshot?(@coverage_for_schema) do %>
-                  <div class="tl-empty">
-                    <h3 class="tl-empty__title">No tables found</h3>
-                    <p class="tl-empty__body">
-                      No tables found in schema <%= @schema_param %> during this inspection. Other schemas were not inspected.
-                    </p>
-                  </div>
-                <% else %>
-                  <.coverage_table
-                    coverage_for_schema={@coverage_for_schema}
-                    schema_param={@schema_param}
-                    base_path={@base_path}
-                  />
-                <% end %>
+                <.coverage_table
+                  :if={not Components.empty_snapshot?(@coverage_for_schema)}
+                  coverage_for_schema={@coverage_for_schema}
+                  schema_param={@schema_param}
+                  base_path={@base_path}
+                />
               <% end %>
             <% end %>
           <% else %>
@@ -225,11 +217,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       <tr><th>TABLE</th><th>STATUS</th><th>SOURCE</th><th>Actions</th></tr>
                     </thead>
                     <tbody>
+                      <%= for table <- @coverage_for_schema.tables[:needs_fix] do %>
+                        <tr class="tl-table__row--needs-fix">
+                          <td data-label="TABLE"><code><%= table %></code></td>
+                          <td data-label="STATUS"><span class="tl-chip tl-chip--danger">Needs a fix</span></td>
+                          <td data-label="SOURCE">trigger problem</td>
+                          <td data-label="Actions" class="tl-table__actions">
+                            <div class="tl-coverage-actions">
+                              <span class="tl-hint">Run the coverage check</span>
+                            </div>
+                          </td>
+                        </tr>
+                      <% end %>
                       <%= for table <- @coverage_for_schema.tables[:uncovered] do %>
                         <% remediation = Presentation.coverage_remediation(table, schema: @schema_param) %>
                         <tr class="tl-table__row--uncovered">
                           <td data-label="TABLE"><code><%= table %></code></td>
-                          <td data-label="STATUS"><span class="tl-chip tl-chip--danger">Not audited</span></td>
+                          <td data-label="STATUS"><span class="tl-chip tl-chip--danger">Not covered</span></td>
                           <td data-label="SOURCE">missing trigger</td>
                           <td data-label="Actions" class="tl-table__actions">
                             <div class="tl-coverage-actions">
@@ -260,7 +264,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                           <td data-label="SOURCE"><%= source_for(table) %></td>
                           <td data-label="Actions" class="tl-table__actions">
                             <div class="tl-coverage-actions">
-                              <span class="tl-hint">Excluded from readiness</span>
+                              <span class="tl-hint">Does not block Ready</span>
                             </div>
                           </td>
                         </tr>
@@ -387,41 +391,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           |> assign(:form_error, nil)
           |> assign_selected_snapshot(
             schema_param,
-            failed_snapshot(socket, schema_param, message)
+            Snapshot.failed(socket.assigns[:coverage_for_schema], schema_param, message)
           )
       end
     end
 
     defp fetch_coverage_for_schema(socket, schema) do
-      repo = resolve_repo(socket)
-      now = DateTime.utc_now()
+      snapshot =
+        Snapshot.load(resolve_repo(socket), schema, socket.assigns[:coverage_for_schema])
 
-      try do
-        coverage = Threadline.Health.trigger_coverage(repo: repo, schema: schema)
-        snapshot = Snapshot.from_coverage(coverage, last_checked_at: now)
-
-        assign_selected_snapshot(socket, schema, snapshot)
-      rescue
-        e ->
-          message = Exception.message(e)
-          Threadline.Telemetry.emit_health_checked_error(e)
-
-          socket
-          |> assign_selected_snapshot(schema, failed_snapshot(socket, schema, message))
-      end
-    end
-
-    defp failed_snapshot(socket, schema, message) do
-      previous = socket.assigns[:coverage_for_schema]
-      previous_schema = socket.assigns[:coverage_for_schema_name]
-
-      case {previous_schema, previous} do
-        {^schema, %Snapshot{last_checked_at: %DateTime{}} = last_good} ->
-          %{last_good | error: message}
-
-        _ ->
-          %{Snapshot.empty(nil) | error: message}
-      end
+      assign_selected_snapshot(socket, schema, snapshot)
     end
 
     defp assign_selected_snapshot(socket, schema, snapshot) do

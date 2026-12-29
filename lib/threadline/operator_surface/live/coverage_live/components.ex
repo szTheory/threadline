@@ -5,6 +5,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     use Phoenix.Component
 
     alias Threadline.OperatorSurface.Coverage.Snapshot
+    alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI.Display
 
     attr(:snapshot, :map, required: true)
@@ -12,12 +13,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def coverage_verdict(assigns) do
       ~H"""
-      <section class={["tl-coverage-verdict", "tl-coverage-verdict--#{verdict_status(@snapshot)}"]} aria-label="Selected schema readiness">
-        <Display.card>
+      <section class={["tl-coverage-verdict", "tl-coverage-verdict--#{modifier(@snapshot)}"]} aria-label="Selected schema readiness">
+        <div :if={empty_snapshot?(@snapshot)} class="tl-empty">
+          <h3 class="tl-empty__title">No tables found</h3>
+          <p class="tl-empty__body">Schema {@schema} has no tables to check. Choose another schema.</p>
+        </div>
+
+        <Display.card :if={@snapshot.status in [:ready, :not_ready]}>
           <Display.cluster class="tl-coverage-verdict__header">
             <h2 class="tl-coverage-verdict__title">Coverage for {@schema}</h2>
-            <Display.badge class="tl-coverage-verdict__status" variant={verdict_variant(@snapshot)}>
-              {verdict_label(@snapshot)}
+            <Display.badge class="tl-coverage-verdict__status" variant={badge_variant(@snapshot)}>
+              {badge_label(@snapshot)}
             </Display.badge>
           </Display.cluster>
 
@@ -27,7 +33,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <dd>{@snapshot.covered_count}</dd>
             </div>
             <div class="tl-coverage-verdict__count">
-              <dt>Needs capture</dt>
+              <dt>Needs a fix</dt>
+              <dd>{@snapshot.needs_fix_count}</dd>
+            </div>
+            <div class="tl-coverage-verdict__count">
+              <dt>Not covered</dt>
               <dd>{@snapshot.uncovered_count}</dd>
             </div>
             <div class="tl-coverage-verdict__count">
@@ -36,64 +46,68 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             </div>
           </dl>
 
-          <p class="tl-coverage-verdict__next-step">{verdict_next_step(@snapshot, @schema)}</p>
+          <.next_step snapshot={@snapshot} schema={@schema} />
         </Display.card>
       </section>
       """
     end
 
-    def empty_snapshot?(%Snapshot{
-          covered_count: 0,
-          uncovered_count: 0,
-          expected_uncovered_count: 0,
-          last_checked_at: %DateTime{}
-        }),
-        do: true
-
+    def empty_snapshot?(%Snapshot{status: :empty, last_checked_at: %DateTime{}}), do: true
     def empty_snapshot?(_), do: false
 
-    defp verdict_status(snapshot) do
-      cond do
-        empty_snapshot?(snapshot) -> "empty"
-        snapshot.uncovered_count > 0 -> "not-ready"
-        snapshot.expected_uncovered_count > 0 -> "tracked-ready"
-        true -> "ready"
-      end
+    defp modifier(%{status: :not_ready}), do: "not-ready"
+
+    defp modifier(%{status: :ready, expected_uncovered_count: count}) when count > 0,
+      do: "tracked-ready"
+
+    defp modifier(%{status: :ready}), do: "ready"
+    defp modifier(_snapshot), do: "empty"
+
+    defp badge_variant(%{status: :ready}), do: "success"
+    defp badge_variant(%{status: :not_ready}), do: "danger"
+
+    defp badge_label(%{status: :ready}), do: "Ready"
+    defp badge_label(%{status: :not_ready}), do: "Not ready"
+
+    # One sentence saying what to do next. A Ready schema needs none.
+    defp next_step(%{snapshot: %{status: :ready}} = assigns), do: ~H""
+
+    defp next_step(%{snapshot: %{needs_fix_count: 0}} = assigns) do
+      ~H"""
+      <p class="tl-coverage-verdict__next-step">Add capture to each Not covered table, apply the migration, then select Refresh coverage.</p>
+      """
     end
 
-    defp verdict_variant(snapshot) do
-      case verdict_status(snapshot) do
-        "empty" -> "warning"
-        "not-ready" -> "danger"
-        _ -> "success"
-      end
+    defp next_step(assigns) do
+      {command, subject} = coverage_check(assigns.schema)
+
+      assigns =
+        assigns
+        |> assign(:command, command)
+        |> assign(:subject, subject)
+        |> assign(
+          :ending,
+          if(assigns.snapshot.uncovered_count > 0,
+            do: ", then add capture to Not covered tables.",
+            else: "."
+          )
+        )
+
+      ~H"""
+      <p class="tl-coverage-verdict__next-step">Run <code>{@command}</code>{@subject} to see why tables need a fix{@ending}</p>
+      """
     end
 
-    defp verdict_label(snapshot) do
-      cond do
-        empty_snapshot?(snapshot) -> "No audited tables"
-        snapshot.uncovered_count > 0 -> "Not ready"
-        snapshot.expected_uncovered_count > 0 -> "Ready for tracked tables"
-        true -> "Ready"
+    # A schema name goes into a copyable command only when it is safe to paste
+    # into a shell. Otherwise the sentence names the schema in prose.
+    defp coverage_check("public"), do: {"mix threadline.health.coverage", ""}
+
+    defp coverage_check(schema) do
+      if Presentation.copy_safe_identifier?(schema) do
+        {"mix threadline.health.coverage --schema=#{schema}", ""}
+      else
+        {"mix threadline.health.coverage", " for schema #{schema}"}
       end
     end
-
-    defp verdict_next_step(snapshot, schema) do
-      verifier = verifier_command(schema)
-
-      cond do
-        empty_snapshot?(snapshot) ->
-          "Generate trigger migrations for the tables that should be tracked, apply them, then refresh audit readiness."
-
-        snapshot.uncovered_count > 0 ->
-          "Fix rows marked Not audited, apply the migration, run #{verifier}, then refresh."
-
-        true ->
-          "Run #{verifier}, then refresh."
-      end
-    end
-
-    defp verifier_command("public"), do: "mix threadline.verify_coverage"
-    defp verifier_command(schema), do: "mix threadline.verify_coverage --schema=#{schema}"
   end
 end

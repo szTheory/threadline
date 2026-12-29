@@ -1,6 +1,8 @@
 defmodule Threadline.OperatorSurface.StressFixtures do
   @moduledoc false
 
+  alias Threadline.OperatorSurface.Coverage.Snapshot
+
   @required_cases ~w(
     empty
     error
@@ -226,7 +228,10 @@ defmodule Threadline.OperatorSurface.StressFixtures do
   def assigns_for(%{id: "primitive.surface-header.current"}) do
     {:ok,
      %{
-       coverage: %{uncovered_count: 0, last_checked_at: ~U[2026-06-14 00:00:00Z]},
+       coverage:
+         Snapshot.from_coverage([{:covered, "tickets"}],
+           last_checked_at: ~U[2026-06-14 00:00:00Z]
+         ),
        base_path: "/audit",
        error: nil,
        coverage_enabled: true,

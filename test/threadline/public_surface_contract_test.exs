@@ -6,7 +6,8 @@ defmodule Threadline.PublicSurfaceContractTest do
   @hidden_modules [
     Plug.Exception.Threadline.NotFoundError,
     Threadline.Query,
-    Threadline.Investigation
+    Threadline.Investigation,
+    Threadline.Health.Verdict
   ]
   # D-17/D-18: internal builders hidden from ExDoc but still callable.
   @hidden_functions [

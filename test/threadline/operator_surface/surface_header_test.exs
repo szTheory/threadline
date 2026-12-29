@@ -5,41 +5,56 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Threadline.OperatorSurface.Components.SurfaceHeader
 
-    @coverage %{uncovered_count: 0, last_checked_at: ~U[2026-06-04 00:00:00Z]}
+    @coverage Threadline.OperatorSurface.Coverage.Snapshot.from_coverage([{:covered, "orders"}],
+                last_checked_at: ~U[2026-06-04 00:00:00Z]
+              )
     @root Path.expand("../../..", __DIR__)
 
     test "empty and expected-only inspections never imply global capture completeness" do
       alias Threadline.OperatorSurface.Coverage.Snapshot
 
-      for snapshot <- [
-            Snapshot.from_coverage([]),
-            Snapshot.from_coverage([{:expected_uncovered, "schema_migrations"}])
+      for {snapshot, label, chip} <- [
+            {Snapshot.from_coverage([]), "tenant_scope: No tables found", "tl-chip--warning"},
+            {Snapshot.from_coverage([{:expected_uncovered, "schema_migrations"}]),
+             "tenant_scope: Ready", "tl-chip--muted"},
+            {Snapshot.from_coverage([{:uncovered, "orders"}]),
+             "tenant_scope: Not ready (1 table)", "tl-chip--warning"},
+            {Snapshot.from_coverage([{:uncovered, "orders"}, {:uncovered, "members"}]),
+             "tenant_scope: Not ready (2 tables)", "tl-chip--warning"}
           ] do
         html = render_header(%{coverage: snapshot, coverage_schema: "tenant_scope"})
-        assert html =~ "tenant_scope: 0 audited"
+        status = tag_by_test_id!(html, "coverage-status")
+
+        assert html =~ label
+        assert status =~ chip
         assert html =~ "Other schemas were not inspected."
         refute html =~ "All tables captured"
       end
 
       not_inspected = render_header(%{coverage: Snapshot.empty(nil), coverage_schema: nil})
       assert not_inspected =~ "Coverage not inspected"
-      refute not_inspected =~ "0 audited"
+      refute not_inspected =~ ": Ready"
+    end
+
+    test "a coverage value without a status never reads Ready" do
+      html = render_header(%{coverage: %{last_checked_at: ~U[2026-06-04 00:00:00Z]}})
+
+      assert html =~ "Coverage not inspected"
+      refute html =~ ": Ready"
     end
 
     test "unavailable and stale badges retain scope without rendering backend diagnostics" do
       alias Threadline.OperatorSurface.Coverage.Snapshot
       canary = "SELECT hidden FROM private_table -- private-251-backend-canary"
 
-      for {checked_at, expected} <- [
-            {nil, "tenant_scope: Coverage unavailable"},
-            {~U[2026-06-04 00:00:00Z], "tenant_scope: Coverage refresh failed"}
-          ] do
+      for checked_at <- [nil, ~U[2026-06-04 00:00:00Z]] do
         snapshot = %{Snapshot.empty(checked_at) | error: canary}
 
         html =
           render_header(%{coverage: snapshot, error: canary, coverage_schema: "tenant_scope"})
 
-        assert html =~ expected
+        assert html =~ "tenant_scope: Couldn&#39;t check"
+        refute html =~ "tenant_scope: Ready"
         assert html =~ "coverage?schema=tenant_scope"
         refute html =~ canary
         refute html =~ "private-251-backend-canary"
@@ -68,7 +83,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ~s|data-testid="operator-scope"|
       assert html =~ "Scoped access"
-      assert html =~ "public: 0 audited"
+      assert html =~ "public: Ready"
 
       for {id, label} <- [
             {"tl-shell-nav-find", "Investigate"},
