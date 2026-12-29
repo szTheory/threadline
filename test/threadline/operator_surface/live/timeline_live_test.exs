@@ -6,9 +6,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       pipe_through(:browser)
 
       Threadline.OperatorSurface.Router.threadline_operator_surface("/audit",
-        adopter_acknowledges_unauthenticated: true
+        adopter_acknowledges_unauthenticated: true,
+        coverage_authorize_fn: &__MODULE__.coverage_auth/1
       )
     end
+
+    # Deny by default, as a mount with no `coverage_authorize_fn` does.
+    def coverage_auth(_mirror),
+      do: Application.get_env(:threadline, :test_timeline_coverage_auth, :deny)
   end
 
   defmodule Threadline.OperatorSurface.TimelineLiveTest.RouteableRow do
@@ -594,6 +599,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # -------------------------------------------------------------------
 
     test "Case 7: Unknown table renders the known-tables hint", %{conn: conn} do
+      permit_coverage!()
+
       assert {:ok, _lv, html} = live(conn, "/audit/timeline?table=does_not_exist_xyz")
 
       assert html =~
@@ -1570,41 +1577,174 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ ~s|href="/audit/coverage"|
       end
 
-      test "datalist excludes uncovered and expected_uncovered tuple variants", %{conn: conn} do
-        # Pitfall 10 regression — Phase 66's additive third tuple variant
-        # (`:expected_uncovered`) MUST NOT leak through TimelineLive's existing
-        # datalist consumer. The datalist must contain ONLY `:covered` table
-        # names. The mount/3 helper at timeline_live.ex:30-35 pattern-matches
-        # `{:covered, name} -> [name]; _ -> []`, which is the contract this
-        # test guards against future relaxation.
-        #
-        # Test environment fixtures (verified via Threadline.Health.trigger_coverage/1):
-        #   - {:covered,             "threadline_ci_coverage_canary"}  # has Threadline trigger
-        #   - {:uncovered,           "threadline_verify_cov_uncovered"} # no trigger, not baseline
-        #   - {:expected_uncovered,  "schema_migrations"}               # baseline tuple
-        #
-        # The datalist must contain `threadline_ci_coverage_canary` (covered)
-        # AND must NOT contain `threadline_verify_cov_uncovered` (uncovered)
-        # AND must NOT contain `schema_migrations` (expected_uncovered).
+      test "without coverage permission the datalist names no table", %{conn: conn} do
+        {:ok, view, _html} = mount_audit(conn)
 
-        {:ok, _view, html} = mount_audit(conn)
-
-        # Positive: at least one covered table appears in the datalist.
-        assert html =~
-                 ~r/<datalist[^>]*id="audited-tables"[^>]*>.*?<option value="threadline_ci_coverage_canary".*?<\/datalist>/s
-
-        # Pitfall 10 negative assertions — the datalist MUST NOT include the
-        # `:uncovered` table OR the `:expected_uncovered` baseline name.
-        # These regexes scope the negative assertion to the datalist region
-        # so the literals can legitimately appear elsewhere (e.g. in surface
-        # header counts or in error copy) without false-positive failure.
-        refute html =~
-                 ~r/<datalist[^>]*id="audited-tables"[^>]*>.*?<option value="threadline_verify_cov_uncovered".*?<\/datalist>/s
-
-        refute html =~
-                 ~r/<datalist[^>]*id="audited-tables"[^>]*>.*?<option value="schema_migrations".*?<\/datalist>/s
+        assert has_element?(view, "datalist#audited-tables")
+        refute has_element?(view, "datalist#audited-tables option")
       end
     end
+
+    # -------------------------------------------------------------------
+    # table suggestions and coverage permission (COV-08)
+    # -------------------------------------------------------------------
+
+    describe "table suggestions come from the permitted coverage check" do
+      @not_audited "is not audited"
+
+      test "lists public tables that are Covered or Needs a fix", %{conn: conn} do
+        permit_coverage!()
+        audited_table!("timeline_suggest_fix")
+        Repo.query!("ALTER TABLE public.timeline_suggest_fix DISABLE TRIGGER USER")
+
+        {:ok, view, _html} = mount_audit(conn)
+
+        assert suggestion?(view, "threadline_ci_coverage_canary")
+        assert suggestion?(view, "timeline_suggest_fix")
+        # Not covered and Expected gap record nothing, so they are not suggested.
+        refute suggestion?(view, "threadline_verify_cov_uncovered")
+        refute suggestion?(view, "schema_migrations")
+      end
+
+      test "a table that needs a fix is not called unaudited", %{conn: conn} do
+        permit_coverage!()
+        audited_table!("timeline_suggest_fix")
+        Repo.query!("ALTER TABLE public.timeline_suggest_fix DISABLE TRIGGER USER")
+
+        {:ok, view, _html} = live(conn, "/audit/timeline?table=timeline_suggest_fix")
+
+        refute render(view) =~ @not_audited
+      end
+
+      test "names an unknown table when the schema filter is blank or public", %{conn: conn} do
+        permit_coverage!()
+
+        for query <- ["table=does_not_exist_xyz", "table_schema=public&table=does_not_exist_xyz"] do
+          {:ok, view, _html} = live(conn, "/audit/timeline?#{query}")
+          html = render(view)
+
+          assert html =~ "Table filter `does_not_exist_xyz` #{@not_audited}.", query
+          assert html =~ "Audited tables: ", query
+        end
+      end
+
+      test "makes no claim about a table in another schema", %{conn: conn} do
+        permit_coverage!()
+
+        {:ok, view, _html} =
+          live(conn, "/audit/timeline?table_schema=support&table=does_not_exist_xyz")
+
+        refute render(view) =~ @not_audited
+        assert suggestion?(view, "threadline_ci_coverage_canary")
+      end
+
+      test "denied: no suggestion, no claim, and free text still returns rows", %{conn: conn} do
+        change = seed_change!(table: "timeline_free_text")
+
+        {:ok, view, _html} = live(conn, "/audit/timeline?table=timeline_free_text")
+
+        assert has_element?(view, "#change-#{change.id}")
+        refute has_element?(view, "datalist#audited-tables option")
+
+        {:ok, empty, _html} = live(conn, "/audit/timeline?table=does_not_exist_xyz")
+
+        refute render(empty) =~ @not_audited
+      end
+
+      test "a failed check gives no suggestion and no claim", %{conn: conn} do
+        permit_coverage!()
+        change = seed_change!(table: "timeline_free_text")
+        break_coverage_check!()
+
+        {:ok, view, _html} = live(conn, "/audit/timeline?table=timeline_free_text")
+
+        assert has_element?(view, "#change-#{change.id}")
+        refute has_element?(view, "datalist#audited-tables option")
+
+        {:ok, empty, _html} = live(conn, "/audit/timeline?table=does_not_exist_xyz")
+
+        refute render(empty) =~ @not_audited
+      end
+
+      test "a poll that fails after load removes the suggestions and the claim", %{conn: conn} do
+        permit_coverage!()
+
+        {:ok, view, _html} = live(conn, "/audit/timeline?table=does_not_exist_xyz")
+
+        assert render(view) =~ @not_audited
+        assert suggestion?(view, "threadline_ci_coverage_canary")
+
+        break_coverage_check!()
+        poll!(view)
+
+        refute render(view) =~ @not_audited
+        refute has_element?(view, "datalist#audited-tables option")
+      end
+
+      test "a later poll that finds the table audited removes the claim", %{conn: conn} do
+        permit_coverage!()
+
+        {:ok, view, _html} = live(conn, "/audit/timeline?table=timeline_suggest_late")
+
+        assert render(view) =~ @not_audited
+
+        audited_table!("timeline_suggest_late")
+        poll!(view)
+
+        assert suggestion?(view, "timeline_suggest_late")
+        refute render(view) =~ @not_audited
+      end
+
+      test "a poll never puts the claim above rows that are shown", %{conn: conn} do
+        permit_coverage!()
+        change = seed_change!(table: "timeline_dropped_table")
+
+        {:ok, view, _html} = live(conn, "/audit/timeline?table=timeline_dropped_table")
+
+        assert has_element?(view, "#change-#{change.id}")
+        refute render(view) =~ @not_audited
+
+        audited_table!("timeline_suggest_late")
+        poll!(view)
+
+        assert has_element?(view, "#change-#{change.id}")
+        refute render(view) =~ @not_audited
+      end
+    end
+
+    defp permit_coverage! do
+      Application.put_env(:threadline, :test_timeline_coverage_auth, :ok)
+      on_exit(fn -> Application.delete_env(:threadline, :test_timeline_coverage_auth) end)
+    end
+
+    defp break_coverage_check! do
+      original = Application.fetch_env(:threadline, :health)
+      Application.put_env(:threadline, :health, expected_uncovered_tables: :not_a_list)
+
+      on_exit(fn ->
+        case original do
+          {:ok, value} -> Application.put_env(:threadline, :health, value)
+          :error -> Application.delete_env(:threadline, :health)
+        end
+      end)
+    end
+
+    defp audited_table!(table) do
+      drop = "DROP TABLE IF EXISTS public.#{table} CASCADE"
+      Repo.query!(drop)
+      on_exit(fn -> Repo.query!(drop) end)
+
+      Repo.query!("CREATE TABLE public.#{table} (id bigserial PRIMARY KEY)")
+      Repo.query!(Threadline.Capture.TriggerSQL.create_trigger(table))
+    end
+
+    defp poll!(view) do
+      send(view.pid, :threadline_refresh_coverage)
+      render(view)
+    end
+
+    defp suggestion?(view, table),
+      do: has_element?(view, ~s(datalist#audited-tables option[value="#{table}"]))
   end
 
   defmodule Threadline.OperatorSurface.Live.TimelineLiveSchemaBackedTest do
