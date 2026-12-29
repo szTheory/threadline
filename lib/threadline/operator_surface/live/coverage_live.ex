@@ -366,7 +366,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:unavailable, message} ->
           socket
           |> assign(:schema_param, schema_param)
-          |> assign_schema_options([schema_param])
+          # The database just failed; asking it about `public` again would only
+          # emit the error event a second time.
+          |> assign_schema_options([schema_param], check_public?: false)
           |> assign(:form_error, nil)
           |> assign_selected_snapshot(
             schema_param,
@@ -378,7 +380,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # The selector offers only what opens: the listed schemas, `public` when it
     # exists, and `current` (a validated or uncheckable selection). A rejected
     # value is never added.
-    defp assign_schema_options(socket, current) do
+    defp assign_schema_options(socket, current, opts \\ []) do
       listed =
         case safe_available_schemas(socket) do
           {:ok, available} -> available
@@ -386,7 +388,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         end
 
       public? =
-        "public" in listed or match?({:ok, _}, safe_validate_schema(socket, "public"))
+        "public" in listed or
+          (Keyword.get(opts, :check_public?, true) and
+             match?({:ok, _}, safe_validate_schema(socket, "public")))
 
       options =
         (listed ++ current ++ if(public?, do: ["public"], else: []))

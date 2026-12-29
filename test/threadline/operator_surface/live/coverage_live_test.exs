@@ -541,6 +541,22 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert_stale_public_result(view)
       end
 
+      test "one failed load emits the error event once", %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/coverage?schema=public")
+
+        original = Application.get_env(:threadline, :ecto_repos)
+        Application.put_env(:threadline, :ecto_repos, [Threadline.Test.UnreachableRepo])
+        on_exit(fn -> Application.put_env(:threadline, :ecto_repos, original) end)
+
+        event = [:threadline, :health, :checked, :error]
+        ref = Threadline.TelemetryHelpers.attach_telemetry!([event])
+
+        render_click(view, "refresh")
+
+        assert_receive {^event, ^ref, _measurements, _metadata}
+        refute_receive {^event, ^ref, _measurements, _metadata}, 0
+      end
+
       test "a failed poll reads Couldn't check too", %{conn: conn} do
         {:ok, view, _html} = live(conn, "/audit/coverage?schema=public")
 
