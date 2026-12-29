@@ -17,6 +17,10 @@
 # uses one local run on Elixir 1.17.3 / OTP 27 / PostgreSQL 16.14 (2026-12-29).
 # Uncalibrated estimate in all three files, not a measured CI-lane result.
 # Replace through normal successful CI timing ingestion; existing weights unchanged.
+# Admission exception: operator_surface/live/coverage_fix_loop_test.exs (1500ms)
+# uses one local run on Elixir 1.17.3 / OTP 27 / PostgreSQL 16 (2026-12-29).
+# Uncalibrated estimate in all three files, not a measured CI-lane result.
+# Replace through normal successful CI timing ingestion; existing weights unchanged.
 195 test/mix/tasks/threadline.evidence_show_test.exs
 113 test/mix/tasks/threadline.incident_test.exs
 31 test/mix/tasks/threadline/export_test.exs
@@ -171,6 +175,7 @@
 6 test/threadline/operator_surface/fonts_test.exs
 117 test/threadline/operator_surface/gating_test.exs
 982 test/threadline/operator_surface/live/actor_live_test.exs
+1500 test/threadline/operator_surface/live/coverage_fix_loop_test.exs
 536 test/threadline/operator_surface/live/coverage_live_test.exs
 872 test/threadline/operator_surface/live/evidence_live_test.exs
 909 test/threadline/operator_surface/live/export_status_live_test.exs

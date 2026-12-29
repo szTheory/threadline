@@ -18,6 +18,7 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
   @policy_path "lib/threadline/health/policy.ex"
   @coverage_lv_path "lib/threadline/operator_surface/live/coverage_live.ex"
   @coverage_components_path "lib/threadline/operator_surface/live/coverage_live/components.ex"
+  @coverage_rows_path "lib/threadline/operator_surface/live/coverage_live/rows.ex"
   @coverage_schemas_path "lib/threadline/health/coverage_schemas.ex"
   @on_mount_path "lib/threadline/operator_surface/coverage/on_mount.ex"
   @surface_header_path "lib/threadline/operator_surface/components/surface_header.ex"
@@ -82,32 +83,32 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
   end
 
   describe "table state literals on CoverageLive (D-32d, D-35 #5)" do
-    test "coverage_live.ex renders the literal \"Covered\" badge state" do
-      src = File.read!(@coverage_lv_path)
+    test "rows.ex renders the literal \"Covered\" badge state" do
+      src = File.read!(@coverage_rows_path)
 
       assert String.contains?(src, ">Covered<"),
-             "expected literal `Covered` badge in #{@coverage_lv_path}"
+             "expected literal `Covered` badge in #{@coverage_rows_path}"
     end
 
-    test "coverage_live.ex renders the literal \"Needs a fix\" badge state" do
-      src = File.read!(@coverage_lv_path)
+    test "rows.ex renders the literal \"Needs a fix\" badge state" do
+      src = File.read!(@coverage_rows_path)
 
       assert String.contains?(src, ">Needs a fix<"),
-             "expected literal `Needs a fix` badge in #{@coverage_lv_path}"
+             "expected literal `Needs a fix` badge in #{@coverage_rows_path}"
     end
 
-    test "coverage_live.ex renders the literal \"Not covered\" badge state" do
-      src = File.read!(@coverage_lv_path)
+    test "rows.ex renders the literal \"Not covered\" badge state" do
+      src = File.read!(@coverage_rows_path)
 
       assert String.contains?(src, ">Not covered<"),
-             "expected literal `Not covered` badge in #{@coverage_lv_path}"
+             "expected literal `Not covered` badge in #{@coverage_rows_path}"
     end
 
-    test "coverage_live.ex renders the literal \"Expected gap\" badge state" do
-      src = File.read!(@coverage_lv_path)
+    test "rows.ex renders the literal \"Expected gap\" badge state" do
+      src = File.read!(@coverage_rows_path)
 
       assert String.contains?(src, ">Expected gap<"),
-             "expected literal `Expected gap` badge in #{@coverage_lv_path}"
+             "expected literal `Expected gap` badge in #{@coverage_rows_path}"
     end
 
     test "coverage_live.ex page heading and schema picker literals" do
@@ -127,11 +128,11 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
              "expected selected-schema not-found copy fragment per D-33a in #{@coverage_schemas_path}"
     end
 
-    test "coverage_live.ex shows Refresh affordance with phx-click=refresh" do
+    test "coverage_live.ex shows Check again with phx-click=refresh" do
       src = File.read!(@coverage_lv_path)
 
-      assert String.contains?(src, "Refresh"),
-             "expected `Refresh` literal per D-30b in #{@coverage_lv_path}"
+      assert String.contains?(src, "Check again"),
+             "expected `Check again` literal in #{@coverage_lv_path}"
 
       assert String.contains?(src, ~s|phx-click="refresh"|),
              "expected `phx-click=\"refresh\"` attribute per D-30b in #{@coverage_lv_path}"
@@ -140,10 +141,11 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
     test "coverage_live.ex locks the next-step copy and accent action classes" do
       component_src = File.read!(@coverage_components_path)
       live_src = File.read!(@coverage_lv_path)
+      rows_src = File.read!(@coverage_rows_path)
 
       assert String.contains?(
                component_src,
-               "Add capture to each Not covered table, apply the migration, then select Refresh coverage."
+               "Add capture to each Not covered table, apply the migration, then select Check again."
              )
 
       assert String.contains?(component_src, "to see why tables need a fix")
@@ -152,7 +154,7 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
       assert String.contains?(live_src, ~s|class="tl-button tl-button--secondary"|)
 
       assert String.contains?(
-               live_src,
+               rows_src,
                ~s|class="tl-button tl-button--compact tl-button--ghost"|
              )
     end

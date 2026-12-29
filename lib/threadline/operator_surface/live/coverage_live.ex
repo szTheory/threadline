@@ -12,11 +12,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.Health.CoverageSchemas
     alias Threadline.OperatorSurface.Coverage.Snapshot
     alias Threadline.OperatorSurface.Live.CoverageLive.Components
+    alias Threadline.OperatorSurface.Live.CoverageLive.Rows
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
     alias Threadline.OperatorSurface.Unsupported
-
-    @baseline ~w(schema_migrations)
 
     # :threadline_coverage and :threadline_coverage_error are populated by
     # Coverage.OnMount BEFORE this mount/3 runs (router on_mount: order
@@ -189,104 +188,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   phx-click="refresh"
                   disabled={not is_nil(@form_error)}
                 >
-                  Refresh coverage
+                  Check again
                 </UI.Actions.button>
               </:actions>
             </UI.Page.page_header>
       """
     end
 
-    attr(:coverage_for_schema, :map, required: true)
-    attr(:schema_param, :string, required: true)
-    attr(:base_path, :string, required: true)
-
-    attr(:static_preview, :boolean, default: false)
-
-    def coverage_table(assigns) do
-      entries = Map.new(assigns.coverage_for_schema.entries, &{&1.table, &1})
-      assigns = assign(assigns, :entries, entries)
-
-      ~H"""
-                <div class="tl-table-wrap" data-testid="coverage-table">
-                  <table aria-label={"Coverage for schema #{@schema_param}"} class="tl-table tl-table--coverage tl-table--compact tl-table--sticky tl-table--actionable tl-table--responsive">
-                    <thead>
-                      <tr><th>TABLE</th><th>STATUS</th><th>SOURCE</th><th>Actions</th></tr>
-                    </thead>
-                    <tbody>
-                      <%= for table <- @coverage_for_schema.tables[:needs_fix] do %>
-                        <tr class="tl-table__row--needs-fix">
-                          <td data-label="TABLE"><code><%= table %></code></td>
-                          <td data-label="STATUS"><span class="tl-chip tl-chip--danger">Needs a fix</span></td>
-                          <td data-label="SOURCE">trigger problem</td>
-                          <td data-label="Actions" class="tl-table__actions">
-                            <div class="tl-coverage-actions">
-                              <span class="tl-hint">Run the coverage check</span>
-                            </div>
-                          </td>
-                        </tr>
-                      <% end %>
-                      <%= for table <- @coverage_for_schema.tables[:uncovered] do %>
-                        <% entry = Map.get(@entries, table, %{capture_via: nil, captured_below: []}) %>
-                        <% remediation = Presentation.coverage_remediation(table, schema: @schema_param, captured_below: entry.captured_below) %>
-                        <tr class="tl-table__row--uncovered">
-                          <td data-label="TABLE"><code><%= table %></code></td>
-                          <td data-label="STATUS"><span class="tl-chip tl-chip--danger">Not covered</span></td>
-                          <td data-label="SOURCE">missing trigger</td>
-                          <td data-label="Actions" class="tl-table__actions">
-                            <div class="tl-coverage-actions">
-                              <span :if={entry.capture_via} class="tl-hint tl-row-action__hint">Add capture to <code>{qualified(entry.capture_via)}</code> to cover this partition</span>
-                              <details :if={!entry.capture_via} class="tl-row-action tl-row-action--capture">
-                                <summary class="tl-row-action__summary">
-                                  <Threadline.OperatorSurface.Components.Icon.icon name={:warning} class="tl-button__icon" />
-                                  <span><%= remediation.label %></span>
-                                </summary>
-                                <div class="tl-row-action__body">
-                                  <div :if={remediation.command} class="tl-command-copy">
-                                    <code class="tl-remediation__command"><%= remediation.command %></code>
-                                    <button :if={Threadline.OperatorSurface.Script.enabled?()} type="button" class="tl-copy tl-copy--command" data-tl-copy={remediation.command} aria-label={"Copy #{@schema_param}.#{table} capture command"}>
-                                      Copy
-                                    </button>
-                                    <span :if={Threadline.OperatorSurface.Script.enabled?()} class="tl-copy-status" data-tl-copy-status role="status" aria-live="polite" aria-atomic="true"></span>
-                                  </div>
-                                  <span class="tl-hint tl-row-action__hint"><%= remediation.follow_up %></span>
-                                </div>
-                              </details>
-                            </div>
-                          </td>
-                        </tr>
-                      <% end %>
-                      <%= for table <- @coverage_for_schema.tables[:expected_uncovered] do %>
-                        <tr class="tl-table__row--expected" title={tooltip_for(table)}>
-                          <td data-label="TABLE"><code><%= table %></code></td>
-                          <td data-label="STATUS"><span class="tl-chip tl-chip--warning">Expected gap</span></td>
-                          <td data-label="SOURCE"><%= source_for(table) %></td>
-                          <td data-label="Actions" class="tl-table__actions">
-                            <div class="tl-coverage-actions">
-                              <span class="tl-hint">Does not block Ready</span>
-                            </div>
-                          </td>
-                        </tr>
-                      <% end %>
-                      <%= for table <- @coverage_for_schema.tables[:covered] do %>
-                        <tr class="tl-table__row--covered">
-                          <td data-label="TABLE"><code><%= table %></code></td>
-                          <td data-label="STATUS"><span class="tl-chip tl-chip--success">Covered</span></td>
-                          <td data-label="SOURCE">trigger present</td>
-                          <td data-label="Actions" class="tl-table__actions">
-                            <div class="tl-coverage-actions">
-                              <.link inert={@static_preview} navigate={timeline_table_path(@base_path, table, @schema_param)} class="tl-button tl-button--compact tl-button--ghost">
-                                <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
-                                View activity
-                              </.link>
-                            </div>
-                          </td>
-                        </tr>
-                      <% end %>
-                    </tbody>
-                  </table>
-                </div>
-      """
-    end
+    defdelegate coverage_table(assigns), to: Rows
 
     attr(:form_error, :string, required: true)
     attr(:base_path, :string, required: true)
@@ -436,28 +345,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp coverage_path(base_path, schema) do
       "#{base_path}/coverage?#{URI.encode_query(%{"schema" => schema})}"
-    end
-
-    defp qualified({schema, table}), do: "#{schema}.#{table}"
-
-    defp source_for(table) do
-      if table in @baseline, do: "baseline", else: "config"
-    end
-
-    defp tooltip_for(table) do
-      if table in @baseline do
-        "Baseline: schema_migrations"
-      else
-        "Configured via :expected_uncovered_tables"
-      end
-    end
-
-    defp timeline_table_path(base_path, table, "public") do
-      "#{base_path}/timeline?#{URI.encode_query(%{"table" => table})}"
-    end
-
-    defp timeline_table_path(base_path, table, schema) do
-      "#{base_path}/timeline?#{URI.encode_query(%{"table_schema" => schema, "table" => table})}"
     end
   end
 end

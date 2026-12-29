@@ -384,7 +384,7 @@ Any existing non-system schema opens, including mixed-case, dotted and hyphenate
 
 A schema or table name goes into a copyable command only when it is safe to paste into a shell (lowercase letters, digits and underscores, not starting with a digit). Otherwise the page names it in prose.
 
-### Refresh and Couldn't check
+### Check again and Couldn't check
 
 The page polls every 30 seconds by default. Override globally:
 
@@ -394,7 +394,7 @@ config :threadline, :coverage_poll_ms, 30_000
 
 Floor is `5_000` ms. The header runs the same coverage and findings queries as the page on each page load and poll, so a shorter interval makes them a noisy neighbor on busy schemas. Each run emits `[:threadline, :health, :checked]` and `[:threadline, :health, :findings_checked]`.
 
-When a check fails, the page and header read **Couldn't check**, never Ready, and no error text is shown. With no earlier result for that schema, the page shows no counts or rows. After a failed refresh it keeps the last results for the same schema, marked with the time they were checked. Select **Refresh coverage** to try again.
+When a check fails, the page and header read **Couldn't check**, never Ready, and no error text is shown. With no earlier result for that schema, the page shows no counts or rows. After a failed check it keeps the last results for the same schema, marked with the time they were checked. Select **Check again** to try again, or after you apply a fix.
 
 ### Permissions
 
@@ -402,7 +402,7 @@ Coverage is shown only to users `coverage_authorize_fn` permits, and it denies b
 
 ### Row actions and remediation
 
-Covered rows link to Timeline activity. Public-schema links omit `table_schema`; non-public links include `table_schema=NAME&table=TABLE`.
+Covered rows link to Timeline activity with `table_schema=NAME&table=TABLE`, `public` included, so a same-named table in another schema is not mixed in.
 
 Not covered rows expose **Add capture** details with the generator command and follow-up verification.
 

@@ -19,7 +19,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def coverage_alert(%{snapshot: %{last_checked_at: nil}} = assigns) do
       ~H"""
       <Display.alert variant="error" title={"Couldn't check #{@schema}"} data-testid="coverage-unavailable">
-        There is no result for this schema. Select Refresh coverage to try again.
+        There is no result for this schema. Select Check again to try again.
       </Display.alert>
       """
     end
@@ -29,7 +29,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <Display.alert variant="warning" title={"Couldn't check #{@schema}"}>
         <p>
-          No tables were found at <.checked_at at={@snapshot.last_checked_at} />. Select Refresh coverage to try again.
+          No tables were found at <.checked_at at={@snapshot.last_checked_at} />. Select Check again to try again.
         </p>
       </Display.alert>
       """
@@ -39,7 +39,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <Display.alert variant="warning" title={"Couldn't check #{@schema}"}>
         <p>
-          Showing results from <.checked_at at={@snapshot.last_checked_at} />. Select Refresh coverage to try again.
+          Showing results from <.checked_at at={@snapshot.last_checked_at} />. Select Check again to try again.
         </p>
       </Display.alert>
       """
@@ -126,7 +126,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp next_step(%{snapshot: %{needs_fix_count: 0}} = assigns) do
       ~H"""
-      <p class="tl-coverage-verdict__next-step">Add capture to each Not covered table, apply the migration, then select Refresh coverage.</p>
+      <p class="tl-coverage-verdict__next-step">Add capture to each Not covered table, apply the migration, then select Check again.</p>
       """
     end
 

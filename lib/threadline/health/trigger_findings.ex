@@ -175,7 +175,11 @@ defmodule Threadline.Health.TriggerFindings do
       schema: schema,
       table: table,
       message: disabled_message(schema, table, trigger, enabled),
-      details: %{trigger: trigger, enabled_state: enabled}
+      details: %{
+        trigger: trigger,
+        enabled_state: enabled,
+        statements: [enable_statement(schema, table, trigger, enabled)]
+      }
     }
   end
 

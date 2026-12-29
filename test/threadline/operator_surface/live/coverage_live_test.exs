@@ -118,7 +118,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     describe "next step on the coverage summary" do
-      @not_covered "Add capture to each Not covered table, apply the migration, then select Refresh coverage."
+      @not_covered "Add capture to each Not covered table, apply the migration, then select Check again."
 
       test "names the action for what is wrong, in the selected schema" do
         for {schema, coverage, broken, sentence} <- [
@@ -215,7 +215,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Expected gaps"
 
         assert html =~
-                 "Add capture to each Not covered table, apply the migration, then select Refresh coverage."
+                 "Add capture to each Not covered table, apply the migration, then select Check again."
 
         assert html =~ ~s|aria-label="Coverage schema"|
         assert html =~ ~s|name="schema"|
@@ -232,12 +232,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         # The table headers (D-32d locked literals)
         assert html =~ "<th>TABLE</th>"
         assert html =~ "<th>STATUS</th>"
-        assert html =~ "<th>SOURCE</th>"
+        assert html =~ "<th>DETAILS</th>"
 
         assert html =~ ">Expected gap<"
         assert html =~ ">Covered<"
         assert html =~ "schema_migrations"
-        assert html =~ "baseline"
+        assert html =~ "Not recorded by default."
         refute html =~ "capture is complete"
         refute html =~ "complete timeline answers"
         refute html =~ "Open timeline"
@@ -260,7 +260,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                  "Run mix threadline.verify_coverage --schema=public after applying the migration."
 
         assert html =~ ~s|data-tl-copy="mix threadline.gen.triggers --tables public.|
-        assert html =~ ~s|aria-label="Copy public.|
+        assert html =~ ~s|aria-label="Copy command for public.|
         refute html =~ ~s|<span class="tl-remediation__action">Add capture</span>|
 
         assert html =~ "Add capture to each Not covered table"
@@ -268,7 +268,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "apply the generated migration"
 
         row_actions =
-          Regex.scan(~r/<td data-label="Actions" class="tl-table__actions">(.*?)<\/td>/s, html)
+          Regex.scan(~r/<td data-label="DETAILS" class="tl-table__actions">(.*?)<\/td>/s, html)
           |> Enum.map(fn [_, action_html] -> action_html end)
 
         assert row_actions != []
@@ -321,11 +321,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ ~r/Coverage: \d+ covered, \d+ need capture/
       end
 
-      test "shows the explicit Refresh coverage action", %{conn: conn} do
-        {:ok, _view, html} = live(conn, "/audit/coverage")
+      test "shows the explicit Check again action", %{conn: conn} do
+        {:ok, view, html} = live(conn, "/audit/coverage")
 
-        assert html =~ "Refresh coverage"
-        assert html =~ ~s|phx-click="refresh"|
+        assert has_element?(view, ~s|button[phx-click="refresh"]|, "Check again")
+        refute html =~ "Refresh coverage"
       end
 
       test "success branch renders page_header and retires repeated readiness structures",
@@ -513,13 +513,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert has_element?(
                  view,
                  ~s([data-testid="coverage-unavailable"]),
-                 "There is no result for this schema. Select Refresh coverage to try again."
+                 "There is no result for this schema. Select Check again to try again."
                )
 
         assert has_element?(view, ~s([data-testid="coverage-status"]), "public: Couldn't check")
         assert header_title(html) == "Couldn't check schema public. No result yet."
         assert has_element?(view, "#coverage-schema")
-        assert has_element?(view, "button", "Refresh coverage")
+        assert has_element?(view, "button", "Check again")
         refute has_element?(view, ".tl-coverage-verdict")
         refute has_element?(view, ~s([data-testid="coverage-table"]))
         refute html =~ "Ready"
@@ -619,7 +619,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         # Nothing is shown below the alert, so it must not announce results.
         assert text_of(refreshed, ".tl-alert--warning p:not(.tl-alert__title)") ==
                  "No tables were found at #{Presentation.human_time(checked_at)}. " <>
-                   "Select Refresh coverage to try again."
+                   "Select Check again to try again."
 
         refute has_element?(view, ".tl-coverage-verdict")
         refute has_element?(view, ~s([data-testid="coverage-table"]))
@@ -675,7 +675,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                  failed_html
                )
 
-        assert failed_html =~ "Refresh coverage"
+        assert failed_html =~ "Check again"
         refute failed_html =~ "All tables captured"
         refute failed_html =~ "Enum.uniq"
         refute failed_html =~ "schema_migrations"
@@ -805,7 +805,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live(conn, "/audit/coverage?schema=public")
 
         assert html =~ "Selected schema readiness"
-        assert html =~ "Refresh coverage"
+        assert html =~ "Check again"
         assert html =~ "Add capture"
         assert html =~ "Does not block Ready"
         assert html =~ "View activity"
@@ -1036,7 +1036,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
              )
 
       assert text_of(html, ".tl-alert--warning p:not(.tl-alert__title)") ==
-               "Showing results from #{human}. Select Refresh coverage to try again."
+               "Showing results from #{human}. Select Check again to try again."
 
       assert text_of(html, ".tl-coverage-verdict__status") == "Couldn't check"
       assert has_element?(view, ~s([data-testid="coverage-status"]), "public: Couldn't check")

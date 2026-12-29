@@ -124,8 +124,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       drifted_row = row_html(view, "tl-table__row--needs-fix")
       assert drifted_row =~ "drifted"
-      assert drifted_row =~ "trigger problem"
-      assert drifted_row =~ "Run the coverage check"
+      assert drifted_row =~ "Threadline found a capture problem."
+      assert drifted_row =~ "mix threadline.health.coverage --schema=#{@schema}"
       refute drifted_row =~ "Add capture"
 
       assert header_text(view) == "#{@schema}: Not ready (1 table)"
@@ -189,7 +189,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert offered_command(html, partition) == nil
 
         assert uncovered_actions(html, partition) ==
-                 "Add capture to #{@schema}.parted to cover this partition"
+                 "No capture, so changes aren't recorded. " <>
+                   "Add capture to #{@schema}.parted to cover this partition"
       end
 
       # Running everything the page offers leaves the tree Ready.
@@ -491,7 +492,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> LazyHTML.from_fragment()
       |> LazyHTML.query(~s([data-testid="coverage-table"] tbody tr.tl-table__row--uncovered))
       |> Enum.find(&(cell_text(&1, "TABLE") == table))
-      |> cell_text("Actions")
+      |> LazyHTML.query(~s(td[data-label="DETAILS"] .tl-coverage-actions > *))
+      |> Enum.map_join(" ", &(&1 |> LazyHTML.text() |> String.trim()))
       |> String.replace(~r/\s+/, " ")
     end
 

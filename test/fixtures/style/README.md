@@ -43,6 +43,8 @@ Coverage rows that need a fix now carry the same danger stripe as rows that are 
 
 Below 360px the header tightens its side padding and narrows the brand lockup to 104px, so a result such as `public: Not ready (8 tables)` stays on the brand row. Without this the header wrapped at 320px and pushed the first Timeline row almost off screen.
 
+The Coverage table has three columns, and each row shows the cause of its state with the text to run. SQL and commands wrap inside a labelled block that takes the row's full width on a phone, and the separate Copy button rule is gone because the text itself copies.
+
 ## Updating
 
 Only an intentional change to the rendered CSS may update this file. Phase 239 changed decorative Home card kickers from accent styling to neutral tokens, as required by the approved UI contract. That historical responsive follow-up retained the 32px Home lead on mobile, wrapped long active-filter values in a compact rectangular treatment, and kept Timeline fact cards at two columns on tablet before restoring three columns on wide desktop. The current Phase251 heading change supersedes that historical 32px exception. Phase 240 keeps row-history and investigation evidence immediate and puts clipboard status in normal flow so success and recovery messages do not cover values or controls.

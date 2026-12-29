@@ -38,6 +38,11 @@
     font-weight: var(--tl-weight-strong);
   }
 
+  /* A stacked Coverage row gives its SQL and commands the whole width. */
+  .tl-table--coverage td[data-label="DETAILS"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .tl-policy__summary {
     position: relative;
     padding-left: calc(var(--tl-space-4) + var(--tl-space-3) + var(--tl-chevron-size));
@@ -378,12 +383,7 @@
 
     .tl-table--coverage th:nth-child(3),
     .tl-table--coverage td:nth-child(3) {
-      width: 14%;
-    }
-
-    .tl-table--coverage th:nth-child(4),
-    .tl-table--coverage td:nth-child(4) {
-      width: 48%;
+      width: 62%;
     }
 
     .tl-table--responsive tbody {

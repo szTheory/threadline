@@ -135,19 +135,9 @@
       "label": "components navigate={\"#{@base_path}/timeline\"} inert={@static_preview}>"
     },
     {
-      "id": "control.coverage.data-tl-copy.4453682638",
-      "kind": "control",
-      "label": "coverage data-tl-copy={remediation.command} aria-label={\"Copy #{@schema_param}.#{table} capture command\"}>"
-    },
-    {
       "id": "control.coverage.navigate.5be8e5d6cf",
       "kind": "control",
       "label": "coverage navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--secondary\">"
-    },
-    {
-      "id": "control.coverage.navigate.f8d8d9e358",
-      "kind": "control",
-      "label": "coverage navigate={timeline_table_path(@base_path, table, @schema_param)} class=\"tl-button tl-button--co"
     },
     {
       "id": "control.coverage.phx-click.f1a6f3f868",
@@ -578,6 +568,11 @@
       "id": "control.row-history-view.f2e78c8f71",
       "kind": "control",
       "label": "row-history-view patch={as_of_path(@history_path, nil)}"
+    },
+    {
+      "id": "control.rows.75fb443554",
+      "kind": "control",
+      "label": "rows navigate={timeline_table_path(@base_path, @table, @schema)} class=\"tl-butto"
     },
     {
       "id": "control.saved-search-modal.00f9f9196c",
