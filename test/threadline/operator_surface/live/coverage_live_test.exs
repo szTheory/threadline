@@ -1156,6 +1156,71 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       defp restore_env(key, :error), do: Application.delete_env(:threadline, key)
     end
 
+    describe "an open fix keeps its place" do
+      @kept_schema "coverage_kept"
+      @summary ~s|summary[phx-value-table="orders"]|
+      @opened ~s|details[open] > summary[phx-value-table="orders"]|
+
+      setup do
+        for schema <- [@kept_schema, "#{@kept_schema}_next"] do
+          run!("DROP SCHEMA IF EXISTS #{schema} CASCADE")
+          run!("CREATE SCHEMA #{schema}")
+          run!("CREATE TABLE #{schema}.orders (id bigserial PRIMARY KEY)")
+        end
+
+        on_exit(fn ->
+          for schema <- [@kept_schema, "#{@kept_schema}_next"],
+              do: run!("DROP SCHEMA IF EXISTS #{schema} CASCADE")
+        end)
+      end
+
+      test "after Check again and after the poll, until it is closed", %{conn: conn} do
+        {:ok, view, _html} = live(conn, coverage_url(@kept_schema))
+        refute has_element?(view, @opened)
+
+        view |> element(@summary) |> render_click()
+        assert has_element?(view, @opened)
+
+        view |> element("button", "Check again") |> render_click()
+        assert has_element?(view, @opened)
+
+        send(view.pid, :threadline_refresh_coverage)
+        render(view)
+        assert has_element?(view, @opened)
+
+        view |> element(@summary) |> render_click()
+        refute has_element?(view, @opened)
+      end
+
+      test "is closed again for another schema, and unknown names are ignored",
+           %{conn: conn} do
+        {:ok, view, _html} = live(conn, coverage_url(@kept_schema))
+        view |> element(@summary) |> render_click()
+
+        render_hook(view, "toggle-fix", %{"table" => "no_such_table"})
+        render_hook(view, "toggle-fix", %{})
+
+        assert MapSet.to_list(:sys.get_state(view.pid).socket.assigns.open_fixes) == ["orders"]
+
+        view
+        |> form("form.tl-schema-picker", %{"schema" => "#{@kept_schema}_next"})
+        |> render_submit()
+
+        assert_patch(view, coverage_url("#{@kept_schema}_next"))
+        refute has_element?(view, @opened)
+      end
+
+      test "each summary names its table", %{conn: conn} do
+        {:ok, view, _html} = live(conn, coverage_url(@kept_schema))
+
+        assert has_element?(
+                 view,
+                 "#{@summary} .tl-sr-only",
+                 "for #{@kept_schema}.orders"
+               )
+      end
+    end
+
     describe "schema selection" do
       @scratch ["Mixed", "a.b", "my-schema", ~s(q";x)]
       @longest String.duplicate("z", 63)
