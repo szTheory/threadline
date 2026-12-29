@@ -570,6 +570,11 @@
       "label": "row-history-view patch={as_of_path(@history_path, nil)}"
     },
     {
+      "id": "control.rows.34ea02ecd3",
+      "kind": "control",
+      "label": "rows navigate={coverage_path(@base_path, @pointer.schema)} inert={@static_previe"
+    },
+    {
       "id": "control.rows.75fb443554",
       "kind": "control",
       "label": "rows navigate={timeline_table_path(@base_path, @table, @schema)} class=\"tl-butto"

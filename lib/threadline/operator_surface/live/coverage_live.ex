@@ -15,6 +15,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Live.CoverageLive.Rows
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
+
+    import Threadline.OperatorSurface.Live.CoverageLive.Rows, only: [coverage_path: 2]
     alias Threadline.OperatorSurface.Unsupported
 
     # :threadline_coverage and :threadline_coverage_error are populated by
@@ -341,10 +343,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       socket
       |> resolve_repo()
       |> CoverageSchemas.available()
-    end
-
-    defp coverage_path(base_path, schema) do
-      "#{base_path}/coverage?#{URI.encode_query(%{"schema" => schema})}"
     end
   end
 end

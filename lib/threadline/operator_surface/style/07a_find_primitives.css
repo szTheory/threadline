@@ -541,7 +541,9 @@
     white-space: normal;
   }
 
-  .tl-coverage-cause {
+  .tl-coverage-cause,
+  .tl-coverage-pointer,
+  .tl-coverage-step {
     margin: 0;
     overflow-wrap: anywhere;
   }

@@ -1445,6 +1445,19 @@
     {
       "anchors": [
         {
+          "anchor": "navigate={coverage_path(@base_path, @pointer.schema)} inert={@static_preview}><code>{qualified({@pointer.schema, @pointer.table})}</code></.link>\"",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/coverage_live/rows.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.rows.34ea02ecd3",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "navigate={timeline_table_path(@base_path, @table, @schema)} class=\"tl-button tl-button--compact tl-button--ghost\">",
           "kind": "control",
           "occurrence": 1,

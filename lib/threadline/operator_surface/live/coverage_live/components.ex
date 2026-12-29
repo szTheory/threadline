@@ -93,7 +93,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             </div>
           </dl>
 
-          <.next_step snapshot={@snapshot} schema={@schema} />
+          <.next_step snapshot={@snapshot} />
         </Display.card>
       </section>
       """
@@ -119,61 +119,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp badge_label(%{status: :ready}), do: "Ready"
     defp badge_label(%{status: :not_ready}), do: "Not ready"
 
-    # One sentence saying what to do next. A Ready schema needs none, and a
-    # result that could not be refreshed offers none.
+    # One sentence saying what to do next. Each row carries its own cause and
+    # fix, so it is the same for every Not ready result. A Ready schema needs
+    # none, and a result that could not be refreshed offers none.
     defp next_step(%{snapshot: %{error: error}} = assigns) when is_binary(error), do: ~H""
     defp next_step(%{snapshot: %{status: :ready}} = assigns), do: ~H""
 
-    defp next_step(%{snapshot: %{needs_fix_count: 0}} = assigns) do
-      ~H"""
-      <p class="tl-coverage-verdict__next-step">Add capture to each Not covered table, apply the migration, then select Check again.</p>
-      """
-    end
-
     defp next_step(assigns) do
-      {command, subject} =
-        case cause_schemas(assigns.snapshot) do
-          [] -> coverage_check(assigns.schema)
-          [schema] -> coverage_check(schema)
-          _several -> {"mix threadline.health.coverage --all-schemas", ""}
-        end
-
-      assigns =
-        assigns
-        |> assign(:command, command)
-        |> assign(:subject, subject)
-        |> assign(
-          :ending,
-          if(assigns.snapshot.uncovered_count > 0,
-            do: ", then add capture to Not covered tables.",
-            else: "."
-          )
-        )
-
       ~H"""
-      <p class="tl-coverage-verdict__next-step">Run <code>{@command}</code>{@subject} to see why tables need a fix{@ending}</p>
+      <p class="tl-coverage-verdict__next-step">Apply each fix outside Threadline, then select Check again.</p>
       """
-    end
-
-    # The schemas whose findings are behind the Needs a fix rows. A partition's
-    # cause can be on a parent in another schema, and a parent's on a partition.
-    defp cause_schemas(%{entries: entries}) do
-      for %{state: :needs_fix, findings: findings} <- entries,
-          %{severity: :error, schema: schema} <- findings,
-          uniq: true,
-          do: schema
-    end
-
-    # A schema name goes into a copyable command only when it is safe to paste
-    # into a shell. Otherwise the sentence names the schema in prose.
-    defp coverage_check("public"), do: {"mix threadline.health.coverage", ""}
-
-    defp coverage_check(schema) do
-      if Presentation.copy_safe_identifier?(schema) do
-        {"mix threadline.health.coverage --schema=#{schema}", ""}
-      else
-        {"mix threadline.health.coverage", " for schema #{schema}"}
-      end
     end
   end
 end

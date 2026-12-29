@@ -31,6 +31,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               :for={table <- @coverage_for_schema.tables[:needs_fix]}
               entry={Map.fetch!(@entries, table)}
               schema={@schema_param}
+              base_path={@base_path}
               static_preview={@static_preview}
             />
             <.not_covered_row
@@ -55,6 +56,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:entry, :map, required: true)
     attr(:schema, :string, required: true)
+    attr(:base_path, :string, required: true)
     attr(:static_preview, :boolean, required: true)
 
     defp needs_fix_row(assigns) do
@@ -67,6 +69,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <td data-label="DETAILS" class="tl-table__actions">
           <div class="tl-coverage-actions">
             <p :for={cause <- @fix.causes} class="tl-coverage-cause"><.sentence parts={cause} /></p>
+            <p :for={pointer <- @fix.pointers} class="tl-coverage-pointer"><.pointer pointer={pointer} linked={pointer.schema != @schema} base_path={@base_path} static_preview={@static_preview} /></p>
+            <p :for={step <- @fix.steps} class="tl-coverage-step"><.sentence parts={step} /></p>
             <.fix_block
               :for={block <- @fix.blocks}
               block={block}
@@ -163,6 +167,33 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
+    attr(:pointer, :map, required: true)
+    attr(:linked, :boolean, required: true)
+    attr(:base_path, :string, required: true)
+    attr(:static_preview, :boolean, required: true)
+
+    # The other table to fix. It links only when it is listed on another page.
+    # Punctuation sits against the name, so these templates stay on one line.
+    defp pointer(%{pointer: %{kind: :parent}} = assigns) do
+      ~H"Fix <.table_name pointer={@pointer} linked={@linked} base_path={@base_path} static_preview={@static_preview} />. This partition uses its capture."
+    end
+
+    defp pointer(assigns) do
+      ~H"Fix partition <.table_name pointer={@pointer} linked={@linked} base_path={@base_path} static_preview={@static_preview} />."
+    end
+
+    attr(:pointer, :map, required: true)
+    attr(:linked, :boolean, required: true)
+    attr(:base_path, :string, required: true)
+    attr(:static_preview, :boolean, required: true)
+
+    defp table_name(%{linked: true} = assigns) do
+      ~H"<.link navigate={coverage_path(@base_path, @pointer.schema)} inert={@static_preview}><code>{qualified({@pointer.schema, @pointer.table})}</code></.link>"
+    end
+
+    defp table_name(assigns),
+      do: ~H"<code>{qualified({@pointer.schema, @pointer.table})}</code>"
+
     attr(:block, :map, required: true)
     attr(:table, :string, required: true)
     attr(:static_preview, :boolean, required: true)
@@ -216,6 +247,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp part(assigns), do: ~H"{@part}"
 
     defp qualified({schema, table}), do: "#{schema}.#{table}"
+
+    @doc false
+    def coverage_path(base_path, schema) do
+      "#{base_path}/coverage?#{URI.encode_query(%{"schema" => schema})}"
+    end
 
     # The schema is always named, `public` included, so Timeline never mixes in
     # a same-named table from another schema.

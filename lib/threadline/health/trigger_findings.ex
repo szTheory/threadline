@@ -224,7 +224,12 @@ defmodule Threadline.Health.TriggerFindings do
         schema: schema,
         table: table,
         message: duplicate_message(schema, table, names, extra),
-        details: %{triggers: names, canonical: canonical, extra: extra}
+        details: %{
+          triggers: names,
+          canonical: canonical,
+          extra: extra,
+          statements: drop_statements(schema, table, extra)
+        }
       }
     ]
   end
@@ -237,7 +242,7 @@ defmodule Threadline.Health.TriggerFindings do
 
   defp duplicate_message(schema, table, names, extra) do
     "#{schema}.#{table}: #{length(names)} Threadline capture triggers record every write more " <>
-      "than once (#{Enum.join(names, ", ")}). Fix: #{drop_statements(schema, table, extra)} " <>
+      "than once (#{Enum.join(names, ", ")}). Fix: #{drop_sentence(schema, table, extra)} " <>
       "then #{fix_command(schema, table)} to confirm the canonical trigger."
   end
 
@@ -253,8 +258,10 @@ defmodule Threadline.Health.TriggerFindings do
     # copy is turned on first.
     turn_on =
       if Enum.any?(own, &fires?/1) and not Enum.any?(copies, &fires?/1),
-        do: enable_statement(schema, table, copy.trigger, copy.enabled) <> " ",
-        else: ""
+        do: [enable_statement(schema, table, copy.trigger, copy.enabled)],
+        else: []
+
+    statements = turn_on ++ drop_statements(schema, table, extra)
 
     %Finding{
       code: :duplicate_capture_trigger,
@@ -265,18 +272,27 @@ defmodule Threadline.Health.TriggerFindings do
         "#{schema}.#{table}: #{length(names)} Threadline capture triggers are on this " <>
           "partition (#{Enum.join(names, ", ")}), and each enabled one records every write. " <>
           "Inherited from the partitioned table above, and kept: #{Enum.join(inherited, ", ")}. " <>
-          "Fix: #{turn_on}#{drop_statements(schema, table, extra)} " <>
+          "Fix: #{Enum.join(statements, " ")} " <>
           "Do not generate capture for this partition again.",
-      details: %{triggers: names, canonical: copy.trigger, extra: extra, inherited: inherited}
+      details: %{
+        triggers: names,
+        canonical: copy.trigger,
+        extra: extra,
+        inherited: inherited,
+        statements: statements
+      }
     }
   end
 
   defp drop_statements(schema, table, names) do
-    Enum.map_join(names, " ", fn name ->
+    Enum.map(names, fn name ->
       "DROP TRIGGER #{quote_identifier(name)} ON " <>
         "#{quote_identifier(schema)}.#{quote_identifier(table)};"
     end)
   end
+
+  defp drop_sentence(schema, table, names),
+    do: schema |> drop_statements(table, names) |> Enum.join(" ")
 
   defp quote_identifier(name), do: ~s("#{String.replace(name, "\"", "\"\"")}")
 
@@ -320,7 +336,10 @@ defmodule Threadline.Health.TriggerFindings do
 
     cond do
       unresolved_reason != nil ->
-        [pk_drift(trigger, recorded, expected, unresolved_reason, unresolved_extra)]
+        extra =
+          with_index_statements(unresolved_extra, unresolved_reason, trigger, config, live_cols)
+
+        [pk_drift(trigger, recorded, expected, unresolved_reason, extra)]
 
       missing != [] ->
         [
@@ -341,6 +360,38 @@ defmodule Threadline.Health.TriggerFindings do
       true ->
         []
     end
+  end
+
+  # The statements that build the index a `primary_key:` override needs, in the
+  # configured column order. A declared column the table lacks has no statement
+  # that would work, so there are none.
+  defp with_index_statements(
+         extra,
+         :override_without_qualifying_index,
+         %{schema: schema, table: table},
+         config,
+         live_cols
+       ) do
+    declared = find_override(config, "#{schema}.#{table}")
+
+    if Enum.all?(declared, &MapSet.member?(live_cols, &1)),
+      do: Map.put(extra, :statements, index_statements(schema, table, declared)),
+      else: extra
+  end
+
+  defp with_index_statements(extra, _reason, _trigger, _config, _live_cols), do: extra
+
+  defp index_statements(schema, table, columns) do
+    qualified = "#{quote_identifier(schema)}.#{quote_identifier(table)}"
+
+    not_null =
+      Enum.map(columns, fn column ->
+        "ALTER TABLE #{qualified} ALTER COLUMN #{quote_identifier(column)} SET NOT NULL;"
+      end)
+
+    list = Enum.map_join(columns, ", ", &quote_identifier/1)
+
+    not_null ++ ["CREATE UNIQUE INDEX ON #{qualified} (#{list});"]
   end
 
   defp recorded_key(%{nargs: 0}), do: MapSet.new(["id"])
