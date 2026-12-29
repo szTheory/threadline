@@ -28,7 +28,7 @@
 - [ ] **CAT-01**: A test fails when a shared component, declared variant or operator screen has neither a story nor a stated exemption.
 - [ ] **CAT-02**: Every shared primitive has stories showing each variant, size and state it supports.
 - [ ] **CAT-03**: Every reused pattern and area shows its normal, empty, loading, error and long-content cases where those can happen.
-- [ ] **CAT-04**: Every operator screen (including Home, Coverage, Actor history, Row history and Results) has a story for each situation that changes what the operator concludes or does next.
+- [ ] **CAT-04**: Every operator screen (including Coverage, Actor history, Row history and Results; Home only redirects to Timeline, so it is exempt) has a story for each situation that changes what the operator concludes or does next.
 - [ ] **CAT-05**: Every story renders without error in both themes and fits a 390px width, checked automatically.
 
 ### Operator job walkthroughs
@@ -59,6 +59,29 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| COV-01 | Phase 271 | Pending |
+| COV-02 | Phase 271 | Pending |
+| COV-03 | Phase 271 | Pending |
+| COV-04 | Phase 271 | Pending |
+| COV-05 | Phase 272 | Pending |
+| COV-06 | Phase 272 | Pending |
+| COV-07 | Phase 271 | Pending |
+| COV-08 | Phase 271 | Pending |
+| SWP-01 | Phase 273 | Pending |
+| SWP-02 | Phase 273 | Pending |
+| SWP-03 | Phase 273 | Pending |
+| SWP-04 | Phase 273 | Pending |
+| CAT-01 | Phase 273 | Pending |
+| CAT-02 | Phase 274 | Pending |
+| CAT-03 | Phase 275 | Pending |
+| CAT-04 | Phase 276 | Pending |
+| CAT-05 | Phase 273 | Pending |
+| FLOW-01 | Phase 277 | Pending |
+| FLOW-02 | Phase 277 | Pending |
+| FLOW-03 | Phase 277 | Pending |
+| FLOW-04 | Phase 277 | Pending |
+
+Coverage: 21/21 v1 requirements mapped, each to exactly one phase.
 
 ---
 *Requirements defined: 2026-12-29*
