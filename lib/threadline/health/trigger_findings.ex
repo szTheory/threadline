@@ -2,7 +2,7 @@ defmodule Threadline.Health.TriggerFindings do
   @moduledoc false
 
   alias Threadline.Capture.{Naming, TriggerCaptureConfig}
-  alias Threadline.Health.{Finding, TriggerCatalog}
+  alias Threadline.Health.{Finding, FixCommand, TriggerCatalog}
   alias Threadline.StorageSchema
 
   @doc false
@@ -243,7 +243,7 @@ defmodule Threadline.Health.TriggerFindings do
   defp duplicate_message(schema, table, names, extra) do
     "#{schema}.#{table}: #{length(names)} Threadline capture triggers record every write more " <>
       "than once (#{Enum.join(names, ", ")}). Fix: #{drop_sentence(schema, table, extra)} " <>
-      "then #{fix_command(schema, table)} to confirm the canonical trigger."
+      "then #{regenerate(schema, table)} to confirm the canonical trigger."
   end
 
   # A copy cloned from a partitioned table cannot be dropped on its partition,
@@ -455,7 +455,17 @@ defmodule Threadline.Health.TriggerFindings do
   defp sorted_key(nil), do: nil
   defp sorted_key(set), do: set |> MapSet.to_list() |> Enum.sort()
 
-  defp fix_command(schema, table), do: "mix threadline.gen.triggers --tables #{schema}.#{table}"
+  # The command a message offers, or the same instruction in words when the
+  # names cannot go into one.
+  defp regenerate(schema, table),
+    do: regenerate_command([{schema, table}], "regenerate capture for this table")
+
+  defp regenerate_command(tables, in_words) do
+    case FixCommand.command(tables) do
+      {:error, _reason} -> in_words
+      command -> command
+    end
+  end
 
   defp legacy_warning(%{schema: schema, table: table} = trigger, recorded, expected) do
     %Finding{
@@ -477,7 +487,7 @@ defmodule Threadline.Health.TriggerFindings do
 
     "#{qualified}: the capture trigger \"#{trigger}\" was installed before primary keys " <>
       "were recorded (it has no trigger arguments) and still records the id column. " <>
-      "Fix: #{fix_command(schema, table)}, then mix ecto.migrate."
+      "Fix: #{regenerate(schema, table)}, then mix ecto.migrate."
   end
 
   defp pk_drift(%{schema: schema, table: table} = trigger, recorded, expected, reason, extra) do
@@ -509,7 +519,7 @@ defmodule Threadline.Health.TriggerFindings do
        ) do
     qualified = "#{schema}.#{table}"
     recorded_str = format_key(recorded)
-    fix = "#{fix_command(schema, table)}, then mix ecto.migrate."
+    fix = "#{regenerate(schema, table)}, then mix ecto.migrate."
 
     "#{qualified}: the capture trigger \"#{name}\" recorded key #{recorded_str}, but " <>
       pk_drift_reason_text(qualified, expected, reason, extra) <> " Fix: #{fix}"
@@ -585,25 +595,29 @@ defmodule Threadline.Health.TriggerFindings do
     qualified_tables = tables |> Enum.map(fn {s, t} -> "#{s}.#{t}" end) |> Enum.sort()
     function_qualified = "#{fschema}.#{fname}"
 
+    fix =
+      tables
+      |> Enum.sort_by(fn {s, t} -> "#{s}.#{t}" end)
+      |> regenerate_command("regenerate capture for these tables in one migration")
+
     Enum.map(tables, fn {schema, table} ->
       %Finding{
         code: :shared_capture_function,
         severity: :error,
         schema: schema,
         table: table,
-        message: shared_message(schema, table, function_qualified, qualified_tables),
+        message: shared_message(schema, table, function_qualified, qualified_tables, fix),
         details: %{function: function_qualified, tables: qualified_tables}
       }
     end)
   end
 
-  defp shared_message(schema, table, function_qualified, qualified_tables) do
+  defp shared_message(schema, table, function_qualified, qualified_tables, fix) do
     qualified = "#{schema}.#{table}"
     others = Enum.reject(qualified_tables, &(&1 == qualified))
-    fix_tables = Enum.join(qualified_tables, ",")
 
     "#{qualified}: its capture trigger's function #{function_qualified} is also used by " <>
       "#{Enum.join(others, ", ")}; #{qualified} may now apply another table's redaction " <>
-      "rules. Fix: mix threadline.gen.triggers --tables #{fix_tables}, then mix ecto.migrate."
+      "rules. Fix: #{fix}, then mix ecto.migrate."
   end
 end
