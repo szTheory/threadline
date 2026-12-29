@@ -622,7 +622,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "Schema public was not found."
       end
 
-      test "?schema=Public fails the regex (uppercase rejected)", %{conn: conn} do
+      test "?schema=Public is not found when only public exists (no case folding)", %{conn: conn} do
         {:ok, _view, html} = live(conn, "/audit/coverage?schema=Public")
 
         # Renders the error alert with locked copy (D-33a).
@@ -645,7 +645,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Schema nonexistent_xyz_definitely_not_present was not found."
       end
 
-      test "?schema with semicolon (SQL-injection probe) fails the regex", %{conn: conn} do
+      test "?schema with semicolon (SQL-injection probe) is not found", %{conn: conn} do
         {:ok, _view, html} = live(conn, "/audit/coverage?schema=public;DROP")
 
         assert html =~ ~s|tl-alert--error|
@@ -741,6 +741,183 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~
                  ~s|data-tl-copy="mix threadline.gen.triggers --tables tenant_demo.coverage_link_uncovered"|
       end
+    end
+
+    describe "schema selection" do
+      @scratch ["Mixed", "a.b", "my-schema", ~s(q";x)]
+      @longest String.duplicate("z", 63)
+
+      setup do
+        for schema <- [@longest | @scratch], do: create_scratch_schema!(schema)
+        :ok
+      end
+
+      test "every offered schema opens and lists its tables", %{conn: conn} do
+        {:ok, _view, html} = live(conn, "/audit/coverage")
+        options = option_values(html)
+
+        for schema <- @scratch, do: assert(schema in options)
+
+        for schema <- options do
+          {:ok, view, html} = live(conn, coverage_url(schema))
+
+          refute has_element?(view, ~s([data-testid="coverage-unavailable"]))
+          refute has_element?(view, "[role=alert]"), "#{inspect(schema)} showed an alert"
+          assert selected_option(html) == [schema]
+
+          assert has_element?(view, ~s([data-testid="coverage-table"])) or
+                   has_element?(view, ".tl-empty__title", "No tables found")
+        end
+
+        for schema <- @scratch do
+          {:ok, view, _html} = live(conn, coverage_url(schema))
+
+          refute has_element?(view, ~s([data-testid="coverage-unavailable"]))
+
+          assert has_element?(
+                   view,
+                   "tr.tl-table__row--uncovered code",
+                   "scratch_orders"
+                 )
+        end
+      end
+
+      test "the picker opens a mixed-case schema", %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/coverage")
+
+        view |> form("form.tl-schema-picker", %{"schema" => "Mixed"}) |> render_submit()
+
+        assert_patch(view, coverage_url("Mixed"))
+        assert has_element?(view, "tr.tl-table__row--uncovered code", "scratch_orders")
+      end
+
+      test "no command on the page contains an unsafe name", %{conn: conn} do
+        for schema <- @scratch do
+          {:ok, _view, html} = live(conn, coverage_url(schema))
+          document = LazyHTML.from_fragment(html)
+
+          commands =
+            LazyHTML.attribute(LazyHTML.query(document, "[data-tl-copy]"), "data-tl-copy") ++
+              [
+                LazyHTML.text(
+                  LazyHTML.query(
+                    document,
+                    "code.tl-remediation__command, .tl-coverage-verdict__next-step code"
+                  )
+                )
+              ]
+
+          refute Enum.any?(commands, &String.contains?(&1, schema)),
+                 "a command names #{inspect(schema)}: #{inspect(commands)}"
+        end
+      end
+
+      test "a value that is too long or unprintable is not found and never truncated",
+           %{conn: conn} do
+        for value <- [@longest <> "z", "public" <> <<0>>] do
+          {:ok, view, _html} = live(conn, coverage_url(value))
+
+          assert has_element?(view, "[role=alert] p", "That schema was not found.")
+          assert has_element?(view, ".tl-page__meta", "Schema: Invalid schema")
+          assert has_element?(view, ~s([data-testid="coverage-status"]), "Coverage not inspected")
+          refute has_element?(view, ~s([data-testid="coverage-table"]))
+          refute render(view) =~ "scratch_orders"
+        end
+
+        {:ok, view, _html} = live(conn, coverage_url(@longest))
+        assert has_element?(view, "tr.tl-table__row--uncovered code", "scratch_orders")
+      end
+
+      test "a system schema is not found", %{conn: conn} do
+        {:ok, view, _html} = live(conn, coverage_url("pg_catalog"))
+
+        assert has_element?(view, "[role=alert] p", "Schema pg_catalog was not found.")
+        refute has_element?(view, ~s([data-testid="coverage-table"]))
+      end
+
+      test "the selector never offers the value it rejected", %{conn: conn} do
+        {:ok, view, html} = live(conn, coverage_url("Nope"))
+
+        assert has_element?(view, "[role=alert] p", "Schema Nope was not found.")
+        refute "Nope" in option_values(html)
+        assert "public" in option_values(html)
+        assert has_element?(view, "[role=alert] a", "Use public schema")
+      end
+
+      test "Use public schema is offered only when public exists" do
+        assigns = %{form_error: "That schema was not found.", base_path: "/audit"}
+
+        with_public =
+          render_component(
+            &CoverageLive.invalid_schema/1,
+            Map.put(assigns, :public?, true)
+          )
+
+        without_public =
+          render_component(
+            &CoverageLive.invalid_schema/1,
+            Map.put(assigns, :public?, false)
+          )
+
+        assert with_public =~ "Use public schema"
+        assert with_public =~ "Choose a schema from the list or use public schema."
+        refute without_public =~ "public schema"
+        assert without_public =~ "Choose a schema from the list."
+      end
+
+      test "a schema holding only Threadline tables is not offered but opens by URL",
+           %{conn: conn} do
+        storage = Threadline.StorageSchema.get()
+        assert storage != "public"
+
+        {:ok, _view, html} = live(conn, "/audit/coverage")
+        refute storage in option_values(html)
+
+        {:ok, view, html} = live(conn, coverage_url(storage))
+        refute has_element?(view, "[role=alert]")
+        refute has_element?(view, ~s([data-testid="coverage-table"]))
+        assert has_element?(view, ".tl-empty__title", "No tables found")
+        assert selected_option(html) == [storage]
+      end
+
+      test "the select event keeps the value as sent and maps only an empty one to public",
+           %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/coverage")
+
+        render_submit(view, "select-schema", %{"schema" => "public "})
+        assert_patch(view, coverage_url("public "))
+        assert has_element?(view, "[role=alert] p", "Schema public  was not found.")
+
+        render_submit(view, "select-schema", %{"schema" => ""})
+        assert_patch(view, coverage_url("public"))
+        refute has_element?(view, "[role=alert]")
+      end
+    end
+
+    defp create_scratch_schema!(schema) do
+      repo = Threadline.Test.Repo
+      quoted = ~s(") <> String.replace(schema, ~s("), ~s("")) <> ~s(")
+
+      SQL.query!(repo, "DROP SCHEMA IF EXISTS #{quoted} CASCADE", [])
+      SQL.query!(repo, "CREATE SCHEMA #{quoted}", [])
+      SQL.query!(repo, "CREATE TABLE #{quoted}.scratch_orders (id integer)", [])
+      on_exit(fn -> SQL.query!(repo, "DROP SCHEMA IF EXISTS #{quoted} CASCADE", []) end)
+    end
+
+    defp coverage_url(schema), do: "/audit/coverage?" <> URI.encode_query(%{"schema" => schema})
+
+    defp option_values(html) do
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#coverage-schema option")
+      |> LazyHTML.attribute("value")
+    end
+
+    defp selected_option(html) do
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#coverage-schema option[selected]")
+      |> LazyHTML.attribute("value")
     end
 
     defp snapshot_with_errors(schema, coverage, broken_tables) do

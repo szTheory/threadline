@@ -179,6 +179,25 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute configured_html =~ "No configured policy to compare"
       end
 
+      test "mixed-case host schemas open; a name that fails the identifier rule is refused",
+           %{conn: conn} do
+        for schema <- ["PolicyMixed", "policy-dashed"] do
+          quoted = ~s("#{schema}")
+          Repo.query!("DROP SCHEMA IF EXISTS #{quoted} CASCADE")
+          Repo.query!("CREATE SCHEMA #{quoted}")
+          Repo.query!("CREATE TABLE #{quoted}.policy_orders (id integer)")
+          on_exit(fn -> Repo.query!("DROP SCHEMA IF EXISTS #{quoted} CASCADE") end)
+        end
+
+        {:ok, view, _html} = live(conn, "/audit/policy/redaction?schema=PolicyMixed")
+        refute has_element?(view, "[role=alert]")
+        assert %DateTime{} = :sys.get_state(view.pid).socket.assigns.inspected_at
+
+        {:ok, view, _html} = live(conn, "/audit/policy/redaction?schema=policy-dashed")
+        assert has_element?(view, "[role=alert]", "Choose a schema from the list.")
+        assert :sys.get_state(view.pid).socket.assigns.report == nil
+      end
+
       test "zero configured policy uses one honest summary and records successful time",
            %{conn: conn} do
         Application.put_env(:threadline, :trigger_capture, tables: %{})

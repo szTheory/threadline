@@ -5,7 +5,7 @@ defmodule Threadline.OperatorSurface.CoverageMixTest do
   Covers (per CONTEXT D-34 + D-35, and 229-CONTEXT D-05..D-10, D-16, D-18, D-20):
   - default table format renders three sections + footer literal
   - --json output decodes to the locked schema (top-level keys + entry keys + source enum)
-  - --schema=public passes; --schema=Public fails with regex error; --schema=nonexistent fails with pg_namespace error
+  - --schema=NAME accepts any existing non-system schema by exact name; other values report "not found"
   - Mix task exits 0 without --strict even when uncovered tables exist (viewer, not gate)
   - --schema flag parity on mix threadline.verify_coverage (additive; default unchanged)
   - --strict: the {clean, warning-only, error} x {non-strict, --strict} x {table, --json} matrix,
@@ -141,8 +141,8 @@ defmodule Threadline.OperatorSurface.CoverageMixTest do
       assert output =~ "TABLE"
     end
 
-    test "--schema=Public fails the regex (uppercase rejected)" do
-      assert_raise Mix.Error, ~r/not a valid PostgreSQL identifier|schema "Public"/, fn ->
+    test "--schema=Public is not found (no case folding)" do
+      assert_raise Mix.Error, ~r/schema "Public" not found\./, fn ->
         capture_io(fn ->
           Coverage.run(["--schema=Public"])
         end)
@@ -159,11 +159,34 @@ defmodule Threadline.OperatorSurface.CoverageMixTest do
       end
     end
 
-    test "--schema with semicolon (SQL-injection probe) fails the regex" do
-      assert_raise Mix.Error, ~r/not a valid PostgreSQL identifier/, fn ->
+    test "--schema with semicolon (SQL-injection probe) is not found" do
+      assert_raise Mix.Error, ~r/schema "public;DROP" not found\./, fn ->
         capture_io(fn ->
           Coverage.run(["--schema=public;DROP"])
         end)
+      end
+    end
+
+    test "--schema opens any existing schema by its exact name, in both tasks" do
+      for schema <- ["HcovMixed", "hcov-dashed"] do
+        quoted = ~s("#{schema}")
+        SQL.query!(@repo, "DROP SCHEMA IF EXISTS #{quoted} CASCADE", [])
+        SQL.query!(@repo, "CREATE SCHEMA #{quoted}", [])
+        SQL.query!(@repo, "CREATE TABLE #{quoted}.hcov_orders (id integer)", [])
+        on_exit(fn -> SQL.query!(@repo, "DROP SCHEMA IF EXISTS #{quoted} CASCADE", []) end)
+
+        Mix.Task.reenable("threadline.health.coverage")
+        coverage = capture_io(fn -> Coverage.run(["--schema=#{schema}"]) end)
+        assert coverage =~ "hcov_orders"
+
+        Mix.Task.reenable("threadline.verify_coverage")
+
+        verify =
+          capture_io(fn ->
+            run_catching_exit(fn -> VerifyCoverage.run(["--schema=#{schema}"]) end)
+          end)
+
+        assert verify =~ "result: Not ready (0 covered, 0 needs_fix, 1 uncovered, 0 expected)"
       end
     end
   end
@@ -209,8 +232,8 @@ defmodule Threadline.OperatorSurface.CoverageMixTest do
       end
     end
 
-    test "--schema=Public fails the regex (uppercase rejected)" do
-      assert_raise Mix.Error, ~r/not a valid PostgreSQL identifier/, fn ->
+    test "--schema=Public is not found (no case folding)" do
+      assert_raise Mix.Error, ~r/schema "Public" not found\./, fn ->
         capture_io(fn ->
           VerifyCoverage.run(["--schema=Public"])
         end)
