@@ -34,17 +34,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       scope = socket.assigns[:threadline_scope]
       actor_ref = socket.assigns[:threadline_actor_ref]
 
-      # Datalist refreshed at mount; long-lived sessions may not see newly-audited tables
-      # until the next page load. Future iterations may introduce a polled coverage source we can
-      # subscribe to.
-      audited_tables =
-        Threadline.Health.trigger_coverage(repo: repo)
-        |> Enum.flat_map(fn
-          {:covered, name} -> [name]
-          _ -> []
-        end)
-        |> Enum.sort()
-
       saved_views =
         if ActorRef.identifiable?(actor_ref) do
           repo.all(
@@ -64,7 +53,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> stream(:changes, [])
         |> assign(:repo, repo)
         |> assign(:scope, scope)
-        |> assign(:audited_tables, audited_tables)
         |> assign(:record_tables, RecordLookup.tables(socket.assigns[:threadline_schemas]))
         |> assign(:record_lookup, %{table: "", record_id: "", error: nil})
         |> assign(:saved_views, saved_views)
@@ -76,7 +64,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:search_url, "")
         |> assign(:form_error, nil)
         |> assign(:query_error, false)
-        |> assign(:unknown_table_attempted, false)
         |> assign(:future_window_empty, false)
         |> assign(:base_path, nil)
         |> assign(:timeline_path, nil)
@@ -163,15 +150,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp load_filtered_page(socket, filters) do
-      unknown_table_attempted =
-        case Keyword.get(filters, :table) do
-          nil ->
-            false
-
-          table ->
-            table not in socket.assigns.audited_tables
-        end
-
       # Scope callbacks must receive the query being applied, never the previous
       # result's filters. Clear the cursor before resetting the stream.
       socket = socket |> assign(:filters, filters) |> assign(:cursor, nil)
@@ -221,7 +199,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             |> assign(:filters, filters)
             |> assign(:form_error, nil)
             |> assign(:query_error, false)
-            |> assign(:unknown_table_attempted, unknown_table_attempted)
             |> assign(:future_window_empty, future_window_empty)
             |> assign(:match_count, count)
             |> assign(:shown_count, length(page.entries))
@@ -258,7 +235,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       socket
       |> assign(:form_error, nil)
       |> assign(:query_error, true)
-      |> assign(:unknown_table_attempted, false)
       |> assign(:future_window_empty, false)
       |> assign(:match_count, nil)
       |> assign(:shown_count, 0)
@@ -578,7 +554,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <span hidden data-tl-mutation-revision={@mutation_revision}></span>
         <Filters.timeline_command
           filters_raw={@filters_raw}
-          audited_tables={@audited_tables}
+          audited_tables={Helpers.audited_tables(@threadline_coverage)}
           form_error={@form_error}
           timeline_path={@timeline_path}
         >
@@ -593,10 +569,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             query_error={@query_error}
             timeline_path={@timeline_path}
             filter_query={@filter_query}
-            empty_changes={Enum.empty?(@streams.changes.inserts)}
-            unknown_table_attempted={@unknown_table_attempted}
+            empty_changes={@shown_count == 0}
+            unknown_table_attempted={not @query_error and Helpers.unknown_table?(@filters, @threadline_coverage)}
             filters_raw={@filters_raw}
-            audited_tables={@audited_tables}
+            audited_tables={Helpers.audited_tables(@threadline_coverage)}
             match_count={@match_count}
           />
 

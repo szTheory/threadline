@@ -574,6 +574,28 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp invalid_filter_target(_message), do: "named"
 
+    # Table suggestions and the unknown-table message read only the permitted
+    # coverage snapshot, which lists `public`. A denied, failed or stale check
+    # names no table and claims nothing.
+    @doc false
+    def audited_tables(snapshot) do
+      if coverage_known?(snapshot),
+        do: Enum.sort(snapshot.tables[:covered] ++ snapshot.tables[:needs_fix]),
+        else: []
+    end
+
+    @doc false
+    def unknown_table?(filters, snapshot) do
+      table = Keyword.get(filters, :table)
+
+      not is_nil(table) and coverage_known?(snapshot) and
+        Keyword.get(filters, :table_schema) in [nil, "public"] and
+        table not in audited_tables(snapshot)
+    end
+
+    defp coverage_known?(%{schema: "public", error: nil, last_checked_at: %DateTime{}}), do: true
+    defp coverage_known?(_snapshot), do: false
+
     @doc false
     def unknown_table_message(table, audited_tables) do
       table_name =
