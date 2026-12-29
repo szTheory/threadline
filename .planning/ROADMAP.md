@@ -44,6 +44,8 @@ v1.58 makes every operator screen job work end to end and say only what is true,
 
 ## Phase Details
 
+### v1.58 Full operator coverage
+
 ### Phase 271: Coverage Verdicts Are True
 **Goal**: An operator can trust every Coverage verdict, and only permitted users receive coverage data
 **Depends on**: Nothing
