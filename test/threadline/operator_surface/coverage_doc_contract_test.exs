@@ -58,7 +58,7 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
     test "surface header names the inspected scope without a global completeness claim" do
       src = File.read!(@surface_header_path)
       assert String.contains?(src, "coverage_schema")
-      assert String.contains?(src, "Other schemas were not inspected.")
+      assert String.contains?(src, "Other schemas were not checked.")
       refute String.contains?(src, "All tables captured")
     end
 

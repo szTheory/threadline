@@ -25,15 +25,51 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         html = render_header(%{coverage: snapshot, coverage_schema: "tenant_scope"})
         status = tag_by_test_id!(html, "coverage-status")
 
-        assert html =~ label
+        assert chip_text(html) == label
         assert status =~ chip
-        assert html =~ "Other schemas were not inspected."
+        assert status =~ "Other schemas were not checked."
         refute html =~ "All tables captured"
       end
 
       not_inspected = render_header(%{coverage: Snapshot.empty(nil), coverage_schema: nil})
       assert not_inspected =~ "Coverage not inspected"
       refute not_inspected =~ ": Ready"
+    end
+
+    test "the chip title states what was checked and when, in UTC" do
+      alias Threadline.OperatorSurface.Coverage.Snapshot
+      alias Threadline.OperatorSurface.Presentation
+
+      checked_at = @coverage.last_checked_at
+      time = Presentation.human_time(checked_at)
+      assert time =~ "UTC"
+
+      for {attrs, title} <- [
+            {%{coverage: @coverage},
+             "Schema tenant_scope, checked #{time}. Other schemas were not checked."},
+            {%{coverage: %{@coverage | error: "boom"}, error: "boom"},
+             "Couldn't check schema tenant_scope. Last result: #{time}."},
+            {%{coverage: %{Snapshot.empty(nil) | error: "boom"}, error: "boom"},
+             "Couldn't check schema tenant_scope. No result yet."},
+            {%{coverage: Snapshot.empty(nil)}, "No schema has been checked."}
+          ] do
+        html = render_header(Map.put(attrs, :coverage_schema, "tenant_scope"))
+
+        assert chip_attribute(html, "title") == [title]
+        refute html =~ "stale (last checked"
+      end
+    end
+
+    test "only the schema span can truncate; the result is its own span" do
+      html = render_header(%{coverage: @coverage, coverage_schema: "tenant_scope"})
+      document = LazyHTML.from_fragment(html)
+
+      assert LazyHTML.text(LazyHTML.query(document, ".tl-topbar__coverage-schema")) ==
+               "tenant_scope"
+
+      assert LazyHTML.text(LazyHTML.query(document, ".tl-topbar__coverage-result")) == ": Ready"
+      assert chip_text(html) == "tenant_scope: Ready"
+      assert chip_attribute(html, "data-coverage-schema") == ["tenant_scope"]
     end
 
     test "a coverage value without a status never reads Ready" do
@@ -53,8 +89,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         html =
           render_header(%{coverage: snapshot, error: canary, coverage_schema: "tenant_scope"})
 
-        assert html =~ "tenant_scope: Couldn&#39;t check"
-        refute html =~ "tenant_scope: Ready"
+        assert chip_text(html) == "tenant_scope: Couldn't check"
         assert html =~ "coverage?schema=tenant_scope"
         refute html =~ canary
         refute html =~ "private-251-backend-canary"
@@ -83,7 +118,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ ~s|data-testid="operator-nav-overview"|
       assert html =~ ~s|data-testid="operator-scope"|
       assert html =~ "Scoped access"
-      assert html =~ "public: Ready"
+      assert chip_text(html) == "public: Ready"
 
       for {id, label} <- [
             {"tl-shell-nav-find", "Investigate"},
@@ -317,6 +352,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         )
 
       render_component(&SurfaceHeader.surface_header/1, assigns)
+    end
+
+    defp chip_text(html) do
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(~s([data-testid="coverage-status"]))
+      |> LazyHTML.text()
+      |> String.trim()
+    end
+
+    defp chip_attribute(html, name) do
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(~s([data-testid="coverage-status"]))
+      |> LazyHTML.attribute(name)
     end
 
     defp nav_tag!(html, page) do
