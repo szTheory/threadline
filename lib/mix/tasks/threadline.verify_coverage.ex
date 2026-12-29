@@ -250,12 +250,14 @@ defmodule Mix.Tasks.Threadline.VerifyCoverage do
   defp print_contradictions(rows, verdict) do
     gaps = for {:expected_uncovered, table} <- verdict.coverage, into: MapSet.new(), do: table
 
-    for {table, _status} <- rows, MapSet.member?(gaps, table) do
-      Mix.shell().info(
-        "note: #{table} is in :expected_tables and in expected_uncovered_tables; " <>
-          "remove it from one."
-      )
-    end
+    Enum.each(rows, fn {table, _status} ->
+      if MapSet.member?(gaps, table) do
+        Mix.shell().info(
+          "note: #{table} is in :expected_tables and in expected_uncovered_tables; " <>
+            "remove it from one."
+        )
+      end
+    end)
   end
 
   defp result_line(%Verdict{} = verdict) do

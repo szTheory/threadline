@@ -85,7 +85,7 @@ defmodule Mix.Tasks.Threadline.Policy.Show do
   # The report puts NAME into SQL, so the identifier rule applies before the
   # catalog lookup.
   defp validate_schema!(repo, schema) do
-    validate_identifier!(schema)
+    _ = validate_identifier!(schema)
 
     case CoverageSchemas.validate(repo, schema) do
       {:ok, _schema} ->
