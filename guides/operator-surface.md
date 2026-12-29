@@ -357,10 +357,10 @@ Each table in the selected schema has one state:
 
 | State | What it means | Row action |
 |-------|---------------|------------|
-| **Needs a fix** | A finding says changes are not recorded correctly: the trigger is disabled or fires only for replica sessions, records the wrong key, is duplicated, or shares its capture function with another table. A partition of such a table needs a fix too, and so does a partitioned table when one of its partitions has the trigger switched off or records each write twice. | None. Run `mix threadline.health.coverage` to see why. |
-| **Not covered** | The table has no Threadline trigger. | **Add capture** |
+| **Needs a fix** | A finding says changes are not recorded correctly: the trigger is disabled or fires only for replica sessions, records the wrong key, is duplicated, or shares its capture function with another table. A partition of such a table needs a fix too, and so does a partitioned table when one of its partitions has the trigger switched off or records each write twice. | The cause and its fix, or the table to fix instead |
+| **Not covered** | The table has no Threadline trigger. | **Add capture**, or the partitioned table to add it to |
 | **Expected gap** | You chose not to record this table. It does not block Ready. | None |
-| **Covered** | An enabled trigger and no error finding. | **View activity** |
+| **Covered** | An enabled trigger and no error finding. A **Warning** says something could not be checked. | **View activity**, and an optional fix for a warning |
 
 An error finding wins over every other state, including Expected gap. Warnings never change a state. Threadline's own tables in the storage schema are not listed.
 
@@ -382,7 +382,9 @@ Use the native **Schema** select on `/audit/coverage` to switch schemas. The sel
 
 Any existing non-system schema opens, including mixed-case, dotted and hyphenated names. The name is matched exactly and passed to PostgreSQL as a query parameter. The storage schema is not offered when it holds only Threadline's tables. An unknown name renders a schema-not-found message, keeps the picker usable, and offers **Use public schema** when `public` exists.
 
-A schema or table name goes into a copyable command only when it is safe to paste into a shell (lowercase letters, digits and underscores, not starting with a digit). Otherwise the page names it in prose.
+A schema or table name goes into a copyable command only when `mix threadline.gen.triggers` accepts it: letters, digits and underscores, not starting with a digit, at most 63 bytes, mixed case included. A table named like one of Threadline's own gets no command either. The page then says why. Copyable SQL quotes every identifier.
+
+`mix threadline.verify_coverage` checks the names in `:expected_tables` in whichever `--schema` the run uses. Add a `public` table to that list in the same change that adds its capture when losing its history would be a defect. Do not add a table from another schema to a run that checks `public`.
 
 ### Check again and Couldn't check
 
@@ -402,13 +404,16 @@ Coverage is shown only to users `coverage_authorize_fn` permits, and it denies b
 
 ### Row actions and remediation
 
-Covered rows link to Timeline activity with `table_schema=NAME&table=TABLE`, `public` included, so a same-named table in another schema is not mixed in.
+Each row that needs attention says why, then gives text to copy that runs as written: SQL to run on the database, or a `mix` command whose migration you apply. Nothing on the page runs a fix. When a step has to come first, such as adding a primary key, the row says so. When two steps belong in one migration, they are numbered. After the fix, select **Check again**. A fix that changes config (`primary_key:` or `expected_uncovered_tables`) needs an app restart first, because the check reads the loaded config.
 
-Not covered rows expose **Add capture** details with the generator command and follow-up verification.
+- **Needs a fix** rows show the fix directly. **Not covered** rows hold it under **Add capture**, with the other way out: list the table in `expected_uncovered_tables`.
+- A row whose fault is on a partitioned table above it, or on a partition below it, names that table and offers nothing to copy.
+- A warning leaves the table Covered and the schema able to read Ready. Its command is optional.
+- Covered rows link to Timeline activity with `table_schema=NAME&table=TABLE`, `public` included, so a same-named table in another schema is not mixed in. A partitioned table has no link, because PostgreSQL records each change under the partition's name; use the partition's link.
 
-Capture on a partitioned table covers every partition, and a second trigger on a partition records its writes twice. So a Not covered partition offers no command; its row says to add capture to the partitioned table above it. When partitions already have their own capture, the parent's row shows no command to copy. It gives the command with the `DROP TRIGGER` statements to add to the same migration.
+Capture on a partitioned table covers every partition, and a second trigger on a partition records its writes twice. So a Not covered partition offers no command; its row says to add capture to the partitioned table above it. When partitions already have their own capture, the parent's row gives the command and then the `DROP TRIGGER` statements to add to the same migration. A trigger on the table under another name is dropped the same way.
 
-After applying trigger migrations, run:
+To gate the same result in CI after applying trigger migrations, run:
 
     mix threadline.verify_coverage
 

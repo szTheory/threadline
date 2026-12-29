@@ -13,7 +13,7 @@ For **host staging / pooler parity** (**STG-01**–**STG-03**), use **[`guides/a
 
 - [ ] `mix threadline.install` and `mix threadline.gen.triggers` migrations applied in the target environment; confirm the configured Threadline `storage_schema` exists (default `public`; a dedicated schema such as `"threadline"` is an opt-in set before install).
 - [ ] `MIX_ENV` matches between trigger regeneration and runtime (`mix threadline.gen.triggers` loads `app.config`).
-- [ ] `config :threadline, :verify_coverage, expected_tables: [...]` lists every audited table; `mix threadline.verify_coverage` passes in CI and on a production-like host.
+- [ ] `config :threadline, :verify_coverage, expected_tables: [...]` lists every audited table; `mix threadline.verify_coverage` passes in CI and on a production-like host. Add a `public` table to the list in the same change that adds its capture when losing its history would be a defect. Names are checked in whichever `--schema` the run uses, so do not add a table from another schema to a run that checks `public`.
 - [ ] Optionally, also run `mix threadline.health.coverage --strict` in CI to fail on any `:error`-severity finding without maintaining a positive list:
 
       - run: mix threadline.health.coverage --strict

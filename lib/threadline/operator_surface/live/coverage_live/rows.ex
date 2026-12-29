@@ -61,6 +61,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <.covered_row
               :for={table <- @covered}
               table={table}
+              partitioned?={Map.fetch!(@entries, table).partitioned?}
               schema={@schema_param}
               base_path={@base_path}
               static_preview={@static_preview}
@@ -153,7 +154,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <td data-label="DETAILS" class="tl-table__actions">
           <div class="tl-coverage-actions">
             <p :for={cause <- @fix.causes} class="tl-coverage-cause"><.sentence parts={cause} /></p>
-            <.view_activity table={@entry.table} schema={@schema} base_path={@base_path} static_preview={@static_preview} />
+            <.view_activity table={@entry.table} partitioned?={@entry.partitioned?} schema={@schema} base_path={@base_path} static_preview={@static_preview} />
             <.disclosed_fix
               :if={@fix.blocks != [] or @fix.steps != []}
               label="Optional fix"
@@ -222,6 +223,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     attr(:table, :string, required: true)
+    attr(:partitioned?, :boolean, required: true)
     attr(:schema, :string, required: true)
     attr(:base_path, :string, required: true)
     attr(:static_preview, :boolean, required: true)
@@ -233,7 +235,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <td data-label="STATUS"><span class="tl-chip tl-chip--success">Covered</span></td>
         <td data-label="DETAILS" class="tl-table__actions">
           <div class="tl-coverage-actions">
-            <.view_activity table={@table} schema={@schema} base_path={@base_path} static_preview={@static_preview} />
+            <.view_activity table={@table} partitioned?={@partitioned?} schema={@schema} base_path={@base_path} static_preview={@static_preview} />
           </div>
         </td>
       </tr>
@@ -272,9 +274,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       do: ~H"<code>{qualified({@pointer.schema, @pointer.table})}</code>"
 
     attr(:table, :string, required: true)
+    attr(:partitioned?, :boolean, required: true)
     attr(:schema, :string, required: true)
     attr(:base_path, :string, required: true)
     attr(:static_preview, :boolean, required: true)
+
+    # PostgreSQL records a partitioned table's changes under the partition's
+    # name, so a link for the parent would always find nothing.
+    defp view_activity(%{partitioned?: true} = assigns) do
+      ~H"""
+      <span class="tl-hint">Changes are listed under each partition.</span>
+      """
+    end
 
     defp view_activity(assigns) do
       ~H"""

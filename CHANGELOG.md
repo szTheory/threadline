@@ -27,6 +27,11 @@ coverage data. No public function signature, tuple shape or config key changed.
 
 ### Required action
 
+- **The Coverage button is now Check again**, not Refresh coverage. Update any
+  browser test or runbook that names it.
+- **View activity now names the schema in its address**, `public` included
+  (`table_schema=public`). A partitioned table has no link, because its changes
+  are listed under each partition. Update tests that expect the old address.
 - **Timeline table suggestions now need coverage permission.** If your mount has
   no `coverage_authorize_fn`, the **Table** filter offers no suggestions and no
   message about tables that are not audited. Typing a table name still filters.
@@ -59,6 +64,17 @@ coverage data. No public function signature, tuple shape or config key changed.
 
 ### Changed
 
+- Each Coverage row that needs attention now says why and gives SQL or a command
+  that runs as written, or names the table to fix instead. The Coverage table
+  columns are Table, Status and Details.
+- A warning now shows on its Covered row and in the summary, and does not block
+  Ready.
+- `details.statements` is new on `:capture_trigger_disabled`,
+  `:duplicate_capture_trigger` and unindexed-override `:pk_drift` findings,
+  including in `mix threadline.health.coverage --json`.
+- Commands now appear for mixed-case table names, and no longer for names
+  `mix threadline.gen.triggers` would refuse or a shell would misread. A finding
+  message for such a name describes the step in words.
 - `mix threadline.verify_coverage` prints `covered`, `needs_fix`, `uncovered`,
   `expected` or `missing` per table, then a `result:` line for the whole schema.
   The `summary:` line counts only `covered`.
@@ -70,8 +86,8 @@ coverage data. No public function signature, tuple shape or config key changed.
   `public: Not ready (2 tables)`, instead of a count of audited tables.
 - A Not covered partition offers no **Add capture** command; its row names the
   partitioned table to add capture to. A partitioned table whose partitions
-  already have capture shows the `DROP TRIGGER` statements to put in the same
-  migration instead of a command to copy.
+  already have capture gives the command and then the `DROP TRIGGER` statements
+  to put in the same migration.
 - `[:threadline, :health, :findings_checked]` now also fires on each operator
   page load and coverage poll, with the counts for the schema it checked.
 - `Threadline.Continuity.assert_capture_ready!/2` accepts mixed-case schema
