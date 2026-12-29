@@ -78,6 +78,9 @@ defmodule ThreadlinePhoenix.MixProject do
       {:swoosh, "~> 1.16"},
       {:heroicons, "~> 0.5"},
       {:phoenix_storybook, "~> 1.2.0", only: [:dev, :test]},
+      # Transitive via phoenix_storybook; held on 0.15.x. mdex 0.16 makes its
+      # parser backend optional and phoenix_storybook 1.2 then fails to compile.
+      {:mdex, "~> 0.15.4", only: [:dev, :test]},
       {:sigra, "~> 0.2"}
     ]
   end
