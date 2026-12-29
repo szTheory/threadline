@@ -102,6 +102,10 @@ _Avoid_: Ignored table, excluded table (which refers to fields)
 The verdict for one audited-table schema at one moment when no table is Not covered or Needs a fix. If the check could not run, the verdict is "Couldn't check", never Ready.
 _Avoid_: Healthy, compliant
 
+**Couldn't check**:
+The result shown when Threadline could not inspect the named audited-table schema, so no current statement about its tables is made.
+_Avoid_: Ready, Not ready, unavailable
+
 ## User-facing vocabulary
 
 Internal terms and the operator-facing words they map to. UI copy uses the operator-facing term; module names, routes, CLI commands, and the API keep the internal name.
