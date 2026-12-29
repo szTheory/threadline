@@ -605,7 +605,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert {:ok, _lv, html} = live(conn, "/audit/timeline?table=does_not_exist_xyz")
 
       assert html =~
-               "Table filter `does_not_exist_xyz` is not audited. Select an audited table or clear the table filter."
+               "No audited table named `does_not_exist_xyz` in the public schema. Select an audited table or clear the table filter."
 
       refute html =~ "No rows found for this table."
     end
@@ -1591,7 +1591,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # -------------------------------------------------------------------
 
     describe "table suggestions come from the permitted coverage check" do
-      @not_audited "is not audited"
+      @not_audited "No audited table named"
 
       test "lists the public tables whose trigger still records", %{conn: conn} do
         permit_coverage!()
@@ -1636,9 +1636,25 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           {:ok, view, _html} = live(conn, "/audit/timeline?#{query}")
           html = render(view)
 
-          assert html =~ "Table filter `does_not_exist_xyz` #{@not_audited}.", query
+          assert html =~ "#{@not_audited} `does_not_exist_xyz` in the public schema.", query
           assert html =~ "Audited tables: ", query
         end
+      end
+
+      # A blank Table schema queries every schema, but only `public` was checked.
+      test "claims only that public has no such audited table", %{conn: conn} do
+        permit_coverage!()
+        Repo.query!("DROP SCHEMA IF EXISTS timeline_elsewhere CASCADE")
+        on_exit(fn -> Repo.query!("DROP SCHEMA IF EXISTS timeline_elsewhere CASCADE") end)
+        Repo.query!("CREATE SCHEMA timeline_elsewhere")
+        Repo.query!("CREATE TABLE timeline_elsewhere.elsewhere_logs (id bigserial PRIMARY KEY)")
+        Repo.query!(TriggerSQL.create_trigger("timeline_elsewhere.elsewhere_logs"))
+
+        {:ok, view, _html} = live(conn, "/audit/timeline?table=elsewhere_logs")
+        html = render(view)
+
+        assert html =~ "#{@not_audited} `elsewhere_logs` in the public schema."
+        refute html =~ "is not audited"
       end
 
       test "makes no claim about a table in another schema", %{conn: conn} do

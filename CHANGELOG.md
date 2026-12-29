@@ -65,6 +65,8 @@ coverage data. No public function signature, tuple shape or config key changed.
 
 - A failed coverage check reads Couldn't check instead of keeping the last
   Ready.
+- Timeline no longer says a table "is not audited" when only the `public` schema
+  was checked. It says no audited table of that name is in `public`.
 - Every schema the Coverage selector offers now opens, including mixed-case,
   dotted and hyphenated names. `--schema` accepts them too.
 - A dotted schema name or a table name such as `odd-name` no longer hides or
