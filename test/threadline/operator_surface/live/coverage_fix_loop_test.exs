@@ -1190,7 +1190,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     # The same statements as lines of an Ecto migration.
     defp pasted(statements),
-      do: Enum.map_join(statements, "\n", &"execute ~S\"\"\"\n#{&1}\n\"\"\"")
+      do: Enum.map_join(statements, "\n", &~s|execute ~S"""\n#{&1}\n"""|)
 
     defp table!(table),
       do: query!("CREATE TABLE #{@schema}.#{table} (id bigserial PRIMARY KEY)")
