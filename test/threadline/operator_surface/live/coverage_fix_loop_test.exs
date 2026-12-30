@@ -55,8 +55,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @at_the_end "Add this at the end of def up in that migration, apply it, " <>
                   "then select Check again. " <>
                   "Rolling it back does not restore removed triggers."
-    @repeat_flags "Add --store-changed-from or --except-columns to the command " <>
-                    "if you used them before, so the same fields stay recorded."
+    @repeat_flags "Add --except-columns to the command if you used it before, " <>
+                    "so the same columns stay out of before-values."
     @add_to_migration "Add this to a migration so every environment gets it, " <>
                         "apply it, then select Check again."
 
@@ -744,8 +744,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     describe "tables sharing a capture function" do
       test "one command lists every affected table", %{conn: conn, tmp: tmp} do
+        # A capture function sits in the storage schema, outside the one this
+        # module drops.
+        function = StorageSchema.function("threadline_capture_changes_fix_loop_shared")
+        on_exit(fn -> query!("DROP FUNCTION IF EXISTS #{function}() CASCADE") end)
+
         query!(
-          "CREATE FUNCTION #{@schema}.threadline_capture_changes_shared() RETURNS trigger " <>
+          "CREATE OR REPLACE FUNCTION #{function}() RETURNS trigger " <>
             "LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END $$"
         )
 
@@ -754,8 +759,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
           query!(
             "CREATE TRIGGER #{trigger(table)} AFTER INSERT OR UPDATE OR DELETE " <>
-              "ON #{@schema}.#{table} FOR EACH ROW " <>
-              "EXECUTE FUNCTION #{@schema}.threadline_capture_changes_shared('id')"
+              "ON #{@schema}.#{table} FOR EACH ROW EXECUTE FUNCTION #{function}('id')"
           )
         end
 
@@ -779,11 +783,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
-    # Capture options typed on the command line are not in config, so the
-    # command the row builds cannot carry them.
-    test "a table with its own capture function is told to repeat its options",
-         %{conn: conn} do
+    # The command reads capture options from config, so before-values turned on
+    # with a flag have to be in config before a command is shown.
+    test "a table recording before-values asks for them in config first",
+         %{conn: conn, tmp: tmp} do
       table!("orders")
+      query!("ALTER TABLE #{@schema}.orders ADD COLUMN note text")
       qualified = "#{@schema}.orders"
       query!(TriggerSQL.install_function_for_table(qualified, store_changed_from: true))
       query!(TriggerSQL.create_trigger(qualified, :per_table))
@@ -793,8 +798,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       view = open!(conn)
 
+      assert copy_values(view, "orders") == []
+      assert steps(view, "orders") == [before_values_first("orders")]
+
+      store_before_values!(["orders"])
+      view |> element("button", "Check again") |> render_click()
+
       assert copy_values(view, "orders") == [command("orders")]
       assert steps(view, "orders") == [@repeat_flags]
+
+      apply_copied!(view, "orders", tmp)
+
+      assert_recorded!(view, "orders")
+      assert before_values_of_an_update("orders") == 1
     end
 
     # One command generates capture for every table that uses the function, so
@@ -805,26 +821,60 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         :ok
       end
 
-      test "a hand-named trigger on one is dropped by the same migration",
+      test "one command regenerates them, and each keeps its before-values",
            %{conn: conn, tmp: tmp} do
         table!("orders")
-        shared_capture!("accounts", "orders")
+        query!("ALTER TABLE #{@schema}.accounts ADD COLUMN note text")
+        query!("ALTER TABLE #{@schema}.orders ADD COLUMN note text")
+        shared_capture!("accounts")
+        shared_trigger!("accounts", "orders", trigger("orders"))
+        store_before_values!(["accounts", "orders"])
 
         view = open!(conn)
-
-        assert records_per_write("orders") == 1
 
         assert steps(view, "accounts") == [@repeat_flags]
 
         apply_copied!(view, "accounts", tmp)
 
-        assert records_per_write("accounts") == 1
+        for table <- ["accounts", "orders"] do
+          assert records_per_write(table) == 1
+          assert before_values_of_an_update(table) == 1
+        end
+      end
+
+      # The command's migration would stop on the hand-named trigger, which
+      # calls the function the command gives to `accounts` alone.
+      test "a hand-named trigger on one leaves every row to be fixed by hand",
+           %{conn: conn} do
+        table!("orders")
+        shared_capture!("accounts")
+        shared_trigger!("accounts", "orders", "audit_copy")
+        store_before_values!(["accounts", "orders"])
+
+        view = open!(conn)
+
+        assert copy_values(view, "accounts") == []
+        assert copy_values(view, "orders") == []
+
+        assert steps(view, "accounts") == [
+                 "No command is shown: #{@schema}.orders shares this capture function " <>
+                   "and has triggers the command wouldn't replace, so fix it by hand first."
+               ]
+
+        assert steps(view, "orders") == [
+                 "Fix this by hand: audit_copy uses another function, " <>
+                   "so removing it could lose what it records."
+               ]
+
         assert records_per_write("orders") == 1
       end
 
       test "a table with no key is named before the command is run", %{conn: conn} do
-        query!("CREATE TABLE #{@schema}.lines (a int NOT NULL)")
-        shared_capture!("accounts", "lines")
+        query!("CREATE TABLE #{@schema}.lines (a int PRIMARY KEY)")
+        shared_capture!("accounts")
+        shared_trigger!("accounts", "lines", trigger("lines"))
+        query!("ALTER TABLE #{@schema}.lines DROP CONSTRAINT lines_pkey")
+        store_before_values!(["accounts", "lines"])
 
         view = open!(conn)
 
@@ -834,29 +884,28 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                ]
       end
 
-      test "no command while one would record its parent's writes twice",
-           %{conn: conn, tmp: tmp} do
+      # Dropping the partition's trigger would lose its before-values, so the
+      # partition is fixed by hand and the command waits for it.
+      test "no command while one would record its parent's writes twice", %{conn: conn} do
         partitioned!("events", "events_eu")
         query!(TriggerSQL.create_trigger("#{@schema}.events"))
-        shared_capture!("accounts", "events_eu")
+        shared_capture!("accounts")
+        shared_trigger!("accounts", "events_eu", "audit_copy")
 
         view = open!(conn)
 
         assert copy_values(view, "accounts") == []
+        assert copy_values(view, "events_eu") == []
 
         assert steps(view, "accounts") == [
                  "No command is shown yet: fix #{@schema}.events_eu first. " <>
                    "Its row says how."
                ]
 
-        assert block_labels(view, "events_eu") == ["Migration code"]
-
-        apply_copied!(view, "events_eu", tmp)
-
-        insert = "INSERT INTO #{@schema}.events (id, region) VALUES (1, 'eu')"
-        assert records_by(insert, "events_eu") == 1
-
-        check_again!(view, "accounts")
+        assert steps(view, "events_eu") == [
+                 "Fix this by hand: audit_copy uses another function, " <>
+                   "so removing it could lose what it records."
+               ]
       end
     end
 
@@ -1181,7 +1230,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         IF EXISTS (SELECT FROM pg_trigger
                    WHERE tgrelid = to_regclass('#{on}')
                      AND tgname = '#{kept || trigger(table)}'
-                     AND tgenabled IN ('O', 'A') AND tgtype & 28 = 28) THEN
+                     AND tgenabled IN ('O', 'A') AND tgtype & 28 = 28
+                     AND tgqual IS NULL AND tgattr::text = '') THEN
           DROP TRIGGER IF EXISTS "#{name}" ON #{on};
         END IF;
       END $threadline$;\
@@ -1208,19 +1258,51 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       )
     end
 
-    # `owner` records through its own capture function, and a hand-named trigger
-    # on `sharer` calls the same one.
-    defp shared_capture!(owner, sharer) do
+    # `owner` records before-values through its own capture function.
+    defp shared_capture!(owner) do
       qualified = "#{@schema}.#{owner}"
       query!(TriggerSQL.install_function_for_table(qualified, store_changed_from: true))
       query!(TriggerSQL.create_trigger(qualified, :per_table))
+    end
 
-      function = StorageSchema.function(Naming.function_name(qualified))
+    # A trigger on `sharer` that calls `owner`'s capture function.
+    defp shared_trigger!(owner, sharer, name) do
+      function = StorageSchema.function(Naming.function_name("#{@schema}.#{owner}"))
 
       query!(
-        "CREATE TRIGGER audit_copy AFTER INSERT OR UPDATE OR DELETE " <>
+        "CREATE TRIGGER #{name} AFTER INSERT OR UPDATE OR DELETE " <>
           "ON #{@schema}.#{sharer} FOR EACH ROW EXECUTE FUNCTION #{function}()"
       )
+    end
+
+    defp store_before_values!(tables) do
+      entries = Map.new(tables, &{"#{@schema}.#{&1}", [store_changed_from: true]})
+      Application.put_env(:threadline, :trigger_capture, tables: entries)
+    end
+
+    defp before_values_first(table) do
+      "First set store_changed_from: true for #{@schema}.#{table} in :trigger_capture " <>
+        "and restart your app, or the command would stop recording before-values."
+    end
+
+    # How many records of one update hold the values from before it.
+    defp before_values_of_an_update(table) do
+      %{rows: [[id]]} = query!("INSERT INTO #{@schema}.#{table} DEFAULT VALUES RETURNING id")
+      before = with_before_values(table)
+      query!("UPDATE #{@schema}.#{table} SET note = 'b' WHERE id = #{id}")
+      with_before_values(table) - before
+    end
+
+    defp with_before_values(table) do
+      %{rows: [[count]]} =
+        SQL.query!(
+          @repo,
+          "SELECT count(changed_from) FROM threadline.audit_changes " <>
+            "WHERE table_schema = $1 AND table_name = $2",
+          [@schema, table]
+        )
+
+      count
     end
 
     # The trigger records the key (a, b); the live primary key then becomes

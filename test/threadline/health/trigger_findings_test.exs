@@ -529,7 +529,8 @@ defmodule Threadline.Health.TriggerFindingsTest do
     defp removal(name, table, kept) do
       only_where(
         table,
-        "tgname = '#{kept}'\n               AND tgenabled IN ('O', 'A') AND tgtype & 28 = 28",
+        "tgname = '#{kept}'\n               AND tgenabled IN ('O', 'A') AND tgtype & 28 = 28" <>
+          "\n               AND tgqual IS NULL AND tgattr::text = ''",
         ~s(DROP TRIGGER IF EXISTS "#{name}" ON "hlth_find_state"."#{table}";)
       )
     end
@@ -616,14 +617,16 @@ defmodule Threadline.Health.TriggerFindingsTest do
       shared!(["msg_a", "msg_b"])
 
       assert message("msg_legacy", :legacy_trigger_no_pk_args) ==
-               ~s(hlth_find_state.msg_legacy: the capture trigger "threadline_audit_msg" ) <>
+               "hlth_find_state.msg_legacy: the capture trigger " <>
+                 ~s("threadline_audit_hlth_find_state_msg_legacy" ) <>
                  "was installed before primary keys were recorded (it has no trigger " <>
                  "arguments) and still records the id column. Fix: " <>
                  "mix threadline.gen.triggers --tables hlth_find_state.msg_legacy, " <>
                  "then mix ecto.migrate."
 
       assert message("msg_drift", :pk_drift) ==
-               ~s(hlth_find_state.msg_drift: the capture trigger "threadline_audit_msg" ) <>
+               "hlth_find_state.msg_drift: the capture trigger " <>
+                 ~s("threadline_audit_hlth_find_state_msg_drift" ) <>
                  "recorded key (b), but the expected key is (a). Fix: " <>
                  "mix threadline.gen.triggers --tables hlth_find_state.msg_drift, " <>
                  "then mix ecto.migrate."
@@ -641,6 +644,55 @@ defmodule Threadline.Health.TriggerFindingsTest do
                  "hlth_find_state.msg_b; hlth_find_state.msg_a may now apply another " <>
                  "table's redaction rules. Fix: mix threadline.gen.triggers --tables " <>
                  "hlth_find_state.msg_a,hlth_find_state.msg_b, then mix ecto.migrate."
+    end
+
+    test "a trigger added by hand is removed by the migration the command writes" do
+      legacy!("hand_legacy", "audit_copy")
+      drifted!("hand_drift", "audit_copy")
+
+      for {table, code} <- [hand_legacy: :legacy_trigger_no_pk_args, hand_drift: :pk_drift] do
+        assert String.ends_with?(
+                 message("#{table}", code),
+                 "Fix: mix threadline.gen.triggers --tables hlth_find_state.#{table}, add " <>
+                   ~s(DROP TRIGGER IF EXISTS "audit_copy" ON "hlth_find_state"."#{table}"; ) <>
+                   "to the end of def up in the migration it writes, then mix ecto.migrate."
+               )
+      end
+    end
+
+    test "a trigger added by hand with its own function is fixed by hand" do
+      sql!(
+        "CREATE FUNCTION hlth_find_state.threadline_capture_changes_kept() RETURNS trigger " <>
+          "LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END $$"
+      )
+
+      sql!("CREATE TABLE hlth_find_state.hand_own (id bigserial PRIMARY KEY)")
+
+      trigger!(
+        "audit_copy",
+        "hand_own",
+        "hlth_find_state.threadline_capture_changes_kept",
+        ""
+      )
+
+      assert String.ends_with?(
+               message("hand_own", :legacy_trigger_no_pk_args),
+               "Fix: by hand. This trigger was added by hand and calls another function, " <>
+                 "so removing it could lose what it records."
+             )
+    end
+
+    test "a shared function with a trigger added by hand is fixed by hand" do
+      shared!(["msg_a", "msg_b"])
+      trigger!("audit_copy", "msg_b", "hlth_find_state.threadline_capture_changes_msg", "'id'")
+
+      for table <- ["msg_a", "msg_b"] do
+        assert String.ends_with?(
+                 message(table, :shared_capture_function),
+                 "Fix: by hand. A trigger on hlth_find_state.msg_b was added by hand, so " <>
+                   "regenerating could stop the migration or record changes twice."
+               )
+      end
     end
 
     test "a name a shell would misread gets the instruction in words" do
@@ -697,18 +749,26 @@ defmodule Threadline.Health.TriggerFindingsTest do
       finding.message
     end
 
-    defp legacy!(table) do
+    defp legacy!(table, trigger \\ nil) do
       sql!(~s|CREATE TABLE hlth_find_state."#{table}" (id bigserial PRIMARY KEY)|)
-      trigger!("threadline_audit_msg", table, global_capture_function(), "")
+      trigger!(trigger || generated_name(table), table, global_capture_function(), "")
     end
 
-    defp drifted!(table) do
+    defp drifted!(table, trigger \\ nil) do
       sql!(
         ~s|CREATE TABLE hlth_find_state."#{table}" | <>
           "(a int NOT NULL, b int NOT NULL, PRIMARY KEY (a))"
       )
 
-      trigger!("threadline_audit_msg", table, global_capture_function(), "'b'")
+      trigger!(trigger || generated_name(table), table, global_capture_function(), "'b'")
+    end
+
+    # The name `gen.triggers` gives the table's trigger. A table it refuses has
+    # none, so any Threadline name stands in.
+    defp generated_name(table) do
+      if table =~ ~r/\A[A-Za-z_][A-Za-z0-9_]*\z/,
+        do: "threadline_audit_hlth_find_state_#{table}",
+        else: "threadline_audit_msg"
     end
 
     defp doubled!(table, triggers) do
@@ -728,7 +788,7 @@ defmodule Threadline.Health.TriggerFindingsTest do
 
       for table <- tables do
         sql!(~s|CREATE TABLE hlth_find_state."#{table}" (id bigserial PRIMARY KEY)|)
-        trigger!("threadline_audit_msg", table, function, "'id'")
+        trigger!(generated_name(table), table, function, "'id'")
       end
     end
 

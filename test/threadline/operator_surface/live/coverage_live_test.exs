@@ -949,6 +949,25 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert copies(row) == []
       end
 
+      test "an edited trigger is fixed by hand, with nothing to copy", %{conn: conn} do
+        run!("CREATE TABLE #{@rows_schema}.edited (a int PRIMARY KEY)")
+        name = TriggerFindings.canonical_trigger_name(@rows_schema, "edited")
+
+        run!(
+          "CREATE TRIGGER #{name} AFTER INSERT ON #{@rows_schema}.edited FOR EACH ROW " <>
+            ~s|EXECUTE FUNCTION "threadline"."threadline_capture_changes"('b')|
+        )
+
+        {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
+        row = row_of(view, "edited")
+
+        assert text_in(row, ".tl-coverage-step") ==
+                 "Fix this by hand: #{name} differs from the trigger Threadline creates."
+
+        assert copies(row) == []
+        assert Enum.empty?(LazyHTML.query(row, ".tl-fix"))
+      end
+
       test "a name with a control character shows SQL with no copy control", %{conn: conn} do
         table = "ctl" <> <<1>> <> "name"
         quoted = ~s|#{@rows_schema}."#{table}"|
@@ -1011,7 +1030,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
 
       # A trigger whose recorded key no longer matches the table's primary key.
-      # The trigger carries the name gen.triggers would give it.
+      # The trigger carries the name and shape gen.triggers would give it.
       defp drifted!(table) do
         qualified = ~s|#{@rows_schema}."#{table}"|
 
@@ -1023,7 +1042,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         run!(
           ~s|CREATE TRIGGER "#{trigger}" | <>
-            "AFTER INSERT ON #{qualified} FOR EACH ROW " <>
+            "AFTER INSERT OR UPDATE OR DELETE ON #{qualified} FOR EACH ROW " <>
             ~s|EXECUTE FUNCTION "threadline"."threadline_capture_changes"('b')|
         )
       end

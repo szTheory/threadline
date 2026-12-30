@@ -46,15 +46,22 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
 
   # At most one SQL block and one command. When dropping triggers needs capture
   # generated in the same migration, the two are numbered steps.
+  #
+  # `index_in_migration?` is set for a table with no trigger under Threadline's
+  # name. Its command follows once the index exists, and runs wherever
+  # migrations do, so the index has to be built there too.
   @doc false
-  @spec row(String.t(), [Finding.t()], String.t() | nil, [String.t()], boolean()) :: [block()]
-  def row(schema, findings, command, drops, restart?) do
+  @spec row(String.t(), [Finding.t()], String.t() | nil, [String.t()], keyword()) :: [block()]
+  def row(schema, findings, command, drops, opts) do
     numbered? =
       is_binary(command) and
         (drops != [] or Enum.any?(findings, &(missing_canonical?(&1) or index?(&1))))
 
-    statements =
-      statements(findings, drops, command, numbered? or Enum.any?(findings, &removes?/1))
+    migration? =
+      Enum.any?(findings, &removes?/1) or
+        (Keyword.fetch!(opts, :index_in_migration?) and Enum.any?(findings, &index?/1))
+
+    statements = statements(findings, drops, command, numbered? or migration?)
 
     fix =
       if numbered? do
@@ -63,7 +70,8 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
 
         numbered_blocks(command, index, statements -- index)
       else
-        sql_blocks(statements, findings) ++ command_blocks(command, restart?)
+        sql_blocks(statements, findings, migration?) ++
+          command_blocks(command, Keyword.fetch!(opts, :restart?))
       end
 
     fix ++ check_blocks(schema, findings)
@@ -171,14 +179,16 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
   defp finding_statements(%{details: details}, _migration?),
     do: Map.get(details, :statements, [])
 
-  defp sql_blocks([], _findings), do: []
+  defp sql_blocks([], _findings, _migration?), do: []
 
   # Extra triggers are removed in every environment, so through a migration.
   # Anything else is put right on this database.
-  defp sql_blocks(statements, findings) do
-    if Enum.any?(findings, &removes?/1),
-      do: [migration_block(statements, sql_follow_up(findings), nil)],
-      else: [block(:sql, statements, statements, sql_follow_up(findings), nil)]
+  defp sql_blocks(statements, findings, migration?) do
+    follow_up = sql_follow_up(findings, migration?)
+
+    if migration?,
+      do: [migration_block(statements, follow_up, nil)],
+      else: [block(:sql, statements, statements, follow_up, nil)]
   end
 
   defp migration_block(statements, follow_up, step),
@@ -194,13 +204,15 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
     }
   end
 
-  defp sql_follow_up(findings) do
+  defp sql_follow_up(findings, migration?) do
     duplicate = Enum.find(findings, &removes?/1)
     index? = Enum.any?(findings, &index?/1)
 
     cond do
-      duplicate ->
-        [Enum.join(wait(index?) ++ [@add_to_migration] ++ keep_off(duplicate), " ")]
+      migration? ->
+        kept = if duplicate, do: keep_off(duplicate), else: []
+
+        [Enum.join(wait(index?) ++ [@add_to_migration] ++ kept, " ")]
 
       index? ->
         [@index_wait <> " Run this, then select Check again."]

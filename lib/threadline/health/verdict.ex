@@ -5,9 +5,10 @@ defmodule Threadline.Health.Verdict do
   # per table and a status for the schema. Every surface that reports coverage
   # reads this; none of them derives a state from coverage tuples itself.
 
-  alias Threadline.Capture.TriggerCaptureConfig
+  alias Threadline.Capture.{Naming, TriggerCaptureConfig}
   alias Threadline.Health
-  alias Threadline.Health.{ExpectedGaps, Finding, TriggerCatalog, TriggerFindings}
+  alias Threadline.Health.{CaptureSetup, ExpectedGaps, Finding, TriggerCatalog, TriggerFindings}
+  alias Threadline.StorageSchema
 
   defstruct schema: nil, status: :empty, tables: [], coverage: [], findings: []
 
@@ -23,7 +24,7 @@ defmodule Threadline.Health.Verdict do
           capture_via: {String.t(), String.t()} | nil,
           captured_below: [%{schema: String.t(), table: String.t(), trigger: String.t()}],
           partitioned?: boolean(),
-          own_function?: boolean(),
+          before_values?: boolean(),
           identifiable?: boolean(),
           override_unneeded?: boolean(),
           override_index:
@@ -32,7 +33,10 @@ defmodule Threadline.Health.Verdict do
             | {:error, :missing_column | :partition_expression | {:partition_key, [String.t()]}},
           other_triggers: [String.t()],
           expected_gap?: boolean(),
-          group: [member()]
+          group: [member()],
+          by_hand: CaptureSetup.reason() | nil,
+          holds: [CaptureSetup.hold()],
+          hand_made_only?: boolean()
         }
 
   @typedoc "Another table that uses the same capture function."
@@ -64,8 +68,9 @@ defmodule Threadline.Health.Verdict do
     ancestors = TriggerCatalog.partition_ancestors(repo, schema)
     facts = facts(repo, schema)
     verdict = build(schema, coverage, findings, ancestors, from_partitions)
+    placed = place(verdict, facts, ancestors, declared_below, declared)
 
-    {:ok, place(verdict, facts, ancestors, declared_below, declared)}
+    {:ok, inspect_setups(repo, placed)}
   rescue
     e -> {:error, e}
   end
@@ -113,8 +118,8 @@ defmodule Threadline.Health.Verdict do
   @doc false
   # Adds what the catalog says about each table to a built result. Pure, so
   # fixtures can use it. `facts` maps a table name to any of `:partitioned?`,
-  # `:own_function?`, `:identifiable?`, `:override_unneeded?` and
-  # `:override_index`, and `declared` maps
+  # `:before_values?`, `:identifiable?`, `:override_unneeded?`,
+  # `:override_index`, `:by_hand` and `:holds`, and `declared` maps
   # `{schema, table}` to the names of the triggers declared on it, for this
   # schema's tables and for those they share a capture function with.
   #
@@ -133,10 +138,12 @@ defmodule Threadline.Health.Verdict do
         known =
           Map.take(Map.get(facts, table, %{}), [
             :partitioned?,
-            :own_function?,
+            :before_values?,
             :identifiable?,
             :override_unneeded?,
-            :override_index
+            :override_index,
+            :by_hand,
+            :holds
           ])
 
         entry
@@ -148,6 +155,81 @@ defmodule Threadline.Health.Verdict do
       end)
 
     %{verdict | tables: entries}
+  end
+
+  @doc false
+  # Which rows may offer a fix, judged from the triggers on each table and what
+  # a new migration would need. Pure. A built result that was never guarded
+  # offers what its findings allow.
+  @spec guard(t(), CaptureSetup.t(), %{CaptureSetup.key() => CaptureSetup.need()}) :: t()
+  def guard(%__MODULE__{schema: schema} = verdict, setup, needs) do
+    entries =
+      Enum.map(verdict.tables, fn entry ->
+        key = {schema, entry.table}
+
+        %{
+          entry
+          | by_hand: CaptureSetup.by_hand(setup, key),
+            holds: CaptureSetup.holds(setup, command_tables(schema, entry), needs),
+            hand_made_only?: CaptureSetup.unnamed?(setup, key)
+        }
+      end)
+
+    %{verdict | tables: entries}
+  end
+
+  # The tables one command for this row would generate capture for.
+  defp command_tables(schema, entry) do
+    Enum.sort([{schema, entry.table} | Enum.map(entry.group, &{&1.schema, &1.table})])
+  end
+
+  # Reads what `guard/3` needs, only where a row has something that could be
+  # fixed.
+  defp inspect_setups(repo, %__MODULE__{schema: schema, tables: entries} = verdict) do
+    case Enum.filter(entries, &(&1.findings != [] or &1.state == :not_covered)) do
+      [] ->
+        verdict
+
+      candidates ->
+        setup =
+          CaptureSetup.new(
+            TriggerCatalog.capture_triggers(repo),
+            TriggerCatalog.partition_parents(repo),
+            StorageSchema.get()
+          )
+
+        tables = candidates |> Enum.flat_map(&command_tables(schema, &1)) |> Enum.uniq()
+
+        guard(verdict, setup, needs(repo, tables))
+    end
+  end
+
+  defp needs(repo, tables) do
+    config = TriggerCaptureConfig.load()
+    columns = TriggerCatalog.columns_of(repo, tables)
+
+    Map.new(tables, fn {schema, table} = key ->
+      {key, need(Map.get(columns, key, []), capture_entry(config, "#{schema}.#{table}"))}
+    end)
+  end
+
+  # What `gen.triggers` would generate for one table, from the same config.
+  defp need(columns, entry) do
+    detected = for %{primary_key?: true, column: column} <- columns, do: column
+
+    %{
+      columns: Enum.map(columns, & &1.column),
+      key: Keyword.get(entry, :primary_key) || detected,
+      unsupported_columns: for(%{supported?: false, column: column} <- columns, do: column),
+      redacted: Keyword.get(entry, :exclude, []) ++ Keyword.get(entry, :mask, []),
+      store_changed_from?: Keyword.get(entry, :store_changed_from, false) == true
+    }
+  end
+
+  defp capture_entry(config, qualified) do
+    Enum.find_value(config, [], fn {key, entry} ->
+      if Naming.qualified(key) == qualified, do: entry
+    end)
   end
 
   defp place_capture(%{state: :not_covered} = entry, ancestors, below, gaps) do
@@ -190,7 +272,7 @@ defmodule Threadline.Health.Verdict do
       {table,
        %{
          partitioned?: fact.partitioned?,
-         own_function?: fact.own_function?,
+         before_values?: fact.before_values?,
          identifiable?: identifiable?,
          override_unneeded?: fact.primary_key? and columns != nil,
          override_index:
@@ -240,13 +322,16 @@ defmodule Threadline.Health.Verdict do
       capture_via: nil,
       captured_below: [],
       partitioned?: false,
-      own_function?: false,
+      before_values?: false,
       identifiable?: true,
       override_unneeded?: false,
       override_index: nil,
       other_triggers: [],
       expected_gap?: false,
-      group: []
+      group: [],
+      by_hand: nil,
+      holds: [],
+      hand_made_only?: false
     }
   end
 

@@ -432,10 +432,31 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
     coverage = replydock() ++ [{:covered, "tickets_archive"}]
 
-    # Both call a per-table function, so the row also asks for the same options.
-    facts = %{"tickets" => %{own_function?: true}, "tickets_archive" => %{own_function?: true}}
+    # Both record before-values, so the row also asks for the same columns.
+    facts = %{"tickets" => %{before_values?: true}, "tickets_archive" => %{before_values?: true}}
 
     scene(:shared_capture, coverage_snapshot(coverage, findings: findings, facts: facts))
+  end
+
+  def coverage_screen(:fix_by_hand) do
+    # One table has a second trigger with its own function; another has a
+    # switched-off trigger that someone edited. Neither gets anything to copy.
+    findings =
+      TriggerFindings.duplicate_finding("public", "tickets", [
+        trigger_row("tickets"),
+        %{trigger: "tickets_audit_capture"}
+      ]) ++ [switched_off("organizations")]
+
+    facts = %{
+      "tickets" => %{
+        by_hand: {:function, {"public", "tickets"}, "tickets_audit_capture"}
+      },
+      "organizations" => %{
+        by_hand: {:altered, {"public", "organizations"}, trigger_name("organizations")}
+      }
+    }
+
+    scene(:fix_by_hand, coverage_snapshot(replydock(), findings: findings, facts: facts))
   end
 
   def coverage_screen(:long_names) do

@@ -2599,7 +2599,13 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
        "Shares a capture function with public.tickets_archive",
        "Shares a capture function with public.tickets,",
        "public.tickets_archive",
-       "Add --store-changed-from or --except-columns to the command"
+       "Add --except-columns to the command if you used it before"
+     ]},
+    {"fix_by_hand", "Triggers to fix by hand", "public: Not ready (2 tables)",
+     [
+       "Fix this by hand: tickets_audit_capture uses another function",
+       "Fix this by hand: threadline_audit_organizations differs from the trigger",
+       "2 capture triggers record every change more than once."
      ]},
     {"long_names", "Long names, and a name without a command", "public: Not ready (3 tables)",
      [
@@ -2618,12 +2624,22 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     {"not_enabled", "Coverage isn't turned on", nil, ["Coverage isn’t turned on"]}
   ]
 
-  test "Coverage screens list the sixteen situations and nothing else" do
+  test "a Coverage row to fix by hand offers nothing to copy" do
+    html = without_styles(render_story(coverage_story("fix_by_hand")))
+    [main] = Regex.run(~r/<main\b[^>]*>.*<\/main>/s, html)
+
+    refute main =~ "data-tl-copy"
+    refute main =~ "DROP TRIGGER"
+    refute main =~ "ENABLE TRIGGER"
+    refute main =~ "mix threadline."
+  end
+
+  test "Coverage screens list the seventeen situations and nothing else" do
     index = ThreadlinePhoenixWeb.Storybook.Screens.CoverageIndex
     Code.ensure_loaded!(index)
 
     assert index.folder_name() == "Coverage"
-    assert length(@coverage_screens) == 16
+    assert length(@coverage_screens) == 17
 
     for {{slug, label, _result, _body}, position} <- Enum.with_index(@coverage_screens) do
       assert index.entry(slug) == [name: label, index: position]

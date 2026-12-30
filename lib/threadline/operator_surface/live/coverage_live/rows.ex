@@ -126,21 +126,33 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <div class="tl-coverage-actions">
             <p :for={cause <- @fix.causes} class="tl-coverage-cause"><.sentence parts={cause} /></p>
             <p :for={pointer <- @fix.pointers} class="tl-coverage-pointer"><.pointer pointer={pointer} linked={pointer.schema != @schema} base_path={@base_path} static_preview={@static_preview} /></p>
-            <.disclosed_fix
-              :if={@fix.pointers == []}
-              label="Add capture"
-              fix={@fix}
-              table={@entry.table}
-              schema={@schema}
-              open?={@open?}
-              static_preview={@static_preview}
-              id_prefix={@id_prefix}
-            >
-              <p class="tl-hint tl-row-action__hint">Not meant to be recorded? Add its name to <code>expected_uncovered_tables</code>, which applies in every schema, and restart your app.</p>
-            </.disclosed_fix>
+            <%= if @fix.by_hand? do %>
+              <p :for={step <- @fix.steps} class="tl-coverage-step"><.sentence parts={step} /></p>
+              <.expected_gap_hint />
+            <% else %>
+              <.disclosed_fix
+                :if={@fix.pointers == []}
+                label="Add capture"
+                fix={@fix}
+                table={@entry.table}
+                schema={@schema}
+                open?={@open?}
+                static_preview={@static_preview}
+                id_prefix={@id_prefix}
+              >
+                <.expected_gap_hint />
+              </.disclosed_fix>
+            <% end %>
           </div>
         </td>
       </tr>
+      """
+    end
+
+    # The other way out for a Not covered table.
+    defp expected_gap_hint(assigns) do
+      ~H"""
+      <p class="tl-hint tl-row-action__hint">Not meant to be recorded? Add its name to <code>expected_uncovered_tables</code>, which applies in every schema, and restart your app.</p>
       """
     end
 

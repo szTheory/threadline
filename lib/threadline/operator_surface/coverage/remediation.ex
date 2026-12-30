@@ -4,10 +4,12 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   # What one Coverage row says and offers, built from its Verdict entry: the
   # cause of each finding on the table, or that nothing records it, the other
   # table to fix when the fix is not its own, and text to copy that runs as
-  # written. It reads finding codes and details, never a finding's message.
+  # written. A setup no fix is proven for (see `CaptureSetup`) offers nothing
+  # and says to fix it by hand. It reads finding codes and details, never a
+  # finding's message.
 
   alias Threadline.Health.{Finding, FixCommand, FixSQL, TriggerFindings}
-  alias Threadline.OperatorSurface.Coverage.FixBlocks
+  alias Threadline.OperatorSurface.Coverage.{ByHand, FixBlocks}
 
   @typedoc "Sentence parts; `{:code, value}` renders as code."
   @type text :: [String.t() | {:code, String.t()}]
@@ -24,7 +26,8 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
           causes: [text()],
           pointers: [pointer()],
           steps: [text()],
-          blocks: [block()]
+          blocks: [block()],
+          by_hand?: boolean()
         }
 
   # Each of these is fixed by generating capture for the table again.
@@ -51,7 +54,12 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   @doc false
   @spec for_entry(String.t(), Threadline.Health.Verdict.entry()) :: t()
-  def for_entry(schema, %{state: :not_covered} = entry), do: uncovered(schema, entry)
+  def for_entry(schema, %{state: :not_covered} = entry) do
+    case entry do
+      %{capture_via: nil, by_hand: reason} when reason != nil -> uncovered_by_hand(schema, entry)
+      _entry -> uncovered(schema, entry)
+    end
+  end
 
   def for_entry(schema, %{table: table, findings: findings} = entry) do
     {own, others} =
@@ -59,7 +67,37 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
     own = Enum.sort_by(own, &{&1.severity != :error, rank(&1.code)})
 
-    {command, no_command} = command(schema, table, own, entry.group)
+    # A row with no fault of its own has nothing to fix by hand either.
+    if entry.by_hand && own != [],
+      do: found_by_hand(schema, entry, own, others),
+      else: found(schema, entry, own, others)
+  end
+
+  defp uncovered_by_hand(schema, %{table: table} = entry) do
+    %{
+      causes: uncovered_causes(entry, :kept),
+      pointers: [],
+      steps: [ByHand.sentence({schema, table}, entry.by_hand)],
+      blocks: [],
+      by_hand?: true
+    }
+  end
+
+  defp found_by_hand(schema, %{table: table} = entry, own, others) do
+    %{
+      causes: own |> Enum.map(&cause/1) |> Enum.uniq(),
+      pointers: pointers(entry.inherited_from, own, others),
+      steps: [ByHand.sentence({schema, table}, entry.by_hand)] ++ listed(entry, own),
+      blocks: [],
+      by_hand?: true
+    }
+  end
+
+  defp found(schema, %{table: table} = entry, own, others) do
+    {command, no_command} =
+      schema
+      |> command(table, own, entry.group)
+      |> held(schema, entry)
 
     drops =
       other_drops(schema, table, entry.other_triggers, command, own) ++
@@ -69,17 +107,29 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
       Enum.uniq(Enum.flat_map(own, &precondition/1)) ++
         group_preconditions(entry.group, command) ++
         no_command ++
-        choice(command, own) ++ repeat_options(entry, command) ++ listed(entry, own)
+        choice(command, entry.holds, own) ++
+        repeat_options(entry, command) ++ listed(entry, own)
 
     restart? = restart?(own ++ Enum.flat_map(entry.group, & &1.findings))
+
+    opts = [restart?: restart?, index_in_migration?: entry.hand_made_only?]
 
     %{
       causes: own |> Enum.map(&cause/1) |> Enum.uniq(),
       pointers: pointers(entry.inherited_from, own, others),
       steps: steps,
-      blocks: FixBlocks.row(schema, own, command, drops, restart?)
+      blocks: FixBlocks.row(schema, own, command, drops, opts),
+      by_hand?: false
     }
   end
+
+  # A command whose migration would stop, or would record less than now, is not
+  # shown; the row says why instead.
+  defp held({command, _none}, schema, %{holds: [_ | _] = holds, table: table})
+       when is_binary(command),
+       do: {nil, Enum.map(holds, &ByHand.hold({schema, table}, &1))}
+
+  defp held(command, _schema, _entry), do: command
 
   # Nothing records a Not covered table under the name Threadline looks for. A
   # partition of an uncaptured parent gets its capture there.
@@ -88,12 +138,14 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
     # A `primary_key:` entry that no index could stand in for is put right
     # first: the command's migration would stop on it.
-    {command, no_command} =
+    generated =
       case {entry.override_index, FixCommand.command([{schema, table}])} do
         {{:error, _reason}, _command} -> {nil, []}
         {_index, {:error, reason}} -> {nil, [no_command(reason, context)]}
         {_index, command} -> {command, []}
       end
+
+    {command, no_command} = held(generated, schema, entry)
 
     # Without a command nothing replaces what records now, so nothing is removed.
     drops = if command, do: uncovered_drops(schema, table, entry), else: []
@@ -109,7 +161,8 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
       causes: uncovered_causes(entry, outcome),
       pointers: [],
       steps: uncovered_preconditions(entry) ++ no_command ++ repeat_options(entry, command),
-      blocks: FixBlocks.uncovered(entry, command, index_statements(entry), drops)
+      blocks: FixBlocks.uncovered(entry, command, index_statements(entry), drops),
+      by_hand?: false
     }
   end
 
@@ -118,7 +171,8 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
       causes: uncovered_causes(entry, :doubled),
       pointers: [pointer(:cover, entry.capture_via)],
       steps: [],
-      blocks: []
+      blocks: [],
+      by_hand?: false
     }
   end
 
@@ -268,17 +322,15 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
         &match?(%{details: %{reason: :override_on_table_with_primary_key}}, &1)
       )
 
-  # The generator reads capture options from config. Ones typed on the command
-  # line are not known here, and only a table with its own function can have had
-  # them.
-  defp repeat_options(%{own_function?: true}, command) when is_binary(command) do
+  # The generator reads capture options from config. Columns left out of
+  # before-values by a flag alone are not known here. (Before-values themselves
+  # have to be in config before a command is shown.)
+  defp repeat_options(%{before_values?: true}, command) when is_binary(command) do
     [
       [
         "Add ",
-        {:code, "--store-changed-from"},
-        " or ",
         {:code, "--except-columns"},
-        " to the command if you used them before, so the same fields stay recorded."
+        " to the command if you used it before, so the same columns stay out of before-values."
       ]
     ]
   end
@@ -286,7 +338,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   defp repeat_options(_entry, _command), do: []
 
   # With no command to add a replacement, the operator picks what stays.
-  defp choice(nil, findings) do
+  defp choice(nil, [], findings) do
     case FixBlocks.duplicate(findings) do
       %{details: details} when not is_map_key(details, :statements) ->
         [
@@ -301,7 +353,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     end
   end
 
-  defp choice(_command, _findings), do: []
+  defp choice(_command, _holds, _findings), do: []
 
   defp both(names) do
     {last, rest} = List.pop_at(names, -1)

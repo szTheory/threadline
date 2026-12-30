@@ -30,12 +30,14 @@ defmodule Threadline.Health.FixSQL do
 
   @doc false
   # Removes `name` where `kept` fires for every insert, update and delete on the
-  # table. 28 is the insert, delete and update bits of `pg_trigger.tgtype`.
+  # table, with no column list or condition. 28 is the insert, delete and update
+  # bits of `pg_trigger.tgtype`.
   @spec drop_beside(String.t(), String.t(), String.t(), String.t()) :: String.t()
   def drop_beside(schema, table, name, kept) do
     records =
       "tgname = #{literal(kept)}\n" <>
-        "               AND tgenabled IN ('O', 'A') AND tgtype & 28 = 28"
+        "               AND tgenabled IN ('O', 'A') AND tgtype & 28 = 28\n" <>
+        "               AND tgqual IS NULL AND tgattr::text = ''"
 
     only_where(schema, table, records, drop(schema, table, name))
   end
@@ -87,13 +89,25 @@ defmodule Threadline.Health.FixSQL do
 
   # A missing table makes `to_regclass` null, so nothing matches.
   defp only_where(schema, table, condition, statement) do
-    "DO $threadline$ BEGIN\n" <>
-      "  IF EXISTS (SELECT FROM pg_trigger\n" <>
-      "             WHERE tgrelid = to_regclass(#{literal(qualified(schema, table))})\n" <>
-      "               AND #{condition}) THEN\n" <>
-      "    #{statement}\n" <>
-      "  END IF;\n" <>
-      "END $threadline$;"
+    body =
+      "BEGIN\n" <>
+        "  IF EXISTS (SELECT FROM pg_trigger\n" <>
+        "             WHERE tgrelid = to_regclass(#{literal(qualified(schema, table))})\n" <>
+        "               AND #{condition}) THEN\n" <>
+        "    #{statement}\n" <>
+        "  END IF;\n" <>
+        "END"
+
+    tag = dollar_tag(body, "$threadline$", 1)
+
+    "DO #{tag} #{body} #{tag};"
+  end
+
+  # A quoted name may hold the tag, which would end the block early.
+  defp dollar_tag(body, tag, next) do
+    if String.contains?(body, tag),
+      do: dollar_tag(body, "$threadline#{next}$", next + 1),
+      else: tag
   end
 
   defp qualified(schema, table), do: "#{quote_identifier(schema)}.#{quote_identifier(table)}"

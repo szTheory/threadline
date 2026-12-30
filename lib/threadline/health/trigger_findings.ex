@@ -63,7 +63,8 @@ defmodule Threadline.Health.TriggerFindings do
       (disabled_findings(declared) ++
          Enum.map(below, &elem(&1, 0)) ++
          duplicate_findings(declared) ++
-         key_findings(repo, declared, keys, columns, config) ++ shared_findings(shared_groups))
+         key_findings(repo, declared, keys, columns, config) ++
+         shared_findings(shared_groups, declared))
       |> Enum.sort_by(&{&1.schema, &1.table, Atom.to_string(&1.code), &1.message})
 
     findings = filter_by_schema(all_findings, requested_schemas)
@@ -532,12 +533,38 @@ defmodule Threadline.Health.TriggerFindings do
     }
   end
 
-  defp legacy_warning_message(%{schema: schema, table: table, trigger: trigger}) do
+  defp legacy_warning_message(%{schema: schema, table: table, trigger: name} = trigger) do
     qualified = "#{schema}.#{table}"
 
-    "#{qualified}: the capture trigger \"#{trigger}\" was installed before primary keys " <>
+    "#{qualified}: the capture trigger \"#{name}\" was installed before primary keys " <>
       "were recorded (it has no trigger arguments) and still records the id column. " <>
-      "Fix: #{regenerate(schema, table)}, then mix ecto.migrate."
+      "Fix: #{regenerate_fix(trigger)}"
+  end
+
+  # A trigger added by hand keeps recording beside the one the command writes,
+  # so the same migration has to remove it. One that calls another function may
+  # record more than the new trigger would, so it is not removed for the reader.
+  defp regenerate_fix(%{schema: schema, table: table, trigger: name} = trigger) do
+    canonical = canonical_trigger_name(schema, table)
+    command = FixCommand.command([{schema, table}])
+
+    cond do
+      canonical in [nil, name] or not is_binary(command) ->
+        "#{regenerate(schema, table)}, then mix ecto.migrate."
+
+      default_function?(trigger) ->
+        "#{command}, add #{FixSQL.drop(schema, table, name)} " <>
+          "to the end of def up in the migration it writes, then mix ecto.migrate."
+
+      true ->
+        "by hand. This trigger was added by hand and calls another function, so " <>
+          "removing it could lose what it records."
+    end
+  end
+
+  defp default_function?(trigger) do
+    Map.get(trigger, :function) == "threadline_capture_changes" and
+      Map.get(trigger, :function_schema) == StorageSchema.get()
   end
 
   @doc false
@@ -563,7 +590,7 @@ defmodule Threadline.Health.TriggerFindings do
   end
 
   defp pk_drift_message(
-         %{schema: schema, table: table, trigger: name},
+         %{schema: schema, table: table, trigger: name} = trigger,
          recorded,
          expected,
          reason,
@@ -571,10 +598,10 @@ defmodule Threadline.Health.TriggerFindings do
        ) do
     qualified = "#{schema}.#{table}"
     recorded_str = format_key(recorded)
-    fix = "#{regenerate(schema, table)}, then mix ecto.migrate."
 
     "#{qualified}: the capture trigger \"#{name}\" recorded key #{recorded_str}, but " <>
-      pk_drift_reason_text(qualified, expected, reason, extra) <> " Fix: #{fix}"
+      pk_drift_reason_text(qualified, expected, reason, extra) <>
+      " Fix: #{regenerate_fix(trigger)}"
   end
 
   defp pk_drift_reason_text(_qualified, expected, :key_mismatch, _extra) do
@@ -641,7 +668,13 @@ defmodule Threadline.Health.TriggerFindings do
   # each group the same way every other finding excludes them; a group left
   # with fewer than two tables after that is no longer a sharing problem
   # and is dropped.
-  defp shared_findings(groups) do
+  defp shared_findings(groups, declared) do
+    hand_named =
+      for %{schema: schema, table: table, trigger: name} <- declared,
+          canonical_trigger_name(schema, table) not in [nil, name],
+          into: MapSet.new(),
+          do: {schema, table}
+
     groups
     |> Enum.map(fn group ->
       tables =
@@ -649,7 +682,9 @@ defmodule Threadline.Health.TriggerFindings do
           StorageSchema.owned_table?(schema, table)
         end)
 
-      %{group | tables: tables}
+      group
+      |> Map.put(:tables, tables)
+      |> Map.put(:hand_named, Enum.filter(tables, &MapSet.member?(hand_named, &1)))
     end)
     |> Enum.filter(&(length(&1.tables) > 1))
     |> Enum.flat_map(&shared_finding_group/1)
@@ -658,14 +693,10 @@ defmodule Threadline.Health.TriggerFindings do
   @doc false
   # One finding per table sharing a capture function.
   @spec shared_finding_group(map()) :: [Finding.t()]
-  def shared_finding_group(%{function_schema: fschema, function: fname, tables: tables}) do
+  def shared_finding_group(%{function_schema: fschema, function: fname, tables: tables} = group) do
     qualified_tables = tables |> Enum.map(fn {s, t} -> "#{s}.#{t}" end) |> Enum.sort()
     function_qualified = "#{fschema}.#{fname}"
-
-    fix =
-      tables
-      |> Enum.sort_by(fn {s, t} -> "#{s}.#{t}" end)
-      |> regenerate_command("regenerate capture for these tables in one migration")
+    fix = shared_fix(tables, Map.get(group, :hand_named, []))
 
     Enum.map(tables, fn {schema, table} ->
       %Finding{
@@ -679,12 +710,30 @@ defmodule Threadline.Health.TriggerFindings do
     end)
   end
 
+  # Regenerating writes each table's own trigger. One added by hand would keep
+  # recording beside it, or stop the migration.
+  defp shared_fix(tables, []) do
+    command =
+      tables
+      |> Enum.sort_by(fn {s, t} -> "#{s}.#{t}" end)
+      |> regenerate_command("regenerate capture for these tables in one migration")
+
+    "#{command}, then mix ecto.migrate."
+  end
+
+  defp shared_fix(_tables, hand_named) do
+    named = Enum.map_join(hand_named, ", ", fn {s, t} -> "#{s}.#{t}" end)
+
+    "by hand. A trigger on #{named} was added by hand, so regenerating could stop " <>
+      "the migration or record changes twice."
+  end
+
   defp shared_message(schema, table, function_qualified, qualified_tables, fix) do
     qualified = "#{schema}.#{table}"
     others = Enum.reject(qualified_tables, &(&1 == qualified))
 
     "#{qualified}: its capture trigger's function #{function_qualified} is also used by " <>
       "#{Enum.join(others, ", ")}; #{qualified} may now apply another table's redaction " <>
-      "rules. Fix: #{fix}, then mix ecto.migrate."
+      "rules. Fix: #{fix}"
   end
 end
