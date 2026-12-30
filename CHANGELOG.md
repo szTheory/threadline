@@ -52,8 +52,9 @@ coverage data. No public function signature, tuple shape or config key changed.
   happens when capture was generated for a partitioned table and also for one of
   its partitions, or when an audited table was attached as a partition. It now
   needs a fix, and so does every partitioned table above it. Run the
-  `DROP TRIGGER` statement in the finding, in a migration, and do not generate
-  capture for that partition again. Rows already recorded twice stay.
+  `DROP TRIGGER` statement in the finding, or paste the migration code from its
+  Coverage row, which checks each database first. Do not generate capture for
+  that partition again. Rows already recorded twice stay.
 - **`mix threadline.verify_coverage` rejects unknown arguments.** A mistyped
   switch such as `--shema=tenant` used to check `public` silently. It now stops
   with an error, so fix any such argument in CI.
@@ -64,14 +65,19 @@ coverage data. No public function signature, tuple shape or config key changed.
 
 ### Changed
 
-- Each Coverage row that needs attention now says why and gives SQL or a command
-  that runs as written, or names the table to fix instead. The Coverage table
-  columns are Table, Status and Details.
+- Each Coverage row that needs attention now says why and gives SQL, migration
+  code or a command that runs as written, or names the table to fix instead.
+  Migration code removes a trigger only where the one that stays records every
+  write, and nothing is offered that would leave a table unrecorded. The
+  Coverage table columns are Table, Status and Details.
 - A warning now shows on its Covered row and in the summary, and does not block
   Ready.
 - `details.statements` is new on `:capture_trigger_disabled`,
   `:duplicate_capture_trigger` and unindexed-override `:pk_drift` findings,
-  including in `mix threadline.health.coverage --json`.
+  including in `mix threadline.health.coverage --json`. A duplicate without
+  Threadline's own trigger has none, and an unindexed override that leaves out a
+  partition key has `details.partition_key_missing` instead. Finding messages
+  use `DROP TRIGGER IF EXISTS`.
 - Commands now appear for mixed-case table names, and no longer for names
   `mix threadline.gen.triggers` would refuse or a shell would misread. A finding
   message for such a name describes the step in words.
@@ -86,8 +92,8 @@ coverage data. No public function signature, tuple shape or config key changed.
   `public: Not ready (2 tables)`, instead of a count of audited tables.
 - A Not covered partition offers no **Add capture** command; its row names the
   partitioned table to add capture to. A partitioned table whose partitions
-  already have capture gives the command and then the `DROP TRIGGER` statements
-  to put in the same migration.
+  already have capture gives the command and then the migration code that
+  removes theirs.
 - `[:threadline, :health, :findings_checked]` now also fires on each operator
   page load and coverage poll, with the counts for the schema it checked.
 - `Threadline.Continuity.assert_capture_ready!/2` accepts mixed-case schema
