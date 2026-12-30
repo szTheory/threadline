@@ -20,6 +20,7 @@ Order is unchanged: header (schema picker, `Check again`), alert, summary card, 
 | Needs a fix | cause; fix always visible |
 | Not covered | cause; `Add capture` disclosure with fix and the expected-gap sentence |
 | Pointer (partition or parent) | one sentence naming the table; no command |
+| Fix by hand | cause; one `Fix this by hand: ...` sentence; on a Not covered row also the expected-gap sentence, without a disclosure; nothing to copy |
 | Covered with warning | `Warning` chip in STATUS; cause; `View activity`; optional fix in a disclosure |
 | Expected gap | source sentence, `Does not block Ready` |
 | Covered | `View activity`, or `Changes are listed under each partition.` |
@@ -30,11 +31,14 @@ Fix block: a small label (`SQL`, `Migration code` or `Command`), mono text that 
 - Blocks for one migration are numbered: `Command`, then any index code (start of `def up`), then any trigger code (end of `def up`), so at most 1 to 3.
 - A fix never removes capture that nothing replaces. With no command the row offers no removal that would stop recording, and says to keep the current capture or to choose which trigger stays.
 - A command covering several tables that share a function removes the extra triggers of all of them, and names any table that has to be fixed first.
+- A fix is offered only for trigger setups where it runs in every environment and leaves no table recorded less or twice (`Threadline.Health.CaptureSetup`). Every other row keeps its cause and shows one `Fix this by hand: ...` sentence, with no block and no `Add capture` or `Optional fix` control of its own (a warned row keeps `Optional fix` around the sentence).
+- A command whose migration would stop, or record less, is not shown; the row says what to change first, or `No command is shown: ...`. Fixes that do not need the command stay.
 
 Extra row copy:
 
 - `Not meant to be recorded? Add its name to expected_uncovered_tables, which applies in every schema, and restart your app.`
-- `Add --store-changed-from or --except-columns to the command if you used them before, so the same fields stay recorded.` (a table with its own capture function)
+- `Add --except-columns to the command if you used it before, so the same columns stay out of before-values.` (a table that records before-values, once config says so)
+- `First set store_changed_from: true for TABLE in :trigger_capture and restart your app, or the command would stop recording before-values.`
 - A trigger step ends `Rolling it back does not restore removed triggers.`; an index line says reads and writes wait.
 
 ## Interaction
@@ -65,6 +69,7 @@ Extra row copy:
 | `recorded_twice` | Recorded twice |
 | `key_changed` | Primary key changed |
 | `shared_capture` | Two tables share capture |
+| `fix_by_hand` | Triggers to fix by hand |
 | `long_names` | Long names, and a name without a command |
 | `couldnt_check` | Couldn't check |
 | `earlier_results` | Earlier results shown |
@@ -82,7 +87,7 @@ Flow `user_flows/coverage_fix.story.exs`, "Fix a table that isn't recorded". Rep
 
 ## Done when
 
-- [ ] Every row that needs attention shows a cause, and a fix or a pointer.
+- [ ] Every row that needs attention shows a cause, and a fix, a pointer or a by-hand sentence.
 - [ ] Copied text runs unchanged, each block used as its line says: migration code pasted into a migration and migrated (mounted proof).
 - [ ] Each story renders in both themes at 390px without overflow.
 - [ ] Review checklist run; captures at 1440x900 and 390x844 inspected.

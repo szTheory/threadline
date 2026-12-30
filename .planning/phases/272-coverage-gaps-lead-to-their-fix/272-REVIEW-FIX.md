@@ -133,3 +133,66 @@ Run in the main checkout (no worktree), against Postgres 16 in compose project `
 _Fixed: 2026-12-30_
 _Fixer: Claude (gsd-code-fixer)_
 _Iteration: 1_
+
+---
+
+# Gap closure (2026-12-30)
+
+Closes the two gaps in `272-VERIFICATION.md`. The approach changed from patching cases to offering less: `Threadline.Health.CaptureSetup` names the setups a fix may be built for, and every other row says what is wrong and that it is fixed by hand.
+
+## The bar and its proof
+
+Any fix the page offers, followed one row at a time in the order shown and also only partway, never leaves a table recorded less or twice, and its migration runs in every environment.
+
+`test/threadline/operator_surface/coverage/fix_matrix_test.exs` builds 294 trigger setups (`test/support/coverage_fix_scenarios.ex`), renders the rows, uses the copied text as each row says, and after every step writes to every table and counts records per insert, update and delete, and before-values. It also starts from each later row. The migrations it wrote then run on a second database built without the hand-made changes, held to the same bar. A first version with 283 setups failed 72 of them on the code before this closure. It takes about 90 seconds.
+
+What it does not show: it enumerates setups, so it is not a proof over every PostgreSQL state. It runs with one storage schema, on PostgreSQL 16, and does not model a database changed between reading the page and running the text.
+
+## Setups that now get no fix
+
+### Nothing to copy
+
+| Setup | Row says | Why |
+|---|---|---|
+| Threadline's trigger is not the generated shape (not after every insert, update and delete, a column list or `WHEN`), or calls a function that is not a Threadline capture function in the storage schema | differs from the trigger Threadline creates | The page cannot tell what the edit was for, and another environment may not have it. |
+| Another trigger on the table calls a function other than `threadline_capture_changes()` and the kept trigger's (hand-added functions, renamed tables with their own capture function, older before-values or mask installs) | uses another function | Removing it could lose what only that function records. |
+| A partitioned table has its own trigger and a second one | would also remove it from the partitions | A partition's copy of the kept trigger can be off on its own, so the second one may be the only record there. |
+| Triggers on more than one level of a partition tree | capture here overlaps with the table above | Which copy is on decides between a loss and a double, and that differs by database. |
+| A partitioned table with its own trigger, above partitions with their own | fix the partition first | The same. |
+
+Two partition shapes keep their fix: a partition whose only trigger is the copy from above (switching it on), and a plain partition's own triggers beside the parent's generated Threadline trigger (dropping them, under the function rule above). A partitioned table with no trigger, above partitions that call `threadline_capture_changes()`, keeps its command and drops.
+
+### No command (fixes that need no command stay)
+
+| Setup | Row says | Why |
+|---|---|---|
+| Tables share a capture function and one has anything but a single generated trigger under Threadline's name, or is in a partition tree | no command is shown; fix that table by hand | The migration stops on the owner guard, or leaves a second trigger recording. |
+| The command would write a per-table function (mask, exclude or before-values) that a trigger on another table already calls | no command is shown | The migration stops on the owner guard. |
+| The capture function records before-values and `:trigger_capture` has no `store_changed_from: true` | set it first | Regenerating would stop recording before-values. |
+| `mask:` or `exclude:` names a column the table lacks | remove it first | The migration stops. |
+| `mask:` or `exclude:` names a key column | remove it first | The generator refuses. |
+| A key column has a type capture does not support | no command is shown | The migration stops. |
+
+### Refused before this closure, unchanged
+
+Names `gen.triggers` refuses (not a plain identifier, or over 63 bytes), a host table named like a Threadline table, and a `primary_key:` entry no index can match (missing column, partition expression, partition key left out).
+
+## Common cases that still get a copyable fix
+
+A table with no primary key at all still says to add one first, as before.
+
+Not recorded (command), partitioned table not recorded (command), a `primary_key:` entry with no unique index (SQL, then command), switched off or replica-only (SQL), recorded twice with `threadline_capture_changes()` (SQL or migration code), key changed and legacy trigger (command), shared capture function with generated triggers (command). The matrix requires these setups to reach Ready.
+
+## Other changes
+
+- `drop_beside` statements also require the kept trigger to have no column list or condition, and the generated `DO` block picks a dollar tag its body does not contain (a trigger named with `$threadline$` broke it).
+- CLI messages for `:pk_drift`, `:legacy_trigger_no_pk_args` and `:shared_capture_function` no longer lead to double recording on a hand-added trigger.
+- Storybook gains `Screens, Coverage, Triggers to fix by hand`. The browser test for a switched-off trigger under an older name now has that trigger call Threadline's function; one calling another function is by hand.
+- COV-05 wording in `REQUIREMENTS.md` now says what is delivered: a fix, or where none is proven, what to do by hand or change first.
+
+## Not changed
+
+`mix threadline.health.coverage` still prints the `:duplicate_capture_trigger` statements and message without these setup rules. A second trigger that records before-values through its own function would be dropped by them. The Coverage page does not offer it. This needs a follow-up.
+
+Coverage counts any enabled Threadline trigger as Covered, whatever events it fires on. So a trigger under an older name that fires only on insert, calls `threadline_capture_changes()` with its key and is switched off gets the `ENABLE` statement, and the table then reads Ready with updates and deletes unrecorded. Nothing is recorded less than before. A finding for a trigger that does not fire on all three would be the fix.
+

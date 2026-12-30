@@ -57,6 +57,8 @@ Not in this phase: the omission test and catalog-wide vocabulary sweep (Phase 27
 - **D-09: A host table named like a Threadline table (for example `billing.audit_actions`) gets no command.** `gen.triggers` refuses it by bare name (`threadline.gen.triggers.ex:213`). Say so and give the two real options: rename it, or list it in `expected_uncovered_tables`. Do not change the generator here.
   - **Reversibility:** easy.
 
+- **D-22 (gap closure, 2026-12-30): Offer a fix only where it is proven; otherwise say to fix it by hand.** `Threadline.Health.CaptureSetup` names the trigger setups a command or migration code may be built for. Every other row says what is wrong and offers nothing to copy. It narrows D-02, D-05 and D-08 where they would have offered more. The proof is `test/threadline/operator_surface/coverage/fix_matrix_test.exs`; the list of refused setups is in `272-REVIEW-FIX.md`.
+
 ### Warnings (COV-05)
 
 - **D-10: A warned table stays Covered, visibly.** Today only `:legacy_trigger_no_pk_args` reaches the screen. Show a `Warning` chip beside `Covered`, the cause and optional fix; sort warned rows above other Covered rows; the summary card says `1 table has a warning. It does not block Ready.` Header and schema status are unchanged. A Needs a fix row lists errors first, then warnings. Add "Coverage warning" to `GLOSSARY.md` before the UI changes.
