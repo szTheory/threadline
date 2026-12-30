@@ -373,6 +373,7 @@ test.describe("operator motion contracts with reduced motion", () => {
   });
   test("Timeline record lookup opens immediately with reduced motion", async ({ page }) => {
     await page.goto("/audit");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const lookup = page.locator(".tl-timeline-record-lookup");
     await lookup.locator("summary").click();
     await expect(lookup.locator("form")).toBeVisible();

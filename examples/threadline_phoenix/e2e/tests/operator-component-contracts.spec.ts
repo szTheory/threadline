@@ -407,6 +407,7 @@ test.describe("Phase 177 UAT #4 — reconnect/offline CSS contract", () => {
   }) => {
     await page.goto("/audit");
     await expect(page.locator(".threadline-ui").first()).toBeVisible();
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     const result = await page.evaluate(() => {
       // Product contract (`08a_overlays.css`): the CSS selector is scoped
