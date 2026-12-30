@@ -404,22 +404,37 @@ Coverage is shown only to users `coverage_authorize_fn` permits, and it denies b
 
 ### Row actions and remediation
 
-Each row that needs attention says why, then gives text to copy that runs as written: SQL to run on the database, migration code (`execute` lines) to paste into an Ecto migration, or a `mix` command whose migration you apply. Nothing on the page runs a fix. When a step has to come first, such as adding a primary key, the row says so. When several steps belong in one migration, they are numbered, and each says whether its code goes at the start or the end of `def up`. After the fix, select **Check again**. A fix that changes config (`primary_key:` or `expected_uncovered_tables`) needs an app restart first, because the check reads the loaded config.
+Each row that needs attention says why. Where a fix is safe to run as written, the row gives text to copy: SQL to run on the database, migration code (`execute` lines) to paste into an Ecto migration, or a `mix` command whose migration you apply. Otherwise it says what is wrong and that you [fix it by hand](#rows-you-fix-by-hand), and offers nothing to copy. Nothing on the page runs a fix. When a step has to come first, such as adding a primary key, the row says so. When several steps belong in one migration, they are numbered, and each says whether its code goes at the start or the end of `def up`. After the fix, select **Check again**. A fix that changes config (`primary_key:`, `store_changed_from:` or `expected_uncovered_tables`) needs an app restart first, because the check reads the loaded config.
 
 - **Needs a fix** rows show the fix directly. **Not covered** rows hold it under **Add capture**, with the other way out: list the table name in `expected_uncovered_tables`. That list matches a name in every schema.
 - A row whose fault is on a partitioned table above it, or on a partition below it, names that table and offers nothing to copy.
 - A warning leaves the table Covered and the schema able to read Ready. Its command is optional.
 - Covered rows link to Timeline activity with `table_schema=NAME&table=TABLE`, `public` included, so a same-named table in another schema is not mixed in. A partitioned table has no link, because PostgreSQL records each change under the partition's name; use the partition's link.
 
-Capture on a partitioned table covers every partition, and a second trigger on a partition records its writes twice. So a Not covered partition offers no command; its row says to add capture to the partitioned table above it. When partitions already have their own capture, the parent's row gives the command and then the migration code that removes theirs. A trigger on the table under another name is removed the same way, and so are those on every table that shares the capture function the command replaces.
+Capture on a partitioned table covers every partition, and a second trigger on a partition records its writes twice. So a Not covered partition offers no command; its row says to add capture to the partitioned table above it. When partitions already have their own capture through `threadline_capture_changes()`, the parent's row gives the command and then the migration code that removes theirs. A trigger on a table under another name is removed the same way.
 
 A fix never removes capture that nothing replaces:
 
-- Migration code runs in every environment, so each statement checks the database first. It removes a trigger only where the trigger that stays records every insert, update and delete, and turns one on only where it exists.
+- Migration code runs in every environment, so each statement checks the database first. It removes a trigger only where the trigger that stays fires after every insert, update and delete, with no column list or condition, and turns one on only where it exists.
 - Where `mix threadline.gen.triggers` refuses a table name, the row offers no removal that would stop recording. It says to keep the current capture, or to choose which trigger stays in your own migration.
 - Rolling back a numbered migration drops the new trigger and does not restore removed ones.
 
-The command cannot carry `--store-changed-from` or `--except-columns` typed by hand. A table with its own capture function says to repeat them. A `primary_key:` entry with no unique index gives the index SQL; on a partitioned table the entry has to include the partition key.
+The command reads capture options from `:trigger_capture`. A table that records before-values needs `store_changed_from: true` there before its command is shown. If you used `--except-columns`, add it to the command again. A `primary_key:` entry with no unique index gives the index statements; on a partitioned table the entry has to include the partition key.
+
+#### Rows you fix by hand
+
+A row offers no fix when one built from the database could record a table less, record it twice, or fail in another environment:
+
+- Threadline's trigger was edited: it doesn't fire after every insert, update and delete, has a column list or a `WHEN` condition, or calls a function that isn't Threadline's.
+- Removing another trigger could lose something, because it calls a function other than `threadline_capture_changes()` and the one the kept trigger calls. Such a function may record before-values.
+- A partitioned table that Threadline already records has a second trigger of its own.
+- Triggers are on more than one level of a partition tree. Two cases still have a fix: a switched-off partition copy with no other trigger on the partition, and a partition's own triggers beside the parent's trigger that Threadline created. A table whose partitions have their own triggers waits until those are removed, unless it has no trigger of its own and the command can replace theirs.
+- Tables share a capture function, and one of them has a trigger the command wouldn't replace, or is a partition or has triggers on its partitions.
+- A trigger on another table calls the function the command would write.
+
+No command is shown, and the row says what to change first, when the migration would stop or record less: a `mask:` or `exclude:` entry names a missing column or a key column, a key column has a type Threadline doesn't support, or before-values aren't in config.
+
+To fix a table by hand, write a migration that leaves it with one trigger that fires after every insert, update and delete, and run it in every environment.
 
 To gate the same result in CI after applying trigger migrations, run:
 

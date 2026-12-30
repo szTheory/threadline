@@ -65,11 +65,18 @@ coverage data. No public function signature, tuple shape or config key changed.
 
 ### Changed
 
-- Each Coverage row that needs attention now says why and gives SQL, migration
-  code or a command that runs as written, or names the table to fix instead.
-  Migration code removes a trigger only where the one that stays records every
-  write, and nothing is offered that would leave a table unrecorded. The
-  Coverage table columns are Table, Status and Details.
+- Each Coverage row that needs attention now says why. It gives SQL, migration
+  code or a command only for trigger setups where that fix runs in every
+  environment and records no table less or twice; otherwise it says what is
+  wrong and that you fix it by hand. It can also name the table to fix instead.
+  Migration code removes a trigger only where the one that stays fires after
+  every insert, update and delete. A table that records before-values needs
+  `store_changed_from: true` in `:trigger_capture` before a command is shown.
+  The Coverage table columns are Table, Status and Details. See "Rows you fix
+  by hand" in the operator surface guide.
+- The `:pk_drift`, `:legacy_trigger_no_pk_args` and `:shared_capture_function`
+  messages no longer lead to double recording when a trigger was added by hand:
+  they add the `DROP TRIGGER` to the same migration, or say to fix it by hand.
 - A warning now shows on its Covered row and in the summary, and does not block
   Ready.
 - `details.statements` is new on `:capture_trigger_disabled`,
