@@ -53,7 +53,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @apply_migration "Apply the migration, then select Check again."
     @add_the_code "Add the code from step 2 to the migration this writes."
     @at_the_end "Add this at the end of def up in that migration, apply it, " <>
-                  "then select Check again."
+                  "then select Check again. " <>
+                  "Rolling it back does not restore removed triggers."
     @add_to_migration "Add this to a migration so every environment gets it, " <>
                         "apply it, then select Check again."
 

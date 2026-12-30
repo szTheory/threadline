@@ -74,7 +74,7 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
   defp numbered_blocks(command, before, rest) do
     code =
       Enum.reject(
-        [{before, at_start(rest == [])}, {rest, at_end()}],
+        [{before, at_start(rest == [])}, {rest, at_end(rest)}],
         fn {statements, _follow_up} -> statements == [] end
       )
 
@@ -97,11 +97,18 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
     ]
   end
 
-  defp at_end do
+  # The generated `down` drops the new trigger, and nothing puts the removed
+  # ones back.
+  defp at_end(statements) do
+    rollback =
+      if Enum.any?(statements, &String.contains?(&1, "DROP TRIGGER")),
+        do: " Rolling it back does not restore removed triggers.",
+        else: ""
+
     [
       "Add this at the end of ",
       {:code, "def up"},
-      " in that migration, apply it, then select Check again."
+      " in that migration, apply it, then select Check again." <> rollback
     ]
   end
 
