@@ -320,7 +320,10 @@ test("a disabled capture trigger reads Needs a fix on the page and the header", 
     await expect(row).toContainText("invoices");
     await expect(row).toContainText("Needs a fix");
     await expect(row).toContainText("Capture is switched off, so changes aren't recorded.");
-    await expect(row.getByRole("button", { name: `Copy SQL for ${selected}.invoices`, exact: true })).toBeVisible();
+    // The switched-off trigger has an older name, so the fix generates capture
+    // and removes the old trigger in that same migration.
+    await expect(row.getByRole("button", { name: `Copy command for ${selected}.invoices`, exact: true })).toBeVisible();
+    await expect(row.getByRole("button", { name: `Copy migration code for ${selected}.invoices`, exact: true })).toHaveAccessibleDescription(/^execute [\s\S]*DROP TRIGGER IF EXISTS "threadline_audit_invoices"/);
     await expect(row.getByText("Add capture")).toHaveCount(0);
     await expect(row, "a row that needs a fix carries the same danger stripe as Not covered").not.toHaveCSS("box-shadow", "none");
     await expect(page.locator(".tl-coverage-verdict__status")).toHaveText("Not ready");
