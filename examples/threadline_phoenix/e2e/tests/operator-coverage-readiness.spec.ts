@@ -97,12 +97,14 @@ async function openCoverage(page: Page) {
 }
 
 // The command is itself the copy control, so it has to hold the whole text and
-// stay on screen.
+// stay on screen. The button's label replaces its contents for assistive
+// technology, so the text is also its description.
 async function expectCopyControlHoldsCommand(copy: Locator, viewportWidth: number) {
   await expect(copy).toBeVisible();
   const command = copy.locator(".tl-remediation__command");
   await expect(command).toBeVisible();
   expect(await copy.getAttribute("data-tl-copy")).toBe(await command.textContent());
+  await expect(copy).toHaveAccessibleDescription((await command.textContent())!);
   await expectBoxWithinViewport(command, viewportWidth);
 }
 
@@ -341,7 +343,9 @@ test("the copied SQL turns capture back on, and Check again shows Ready", async 
     const row = page.locator("tr.tl-table__row--needs-fix");
     await expect(row).toContainText("Capture is switched off");
     await expectNoHorizontalOverflow(page);
-    await row.getByRole("button", { name: `Copy SQL for ${selected}.invoices`, exact: true }).click();
+    const enable = row.getByRole("button", { name: `Copy SQL for ${selected}.invoices`, exact: true });
+    await expect(enable).toHaveAccessibleDescription(/ENABLE TRIGGER/);
+    await enable.click();
     await expect.poll(() => page.evaluate(() => (window as any).__phase251CopyCounter.lastValue)).toContain("ENABLE TRIGGER");
     const copied: string = await page.evaluate(() => (window as any).__phase251CopyCounter.lastValue);
 

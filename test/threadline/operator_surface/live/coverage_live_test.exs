@@ -894,6 +894,27 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert copies(row) == []
       end
 
+      # A button's label replaces its contents, so assistive technology reads the
+      # text to be copied only as the button's description.
+      test "each copy button is described by the text it copies", %{conn: conn} do
+        drifted!("orders")
+        drifted!("invoices")
+
+        {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
+        page = view |> render() |> LazyHTML.from_fragment()
+
+        described =
+          for button <- LazyHTML.query(page, ~s([data-testid="coverage-table"] [data-tl-copy])) do
+            [value] = LazyHTML.attribute(button, "data-tl-copy")
+            [id] = LazyHTML.attribute(button, "aria-describedby")
+            assert page |> LazyHTML.query("#" <> id) |> LazyHTML.text() == value
+            id
+          end
+
+        assert length(described) >= 2
+        assert described == Enum.uniq(described)
+      end
+
       test "a mixed-case table gets a command", %{conn: conn} do
         drifted!("Members")
 

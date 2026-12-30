@@ -57,6 +57,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         <Rows.coverage_table
           :if={Components.result?(@snapshot) and not Components.empty_snapshot?(@snapshot)}
+          id_prefix={@schema_select_id}
           coverage_for_schema={@snapshot}
           schema_param={@schema_param}
           base_path={@base_path}

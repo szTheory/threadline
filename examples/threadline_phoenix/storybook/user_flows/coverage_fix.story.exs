@@ -61,6 +61,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.CoverageFixStory do
         </header>
         <.threadline_preview theme_mode="storybook" inset>
           <CoverageLive.coverage_table
+            id_prefix="coverage-fix-apply"
             coverage_for_schema={@flow.before.snapshot}
             schema_param={@flow.before.schema}
             base_path={@flow.before.base_path}

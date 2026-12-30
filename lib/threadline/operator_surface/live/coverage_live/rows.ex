@@ -15,6 +15,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:base_path, :string, required: true)
     attr(:static_preview, :boolean, default: false)
     attr(:open_fixes, :any, default: [])
+    # Sets this table's element ids apart where a page shows more than one.
+    attr(:id_prefix, :string, default: "coverage")
 
     def coverage_table(assigns) do
       entries = Map.new(assigns.coverage_for_schema.entries, &{&1.table, &1})
@@ -40,6 +42,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               schema={@schema_param}
               base_path={@base_path}
               static_preview={@static_preview}
+              id_prefix={@id_prefix}
             />
             <.not_covered_row
               :for={table <- @coverage_for_schema.tables[:uncovered]}
@@ -48,6 +51,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               base_path={@base_path}
               static_preview={@static_preview}
               open?={table in @open_fixes}
+              id_prefix={@id_prefix}
             />
             <.warned_row
               :for={table <- @warned}
@@ -56,6 +60,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               base_path={@base_path}
               static_preview={@static_preview}
               open?={table in @open_fixes}
+              id_prefix={@id_prefix}
             />
             <.expected_gap_row :for={table <- @coverage_for_schema.tables[:expected_uncovered]} table={table} />
             <.covered_row
@@ -76,6 +81,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:schema, :string, required: true)
     attr(:base_path, :string, required: true)
     attr(:static_preview, :boolean, required: true)
+    attr(:id_prefix, :string, required: true)
 
     defp needs_fix_row(assigns) do
       assigns = assign(assigns, :fix, Remediation.for_entry(assigns.schema, assigns.entry))
@@ -94,6 +100,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               block={block}
               table={"#{@schema}.#{@entry.table}"}
               static_preview={@static_preview}
+              id_prefix={@id_prefix}
             />
           </div>
         </td>
@@ -106,6 +113,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:base_path, :string, required: true)
     attr(:static_preview, :boolean, required: true)
     attr(:open?, :boolean, required: true)
+    attr(:id_prefix, :string, required: true)
 
     defp not_covered_row(assigns) do
       assigns = assign(assigns, :fix, Remediation.for_entry(assigns.schema, assigns.entry))
@@ -126,6 +134,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               schema={@schema}
               open?={@open?}
               static_preview={@static_preview}
+              id_prefix={@id_prefix}
             >
               <p class="tl-hint tl-row-action__hint">Not meant to be recorded? Add it to <code>expected_uncovered_tables</code> and restart your app.</p>
             </.disclosed_fix>
@@ -140,6 +149,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:base_path, :string, required: true)
     attr(:static_preview, :boolean, required: true)
     attr(:open?, :boolean, required: true)
+    attr(:id_prefix, :string, required: true)
 
     # Covered, with something Threadline could not check. The fix is optional.
     defp warned_row(assigns) do
@@ -163,6 +173,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               schema={@schema}
               open?={@open?}
               static_preview={@static_preview}
+              id_prefix={@id_prefix}
             />
           </div>
         </td>
@@ -176,6 +187,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:schema, :string, required: true)
     attr(:open?, :boolean, required: true)
     attr(:static_preview, :boolean, required: true)
+    attr(:id_prefix, :string, required: true)
     slot(:inner_block)
 
     # The LiveView holds which fixes are open. A static preview has no server to
@@ -195,6 +207,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             block={block}
             table={"#{@schema}.#{@table}"}
             static_preview={@static_preview}
+            id_prefix={@id_prefix}
           />
           {render_slot(@inner_block)}
         </div>
@@ -299,10 +312,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:block, :map, required: true)
     attr(:table, :string, required: true)
     attr(:static_preview, :boolean, required: true)
+    attr(:id_prefix, :string, required: true)
 
     # One thing to run: what it is, the text itself, and what to do next.
-    # Without the script the text is plain and selectable.
+    # Without the script the text is plain and selectable. A button's label
+    # replaces what is inside it, so it also points at the text to be read.
     defp fix_block(assigns) do
+      key = :erlang.phash2({assigns.table, assigns.block.step, assigns.block.value})
+      assigns = assign(assigns, :code_id, "#{assigns.id_prefix}-fix-#{key}")
+
       ~H"""
       <div class="tl-fix">
         <span class="tl-command-copy__label">{block_label(@block)}</span>
@@ -314,8 +332,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             hint="Click to copy"
             class="tl-command-copy__value"
             inert={@static_preview}
+            aria-describedby={@code_id}
           >
-            <code class="tl-remediation__command">{@block.value}</code>
+            <code id={@code_id} class="tl-remediation__command">{@block.value}</code>
           </UI.Display.inline_copy>
           <code :if={!@block.copy?} class="tl-remediation__command">{@block.value}</code>
         </div>

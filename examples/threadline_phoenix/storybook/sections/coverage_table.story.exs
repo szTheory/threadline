@@ -23,6 +23,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CoverageTableStory do
     <.threadline_preview theme_mode="storybook" inset>
       <h3 class="tl-section__title">Needs a fix, not covered and expected gap</h3>
       <CoverageLive.coverage_table
+        id_prefix="coverage-section-ordinary"
         coverage_for_schema={@ordinary}
         schema_param="public"
         base_path="/audit"
@@ -30,6 +31,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CoverageTableStory do
       />
       <h3 class="tl-section__title">Covered, with a partitioned table</h3>
       <CoverageLive.coverage_table
+        id_prefix="coverage-section-recorded"
         coverage_for_schema={@recorded}
         schema_param="public"
         base_path="/audit"
@@ -37,6 +39,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CoverageTableStory do
       />
       <h3 class="tl-section__title">Covered with a warning</h3>
       <CoverageLive.coverage_table
+        id_prefix="coverage-section-warned"
         coverage_for_schema={@warned}
         schema_param="public"
         base_path="/audit"
@@ -44,6 +47,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CoverageTableStory do
       />
       <h3 class="tl-section__title">A partitioned table that isn't recorded</h3>
       <CoverageLive.coverage_table
+        id_prefix="coverage-section-partitioned"
         coverage_for_schema={@partitioned}
         schema_param="public"
         base_path="/audit"
@@ -51,6 +55,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CoverageTableStory do
       />
       <h3 class="tl-section__title">A partition that needs a fix</h3>
       <CoverageLive.coverage_table
+        id_prefix="coverage-section-partition-fault"
         coverage_for_schema={@partition_fault}
         schema_param="public"
         base_path="/audit"
