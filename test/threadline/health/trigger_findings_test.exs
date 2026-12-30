@@ -199,7 +199,10 @@ defmodule Threadline.Health.TriggerFindingsTest do
 
       assert finding.details.extra == ["audit_copy_dup_t"]
       assert finding.details.canonical == "threadline_audit_hlth_find_dup_dup_t"
-      assert finding.message =~ ~s(DROP TRIGGER "audit_copy_dup_t" ON "hlth_find_dup"."dup_t";)
+
+      assert finding.message =~
+               ~s(DROP TRIGGER IF EXISTS "audit_copy_dup_t" ON "hlth_find_dup"."dup_t";)
+
       assert finding.message =~ "mix threadline.gen.triggers --tables hlth_find_dup.dup_t"
 
       SQL.query!(@repo, "DROP TRIGGER audit_copy_dup_t ON hlth_find_dup.dup_t", [])
@@ -413,9 +416,11 @@ defmodule Threadline.Health.TriggerFindingsTest do
 
       assert [%{details: %{statements: statements}}] = findings("orders")
 
+      kept = "threadline_audit_hlth_find_state_orders"
+
       assert statements == [
-               ~s(DROP TRIGGER "audit_copy_a" ON "hlth_find_state"."orders";),
-               ~s(DROP TRIGGER "audit_copy_b" ON "hlth_find_state"."orders";)
+               removal("audit_copy_a", "orders", kept),
+               removal("audit_copy_b", "orders", kept)
              ]
     end
 
@@ -440,11 +445,16 @@ defmodule Threadline.Health.TriggerFindingsTest do
 
       assert [%{details: %{statements: statements}}] = findings("events_eu")
 
+      copy = "threadline_audit_hlth_find_state_events"
+      on = ~s("hlth_find_state"."events_eu")
+
       assert statements == [
-               ~s(ALTER TABLE "hlth_find_state"."events_eu" ) <>
-                 ~s(ENABLE TRIGGER "threadline_audit_hlth_find_state_events";),
-               ~s(DROP TRIGGER "threadline_audit_hlth_find_state_events_eu" ) <>
-                 ~s(ON "hlth_find_state"."events_eu";)
+               only_where(
+                 "events_eu",
+                 "tgname = '#{copy}'",
+                 ~s(ALTER TABLE #{on} ENABLE TRIGGER "#{copy}";)
+               ),
+               removal("threadline_audit_hlth_find_state_events_eu", "events_eu", copy)
              ]
     end
 
@@ -470,6 +480,27 @@ defmodule Threadline.Health.TriggerFindingsTest do
                findings("memberships")
 
       refute Map.has_key?(details, :statements)
+    end
+
+    defp removal(name, table, kept) do
+      only_where(
+        table,
+        "tgname = '#{kept}'\n               AND tgenabled IN ('O', 'A') AND tgtype & 28 = 28",
+        ~s(DROP TRIGGER IF EXISTS "#{name}" ON "hlth_find_state"."#{table}";)
+      )
+    end
+
+    # A statement that runs only on a database where `condition` holds.
+    defp only_where(table, condition, statement) do
+      """
+      DO $threadline$ BEGIN
+        IF EXISTS (SELECT FROM pg_trigger
+                   WHERE tgrelid = to_regclass('"hlth_find_state"."#{table}"')
+                     AND #{condition}) THEN
+          #{statement}
+        END IF;
+      END $threadline$;\
+      """
     end
 
     defp override_without_index!(columns) do
@@ -541,7 +572,7 @@ defmodule Threadline.Health.TriggerFindingsTest do
       assert message("msg_dup", :duplicate_capture_trigger) ==
                "hlth_find_state.msg_dup: 2 Threadline capture triggers record every write " <>
                  "more than once (audit_copy, threadline_audit_hlth_find_state_msg_dup). " <>
-                 ~s(Fix: DROP TRIGGER "audit_copy" ON "hlth_find_state"."msg_dup"; then ) <>
+                 ~s(Fix: DROP TRIGGER IF EXISTS "audit_copy" ON "hlth_find_state"."msg_dup"; then ) <>
                  "mix threadline.gen.triggers --tables hlth_find_state.msg_dup " <>
                  "to confirm the canonical trigger."
 
@@ -571,8 +602,8 @@ defmodule Threadline.Health.TriggerFindingsTest do
 
       assert String.ends_with?(
                message("odd-dup", :duplicate_capture_trigger),
-               ~s(Fix: DROP TRIGGER "audit_copy_a" ON "hlth_find_state"."odd-dup"; ) <>
-                 ~s(DROP TRIGGER "audit_copy_b" ON "hlth_find_state"."odd-dup"; then ) <>
+               ~s(Fix: DROP TRIGGER IF EXISTS "audit_copy_a" ON "hlth_find_state"."odd-dup"; ) <>
+                 ~s(DROP TRIGGER IF EXISTS "audit_copy_b" ON "hlth_find_state"."odd-dup"; then ) <>
                  "regenerate capture for this table to confirm the canonical trigger."
              )
 

@@ -216,7 +216,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       actions = uncovered_actions(html, "parted")
 
       drop =
-        ~s|DROP TRIGGER "threadline_audit_#{@schema}_parted_eu" ON "#{@schema}"."parted_eu";|
+        ~s|DROP TRIGGER IF EXISTS "threadline_audit_#{@schema}_parted_eu" | <>
+          ~s|ON "#{@schema}"."parted_eu";|
 
       assert actions =~ "1. Command"
       assert actions =~ "2. Migration code"

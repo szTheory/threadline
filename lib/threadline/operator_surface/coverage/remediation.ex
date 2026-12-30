@@ -95,10 +95,12 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
         command -> {command, []}
       end
 
+    canonical = TriggerFindings.canonical_trigger_name(schema, table)
+
     drops =
-      TriggerFindings.drop_statements(schema, table, entry.other_triggers) ++
+      removals(schema, table, entry.other_triggers, canonical) ++
         Enum.flat_map(entry.captured_below, fn below ->
-          TriggerFindings.drop_statements(below.schema, below.table, [below.trigger])
+          removals(below.schema, below.table, [below.trigger], canonical)
         end)
 
     %{
@@ -158,9 +160,16 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   # A duplicate finding already drops them.
   defp other_drops(schema, table, names, command, findings) do
     if command && not Enum.any?(findings, &(&1.code == :duplicate_capture_trigger)),
-      do: TriggerFindings.drop_statements(schema, table, names),
+      do: removals(schema, table, names, TriggerFindings.canonical_trigger_name(schema, table)),
       else: []
   end
+
+  # `names` removed in a migration that leaves the trigger `kept` recording.
+  defp removals(schema, table, names, nil),
+    do: Enum.map(names, &FixSQL.drop(schema, table, &1))
+
+  defp removals(schema, table, names, kept),
+    do: Enum.map(names, &FixSQL.drop_beside(schema, table, &1, kept))
 
   # A table the host chose not to record still has to be fixed once it has
   # capture that does not work.
@@ -379,11 +388,12 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   # At most one SQL block and one command. When dropping triggers needs capture
   # generated in the same migration, the two are numbered steps.
   defp blocks(schema, findings, command, drops) do
-    statements = statements(findings, drops)
+    duplicate? = Enum.any?(findings, &(&1.code == :duplicate_capture_trigger))
 
     numbered? =
-      is_binary(command) and statements != [] and
-        (drops != [] or Enum.any?(findings, &missing_canonical?/1))
+      is_binary(command) and (drops != [] or Enum.any?(findings, &missing_canonical?/1))
+
+    statements = statements(findings, drops, numbered? or duplicate?)
 
     fix =
       if numbered?,
@@ -406,23 +416,50 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     ]
   end
 
-  # A trigger that is about to be dropped is not turned on first.
-  defp statements(findings, drops) do
+  # A trigger that is about to be dropped is not turned on first. What goes into
+  # a migration has to run where the trigger to turn on does not exist.
+  defp statements(findings, drops, migration?) do
+    removed = removed_names(findings, drops)
+
     findings
-    |> Enum.reject(&dropped?(&1, findings, drops))
-    |> Enum.flat_map(&Map.get(&1.details, :statements, []))
+    |> Enum.reject(&dropped?(&1, removed))
+    |> Enum.flat_map(&finding_statements(&1, migration?))
     |> Enum.concat(drops)
     |> Enum.uniq()
   end
 
-  defp dropped?(%{code: :capture_trigger_disabled, details: details}, findings, drops) do
-    Enum.any?(findings, fn
-      %{code: :duplicate_capture_trigger, details: %{extra: extra}} -> details.trigger in extra
-      _finding -> false
-    end) or Enum.any?(drops, &String.contains?(&1, ~s(DROP TRIGGER "#{details.trigger}" )))
+  defp removed_names(findings, drops) do
+    Enum.flat_map(findings, fn
+      %{code: :duplicate_capture_trigger, details: %{extra: extra}} ->
+        extra
+
+      %{code: :capture_trigger_disabled, details: %{trigger: trigger}} = finding ->
+        statement = FixSQL.drop(finding.schema, finding.table, trigger)
+        if Enum.any?(drops, &String.contains?(&1, statement)), do: [trigger], else: []
+
+      _finding ->
+        []
+    end)
   end
 
-  defp dropped?(_finding, _findings, _drops), do: false
+  defp dropped?(%{code: :capture_trigger_disabled, details: details}, removed),
+    do: details.trigger in removed
+
+  defp dropped?(_finding, _removed), do: false
+
+  defp finding_statements(%{code: :capture_trigger_disabled, details: details} = finding, true) do
+    [
+      FixSQL.enable_if_present(
+        finding.schema,
+        finding.table,
+        details.trigger,
+        details.enabled_state
+      )
+    ]
+  end
+
+  defp finding_statements(%{details: details}, _migration?),
+    do: Map.get(details, :statements, [])
 
   defp sql_blocks([], _findings), do: []
 
@@ -441,8 +478,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     %{
       kind: kind,
       value: Enum.join(lines, "\n"),
-      # A control character in a name would not survive a paste.
-      copy?: not Enum.any?(statements, &String.match?(&1, ~r/\p{Cc}/u)),
+      copy?: Enum.all?(statements, &FixSQL.pasteable?/1),
       follow_up: follow_up,
       step: step
     }

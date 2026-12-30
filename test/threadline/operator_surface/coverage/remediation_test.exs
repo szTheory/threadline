@@ -42,16 +42,22 @@ defmodule Threadline.OperatorSurface.Coverage.RemediationTest do
       assert [%{kind: :command, step: 1}, %{kind: :migration, step: 2, copy?: true, value: code}] =
                fix.blocks
 
-      assert code ==
-               ~s(execute ~S|DROP TRIGGER "threadline_audit_events_eu" ON "public"."events_eu";|\n) <>
-                 ~s(execute ~S|DROP TRIGGER "audit ""us""" ON "Odd Schema"."events_us";|)
+      assert code =~
+               ~s(DROP TRIGGER IF EXISTS "threadline_audit_events_eu" ON "public"."events_eu";)
+
+      assert code =~ ~s(DROP TRIGGER IF EXISTS "audit ""us""" ON "Odd Schema"."events_us";)
+      assert code =~ ~s|to_regclass('"Odd Schema"."events_us"')|
+      assert code =~ ~s(tgname = 'threadline_audit_events'\n)
     end
 
     test "keeps the drops when the table's own name gets no command" do
       fix = fix("public", "odd-name", captured_below: @below)
 
       assert [%{kind: :migration, step: nil, value: sql}] = fix.blocks
-      assert sql =~ ~s(DROP TRIGGER "threadline_audit_events_eu" ON "public"."events_eu";)
+
+      assert sql =~
+               ~s(DROP TRIGGER IF EXISTS "threadline_audit_events_eu" ON "public"."events_eu";)
+
       assert text(fix.steps) == [@unsafe_note]
     end
   end

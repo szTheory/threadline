@@ -341,7 +341,7 @@ defmodule Threadline.Health.VerdictTest do
       own = "threadline_audit_verdict_rules_events_old"
       message = assert_doubled({@schema, "events_old"}, [own])
 
-      refute message =~ ~s|DROP TRIGGER "#{@parent_trigger}"|
+      refute message =~ ~s|DROP TRIGGER IF EXISTS "#{@parent_trigger}"|
       refute message =~ "gen.triggers"
 
       assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
@@ -433,7 +433,8 @@ defmodule Threadline.Health.VerdictTest do
           assert_doubled({@schema, "events_eu"}, ["threadline_audit_verdict_rules_events_eu"])
 
         assert message =~
-                 ~s|#{unquote(enable)} "#{@parent_trigger}"; DROP TRIGGER "threadline_audit_verdict_rules_events_eu"|
+                 ~s|#{unquote(enable)} "#{@parent_trigger}"; | <>
+                   ~s|DROP TRIGGER IF EXISTS "threadline_audit_verdict_rules_events_eu"|
 
         apply_fix!(message)
 
@@ -688,7 +689,7 @@ defmodule Threadline.Health.VerdictTest do
            ] = Health.trigger_findings(repo: @repo, schema: [@schema, @other_schema])
 
     for name <- extra do
-      assert message =~ ~s|DROP TRIGGER "#{name}" ON "#{schema}"."#{table}";|
+      assert message =~ ~s|DROP TRIGGER IF EXISTS "#{name}" ON "#{schema}"."#{table}";|
     end
 
     message

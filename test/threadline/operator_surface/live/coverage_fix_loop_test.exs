@@ -169,7 +169,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                  "2 capture triggers record every change more than once."
                ]
 
-        assert copy_values(view, "orders") == [pasted([drop("audit_copy", "orders")])]
+        assert copy_values(view, "orders") == [pasted([removal("audit_copy", "orders")])]
         assert block_labels(view, "orders") == ["Migration code"]
         assert follow_ups(view, "orders") == [@add_to_migration]
 
@@ -189,7 +189,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert copy_values(view, "orders") == [
                  command("orders"),
-                 pasted([drop("audit_copy_a", "orders"), drop("audit_copy_b", "orders")])
+                 pasted([removal("audit_copy_a", "orders"), removal("audit_copy_b", "orders")])
                ]
 
         assert block_labels(view, "orders") == ["1. Command", "2. Migration code"]
@@ -214,7 +214,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                ]
 
         assert copy_values(view, "events_eu") == [
-                 pasted([drop(trigger("events_eu"), "events_eu")])
+                 pasted([removal(trigger("events_eu"), "events_eu", trigger("events"))])
                ]
 
         assert follow_ups(view, "events_eu") == [
@@ -227,6 +227,95 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         apply_copied!(view, "events_eu", tmp)
 
         assert_recorded!(view, "events_eu")
+      end
+    end
+
+    # The copied lines go into a migration that every environment runs, and a
+    # second trigger is often added by hand in one database only. Each test
+    # copies here, changes the database into another environment, then migrates.
+    describe "the same migration on another database" do
+      test "without the extra trigger, it migrates and keeps capture",
+           %{conn: conn, tmp: tmp} do
+        healthy_table!("orders")
+        extra_trigger!("prod_only_copy", "orders")
+        blocks = conn |> open!() |> blocks("orders")
+
+        query!("DROP TRIGGER prod_only_copy ON #{@schema}.orders")
+        apply_blocks!(blocks, tmp)
+
+        assert records_per_write("orders") == 1
+      end
+
+      for {name, change} <- [
+            {"without Threadline's own trigger", "DROP TRIGGER %{trigger} ON %{table}"},
+            {"with Threadline's own trigger switched off",
+             "ALTER TABLE %{table} DISABLE TRIGGER %{trigger}"}
+          ] do
+        test "#{name}, the only capture there is stays", %{conn: conn, tmp: tmp} do
+          healthy_table!("orders")
+          extra_trigger!("audit_copy", "orders")
+          blocks = conn |> open!() |> blocks("orders")
+
+          unquote(change)
+          |> String.replace("%{trigger}", trigger("orders"))
+          |> String.replace("%{table}", "#{@schema}.orders")
+          |> query!()
+
+          apply_blocks!(blocks, tmp)
+
+          assert records_per_write("orders") == 1
+        end
+      end
+
+      test "without a partition that exists here, it still migrates",
+           %{conn: conn, tmp: tmp} do
+        partitioned!("events", "events_eu")
+        query!(TriggerSQL.create_trigger("#{@schema}.events"))
+        query!(TriggerSQL.create_trigger("#{@schema}.events_eu"))
+        blocks = conn |> open!() |> blocks("events_eu")
+
+        query!("DROP TABLE #{@schema}.events_eu")
+
+        apply_blocks!(blocks, tmp)
+      end
+
+      test "without the trigger that was switched off here, it still migrates",
+           %{conn: conn, tmp: tmp} do
+        healthy_table!("orders")
+        extra_trigger!("audit_copy", "orders")
+        query!("ALTER TABLE #{@schema}.orders DISABLE TRIGGER #{trigger("orders")}")
+        blocks = conn |> open!() |> blocks("orders")
+
+        query!("DROP TRIGGER #{trigger("orders")} ON #{@schema}.orders")
+        apply_blocks!(blocks, tmp)
+
+        assert records_per_write("orders") == 1
+      end
+
+      test "with a switched-off trigger and an extra one, it records once",
+           %{conn: conn, tmp: tmp} do
+        healthy_table!("orders")
+        extra_trigger!("audit_copy", "orders")
+        query!("ALTER TABLE #{@schema}.orders DISABLE TRIGGER #{trigger("orders")}")
+
+        view = open!(conn)
+
+        apply_copied!(view, "orders", tmp)
+
+        assert_recorded!(view, "orders")
+        assert records_per_write("orders") == 1
+      end
+
+      test "the command and its removals run on a database that has neither trigger",
+           %{conn: conn, tmp: tmp} do
+        table!("orders")
+        extra_trigger!("audit_copy", "orders")
+        blocks = conn |> open!() |> blocks("orders")
+
+        query!("DROP TRIGGER audit_copy ON #{@schema}.orders")
+        apply_blocks!(blocks, tmp)
+
+        assert records_per_write("orders") == 1
       end
     end
 
@@ -480,7 +569,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert copy_values(view, "orders") == [
                  command("orders"),
-                 pasted([drop("audit_copy", "orders")])
+                 pasted([removal("audit_copy", "orders")])
                ]
 
         assert block_labels(view, "orders") == ["1. Command", "2. Migration code"]
@@ -505,7 +594,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert copy_values(view, "events") == [
                  command("events"),
-                 pasted([drop(trigger("events_eu"), "events_eu")])
+                 pasted([removal(trigger("events_eu"), "events_eu", trigger("events"))])
                ]
 
         assert block_labels(view, "events") == ["1. Command", "2. Migration code"]
@@ -543,7 +632,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert copy_values(view, "orders") == [
                  command("orders"),
-                 pasted([drop("audit_copy", "orders")])
+                 pasted([removal("audit_copy", "orders")])
                ]
 
         assert block_labels(view, "orders") == ["1. Command", "2. Migration code"]
@@ -725,10 +814,25 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp command(table), do: "mix threadline.gen.triggers --tables #{@schema}.#{table}"
 
-    defp drop(name, table), do: ~s|DROP TRIGGER "#{name}" ON "#{@schema}"."#{table}";|
+    # Removes `name` only where `kept` records every insert, update and delete.
+    defp removal(name, table, kept \\ nil) do
+      on = ~s|"#{@schema}"."#{table}"|
+
+      """
+      DO $threadline$ BEGIN
+        IF EXISTS (SELECT FROM pg_trigger
+                   WHERE tgrelid = to_regclass('#{on}')
+                     AND tgname = '#{kept || trigger(table)}'
+                     AND tgenabled IN ('O', 'A') AND tgtype & 28 = 28) THEN
+          DROP TRIGGER IF EXISTS "#{name}" ON #{on};
+        END IF;
+      END $threadline$;\
+      """
+    end
 
     # The same statements as lines of an Ecto migration.
-    defp pasted(statements), do: Enum.map_join(statements, "\n", &"execute ~S|#{&1}|")
+    defp pasted(statements),
+      do: Enum.map_join(statements, "\n", &"execute ~S\"\"\"\n#{&1}\n\"\"\"")
 
     defp table!(table),
       do: query!("CREATE TABLE #{@schema}.#{table} (id bigserial PRIMARY KEY)")

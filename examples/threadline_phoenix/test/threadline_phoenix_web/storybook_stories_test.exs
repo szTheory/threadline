@@ -2566,7 +2566,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
        "Partitions below have their own capture",
        "1. Command",
        "2. Migration code",
-       "DROP TRIGGER",
+       "DROP TRIGGER IF EXISTS",
        "Add capture to public.ticket_events to cover this partition"
      ]},
     {"partition_needs_fix", "A partition needs a fix", "public: Not ready (2 tables)",
@@ -2583,7 +2583,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     {"recorded_twice", "Recorded twice", "public: Not ready (1 table)",
      [
        "2 capture triggers record every change more than once.",
-       ~s|DROP TRIGGER "tickets_audit_capture" ON "public"."tickets";|
+       ~s|DROP TRIGGER IF EXISTS "tickets_audit_capture" ON "public"."tickets";|
      ]},
     {"key_changed", "Primary key changed", "public: Not ready (1 table)",
      [

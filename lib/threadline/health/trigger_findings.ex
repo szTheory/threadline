@@ -2,7 +2,7 @@ defmodule Threadline.Health.TriggerFindings do
   @moduledoc false
 
   alias Threadline.Capture.{Naming, TriggerCaptureConfig}
-  alias Threadline.Health.{Finding, FixCommand, TriggerCatalog}
+  alias Threadline.Health.{Finding, FixCommand, FixSQL, TriggerCatalog}
   alias Threadline.StorageSchema
 
   @doc false
@@ -182,27 +182,20 @@ defmodule Threadline.Health.TriggerFindings do
       details: %{
         trigger: trigger,
         enabled_state: enabled,
-        statements: [enable_statement(schema, table, trigger, enabled)]
+        statements: [FixSQL.enable(schema, table, trigger, enabled)]
       }
     }
   end
 
   defp disabled_message(schema, table, trigger, "D") do
     "#{schema}.#{table}: the capture trigger \"#{trigger}\" is disabled; writes are not " <>
-      "being captured. Fix: #{enable_statement(schema, table, trigger, "D")}"
+      "being captured. Fix: #{FixSQL.enable(schema, table, trigger, "D")}"
   end
 
   defp disabled_message(schema, table, trigger, "R") do
     "#{schema}.#{table}: the capture trigger \"#{trigger}\" fires only for replica sessions " <>
       "under session_replication_role = replica; ordinary application writes are not being " <>
-      "captured. Fix: #{enable_statement(schema, table, trigger, "R")}"
-  end
-
-  defp enable_statement(schema, table, trigger, state) do
-    mode = if state == "R", do: "ENABLE ALWAYS TRIGGER", else: "ENABLE TRIGGER"
-
-    "ALTER TABLE #{quote_identifier(schema)}.#{quote_identifier(table)} " <>
-      "#{mode} #{quote_identifier(trigger)};"
+      "captured. Fix: #{FixSQL.enable(schema, table, trigger, "R")}"
   end
 
   # duplicate_capture_trigger: more than one Threadline trigger on the same
@@ -235,7 +228,7 @@ defmodule Threadline.Health.TriggerFindings do
           triggers: names,
           canonical: canonical,
           extra: extra,
-          statements: drop_statements(schema, table, extra)
+          statements: removals(schema, table, extra, canonical)
         }
       }
     ]
@@ -248,6 +241,13 @@ defmodule Threadline.Health.TriggerFindings do
   rescue
     ArgumentError -> nil
   end
+
+  # The `extra` triggers removed in a migration that leaves `kept` in place.
+  defp removals(schema, table, extra, nil),
+    do: Enum.map(extra, &FixSQL.drop(schema, table, &1))
+
+  defp removals(schema, table, extra, kept),
+    do: Enum.map(extra, &FixSQL.drop_beside(schema, table, &1, kept))
 
   defp duplicate_message(schema, table, names, extra) do
     "#{schema}.#{table}: #{length(names)} Threadline capture triggers record every write more " <>
@@ -267,10 +267,18 @@ defmodule Threadline.Health.TriggerFindings do
     # copy is turned on first.
     turn_on =
       if Enum.any?(own, &fires?/1) and not Enum.any?(copies, &fires?/1),
-        do: [enable_statement(schema, table, copy.trigger, copy.enabled)],
+        do: [copy],
         else: []
 
-    statements = turn_on ++ drop_statements(schema, table, extra)
+    kept = Enum.find(copies, copy, &fires?/1).trigger
+
+    by_hand =
+      Enum.map(turn_on, &FixSQL.enable(schema, table, &1.trigger, &1.enabled)) ++
+        Enum.map(extra, &FixSQL.drop(schema, table, &1))
+
+    statements =
+      Enum.map(turn_on, &FixSQL.enable_if_present(schema, table, &1.trigger, &1.enabled)) ++
+        removals(schema, table, extra, kept)
 
     %Finding{
       code: :duplicate_capture_trigger,
@@ -281,7 +289,7 @@ defmodule Threadline.Health.TriggerFindings do
         "#{schema}.#{table}: #{length(names)} Threadline capture triggers are on this " <>
           "partition (#{Enum.join(names, ", ")}), and each enabled one records every write. " <>
           "Inherited from the partitioned table above, and kept: #{Enum.join(inherited, ", ")}. " <>
-          "Fix: #{Enum.join(statements, " ")} " <>
+          "Fix: #{Enum.join(by_hand, " ")} " <>
           "Do not generate capture for this partition again.",
       details: %{
         triggers: names,
@@ -293,18 +301,8 @@ defmodule Threadline.Health.TriggerFindings do
     }
   end
 
-  @doc false
-  def drop_statements(schema, table, names) do
-    Enum.map(names, fn name ->
-      "DROP TRIGGER #{quote_identifier(name)} ON " <>
-        "#{quote_identifier(schema)}.#{quote_identifier(table)};"
-    end)
-  end
-
   defp drop_sentence(schema, table, names),
-    do: schema |> drop_statements(table, names) |> Enum.join(" ")
-
-  defp quote_identifier(name), do: ~s("#{String.replace(name, "\"", "\"\"")}")
+    do: Enum.map_join(names, " ", &FixSQL.drop(schema, table, &1))
 
   # legacy_trigger_no_pk_args / pk_drift: compares the CANONICAL Threadline
   # trigger's recorded key set (from tgargs, or the legacy implicit {"id"}
@@ -385,24 +383,11 @@ defmodule Threadline.Health.TriggerFindings do
     declared = override_columns(config, "#{schema}.#{table}")
 
     if Enum.all?(declared, &MapSet.member?(live_cols, &1)),
-      do: Map.put(extra, :statements, index_statements(schema, table, declared)),
+      do: Map.put(extra, :statements, FixSQL.index(schema, table, declared)),
       else: extra
   end
 
   defp with_index_statements(extra, _reason, _trigger, _config, _live_cols), do: extra
-
-  defp index_statements(schema, table, columns) do
-    qualified = "#{quote_identifier(schema)}.#{quote_identifier(table)}"
-
-    not_null =
-      Enum.map(columns, fn column ->
-        "ALTER TABLE #{qualified} ALTER COLUMN #{quote_identifier(column)} SET NOT NULL;"
-      end)
-
-    list = Enum.map_join(columns, ", ", &quote_identifier/1)
-
-    not_null ++ ["CREATE UNIQUE INDEX ON #{qualified} (#{list});"]
-  end
 
   defp recorded_key(%{nargs: 0}), do: MapSet.new(["id"])
   defp recorded_key(%{args: args}), do: MapSet.new(args)
