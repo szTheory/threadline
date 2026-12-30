@@ -2553,7 +2553,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
      [
        "No capture, so changes aren't recorded.",
        "Add capture",
-       "mix threadline.gen.triggers --tables public.ticket_attachments"
+       "mix threadline.gen.triggers --tables public.ticket_attachments",
+       "which applies in every schema"
      ]},
     {"no_primary_key", "Table without a primary key", "public: Not ready (1 table)",
      [
@@ -2567,6 +2568,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
        "1. Command",
        "2. Migration code",
        "DROP TRIGGER IF EXISTS",
+       "Rolling it back does not restore removed triggers.",
        "Add capture to public.ticket_events to cover this partition"
      ]},
     {"partition_needs_fix", "A partition needs a fix", "public: Not ready (2 tables)",
@@ -2583,6 +2585,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     {"recorded_twice", "Recorded twice", "public: Not ready (1 table)",
      [
        "2 capture triggers record every change more than once.",
+       "Migration code",
+       "Add this to a migration so every environment gets it",
        ~s|DROP TRIGGER IF EXISTS "tickets_audit_capture" ON "public"."tickets";|
      ]},
     {"key_changed", "Primary key changed", "public: Not ready (1 table)",
@@ -2594,7 +2598,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
      [
        "Shares a capture function with public.tickets_archive",
        "Shares a capture function with public.tickets,",
-       "public.tickets_archive"
+       "public.tickets_archive",
+       "Add --store-changed-from or --except-columns to the command"
      ]},
     {"long_names", "Long names, and a name without a command", "public: Not ready (3 tables)",
      [
@@ -2722,6 +2727,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       ~r/\sid="([^"]+-schema)"/ |> Regex.scan(html, capture: :all_but_first) |> List.flatten()
 
     assert schema_ids == ["coverage-fix-find-schema", "coverage-fix-check-schema"]
+
+    # Each copy control's description has its own id, though two steps show one row.
+    code_ids = ~r/\sid="([^"]+-fix-\d+)"/ |> Regex.scan(html, capture: :all_but_first)
+    assert code_ids != []
+    assert code_ids == Enum.uniq(code_ids)
 
     description = story.doc() |> String.replace(~r/\s+/, " ")
     assert description =~ "expected_tables"

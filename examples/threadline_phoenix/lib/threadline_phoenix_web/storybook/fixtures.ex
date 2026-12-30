@@ -432,7 +432,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
     coverage = replydock() ++ [{:covered, "tickets_archive"}]
 
-    scene(:shared_capture, coverage_snapshot(coverage, findings: findings))
+    # Both call a per-table function, so the row also asks for the same options.
+    facts = %{"tickets" => %{own_function?: true}, "tickets_archive" => %{own_function?: true}}
+
+    scene(:shared_capture, coverage_snapshot(coverage, findings: findings, facts: facts))
   end
 
   def coverage_screen(:long_names) do
