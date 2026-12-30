@@ -11,8 +11,8 @@
 - [x] **COV-02**: An operator never sees a table as Covered, or a schema as Ready, while that table has an error finding (disabled trigger, key drift, duplicate trigger, shared capture function).
 - [x] **COV-03**: The Coverage page, the header indicator and `mix threadline.verify_coverage` agree on the same verdict for the same database.
 - [x] **COV-04**: An operator sees "Couldn't check" (never Ready) when inspection fails, and sees which schema and time the shown result belongs to.
-- [ ] **COV-05**: Each table that needs attention states its cause and the matching copyable fix; warnings are visible without blocking Ready.
-- [ ] **COV-06**: After applying a fix an operator can check again, and a Covered table leads to its Timeline.
+- [x] **COV-05**: Each table that needs attention states its cause and the matching copyable fix; warnings are visible without blocking Ready.
+- [x] **COV-06**: After applying a fix an operator can check again, and a Covered table leads to its Timeline.
 - [x] **COV-07**: Every schema offered in the selector opens, including mixed-case names.
 - [x] **COV-08**: A user without coverage permission receives no coverage data or object names and causes no catalog query.
 
@@ -63,8 +63,8 @@
 | COV-02 | Phase 271 | Complete |
 | COV-03 | Phase 271 | Complete |
 | COV-04 | Phase 271 | Complete |
-| COV-05 | Phase 272 | Pending |
-| COV-06 | Phase 272 | Pending |
+| COV-05 | Phase 272 | Complete |
+| COV-06 | Phase 272 | Complete |
 | COV-07 | Phase 271 | Complete |
 | COV-08 | Phase 271 | Complete |
 | SWP-01 | Phase 273 | Pending |

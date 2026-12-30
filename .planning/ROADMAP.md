@@ -75,10 +75,10 @@ Plans:
   3. After applying a fix the operator can check again from the page and sees the updated verdict.
   4. A Covered table leads to its Timeline.
   5. Storybook shows the new Coverage screen situations and a walkthrough from verdict through fix to recheck (this is the Coverage share of CAT-04 and FLOW-01).
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 - [x] 272-01-PLAN.md
 - [x] 272-02-PLAN.md
-- [ ] 272-03-PLAN.md
+- [x] 272-03-PLAN.md
 **UI hint**: yes
 
 ### Phase 273: Consistent Rules and a Test for Missing Stories
@@ -145,7 +145,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 271. Coverage Verdicts Are True | 4/4 | Complete    | 2026-12-29 |
-| 272. Coverage Gaps Lead to Their Fix | 2/3 | In Progress | - |
+| 272. Coverage Gaps Lead to Their Fix | 3/3 | In Progress | - |
 | 273. Consistent Rules and a Test for Missing Stories | 0/TBD | Not started | - |
 | 274. Primitive Stories | 0/TBD | Not started | - |
 | 275. Pattern and Area Stories | 0/TBD | Not started | - |
