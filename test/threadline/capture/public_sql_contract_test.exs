@@ -11,12 +11,15 @@ defmodule Threadline.Capture.PublicSQLContractTest do
   @actor_guc "threadline.actor_ref"
   @function_name_call_sites %{
     "lib/mix/tasks/threadline.gen.triggers.ex" => 4,
-    "lib/threadline/capture/trigger_sql.ex" => 1
+    "lib/threadline/capture/trigger_sql.ex" => 1,
+    # Reads the name the generator would write; it writes no SQL.
+    "lib/threadline/health/capture_setup.ex" => 1
   }
   @trigger_name_call_sites %{
     "lib/threadline/capture/trigger_sql.ex" => 1,
     "lib/threadline/capture/primary_key_sql.ex" => 1,
-    "lib/threadline/health/trigger_findings.ex" => 1
+    "lib/threadline/health/trigger_findings.ex" => 1,
+    "lib/threadline/health/capture_setup.ex" => 1
   }
 
   test "actor GUC and per-table function names match literal public values" do
