@@ -116,8 +116,15 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     # Without a command nothing replaces what records now, so nothing is removed.
     drops = if command, do: uncovered_drops(schema, table, entry), else: []
 
+    outcome =
+      cond do
+        is_nil(command) -> :kept
+        drops == [] -> :replaced
+        true -> :doubled
+      end
+
     %{
-      causes: [uncovered_cause(entry, command)],
+      causes: [uncovered_cause(entry, outcome)],
       pointers: [],
       steps: uncovered_preconditions(entry) ++ no_command,
       blocks: uncovered_blocks(entry, command, drops)
@@ -126,47 +133,56 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   defp uncovered(_schema, entry) do
     %{
-      causes: [uncovered_cause(entry, nil)],
+      causes: [uncovered_cause(entry, :doubled)],
       pointers: [pointer(:cover, entry.capture_via)],
       steps: [],
       blocks: []
     }
   end
 
-  # The canonical trigger on a table that reads Needs a fix or Covered is kept.
+  # What records beside or below the table and has to go once the command's own
+  # trigger is there. A partition's trigger of that same name is not one: the
+  # command takes it over, and PostgreSQL then refuses to drop it.
   defp uncovered_drops(schema, table, entry) do
     canonical = TriggerFindings.canonical_trigger_name(schema, table)
 
     removals(schema, table, entry.other_triggers, canonical) ++
-      Enum.flat_map(entry.captured_below, fn below ->
-        removals(below.schema, below.table, [below.trigger], canonical)
-      end)
+      for below <- entry.captured_below,
+          below.trigger != canonical,
+          drop <- removals(below.schema, below.table, [below.trigger], canonical),
+          do: drop
   end
 
-  defp uncovered_cause(%{captured_below: [_ | _]}, nil),
+  # `outcome` is what adding capture here would do to what already records:
+  # nothing is offered (:kept), the command takes it over (:replaced), or it
+  # records twice unless removed (:doubled).
+  defp uncovered_cause(%{captured_below: [_ | _]}, :kept),
     do: ["Partitions below have their own capture."]
 
-  defp uncovered_cause(%{captured_below: [_ | _]}, _command) do
+  defp uncovered_cause(%{captured_below: [_ | _]}, :replaced),
+    do: ["Partitions below have their own capture. Adding it here replaces theirs."]
+
+  defp uncovered_cause(%{captured_below: [_ | _]}, _outcome) do
     [
       "Partitions below have their own capture, " <>
         "so adding it here alone would record their changes twice."
     ]
   end
 
-  defp uncovered_cause(%{other_triggers: [_ | _]}, nil),
+  defp uncovered_cause(%{other_triggers: [_ | _]}, :kept),
     do: ["A trigger with another name records changes here."]
 
-  defp uncovered_cause(%{other_triggers: [_ | _]}, _command) do
+  defp uncovered_cause(%{other_triggers: [_ | _]}, _outcome) do
     [
       "A trigger with another name records changes here, " <>
         "so adding capture alone would record them twice."
     ]
   end
 
-  defp uncovered_cause(%{identifiable?: false}, _command),
+  defp uncovered_cause(%{identifiable?: false}, _outcome),
     do: ["No capture, and no primary key to identify rows."]
 
-  defp uncovered_cause(_entry, _command), do: ["No capture, so changes aren't recorded."]
+  defp uncovered_cause(_entry, _outcome), do: ["No capture, so changes aren't recorded."]
 
   defp uncovered_preconditions(%{identifiable?: false}), do: [add_key()]
   defp uncovered_preconditions(%{override_unneeded?: true}), do: [remove_override()]

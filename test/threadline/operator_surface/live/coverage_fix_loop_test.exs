@@ -231,6 +231,32 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    # Trigger names are cut at 63 bytes, so a long partitioned name and its
+    # partition's derive the same one.
+    test "above a partition whose trigger name is the same, the command alone migrates",
+         %{conn: conn, tmp: tmp} do
+      table = "account_membership_event_stream"
+      partition = table <> "_2026"
+      assert trigger(table) == trigger(partition)
+
+      partitioned!(table, partition)
+      query!(TriggerSQL.create_trigger("#{@schema}.#{partition}"))
+
+      view = open!(conn)
+
+      assert causes(view, table) == [
+               "Partitions below have their own capture. Adding it here replaces theirs."
+             ]
+
+      assert copy_values(view, table) == [command(table)]
+
+      apply_copied!(view, table, tmp)
+
+      insert = "INSERT INTO #{@schema}.#{table} (id, region) VALUES (1, 'eu')"
+      assert records_by(insert, partition) == 1
+      check_again!(view, table)
+    end
+
     # The copied lines go into a migration that every environment runs, and a
     # second trigger is often added by hand in one database only. Each test
     # copies here, changes the database into another environment, then migrates.
