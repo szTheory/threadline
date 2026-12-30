@@ -196,3 +196,12 @@ Not recorded (command), partitioned table not recorded (command), a `primary_key
 
 Coverage counts any enabled Threadline trigger as Covered, whatever events it fires on. So a trigger under an older name that fires only on insert, calls `threadline_capture_changes()` with its key and is switched off gets the `ENABLE` statement, and the table then reads Ready with updates and deletes unrecorded. Nothing is recorded less than before. A finding for a trigger that does not fire on all three would be the fix.
 
+## Verification
+
+Main checkout, no worktree, PostgreSQL 16.14 in compose project `threadline-272` on port 5433.
+
+- `mix verify.test`: 3983 tests and 32 properties, 2 failures, 3 excluded. One was real: the contract that pins naming call sites did not list `capture_setup.ex`; its two pins now do. The other was a temp directory name colliding with a leftover one in the planning-independence test. Both files then passed alone, 9 tests.
+- `mix verify.format`, `mix verify.credo`, `mix compile --warnings-as-errors`, `mix verify.compile_no_optional`: passed.
+- `mix verify.dialyzer`: 0 errors. `mix verify.example`: 202 tests, 0 failures.
+- `mix verify.example_browser operator-coverage-readiness.spec.ts operator-storybook.spec.ts`: 463 passed, 2 failed, 3 skipped. Both failures were one Coverage test on desktop and mobile whose fixture passed key columns, so the row rightly offered no command. With the fixture corrected the Coverage spec passed, 24 of 24. No screenshot baseline changed.
+
