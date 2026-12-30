@@ -68,7 +68,8 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     steps =
       Enum.uniq(Enum.flat_map(own, &precondition/1)) ++
         group_preconditions(entry.group, command) ++
-        no_command ++ choice(command, own) ++ listed(entry, own)
+        no_command ++
+        choice(command, own) ++ repeat_options(entry, command) ++ listed(entry, own)
 
     restart? = restart?(own ++ Enum.flat_map(entry.group, & &1.findings))
 
@@ -107,7 +108,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     %{
       causes: uncovered_causes(entry, outcome),
       pointers: [],
-      steps: uncovered_preconditions(entry) ++ no_command,
+      steps: uncovered_preconditions(entry) ++ no_command ++ repeat_options(entry, command),
       blocks: FixBlocks.uncovered(entry, command, index_statements(entry), drops)
     }
   end
@@ -266,6 +267,23 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
         findings,
         &match?(%{details: %{reason: :override_on_table_with_primary_key}}, &1)
       )
+
+  # The generator reads capture options from config. Ones typed on the command
+  # line are not known here, and only a table with its own function can have had
+  # them.
+  defp repeat_options(%{own_function?: true}, command) when is_binary(command) do
+    [
+      [
+        "Add ",
+        {:code, "--store-changed-from"},
+        " or ",
+        {:code, "--except-columns"},
+        " to the command if you used them before, so the same fields stay recorded."
+      ]
+    ]
+  end
+
+  defp repeat_options(_entry, _command), do: []
 
   # With no command to add a replacement, the operator picks what stays.
   defp choice(nil, findings) do

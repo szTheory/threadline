@@ -55,6 +55,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @at_the_end "Add this at the end of def up in that migration, apply it, " <>
                   "then select Check again. " <>
                   "Rolling it back does not restore removed triggers."
+    @repeat_flags "Add --store-changed-from or --except-columns to the command " <>
+                    "if you used them before, so the same fields stay recorded."
     @add_to_migration "Add this to a migration so every environment gets it, " <>
                         "apply it, then select Check again."
 
@@ -777,6 +779,24 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    # Capture options typed on the command line are not in config, so the
+    # command the row builds cannot carry them.
+    test "a table with its own capture function is told to repeat its options",
+         %{conn: conn} do
+      table!("orders")
+      qualified = "#{@schema}.orders"
+      query!(TriggerSQL.install_function_for_table(qualified, store_changed_from: true))
+      query!(TriggerSQL.create_trigger(qualified, :per_table))
+      query!("ALTER TABLE #{qualified} ADD COLUMN ref bigint NOT NULL DEFAULT 0")
+      query!("ALTER TABLE #{qualified} DROP CONSTRAINT orders_pkey")
+      query!("ALTER TABLE #{qualified} ADD PRIMARY KEY (id, ref)")
+
+      view = open!(conn)
+
+      assert copy_values(view, "orders") == [command("orders")]
+      assert steps(view, "orders") == [@repeat_flags]
+    end
+
     # One command generates capture for every table that uses the function, so
     # what it needs is what all of them need.
     describe "what the other tables sharing a function need" do
@@ -794,6 +814,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert records_per_write("orders") == 1
 
+        assert steps(view, "accounts") == [@repeat_flags]
+
         apply_copied!(view, "accounts", tmp)
 
         assert records_per_write("accounts") == 1
@@ -807,7 +829,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         view = open!(conn)
 
         assert steps(view, "accounts") == [
-                 "Fix #{@schema}.lines too before you run this. Its row says how."
+                 "Fix #{@schema}.lines too before you run this. Its row says how.",
+                 @repeat_flags
                ]
       end
 

@@ -311,15 +311,25 @@ defmodule Threadline.Health.TriggerCatalog do
 
   @doc """
   What the catalog says about each table of `schema`: its oid, whether it is a
-  partitioned table and whether it has a primary key.
+  partitioned table, whether it has a primary key and whether a trigger on it
+  calls a per-table capture function.
   """
   @spec table_facts(module(), String.t()) :: %{
-          String.t() => %{oid: integer(), partitioned?: boolean(), primary_key?: boolean()}
+          String.t() => %{
+            oid: integer(),
+            partitioned?: boolean(),
+            primary_key?: boolean(),
+            own_function?: boolean()
+          }
         }
   def table_facts(repo, schema) do
     sql = """
     SELECT c.relname, c.oid::bigint, c.relkind = 'p',
-           EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.oid AND i.indisprimary)
+           EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.oid AND i.indisprimary),
+           EXISTS (SELECT 1 FROM pg_trigger t
+                   JOIN pg_proc p ON p.oid = t.tgfoid
+                   WHERE t.tgrelid = c.oid AND NOT t.tgisinternal
+                     AND p.proname LIKE '#{@function_name_like}' ESCAPE '\\')
     FROM pg_class c
     JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = $1
@@ -328,8 +338,14 @@ defmodule Threadline.Health.TriggerCatalog do
 
     %{rows: rows} = SQL.query!(repo, sql, [schema])
 
-    Map.new(rows, fn [table, oid, partitioned?, primary_key?] ->
-      {table, %{oid: oid, partitioned?: partitioned?, primary_key?: primary_key?}}
+    Map.new(rows, fn [table, oid, partitioned?, primary_key?, own_function?] ->
+      {table,
+       %{
+         oid: oid,
+         partitioned?: partitioned?,
+         primary_key?: primary_key?,
+         own_function?: own_function?
+       }}
     end)
   end
 

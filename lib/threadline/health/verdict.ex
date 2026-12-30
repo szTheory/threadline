@@ -23,6 +23,7 @@ defmodule Threadline.Health.Verdict do
           capture_via: {String.t(), String.t()} | nil,
           captured_below: [%{schema: String.t(), table: String.t(), trigger: String.t()}],
           partitioned?: boolean(),
+          own_function?: boolean(),
           identifiable?: boolean(),
           override_unneeded?: boolean(),
           override_index:
@@ -112,8 +113,8 @@ defmodule Threadline.Health.Verdict do
   @doc false
   # Adds what the catalog says about each table to a built result. Pure, so
   # fixtures can use it. `facts` maps a table name to any of `:partitioned?`,
-  # `:identifiable?`, `:override_unneeded?` and `:override_index`, and `declared`
-  # maps
+  # `:own_function?`, `:identifiable?`, `:override_unneeded?` and
+  # `:override_index`, and `declared` maps
   # `{schema, table}` to the names of the triggers declared on it, for this
   # schema's tables and for those they share a capture function with.
   #
@@ -132,6 +133,7 @@ defmodule Threadline.Health.Verdict do
         known =
           Map.take(Map.get(facts, table, %{}), [
             :partitioned?,
+            :own_function?,
             :identifiable?,
             :override_unneeded?,
             :override_index
@@ -188,6 +190,7 @@ defmodule Threadline.Health.Verdict do
       {table,
        %{
          partitioned?: fact.partitioned?,
+         own_function?: fact.own_function?,
          identifiable?: identifiable?,
          override_unneeded?: fact.primary_key? and columns != nil,
          override_index:
@@ -237,6 +240,7 @@ defmodule Threadline.Health.Verdict do
       capture_via: nil,
       captured_below: [],
       partitioned?: false,
+      own_function?: false,
       identifiable?: true,
       override_unneeded?: false,
       override_index: nil,
