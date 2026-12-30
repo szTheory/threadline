@@ -312,7 +312,10 @@ test("Phase251 Coverage selected snapshot", async ({ page }) => {
 test("a disabled capture trigger reads Needs a fix on the page and the header", async ({ page }) => {
   await login(page);
   await withPhase251CoverageFixture(page, async ({ selected, sql }) => {
-    sql(`CREATE TRIGGER threadline_audit_invoices AFTER INSERT ON ${selected}.invoices FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger(); ALTER TABLE ${selected}.invoices DISABLE TRIGGER threadline_audit_invoices`);
+    // It calls Threadline's own capture function: a trigger that calls another
+    // one is fixed by hand, with nothing to copy. It passes no key columns, as
+    // releases before 0.11 did, so capture has to be generated again.
+    sql(`CREATE TRIGGER threadline_audit_invoices AFTER INSERT ON ${selected}.invoices FOR EACH ROW EXECUTE FUNCTION threadline.threadline_capture_changes(); ALTER TABLE ${selected}.invoices DISABLE TRIGGER threadline_audit_invoices`);
     await page.goto(`/audit/coverage?schema=${selected}`);
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
