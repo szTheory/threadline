@@ -39,6 +39,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Ecto.Adapters.SQL
     alias Threadline.Capture.{Naming, TriggerSQL}
+    alias Threadline.StorageSchema
     alias Threadline.Test.LegacyTriggerSQL
     alias Threadline.Test.MigrationHarness, as: Harness
 
@@ -620,6 +621,66 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    # One command generates capture for every table that uses the function, so
+    # what it needs is what all of them need.
+    describe "what the other tables sharing a function need" do
+      setup do
+        table!("accounts")
+        :ok
+      end
+
+      test "a hand-named trigger on one is dropped by the same migration",
+           %{conn: conn, tmp: tmp} do
+        table!("orders")
+        shared_capture!("accounts", "orders")
+
+        view = open!(conn)
+
+        assert records_per_write("orders") == 1
+
+        apply_copied!(view, "accounts", tmp)
+
+        assert records_per_write("accounts") == 1
+        assert records_per_write("orders") == 1
+      end
+
+      test "a table with no key is named before the command is run", %{conn: conn} do
+        query!("CREATE TABLE #{@schema}.lines (a int NOT NULL)")
+        shared_capture!("accounts", "lines")
+
+        view = open!(conn)
+
+        assert steps(view, "accounts") == [
+                 "Fix #{@schema}.lines too before you run this. Its row says how."
+               ]
+      end
+
+      test "no command while one would record its parent's writes twice",
+           %{conn: conn, tmp: tmp} do
+        partitioned!("events", "events_eu")
+        query!(TriggerSQL.create_trigger("#{@schema}.events"))
+        shared_capture!("accounts", "events_eu")
+
+        view = open!(conn)
+
+        assert copy_values(view, "accounts") == []
+
+        assert steps(view, "accounts") == [
+                 "No command is shown yet: fix #{@schema}.events_eu first. " <>
+                   "Its row says how."
+               ]
+
+        assert block_labels(view, "events_eu") == ["Migration code"]
+
+        apply_copied!(view, "events_eu", tmp)
+
+        insert = "INSERT INTO #{@schema}.events (id, region) VALUES (1, 'eu')"
+        assert records_by(insert, "events_eu") == 1
+
+        check_again!(view, "accounts")
+      end
+    end
+
     describe "a table that isn't recorded yet" do
       test "the copied command adds capture", %{conn: conn, tmp: tmp} do
         table!("orders")
@@ -965,6 +1026,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       query!(
         "CREATE TRIGGER #{name} AFTER INSERT OR UPDATE OR DELETE ON #{@schema}.#{table} " <>
           "FOR EACH ROW EXECUTE FUNCTION #{@global_function}()"
+      )
+    end
+
+    # `owner` records through its own capture function, and a hand-named trigger
+    # on `sharer` calls the same one.
+    defp shared_capture!(owner, sharer) do
+      qualified = "#{@schema}.#{owner}"
+      query!(TriggerSQL.install_function_for_table(qualified, store_changed_from: true))
+      query!(TriggerSQL.create_trigger(qualified, :per_table))
+
+      function = StorageSchema.function(Naming.function_name(qualified))
+
+      query!(
+        "CREATE TRIGGER audit_copy AFTER INSERT OR UPDATE OR DELETE " <>
+          "ON #{@schema}.#{sharer} FOR EACH ROW EXECUTE FUNCTION #{function}()"
       )
     end
 

@@ -49,6 +49,13 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     :override_on_table_with_primary_key
   ]
 
+  # A migration that generates capture for a table with one of these stops.
+  @blocking_reasons [
+    :override_without_qualifying_index,
+    :no_primary_key,
+    :override_on_table_with_primary_key
+  ]
+
   @run_sql "Run this on the database, then select Check again."
   @add_to_migration "Add this to a migration so every environment gets it, " <>
                       "apply it, then select Check again."
@@ -73,18 +80,24 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
     own = Enum.sort_by(own, &{&1.severity != :error, rank(&1.code)})
 
-    {command, no_command} = command(schema, table, own)
-    drops = other_drops(schema, table, entry.other_triggers, command, own)
+    {command, no_command} = command(schema, table, own, entry.group)
+
+    drops =
+      other_drops(schema, table, entry.other_triggers, command, own) ++
+        group_drops(entry.group, command)
 
     steps =
       Enum.uniq(Enum.flat_map(own, &precondition/1)) ++
+        group_preconditions(entry.group, command) ++
         no_command ++ choice(command, own) ++ listed(entry, own)
+
+    restart? = restart?(own ++ Enum.flat_map(entry.group, & &1.findings))
 
     %{
       causes: own |> Enum.map(&cause/1) |> Enum.uniq(),
       pointers: pointers(entry.inherited_from, own, others),
       steps: steps,
-      blocks: blocks(schema, own, command, drops)
+      blocks: blocks(schema, own, command, drops, restart?)
     }
   end
 
@@ -184,6 +197,38 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   end
 
   defp duplicate(findings), do: Enum.find(findings, &(&1.code == :duplicate_capture_trigger))
+
+  # The command generates capture for every table in the group, so each one's
+  # other triggers are removed by the same migration.
+  defp group_drops(_members, nil), do: []
+
+  defp group_drops(members, _command) do
+    Enum.flat_map(members, fn member ->
+      kept = TriggerFindings.canonical_trigger_name(member.schema, member.table)
+
+      removals(member.schema, member.table, member.other_triggers, kept)
+    end)
+  end
+
+  defp group_preconditions(_members, nil), do: []
+
+  defp group_preconditions(members, _command) do
+    for member <- members, Enum.any?(member.findings, &blocks_migration?/1) do
+      ["Fix #{member.schema}.#{member.table} too before you run this. Its row says how."]
+    end
+  end
+
+  defp blocks_migration?(%{code: :pk_drift, details: %{reason: reason}}),
+    do: reason in @blocking_reasons
+
+  defp blocks_migration?(_finding), do: false
+
+  defp restart?(findings),
+    do:
+      Enum.any?(
+        findings,
+        &match?(%{details: %{reason: :override_on_table_with_primary_key}}, &1)
+      )
 
   # With no command to add a replacement, the operator picks what stays.
   defp choice(nil, findings) do
@@ -361,9 +406,36 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   end
 
   # The one command that covers every finding needing capture generated again,
-  # or the sentence saying why none is shown.
-  defp command(schema, table, findings) do
-    case command_tables(schema, table, findings) do
+  # or the sentence saying why none is shown. Generating capture for a partition
+  # that already gets it from above would record its writes twice.
+  defp command(schema, table, findings, members) do
+    doubled = Enum.find(members, fn member -> Enum.any?(member.findings, &inherited?/1) end)
+
+    cond do
+      Enum.any?(findings, &inherited?/1) ->
+        {nil, []}
+
+      doubled ->
+        {nil,
+         [
+           [
+             "No command is shown yet: fix #{doubled.schema}.#{doubled.table} first. " <>
+               "Its row says how."
+           ]
+         ]}
+
+      true ->
+        generate(command_tables(schema, table, findings, members), findings)
+    end
+  end
+
+  defp inherited?(%{code: :duplicate_capture_trigger, details: details}),
+    do: is_map_key(details, :inherited)
+
+  defp inherited?(_finding), do: false
+
+  defp generate(tables, findings) do
+    case tables do
       [] ->
         {nil, []}
 
@@ -378,26 +450,13 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   end
 
   # A shared function is only fixed by regenerating every table that uses it.
-  defp command_tables(schema, table, findings) do
-    shared =
-      for %{code: :shared_capture_function, details: %{tables: tables}} <- findings,
-          name <- tables,
-          do: split(name)
-
-    cond do
-      shared != [] -> Enum.uniq(shared)
-      Enum.any?(findings, &regenerates?/1) -> [{schema, table}]
-      true -> []
-    end
+  defp command_tables(schema, table, findings, []) do
+    if Enum.any?(findings, &regenerates?/1), do: [{schema, table}], else: []
   end
 
-  # A name holding a dot splits wrongly and then fails the command's name rule,
-  # which is the right answer for it.
-  defp split(qualified) do
-    case String.split(qualified, ".", parts: 2) do
-      [schema, table] -> {schema, table}
-      [name] -> {name, name}
-    end
+  defp command_tables(schema, table, _findings, members) do
+    [{schema, table} | Enum.map(members, &{&1.schema, &1.table})]
+    |> Enum.sort_by(fn {s, t} -> "#{s}.#{t}" end)
   end
 
   defp regenerates?(%{code: :pk_drift, details: %{reason: reason}}),
@@ -441,7 +500,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   # At most one SQL block and one command. When dropping triggers needs capture
   # generated in the same migration, the two are numbered steps.
-  defp blocks(schema, findings, command, drops) do
+  defp blocks(schema, findings, command, drops, restart?) do
     numbered? =
       is_binary(command) and (drops != [] or Enum.any?(findings, &missing_canonical?/1))
 
@@ -451,7 +510,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     fix =
       if numbered?,
         do: numbered_blocks(command, statements),
-        else: sql_blocks(statements, findings) ++ command_blocks(command, findings)
+        else: sql_blocks(statements, findings) ++ command_blocks(command, restart?)
 
     fix ++ check_blocks(schema, findings)
   end
@@ -576,15 +635,9 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   defp keep_off(%{details: %{inherited: _}}), do: ["Don't add capture to this partition again."]
   defp keep_off(_finding), do: []
 
-  defp command_blocks(nil, _findings), do: []
+  defp command_blocks(nil, _restart?), do: []
 
-  defp command_blocks(command, findings) do
-    restart? =
-      Enum.any?(
-        findings,
-        &match?(%{details: %{reason: :override_on_table_with_primary_key}}, &1)
-      )
-
+  defp command_blocks(command, restart?) do
     follow_up = if restart?, do: @apply_and_restart, else: @apply_migration
 
     [command_block(command, [follow_up], nil)]

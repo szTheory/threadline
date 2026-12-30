@@ -26,7 +26,16 @@ defmodule Threadline.Health.Verdict do
           identifiable?: boolean(),
           override_unneeded?: boolean(),
           other_triggers: [String.t()],
-          expected_gap?: boolean()
+          expected_gap?: boolean(),
+          group: [member()]
+        }
+
+  @typedoc "Another table that uses the same capture function."
+  @type member :: %{
+          schema: String.t(),
+          table: String.t(),
+          findings: [Finding.t()],
+          other_triggers: [String.t()]
         }
 
   @type t :: %__MODULE__{
@@ -81,7 +90,9 @@ defmodule Threadline.Health.Verdict do
       |> Enum.map(fn {coverage_status, table} ->
         key = {schema, table}
         own = Map.get(by_table, key, []) ++ Map.get(from_partitions, key, [])
-        entry(table, coverage_status, own, inherited(Map.get(ancestors, table, []), by_table))
+        inherited = inherited(Map.get(ancestors, table, []), by_table)
+
+        %{entry(table, coverage_status, own, inherited) | group: group(key, by_table)}
       end)
       |> Enum.sort_by(& &1.table)
 
@@ -98,7 +109,8 @@ defmodule Threadline.Health.Verdict do
   # Adds what the catalog says about each table to a built result. Pure, so
   # fixtures can use it. `facts` maps a table name to any of `:partitioned?`,
   # `:identifiable?` and `:override_unneeded?`, and `declared` maps
-  # `{schema, table}` to the names of the triggers declared on it.
+  # `{schema, table}` to the names of the triggers declared on it, for this
+  # schema's tables and for those they share a capture function with.
   #
   # It also says where a Not covered table of a partitioned tree gets capture. A
   # table above covers its partitions (`capture_via`, the topmost one that is
@@ -123,6 +135,7 @@ defmodule Threadline.Health.Verdict do
         |> Map.merge(known)
         |> Map.put(:expected_gap?, table in gaps)
         |> Map.put(:other_triggers, other_triggers(key, Map.get(declared, key, [])))
+        |> Map.update!(:group, &place_members(&1, declared))
         |> place_capture(Map.get(ancestors, table, []), Map.get(declared_below, key, []), gaps)
       end)
 
@@ -137,6 +150,14 @@ defmodule Threadline.Health.Verdict do
   end
 
   defp place_capture(entry, _ancestors, _below, _gaps), do: entry
+
+  defp place_members(members, declared) do
+    Enum.map(members, fn member ->
+      key = {member.schema, member.table}
+
+      %{member | other_triggers: other_triggers(key, Map.get(declared, key, []))}
+    end)
+  end
 
   defp other_triggers(_key, []), do: []
 
@@ -197,8 +218,30 @@ defmodule Threadline.Health.Verdict do
       identifiable?: true,
       override_unneeded?: false,
       other_triggers: [],
-      expected_gap?: false
+      expected_gap?: false,
+      group: []
     }
+  end
+
+  # A table name holding a dot splits wrongly, and the command then refuses it.
+  defp group({schema, table} = key, by_table) do
+    for %{code: :shared_capture_function, details: %{tables: names}} <-
+          Map.get(by_table, key, []),
+        name <- names,
+        name != "#{schema}.#{table}" do
+      [member_schema, member_table] =
+        case String.split(name, ".", parts: 2) do
+          [_, _] = parts -> parts
+          [only] -> [only, only]
+        end
+
+      %{
+        schema: member_schema,
+        table: member_table,
+        findings: Map.get(by_table, {member_schema, member_table}, []),
+        other_triggers: []
+      }
+    end
   end
 
   # The ancestors' error findings, and the nearest ancestor that has one.
