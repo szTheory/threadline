@@ -50,15 +50,24 @@ defmodule Threadline.OperatorSurface.Coverage.RemediationTest do
       assert code =~ ~s(tgname = 'threadline_audit_events'\n)
     end
 
-    test "keeps the drops when the table's own name gets no command" do
-      fix = fix("public", "odd-name", captured_below: @below)
+    test "offers no removal when the table's own name gets no command" do
+      for facts <- [
+            [other_triggers: ["audit_us"]],
+            [captured_below: Enum.take(@below, 1)]
+          ] do
+        fix = fix("public", "order-items", facts)
 
-      assert [%{kind: :migration, step: nil, value: sql}] = fix.blocks
+        assert fix.blocks == []
 
-      assert sql =~
-               ~s(DROP TRIGGER IF EXISTS "threadline_audit_events_eu" ON "public"."events_eu";)
+        assert text(fix.steps) == [
+                 "No command is shown because this name isn't safe to paste into a shell. " <>
+                   "Keep the current capture: removing it stops recording."
+               ]
+      end
+    end
 
-      assert text(fix.steps) == [@unsafe_note]
+    test "with nothing recording and no command, says to write a migration" do
+      assert text(fix("public", "order-items").steps) == [@unsafe_note]
     end
   end
 

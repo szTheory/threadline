@@ -424,6 +424,25 @@ defmodule Threadline.Health.TriggerFindingsTest do
              ]
     end
 
+    test "a duplicate without the canonical trigger carries no statements" do
+      run!("CREATE TABLE hlth_find_state.orders (id bigserial PRIMARY KEY)")
+      extra!("audit_copy_a", "orders")
+      extra!("audit_copy_b", "orders")
+
+      assert [%{details: details, message: message}] = findings("orders")
+
+      # Removing both alone would stop recording, so SQL alone repairs nothing.
+      refute Map.has_key?(details, :statements)
+
+      assert String.ends_with?(
+               message,
+               "Fix: mix threadline.gen.triggers --tables hlth_find_state.orders, add " <>
+                 ~s(DROP TRIGGER IF EXISTS "audit_copy_a" ON "hlth_find_state"."orders"; ) <>
+                 ~s(DROP TRIGGER IF EXISTS "audit_copy_b" ON "hlth_find_state"."orders"; ) <>
+                 "to the end of def up in the migration it writes, then mix ecto.migrate."
+             )
+    end
+
     test "a doubled partition turns a switched-off copy on before the DROP" do
       run!(
         "CREATE TABLE hlth_find_state.events (id bigint NOT NULL, region text NOT NULL, " <>
@@ -602,9 +621,8 @@ defmodule Threadline.Health.TriggerFindingsTest do
 
       assert String.ends_with?(
                message("odd-dup", :duplicate_capture_trigger),
-               ~s(Fix: DROP TRIGGER IF EXISTS "audit_copy_a" ON "hlth_find_state"."odd-dup"; ) <>
-                 ~s(DROP TRIGGER IF EXISTS "audit_copy_b" ON "hlth_find_state"."odd-dup"; then ) <>
-                 "regenerate capture for this table to confirm the canonical trigger."
+               "Fix: keep one of these triggers and remove the others in your own " <>
+                 "migration; removing all of them stops recording."
              )
 
       # One unsafe name in a shared group withholds the command from every table.

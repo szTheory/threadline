@@ -923,8 +923,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert text_in(row, ".tl-coverage-step") ==
                  "No command is shown: mix threadline.gen.triggers refuses a table named " <>
-                   "like a Threadline table. Rename it, or list it in " <>
-                   "expected_uncovered_tables and restart your app."
+                   "like a Threadline table. Rename the table to regenerate its capture."
 
         assert copies(row) == []
       end

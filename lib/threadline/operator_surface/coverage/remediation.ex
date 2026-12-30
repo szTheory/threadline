@@ -52,8 +52,6 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   @run_sql "Run this on the database, then select Check again."
   @add_to_migration "Add this to a migration so every environment gets it, " <>
                       "apply it, then select Check again."
-  @add_with_capture "Add this to a migration that also adds capture, " <>
-                      "apply it, then select Check again."
   @add_the_code "Add the code from step 2 to the migration this writes."
   @index_wait "Writes to this table wait while the index builds."
   @apply_migration "Apply the migration, then select Check again."
@@ -78,10 +76,14 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     {command, no_command} = command(schema, table, own)
     drops = other_drops(schema, table, entry.other_triggers, command, own)
 
+    steps =
+      Enum.uniq(Enum.flat_map(own, &precondition/1)) ++
+        no_command ++ choice(command, own) ++ listed(entry, own)
+
     %{
       causes: own |> Enum.map(&cause/1) |> Enum.uniq(),
       pointers: pointers(entry.inherited_from, own, others),
-      steps: Enum.uniq(Enum.flat_map(own, &precondition/1)) ++ no_command ++ listed(entry, own),
+      steps: steps,
       blocks: blocks(schema, own, command, drops)
     }
   end
@@ -89,22 +91,20 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   # Nothing records a Not covered table under the name Threadline looks for. A
   # partition of an uncaptured parent gets its capture there.
   defp uncovered(schema, %{capture_via: nil, table: table} = entry) do
+    recording? = entry.other_triggers != [] or entry.captured_below != []
+    context = if recording?, do: :keep, else: :add
+
     {command, no_command} =
       case FixCommand.command([{schema, table}]) do
-        {:error, reason} -> {nil, [no_command(reason)]}
+        {:error, reason} -> {nil, [no_command(reason, context)]}
         command -> {command, []}
       end
 
-    canonical = TriggerFindings.canonical_trigger_name(schema, table)
-
-    drops =
-      removals(schema, table, entry.other_triggers, canonical) ++
-        Enum.flat_map(entry.captured_below, fn below ->
-          removals(below.schema, below.table, [below.trigger], canonical)
-        end)
+    # Without a command nothing replaces what records now, so nothing is removed.
+    drops = if command, do: uncovered_drops(schema, table, entry), else: []
 
     %{
-      causes: [uncovered_cause(entry)],
+      causes: [uncovered_cause(entry, command)],
       pointers: [],
       steps: uncovered_preconditions(entry) ++ no_command,
       blocks: uncovered_blocks(entry, command, drops)
@@ -113,40 +113,53 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   defp uncovered(_schema, entry) do
     %{
-      causes: [uncovered_cause(entry)],
+      causes: [uncovered_cause(entry, nil)],
       pointers: [pointer(:cover, entry.capture_via)],
       steps: [],
       blocks: []
     }
   end
 
-  defp uncovered_cause(%{captured_below: [_ | _]}) do
+  # The canonical trigger on a table that reads Needs a fix or Covered is kept.
+  defp uncovered_drops(schema, table, entry) do
+    canonical = TriggerFindings.canonical_trigger_name(schema, table)
+
+    removals(schema, table, entry.other_triggers, canonical) ++
+      Enum.flat_map(entry.captured_below, fn below ->
+        removals(below.schema, below.table, [below.trigger], canonical)
+      end)
+  end
+
+  defp uncovered_cause(%{captured_below: [_ | _]}, nil),
+    do: ["Partitions below have their own capture."]
+
+  defp uncovered_cause(%{captured_below: [_ | _]}, _command) do
     [
       "Partitions below have their own capture, " <>
         "so adding it here alone would record their changes twice."
     ]
   end
 
-  defp uncovered_cause(%{other_triggers: [_ | _]}) do
+  defp uncovered_cause(%{other_triggers: [_ | _]}, nil),
+    do: ["A trigger with another name records changes here."]
+
+  defp uncovered_cause(%{other_triggers: [_ | _]}, _command) do
     [
       "A trigger with another name records changes here, " <>
         "so adding capture alone would record them twice."
     ]
   end
 
-  defp uncovered_cause(%{identifiable?: false}),
+  defp uncovered_cause(%{identifiable?: false}, _command),
     do: ["No capture, and no primary key to identify rows."]
 
-  defp uncovered_cause(_entry), do: ["No capture, so changes aren't recorded."]
+  defp uncovered_cause(_entry, _command), do: ["No capture, so changes aren't recorded."]
 
   defp uncovered_preconditions(%{identifiable?: false}), do: [add_key()]
   defp uncovered_preconditions(%{override_unneeded?: true}), do: [remove_override()]
   defp uncovered_preconditions(_entry), do: []
 
   defp uncovered_blocks(_entry, nil, []), do: []
-
-  defp uncovered_blocks(_entry, nil, drops),
-    do: [migration_block(drops, [@add_with_capture], nil)]
 
   defp uncovered_blocks(entry, command, []) do
     follow_up = if entry.override_unneeded?, do: @apply_and_restart, else: @apply_migration
@@ -157,17 +170,46 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   defp uncovered_blocks(_entry, command, drops), do: numbered_blocks(command, drops)
 
   # Triggers under another name keep recording beside the one a command adds.
-  # A duplicate finding already drops them.
-  defp other_drops(schema, table, names, command, findings) do
-    if command && not Enum.any?(findings, &(&1.code == :duplicate_capture_trigger)),
-      do: removals(schema, table, names, TriggerFindings.canonical_trigger_name(schema, table)),
-      else: []
+  # A duplicate finding with statements already removes them.
+  defp other_drops(_schema, _table, _names, nil, _findings), do: []
+
+  defp other_drops(schema, table, names, _command, findings) do
+    canonical = TriggerFindings.canonical_trigger_name(schema, table)
+
+    case duplicate(findings) do
+      nil -> removals(schema, table, names, canonical)
+      %{details: %{statements: _}} -> []
+      %{details: %{extra: extra}} -> removals(schema, table, extra, canonical)
+    end
+  end
+
+  defp duplicate(findings), do: Enum.find(findings, &(&1.code == :duplicate_capture_trigger))
+
+  # With no command to add a replacement, the operator picks what stays.
+  defp choice(nil, findings) do
+    case duplicate(findings) do
+      %{details: details} when not is_map_key(details, :statements) ->
+        [
+          [
+            "Keep one of #{both(details.triggers)} and remove the others in your own " <>
+              "migration. Removing all of them stops recording."
+          ]
+        ]
+
+      _finding ->
+        []
+    end
+  end
+
+  defp choice(_command, _findings), do: []
+
+  defp both(names) do
+    {last, rest} = List.pop_at(names, -1)
+
+    "#{list(rest)} and #{last}"
   end
 
   # `names` removed in a migration that leaves the trigger `kept` recording.
-  defp removals(schema, table, names, nil),
-    do: Enum.map(names, &FixSQL.drop(schema, table, &1))
-
   defp removals(schema, table, names, kept),
     do: Enum.map(names, &FixSQL.drop_beside(schema, table, &1, kept))
 
@@ -326,8 +368,10 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
         {nil, []}
 
       tables ->
+        context = if duplicate(findings), do: :duplicate, else: :regenerate
+
         case FixCommand.command(tables) do
-          {:error, reason} -> {nil, [no_command(reason)]}
+          {:error, reason} -> {nil, [no_command(reason, context)]}
           command -> {command, []}
         end
     end
@@ -368,32 +412,41 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   defp missing_canonical?(_finding), do: false
 
-  defp no_command(:unsafe_name) do
-    [
-      "No command is shown because this name isn't safe to paste into a shell. " <>
-        "Add capture with your own migration."
-    ]
+  # Why there is no command, and what to do. `context` is what the table has
+  # now: nothing (:add), capture that would be lost (:keep), a fault to repair
+  # (:regenerate) or several triggers (:duplicate).
+  @keep "Keep the current capture: removing it stops recording."
+  @unsafe "No command is shown because this name isn't safe to paste into a shell."
+  @refused " refuses a table named like a Threadline table."
+
+  defp no_command(:unsafe_name, :keep), do: ["#{@unsafe} #{@keep}"]
+  defp no_command(:unsafe_name, :duplicate), do: [@unsafe]
+  defp no_command(:unsafe_name, _context), do: ["#{@unsafe} Add capture with your own migration."]
+
+  defp no_command(:threadline_name, context) do
+    ["No command is shown: ", {:code, "mix threadline.gen.triggers"}, @refused] ++
+      instead(context)
   end
 
-  defp no_command(:threadline_name) do
-    [
-      "No command is shown: ",
-      {:code, "mix threadline.gen.triggers"},
-      " refuses a table named like a Threadline table. Rename it, or list it in ",
+  defp instead(:add),
+    do: [
+      " Rename it, or list it in ",
       {:code, "expected_uncovered_tables"},
       " and restart your app."
     ]
-  end
+
+  defp instead(:keep), do: [" #{@keep}"]
+  defp instead(:regenerate), do: [" Rename the table to regenerate its capture."]
+  defp instead(:duplicate), do: []
 
   # At most one SQL block and one command. When dropping triggers needs capture
   # generated in the same migration, the two are numbered steps.
   defp blocks(schema, findings, command, drops) do
-    duplicate? = Enum.any?(findings, &(&1.code == :duplicate_capture_trigger))
-
     numbered? =
       is_binary(command) and (drops != [] or Enum.any?(findings, &missing_canonical?/1))
 
-    statements = statements(findings, drops, numbered? or duplicate?)
+    statements =
+      statements(findings, drops, command, numbered? or Enum.any?(findings, &removes?/1))
 
     fix =
       if numbered?,
@@ -416,36 +469,50 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     ]
   end
 
-  # A trigger that is about to be dropped is not turned on first. What goes into
-  # a migration has to run where the trigger to turn on does not exist.
-  defp statements(findings, drops, migration?) do
-    removed = removed_names(findings, drops)
+  # What goes into a migration has to run where the trigger to turn on does not
+  # exist.
+  defp statements(findings, drops, command, migration?) do
+    off = left_off(findings, drops, command)
 
     findings
-    |> Enum.reject(&dropped?(&1, removed))
+    |> Enum.reject(&(&1.code == :capture_trigger_disabled and &1.details.trigger in off))
     |> Enum.flat_map(&finding_statements(&1, migration?))
     |> Enum.concat(drops)
     |> Enum.uniq()
   end
 
-  defp removed_names(findings, drops) do
-    Enum.flat_map(findings, fn
-      %{code: :duplicate_capture_trigger, details: %{extra: extra}} ->
+  # The switched-off triggers that stay off: those about to be removed. Where no
+  # command replaces several triggers, one of them is turned on, and only when
+  # none of them records.
+  defp left_off(findings, drops, command) do
+    disabled =
+      for %{code: :capture_trigger_disabled} = finding <- findings, do: finding.details.trigger
+
+    case duplicate(findings) do
+      nil ->
+        removed_by(drops, findings)
+
+      %{details: %{extra: extra} = details}
+      when is_map_key(details, :statements) or is_binary(command) ->
         extra
 
-      %{code: :capture_trigger_disabled, details: %{trigger: trigger}} = finding ->
-        statement = FixSQL.drop(finding.schema, finding.table, trigger)
-        if Enum.any?(drops, &String.contains?(&1, statement)), do: [trigger], else: []
-
-      _finding ->
-        []
-    end)
+      %{details: %{triggers: [_first | rest] = triggers}} ->
+        if Enum.all?(triggers, &(&1 in disabled)), do: rest, else: disabled
+    end
   end
 
-  defp dropped?(%{code: :capture_trigger_disabled, details: details}, removed),
-    do: details.trigger in removed
+  defp removed_by(drops, findings) do
+    for %{code: :capture_trigger_disabled, details: %{trigger: trigger}} = finding <- findings,
+        statement = FixSQL.drop(finding.schema, finding.table, trigger),
+        Enum.any?(drops, &String.contains?(&1, statement)),
+        do: trigger
+  end
 
-  defp dropped?(_finding, _removed), do: false
+  # A finding whose own statements remove a trigger.
+  defp removes?(%{code: :duplicate_capture_trigger, details: details}),
+    do: is_map_key(details, :statements)
+
+  defp removes?(_finding), do: false
 
   defp finding_statements(%{code: :capture_trigger_disabled, details: details} = finding, true) do
     [
@@ -466,7 +533,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   # Extra triggers are removed in every environment, so through a migration.
   # Anything else is put right on this database.
   defp sql_blocks(statements, findings) do
-    if Enum.any?(findings, &(&1.code == :duplicate_capture_trigger)),
+    if Enum.any?(findings, &removes?/1),
       do: [migration_block(statements, sql_follow_up(findings), nil)],
       else: [block(:sql, statements, statements, sql_follow_up(findings), nil)]
   end
@@ -485,13 +552,10 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   end
 
   defp sql_follow_up(findings) do
-    duplicate = Enum.find(findings, &(&1.code == :duplicate_capture_trigger))
+    duplicate = Enum.find(findings, &removes?/1)
     index? = Enum.any?(findings, &index?/1)
 
     cond do
-      duplicate && missing_canonical?(duplicate) ->
-        [@add_with_capture]
-
       duplicate ->
         [Enum.join(wait(index?) ++ [@add_to_migration] ++ keep_off(duplicate), " ")]
 

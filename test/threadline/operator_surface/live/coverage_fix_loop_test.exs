@@ -319,6 +319,109 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    # `gen.triggers` refuses these names, so nothing on the row can put capture
+    # back. Each test runs whatever the row offers before judging it.
+    describe "where no command can add capture" do
+      test "a table named like a Threadline table keeps its only trigger",
+           %{conn: conn, tmp: tmp} do
+        table!("audit_actions")
+        extra_trigger!("billing_audit", "audit_actions")
+
+        view = open!(conn)
+
+        assert run_offered!(view, "audit_actions", tmp) == []
+        assert records_per_write("audit_actions") == 1
+
+        assert causes(view, "audit_actions") == [
+                 "A trigger with another name records changes here."
+               ]
+
+        assert steps(view, "audit_actions") == [
+                 "No command is shown: mix threadline.gen.triggers refuses a table named " <>
+                   "like a Threadline table. Keep the current capture: " <>
+                   "removing it stops recording."
+               ]
+      end
+
+      test "two triggers on a name a shell would misread are both left alone",
+           %{conn: conn, tmp: tmp} do
+        odd_table!(["audit_a", "audit_b"])
+
+        view = open!(conn)
+
+        assert run_offered!(view, "order-items", tmp) == []
+        assert odd_records() == 2
+
+        assert steps(view, "order-items") == [
+                 "No command is shown because this name isn't safe to paste into a shell.",
+                 "Keep one of audit_a and audit_b and remove the others in your own " <>
+                   "migration. Removing all of them stops recording."
+               ]
+      end
+
+      test "a switched-off trigger beside a working one is not turned on",
+           %{conn: conn, tmp: tmp} do
+        odd_table!(["audit_a", "audit_b"])
+        query!(~s|ALTER TABLE #{@schema}."order-items" DISABLE TRIGGER audit_a|)
+
+        view = open!(conn)
+
+        assert run_offered!(view, "order-items", tmp) == []
+        assert odd_records() == 1
+      end
+
+      test "with every trigger switched off, only one is turned on",
+           %{conn: conn, tmp: tmp} do
+        odd_table!(["audit_a", "audit_b"])
+        query!(~s|ALTER TABLE #{@schema}."order-items" DISABLE TRIGGER ALL|)
+
+        view = open!(conn)
+
+        assert [%{value: statement}] = run_offered!(view, "order-items", tmp)
+
+        assert statement ==
+                 ~s|ALTER TABLE "#{@schema}"."order-items" ENABLE TRIGGER "audit_a";|
+
+        assert odd_records() == 1
+      end
+
+      test "partitions keep their capture under a parent with no command",
+           %{conn: conn, tmp: tmp} do
+        query!(
+          ~s|CREATE TABLE #{@schema}."events-log" (id bigint NOT NULL, region text NOT NULL, | <>
+            "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+        )
+
+        query!(
+          ~s|CREATE TABLE #{@schema}.events_eu PARTITION OF #{@schema}."events-log" | <>
+            "FOR VALUES IN ('eu')"
+        )
+
+        query!(TriggerSQL.create_trigger("#{@schema}.events_eu"))
+
+        view = open!(conn)
+
+        assert run_offered!(view, "events-log", tmp) == []
+
+        assert causes(view, "events-log") == ["Partitions below have their own capture."]
+
+        insert = ~s|INSERT INTO #{@schema}."events-log" (id, region) VALUES (1, 'eu')|
+        assert records_by(insert, "events_eu") == 1
+      end
+
+      test "Threadline's own trigger stays and the extra one is removed",
+           %{conn: conn, tmp: tmp} do
+        healthy_table!("audit_actions")
+        extra_trigger!("billing_audit", "audit_actions")
+
+        view = open!(conn)
+
+        apply_copied!(view, "audit_actions", tmp)
+
+        assert records_per_write("audit_actions") == 1
+      end
+    end
+
     describe "a capture key that no longer matches" do
       test "a changed primary key", %{conn: conn, tmp: tmp} do
         drifted_table!("orders")
@@ -668,6 +771,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert blocks != [], "#{table} offers nothing to copy"
       apply_blocks!(blocks, tmp)
     end
+
+    defp run_offered!(view, table, tmp) do
+      offered = blocks(view, table)
+      if offered != [], do: apply_blocks!(offered, tmp)
+      offered
+    end
+
+    # A table whose name no command or trigger name can be derived from.
+    defp odd_table!(triggers) do
+      query!(~s|CREATE TABLE #{@schema}."order-items" (id bigserial PRIMARY KEY)|)
+      Enum.each(triggers, &extra_trigger!(&1, ~s|"order-items"|))
+    end
+
+    defp odd_records,
+      do: records_by(~s|INSERT INTO #{@schema}."order-items" DEFAULT VALUES|, "order-items")
 
     defp apply_blocks!(blocks, tmp) do
       {commands, rest} = Enum.split_with(blocks, &String.starts_with?(&1.value, @generate))

@@ -216,6 +216,14 @@ defmodule Threadline.Health.TriggerFindings do
     names = group |> Enum.map(& &1.trigger) |> Enum.sort()
     canonical = canonical_trigger_name(schema, table)
     extra = Enum.reject(names, &(&1 == canonical))
+    details = %{triggers: names, canonical: canonical, extra: extra}
+
+    # Without Threadline's own trigger every name is an extra one, and SQL that
+    # removed them all would stop recording. So there are no statements.
+    details =
+      if canonical in names,
+        do: Map.put(details, :statements, removals(schema, table, extra, canonical)),
+        else: details
 
     [
       %Finding{
@@ -223,13 +231,8 @@ defmodule Threadline.Health.TriggerFindings do
         severity: :error,
         schema: schema,
         table: table,
-        message: duplicate_message(schema, table, names, extra),
-        details: %{
-          triggers: names,
-          canonical: canonical,
-          extra: extra,
-          statements: removals(schema, table, extra, canonical)
-        }
+        message: duplicate_message(schema, table, details),
+        details: details
       }
     ]
   end
@@ -243,16 +246,29 @@ defmodule Threadline.Health.TriggerFindings do
   end
 
   # The `extra` triggers removed in a migration that leaves `kept` in place.
-  defp removals(schema, table, extra, nil),
-    do: Enum.map(extra, &FixSQL.drop(schema, table, &1))
-
   defp removals(schema, table, extra, kept),
     do: Enum.map(extra, &FixSQL.drop_beside(schema, table, &1, kept))
 
-  defp duplicate_message(schema, table, names, extra) do
+  defp duplicate_message(schema, table, %{triggers: names} = details) do
     "#{schema}.#{table}: #{length(names)} Threadline capture triggers record every write more " <>
-      "than once (#{Enum.join(names, ", ")}). Fix: #{drop_sentence(schema, table, extra)} " <>
+      "than once (#{Enum.join(names, ", ")}). Fix: #{duplicate_fix(schema, table, details)}"
+  end
+
+  defp duplicate_fix(schema, table, %{extra: extra, statements: _}) do
+    "#{drop_sentence(schema, table, extra)} " <>
       "then #{regenerate(schema, table)} to confirm the canonical trigger."
+  end
+
+  defp duplicate_fix(schema, table, %{extra: extra}) do
+    case FixCommand.command([{schema, table}]) do
+      {:error, _reason} ->
+        "keep one of these triggers and remove the others in your own migration; " <>
+          "removing all of them stops recording."
+
+      command ->
+        "#{command}, add #{drop_sentence(schema, table, extra)} " <>
+          "to the end of def up in the migration it writes, then mix ecto.migrate."
+    end
   end
 
   # A copy cloned from a partitioned table cannot be dropped on its partition,
