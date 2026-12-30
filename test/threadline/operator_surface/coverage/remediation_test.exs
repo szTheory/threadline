@@ -1,7 +1,7 @@
 defmodule Threadline.OperatorSurface.Coverage.RemediationTest do
   use ExUnit.Case, async: true
 
-  alias Threadline.Health.{FixSQL, Verdict}
+  alias Threadline.Health.{Finding, FixSQL, Verdict}
   alias Threadline.OperatorSurface.Coverage.Remediation
 
   @unsafe_note "No command is shown because this name isn't safe to paste into a shell. " <>
@@ -68,6 +68,31 @@ defmodule Threadline.OperatorSurface.Coverage.RemediationTest do
 
     test "with nothing recording and no command, says to write a migration" do
       assert text(fix("public", "order-items").steps) == [@unsafe_note]
+    end
+  end
+
+  describe "a table listed as an expected gap" do
+    test "is said to need a fix only when its capture does not work" do
+      warning = %Finding{
+        code: :legacy_trigger_no_pk_args,
+        severity: :warning,
+        schema: "public",
+        table: "tickets",
+        message: "legacy",
+        details: %{trigger: "threadline_audit_tickets"}
+      }
+
+      for {severity, listed} <- [
+            {:warning, []},
+            {:error, ["Listed in expected_uncovered_tables, but its capture still needs a fix."]}
+          ] do
+        findings = [%{warning | severity: severity}]
+        [entry] = Verdict.build("public", [{:covered, "tickets"}], findings).tables
+
+        fix = Remediation.for_entry("public", %{entry | expected_gap?: true})
+
+        assert text(fix.steps) == listed
+      end
     end
   end
 

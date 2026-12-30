@@ -296,15 +296,17 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     do: Enum.map(names, &FixSQL.drop_beside(schema, table, &1, kept))
 
   # A table the host chose not to record still has to be fixed once it has
-  # capture that does not work.
-  defp listed(%{expected_gap?: true}, [_ | _]) do
-    [
-      [
-        "Listed in ",
-        {:code, "expected_uncovered_tables"},
-        ", but its capture still needs a fix."
-      ]
-    ]
+  # capture that does not work. A warning is not that.
+  defp listed(%{expected_gap?: true}, findings) do
+    if Enum.any?(findings, &(&1.severity == :error)),
+      do: [
+        [
+          "Listed in ",
+          {:code, "expected_uncovered_tables"},
+          ", but its capture still needs a fix."
+        ]
+      ],
+      else: []
   end
 
   defp listed(_entry, _findings), do: []
