@@ -24,7 +24,18 @@ Order is unchanged: header (schema picker, `Check again`), alert, summary card, 
 | Expected gap | source sentence, `Does not block Ready` |
 | Covered | `View activity`, or `Changes are listed under each partition.` |
 
-Fix block: a small label (`SQL` or `Command`), mono text that wraps and copies on click with the shared toast, then one line saying what to do next. Two blocks for one migration are numbered 1 and 2. Nothing on the page runs a fix.
+Fix block: a small label (`SQL`, `Migration code` or `Command`), mono text that wraps and copies on click with the shared toast, then one line saying what to do next. Nothing on the page runs a fix.
+
+- `SQL` runs on the database. `Migration code` is `execute` lines that paste into an Ecto migration and run in every environment.
+- Blocks for one migration are numbered: `Command`, then any index code (start of `def up`), then any trigger code (end of `def up`), so at most 1 to 3.
+- A fix never removes capture that nothing replaces. With no command the row offers no removal that would stop recording, and says to keep the current capture or to choose which trigger stays.
+- A command covering several tables that share a function removes the extra triggers of all of them, and names any table that has to be fixed first.
+
+Extra row copy:
+
+- `Not meant to be recorded? Add its name to expected_uncovered_tables, which applies in every schema, and restart your app.`
+- `Add --store-changed-from or --except-columns to the command if you used them before, so the same fields stay recorded.` (a table with its own capture function)
+- A trigger step ends `Rolling it back does not restore removed triggers.`; an index line says reads and writes wait.
 
 ## Interaction
 
@@ -35,7 +46,7 @@ Fix block: a small label (`SQL` or `Command`), mono text that wraps and copies o
 ## Accessibility and responsive
 
 - Status and warning are words first, color second.
-- Each copy control names its table; disclosures are keyboard operable with visible focus and keep a stable accessible name.
+- Each copy control names its table and is described by the text it copies (`aria-describedby`); disclosures are keyboard operable with visible focus and keep a stable accessible name.
 - At 390px SQL and names wrap, rows stack, nothing scrolls sideways. Both themes.
 
 ## Storybook
@@ -72,6 +83,6 @@ Flow `user_flows/coverage_fix.story.exs`, "Fix a table that isn't recorded". Rep
 ## Done when
 
 - [ ] Every row that needs attention shows a cause, and a fix or a pointer.
-- [ ] Copied text runs unchanged (mounted proof).
+- [ ] Copied text runs unchanged, each block used as its line says: migration code pasted into a migration and migrated (mounted proof).
 - [ ] Each story renders in both themes at 390px without overflow.
 - [ ] Review checklist run; captures at 1440x900 and 390x844 inspected.
