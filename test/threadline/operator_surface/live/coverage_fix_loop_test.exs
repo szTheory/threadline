@@ -45,7 +45,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @repo Threadline.Test.Repo
     @schema "coverage_fix_loop"
     @global_function ~s|"threadline"."threadline_capture_changes"|
+    @generate "mix threadline.gen.triggers "
     @apply_migration "Apply the migration, then select Check again."
+    @add_the_code "Add the code from step 2 to the migration this writes."
+    @at_the_end "Add this at the end of def up in that migration, apply it, " <>
+                  "then select Check again."
     @add_to_migration "Add this to a migration so every environment gets it, " <>
                         "apply it, then select Check again."
 
@@ -165,10 +169,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                  "2 capture triggers record every change more than once."
                ]
 
-        assert copy_values(view, "orders") == [
-                 ~s|DROP TRIGGER "audit_copy" ON "#{@schema}"."orders";|
-               ]
-
+        assert copy_values(view, "orders") == [pasted([drop("audit_copy", "orders")])]
+        assert block_labels(view, "orders") == ["Migration code"]
         assert follow_ups(view, "orders") == [@add_to_migration]
 
         apply_copied!(view, "orders", tmp)
@@ -187,16 +189,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert copy_values(view, "orders") == [
                  command("orders"),
-                 ~s|DROP TRIGGER "audit_copy_a" ON "#{@schema}"."orders";\n| <>
-                   ~s|DROP TRIGGER "audit_copy_b" ON "#{@schema}"."orders";|
+                 pasted([drop("audit_copy_a", "orders"), drop("audit_copy_b", "orders")])
                ]
 
-        assert block_labels(view, "orders") == ["1. Command", "2. SQL"]
-
-        assert follow_ups(view, "orders") == [
-                 "Add the SQL from step 2 to the migration this writes.",
-                 "Add this to the migration from step 1, apply it, then select Check again."
-               ]
+        assert block_labels(view, "orders") == ["1. Command", "2. Migration code"]
+        assert follow_ups(view, "orders") == [@add_the_code, @at_the_end]
 
         apply_copied!(view, "orders", tmp)
 
@@ -217,7 +214,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                ]
 
         assert copy_values(view, "events_eu") == [
-                 ~s|DROP TRIGGER "#{trigger("events_eu")}" ON "#{@schema}"."events_eu";|
+                 pasted([drop(trigger("events_eu"), "events_eu")])
                ]
 
         assert follow_ups(view, "events_eu") == [
@@ -483,10 +480,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert copy_values(view, "orders") == [
                  command("orders"),
-                 ~s|DROP TRIGGER "audit_copy" ON "#{@schema}"."orders";|
+                 pasted([drop("audit_copy", "orders")])
                ]
 
-        assert block_labels(view, "orders") == ["1. Command", "2. SQL"]
+        assert block_labels(view, "orders") == ["1. Command", "2. Migration code"]
 
         apply_copied!(view, "orders", tmp)
 
@@ -508,10 +505,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert copy_values(view, "events") == [
                  command("events"),
-                 ~s|DROP TRIGGER "#{trigger("events_eu")}" ON "#{@schema}"."events_eu";|
+                 pasted([drop(trigger("events_eu"), "events_eu")])
                ]
 
-        assert block_labels(view, "events") == ["1. Command", "2. SQL"]
+        assert block_labels(view, "events") == ["1. Command", "2. Migration code"]
 
         apply_copied!(view, "events", tmp)
 
@@ -546,10 +543,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert copy_values(view, "orders") == [
                  command("orders"),
-                 ~s|DROP TRIGGER "audit_copy" ON "#{@schema}"."orders";|
+                 pasted([drop("audit_copy", "orders")])
                ]
 
-        assert block_labels(view, "orders") == ["1. Command", "2. SQL"]
+        assert block_labels(view, "orders") == ["1. Command", "2. Migration code"]
 
         apply_copied!(view, "orders", tmp)
 
@@ -574,21 +571,82 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
-    # Runs every value the row offers to copy, in page order, without editing it.
+    # Does with each copied value what the line under it says, without editing
+    # it: a command writes a migration, text for a migration is pasted into one,
+    # and anything else is run on the database.
     defp apply_copied!(view, table, tmp) do
-      values = copy_values(view, table)
-      assert values != [], "#{table} offers nothing to copy"
-      Enum.each(values, &run_copied!(&1, tmp))
+      blocks = blocks(view, table)
+      assert blocks != [], "#{table} offers nothing to copy"
+      apply_blocks!(blocks, tmp)
     end
 
-    defp run_copied!("mix threadline.gen.triggers " <> arguments, tmp) do
-      file = Harness.generate!(tmp, String.split(arguments, " "))
+    defp apply_blocks!(blocks, tmp) do
+      {commands, rest} = Enum.split_with(blocks, &String.starts_with?(&1.value, @generate))
+      {pasted, run} = Enum.split_with(rest, &(&1.follow_up =~ "migration"))
+
+      Enum.each(run, fn block ->
+        for statement <- String.split(block.value, "\n"), do: query!(statement)
+      end)
+
+      migrate!(commands, pasted, tmp)
+    end
+
+    defp migrate!([], [], _tmp), do: :ok
+    defp migrate!([], pasted, tmp), do: tmp |> new_migration!() |> paste_and_run!(pasted)
+
+    defp migrate!([%{value: @generate <> arguments}], pasted, tmp),
+      do: tmp |> Harness.generate!(String.split(arguments, " ")) |> paste_and_run!(pasted)
+
+    # An empty migration, as `mix ecto.gen.migration` leaves one to paste into.
+    defp new_migration!(tmp) do
+      unique = System.unique_integer([:positive])
+      directory = Path.join(tmp, "priv/repo/migrations")
+      file = Path.join(directory, "#{30_000_000_000_000 + unique}_pasted_fix.exs")
+      File.mkdir_p!(directory)
+
+      File.write!(file, """
+      defmodule CoverageFixPasted#{unique} do
+        use Ecto.Migration
+
+        def up do
+        end
+
+        def down do
+        end
+      end
+      """)
+
+      file
+    end
+
+    defp paste_and_run!(file, pasted) do
+      Enum.each(pasted, &paste!(file, &1))
       {:ok, _log} = Harness.migrate_up(file)
       Harness.cleanup!([file])
     end
 
-    defp run_copied!(sql, _tmp) do
-      for statement <- String.split(sql, "\n"), do: query!(statement)
+    defp paste!(file, %{value: code, follow_up: follow_up}) do
+      {anchor, replacement} =
+        if follow_up =~ "start of",
+          do: {"def up do\n", "def up do\n" <> code <> "\n"},
+          else: {"\n  end\n\n  def down do", "\n" <> code <> "\n  end\n\n  def down do"}
+
+      source = File.read!(file)
+      assert source =~ anchor
+      File.write!(file, String.replace(source, anchor, replacement, global: false))
+    end
+
+    # What the row offers to copy, each value with the line that says what to do.
+    defp blocks(view, table) do
+      view
+      |> row(table)
+      |> LazyHTML.query(".tl-fix")
+      |> Enum.flat_map(fn fix ->
+        fix
+        |> LazyHTML.query("[data-tl-copy]")
+        |> LazyHTML.attribute("data-tl-copy")
+        |> Enum.map(&%{value: &1, follow_up: text(fix, ".tl-row-action__hint")})
+      end)
     end
 
     defp check_again!(view, table) do
@@ -666,6 +724,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp trigger(table), do: Naming.trigger_name(%{schema: @schema, table: table})
 
     defp command(table), do: "mix threadline.gen.triggers --tables #{@schema}.#{table}"
+
+    defp drop(name, table), do: ~s|DROP TRIGGER "#{name}" ON "#{@schema}"."#{table}";|
+
+    # The same statements as lines of an Ecto migration.
+    defp pasted(statements), do: Enum.map_join(statements, "\n", &"execute ~S|#{&1}|")
 
     defp table!(table),
       do: query!("CREATE TABLE #{@schema}.#{table} (id bigserial PRIMARY KEY)")

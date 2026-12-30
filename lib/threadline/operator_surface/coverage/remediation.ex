@@ -6,13 +6,13 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   # table to fix when the fix is not its own, and text to copy that runs as
   # written. It reads finding codes and details, never a finding's message.
 
-  alias Threadline.Health.{Finding, FixCommand, TriggerFindings}
+  alias Threadline.Health.{Finding, FixCommand, FixSQL, TriggerFindings}
 
   @typedoc "Sentence parts; `{:code, value}` renders as code."
   @type text :: [String.t() | {:code, String.t()}]
 
   @type block :: %{
-          kind: :sql | :command,
+          kind: :sql | :migration | :command,
           value: String.t(),
           copy?: boolean(),
           follow_up: text(),
@@ -54,6 +54,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
                       "apply it, then select Check again."
   @add_with_capture "Add this to a migration that also adds capture, " <>
                       "apply it, then select Check again."
+  @add_the_code "Add the code from step 2 to the migration this writes."
   @index_wait "Writes to this table wait while the index builds."
   @apply_migration "Apply the migration, then select Check again."
   @apply_and_restart "Apply the migration, restart your app, then select Check again."
@@ -141,7 +142,9 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   defp uncovered_preconditions(_entry), do: []
 
   defp uncovered_blocks(_entry, nil, []), do: []
-  defp uncovered_blocks(_entry, nil, drops), do: [sql_block(drops, [@add_with_capture], nil)]
+
+  defp uncovered_blocks(_entry, nil, drops),
+    do: [migration_block(drops, [@add_with_capture], nil)]
 
   defp uncovered_blocks(entry, command, []) do
     follow_up = if entry.override_unneeded?, do: @apply_and_restart, else: @apply_migration
@@ -391,13 +394,15 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   end
 
   defp numbered_blocks(command, statements) do
+    follow_up = [
+      "Add this at the end of ",
+      {:code, "def up"},
+      " in that migration, apply it, then select Check again."
+    ]
+
     [
-      command_block(command, ["Add the SQL from step 2 to the migration this writes."], 1),
-      sql_block(
-        statements,
-        ["Add this to the migration from step 1, apply it, then select Check again."],
-        2
-      )
+      command_block(command, [@add_the_code], 1),
+      migration_block(statements, follow_up, 2)
     ]
   end
 
@@ -421,13 +426,21 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   defp sql_blocks([], _findings), do: []
 
-  defp sql_blocks(statements, findings),
-    do: [sql_block(statements, sql_follow_up(findings), nil)]
+  # Extra triggers are removed in every environment, so through a migration.
+  # Anything else is put right on this database.
+  defp sql_blocks(statements, findings) do
+    if Enum.any?(findings, &(&1.code == :duplicate_capture_trigger)),
+      do: [migration_block(statements, sql_follow_up(findings), nil)],
+      else: [block(:sql, statements, statements, sql_follow_up(findings), nil)]
+  end
 
-  defp sql_block(statements, follow_up, step) do
+  defp migration_block(statements, follow_up, step),
+    do: block(:migration, statements, Enum.map(statements, &FixSQL.execute/1), follow_up, step)
+
+  defp block(kind, statements, lines, follow_up, step) do
     %{
-      kind: :sql,
-      value: Enum.join(statements, "\n"),
+      kind: kind,
+      value: Enum.join(lines, "\n"),
       # A control character in a name would not survive a paste.
       copy?: not Enum.any?(statements, &String.match?(&1, ~r/\p{Cc}/u)),
       follow_up: follow_up,

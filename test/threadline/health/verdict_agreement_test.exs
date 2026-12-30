@@ -219,7 +219,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         ~s|DROP TRIGGER "threadline_audit_#{@schema}_parted_eu" ON "#{@schema}"."parted_eu";|
 
       assert actions =~ "1. Command"
-      assert actions =~ "2. SQL"
+      assert actions =~ "2. Migration code"
       assert actions =~ drop
 
       # Following that text: the parent's migration plus the drop.

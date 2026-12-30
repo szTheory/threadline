@@ -328,9 +328,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp block_label(%{kind: kind, step: step}), do: "#{step}. #{kind_label(kind)}"
 
     defp kind_label(:sql), do: "SQL"
+    defp kind_label(:migration), do: "Migration code"
     defp kind_label(:command), do: "Command"
 
     defp copy_label(:sql, table), do: "Copy SQL for #{table}"
+    defp copy_label(:migration, table), do: "Copy migration code for #{table}"
     defp copy_label(:command, table), do: "Copy command for #{table}"
 
     # Parts are joined with no space of their own, so these templates stay on

@@ -1,7 +1,7 @@
 defmodule Threadline.OperatorSurface.Coverage.RemediationTest do
   use ExUnit.Case, async: true
 
-  alias Threadline.Health.Verdict
+  alias Threadline.Health.{FixSQL, Verdict}
   alias Threadline.OperatorSurface.Coverage.Remediation
 
   @unsafe_note "No command is shown because this name isn't safe to paste into a shell. " <>
@@ -39,20 +39,29 @@ defmodule Threadline.OperatorSurface.Coverage.RemediationTest do
     test "above captured partitions, numbers the command and the drops" do
       fix = fix("public", "events", captured_below: @below)
 
-      assert [%{kind: :command, step: 1}, %{kind: :sql, step: 2, copy?: true, value: sql}] =
+      assert [%{kind: :command, step: 1}, %{kind: :migration, step: 2, copy?: true, value: code}] =
                fix.blocks
 
-      assert sql ==
-               ~s(DROP TRIGGER "threadline_audit_events_eu" ON "public"."events_eu";\n) <>
-                 ~s(DROP TRIGGER "audit ""us""" ON "Odd Schema"."events_us";)
+      assert code ==
+               ~s(execute ~S|DROP TRIGGER "threadline_audit_events_eu" ON "public"."events_eu";|\n) <>
+                 ~s(execute ~S|DROP TRIGGER "audit ""us""" ON "Odd Schema"."events_us";|)
     end
 
     test "keeps the drops when the table's own name gets no command" do
       fix = fix("public", "odd-name", captured_below: @below)
 
-      assert [%{kind: :sql, step: nil, value: sql}] = fix.blocks
+      assert [%{kind: :migration, step: nil, value: sql}] = fix.blocks
       assert sql =~ ~s(DROP TRIGGER "threadline_audit_events_eu" ON "public"."events_eu";)
       assert text(fix.steps) == [@unsafe_note]
+    end
+  end
+
+  describe "SQL written into a migration" do
+    test "a statement the raw sigil cannot hold on one line becomes a heredoc" do
+      piped = ~s|DROP TRIGGER "a\|b" ON "public"."t";|
+
+      assert FixSQL.execute(piped) == "execute ~S\"\"\"\n" <> piped <> "\n\"\"\""
+      assert FixSQL.execute("SELECT 1;") == "execute ~S|SELECT 1;|"
     end
   end
 

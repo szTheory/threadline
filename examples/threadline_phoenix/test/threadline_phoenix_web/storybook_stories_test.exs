@@ -2565,7 +2565,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
      [
        "Partitions below have their own capture",
        "1. Command",
-       "2. SQL",
+       "2. Migration code",
        "DROP TRIGGER",
        "Add capture to public.ticket_events to cover this partition"
      ]},
