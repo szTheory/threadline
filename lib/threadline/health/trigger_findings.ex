@@ -361,7 +361,14 @@ defmodule Threadline.Health.TriggerFindings do
     cond do
       unresolved_reason != nil ->
         extra =
-          with_index_statements(unresolved_extra, unresolved_reason, trigger, config, live_cols)
+          with_index_statements(
+            unresolved_extra,
+            unresolved_reason,
+            repo,
+            trigger,
+            config,
+            live_cols
+          )
 
         [pk_drift(trigger, recorded, expected, unresolved_reason, extra)]
 
@@ -386,24 +393,52 @@ defmodule Threadline.Health.TriggerFindings do
     end
   end
 
-  # The statements that build the index a `primary_key:` override needs, in the
-  # configured column order. A declared column the table lacks has no statement
-  # that would work, so there are none.
+  # What is known about the index a `primary_key:` override lacks: the
+  # statements that build it, or why no statement would work.
   defp with_index_statements(
          extra,
          :override_without_qualifying_index,
-         %{schema: schema, table: table},
+         repo,
+         %{schema: schema, table: table, relid: relid},
          config,
          live_cols
        ) do
     declared = override_columns(config, "#{schema}.#{table}")
 
-    if Enum.all?(declared, &MapSet.member?(live_cols, &1)),
-      do: Map.put(extra, :statements, FixSQL.index(schema, table, declared)),
-      else: extra
+    case override_index(repo, schema, table, relid, declared, live_cols) do
+      {:ok, statements} -> Map.put(extra, :statements, statements)
+      {:error, {:partition_key, columns}} -> Map.put(extra, :partition_key_missing, columns)
+      {:error, :partition_expression} -> Map.put(extra, :partition_expression, true)
+      {:error, :missing_column} -> extra
+    end
   end
 
-  defp with_index_statements(extra, _reason, _trigger, _config, _live_cols), do: extra
+  defp with_index_statements(extra, _reason, _repo, _trigger, _config, _live_cols), do: extra
+
+  @doc false
+  # The statements that build the unique index a `primary_key:` entry needs, or
+  # why PostgreSQL would refuse them.
+  @spec override_index(
+          module(),
+          String.t(),
+          String.t(),
+          integer(),
+          [String.t()],
+          MapSet.t(String.t())
+        ) ::
+          {:ok, [String.t()]}
+          | {:error,
+             :missing_column | :partition_expression | {:partition_key, [String.t(), ...]}}
+  def override_index(repo, schema, table, relid, declared, live_cols) do
+    partition_key = TriggerCatalog.partition_key(repo, relid)
+
+    cond do
+      not Enum.all?(declared, &MapSet.member?(live_cols, &1)) -> {:error, :missing_column}
+      nil in partition_key -> {:error, :partition_expression}
+      partition_key -- declared != [] -> {:error, {:partition_key, partition_key -- declared}}
+      true -> {:ok, FixSQL.index(schema, table, declared)}
+    end
+  end
 
   defp recorded_key(%{nargs: 0}), do: MapSet.new(["id"])
   defp recorded_key(%{args: args}), do: MapSet.new(args)
@@ -562,8 +597,7 @@ defmodule Threadline.Health.TriggerFindings do
     declared = extra |> Map.fetch!(:declared_key) |> format_key_list()
 
     "the configured primary_key: override #{declared} for #{qualified} has no qualifying " <>
-      "unique index. Create a unique, non-partial, immediate index over exactly those " <>
-      "NOT NULL columns."
+      "unique index. " <> index_advice(extra)
   end
 
   defp pk_drift_reason_text(qualified, _expected, :override_on_table_with_primary_key, extra) do
@@ -577,6 +611,19 @@ defmodule Threadline.Health.TriggerFindings do
     missing = extra |> Map.fetch!(:missing_columns) |> format_key_list()
 
     "the recorded column(s) #{missing} no longer exist on #{qualified} (renamed or dropped)."
+  end
+
+  defp index_advice(%{partition_key_missing: columns}) do
+    "The table is partitioned by #{Enum.join(columns, ", ")}, so a unique index has to " <>
+      "include it. Correct that primary_key: entry."
+  end
+
+  defp index_advice(%{partition_expression: true}) do
+    "The table is partitioned by an expression, so PostgreSQL allows it no unique index."
+  end
+
+  defp index_advice(_extra) do
+    "Create a unique, non-partial, immediate index over exactly those NOT NULL columns."
   end
 
   defp format_key(nil), do: "none"

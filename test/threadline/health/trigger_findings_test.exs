@@ -424,6 +424,31 @@ defmodule Threadline.Health.TriggerFindingsTest do
              ]
     end
 
+    test "an override leaving out the partition key has no statements and says why" do
+      run!(
+        "CREATE TABLE hlth_find_state.events (id bigint NOT NULL, region text NOT NULL) " <>
+          "PARTITION BY LIST (region)"
+      )
+
+      run!("CREATE UNIQUE INDEX events_key ON hlth_find_state.events (id, region)")
+
+      run!(
+        TriggerSQL.create_trigger("hlth_find_state.events", :default,
+          primary_key: ["id", "region"]
+        )
+      )
+
+      override!("hlth_find_state.events", ["id"])
+
+      assert [%{details: details, message: message}] = findings("events")
+
+      refute Map.has_key?(details, :statements)
+      assert details.partition_key_missing == ["region"]
+
+      assert message =~
+               "The table is partitioned by region, so a unique index has to include it."
+    end
+
     test "a duplicate without the canonical trigger carries no statements" do
       run!("CREATE TABLE hlth_find_state.orders (id bigserial PRIMARY KEY)")
       extra!("audit_copy_a", "orders")
@@ -554,6 +579,21 @@ defmodule Threadline.Health.TriggerFindingsTest do
       run!(
         "CREATE TRIGGER #{name} AFTER INSERT ON hlth_find_state.#{table} FOR EACH ROW " <>
           ~s|EXECUTE FUNCTION "threadline"."threadline_capture_changes"()|
+      )
+    end
+
+    defp override!(table, columns) do
+      previous = Application.fetch_env(:threadline, :trigger_capture)
+
+      on_exit(fn ->
+        case previous do
+          {:ok, value} -> Application.put_env(:threadline, :trigger_capture, value)
+          :error -> Application.delete_env(:threadline, :trigger_capture)
+        end
+      end)
+
+      Application.put_env(:threadline, :trigger_capture,
+        tables: %{table => [primary_key: columns]}
       )
     end
 

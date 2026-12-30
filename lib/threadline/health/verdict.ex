@@ -25,6 +25,10 @@ defmodule Threadline.Health.Verdict do
           partitioned?: boolean(),
           identifiable?: boolean(),
           override_unneeded?: boolean(),
+          override_index:
+            nil
+            | {:ok, [String.t()], [String.t()]}
+            | {:error, :missing_column | :partition_expression | {:partition_key, [String.t()]}},
           other_triggers: [String.t()],
           expected_gap?: boolean(),
           group: [member()]
@@ -108,7 +112,8 @@ defmodule Threadline.Health.Verdict do
   @doc false
   # Adds what the catalog says about each table to a built result. Pure, so
   # fixtures can use it. `facts` maps a table name to any of `:partitioned?`,
-  # `:identifiable?` and `:override_unneeded?`, and `declared` maps
+  # `:identifiable?`, `:override_unneeded?` and `:override_index`, and `declared`
+  # maps
   # `{schema, table}` to the names of the triggers declared on it, for this
   # schema's tables and for those they share a capture function with.
   #
@@ -128,7 +133,8 @@ defmodule Threadline.Health.Verdict do
           Map.take(Map.get(facts, table, %{}), [
             :partitioned?,
             :identifiable?,
-            :override_unneeded?
+            :override_unneeded?,
+            :override_index
           ])
 
         entry
@@ -177,14 +183,30 @@ defmodule Threadline.Health.Verdict do
     |> TriggerCatalog.table_facts(schema)
     |> Map.new(fn {table, fact} ->
       columns = TriggerFindings.override_columns(config, "#{schema}.#{table}")
+      identifiable? = identifiable?(repo, fact, columns)
 
       {table,
        %{
          partitioned?: fact.partitioned?,
-         identifiable?: identifiable?(repo, fact, columns),
-         override_unneeded?: fact.primary_key? and columns != nil
+         identifiable?: identifiable?,
+         override_unneeded?: fact.primary_key? and columns != nil,
+         override_index:
+           if(columns && not identifiable?,
+             do: override_index(repo, schema, table, fact, columns)
+           )
        }}
     end)
+  end
+
+  # What a `primary_key:` entry with no index to stand on needs: the columns it
+  # names and the statements that build one, or why none would work.
+  defp override_index(repo, schema, table, %{oid: oid}, columns) do
+    live = TriggerCatalog.columns(repo, oid)
+
+    case TriggerFindings.override_index(repo, schema, table, oid, columns, live) do
+      {:ok, statements} -> {:ok, columns, statements}
+      {:error, reason} -> {:error, reason}
+    end
   end
 
   defp identifiable?(_repo, %{primary_key?: true}, _columns), do: true
@@ -217,6 +239,7 @@ defmodule Threadline.Health.Verdict do
       partitioned?: false,
       identifiable?: true,
       override_unneeded?: false,
+      override_index: nil,
       other_triggers: [],
       expected_gap?: false,
       group: []

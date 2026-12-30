@@ -59,8 +59,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   @run_sql "Run this on the database, then select Check again."
   @add_to_migration "Add this to a migration so every environment gets it, " <>
                       "apply it, then select Check again."
-  @add_the_code "Add the code from step 2 to the migration this writes."
-  @index_wait "Writes to this table wait while the index builds."
+  @index_wait "Reads and writes to this table wait while this runs."
   @apply_migration "Apply the migration, then select Check again."
   @apply_and_restart "Apply the migration, restart your app, then select Check again."
 
@@ -104,13 +103,15 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   # Nothing records a Not covered table under the name Threadline looks for. A
   # partition of an uncaptured parent gets its capture there.
   defp uncovered(schema, %{capture_via: nil, table: table} = entry) do
-    recording? = entry.other_triggers != [] or entry.captured_below != []
-    context = if recording?, do: :keep, else: :add
+    context = if recording?(entry), do: :keep, else: :add
 
+    # A `primary_key:` entry that no index could stand in for is put right
+    # first: the command's migration would stop on it.
     {command, no_command} =
-      case FixCommand.command([{schema, table}]) do
-        {:error, reason} -> {nil, [no_command(reason, context)]}
-        command -> {command, []}
+      case {entry.override_index, FixCommand.command([{schema, table}])} do
+        {{:error, _reason}, _command} -> {nil, []}
+        {_index, {:error, reason}} -> {nil, [no_command(reason, context)]}
+        {_index, command} -> {command, []}
       end
 
     # Without a command nothing replaces what records now, so nothing is removed.
@@ -124,16 +125,16 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
       end
 
     %{
-      causes: [uncovered_cause(entry, outcome)],
+      causes: uncovered_causes(entry, outcome),
       pointers: [],
       steps: uncovered_preconditions(entry) ++ no_command,
-      blocks: uncovered_blocks(entry, command, drops)
+      blocks: uncovered_blocks(entry, command, index_statements(entry), drops)
     }
   end
 
   defp uncovered(_schema, entry) do
     %{
-      causes: [uncovered_cause(entry, :doubled)],
+      causes: uncovered_causes(entry, :doubled),
       pointers: [pointer(:cover, entry.capture_via)],
       steps: [],
       blocks: []
@@ -179,24 +180,77 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     ]
   end
 
+  defp uncovered_cause(%{override_index: {:ok, columns, _statements}}, _outcome),
+    do: ["No capture, and " | names_no_index(columns)]
+
+  defp uncovered_cause(%{override_index: {:error, reason}}, _outcome),
+    do: ["No capture, and " | unusable_key(reason)]
+
   defp uncovered_cause(%{identifiable?: false}, _outcome),
     do: ["No capture, and no primary key to identify rows."]
 
   defp uncovered_cause(_entry, _outcome), do: ["No capture, so changes aren't recorded."]
 
+  # What records today is named first, then what is wrong with the entry.
+  defp uncovered_causes(entry, outcome) do
+    cause = uncovered_cause(entry, outcome)
+
+    case entry.override_index do
+      {:ok, columns, _statements} ->
+        if recording?(entry), do: [cause, names_no_index(columns)], else: [cause]
+
+      {:error, reason} ->
+        if recording?(entry), do: [cause, unusable_key(reason)], else: [cause]
+
+      nil ->
+        [cause]
+    end
+  end
+
+  defp recording?(entry), do: entry.other_triggers != [] or entry.captured_below != []
+
+  defp index_statements(%{override_index: {:ok, _columns, statements}}), do: statements
+  defp index_statements(_entry), do: []
+
+  defp names_no_index(columns) do
+    have = if length(columns) == 1, do: "has", else: "have"
+
+    [{:code, "primary_key:"}, " names #{list(columns)}, which #{have} no unique index."]
+  end
+
+  defp unusable_key(:missing_column),
+    do: [{:code, "primary_key:"}, " names a column the table doesn't have."]
+
+  defp unusable_key({:partition_key, columns}),
+    do: [{:code, "primary_key:"}, " leaves out #{list(columns)}, the partition key."]
+
+  defp unusable_key(:partition_expression),
+    do: [
+      "this table is partitioned by an expression, so it can have no unique index for ",
+      {:code, "primary_key:"},
+      "."
+    ]
+
+  defp uncovered_preconditions(%{override_index: {:ok, _columns, _statements}}), do: []
+
+  defp uncovered_preconditions(%{override_index: {:error, :partition_expression}}), do: []
+
+  defp uncovered_preconditions(%{override_index: {:error, _reason}}), do: [[correct_entry()]]
+
   defp uncovered_preconditions(%{identifiable?: false}), do: [add_key()]
   defp uncovered_preconditions(%{override_unneeded?: true}), do: [remove_override()]
   defp uncovered_preconditions(_entry), do: []
 
-  defp uncovered_blocks(_entry, nil, []), do: []
+  defp uncovered_blocks(_entry, nil, _index, _drops), do: []
 
-  defp uncovered_blocks(entry, command, []) do
+  defp uncovered_blocks(entry, command, [], []) do
     follow_up = if entry.override_unneeded?, do: @apply_and_restart, else: @apply_migration
 
     [command_block(command, [follow_up], nil)]
   end
 
-  defp uncovered_blocks(_entry, command, drops), do: numbered_blocks(command, drops)
+  defp uncovered_blocks(_entry, command, index, drops),
+    do: numbered_blocks(command, index, drops)
 
   # Triggers under another name keep recording beside the one a command adds.
   # A duplicate finding with statements already removes them.
@@ -354,14 +408,8 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   defp cause(%{code: :pk_drift, details: %{reason: :no_primary_key}}),
     do: ["The table has no primary key, so a change can't be matched to its record."]
 
-  defp cause(%{code: :pk_drift, details: %{reason: :override_without_qualifying_index} = details}) do
-    have = if length(details.declared_key) == 1, do: "has", else: "have"
-
-    [
-      {:code, "primary_key:"},
-      " names #{list(details.declared_key)}, which #{have} no unique index."
-    ]
-  end
+  defp cause(%{code: :pk_drift, details: %{reason: :override_without_qualifying_index} = details}),
+    do: names_no_index(details.declared_key)
 
   defp cause(%{code: :pk_drift, details: %{reason: :override_on_table_with_primary_key}}),
     do: ["Config sets ", {:code, "primary_key:"}, " for a table that has a primary key."]
@@ -390,16 +438,23 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
          details: %{reason: :override_without_qualifying_index} = details
        })
        when not is_map_key(details, :statements) do
-    [
-      [
-        {:code, "primary_key:"},
-        " names a column the table doesn't have. " <>
-          "Correct that entry, restart your app, then select Check again."
-      ]
-    ]
+    case details do
+      %{partition_key_missing: columns} ->
+        [unusable_key({:partition_key, columns}) ++ [" ", correct_entry()]]
+
+      %{partition_expression: true} ->
+        [capitalized(unusable_key(:partition_expression))]
+
+      _details ->
+        [unusable_key(:missing_column) ++ [" ", correct_entry()]]
+    end
   end
 
   defp precondition(_finding), do: []
+
+  defp correct_entry, do: "Correct that entry, restart your app, then select Check again."
+
+  defp capitalized(["this" <> rest | parts]), do: ["This" <> rest | parts]
 
   defp add_key do
     [
@@ -518,29 +573,58 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   # generated in the same migration, the two are numbered steps.
   defp blocks(schema, findings, command, drops, restart?) do
     numbered? =
-      is_binary(command) and (drops != [] or Enum.any?(findings, &missing_canonical?/1))
+      is_binary(command) and
+        (drops != [] or Enum.any?(findings, &(missing_canonical?(&1) or index?(&1))))
 
     statements =
       statements(findings, drops, command, numbered? or Enum.any?(findings, &removes?/1))
 
     fix =
-      if numbered?,
-        do: numbered_blocks(command, statements),
-        else: sql_blocks(statements, findings) ++ command_blocks(command, restart?)
+      if numbered? do
+        # An index goes in before the trigger that needs it is created.
+        index = Enum.flat_map(findings, &finding_index/1)
+
+        numbered_blocks(command, index, statements -- index)
+      else
+        sql_blocks(statements, findings) ++ command_blocks(command, restart?)
+      end
 
     fix ++ check_blocks(schema, findings)
   end
 
-  defp numbered_blocks(command, statements) do
-    follow_up = [
+  # Step 1 writes a migration, and the code that follows goes before or after
+  # what it wrote.
+  defp numbered_blocks(command, before, rest) do
+    code =
+      Enum.reject(
+        [{before, at_start(rest == [])}, {rest, at_end()}],
+        fn {statements, _follow_up} -> statements == [] end
+      )
+
+    steps = if length(code) == 2, do: "steps 2 and 3", else: "step 2"
+    add = "Add the code from #{steps} to the migration this writes."
+
+    [command_block(command, [add], 1)] ++
+      Enum.with_index(code, fn {statements, follow_up}, index ->
+        migration_block(statements, follow_up, index + 2)
+      end)
+  end
+
+  defp at_start(last?) do
+    apply = if last?, do: ", apply it, then select Check again. ", else: ". "
+
+    [
+      "Add this at the start of ",
+      {:code, "def up"},
+      " in that migration" <> apply <> "Reads and writes to this table wait while it runs."
+    ]
+  end
+
+  defp at_end do
+    [
       "Add this at the end of ",
       {:code, "def up"},
       " in that migration, apply it, then select Check again."
-    ]
-
-    [
-      command_block(command, [@add_the_code], 1),
-      migration_block(statements, follow_up, 2)
     ]
   end
 
@@ -644,6 +728,9 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   defp index?(%{code: :pk_drift, details: details}), do: is_map_key(details, :statements)
   defp index?(_finding), do: false
+
+  defp finding_index(finding),
+    do: if(index?(finding), do: finding.details.statements, else: [])
 
   defp wait(true), do: [@index_wait]
   defp wait(false), do: []

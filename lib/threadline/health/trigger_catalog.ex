@@ -169,6 +169,38 @@ defmodule Threadline.Health.TriggerCatalog do
     Map.new(rows, fn [relid, cols] -> {relid, MapSet.new(cols)} end)
   end
 
+  @doc false
+  @spec columns(module(), integer()) :: MapSet.t(String.t())
+  def columns(repo, relid) do
+    sql = """
+    SELECT attname::text FROM pg_attribute
+    WHERE attrelid = $1::oid AND attnum > 0 AND NOT attisdropped
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [relid])
+
+    MapSet.new(rows, fn [column] -> column end)
+  end
+
+  @doc false
+  # Every column the table, or a partitioned table below it, is partitioned by.
+  # nil stands for an expression. A unique index has to include each of them.
+  @spec partition_key(module(), integer()) :: [String.t() | nil]
+  def partition_key(repo, relid) do
+    sql = """
+    SELECT DISTINCT a.attname::text
+    FROM pg_partition_tree($1::oid) AS tree
+    JOIN pg_partitioned_table p ON p.partrelid = tree.relid
+    CROSS JOIN LATERAL unnest(p.partattrs::int2[]) AS k(attnum)
+    LEFT JOIN pg_attribute a ON a.attrelid = p.partrelid AND a.attnum = k.attnum
+    ORDER BY 1
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [relid])
+
+    Enum.map(rows, fn [column] -> column end)
+  end
+
   @doc """
   Whether a unique index on `relid` qualifies as the stand-in for a
   `primary_key:` override declaring `declared`.

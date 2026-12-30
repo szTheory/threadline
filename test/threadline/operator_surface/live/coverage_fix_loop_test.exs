@@ -47,6 +47,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @schema "coverage_fix_loop"
     @global_function ~s|"threadline"."threadline_capture_changes"|
     @generate "mix threadline.gen.triggers "
+    @at_the_start "Add this at the start of def up in that migration, apply it, " <>
+                    "then select Check again. " <>
+                    "Reads and writes to this table wait while it runs."
     @apply_migration "Apply the migration, then select Check again."
     @add_the_code "Add the code from step 2 to the migration this writes."
     @at_the_end "Add this at the end of def up in that migration, apply it, " <>
@@ -228,6 +231,132 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         apply_copied!(view, "events_eu", tmp)
 
         assert_recorded!(view, "events_eu")
+      end
+    end
+
+    describe "a primary_key: entry with no unique index on a table with no capture" do
+      test "the index is pasted before the command's trigger", %{conn: conn, tmp: tmp} do
+        query!(
+          "CREATE TABLE #{@schema}.memberships " <>
+            "(account_id bigint NOT NULL, user_id bigint NOT NULL)"
+        )
+
+        configure_key!("memberships", ["account_id", "user_id"])
+
+        view = open!(conn)
+
+        assert causes(view, "memberships") == [
+                 "No capture, and primary_key: names account_id, user_id, " <>
+                   "which have no unique index."
+               ]
+
+        assert steps(view, "memberships") == []
+        assert block_labels(view, "memberships") == ["1. Command", "2. Migration code"]
+
+        assert follow_ups(view, "memberships") == [@add_the_code, @at_the_start]
+
+        apply_copied!(view, "memberships", tmp)
+
+        insert = "INSERT INTO #{@schema}.memberships (account_id, user_id) VALUES (1, 2)"
+        assert records_by(insert, "memberships") == 1
+        check_again!(view, "memberships")
+      end
+
+      test "the index goes first and the partition's trigger is dropped last",
+           %{conn: conn, tmp: tmp} do
+        keyless_partitioned!("events")
+        query!("CREATE UNIQUE INDEX ON #{@schema}.events_eu (id, region)")
+        keys = ["id", "region"]
+
+        Application.put_env(:threadline, :trigger_capture,
+          tables: %{
+            "#{@schema}.events" => [primary_key: keys],
+            "#{@schema}.events_eu" => [primary_key: keys]
+          }
+        )
+
+        partition = "#{@schema}.events_eu"
+        query!(TriggerSQL.create_trigger(partition, :default, primary_key: keys))
+
+        view = open!(conn)
+
+        assert causes(view, "events") == [
+                 "Partitions below have their own capture, " <>
+                   "so adding it here alone would record their changes twice.",
+                 "primary_key: names id, region, which have no unique index."
+               ]
+
+        assert block_labels(view, "events") ==
+                 ["1. Command", "2. Migration code", "3. Migration code"]
+
+        apply_copied!(view, "events", tmp)
+
+        insert = "INSERT INTO #{@schema}.events (id, region) VALUES (1, 'eu')"
+        assert records_by(insert, "events_eu") == 1
+        check_again!(view, "events")
+      end
+
+      test "on a partitioned table with the partition key, the index is built",
+           %{conn: conn, tmp: tmp} do
+        keyless_partitioned!("events")
+        configure_key!("events", ["id", "region"])
+
+        view = open!(conn)
+
+        apply_copied!(view, "events", tmp)
+
+        insert = "INSERT INTO #{@schema}.events (id, region) VALUES (1, 'eu')"
+        assert records_by(insert, "events_eu") == 1
+        check_again!(view, "events")
+      end
+
+      test "a partitioned table that leaves out the partition key is offered nothing",
+           %{conn: conn} do
+        keyless_partitioned!("events")
+        configure_key!("events", ["id"])
+
+        view = open!(conn)
+
+        assert causes(view, "events") == [
+                 "No capture, and primary_key: leaves out region, the partition key."
+               ]
+
+        assert steps(view, "events") == [
+                 "Correct that entry, restart your app, then select Check again."
+               ]
+
+        assert copy_values(view, "events") == []
+      end
+
+      test "a column the table doesn't have is offered nothing", %{conn: conn} do
+        query!("CREATE TABLE #{@schema}.memberships (account_id bigint NOT NULL)")
+        configure_key!("memberships", ["account_id", "gone"])
+
+        view = open!(conn)
+
+        assert causes(view, "memberships") == [
+                 "No capture, and primary_key: names a column the table doesn't have."
+               ]
+
+        assert copy_values(view, "memberships") == []
+      end
+    end
+
+    describe "a partitioned table recorded by an entry that leaves out its partition key" do
+      test "no SQL is offered that PostgreSQL would refuse", %{conn: conn} do
+        keyless_partitioned!("events")
+        query!("CREATE UNIQUE INDEX ON #{@schema}.events (id, region)")
+        override!("events", ["id", "region"])
+        configure_key!("events", ["id"])
+
+        view = open!(conn)
+
+        assert steps(view, "events") == [
+                 "primary_key: leaves out region, the partition key. " <>
+                   "Correct that entry, restart your app, then select Check again."
+               ]
+
+        assert copy_values(view, "events") == []
       end
     end
 
@@ -572,7 +701,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                ]
 
         assert follow_ups(view, "memberships") == [
-                 "Writes to this table wait while the index builds. " <>
+                 "Reads and writes to this table wait while this runs. " <>
                    "Run this, then select Check again."
                ]
 
@@ -1096,6 +1225,25 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       query!(
         "CREATE TABLE #{@schema}.#{partition} PARTITION OF #{@schema}.#{table} " <>
+          "FOR VALUES IN ('eu')"
+      )
+    end
+
+    defp configure_key!(table, columns) do
+      Application.put_env(:threadline, :trigger_capture,
+        tables: %{"#{@schema}.#{table}" => [primary_key: columns]}
+      )
+    end
+
+    # A partitioned table with no primary key, and one partition.
+    defp keyless_partitioned!(table) do
+      query!(
+        "CREATE TABLE #{@schema}.#{table} (id bigint NOT NULL, region text NOT NULL) " <>
+          "PARTITION BY LIST (region)"
+      )
+
+      query!(
+        "CREATE TABLE #{@schema}.#{table}_eu PARTITION OF #{@schema}.#{table} " <>
           "FOR VALUES IN ('eu')"
       )
     end
