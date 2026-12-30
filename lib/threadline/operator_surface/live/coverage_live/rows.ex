@@ -136,7 +136,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               static_preview={@static_preview}
               id_prefix={@id_prefix}
             >
-              <p class="tl-hint tl-row-action__hint">Not meant to be recorded? Add it to <code>expected_uncovered_tables</code> and restart your app.</p>
+              <p class="tl-hint tl-row-action__hint">Not meant to be recorded? Add its name to <code>expected_uncovered_tables</code>, which applies in every schema, and restart your app.</p>
             </.disclosed_fix>
           </div>
         </td>

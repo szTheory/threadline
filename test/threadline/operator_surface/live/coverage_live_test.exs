@@ -1058,8 +1058,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     describe "what a Not covered row offers" do
       @open_schema "coverage_open"
       @open_parent "coverage_open_parent"
-      @opt_out "Not meant to be recorded? Add it to expected_uncovered_tables " <>
-                 "and restart your app."
+      @opt_out "Not meant to be recorded? Add its name to expected_uncovered_tables, " <>
+                 "which applies in every schema, and restart your app."
 
       setup do
         for schema <- [@open_schema, @open_parent] do
