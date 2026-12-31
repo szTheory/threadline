@@ -1014,12 +1014,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           assert caller == "storybook/screens/transactions/reply_and_close.story.exs"
           assert story_sources[caller] =~ "<UI.Display.value"
 
-        "UI.Data.empty_state/1" ->
-          flunk("Use an existing empty state owner for #{caller}")
-
-        "UI.Data.data_state/1" ->
-          flunk("Use the production loading renderer for #{caller}")
-
         _ ->
           owners = Map.get(owner_index, function, [])
 

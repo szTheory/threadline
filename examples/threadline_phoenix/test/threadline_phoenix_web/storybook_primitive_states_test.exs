@@ -59,7 +59,13 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
       {empty, filled} = Enum.split_with(variations(path), &(&1.attributes.value == ""))
 
       assert empty != [], "no empty value"
-      for variation <- empty, do: refute(markup(path, variation) =~ @copy_button)
+
+      for %{slots: [text]} = variation <- empty do
+        html = markup(path, variation)
+        assert html =~ text
+        refute html =~ @copy_button
+      end
+
       for variation <- filled, do: assert(markup(path, variation) =~ @copy_button)
     end
   end
@@ -101,6 +107,7 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
 
       for variation <- redacted do
         html = markup(path, variation)
+        assert html =~ variation.attributes.token.text
         refute html =~ @copy_button
         refute html =~ "tl-full-value"
       end
@@ -248,6 +255,7 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
     ThreadlinePhoenixWeb.Storybook
     |> RenderingContext.build(story(path), %{variation | template: false}, %{})
     |> ComponentRenderer.render()
+    |> Phoenix.HTML.Safe.to_iodata()
     |> IO.iodata_to_binary()
   end
 end

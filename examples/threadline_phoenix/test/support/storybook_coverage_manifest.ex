@@ -42,15 +42,8 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
 
   defp primitives do
     [
-      pending(274, Components.Logo, :compact),
       pending(274, Components.SurfaceHeader, :surface_header),
       pending(274, Components.UnsupportedView, :unsupported_view),
-      pending(274, UI.Data, :data_state),
-      pending(274, UI.Data, :empty_state),
-      pending(274, UI.Data, :error_state),
-      pending(274, UI.Data, :loading_state),
-      pending(274, UI.Display, :inline_copy),
-      pending(274, UI.Display, :value),
       pending(274, UI.Form, :input),
       pending(274, UI.Page, :shell),
       exempt(Script, :js, "Writes the copy script tag. It draws nothing."),
@@ -67,12 +60,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
     [
       pending(274, UI.Actions, :button, variant: "icon"),
       pending(274, UI.Actions, :link, variant: "back"),
-      pending(274, UI.Data, :empty_state, variant: "error"),
-      pending(274, UI.Data, :empty_state, variant: "never"),
-      pending(274, UI.Data, :empty_state, variant: "unsupported"),
-      pending(274, UI.Data, :empty_state, variant: "no_data"),
-      pending(274, UI.Data, :empty_state, variant: "permission"),
-      pending(274, UI.Data, :empty_state, variant: "unavailable"),
       pending(274, UI.Display, :stat_tile, status: "warning"),
       pending(274, UI.Display, :stat_tile, status: "success"),
       pending(274, UI.Display, :stat_tile, status: "info"),
