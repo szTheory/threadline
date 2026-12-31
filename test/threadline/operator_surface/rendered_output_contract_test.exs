@@ -192,7 +192,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       },
       "row_history.shell" => %{
         elements: 216,
-        sha256: "5d857994b740c1a350fdb9e2901bef7fb4b736e899eb069eb2d05d460895a1e1"
+        sha256: "8f7844e7795fa5aa8bf1e3c80594abd17ff17502d1ff7ee3ecea2e75d2a3013e"
       },
       "timeline.carry_to_exports" => %{
         elements: 4,

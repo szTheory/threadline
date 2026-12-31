@@ -62,7 +62,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         </div>
       </header>
       <nav class="tl-shell-nav" data-testid="operator-nav-shell" aria-label="Audit navigation">
-        <details class="tl-shell-nav__disclosure">
+        <%!--
+          Ignoring patches keeps the panel open across the coverage poll. The
+          panel is a sibling, so only the summary is frozen. The id names the
+          page, so another page gets a new, closed element.
+        --%>
+        <details
+          id={"#{@id_prefix}-shell-nav-disclosure-#{@current || "page"}"}
+          class="tl-shell-nav__disclosure"
+          phx-update="ignore"
+        >
           <summary class="tl-shell-nav__toggle" aria-controls={"#{@id_prefix}-shell-nav-panel"}>Audit navigation</summary>
         </details>
         <div id={"#{@id_prefix}-shell-nav-panel"} class="tl-shell-nav__panel">

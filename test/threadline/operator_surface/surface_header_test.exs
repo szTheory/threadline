@@ -109,7 +109,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ ~s|href="#tl-main"|
       assert html =~ ~s|data-testid="operator-nav-shell"|
       assert html =~ ~s|aria-label="Audit navigation"|
-      assert html =~ ~s|<details class="tl-shell-nav__disclosure">|
+
+      assert html =~
+               ~s|<details id="tl-shell-nav-disclosure-page" class="tl-shell-nav__disclosure" phx-update="ignore">|
+
       assert html =~ ~s|class="tl-shell-nav__toggle"|
       assert html =~ ~s|aria-controls="tl-shell-nav-panel"|
       assert html =~ ">Audit navigation</summary>"

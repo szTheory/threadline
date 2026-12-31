@@ -83,6 +83,30 @@ test.describe("operator surface (demo fiction)", () => {
     await expect(page.getByTestId("row-history-drawer").getByText("[REDACTED]")).toBeVisible();
   });
 
+  // Joining patches the whole page, as the coverage poll does later. Hold the
+  // server's replies so the menu is opened before the join, every time.
+  test("phone navigation opened before the view joins stays open", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile-chromium", "the menu button shows at phone width only");
+
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.routeWebSocket(/\/live\/websocket/, (socket) => {
+      const server = socket.connectToServer();
+      server.onMessage((message) => void released.then(() => socket.send(message)));
+    });
+
+    await page.goto("/audit/timeline");
+    const main = page.locator("[data-phx-main]");
+    const panel = page.locator(".tl-shell-nav__panel");
+    await expect(main).not.toHaveClass(/phx-connected/);
+    await page.locator(".tl-shell-nav__toggle").click();
+    await expect(panel).toBeVisible();
+
+    release();
+    await joined(page);
+    await expect(panel).toBeVisible();
+  });
+
   test("ticket_replies delete row opens actor transaction", async ({ page }) => {
     await gotoTicketRepliesTimeline(page);
 

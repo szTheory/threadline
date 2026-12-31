@@ -419,6 +419,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:before, :map, default: nil)
     attr(:after_value, :map, required: true)
     attr(:copy, :boolean, default: false)
+    attr(:id_scope, :string, default: nil)
 
     def field_comparison(assigns) do
       ~H"""
@@ -426,9 +427,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <span class="tl-change__field-name">{@name}</span>
         <div class="tl-diff__values">
           <%= if @before do %>
-            <.comparison_value name={@name} axis="Before" token={@before} copy={@copy} show_axis />
+            <.comparison_value name={@name} axis="Before" token={@before} copy={@copy} show_axis id_scope={@id_scope} />
           <% end %>
-          <.comparison_value name={@name} axis="After" token={@after_value} copy={@copy} show_axis={not is_nil(@before)} />
+          <.comparison_value name={@name} axis="After" token={@after_value} copy={@copy} show_axis={not is_nil(@before)} id_scope={@id_scope} />
         </div>
       </div>
       """
@@ -439,6 +440,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:token, :map, required: true)
     attr(:copy, :boolean, required: true)
     attr(:show_axis, :boolean, required: true)
+    attr(:id_scope, :string, default: nil)
 
     defp comparison_value(assigns) do
       assigns =
@@ -451,7 +453,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <div class={["tl-diff__cell", @show_axis && "tl-diff__cell--comparison"]}>
         <span :if={@show_axis} class="tl-diff__axis-label">{@axis}</span>
         <div class="tl-diff__value">
-          <UI.Display.value token={@token} label={@label} copy_value={@copy_value} />
+          <UI.Display.value token={@token} label={@label} copy_value={@copy_value} id_scope={@id_scope} />
         </div>
       </div>
       """
@@ -537,6 +539,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                         before={if has_before_axis?(field), do: Presentation.change_value_token(field, :before)}
                         after_value={Presentation.change_value_token(field, :after)}
                         copy
+                        id_scope={"#{dom_id}-#{field["name"]}"}
                       />
                     <% end %>
                   <% end %>
