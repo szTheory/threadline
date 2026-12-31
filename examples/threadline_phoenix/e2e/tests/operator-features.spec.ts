@@ -144,7 +144,9 @@ test.describe("operator surface — pass-3 features", () => {
     ).toBeVisible();
     const table = page.getByTestId("retention-runs-table");
     await expect(table.getByText("Failed").first()).toBeVisible();
-    await expect(table.getByText("Queued").first()).toBeVisible();
+    // The demo seeds only finished cleanups: a queued one would block starting
+    // another, and nothing in the demo would ever finish it.
+    await expect(table.getByText("Completed").first()).toBeVisible();
     await expect(table.getByText("18342")).toBeVisible();
   });
 
