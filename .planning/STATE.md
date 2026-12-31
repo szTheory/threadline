@@ -4,19 +4,19 @@ milestone: v1.58
 milestone_name: Full operator coverage
 current_phase: 274
 current_phase_name: Primitive Stories
-current_plan: 2
+current_plan: 3
 status: executing
-stopped_at: Completed 274-01-PLAN.md
-last_updated: "2026-12-31T22:44:28.385Z"
+stopped_at: Completed 274-02-PLAN.md
+last_updated: "2026-12-31T23:00:35.091Z"
 last_activity: 2026-12-31
 last_activity_desc: Phase 273 complete, transitioned to Phase 274
-state_head: 7b9e1141a4fd1ec37d6e469c615f44c98f1feae7
+state_head: 03e2ca1f0556ce9f681e4e2f34187fb99ae2d9f1
 progress:
   total_phases: 7
   completed_phases: 3
   total_plans: 19
-  completed_plans: 17
-  percent: 48
+  completed_plans: 18
+  percent: 52
 closeout_type: override_closeout
 ---
 
@@ -32,12 +32,12 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 274 of 277 (Primitive Stories)
-Current Plan: 2
+Current Plan: 3
 Total Plans in Phase: 3
 Status: In progress
 Last activity: 2026-12-31 — Phase 273 complete, transitioned to Phase 274
 
-Progress: [█████░░░░░] 48%
+Progress: [█████░░░░░] 52%
 
 
 ## Performance Metrics
@@ -71,6 +71,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 273 P08 | 12min | 2 tasks | 3 files |
 | Phase 273 P09 | 403min | 3 tasks | 43 files |
 | Phase 274 P01 | 15min | 2 tasks | 20 files |
+| Phase 274 P02 | 12min | 2 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -129,6 +130,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 274]: The icon story groups all names into five previews and prints each name beside its glyph.
 - [Phase 274]: The error state story keeps two examples: each takes focus on mount, and three opened the page scrolled to the last one.
 - [Phase 274]: Retired-story redirects for empty_state, error_state and loading_state were removed; a route test stops a redirect taking a story path.
+- [Phase 274]: Header and shell story previews keep the shell's frame through psb- classes in the example app's storybook.css; operator CSS is unchanged.
 
 ### Pending Todos
 
@@ -177,9 +179,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-31T22:44:16.832Z
+Last session: 2026-12-31T23:00:34.377Z
 
-Stopped at: Completed 274-01-PLAN.md
+Stopped at: Completed 274-02-PLAN.md
 
 Resume file: None
 

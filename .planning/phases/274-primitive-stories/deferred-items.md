@@ -8,3 +8,11 @@
   status: open
   **What:** in `operator-storybook.spec.ts`, `components/guides/actions_display_page` is in `reportedStorySourceIds` but not in `representativeStories`, so its reported-story link count was stale before 274-01 without failing. The count is now current; the case is still not reached.
   **Found during:** 274-01
+- The "Export access needed" message shows literal backticks and internal terms
+  status: open
+  **What:** the body from `Unsupported.export_denied_descriptor` prints backticks around `export_authorize_fn` and says "The export surface exists". The mounted Exports screen passes the same descriptor to the same view, so operators see it too. It is library copy and was not changed here.
+  **Found during:** 274-02
+- Page shell without a `base_path` keeps an empty navigation column on desktop
+  status: open
+  **What:** at 768px and wider `.tl-page` is placed in the second grid column even when no header is drawn, so the content sits right of an empty column. The shell story shows it. Screens assign a `base_path` before they render, so no screen is known to reach this state.
+  **Found during:** 274-02

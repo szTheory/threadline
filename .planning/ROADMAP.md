@@ -111,9 +111,9 @@ Plans:
   1. Each shared primitive has a Storybook entry with every supported variant, size and state separately inspectable.
   2. The pending gap list contains no primitive or primitive variant, and each remaining exemption states its reason.
   3. Every added primitive story passes the both-themes and 390px check.
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 - [x] 274-01-PLAN.md — Display and data primitive stories, and the test that holds their states
-- [ ] 274-02-PLAN.md — Bare input, unavailable view, surface header and page shell stories
+- [x] 274-02-PLAN.md — Bare input, unavailable view, surface header and page shell stories
 - [ ] 274-03-PLAN.md — Missing variants and states in existing stories, then the phase gate
 **UI hint**: yes
 
@@ -159,7 +159,7 @@ Plans:
 | 271. Coverage Verdicts Are True | 4/4 | Complete    | 2026-12-29 |
 | 272. Coverage Gaps Lead to Their Fix | 3/3 | Complete    | 2026-12-31 |
 | 273. Consistent Rules and a Test for Missing Stories | 9/9 | Complete    | 2026-12-31 |
-| 274. Primitive Stories | 1/3 | In Progress | - |
+| 274. Primitive Stories | 2/3 | In Progress | - |
 | 275. Pattern and Area Stories | 0/TBD | Not started | - |
 | 276. Screen Stories | 0/TBD | Not started | - |
 | 277. Operator Job Walkthroughs | 0/TBD | Not started | - |
