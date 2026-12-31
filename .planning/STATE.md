@@ -4,18 +4,19 @@ milestone: v1.58
 milestone_name: Full operator coverage
 current_phase: 273
 current_phase_name: Consistent Rules and a Test for Missing Stories
+current_plan: 3
 status: executing
-stopped_at: Completed 273-01-PLAN.md
-last_updated: "2026-12-31T06:40:12.245Z"
+stopped_at: Completed 273-02-PLAN.md
+last_updated: "2026-12-31T07:03:53.253Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 273 plan 01 complete
-state_head: e2212c050081bbfa57829b4f6dcca4661979ff0d
+last_activity_desc: Phase 273 plan 02 complete
+state_head: cb893eff298cb39d1b957ff29843b25cf56d075e
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 16
-  completed_plans: 8
-  percent: 30
+  completed_plans: 9
+  percent: 32
 closeout_type: override_closeout
 ---
 
@@ -31,12 +32,12 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 273 of 277 (Consistent Rules and a Test for Missing Stories)
-Current Plan: 2
+Current Plan: 3
 Total Plans in Phase: 9
 Status: Executing Phase 273
-Last activity: 2026-12-31 — Completed 273-01 (story render check)
+Last activity: 2026-12-31 — Completed 273-02 (finding messages follow the Coverage row)
 
-Progress: [███░░░░░░░] 30%
+Progress: [███░░░░░░░] 32%
 
 
 ## Performance Metrics
@@ -61,6 +62,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 272 P02 | 90min | 3 tasks | 30 files |
 | Phase 272 P03 | not measured | 3 tasks | 42 files |
 | Phase 273 P01 | 56min | 3 tasks | 5 files |
+| Phase 273 P02 | 23min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -103,6 +105,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 272]: One Storybook story per Coverage situation, per D-18
 - [Phase 272]: The coverage poll closing open disclosures elsewhere is deferred, not fixed in phase 272
 - [Phase 273]: The story render check measures Storybook's content pane, header and each preview root, because the document alone never reports an over-wide story (CAT-05)
+- [Phase 273]: A finding message offers gen.triggers only where the Coverage row does; the hidden CaptureDecision module decides and words both
 
 ### Pending Todos
 
@@ -151,9 +154,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-31T06:40:11.859Z
+Last session: 2026-12-31T07:03:52.891Z
 
-Stopped at: Completed 273-01-PLAN.md
+Stopped at: Completed 273-02-PLAN.md
 
 Resume file: None
 
