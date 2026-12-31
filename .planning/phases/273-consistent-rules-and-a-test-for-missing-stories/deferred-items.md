@@ -105,3 +105,13 @@
   status: open
   **What:** a copy made then loses its toast, and a toast closed then comes back. Both reproduce on `origin/main` with the join held. The window is the time between first paint and the join. A server patch within a toast's four seconds may remove it too; only the join was observed.
   **Why not fixed in 273-09:** this plan covers disclosures. The browser specs now wait for the join.
+
+- A partition under a masked table reads Drift detected although its parent matches config
+  status: open
+  **What:** `/audit/policy/redaction` and `mix threadline.policy.show` compare each table with its own `:trigger_capture` entry. A partition records through the copy of its parent's trigger, so without an entry of its own it shows the parent's mask as drift. The hint now says it records through the parent. The status is as on `origin/main`.
+  **Why not fixed in the 273 review fixes:** judging it against the parent's entry changes what counts as drift, in the page, the task and its counts.
+
+- LiveView 1.0 is allowed and untested
+  status: open
+  **What:** `mix.exs` allows `~> 1.0`; every CI lane uses the lock (1.2.18). On 1.0.22 the library compiles with one HEEx warning (`ui/form.ex:226`) and the disclosure tests pass, but `timeline_live_test.exs` does not compile (`refute_patched/1`) and one Redaction test differs in how it parses `<template>`. The 1.0 browser client was not run.
+  **Why not fixed in the 273 review fixes:** adding a lane or raising the floor is a release decision.
