@@ -6,21 +6,34 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
   the library holds the list, it is read from the source, so a new entry fails.
   No browser, no database.
 
-  Not shown on purpose: the copy-script-off fallbacks of `inline_copy` and
-  `value`. That is a setting for the whole app, not a state of one preview. The
-  `static_preview` and `script` switches of the page shell and its header are
-  for the harness: previews stay inert, and `script` draws nothing.
+  ## States not shown, on purpose
+
+    * Page shell `theme_mode="fixed"` - a fixed preview is pinned to one theme,
+      which the render check rejects, and Storybook's theme switch covers both.
+    * Drawer `static_preview` - a switch for preview harnesses, not a state an
+      operator meets. The same holds for `static_preview` and `script` on the
+      page shell and its header: previews stay inert, and `script` draws nothing.
+    * Toast without an `id` - Storybook gives every preview one. The clipboard
+      form of the toast is in `groups/clipboard_feedback`.
+    * Copy-script-off fallbacks of `ref`, `inline_copy`, `value` and `tabs` -
+      that is a setting for the whole app, not a state of one preview.
+    * `Script.js`, `Style.css` and `clipboard_toast_templates` - they draw no
+      visible component. Their reasons are in `StorybookCoverageManifest`.
   """
   use ExUnit.Case, async: true
 
   alias PhoenixStorybook.Rendering.{ComponentRenderer, RenderingContext}
   alias PhoenixStorybook.Stories.VariationGroup
   alias Threadline.OperatorSurface.{Presentation, UI, Unsupported}
+  alias ThreadlinePhoenixWeb.StorybookCoverageManifest, as: Manifest
 
   @surface Path.expand("../../../../lib/threadline/operator_surface", __DIR__)
   @copy_button ~r/<button\b[^>]*\sdata-tl-copy=/
   @header "components/page/surface_header"
   @shell "components/page/shell"
+  @storybook Path.expand("../../storybook", __DIR__)
+  # Declared defaults no preview draws; the reason is in the moduledoc.
+  @defaults_not_shown [{UI.Page, :shell, :theme_mode}]
 
   describe "Components.Icon" do
     test "every icon name has a variation" do
@@ -326,6 +339,39 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
     end
   end
 
+  describe "the coverage manifest" do
+    test "lists no shared primitive or primitive variant as pending" do
+      entries = Manifest.entries()
+      assert Enum.any?(entries, fn {subject, _} -> primitive?(subject) end)
+
+      pending =
+        for {subject, {:pending, phase}} <- entries,
+            phase == 274 or primitive?(subject),
+            do: subject
+
+      assert pending == []
+    end
+  end
+
+  describe "declared defaults" do
+    test "each default of a shared primitive is drawn by a variation of its story" do
+      stories = component_stories()
+
+      undrawn =
+        for module <- [UI.Actions, UI.Data, UI.Display, UI.Form, UI.Overlay, UI.Page],
+            {name, %{kind: :def, attrs: attrs}} <- module.__components__(),
+            %{name: attr, opts: opts} <- attrs,
+            Keyword.has_key?(opts, :values) and Keyword.has_key?(opts, :default),
+            {module, name, attr} not in @defaults_not_shown,
+            default = opts[:default],
+            shown = Enum.flat_map(Map.get(stories, {module, name}, []), &variations/1),
+            not Enum.any?(shown, &(Map.get(&1.attributes, attr, default) == default)),
+            do: {module, name, attr, default}
+
+      assert undrawn == []
+    end
+  end
+
   describe "UI.Actions.button" do
     test "every declared variant has a variation, the default included" do
       shown = values(variations("components/actions/button"), :variant)
@@ -479,6 +525,99 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
     end
   end
 
+  describe "UI.Page.page_header" do
+    test "every declared variant has a variation" do
+      shown =
+        Enum.map(
+          variations("components/page/page_header"),
+          &Map.get(&1.attributes, :variant, "heading")
+        )
+
+      assert declared_values(UI.Page, :page_header, :variant) -- shown == [],
+             "page header variants with no variation"
+    end
+
+    test "is shown with breadcrumbs, each slot and a heading of its own" do
+      path = "components/page/page_header"
+      shown = variations(path)
+
+      assert Enum.any?(shown, &(&1.attributes[:breadcrumbs] not in [nil, []])), "no breadcrumbs"
+
+      for slot <- [:heading, :lede, :meta, :actions] do
+        assert Enum.any?(shown, &slot?(&1, slot)), "none with #{slot}"
+        assert Enum.any?(shown, &(not slot?(&1, slot))), "none without #{slot}"
+      end
+
+      assert Enum.any?(shown, &slot?(&1, :inner_block)), "no extra content"
+
+      for variation <- Enum.filter(shown, &slot?(&1, :heading)) do
+        assert [_] = Regex.scan(~r/<h1\b/, markup(path, variation))
+      end
+    end
+  end
+
+  describe "UI.Page.pager" do
+    test "is shown with a total, without one, and with nothing to page" do
+      path = "components/page/pager"
+      shown = variations(path)
+      totals = values(shown, :match_count)
+
+      assert 0 in totals, "no empty result"
+      assert Enum.any?(totals, &(is_integer(&1) and &1 > 0)), "no total"
+
+      unknown = Enum.find(shown, &(Map.fetch(&1.attributes, :match_count) == {:ok, nil}))
+      assert unknown, "no unknown total"
+
+      html = markup(path, unknown)
+      assert html =~ ~r/Showing \d+ matching changes/
+      refute html =~ ~r/Showing \d+ of /
+    end
+  end
+
+  describe "UI.Page.detail_header" do
+    test "is shown with a title, and with its metadata alone" do
+      path = "components/page/detail_header"
+      {titled, untitled} = Enum.split_with(variations(path), & &1.attributes[:title])
+
+      assert titled != []
+      assert untitled != [], "none without a title"
+
+      for variation <- untitled do
+        assert slot?(variation, :metadata)
+
+        html = markup(path, variation)
+        assert html =~ "tl-detail-header__meta"
+        refute html =~ "tl-detail-header__top"
+      end
+    end
+  end
+
+  describe "UI.Form.error_summary" do
+    test "is shown with the default title and with a title of its own" do
+      path = "components/forms/error_summary"
+      {titled, plain} = Enum.split_with(variations(path), &slot?(&1, :title))
+
+      assert titled != [], "no title of its own"
+      assert plain != [], "no default title"
+      for variation <- plain, do: assert(markup(path, variation) =~ "There is a problem")
+    end
+  end
+
+  describe "UI.Overlay.drawer" do
+    test "every declared motion has a variation that opens from its own trigger" do
+      shown = variations("components/overlays/drawer")
+      motions = Enum.map(shown, &Map.get(&1.attributes, :motion, :standard))
+
+      assert declared_values(UI.Overlay, :drawer, :motion) -- motions == [],
+             "drawer motions with no variation"
+
+      for variation <- shown do
+        assert variation.attributes.show == false
+        assert variation.template =~ "variation_id: :#{variation.id}, show: true"
+      end
+    end
+  end
+
   # `theme_mode="fixed"` is not shown: a fixed preview is pinned to one theme,
   # which the render check rejects, and Storybook's theme switch covers both.
   describe "UI.Page.shell" do
@@ -517,6 +656,31 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
 
       assert Enum.all?(shown, &(&1.attributes[:static_preview] == true)), "#{path} acts"
       assert Enum.all?(prefixes, &is_binary/1) and prefixes == Enum.uniq(prefixes), path
+    end
+  end
+
+  # A manifest subject that lives under `UI.*` or `Components.*`.
+  defp primitive?(subject) do
+    match?(
+      ["Threadline", "OperatorSurface", kind | _] when kind in ["UI", "Components"],
+      Module.split(elem(subject, 1))
+    )
+  end
+
+  # Story paths under `components/`, by the production function they render.
+  defp component_stories do
+    Path.join(@storybook, "components/**/*.story.exs")
+    |> Path.wildcard()
+    |> Enum.map(&(&1 |> Path.relative_to(@storybook) |> String.replace_suffix(".story.exs", "")))
+    |> Enum.filter(&(story(&1).storybook_type() == :component))
+    |> Enum.group_by(&rendered_function(story(&1).function()))
+  end
+
+  # The Link story renders through an adapter.
+  defp rendered_function(function) do
+    case {Function.info(function, :module), Function.info(function, :name)} do
+      {{:module, ThreadlinePhoenixWeb.Storybook.Components.LinkAdapter}, _} -> {UI.Actions, :link}
+      {{:module, module}, {:name, name}} -> {module, name}
     end
   end
 
