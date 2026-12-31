@@ -4270,16 +4270,58 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert length(pages) > 50
 
-    # A host link or an event name acts when pressed; `inert` is what stops it.
-    acting = ~r/<[^>]+\s(?:href="\/audit|phx-(?:click|submit|change)="(?!\[))[^>]*>/
-
     offenders =
       for {path, html} <- pages,
-          [tag] <- Regex.scan(acting, html),
-          not (tag =~ ~r/\sinert(?=[\s=>])/),
+          tag <- acting_tags(html),
           do: {path, tag}
 
     assert offenders == []
+  end
+
+  test "the page story sweep catches a command that reaches the server" do
+    alias Phoenix.LiveView.JS
+
+    button = fn command ->
+      value = command |> Phoenix.HTML.Safe.to_iodata() |> IO.iodata_to_binary()
+      ~s(<button phx-click="#{value}">Press</button>)
+    end
+
+    for command <- [
+          JS.push("delete"),
+          "#a" |> then(&JS.toggle(to: &1)) |> JS.push("delete"),
+          JS.navigate("/audit"),
+          JS.patch("/audit/timeline")
+        ] do
+      assert [_tag] = acting_tags(button.(command))
+    end
+
+    # A command that stays in the browser sends nothing.
+    for command <- [
+          JS.toggle(to: "#a"),
+          JS.add_class("push", to: "#a"),
+          JS.exec("data-tl-toggle", to: "#a"),
+          JS.dispatch("tl:copy")
+        ] do
+      assert acting_tags(button.(command)) == []
+    end
+
+    held = ~s(<details data-tl-toggle="[[&quot;push&quot;,{&quot;event&quot;:&quot;a&quot;}]]">)
+
+    assert acting_tags(held) == [held]
+    assert acting_tags(~s(<a href="/audit" inert>Open</a>)) == []
+    assert [_tag] = acting_tags(~s(<a href="/audit">Open</a>))
+  end
+
+  # The tags that act when pressed: a host link, an event name, a `JS` command
+  # that pushes or changes the page, or a disclosure that reports its toggle.
+  # `inert` is what stops one.
+  defp acting_tags(html) do
+    acting =
+      ~r/<[^>]+\s(?:href="\/audit|phx-(?:click|submit|change)="(?:(?!\[)|[^"]*\[&quot;(?:push|navigate|patch)&quot;,\{)|data-tl-toggle=")[^>]*>/
+
+    for [tag] <- Regex.scan(acting, html),
+        not (tag =~ ~r/\sinert(?=[\s=>])/),
+        do: tag
   end
 
   # Enabled-looking and bound to nothing, as a preview control is.
