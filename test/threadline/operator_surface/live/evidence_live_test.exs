@@ -510,8 +510,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ "All cleanup results"
         assert html =~ "Back to latest results"
-        assert html =~ "May 26, 12:05 PM UTC"
-        assert html =~ "May 26, 12:00 PM UTC"
+        # A time outside the current UTC year shows its year.
+        year = if Date.utc_today().year == 2026, do: "", else: ", 2026"
+        assert html =~ "May 26#{year}, 12:05 PM UTC"
+        assert html =~ "May 26#{year}, 12:00 PM UTC"
         assert html =~ "2026-05-26T12:05:00.000000Z"
       end
 
