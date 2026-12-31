@@ -4,19 +4,19 @@ milestone: v1.58
 milestone_name: Full operator coverage
 current_phase: 273
 current_phase_name: Consistent Rules and a Test for Missing Stories
-current_plan: 4
+current_plan: 5
 status: executing
-stopped_at: Completed 273-03-PLAN.md
-last_updated: "2026-12-31T07:54:03.088Z"
+stopped_at: Completed 273-04-PLAN.md
+last_updated: "2026-12-31T08:50:30.774Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 273 plan 03 complete
-state_head: 6a86ff2c0bb025e3d597a8d42560923824728454
+last_activity_desc: Phase 273 plan 04 complete
+state_head: 65821b112f936687560aa4bf947a704a5b96cfde
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 16
-  completed_plans: 10
-  percent: 33
+  completed_plans: 11
+  percent: 35
 closeout_type: override_closeout
 ---
 
@@ -32,12 +32,12 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 273 of 277 (Consistent Rules and a Test for Missing Stories)
-Current Plan: 4
+Current Plan: 5
 Total Plans in Phase: 9
 Status: Executing Phase 273
-Last activity: 2026-12-31 — Completed 273-03 (following a finding message no longer records a change twice)
+Last activity: 2026-12-31 — Completed 273-04 (no advised fix stores a hidden value)
 
-Progress: [███░░░░░░░] 33%
+Progress: [████░░░░░░] 35%
 
 
 ## Performance Metrics
@@ -64,6 +64,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 273 P01 | 56min | 3 tasks | 5 files |
 | Phase 273 P02 | 23min | 3 tasks | 14 files |
 | Phase 273 P03 | 47min | 3 tasks | 16 files |
+| Phase 273 P04 | 55min | 2 tasks | 19 files |
 
 ## Accumulated Context
 
@@ -109,6 +110,8 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 273]: A finding message offers gen.triggers only where the Coverage row does; the hidden CaptureDecision module decides and words both
 - [Phase 273]: A statement a finding message adds to a migration is the Coverage page's guarded removal; SQL a message gives to run by hand keeps the plain DROP
 - [Phase 273]: A switched-off trigger beside another says the duplicate finding's fix; with every trigger off and nothing to run, only the first by name says to turn it on, as the page does
+- [Phase 273]: The redaction drift hint asks the same decision as the Coverage row and keeps its old text only where a plain rerun is what the row offers
+- [Phase 273]: A capture function assigning with =, writing INTO the row or changing an inserted value is read as edited by hand
 
 ### Pending Todos
 
@@ -157,9 +160,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-31T07:54:02.715Z
+Last session: 2026-12-31T08:50:30.379Z
 
-Stopped at: Completed 273-03-PLAN.md
+Stopped at: Completed 273-04-PLAN.md
 
 Resume file: None
 
