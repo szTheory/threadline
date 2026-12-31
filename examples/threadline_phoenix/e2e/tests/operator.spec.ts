@@ -184,6 +184,19 @@ test.describe("operator surface (demo fiction)", () => {
     await expect(table).toHaveValue(rowTable);
     await expect(actorKind).toHaveValue("user");
 
+    // More filters is a reply too: what was typed and not applied stays.
+    const tableFilter = page.locator('#timeline-filters [name="filter[table]"]');
+    const actorId = page.locator('#timeline-filters [name="filter[actor_id]"]');
+    await tableFilter.fill(rowTable);
+    await actorId.fill("4521");
+    const moreFilters = page.locator(".tl-timeline-more-filters");
+    await moreFilters.locator(":scope > summary").click();
+    await expect(page.locator(".phx-click-loading")).toHaveCount(0);
+    await expect(moreFilters).toHaveAttribute("open", "");
+    await expect(tableFilter).toHaveValue(rowTable);
+    await expect(actorId).toHaveValue("4521");
+    await expect(actorKind).toHaveValue("user");
+
     // The form keeps its own values, so check it still submits, shows an error
     // and submits again.
     const submit = form.getByRole("button", { name: "Open record history", exact: true });
