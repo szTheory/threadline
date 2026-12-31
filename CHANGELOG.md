@@ -151,6 +151,10 @@ coverage data. No public function signature, tuple shape or config key changed.
   second trigger was added by hand. A command comes with the removal for its
   migration, and the message for a switched-off trigger no longer tells you to
   turn it on beside another one.
+- A shared capture function's redaction rules are no longer lost by the offered
+  fix. Where a table uses another table's function and its own
+  `:trigger_capture` entry doesn't list a hidden column, no command is shown
+  until it does.
 
 ## [2.0.0] - 2026-12-28
 

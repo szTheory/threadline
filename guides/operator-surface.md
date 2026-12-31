@@ -434,7 +434,7 @@ A row offers no fix when one built from the database could record a table less, 
 - Tables share a capture function, and one of them has a trigger the command wouldn't replace, or is a partition or has triggers on its partitions.
 - A trigger on another table calls the function the command would write.
 
-No command is shown, and the row says what to change first, when the migration would stop or record less: a `mask:` or `exclude:` entry names a missing column or a key column, a key column has a type Threadline doesn't support, before-values aren't in config, or the current capture hides a column that config no longer lists. A capture function edited by hand is never replaced.
+No command is shown, and the row says what to change first, when the migration would stop or record less: a `mask:` or `exclude:` entry names a missing column or a key column, a key column has a type Threadline doesn't support, before-values aren't in config, or the current capture hides a column that config doesn't list for that table, including through another table's capture function. A capture function edited by hand is never replaced.
 
 To fix a table by hand, write a migration that leaves it with one trigger that fires after every insert, update and delete, and run it in every environment.
 

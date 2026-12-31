@@ -175,8 +175,8 @@ defmodule Threadline.Health.FindingMessageHoldsTest do
 
     for table <- ["accounts", "orders"] do
       assert row(table).commands == [command]
-      assert [message] = messages(table)
-      assert message =~ " Fix: #{command}"
+      assert [_ | _] = messages = messages(table)
+      for message <- messages, do: assert(message =~ " Fix: #{command}")
     end
   end
 
@@ -202,7 +202,7 @@ defmodule Threadline.Health.FindingMessageHoldsTest do
   test "a command that needs another table of the migration fixed says so first" do
     table!("accounts")
     per_table!("accounts", mask: ["note"])
-    configure(%{"accounts" => [mask: ["note"]]})
+    configure(%{"accounts" => [mask: ["note"]], "orders" => [mask: ["note"]]})
     table!("orders")
     hand_trigger!(canonical("orders"), "orders", function_of("accounts"))
     query!("ALTER TABLE #{@schema}.orders DROP CONSTRAINT orders_pkey")
@@ -224,7 +224,7 @@ defmodule Threadline.Health.FindingMessageHoldsTest do
   test "a shared fix keeps capture running during replication, as the row's does" do
     table!("accounts")
     per_table!("accounts", mask: ["note"])
-    configure(%{"accounts" => [mask: ["note"]]})
+    configure(%{"accounts" => [mask: ["note"]], "orders" => [mask: ["note"]]})
     table!("orders")
     hand_trigger!(canonical("orders"), "orders", function_of("accounts"))
     query!("ALTER TABLE #{@schema}.orders ENABLE ALWAYS TRIGGER #{canonical("orders")}")

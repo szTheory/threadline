@@ -118,7 +118,7 @@ defmodule Threadline.Health.CaptureSetup do
       shared_hold(setup, tables, table) ++
         in_use_hold(setup, tables, table, need) ++
         before_values_hold(setup, table, need) ++
-        redaction_holds(setup, tables, needs, table) ++ column_holds(table, need)
+        redaction_holds(setup, table, need) ++ column_holds(table, need)
     end)
   end
 
@@ -197,46 +197,31 @@ defmodule Threadline.Health.CaptureSetup do
       else: []
   end
 
-  # The command writes a function from config. A column the current one hides
-  # and config no longer lists would be stored in clear from then on.
-  defp redaction_holds(setup, tables, needs, table) do
-    case Map.fetch(needs, table) do
-      {:ok, need} ->
-        setup
-        |> replaced(table)
-        |> Enum.flat_map(&redaction_hold(setup, tables, needs, table, need, &1))
-        |> Enum.uniq()
+  # The command writes a function from config. A column a current one hides and
+  # config no longer lists for this table would be stored in clear from then on.
+  # A function borrowed from another table hides that table's columns here too,
+  # and what config lists for the other table does not reach this one.
+  defp redaction_holds(_setup, _table, nil), do: []
 
-      :error ->
-        []
-    end
+  defp redaction_holds(setup, table, need) do
+    setup
+    |> replaced(table)
+    |> Enum.flat_map(&redaction_hold(table, need, &1))
+    |> Enum.uniq()
   end
 
   # The table's own triggers, and those below that the command takes over.
   defp replaced(setup, table), do: declared(setup, table) ++ below(setup, table)
 
-  defp redaction_hold(_setup, _tables, _needs, table, _need, %{redacts: :unknown}),
+  defp redaction_hold(table, _need, %{redacts: :unknown}),
     do: [{:custom_function, table}]
 
-  defp redaction_hold(setup, tables, needs, table, need, %{redacts: hidden} = trigger) do
-    # A function borrowed from another table hides that table's columns, so a
-    # column any table of this command still hides is not being given up.
-    kept =
-      if own_function?(setup, table, trigger),
-        do: need.redacted,
-        else: Enum.flat_map(tables, &Map.get(needs, &1, %{redacted: []}).redacted)
-
-    lost = Enum.filter(hidden -- kept, &(&1 in need.columns))
+  defp redaction_hold(table, need, %{redacts: hidden}) do
+    lost = Enum.filter(hidden -- need.redacted, &(&1 in need.columns))
     {keys, plain} = Enum.split_with(lost, &(&1 in need.key))
 
     Enum.map(keys, &{:masked_key, table, &1}) ++
       if(plain == [], do: [], else: [{:unmasked, table, Enum.sort(plain)}])
-  end
-
-  defp own_function?(setup, table, trigger) do
-    function_of(trigger) == written_function(setup, table)
-  rescue
-    ArgumentError -> false
   end
 
   # The function `gen.triggers` would write for a table. A name it can derive
