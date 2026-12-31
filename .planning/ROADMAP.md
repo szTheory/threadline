@@ -70,7 +70,7 @@ Plans:
 **Depends on**: Phase 271
 **Requirements**: COV-05, COV-06
 **Success Criteria** (what must be TRUE):
-  1. Each table that needs attention states its cause and a copyable fix that matches that cause; the UI runs no migration or fix itself.
+  1. Each table that needs attention states its cause and a fix, or, where none is proven safe, what to do by hand or change first. A fix is copyable and matches that cause; the UI runs no migration or fix itself.
   2. Warnings are visible on the page while the schema can still show Ready.
   3. After applying a fix the operator can check again from the page and sees the updated verdict.
   4. A Covered table leads to its Timeline.

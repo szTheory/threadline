@@ -33,6 +33,10 @@ Fix block: a small label (`SQL`, `Migration code` or `Command`), mono text that 
 - A command covering several tables that share a function removes the extra triggers of all of them, and names any table that has to be fixed first.
 - A fix is offered only for trigger setups where it runs in every environment and leaves no table recorded less or twice (`Threadline.Health.CaptureSetup`). Every other row keeps its cause and shows one `Fix this by hand: ...` sentence, with no block and no `Add capture` or `Optional fix` control of its own (a warned row keeps `Optional fix` around the sentence).
 - A command whose migration would stop, or record less, is not shown; the row says what to change first, or `No command is shown: ...`. Fixes that do not need the command stay.
+- A trigger that records only some changes needs a fix: cause `Capture misses changes: ...` naming what it skips. A changed trigger under Threadline's own name is fixed by hand; one under another name is replaced by the command.
+- Where capture runs during replication, the command's migration ends with `ENABLE ALWAYS TRIGGER` code and the row says why. Nothing turns a trigger on in a way that stops it running during replication.
+- When tables that share a function need indexes, each row's migration carries all of them, so no two rows wait on each other. A row says to fix another table first only for what its own migration cannot include.
+- A table partitioned by an expression with no key gets no command and no `First add a primary key`: the row says to add capture with your own migration.
 
 Extra row copy:
 
@@ -40,6 +44,12 @@ Extra row copy:
 - `Add --except-columns to the command if you used it before, so the same columns stay out of before-values.` (a table that records before-values, once config says so)
 - `First set store_changed_from: true for TABLE in :trigger_capture and restart your app, or the command would stop recording before-values.`
 - A trigger step ends `Rolling it back does not restore removed triggers.`; an index line says reads and writes wait.
+- `ENABLE ALWAYS keeps capture running during replication, as it does now.`
+- `First add COLUMN to mask: or exclude: for TABLE in :trigger_capture and restart your app, or the command would store it unmasked.`
+- `No command is shown: capture hides COLUMN, now a key column of TABLE. Change it in your own migration.`
+- `No command is shown: the capture function of TABLE was edited by hand, and the command would replace it. Change it in your own migration.`
+- `No command is shown: Threadline can't use key column COLUMN of TABLE, whose type it doesn't support. Add capture with your own migration.`
+- `This table is partitioned by an expression, so it can have no primary key. Add capture with your own migration.`
 
 ## Interaction
 
