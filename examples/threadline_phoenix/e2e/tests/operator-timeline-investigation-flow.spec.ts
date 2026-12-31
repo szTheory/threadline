@@ -583,6 +583,8 @@ async function expectKeyboardWorkflow(page: Page, proof: CorrelatedPost) {
 async function expectReducedMotionStableRows(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(timelineUrl({ table: rowTable }));
+  // The connected render can move the rows, so measure only after it.
+  await expectLiveViewConnected(page);
   const row = page.getByTestId("timeline-row").first();
   await expect(row).toBeVisible();
 
