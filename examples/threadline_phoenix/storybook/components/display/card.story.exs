@@ -57,7 +57,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.CardStory do
         slots: [
           "<:title>Audit cleanup</:title>",
           "<p>Check whether past cleanups finished before starting another one.</p>",
-          "<:actions><Threadline.OperatorSurface.UI.Actions.button variant=\"secondary\">Review evidence</Threadline.OperatorSurface.UI.Actions.button></:actions>"
+          "<:actions><Threadline.OperatorSurface.UI.Actions.button variant=\"secondary\">View results</Threadline.OperatorSurface.UI.Actions.button></:actions>"
         ]
       }
     ]

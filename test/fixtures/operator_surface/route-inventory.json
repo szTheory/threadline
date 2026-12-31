@@ -1395,6 +1395,11 @@
       "label": "the probes report an over-wide element and a console error"
     },
     {
+      "id": "state.operator-storybook-render.3d0325f84a",
+      "kind": "state",
+      "label": "the word probe reports banned words wherever a preview holds them"
+    },
+    {
       "id": "state.operator-storybook-render.41c892c488",
       "kind": "state",
       "label": "the theme switch changes a preview and a pinned preview is reported"

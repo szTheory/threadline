@@ -1127,7 +1127,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   end
 
   @doc """
-  An Audit cleanup scene for a host that has Evidence enabled. `state` is the
+  An Audit cleanup scene for a host that has Results enabled. `state` is the
   Cleanup results section state: `:loaded`, `:empty` or `:error`. Pass `more?: true`
   when the host has saved more results than the page shows.
   """

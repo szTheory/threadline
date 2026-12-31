@@ -1293,7 +1293,7 @@ test.describe("operator earned-flow browser UAT", () => {
     expect(exportResponse.status()).toBe(200);
     const exportHtml = await exportResponse.text();
     expect(exportHtml).toContain('data-testid="evidence-export-context"');
-    expect(exportHtml).toContain("Evidence export context");
+    expect(exportHtml).toContain("From Results");
     expect(exportHtml).toContain("acme-4521-close");
   });
 });

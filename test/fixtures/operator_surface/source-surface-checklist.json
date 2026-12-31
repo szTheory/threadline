@@ -3806,6 +3806,19 @@
     {
       "anchors": [
         {
+          "anchor": "test(\"the word probe reports banned words wherever a preview holds them\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook-render.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook-render.3d0325f84a",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "test(\"the theme switch changes a preview and a pinned preview is reported\"",
           "kind": "state",
           "occurrence": 1,

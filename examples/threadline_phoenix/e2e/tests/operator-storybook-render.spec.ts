@@ -3,7 +3,8 @@ import { readdirSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 
 // Every story file on disk opens at phone width, in light and in dark, with each
-// of its states pressed, without a render error or a sideways scroll (CAT-05).
+// of its states pressed, without a render error or a sideways scroll (CAT-05),
+// and no preview shows a word the glossary keeps from operators (SWP-02).
 // The list is read from disk, so there is nothing to register when a story is
 // added. Runs on mobile-chromium only; see playwright.config.ts.
 
@@ -57,7 +58,7 @@ async function openStory(page: Page, story: string) {
 
 // Some stories draw a lifecycle class such as phx-error on a sample wrapper, so
 // only the real LiveView root (the one with a session) counts as broken.
-function layoutFindings(page: Page): Promise<string[]> {
+function pageFindings(page: Page): Promise<string[]> {
   return page.evaluate(
     ({ previewRoot, liveRoot, storyPane, storyHeader }) => {
       const describe = (element: Element) => {
@@ -115,7 +116,32 @@ function layoutFindings(page: Page): Promise<string[]> {
           findings.push(`${name} is ${excess}px wider than the phone; ${widestPast(within, edge)}`);
         }
       }
+      // All the text a preview holds that an operator can reach: collapsed and
+      // other-width content too, plus the attributes read aloud or shown on
+      // hover. Text is taken as written, not as CSS cases it.
+      const operatorText = (root: Element) => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const parts: string[] = [];
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (!node.parentElement?.closest("style, script, template")) parts.push(node.textContent ?? "");
+        }
+        const labels = [...root.querySelectorAll("[aria-label], [title], [placeholder], [alt]")].flatMap((element) =>
+          ["aria-label", "title", "placeholder", "alt"].map((name) => element.getAttribute(name) ?? ""),
+        );
+        return [parts.join(" "), ...labels].join(" | ").replace(/\s+/g, " ");
+      };
+
       for (const preview of document.querySelectorAll(previewRoot)) {
+        const text = operatorText(preview);
+        // "Evidence" is matched by case, so lowercase command names in code
+        // samples stay legal.
+        for (const banned of [/Evidence/, /proof history/i]) {
+          const found = banned.exec(text);
+          if (found) {
+            const around = text.slice(Math.max(0, found.index - 40), found.index + 60).trim();
+            findings.push(`preview ${describe(preview)} shows "${found[0]}": ${around}`);
+          }
+        }
         // A preview pinned to one theme would be checked twice in that theme.
         const theme = preview.getAttribute("data-tl-theme");
         if (theme !== "storybook") {
@@ -163,7 +189,7 @@ test("the probes report an over-wide element and a console error", async ({ page
     console.error("render check probe");
   }, previewRoot);
 
-  const inside = (await layoutFindings(page)).join("\n");
+  const inside = (await pageFindings(page)).join("\n");
   expect(inside).toMatch(/the Storybook content pane is .* wider than the phone/);
   expect(inside).toMatch(/preview .* overflows by .*render-check-probe/);
   await expect.poll(() => errors).toContain("console error: render check probe");
@@ -178,7 +204,7 @@ test("the probes report an over-wide element and a console error", async ({ page
     document.body.append(wide);
   }, previewRoot);
 
-  const outside = (await layoutFindings(page)).join("\n");
+  const outside = (await pageFindings(page)).join("\n");
   expect(outside).toMatch(/preview .* is cut off by /);
   expect(outside).toMatch(/the document is .* wider than the phone/);
 
@@ -189,7 +215,37 @@ test("the probes report an over-wide element and a console error", async ({ page
     document.querySelector(selector)?.append(wide);
   }, storyHeader);
 
-  expect((await layoutFindings(page)).join("\n")).toMatch(/the Storybook header is .* wider than the phone/);
+  expect((await pageFindings(page)).join("\n")).toMatch(/the Storybook header is .* wider than the phone/);
+});
+
+test("the word probe reports banned words wherever a preview holds them", async ({ page }) => {
+  await openStory(page, "components/actions/button");
+  const findings = async (markup: string) => {
+    await page.evaluate(
+      ({ selector, markup }) => {
+        const probe = document.createElement("div");
+        probe.id = "word-check-probe";
+        probe.innerHTML = markup;
+        document.querySelector("#word-check-probe")?.remove();
+        document.querySelector(selector)?.append(probe);
+      },
+      { selector: previewRoot, markup },
+    );
+    return (await pageFindings(page)).join("\n");
+  };
+
+  expect(await findings("<p>mix threadline.evidence.show</p><style>/* Evidence */</style>")).not.toMatch(/ shows "/);
+
+  for (const markup of [
+    '<p style="text-transform:uppercase">Evidence</p>',
+    "<details><summary>More</summary>Evidence</details>",
+    "<select><option>Evidence vault</option></select>",
+    '<div aria-label="Evidence filters"></div>',
+  ]) {
+    expect(await findings(markup), markup).toMatch(/preview .* shows "Evidence"/);
+  }
+
+  expect(await findings("<p>Proof <strong>History</strong></p>")).toMatch(/preview .* shows "Proof History"/);
 });
 
 test("the theme switch changes a preview and a pinned preview is reported", async ({ page }) => {
@@ -203,7 +259,7 @@ test("the theme switch changes a preview and a pinned preview is reported", asyn
   expect(await colors()).not.toBe(light);
 
   await preview.evaluate((root) => root.setAttribute("data-tl-theme", "dark"));
-  expect((await layoutFindings(page)).join("\n")).toMatch(/preview .* is pinned to the dark theme/);
+  expect((await pageFindings(page)).join("\n")).toMatch(/preview .* is pinned to the dark theme/);
 });
 
 for (const story of stories) {
@@ -214,7 +270,7 @@ for (const story of stories) {
 
     for (const theme of ["light", "dark"] as const) {
       const inspect = async (state: string) => {
-        const problems = [...errors.splice(0), ...(await layoutFindings(page))];
+        const problems = [...errors.splice(0), ...(await pageFindings(page))];
         findings.push(...problems.map((problem) => `${story} [${theme}, ${state}] ${problem}`));
       };
 

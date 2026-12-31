@@ -62,7 +62,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory do
       },
       %{
         id: "missing-field-evidence",
-        title: "Missing field evidence",
+        title: "Missing field values",
         description: "A legacy import captured the table update without field values.",
         changes: [legacy_import_change()],
         history: nil

@@ -23,7 +23,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
 
     The Retention handoff URL carries `subject=retention_run`; it selects the
     subject only. The reviewer chooses the exact Offboarded Co reference in the
-    latest Evidence view. The repeat-review flow starts at `/audit/evidence`
+    latest results. The repeat-review flow starts at `/audit/evidence`
     with that selected subject and reference already present.
 
     ## Results screen examples
@@ -31,7 +31,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.EvidenceFirstReviewStory do
     - [Cleanup completed](/dev/storybook/screens/evidence/cleanup_completed)
     - [Saved result section](/dev/storybook/sections/saved_evidence)
 
-    These deterministic scenes use the shared production Retention and Evidence
+    These deterministic scenes use the shared production Retention and Results
     presentations. This is a static presentation only: it does not navigate,
     authorize, read repository data, or manage focus. The recorded verdict is
     about this snapshot; it does not establish purge completion, complete

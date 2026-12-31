@@ -102,9 +102,9 @@ defmodule ThreadlinePhoenixWeb.PageController do
       },
       acme_timeline_link(),
       %{
-        label: "Evidence vault",
+        label: "Results",
         path: "/audit/evidence",
-        detail: "Inspect proof artifacts for exports, retention, redaction, and coverage."
+        detail: "See saved results for exports, retention, redaction, and coverage."
       },
       %{
         label: "Redaction policy",
