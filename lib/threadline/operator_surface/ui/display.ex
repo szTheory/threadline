@@ -308,13 +308,20 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
     # The content never changes under one id, so the element ignores patches and
     # stays as the operator left it. A different value gets a different id, so it
-    # replaces the element.
+    # replaces the element. Nothing ties a caller's own id to the value, so that
+    # element takes patches: keeping it could keep a value that has changed.
     def full_value(assigns) do
+      {caller_id, rest} = Map.pop(assigns.rest, :id)
+
       assigns =
-        assign(assigns, :id, full_value_id(assigns.id_scope, assigns.label, assigns.value))
+        assign(assigns,
+          rest: rest,
+          id: caller_id || full_value_id(assigns.id_scope, assigns.label, assigns.value),
+          held?: is_nil(caller_id)
+        )
 
       ~H"""
-      <details id={@id} class={["tl-full-value", @class]} phx-update="ignore" {@rest}>
+      <details id={@id} class={["tl-full-value", @class]} phx-update={if @held?, do: "ignore"} {@rest}>
         <summary class="tl-button tl-button--ghost tl-disclosure-button">
           <Icon.icon name={:chevron_down} class="tl-button__icon" />
           <span>Show full {@label}</span>

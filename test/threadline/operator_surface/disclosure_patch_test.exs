@@ -72,6 +72,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    describe "a full value under a caller's own id" do
+      # Nothing ties that id to the value, so keeping the element through a
+      # patch could keep a value that has since changed.
+      test "keeps the id once and takes patches" do
+        html = full_value(value: "first", id: "reference-value")
+
+        assert [{"reference-value", nil}] = disclosures(html, @full)
+        assert length(Regex.scan(~r/ id="/, html)) == 1
+      end
+    end
+
     defp header(opts) do
       render_component(
         &SurfaceHeader.surface_header/1,
