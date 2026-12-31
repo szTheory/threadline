@@ -4,19 +4,19 @@ milestone: v1.58
 milestone_name: Full operator coverage
 current_phase: 273
 current_phase_name: Consistent Rules and a Test for Missing Stories
-current_plan: 5
+current_plan: 6
 status: executing
-stopped_at: Completed 273-04-PLAN.md
-last_updated: "2026-12-31T08:50:30.774Z"
+stopped_at: Completed 273-05-PLAN.md
+last_updated: "2026-12-31T09:49:12.676Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 273 plan 04 complete
-state_head: 65821b112f936687560aa4bf947a704a5b96cfde
+last_activity_desc: Phase 273 plan 05 complete
+state_head: 85557039520ccfe179c6fda52ac8489de674ebeb
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 16
-  completed_plans: 11
-  percent: 35
+  completed_plans: 12
+  percent: 37
 closeout_type: override_closeout
 ---
 
@@ -32,12 +32,12 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 273 of 277 (Consistent Rules and a Test for Missing Stories)
-Current Plan: 5
+Current Plan: 6
 Total Plans in Phase: 9
 Status: Executing Phase 273
-Last activity: 2026-12-31 — Completed 273-04 (no advised fix stores a hidden value)
+Last activity: 2026-12-31 — Completed 273-05 (the screens, stories and demo app say Results)
 
-Progress: [████░░░░░░] 35%
+Progress: [████░░░░░░] 37%
 
 
 ## Performance Metrics
@@ -65,6 +65,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 273 P02 | 23min | 3 tasks | 14 files |
 | Phase 273 P03 | 47min | 3 tasks | 16 files |
 | Phase 273 P04 | 55min | 2 tasks | 19 files |
+| Phase 273 P05 | 57min | 2 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -112,6 +113,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 273]: A switched-off trigger beside another says the duplicate finding's fix; with every trigger off and nothing to run, only the first by name says to turn it on, as the page does
 - [Phase 273]: The redaction drift hint asks the same decision as the Coverage row and keeps its old text only where a plain rerun is what the row offers
 - [Phase 273]: A capture function assigning with =, writing INTO the row or changing an inserted value is read as edited by hand
+- [Phase 273]: A banned word in any story preview fails the render check, which also reads collapsed content and aria-label, title, placeholder and alt
 
 ### Pending Todos
 
@@ -160,9 +162,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-31T08:50:30.379Z
+Last session: 2026-12-31T09:49:12.293Z
 
-Stopped at: Completed 273-04-PLAN.md
+Stopped at: Completed 273-05-PLAN.md
 
 Resume file: None
 

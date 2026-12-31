@@ -91,12 +91,12 @@ Plans:
   3. Fixtures and demo data show only statuses the library can write, and each scenario's records agree with one another.
   4. Adding a shared component, declared variant or operator screen without a story or stated exemption fails a test; today's gaps are listed by name as pending, and a pending entry whose story now exists also fails the test.
   5. An automated check renders every story in both themes at 390px width and fails on a render error or horizontal overflow.
-**Plans**: 4/9 plans executed
+**Plans**: 5/9 plans executed
 - [x] 273-01-PLAN.md
 - [x] 273-02-PLAN.md
 - [x] 273-03-PLAN.md
 - [x] 273-04-PLAN.md
-- [ ] 273-05-PLAN.md
+- [x] 273-05-PLAN.md
 - [ ] 273-06-PLAN.md
 - [ ] 273-07-PLAN.md
 - [ ] 273-08-PLAN.md
@@ -155,7 +155,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 271. Coverage Verdicts Are True | 4/4 | Complete    | 2026-12-29 |
 | 272. Coverage Gaps Lead to Their Fix | 3/3 | Complete    | 2026-12-31 |
-| 273. Consistent Rules and a Test for Missing Stories | 4/9 | In Progress | - |
+| 273. Consistent Rules and a Test for Missing Stories | 5/9 | In Progress | - |
 | 274. Primitive Stories | 0/TBD | Not started | - |
 | 275. Pattern and Area Stories | 0/TBD | Not started | - |
 | 276. Screen Stories | 0/TBD | Not started | - |

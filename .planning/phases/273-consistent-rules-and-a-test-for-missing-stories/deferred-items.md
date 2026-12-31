@@ -25,6 +25,11 @@
   **What:** `Threadline.Health.CaptureFunction` watches `v_row`, `v_data_after`, writes into them, and the values inserted into `audit_changes`. An edit to `v_changed_from` (before-values), to the before-values query, or to `NEW`/`OLD` fields is not seen.
   **Why not fixed in 273-04:** W-c names `=` and the inserted values. Closing the class needs the whole body compared with the generator's output, which is a design change.
 
+- `Phase251 retained-context recovery` fails in `operator-earned-flows.spec.ts`
+  status: open
+  **What:** on both projects the Row history drawer never opens after Timeline → transaction → Row history (line 1341). It fails the same way with the library as it was before 273-05 (`d2cfef5c2`). With 271-04's `transaction_live.ex` change (`9a7c1be46`) reverted, the drawer opens and the test fails later (line 1348): Close leaves it covering the page. CI runs this spec, so this branch is expected to fail there until it is fixed.
+  **Why not fixed in 273-05:** not caused by a wording change, and the cause is not diagnosed.
+
 - The redaction hint shows migration lines inline
   status: open
   **What:** where the command needs extra lines (removing a second trigger, keeping replica capture), the SQL is part of the hint sentence on `/audit/policy/redaction` and in the `mix threadline.policy.show` table, as it already is in finding messages.
