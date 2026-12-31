@@ -161,6 +161,42 @@ test.describe("operator surface (demo fiction)", () => {
     await expect(fullValue).toHaveAttribute("open", "");
   });
 
+  // Opening the lookup patches its whole form. A slow reply used to put the
+  // untouched select back over the table already picked.
+  test("a table picked while Look up a record opens stays picked", async ({ page }) => {
+    await page.goto("/audit/timeline");
+    await joined(page);
+    await page.evaluate(() => (window as any).liveSocket.enableLatencySim(500));
+
+    const summary = page.locator(".tl-timeline-record-lookup > summary");
+    const form = page.locator("#tl-record-lookup");
+    const table = form.locator('[name="record_lookup[table]"]');
+    // A filter chosen and not yet applied, in the form beside the lookup.
+    const actorKind = page.locator('#timeline-filters select[name="filter[actor_kind]"]');
+    await actorKind.selectOption("user");
+    await summary.click();
+    await table.selectOption(rowTable);
+    // Only a control without focus can be overwritten.
+    const recordId = form.locator('[name="record_lookup[record_id]"]');
+    await recordId.fill("4521");
+
+    await expect(summary).not.toHaveClass(/phx-click-loading/);
+    await expect(form).not.toHaveClass(/phx-change-loading/);
+    await expect(table).toHaveValue(rowTable);
+    await expect(actorKind).toHaveValue("user");
+
+    // The form keeps its own values, so check it still submits, shows an error
+    // and submits again.
+    const submit = form.getByRole("button", { name: "Open record history", exact: true });
+    await recordId.fill("");
+    await submit.click();
+    await expect(page.locator(".tl-timeline-record-lookup .tl-alert")).toContainText("Enter a record id.");
+    await expect(table).toHaveValue(rowTable);
+    await recordId.fill("4521");
+    await submit.click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe(`/audit/rows/${rowTable}/4521`);
+  });
+
   // One real coverage poll, 30 seconds after the view joins, patches every
   // operator page. What the operator opened stays open through it.
   test("opened disclosures stay open past a coverage poll", async ({ page, context }, testInfo) => {

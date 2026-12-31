@@ -42,10 +42,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           phx-click={if @held?, do: "toggle-disclosure"}
           phx-value-name={if @held?, do: "lookup"}
         >Look up a record</summary>
+        <%!--
+          Opening the lookup patches it, which would put an empty control back over
+          one already picked. The server only ever echoes what was submitted, so the
+          form keeps its own values.
+        --%>
         <.dynamic_tag
           tag_name={if @editable_preview, do: "div", else: "form"}
           id={@id}
           class="tl-record-lookup__form"
+          phx-update={if @held?, do: "ignore"}
           phx-submit={if !@editable_preview, do: "open-row-history"}
           inert={@static_preview and !@editable_preview}
         >
