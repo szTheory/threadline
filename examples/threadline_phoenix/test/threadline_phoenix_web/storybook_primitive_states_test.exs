@@ -7,7 +7,9 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
   No browser, no database.
 
   Not shown on purpose: the copy-script-off fallbacks of `inline_copy` and
-  `value`. That is a setting for the whole app, not a state of one preview.
+  `value`. That is a setting for the whole app, not a state of one preview. The
+  `static_preview` and `script` switches of the page shell and its header are
+  for the harness: previews stay inert, and `script` draws nothing.
   """
   use ExUnit.Case, async: true
 
@@ -17,6 +19,8 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
 
   @surface Path.expand("../../../../lib/threadline/operator_surface", __DIR__)
   @copy_button ~r/<button\b[^>]*\sdata-tl-copy=/
+  @header "components/page/surface_header"
+  @shell "components/page/shell"
 
   describe "Components.Icon" do
     test "every icon name has a variation" do
@@ -261,6 +265,108 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
     end
   end
 
+  describe "Components.SurfaceHeader" do
+    test "every coverage result has a variation" do
+      # The words each `coverage_result/2` clause puts after the schema name.
+      words = %{
+        "not_inspected" => "Coverage not inspected",
+        "failed" => ": Couldn't check",
+        "empty" => ": No tables found",
+        "ready" => ": Ready",
+        "not_ready" => ": Not ready ("
+      }
+
+      assert coverage_results() -- Map.keys(words) == [], "coverage results with no words here"
+
+      chips =
+        Enum.flat_map(variations(@header), fn variation ->
+          @header
+          |> markup(variation)
+          |> scan(~r/<span class="tl-topbar__coverage-result">([^<]*)</)
+          |> Enum.map(&String.replace(&1, "&#39;", "'"))
+        end)
+
+      for {result, text} <- words do
+        assert Enum.any?(chips, &String.contains?(&1, text)), "no variation shows #{result}"
+      end
+
+      assert Enum.any?(chips, &(&1 =~ "(1 table)")), "no single table"
+      assert Enum.any?(chips, &(&1 =~ ~r/\((?!1 )\d+ tables\)/)), "no several tables"
+    end
+
+    test "each permission shape of the navigation is shown" do
+      areas = ~w(coverage_enabled policy_enabled evidence_enabled exports_enabled)a
+      open = fn attributes -> Enum.count(areas, &attributes[&1]) end
+      shown = Enum.map(variations(@header), &{&1.attributes, page(@header, &1)})
+
+      assert Enum.any?(shown, fn {attributes, _} -> open.(attributes) == 4 end), "no full access"
+
+      assert Enum.any?(shown, fn {attributes, html} ->
+               open.(attributes) == 0 and not String.contains?(html, "operator-scope")
+             end),
+             "no Timeline only"
+
+      for label <- ["Read-only support access", "Scoped access"] do
+        assert Enum.any?(shown, fn {_, html} -> html =~ ">#{label}</span>" end), "no #{label}"
+      end
+
+      assert Enum.any?(shown, fn {_, html} ->
+               not String.contains?(html, "operator-nav-group-display")
+             end),
+             "none with display preferences off"
+    end
+
+    test "every theme and time choice is shown selected" do
+      pressed =
+        Enum.flat_map(variations(@header), fn variation ->
+          scan(page(@header, variation), ~r/value="(\w+)"[^>]*\saria-pressed="true"/)
+        end)
+
+      assert display_choices() -- pressed == [], "choices no variation selects"
+    end
+  end
+
+  # `theme_mode="fixed"` is not shown: a fixed preview is pinned to one theme,
+  # which the render check rejects, and Storybook's theme switch covers both.
+  describe "UI.Page.shell" do
+    test "is shown with its navigation, and without a base path" do
+      shown = Enum.map(variations(@shell), &page(@shell, &1))
+
+      assert Enum.any?(shown, &(&1 =~ ~s(data-testid="operator-header")))
+      assert Enum.any?(shown, &(not (&1 =~ ~s(data-testid="operator-header"))))
+    end
+
+    test "is shown with read-only support access, and with each time" do
+      shown = Enum.map(variations(@shell), &page(@shell, &1))
+
+      assert Enum.any?(shown, &(&1 =~ "Read-only support access"))
+      assert Enum.any?(shown, &(&1 =~ ~s(data-tl-time="local")))
+      assert Enum.any?(shown, &(&1 =~ ~s(data-tl-time="utc")))
+    end
+
+    test "every preview follows Storybook's theme, with the dark choice in the header" do
+      shown = variations(@shell)
+      assert shown != []
+
+      for variation <- shown do
+        assert %{theme: "storybook", header_theme: "dark", theme_mode: "storybook"} =
+                 variation.attributes
+
+        assert page(@shell, variation) =~ ~s(data-tl-theme="storybook")
+      end
+    end
+  end
+
+  test "header and shell previews are inert and keep their own ids" do
+    for path <- [@header, @shell] do
+      shown = variations(path)
+      prefixes = values(shown, :id_prefix)
+
+      assert Enum.all?(shown, &(&1.attributes[:static_preview] == true)), "#{path} acts"
+      assert Enum.all?(prefixes, &is_binary/1) and prefixes == Enum.uniq(prefixes), path
+    end
+  end
+
   # Every `paths/1` clause but the catch-all names its icon literally.
   defp icon_names do
     source = File.read!(Path.join(@surface, "components/icon.ex"))
@@ -310,6 +416,27 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
     keys
   end
 
+  # Every `coverage_result/2` clause names its result literally.
+  defp coverage_results do
+    source = File.read!(Path.join(@surface, "components/surface_header.ex"))
+    results = scan(source, ~r/defp coverage_result\(:(\w+),/)
+
+    assert results != [] and
+             length(results) == length(Regex.scan(~r/defp coverage_result\(/, source)),
+           "a coverage_result/2 clause names its result in a way this test does not read"
+
+    results
+  end
+
+  # The values of the theme and time buttons.
+  defp display_choices do
+    source = File.read!(Path.join(@surface, "components/surface_header.ex"))
+    choices = scan(source, ~r/\{"(\w+)", "\w+", :\w+\}/)
+
+    assert choices != [], "surface_header.ex lists no display choice this test can read"
+    choices
+  end
+
   # The classes `Presentation.value_token/1` and `change_value_token/2` give.
   defp value_modifiers do
     source = File.read!(Path.join(@surface, "presentation.ex"))
@@ -351,6 +478,11 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
 
   defp slot?(variation, name),
     do: Enum.any?(variation.slots, &String.starts_with?(&1, "<:#{name}>"))
+
+  # The markup without the embedded stylesheet, whose selectors name the same
+  # attributes.
+  defp page(path, variation),
+    do: String.replace(markup(path, variation), ~r/<style\b.*?<\/style>/s, "")
 
   # What a variation draws, by Storybook's renderer, without the preview frame.
   defp markup(path, variation) do
