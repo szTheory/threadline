@@ -4261,6 +4261,28 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
+  test "no page story links into the host app or sends an event" do
+    pages =
+      for %{path: path} <- ThreadlinePhoenixWeb.Storybook.leaves(),
+          {:ok, story} =
+            ThreadlinePhoenixWeb.Storybook.load_story(String.trim_leading(path, "/")),
+          story.storybook_type() == :page,
+          do: {path, render_story(story)}
+
+    assert length(pages) > 50
+
+    # A host link or an event name acts when pressed; `inert` is what stops it.
+    acting = ~r/<[^>]+\s(?:href="\/audit|phx-(?:click|submit|change)="(?!\[))[^>]*>/
+
+    offenders =
+      for {path, html} <- pages,
+          [tag] <- Regex.scan(acting, html),
+          not (tag =~ ~r/\sinert(?=[\s=>])/),
+          do: {path, tag}
+
+    assert offenders == []
+  end
+
   # Enabled-looking and bound to nothing, as a preview control is.
   defp assert_inert_button(html, label) do
     buttons =
