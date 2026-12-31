@@ -227,6 +227,67 @@ defmodule Threadline.Policy.RedactionRerunHintTest do
                "generate capture for it again. Its Coverage row says how to fix it."
   end
 
+  # A partition records through the copy of its parent's trigger, so its hint
+  # never says to add capture or to rerun the generator.
+  test "a partition under a masked table points at the table above" do
+    events!()
+    per_table!("events", mask: ["note"])
+
+    # The parent's mask is still configured.
+    configure(%{"#{@schema}.events" => [mask: ["note"]]})
+
+    assert hint("events") == "Configured redaction matches deployed trigger redaction."
+    assert hint("events_eu") == through_events()
+
+    # The mask was dropped from config: only the parent's row may offer a change.
+    configure(%{})
+
+    assert hint("events") ==
+             "#{@drift} Fix: First add note to mask: or exclude: for #{@schema}.events in " <>
+               ":trigger_capture and restart your app, or the command would store it unmasked."
+
+    assert hint("events_eu") == through_events()
+  end
+
+  test "rules configured on a partition alone point at the table above" do
+    events!()
+    query!(TriggerSQL.create_trigger("#{@schema}.events"))
+    configure(%{"#{@schema}.events_eu" => [mask: ["note"]]})
+
+    assert hint("events_eu") == through_events()
+  end
+
+  test "a partition two levels down names the captured table" do
+    events!()
+
+    query!(
+      "CREATE TABLE #{@schema}.events_us PARTITION OF #{@schema}.events FOR VALUES IN ('us') " <>
+        "PARTITION BY RANGE (id)"
+    )
+
+    query!(
+      "CREATE TABLE #{@schema}.events_us_1 PARTITION OF #{@schema}.events_us " <>
+        "FOR VALUES FROM (0) TO (1000)"
+    )
+
+    per_table!("events", mask: ["note"])
+    configure(%{})
+
+    assert hint("events_us") == through_events()
+    assert hint("events_us_1") == through_events()
+  end
+
+  test "a partition with a hand-added trigger beside the copy is not to be generated again" do
+    events!()
+    query!(TriggerSQL.create_trigger("#{@schema}.events"))
+    hand_trigger!("audit_copy", "events_eu", global())
+    configure(%{"#{@schema}.events_eu" => [mask: ["note"]]})
+
+    assert hint("events_eu") ==
+             "#{@drift} This partition has its own capture on top of its parent's, so do not " <>
+               "generate capture for it again. Its Coverage row says how to fix it."
+  end
+
   test "a configured table the database doesn't have keeps the plain hint" do
     configure(%{"#{@schema}.ghosts" => [mask: ["note"]]})
 
@@ -241,6 +302,23 @@ defmodule Threadline.Policy.RedactionRerunHintTest do
   end
 
   defp configure(tables), do: Application.put_env(:threadline, :trigger_capture, tables: tables)
+
+  # A partitioned `events` with its `eu` partition.
+  defp events! do
+    query!(
+      "CREATE TABLE #{@schema}.events (id bigint NOT NULL, region text NOT NULL, note text, " <>
+        "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+    )
+
+    query!(
+      "CREATE TABLE #{@schema}.events_eu PARTITION OF #{@schema}.events FOR VALUES IN ('eu')"
+    )
+  end
+
+  defp through_events do
+    "#{@drift} Fix: This partition records through the capture of #{@schema}.events, so only " <>
+      "that table's redaction rules apply here. Follow that table's row."
+  end
 
   defp table!(table) do
     query!("CREATE TABLE #{@schema}.#{table} (id bigint PRIMARY KEY, region text, note text)")

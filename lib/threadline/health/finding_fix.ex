@@ -62,13 +62,12 @@ defmodule Threadline.Health.FindingFix do
   @spec rerun_advice(CaptureDecision.context(), CaptureSetup.key()) ::
           {:instead, String.t()} | {:also, String.t()} | nil
   def rerun_advice(context, row) do
-    parent = CaptureDecision.parent_to_cover(context, row)
+    in_tree = partition_fix(context, row)
     by_hand = by_hand(context, row)
 
     cond do
-      parent ->
-        cover = CaptureDecision.as_text([CaptureDecision.cover_partition(parent)])
-        {:instead, labelled(cover)}
+      in_tree ->
+        {:instead, in_tree}
 
       by_hand ->
         {:instead, labelled(by_hand)}
@@ -85,6 +84,33 @@ defmodule Threadline.Health.FindingFix do
           repeat -> {:also, CaptureDecision.as_text(repeat)}
         end
     end
+  end
+
+  # What a partition's place in its tree decides, or nil: it records through the
+  # copy of a trigger from above, where neither a rerun nor capture of its own is
+  # the fix and rules listed for it alone are never applied; or a table above is
+  # the one to add capture to. A partition with a trigger of its own keeps the
+  # advice for that trigger.
+  defp partition_fix(context, row) do
+    above =
+      not Map.has_key?(context.setup.declared, row) &&
+        CaptureDecision.inherited_from(context, row)
+
+    cond do
+      above ->
+        through_above(above)
+
+      parent = CaptureDecision.parent_to_cover(context, row) ->
+        labelled(CaptureDecision.as_text([CaptureDecision.cover_partition(parent)]))
+
+      true ->
+        nil
+    end
+  end
+
+  defp through_above({schema, table}) do
+    "Fix: This partition records through the capture of #{schema}.#{table}, so only that " <>
+      "table's redaction rules apply here. Follow that table's row."
   end
 
   # Holds apply whatever the names are. A name no command can carry is otherwise

@@ -312,9 +312,21 @@ defmodule Threadline.Health.CaptureDecision do
   end
 
   @doc false
+  # The nearest table above with capture under Threadline's name, whose trigger
+  # PostgreSQL copies onto this partition, or nil.
+  @spec inherited_from(context(), CaptureSetup.key()) :: CaptureSetup.key() | nil
+  def inherited_from(context, row) do
+    context.setup.parents
+    |> ancestors(row)
+    |> Enum.find(fn above ->
+      context.setup.declared |> Map.get(above, []) |> Enum.any?(&recorded_name?/1)
+    end)
+  end
+
+  @doc false
   # The table above that a Not covered partition's row says to add capture to,
-  # or nil. Only a row with no capture under Threadline's name and no fault is
-  # Not covered.
+  # or nil. Only a row with no capture under Threadline's name, no fault and no
+  # copy from above is Not covered.
   @spec parent_to_cover(context() | nil, CaptureSetup.key()) :: CaptureSetup.key() | nil
   def parent_to_cover(nil, _row), do: nil
 
@@ -323,7 +335,8 @@ defmodule Threadline.Health.CaptureDecision do
 
     not_covered? =
       table not in context.gaps and not Map.has_key?(context.shared, row) and
-        not Enum.any?(triggers, &(recorded_name?(&1) or &1.enabled in ["D", "R"]))
+        not Enum.any?(triggers, &(recorded_name?(&1) or &1.enabled in ["D", "R"])) and
+        inherited_from(context, row) == nil
 
     if not_covered? do
       context.setup.parents

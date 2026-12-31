@@ -167,7 +167,8 @@ coverage data. No public function signature, tuple shape or config key changed.
 - The redaction policy page and `mix threadline.policy.show` no longer say to
   rerun `mix threadline.gen.triggers` where that would store a hidden column,
   stop recording before-values or replica writes, or record a change twice.
-  The hint says what the Coverage row says instead.
+  The hint says what the Coverage row says instead. For a partition that records
+  through its parent's trigger, it points at the parent's row.
 - A capture function edited by hand is now noticed where the edit assigns with
   `=` or changes a value as the row is recorded. No command is offered to
   replace it, which would have stored what the edit hid. The Coverage page's
