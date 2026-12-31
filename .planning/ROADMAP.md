@@ -34,8 +34,8 @@ v1.58 makes every operator screen job work end to end and say only what is true,
 
 ## Phases
 
-- [ ] **Phase 271: Coverage Verdicts Are True** - Coverage never reports Ready or Covered when it is not, on the page, in the header and in the Mix task.
-- [ ] **Phase 272: Coverage Gaps Lead to Their Fix** - Each table that needs attention states its cause and fix, and the operator can check again.
+- [x] **Phase 271: Coverage Verdicts Are True** - Coverage never reports Ready or Covered when it is not, on the page, in the header and in the Mix task.
+- [x] **Phase 272: Coverage Gaps Lead to Their Fix** - Each table that needs attention states its cause and fix, and the operator can check again.
 - [ ] **Phase 273: Consistent Rules and a Test for Missing Stories** - Resolve the leftover sweep and make missing or broken stories fail automatically.
 - [ ] **Phase 274: Primitive Stories** - Every shared primitive shows each variant, size and state it supports.
 - [ ] **Phase 275: Pattern and Area Stories** - Every reused pattern and area shows the cases that can happen to it.
@@ -75,7 +75,7 @@ Plans:
   3. After applying a fix the operator can check again from the page and sees the updated verdict.
   4. A Covered table leads to its Timeline.
   5. Storybook shows the new Coverage screen situations and a walkthrough from verdict through fix to recheck (this is the Coverage share of CAT-04 and FLOW-01).
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 - [x] 272-01-PLAN.md
 - [x] 272-02-PLAN.md
 - [x] 272-03-PLAN.md
@@ -145,7 +145,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 271. Coverage Verdicts Are True | 4/4 | Complete    | 2026-12-29 |
-| 272. Coverage Gaps Lead to Their Fix | 3/3 | In Progress | - |
+| 272. Coverage Gaps Lead to Their Fix | 3/3 | Complete    | 2026-12-31 |
 | 273. Consistent Rules and a Test for Missing Stories | 0/TBD | Not started | - |
 | 274. Primitive Stories | 0/TBD | Not started | - |
 | 275. Pattern and Area Stories | 0/TBD | Not started | - |

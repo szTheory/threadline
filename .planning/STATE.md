@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 milestone: v1.58
 milestone_name: Full operator coverage
-current_phase: 272
-current_phase_name: Coverage Gaps Lead to Their Fix
-status: verifying
-stopped_at: Completed 272-03-PLAN.md
-last_updated: "2026-12-30T20:05:32.227Z"
-last_activity: 2026-12-29
-last_activity_desc: Phase 271 complete, transitioned to Phase 272
-state_head: 8f7341a9483934a4bbda9177947e45b103cbf088
+current_phase: 273
+current_phase_name: Consistent Rules and a Test for Missing Stories
+status: planning
+stopped_at: Phase 272 complete and merged (#129), ready to discuss Phase 273
+last_updated: "2026-12-31T05:30:06.752Z"
+last_activity: 2026-12-31
+last_activity_desc: Phase 272 complete, transitioned to Phase 273
+state_head: 7588c0f7ec1117cc85b2f86f54789f1644871dbd
 progress:
   total_phases: 7
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 7
   completed_plans: 7
   percent: 29
@@ -30,10 +30,10 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 
 ## Current Position
 
-Phase: 272 of 277 (Coverage Gaps Lead to Their Fix)
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-12-29 — Phase 271 complete, transitioned to Phase 272
+Phase: 273 of 277 (Consistent Rules and a Test for Missing Stories)
+Plan: Not started
+Status: Ready to discuss
+Last activity: 2026-12-31 — Phase 272 complete, transitioned to Phase 273
 
 Progress: [███░░░░░░░] 29%
 
@@ -150,7 +150,7 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 Last session: 2026-12-30T20:05:31.888Z
 
-Stopped at: Completed 272-03-PLAN.md
+Stopped at: Phase 272 complete and merged (#129), ready to discuss Phase 273
 
 Resume file: None
 
