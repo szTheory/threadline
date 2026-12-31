@@ -5,7 +5,12 @@ defmodule Threadline.Test.CoverageFixScenarios do
   and shared capture functions are laid out, and which names are involved.
 
   `expect: :ready` marks the setups whose rows must still lead to a Ready
-  schema. Every other setup only has to stay within the bar.
+  schema. Every other setup only has to stay within the bar. `unmask_ok` names
+  tables that record through another table's capture function, which may start
+  storing in clear what that table's rules hid.
+
+  `partition_cross/0` is every state of a partitioned table's trigger against
+  every state of its two partitions.
   """
 
   alias Threadline.Capture.{Naming, TriggerSQL}
@@ -19,19 +24,34 @@ defmodule Threadline.Test.CoverageFixScenarios do
   def all,
     do:
       plain() ++
-        names() ++ functions() ++ keys() ++ partitions() ++ shared() ++ borrowed_functions()
+        names() ++
+        functions() ++
+        replication() ++
+        dropped_redaction() ++
+        keys() ++
+        partitions() ++
+        partition_replication() ++ shared() ++ shared_index() ++ borrowed_functions()
 
   # One table, how its own trigger stands, and what was added beside it. Each
   # of `:none`, `:on` and `:off` meets every kind of added trigger; the other
   # states meet none and one.
   defp plain do
     full = [:copy, :copy_off, :two, :other, :when_copy]
-    odd = [:two_off, :copy_replica, :dollar, :quoted, :long, :in_migrations]
+    odd = [:two_off, :copy_replica, :copy_always, :dollar, :quoted, :long, :in_migrations]
+    modes = [:copy_replica, :copy_always]
+    partial = [:when_never, :update_of, :insert_only, :per_statement]
+    old_name = [:old_insert_only, :old_insert_only_off, :old_update_of, :old_when]
 
     pairs =
       for(canonical <- [:none, :on, :off], hand <- [:none | full], do: {canonical, hand}) ++
+        for(canonical <- [:on, :off], hand <- modes, do: {canonical, hand}) ++
         for(
-          canonical <- [:replica, :hand_made, :when_never, :update_of, :insert_only],
+          canonical <- [:replica, :always],
+          hand <- [:none, :copy, :copy_off, :two, :other | modes],
+          do: {canonical, hand}
+        ) ++
+        for(
+          canonical <- [:hand_made | partial] ++ old_name,
           hand <- [:none, :copy],
           do: {canonical, hand}
         ) ++
@@ -39,8 +59,7 @@ defmodule Threadline.Test.CoverageFixScenarios do
         for(hand <- [:dollar, :quoted], do: {:on, hand})
 
     for {canonical, hand} <- pairs do
-      altered? = canonical in [:when_never, :update_of, :insert_only]
-      ready? = not altered? and hand not in [:other, :when_copy]
+      ready? = canonical not in partial and hand not in [:other, :when_copy]
 
       plain_case("plain: own #{canonical}, added #{hand}", "orders", canonical, hand, ready?)
     end
@@ -116,6 +135,111 @@ defmodule Threadline.Test.CoverageFixScenarios do
     end
   end
 
+  # Replica sessions: a trigger set to run in them has to keep doing so through
+  # whatever replaces, removes or turns on capture.
+  defp replication do
+    for mode <- [:always, :replica, :off],
+        drift? <- [false, true],
+        hand <- [:none, :copy, :copy_always, :copy_replica] do
+      steps =
+        [both(table("orders"))] ++
+          canonical(mode, "orders") ++
+          if(drift?, do: moved_key("orders"), else: []) ++
+          hand(hand, "orders")
+
+      name = "replication: own #{mode}, key moved #{drift?}, added #{hand}"
+
+      scenario(name, steps, %{}, true)
+    end
+  end
+
+  # A capture function that hides a column config no longer lists, and one whose
+  # body was changed by hand: regenerating would store the value in clear.
+  defp dropped_redaction do
+    variants = [
+      {:mask_dropped, [mask: ["note"]]},
+      {:exclude_dropped, [exclude: ["note"]]},
+      {:older_mask_dropped, :older_mask}
+    ]
+
+    dropped =
+      for {variant, function} <- variants, drift? <- [false, true], hand <- [:none, :copy] do
+        steps =
+          [both(table("orders"))] ++
+            capture_through(function, "orders") ++
+            if(drift?, do: moved_key("orders"), else: []) ++
+            hand(hand, "orders")
+
+        scenario("redaction #{variant}, key moved #{drift?}, added #{hand}", steps, %{}, true)
+      end
+
+    edited =
+      for drift? <- [false, true] do
+        steps =
+          [both(table("orders"))] ++
+            capture_through([mask: ["note"]], "orders") ++
+            [both(edited_function("orders"))] ++
+            if(drift?, do: moved_key("orders"), else: [])
+
+        config = config_for(%{"orders" => [mask: ["note"]]})
+
+        scenario("redaction edited by hand, key moved #{drift?}", steps, config, not drift?)
+      end
+
+    dropped ++ edited
+  end
+
+  # The generated masking function with the mask swapped for a removal written
+  # by hand, which the page cannot read.
+  defp edited_function(table) do
+    qualified = "#{@schema}.#{table}"
+    generated = TriggerSQL.install_function_for_table(qualified, mask: ["note"])
+
+    Regex.replace(
+      ~r/v_data_after \|\| jsonb_build_object\([^\n]*\);/,
+      generated,
+      "v_data_after #- '{note}';"
+    )
+  end
+
+  # Two tables on one function, both lacking the index their `primary_key:`
+  # entry needs: neither migration runs without the other's index.
+  defp shared_index do
+    for missing <- [:both, :one], own <- [:orders, :accounts] do
+      indexes =
+        for table <- ["accounts", "orders"],
+            do: both("CREATE UNIQUE INDEX #{table}_was ON #{q(table)} (id)")
+
+      dropped =
+        if missing == :both,
+          do: ["accounts", "orders"],
+          else: [Atom.to_string(own)]
+
+      steps =
+        [both(table("accounts", "")), both(table("orders", ""))] ++
+          indexes ++
+          [
+            both(TriggerSQL.install_function_for_table("#{@schema}.accounts", mask: ["note"])),
+            both(
+              TriggerSQL.create_trigger("#{@schema}.accounts", :per_table,
+                primary_key: ["id"],
+                redacted_columns: ["note"]
+              )
+            ),
+            both(
+              trigger(canonical_name("orders"), "orders", function_of("accounts"), args: "'id'")
+            )
+          ] ++
+          for(table <- dropped, do: both(~s|DROP INDEX "#{@schema}".#{table}_was|))
+
+      entry = [primary_key: ["id"], mask: ["note"]]
+      config = config_for(%{"accounts" => entry, "orders" => entry})
+
+      scenario("shared without indexes: #{missing}, #{own}", steps, config, true)
+    end
+    |> Enum.uniq_by(& &1.steps)
+  end
+
   # What `primary_key:`, mask and key types ask of the migration.
   defp keys do
     variants = [
@@ -140,6 +264,23 @@ defmodule Threadline.Test.CoverageFixScenarios do
       ready? = expect == :ready or (variant == :override_without_index and triggers == :none)
 
       scenario("key #{variant}: #{triggers}", steps, config_for(%{"orders" => config}), ready?)
+    end ++ expression_partitions()
+  end
+
+  # Partitioned by an expression, so no unique index can identify its rows.
+  defp expression_partitions do
+    steps = [
+      both(
+        "CREATE TABLE #{q("events")} (id bigint NOT NULL, region text NOT NULL DEFAULT 'eu', " <>
+          "note text) PARTITION BY LIST ((lower(region)))"
+      ),
+      both("CREATE TABLE #{q("events_eu")} PARTITION OF #{q("events")} FOR VALUES IN ('eu')")
+    ]
+
+    for config <- [nil, [primary_key: ["id"]]] do
+      name = "key partitioned by an expression: #{if config, do: "override", else: "none"}"
+
+      scenario(name, steps, config_for(%{"events" => config}), false)
     end
   end
 
@@ -185,6 +326,62 @@ defmodule Threadline.Test.CoverageFixScenarios do
       end
 
     matrix ++ combined_states() ++ other_trees()
+  end
+
+  @doc """
+  Every parent state against every state of a partition. A second partition
+  takes each of its states under the parents that are switched off, where the
+  rows of two partitions depend on each other; elsewhere it takes them in turn,
+  so every pair of states still occurs.
+  """
+  def partition_cross do
+    roots = [:none, :on, :off, :replica, :always, :copy, :copy_off]
+    clones = [:clone_off, :clone_replica, :clone_always]
+
+    first =
+      [:none, :own, :own_off, :own_replica, :own_always] ++
+        [:copy, :copy_off, :copy_replica, :copy_always] ++ clones
+
+    for {root, r} <- Enum.with_index(roots),
+        {eu, e} <- Enum.with_index(first),
+        root != :none or eu not in clones,
+        us <- second_partition(root, r + e) do
+      steps =
+        tree() ++
+          root(root) ++ partition(eu, "events_eu", root) ++ partition(us, "events_us", root)
+
+      scenario("cross: top #{root}, eu #{eu}, us #{us}", steps, %{}, false)
+    end
+  end
+
+  defp second_partition(root, turn) do
+    states = [:none, :own_off, :clone_off, :clone_always]
+
+    cond do
+      root in [:off, :replica] -> states
+      # A partition of a table with no trigger has no copy of one.
+      root == :none -> [Enum.at(states, rem(turn, 2))]
+      true -> [Enum.at(states, rem(turn, length(states)))]
+    end
+  end
+
+  # A whole tree under a parent in less common states, so the fixes above and
+  # below a partitioned table are both walked with replica modes set.
+  defp partition_replication do
+    for root <- [:on, :off, :replica, :always], leaf <- [:none, :own, :own_off, :clone_off] do
+      steps =
+        nested_tree() ++
+          root(root) ++
+          case leaf do
+            :clone_off -> [here(disable("events_eu_1", canonical_name("events")))]
+            state -> partition_trigger(state, "events_eu_1")
+          end ++
+          [mode("events_eu", canonical_name("events"), "ALWAYS")]
+
+      name = "nested replication: top #{root}, leaf #{leaf}"
+
+      scenario(name, steps, %{}, false)
+    end
   end
 
   # A switched-off copy together with the partition's own trigger, and a parent
@@ -349,7 +546,17 @@ defmodule Threadline.Test.CoverageFixScenarios do
              (sharer in [:two, :schema] and
                 variant in [:mask_in_config, :older_masking_function]))
 
-      scenario("shared #{variant}: #{sharer}", steps, config_for(config), ready?)
+      sharing = [
+        "#{@schema}.orders",
+        "#{@schema}.lines",
+        "#{@other}.orders",
+        "#{@schema}.events",
+        "#{@schema}.events_eu"
+      ]
+
+      "shared #{variant}: #{sharer}"
+      |> scenario(steps, config_for(config), ready?)
+      |> Map.put(:unmask_ok, sharing)
     end
   end
 
@@ -438,8 +645,11 @@ defmodule Threadline.Test.CoverageFixScenarios do
 
   # -- Building blocks -----------------------------------------------------
 
-  defp scenario(name, steps, config, ready?),
-    do: %{name: name, steps: steps, config: config, expect: if(ready?, do: :ready, else: :safe)}
+  defp scenario(name, steps, config, ready?) do
+    expect = if ready?, do: :ready, else: :safe
+
+    %{name: name, steps: steps, config: config, expect: expect, unmask_ok: []}
+  end
 
   defp both(statement), do: {:both, statement}
   defp here(statement), do: {:here, statement}
@@ -487,16 +697,18 @@ defmodule Threadline.Test.CoverageFixScenarios do
   defp trigger(name, table, function, options \\ []) do
     on = if options[:raw], do: table, else: q(table)
     events = Keyword.get(options, :events, "INSERT OR UPDATE OR DELETE")
+    level = Keyword.get(options, :level, "ROW")
 
-    "CREATE TRIGGER #{ident(name)} AFTER #{events} ON #{on} FOR EACH ROW" <>
-      Keyword.get(options, :when, "") <> " EXECUTE FUNCTION #{function}()"
+    "CREATE TRIGGER #{ident(name)} AFTER #{events} ON #{on} FOR EACH #{level}" <>
+      Keyword.get(options, :when, "") <>
+      " EXECUTE FUNCTION #{function}(#{Keyword.get(options, :args, "")})"
   end
 
   defp disable(table, trigger), do: "ALTER TABLE #{q(table)} DISABLE TRIGGER #{ident(trigger)}"
 
   defp canonical(:none, _table), do: []
 
-  defp canonical(state, table) when state in [:on, :off, :replica, :hand_made] do
+  defp canonical(state, table) when state in [:on, :off, :replica, :always, :hand_made] do
     case {state, safe?(table)} do
       {:hand_made, _safe} ->
         [here(create(table))]
@@ -517,9 +729,33 @@ defmodule Threadline.Test.CoverageFixScenarios do
   defp canonical(:insert_only, table),
     do: [both(trigger(canonical_name(table), table, global(), events: "INSERT"))]
 
+  defp canonical(:per_statement, table),
+    do: [both(trigger(canonical_name(table), table, global(), level: "STATEMENT"))]
+
+  # A trigger under a name of Threadline's that records only some changes.
+  defp canonical(:old_insert_only, table),
+    do: [both(trigger(old_name(table), table, global(), events: "INSERT"))]
+
+  defp canonical(:old_insert_only_off, table),
+    do: canonical(:old_insert_only, table) ++ [here(disable(table, old_name(table)))]
+
+  defp canonical(:old_update_of, table) do
+    events = "INSERT OR UPDATE OF region OR DELETE"
+    [both(trigger(old_name(table), table, global(), events: events))]
+  end
+
+  defp canonical(:old_when, table),
+    do: [both(trigger(old_name(table), table, global(), when: @never))]
+
+  defp old_name(table), do: "threadline_audit_was_#{table}"
+
   defp safe?(table), do: table =~ ~r/\A[A-Za-z_][A-Za-z0-9_]*\z/
 
   defp switched(:on, _table), do: []
+
+  defp switched(:always, table),
+    do: [here("ALTER TABLE #{q(table)} ENABLE ALWAYS TRIGGER #{ident(canonical_name(table))}")]
+
   defp switched(:off, table), do: [here(disable(table, canonical_name(table)))]
 
   defp switched(:replica, table),
@@ -532,6 +768,11 @@ defmodule Threadline.Test.CoverageFixScenarios do
   defp hand(:copy_replica, table) do
     hand(:copy, table) ++
       [here("ALTER TABLE #{q(table)} ENABLE REPLICA TRIGGER audit_copy")]
+  end
+
+  defp hand(:copy_always, table) do
+    hand(:copy, table) ++
+      [here("ALTER TABLE #{q(table)} ENABLE ALWAYS TRIGGER audit_copy")]
   end
 
   defp hand(:two, table),
@@ -619,19 +860,24 @@ defmodule Threadline.Test.CoverageFixScenarios do
   defp root(:on_copy_off), do: root(:on) ++ root(:copy_off)
   defp root(:off_copy), do: root(:off) ++ root(:copy)
 
-  defp root(:replica) do
-    name = ident(canonical_name("events"))
-    root(:on) ++ [here("ALTER TABLE #{q("events")} ENABLE REPLICA TRIGGER #{name}")]
-  end
-
+  defp root(:replica), do: root(:on) ++ [mode("events", canonical_name("events"), "REPLICA")]
+  defp root(:always), do: root(:on) ++ [mode("events", canonical_name("events"), "ALWAYS")]
   defp root(:hand_made), do: [here(create("events"))]
 
-  defp leaf(:clone_off, root) do
-    name = if root in [:copy, :copy_off], do: "audit_top", else: canonical_name("events")
-    [here(disable("events_eu", name))]
-  end
+  defp mode(table, trigger, mode),
+    do: here("ALTER TABLE #{q(table)} ENABLE #{mode} TRIGGER #{ident(trigger)}")
 
-  defp leaf(state, _root), do: partition_trigger(state, "events_eu")
+  # The partition's own state: its copy of the trigger above it changed, or a
+  # trigger of its own.
+  defp leaf(state, root), do: partition(state, "events_eu", root)
+
+  defp partition(:clone_off, table, root), do: [here(disable(table, above(root)))]
+  defp partition(:clone_replica, table, root), do: [mode(table, above(root), "REPLICA")]
+  defp partition(:clone_always, table, root), do: [mode(table, above(root), "ALWAYS")]
+  defp partition(state, table, _root), do: partition_trigger(state, table)
+
+  defp above(root) when root in [:copy, :copy_off], do: "audit_top"
+  defp above(_root), do: canonical_name("events")
 
   defp partition_trigger(:none, _table), do: []
   defp partition_trigger(:own, table), do: [both(create(table))]
@@ -643,6 +889,18 @@ defmodule Threadline.Test.CoverageFixScenarios do
 
   defp partition_trigger(:copy_off, table),
     do: partition_trigger(:copy, table) ++ [here(disable(table, "audit_copy"))]
+
+  defp partition_trigger(:copy_replica, table),
+    do: partition_trigger(:copy, table) ++ [mode(table, "audit_copy", "REPLICA")]
+
+  defp partition_trigger(:copy_always, table),
+    do: partition_trigger(:copy, table) ++ [mode(table, "audit_copy", "ALWAYS")]
+
+  defp partition_trigger(:own_replica, table),
+    do: [both(create(table)), mode(table, canonical_name(table), "REPLICA")]
+
+  defp partition_trigger(:own_always, table),
+    do: [both(create(table)), mode(table, canonical_name(table), "ALWAYS")]
 
   defp partition_trigger(:own_before_values, table),
     do: capture_through([store_changed_from: true], table)
