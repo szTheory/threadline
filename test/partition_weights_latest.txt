@@ -39,6 +39,11 @@
 # renders components without a database, timed locally on Elixir 1.17.3 / OTP 27
 # (2026-12-31). Uncalibrated estimate in all three files, not a measured CI-lane
 # result.
+# Admission exception: operator_surface/disclosure_patch_test.exs (100ms) renders
+# components, and operator_surface/live/disclosure_state_test.exs (900ms) mounts
+# two pages. One local run each on Elixir 1.17.3 / OTP 27 / PostgreSQL 16
+# (2026-12-31). Uncalibrated estimates in all three files, not measured CI-lane
+# results.
 165 test/mix/tasks/threadline.evidence_show_test.exs
 182 test/mix/tasks/threadline.incident_test.exs
 35 test/mix/tasks/threadline/export_test.exs
@@ -154,6 +159,7 @@
 51 test/threadline/operator_surface/coverage_doc_contract_test.exs
 4063 test/threadline/operator_surface/coverage_mix_test.exs
 757 test/threadline/operator_surface/data_state_mapping_wave0_test.exs
+100 test/threadline/operator_surface/disclosure_patch_test.exs
 326 test/threadline/operator_surface/export_auth_plug_test.exs
 2689 test/threadline/operator_surface/export_controller_telemetry_test.exs
 34 test/threadline/operator_surface/exports/filename_test.exs
@@ -164,6 +170,7 @@
 857 test/threadline/operator_surface/live/actor_live_test.exs
 1500 test/threadline/operator_surface/live/coverage_fix_loop_test.exs
 579 test/threadline/operator_surface/live/coverage_live_test.exs
+900 test/threadline/operator_surface/live/disclosure_state_test.exs
 693 test/threadline/operator_surface/live/evidence_live_test.exs
 1304 test/threadline/operator_surface/live/export_status_live_test.exs
 859 test/threadline/operator_surface/live/policy_redaction_live_test.exs

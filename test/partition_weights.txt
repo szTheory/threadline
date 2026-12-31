@@ -46,6 +46,11 @@
 # Admission exception: operator_ui_rules_doc_contract_test.exs (20ms) reads two
 # Markdown files (2026-12-31). Uncalibrated estimate; a repo_contract file, so
 # only this inventory lists it.
+# Admission exception: operator_surface/disclosure_patch_test.exs (100ms) renders
+# components, and operator_surface/live/disclosure_state_test.exs (900ms) mounts
+# two pages. One local run each on Elixir 1.17.3 / OTP 27 / PostgreSQL 16
+# (2026-12-31). Uncalibrated estimates in all three files, not measured CI-lane
+# results.
 195 test/mix/tasks/threadline.evidence_show_test.exs
 113 test/mix/tasks/threadline.incident_test.exs
 31 test/mix/tasks/threadline/export_test.exs
@@ -198,6 +203,7 @@
 47 test/threadline/operator_surface/coverage_doc_contract_test.exs
 4275 test/threadline/operator_surface/coverage_mix_test.exs
 300 test/threadline/operator_surface/data_state_mapping_wave0_test.exs
+100 test/threadline/operator_surface/disclosure_patch_test.exs
 256 test/threadline/operator_surface/export_auth_plug_test.exs
 2993 test/threadline/operator_surface/export_controller_telemetry_test.exs
 155 test/threadline/operator_surface/exports/filename_test.exs
@@ -208,6 +214,7 @@
 982 test/threadline/operator_surface/live/actor_live_test.exs
 1500 test/threadline/operator_surface/live/coverage_fix_loop_test.exs
 536 test/threadline/operator_surface/live/coverage_live_test.exs
+900 test/threadline/operator_surface/live/disclosure_state_test.exs
 872 test/threadline/operator_surface/live/evidence_live_test.exs
 909 test/threadline/operator_surface/live/export_status_live_test.exs
 763 test/threadline/operator_surface/live/policy_redaction_live_test.exs
