@@ -27,6 +27,11 @@
 # Admission exception: health/finding_message_holds_test.exs (1500ms) uses local
 # runs on Elixir 1.17.3 / OTP 27 / PostgreSQL 16 (2026-12-31). Uncalibrated
 # estimate in all three files, not a measured CI-lane result.
+# Admission exception: operator_surface/coverage/fix_matrix_messages_test.exs
+# (92000ms) is one local run on Elixir 1.17.3 / OTP 27 / PostgreSQL 16
+# (2026-12-31). Uncalibrated estimate in all three files, not a measured CI-lane
+# result. Replace through normal successful CI timing ingestion; existing weights
+# unchanged.
 165 test/mix/tasks/threadline.evidence_show_test.exs
 182 test/mix/tasks/threadline.incident_test.exs
 35 test/mix/tasks/threadline/export_test.exs
@@ -133,6 +138,7 @@
 2396 test/threadline/operator_surface/controllers/export_controller_test.exs
 666 test/threadline/operator_surface/copy_contract_test.exs
 3800 test/threadline/operator_surface/coverage/denied_access_test.exs
+92000 test/threadline/operator_surface/coverage/fix_matrix_messages_test.exs
 100000 test/threadline/operator_surface/coverage/fix_matrix_partition_test.exs
 160000 test/threadline/operator_surface/coverage/fix_matrix_test.exs
 98 test/threadline/operator_surface/coverage/on_mount_test.exs
