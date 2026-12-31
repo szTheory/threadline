@@ -4,19 +4,19 @@ milestone: v1.58
 milestone_name: Full operator coverage
 current_phase: 274
 current_phase_name: Primitive Stories
-current_plan: Not started
-status: planning
-stopped_at: Phase 273 complete, ready to plan Phase 274
-last_updated: "2026-12-31T22:20:49.969Z"
+current_plan: 2
+status: executing
+stopped_at: Completed 274-01-PLAN.md
+last_updated: "2026-12-31T22:44:28.385Z"
 last_activity: 2026-12-31
 last_activity_desc: Phase 273 complete, transitioned to Phase 274
-state_head: 69f8fc1dd578040705b83662655d1afa6b4276bc
+state_head: 7b9e1141a4fd1ec37d6e469c615f44c98f1feae7
 progress:
   total_phases: 7
   completed_phases: 3
-  total_plans: 16
-  completed_plans: 16
-  percent: 43
+  total_plans: 19
+  completed_plans: 17
+  percent: 48
 closeout_type: override_closeout
 ---
 
@@ -32,12 +32,12 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 274 of 277 (Primitive Stories)
-Current Plan: Not started
-Total Plans in Phase: 9
-Status: Ready to plan
+Current Plan: 2
+Total Plans in Phase: 3
+Status: In progress
 Last activity: 2026-12-31 — Phase 273 complete, transitioned to Phase 274
 
-Progress: [████░░░░░░] 43%
+Progress: [█████░░░░░] 48%
 
 
 ## Performance Metrics
@@ -70,6 +70,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 273 P07 | 80min | 3 tasks | 26 files |
 | Phase 273 P08 | 12min | 2 tasks | 3 files |
 | Phase 273 P09 | 403min | 3 tasks | 43 files |
+| Phase 274 P01 | 15min | 2 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -125,6 +126,9 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 273]: Missing-story test: a pattern or area counts only from components, groups or sections stories; area variants close in 275; pending screens are mapped to expected folders
 - [Phase 273]: Plan 09: a server-held disclosure sends its toggle from the details element and the summary only asks it to, because LiveView drops a click on an element awaiting its reply while the browser toggles it anyway
 - [Phase 273]: Plan 09: browser specs wait for the join after every page load that goes on to click or press, because the join patch can undo what was done before it
+- [Phase 274]: The icon story groups all names into five previews and prints each name beside its glyph.
+- [Phase 274]: The error state story keeps two examples: each takes focus on mount, and three opened the page scrolled to the last one.
+- [Phase 274]: Retired-story redirects for empty_state, error_state and loading_state were removed; a route test stops a redirect taking a story path.
 
 ### Pending Todos
 
@@ -173,9 +177,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-31T20:58:57.134Z
+Last session: 2026-12-31T22:44:16.832Z
 
-Stopped at: Phase 273 complete, ready to plan Phase 274
+Stopped at: Completed 274-01-PLAN.md
 
 Resume file: None
 
