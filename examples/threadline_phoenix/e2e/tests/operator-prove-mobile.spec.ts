@@ -122,6 +122,8 @@ test.describe("operator evidence and exports mobile UAT", () => {
     ).toBeVisible();
 
     await page.goto("/audit/policy/retention");
+    // The join replaces the rows measured below.
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expect(page.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
     const failedRow = page.getByTestId("retention-runs-table").locator('tr[data-status="failed"]').first();
     await expect(failedRow).toBeVisible();
