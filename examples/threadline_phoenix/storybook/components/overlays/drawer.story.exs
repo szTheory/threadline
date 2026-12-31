@@ -25,6 +25,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
 
         Mounted route filtering remains with the host activity screen. Apply filters and Cancel
         only close this preview; they do not filter host activity data.
+
+        The last example opens without the slide-in animation.
         """)
     }
   end
@@ -72,6 +74,24 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
         },
         slots: [drawer_slots("long-content", "ticket.reopened", long_text, :long_content)],
         template: drawer_template(:long_content, "Open long audit filters")
+      },
+      %Variation{
+        id: :immediate_motion,
+        description: "Open the filter drawer without the slide-in animation.",
+        attributes: %{
+          show: false,
+          motion: :immediate,
+          on_cancel: JS.push("psb-assign", value: %{variation_id: :immediate_motion, show: false})
+        },
+        slots: [
+          drawer_slots(
+            "immediate-motion",
+            "ticket.reopened",
+            "Use the full dot-separated action name.",
+            :immediate_motion
+          )
+        ],
+        template: drawer_template(:immediate_motion, "Open filters without animation")
       }
     ]
   end
@@ -98,7 +118,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
   end
 
   defp drawer_slots(prefix, value, help_text, variation_id) do
-    action_id = if prefix == "default", do: "drawer-action", else: "drawer-action-long"
+    action_id =
+      case prefix do
+        "default" -> "drawer-action"
+        "long-content" -> "drawer-action-long"
+        "immediate-motion" -> "drawer-action-immediate"
+      end
 
     """
     <UI.Display.stack>

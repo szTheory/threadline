@@ -3,8 +3,8 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   Everything the operator surface ships that has no story, one line each, and the
   Storybook folder of each screen.
 
-  `pending` names the phase that writes the story: 274 primitives and their
-  variants, 275 patterns and areas, 276 screens. `exempt` says why none is
+  `pending` names the phase that writes the story: 275 patterns and areas, 276
+  screens. A shared primitive is never pending. `exempt` says why none is
   needed. `storybook_coverage_test.exs` fails when something is missing and not
   listed here, when a listed entry gains its story, when an entry names nothing
   that exists, and when a reason is blank.
@@ -17,7 +17,7 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
 
   alias Threadline.OperatorSurface.{Live, Script, Style, UI}
 
-  def entries, do: primitives() ++ primitive_variants() ++ areas() ++ screens()
+  def entries, do: primitives() ++ areas() ++ screens()
 
   @doc """
   The folder under `storybook/screens/` that shows each route. A pending screen
@@ -49,13 +49,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
         :clipboard_toast_templates,
         "Writes hidden markup that the copy script clones into UI.Overlay.toast/1, which has a story."
       )
-    ]
-  end
-
-  defp primitive_variants do
-    [
-      pending(274, UI.Overlay, :drawer, motion: :immediate),
-      pending(274, UI.Page, :page_header, variant: "display")
     ]
   end
 

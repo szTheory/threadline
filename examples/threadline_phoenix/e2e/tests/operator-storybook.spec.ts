@@ -469,6 +469,8 @@ let phase260FocusedStories = [
     variations: [
       { id: "title_only", componentId: "page-header-story-single-title-only", role: "generic", name: "", text: "Results", state: "page title only", fixture: "Results page title", elementTag: "H1" },
       { id: "with_actions", componentId: "page-header-story-single-with-actions", role: "generic", name: "", text: "Audit coverage", state: "page title with a check action below it", fixture: "Coverage page title", elementTag: "H1", nestedButton: "Check again" },
+      { id: "display", componentId: "page-header-story-single-display", role: "generic", name: "", text: "Find what changed", state: "larger welcome heading", fixture: "welcome page heading", elementTag: "H1" },
+      { id: "with_trail", componentId: "page-header-story-single-with-trail", role: "generic", name: "", text: "History for ticket #4521", state: "heading under a location trail with the last check", fixture: "ticket #4521 record history", elementTag: "H1" },
     ],
   },
   {
@@ -487,6 +489,7 @@ let phase260FocusedStories = [
       { id: "many", componentId: "pager-story-single-many", role: "generic", name: "", textIncludes: ["Showing 50 of 10,000+ matching changes"], state: "deep total capped at 10,000+", fixture: "Fixtures.sample(\"pagination_boundary\")", elementTag: "NAV", pagerButtons: [] },
       { id: "older_boundary", componentId: "pager-story-single-older-boundary", role: "generic", name: "", textIncludes: ["Showing 50 of 10,000+ matching changes"], state: "oldest boundary disables Older", fixture: "pagination_boundary counts with opposite edge direction", elementTag: "NAV", pagerButtons: [{ name: "Newer", disabled: false }, { name: "Older", disabled: true }] },
       { id: "newer_boundary", componentId: "pager-story-single-newer-boundary", role: "generic", name: "", textIncludes: ["Showing 50 of 10,000+ matching changes"], state: "newest boundary disables Newer", fixture: "Fixtures.sample(\"pagination_boundary\")", elementTag: "NAV", pagerButtons: [{ name: "Newer", disabled: true }, { name: "Older", disabled: false }] },
+      { id: "actor_single_page", componentId: "pager-story-single-actor-single-page", role: "generic", name: "", textIncludes: ["Showing 2 matching changes"], state: "count without a total on a single page", fixture: "Fixtures.acme_4521_transaction().changes", elementTag: "NAV", pagerButtons: [{ name: "Newer", disabled: true }, { name: "Older", disabled: true }] },
     ],
   },
   {
@@ -520,6 +523,7 @@ let phase260FocusedStories = [
       { id: "metadata", componentId: "detail-header-story-single-metadata", role: "generic", name: "", textIncludes: ["Actor", "maya.chen@replydock.example", "Action", "Request or job ID", "req_4521_reply_and_close"], state: "actor, action and correlation metadata", fixture: "ReplyDock transaction", modifierClass: "tl-detail-header", elementTag: "HEADER", copyLabel: "Copy request or job ID", inlineReferenceValue: "req_4521_reply_and_close" },
       { id: "with_actions", componentId: "detail-header-story-single-with-actions", role: "generic", name: "", text: "Transaction Open timeline", state: "detail title with a Timeline link", fixture: "transaction page copy", modifierClass: "tl-detail-header", elementTag: "HEADER" },
       { id: "long_reference", componentId: "detail-header-story-single-long-reference", role: "generic", name: "", textIncludes: ["Transaction", "Request or job ID"], state: "copy a long request or job ID", fixture: "ReplyDock correlation", modifierClass: "tl-detail-header", elementTag: "HEADER", copyLabel: "Copy request or job ID", inlineReferenceValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8" },
+      { id: "metadata_only", componentId: "detail-header-story-single-metadata-only", role: "generic", name: "", textIncludes: ["Actor", "maya.chen@replydock.example", "Action", "Recorded", "Jun 27, 1:12 AM UTC"], state: "record details without a title", fixture: "ReplyDock transaction", modifierClass: "tl-detail-header", elementTag: "HEADER" },
     ],
   },
   {
@@ -910,11 +914,12 @@ let phase260FocusedStories = [
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.drawer/1",
     purpose: "Audit action filter drawer",
     fixture: "the representative audit action value ticket.reopened",
-    fixtureDetails: "default filter and long shared audit-context help text",
+    fixtureDetails: "default filter, long shared audit-context help text, and opening without animation",
     limitation: "Mounted route filtering remains with the host activity screen.",
     variations: [
       { id: "default", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "default filter drawer opened by its local preview trigger", fixture: "ticket.reopened", elementTag: "DIV", textIncludes: ["Filter the activity list to matching audit actions."], formControl: { role: "textbox", label: "Audit Action", value: "ticket.reopened", helpText: "Use the full dot-separated action name.", helpId: "drawer-action-help" }, overlayInteraction: { kind: "drawer", triggerName: "Open audit filters", open: true } },
       { id: "long_content", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "open drawer with complete long filter guidance", fixture: "Fixtures.sample(\"long_string\")", elementTag: "DIV", textIncludes: ["The first return label expired", "replacement from the carrier."], formControl: { role: "textbox", label: "Audit Action", value: "ticket.reopened", helpText: "The first return label expired before the customer could print it. Maya Chen reopened ticket #4521 and requested a replacement from the carrier.", helpId: "drawer-action-long-help" }, overlayInteraction: { kind: "drawer", triggerName: "Open long audit filters", open: true } },
+      { id: "immediate_motion", componentSelector: ".tl-drawer-container", role: "dialog", name: "Audit filter drawer", state: "filter drawer opened without the slide-in animation", fixture: "ticket.reopened", elementTag: "DIV", textIncludes: ["Filter the activity list to matching audit actions."], formControl: { role: "textbox", label: "Audit Action", value: "ticket.reopened", helpText: "Use the full dot-separated action name.", helpId: "drawer-action-immediate-help" }, overlayInteraction: { kind: "drawer", triggerName: "Open filters without animation", open: true } },
     ],
   },
 ] as const;

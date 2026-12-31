@@ -497,18 +497,19 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "Phase260 Page component stories own their production renderers and variations" do
     for {story, path, function, variation_ids} <- [
           {ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory,
-           "components/page/page_header.story.exs", :page_header, ~w(title_only with_actions)a},
+           "components/page/page_header.story.exs", :page_header,
+           ~w(title_only with_actions display with_trail)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.BreadcrumbsStory,
            "components/page/breadcrumbs.story.exs", :breadcrumbs,
            ~w(transaction long_current_location single_page)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory,
            "components/page/pager.story.exs", :pager,
-           ~w(zero one many older_boundary newer_boundary)a},
+           ~w(zero one many older_boundary newer_boundary actor_single_page)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.ToolbarStory,
            "components/page/toolbar.story.exs", :toolbar, ~w(ordinary disabled long_content)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory,
            "components/page/detail_header.story.exs", :detail_header,
-           ~w(ordinary metadata with_actions long_reference)a},
+           ~w(ordinary metadata with_actions long_reference metadata_only)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory,
            "components/page/tabs.story.exs", :tabs, ~w(default alternate_selected long_labels)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.SegmentedControlStory,
@@ -517,7 +518,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         ] do
       optional_variations =
         case function do
-          :pager -> ~w(actor_single_page)a
           :segmented_control -> ~w(actor_history_window actor_history_window_max)a
           _ -> []
         end
@@ -1375,7 +1375,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            "Filter the activity list to matching audit actions."},
           {:long_content, "drawer-story-single-long-content-title",
            "drawer-story-single-long-content-description", "drawer-action-long",
-           "The first return label expired"}
+           "The first return label expired"},
+          {:immediate_motion, "drawer-story-single-immediate-motion-title",
+           "drawer-story-single-immediate-motion-description", "drawer-action-immediate",
+           "Filter the activity list to matching audit actions."}
         ],
         "Apply filters"
       }
@@ -1423,7 +1426,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       expected_ids =
         if module == ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory,
           do: [:default, :long_content, :confirmation_error],
-          else: [:default, :long_content]
+          else: [:default, :long_content, :immediate_motion]
 
       assert Enum.map(variations, & &1.id) == expected_ids
 
@@ -1435,6 +1438,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
           expected_description =
             cond do
+              variation_id == :immediate_motion ->
+                "without the slide-in animation"
+
               module != ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory ->
                 if(variation_id == :default, do: "Open", else: "long")
 
