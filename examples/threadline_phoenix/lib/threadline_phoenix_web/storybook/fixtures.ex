@@ -440,12 +440,13 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
   def coverage_screen(:fix_by_hand) do
     # One table has a second trigger with its own function; another has a
-    # switched-off trigger that someone edited. Neither gets anything to copy.
+    # switched-off trigger that someone edited; a third has a trigger changed to
+    # record inserts only. None gets anything to copy.
     findings =
       TriggerFindings.duplicate_finding("public", "tickets", [
         trigger_row("tickets"),
         %{trigger: "tickets_audit_capture"}
-      ]) ++ [switched_off("organizations")]
+      ]) ++ [switched_off("organizations"), inserts_only("agents")]
 
     facts = %{
       "tickets" => %{
@@ -453,7 +454,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       },
       "organizations" => %{
         by_hand: {:altered, {"public", "organizations"}, trigger_name("organizations")}
-      }
+      },
+      "agents" => %{by_hand: {:altered, {"public", "agents"}, trigger_name("agents")}}
     }
 
     scene(:fix_by_hand, coverage_snapshot(replydock(), findings: findings, facts: facts))
@@ -578,6 +580,13 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   defp trigger_name(table), do: TriggerFindings.canonical_trigger_name("public", table)
 
   defp trigger_row(table), do: %{schema: "public", table: table, trigger: trigger_name(table)}
+
+  defp inserts_only(table) do
+    table
+    |> trigger_row()
+    |> Map.merge(%{operations: ["insert"], per_row?: true, column_list?: false, condition?: false})
+    |> TriggerFindings.incomplete_finding()
+  end
 
   defp switched_off(table, trigger \\ nil) do
     TriggerFindings.disabled_finding(%{

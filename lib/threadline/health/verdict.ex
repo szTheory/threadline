@@ -8,7 +8,6 @@ defmodule Threadline.Health.Verdict do
   alias Threadline.Capture.{Naming, TriggerCaptureConfig}
   alias Threadline.Health
   alias Threadline.Health.{CaptureSetup, ExpectedGaps, Finding, TriggerCatalog, TriggerFindings}
-  alias Threadline.StorageSchema
 
   defstruct schema: nil, status: :empty, tables: [], coverage: [], findings: []
 
@@ -26,6 +25,7 @@ defmodule Threadline.Health.Verdict do
           partitioned?: boolean(),
           before_values?: boolean(),
           identifiable?: boolean(),
+          expression_key?: boolean(),
           override_unneeded?: boolean(),
           override_index:
             nil
@@ -36,7 +36,8 @@ defmodule Threadline.Health.Verdict do
           group: [member()],
           by_hand: CaptureSetup.reason() | nil,
           holds: [CaptureSetup.hold()],
-          hand_made_only?: boolean()
+          hand_made_only?: boolean(),
+          replicating: [CaptureSetup.key()]
         }
 
   @typedoc "Another table that uses the same capture function."
@@ -140,6 +141,7 @@ defmodule Threadline.Health.Verdict do
             :partitioned?,
             :before_values?,
             :identifiable?,
+            :expression_key?,
             :override_unneeded?,
             :override_index,
             :by_hand,
@@ -171,7 +173,9 @@ defmodule Threadline.Health.Verdict do
           entry
           | by_hand: CaptureSetup.by_hand(setup, key),
             holds: CaptureSetup.holds(setup, command_tables(schema, entry), needs),
-            hand_made_only?: CaptureSetup.unnamed?(setup, key)
+            hand_made_only?: CaptureSetup.unnamed?(setup, key),
+            replicating:
+              Enum.filter(command_tables(schema, entry), &CaptureSetup.replicates?(setup, &1))
         }
       end)
 
@@ -191,12 +195,7 @@ defmodule Threadline.Health.Verdict do
         verdict
 
       candidates ->
-        setup =
-          CaptureSetup.new(
-            TriggerCatalog.capture_triggers(repo),
-            TriggerCatalog.partition_parents(repo),
-            StorageSchema.get()
-          )
+        setup = TriggerCatalog.capture_setup(repo)
 
         tables = candidates |> Enum.flat_map(&command_tables(schema, &1)) |> Enum.uniq()
 
@@ -274,6 +273,10 @@ defmodule Threadline.Health.Verdict do
          partitioned?: fact.partitioned?,
          before_values?: fact.before_values?,
          identifiable?: identifiable?,
+         # A table partitioned by an expression can have no unique index.
+         expression_key?:
+           fact.partitioned? and not identifiable? and
+             nil in TriggerCatalog.partition_key(repo, fact.oid),
          override_unneeded?: fact.primary_key? and columns != nil,
          override_index:
            if(columns && not identifiable?,
@@ -324,6 +327,7 @@ defmodule Threadline.Health.Verdict do
       partitioned?: false,
       before_values?: false,
       identifiable?: true,
+      expression_key?: false,
       override_unneeded?: false,
       override_index: nil,
       other_triggers: [],
@@ -331,7 +335,8 @@ defmodule Threadline.Health.Verdict do
       group: [],
       by_hand: nil,
       holds: [],
-      hand_made_only?: false
+      hand_made_only?: false,
+      replicating: []
     }
   end
 

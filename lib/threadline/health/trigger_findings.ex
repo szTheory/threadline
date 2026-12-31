@@ -2,8 +2,10 @@ defmodule Threadline.Health.TriggerFindings do
   @moduledoc false
 
   alias Threadline.Capture.{Naming, TriggerCaptureConfig}
-  alias Threadline.Health.{Finding, FixCommand, FixSQL, TriggerCatalog}
+  alias Threadline.Health.{CaptureSetup, Finding, FixCommand, FixSQL, TriggerCatalog}
   alias Threadline.StorageSchema
+
+  @operations ~w(insert update delete)
 
   @doc false
   @spec codes() :: [Finding.code()]
@@ -13,7 +15,8 @@ defmodule Threadline.Health.TriggerFindings do
       :pk_drift,
       :shared_capture_function,
       :duplicate_capture_trigger,
-      :capture_trigger_disabled
+      :capture_trigger_disabled,
+      :capture_trigger_incomplete
     ]
   end
 
@@ -53,17 +56,23 @@ defmodule Threadline.Health.TriggerFindings do
       |> reject_storage_own_tables()
       |> Enum.group_by(&{&1.schema, &1.table})
 
+    setup = TriggerCatalog.capture_setup(repo)
+
     # A partition that carries a copy of a trigger from above needs none of its
     # own, so its declared triggers are extras. The duplicate finding is what
     # there is to say about them: a key or enable fix would keep them.
     declared = Enum.reject(triggers, &inherits?(partitions, &1))
-    below = partitions |> Map.values() |> Enum.flat_map(&inherited_copy_findings/1)
+    copies = partitions |> Map.values() |> Enum.concat() |> Enum.filter(& &1.inherited?)
+
+    below =
+      partitions |> Map.values() |> Enum.flat_map(&inherited_copy_findings(&1, copies, setup))
 
     all_findings =
-      (disabled_findings(declared) ++
+      (disabled_findings(declared, copies) ++
          Enum.map(below, &elem(&1, 0)) ++
-         duplicate_findings(declared) ++
-         key_findings(repo, declared, keys, columns, config) ++
+         duplicate_findings(declared, setup) ++
+         incomplete_findings(declared, setup) ++
+         key_findings(repo, declared, keys, columns, config, setup) ++
          shared_findings(shared_groups, declared))
       |> Enum.sort_by(&{&1.schema, &1.table, Atom.to_string(&1.code), &1.message})
 
@@ -83,7 +92,7 @@ defmodule Threadline.Health.TriggerFindings do
   # above: the copies switched off here, and the triggers it declares beside
   # them. While one of its own still fires, writes are not lost, so only the
   # duplicate is reported.
-  defp inherited_copy_findings([%{ancestors: ancestors} | _] = rows) do
+  defp inherited_copy_findings([%{ancestors: ancestors} | _] = rows, all_copies, setup) do
     case Enum.split_with(rows, & &1.inherited?) do
       {[], _declared} ->
         []
@@ -92,9 +101,12 @@ defmodule Threadline.Health.TriggerFindings do
         lost =
           if Enum.any?(own, &fires?/1),
             do: [],
-            else: copies |> Enum.filter(&switched_off_here?/1) |> Enum.map(&disabled_finding/1)
+            else:
+              copies
+              |> Enum.filter(&switched_off_here?/1)
+              |> Enum.map(&disabled_finding(&1, enable_mode(&1, all_copies)))
 
-        doubled = if own == [], do: [], else: [inherited_duplicate(copies, own)]
+        doubled = if own == [], do: [], else: [inherited_duplicate(copies, own, setup)]
 
         Enum.map(lost ++ doubled, &{&1, ancestors})
     end
@@ -166,64 +178,191 @@ defmodule Threadline.Health.TriggerFindings do
 
   # capture_trigger_disabled: a Threadline trigger that is disabled ('D') or
   # fires only for replica sessions ('R').
-  defp disabled_findings(rows) do
+  defp disabled_findings(rows, copies) do
     rows
     |> Enum.filter(&(&1.enabled in ["D", "R"]))
-    |> Enum.map(&disabled_finding/1)
+    |> Enum.map(&disabled_finding(&1, enable_mode(&1, copies)))
   end
 
+  # Enabling a partitioned table's trigger sets every partition's copy too, so
+  # one that runs during replication has to be kept running.
+  defp enable_mode(%{enabled: "R"}, _copies), do: :always
+
+  defp enable_mode(%{schema: schema, table: table, trigger: name}, copies) do
+    replicating? =
+      Enum.any?(copies, fn copy ->
+        copy.trigger == name and replicates?(copy) and {schema, table} in copy.ancestors
+      end)
+
+    if replicating?, do: :always, else: :origin
+  end
+
+  defp replicates?(%{enabled: enabled}), do: enabled in ["R", "A"]
+
   @doc false
-  def disabled_finding(%{schema: schema, table: table, trigger: trigger, enabled: enabled}) do
+  def disabled_finding(%{enabled: enabled} = trigger),
+    do: disabled_finding(trigger, if(enabled == "R", do: :always, else: :origin))
+
+  defp disabled_finding(%{schema: schema, table: table} = row, mode) do
+    %{trigger: trigger, enabled: enabled} = row
+    statement = FixSQL.enable(schema, table, trigger, mode)
+
     %Finding{
       code: :capture_trigger_disabled,
       severity: :error,
       schema: schema,
       table: table,
-      message: disabled_message(schema, table, trigger, enabled),
+      message: disabled_message(schema, table, trigger, enabled, statement),
       details: %{
         trigger: trigger,
         enabled_state: enabled,
-        statements: [FixSQL.enable(schema, table, trigger, enabled)]
+        enable_always: mode == :always,
+        statements: [statement]
       }
     }
   end
 
-  defp disabled_message(schema, table, trigger, "D") do
+  defp disabled_message(schema, table, trigger, "D", statement) do
     "#{schema}.#{table}: the capture trigger \"#{trigger}\" is disabled; writes are not " <>
-      "being captured. Fix: #{FixSQL.enable(schema, table, trigger, "D")}"
+      "being captured. Fix: #{statement}"
   end
 
-  defp disabled_message(schema, table, trigger, "R") do
+  defp disabled_message(schema, table, trigger, "R", statement) do
     "#{schema}.#{table}: the capture trigger \"#{trigger}\" fires only for replica sessions " <>
       "under session_replication_role = replica; ordinary application writes are not being " <>
-      "captured. Fix: #{FixSQL.enable(schema, table, trigger, "R")}"
+      "captured. Fix: #{statement}"
   end
+
+  # capture_trigger_incomplete: every trigger under a name of Threadline's on a
+  # table misses some change, so the table would read Covered when it is not.
+  defp incomplete_findings(rows, setup) do
+    rows
+    |> Enum.filter(&String.starts_with?(&1.trigger, "threadline_audit_"))
+    |> Enum.group_by(&{&1.schema, &1.table})
+    |> Enum.flat_map(fn {{schema, table}, group} ->
+      if Enum.any?(group, &records_every_change?/1) do
+        []
+      else
+        canonical = canonical_trigger_name(schema, table)
+        sorted = Enum.sort_by(group, & &1.trigger)
+
+        [incomplete_finding(Enum.find(sorted, hd(sorted), &(&1.trigger == canonical)), setup)]
+      end
+    end)
+  end
+
+  defp records_every_change?(trigger) do
+    trigger.per_row? and trigger.operations == @operations and not trigger.column_list? and
+      not trigger.condition?
+  end
+
+  @doc false
+  @spec incomplete_finding(map(), CaptureSetup.t() | nil) :: Finding.t()
+  def incomplete_finding(%{schema: schema, table: table, trigger: name} = trigger, setup \\ nil) do
+    details = %{
+      trigger: name,
+      operations: trigger.operations,
+      per_row: trigger.per_row?,
+      column_list: trigger.column_list?,
+      condition: trigger.condition?
+    }
+
+    fix =
+      case by_hand(setup, {schema, table}) do
+        nil -> regenerate_fix(trigger, setup)
+        reason -> "by hand. #{reason}"
+      end
+
+    %Finding{
+      code: :capture_trigger_incomplete,
+      severity: :error,
+      schema: schema,
+      table: table,
+      message:
+        "#{schema}.#{table}: the capture trigger \"#{name}\" does not record every change: " <>
+          "#{Enum.join(gaps(details), "; ")}. Fix: #{fix}",
+      details: details
+    }
+  end
+
+  @doc false
+  # The changes an incomplete trigger misses, from the finding's details.
+  @spec gaps(map()) :: [String.t()]
+  def gaps(details) do
+    missing = @operations -- details.operations
+
+    [
+      missing != [] && "it doesn't run on #{Enum.join(missing, " or ")}",
+      details.column_list && "it runs on an update only when listed columns change",
+      details.condition && "its WHEN condition can skip changes",
+      not details.per_row && "it runs once per statement, not once per row"
+    ]
+    |> Enum.filter(& &1)
+  end
+
+  # Why a table's triggers are not to be changed by a fix offered here, or nil.
+  # Fixtures pass no setup.
+  defp by_hand(nil, _table), do: nil
+
+  defp by_hand(setup, table) do
+    case CaptureSetup.by_hand(setup, table) do
+      nil -> nil
+      reason -> by_hand_reason(reason)
+    end
+  end
+
+  defp by_hand_reason({:altered, _table, trigger}),
+    do:
+      "\"#{trigger}\" differs from the trigger Threadline creates. Replace it in your own migration."
+
+  defp by_hand_reason({:function, {schema, table}, trigger}),
+    do:
+      "\"#{trigger}\" on #{schema}.#{table} uses another function, so removing it could lose " <>
+        "what it records."
+
+  defp by_hand_reason({:beside_partitions, _table, trigger}),
+    do: "Removing \"#{trigger}\" would also remove it from the partitions."
+
+  defp by_hand_reason({:levels, {schema, table}}),
+    do: "Capture here overlaps with #{schema}.#{table} above. Keep it at one level."
+
+  defp by_hand_reason({:partition_first, {schema, table}}),
+    do: "Partition #{schema}.#{table} has its own capture, so fix that first."
 
   # duplicate_capture_trigger: more than one Threadline trigger on the same
   # {schema, table} — the group key, never the bare table name, so same-named
   # tables in different schemas stay separate.
-  defp duplicate_findings(rows) do
+  defp duplicate_findings(rows, setup) do
     rows
     |> Enum.group_by(&{&1.schema, &1.table})
-    |> Enum.flat_map(fn {{schema, table}, group} -> duplicate_finding(schema, table, group) end)
+    |> Enum.flat_map(fn {{schema, table}, group} ->
+      duplicate_finding(schema, table, group, setup)
+    end)
   end
 
   @doc false
   # The findings for one table's triggers: none when there is only one.
-  @spec duplicate_finding(String.t(), String.t(), [map()]) :: [Finding.t()]
-  def duplicate_finding(_schema, _table, [_single]), do: []
+  @spec duplicate_finding(String.t(), String.t(), [map()], CaptureSetup.t() | nil) :: [
+          Finding.t()
+        ]
+  def duplicate_finding(schema, table, group, setup \\ nil)
 
-  def duplicate_finding(schema, table, group) do
+  def duplicate_finding(_schema, _table, [_single], _setup), do: []
+
+  def duplicate_finding(schema, table, group, setup) do
     names = group |> Enum.map(& &1.trigger) |> Enum.sort()
     canonical = canonical_trigger_name(schema, table)
     extra = Enum.reject(names, &(&1 == canonical))
     details = %{triggers: names, canonical: canonical, extra: extra}
+    reason = by_hand(setup, {schema, table})
 
     # Without Threadline's own trigger every name is an extra one, and SQL that
-    # removed them all would stop recording. So there are no statements.
+    # removed them all would stop recording. So there are no statements, and
+    # none where a removal is not proven safe either.
     details =
-      if canonical in names,
-        do: Map.put(details, :statements, removals(schema, table, extra, canonical)),
+      if canonical in names and reason == nil,
+        do:
+          Map.put(details, :statements, kept_statements(schema, table, group, canonical, extra)),
         else: details
 
     [
@@ -232,10 +371,30 @@ defmodule Threadline.Health.TriggerFindings do
         severity: :error,
         schema: schema,
         table: table,
-        message: duplicate_message(schema, table, details),
+        message: duplicate_message(schema, table, group, details, reason),
         details: details
       }
     ]
+  end
+
+  # Where a trigger to be removed runs during replication and the kept one does
+  # not, the kept one is set to first.
+  defp kept_statements(schema, table, group, kept, extra) do
+    kept_row = Enum.find(group, &(&1.trigger == kept))
+
+    cover =
+      if not match?(%{enabled: "A"}, kept_row) and replicating_names(group, extra) != [],
+        do: [FixSQL.cover_replication(schema, table, kept, extra)],
+        else: []
+
+    cover ++ removals(schema, table, extra, kept)
+  end
+
+  defp replicating_names(group, names) do
+    for %{enabled: enabled, trigger: name} <- group,
+        enabled in ["R", "A"],
+        name in names,
+        do: name
   end
 
   @doc false
@@ -250,24 +409,51 @@ defmodule Threadline.Health.TriggerFindings do
   defp removals(schema, table, extra, kept),
     do: Enum.map(extra, &FixSQL.drop_beside(schema, table, &1, kept))
 
-  defp duplicate_message(schema, table, %{triggers: names} = details) do
+  defp duplicate_message(schema, table, group, %{triggers: names} = details, reason) do
+    fix =
+      if reason,
+        do: "by hand. #{reason}",
+        else: duplicate_fix(schema, table, group, details)
+
     "#{schema}.#{table}: #{length(names)} Threadline capture triggers record every write more " <>
-      "than once (#{Enum.join(names, ", ")}). Fix: #{duplicate_fix(schema, table, details)}"
+      "than once (#{Enum.join(names, ", ")}). Fix: #{fix}"
   end
 
-  defp duplicate_fix(schema, table, %{extra: extra, statements: _}) do
-    "#{drop_sentence(schema, table, extra)} " <>
-      "then #{regenerate(schema, table)} to confirm the canonical trigger."
+  # The message is run on this database by a person, so a kept trigger that is
+  # off, or runs in fewer sessions than one removed, is turned on first.
+  defp duplicate_fix(schema, table, group, %{extra: extra, canonical: kept, statements: _}) do
+    state = group |> Enum.find(%{}, &(&1.trigger == kept)) |> Map.get(:enabled)
+    replicating? = state == "R" or replicating_names(group, extra) != []
+
+    enable =
+      cond do
+        state in ["D", "R"] ->
+          [FixSQL.enable(schema, table, kept, if(replicating?, do: :always, else: :origin))]
+
+        state == "O" and replicating? ->
+          [FixSQL.enable(schema, table, kept, :always)]
+
+        true ->
+          []
+      end
+
+    Enum.join(enable ++ [drop_sentence(schema, table, extra)], " ") <>
+      " then #{regenerate(schema, table)} to confirm the canonical trigger."
   end
 
-  defp duplicate_fix(schema, table, %{extra: extra}) do
+  defp duplicate_fix(schema, table, group, %{extra: extra, canonical: canonical}) do
     case FixCommand.command([{schema, table}]) do
       {:error, _reason} ->
         "keep one of these triggers and remove the others in your own migration; " <>
           "removing all of them stops recording."
 
       command ->
-        "#{command}, add #{drop_sentence(schema, table, extra)} " <>
+        cover =
+          if replicating_names(group, extra) != [],
+            do: FixSQL.enable(schema, table, canonical, :always) <> " ",
+            else: ""
+
+        "#{command}, add #{cover}#{drop_sentence(schema, table, extra)} " <>
           "to the end of def up in the migration it writes, then mix ecto.migrate."
     end
   end
@@ -275,27 +461,29 @@ defmodule Threadline.Health.TriggerFindings do
   # A copy cloned from a partitioned table cannot be dropped on its partition,
   # so the partition's declared triggers are the ones to drop. Generating
   # capture for the partition again would bring the duplicate back.
-  defp inherited_duplicate([%{schema: schema, table: table} = copy | _] = copies, own) do
+  defp inherited_duplicate([%{schema: schema, table: table} = first | _] = copies, own, setup) do
     inherited = copies |> Enum.map(& &1.trigger) |> Enum.sort()
     extra = own |> Enum.map(& &1.trigger) |> Enum.sort()
     names = Enum.sort(inherited ++ extra)
+    copy = Enum.find(copies, first, &fires?/1)
+    reason = by_hand(setup, {schema, table})
 
-    # Dropping the only trigger that fires would stop capture, so a switched-off
-    # copy is turned on first.
-    turn_on =
-      if Enum.any?(own, &fires?/1) and not Enum.any?(copies, &fires?/1),
-        do: [copy],
-        else: []
+    details = %{
+      triggers: names,
+      canonical: first.trigger,
+      kept: copy.trigger,
+      extra: extra,
+      inherited: inherited
+    }
 
-    kept = Enum.find(copies, copy, &fires?/1).trigger
+    {fix, details} =
+      if reason do
+        {"by hand. #{reason}", details}
+      else
+        {sql, statements} = keep_copy(copy, own, extra)
 
-    by_hand =
-      Enum.map(turn_on, &FixSQL.enable(schema, table, &1.trigger, &1.enabled)) ++
-        Enum.map(extra, &FixSQL.drop(schema, table, &1))
-
-    statements =
-      Enum.map(turn_on, &FixSQL.enable_if_present(schema, table, &1.trigger, &1.enabled)) ++
-        removals(schema, table, extra, kept)
+        {Enum.join(sql, " "), Map.put(details, :statements, statements)}
+      end
 
     %Finding{
       code: :duplicate_capture_trigger,
@@ -306,16 +494,33 @@ defmodule Threadline.Health.TriggerFindings do
         "#{schema}.#{table}: #{length(names)} Threadline capture triggers are on this " <>
           "partition (#{Enum.join(names, ", ")}), and each enabled one records every write. " <>
           "Inherited from the partitioned table above, and kept: #{Enum.join(inherited, ", ")}. " <>
-          "Fix: #{Enum.join(by_hand, " ")} " <>
+          "Fix: #{fix} " <>
           "Do not generate capture for this partition again.",
-      details: %{
-        triggers: names,
-        canonical: copy.trigger,
-        extra: extra,
-        inherited: inherited,
-        statements: statements
-      }
+      details: details
     }
+  end
+
+  # `{statements to read, statements for a migration}` that leave only the copy
+  # from above. It is turned on before the others go, whether or not one of them
+  # records now, and set to run during replication where one of them does.
+  defp keep_copy(%{schema: schema, table: table, trigger: kept} = copy, own, extra) do
+    mode = if Enum.any?([copy | own], &replicates?/1), do: :always, else: :origin
+    enable = FixSQL.enable(schema, table, kept, mode)
+
+    {turn_on, in_migration} =
+      cond do
+        not fires?(copy) ->
+          {[enable], [FixSQL.enable_if_present(schema, table, kept, mode)]}
+
+        mode == :always and copy.enabled != "A" ->
+          {[enable], [FixSQL.cover_replication(schema, table, kept, extra)]}
+
+        true ->
+          {[], []}
+      end
+
+    {turn_on ++ Enum.map(extra, &FixSQL.drop(schema, table, &1)),
+     in_migration ++ removals(schema, table, extra, kept)}
   end
 
   defp drop_sentence(schema, table, names),
@@ -335,13 +540,13 @@ defmodule Threadline.Health.TriggerFindings do
   #
   # Set equality only: recorded/expected are MapSets, never sorted-list
   # comparisons, and no column name is ever downcased or trimmed.
-  defp key_findings(repo, triggers, keys, columns, config) do
+  defp key_findings(repo, triggers, keys, columns, config, setup) do
     triggers
     |> Enum.group_by(&{&1.schema, &1.table})
     |> Enum.flat_map(fn {{schema, table}, group} ->
       case canonical_trigger_for_key_check(schema, table, group) do
         nil -> []
-        trigger -> key_finding(repo, trigger, keys, columns, config)
+        trigger -> key_finding(repo, trigger, keys, columns, config, setup)
       end
     end)
   end
@@ -353,7 +558,7 @@ defmodule Threadline.Health.TriggerFindings do
     Enum.find(group, &(&1.trigger == canonical_name))
   end
 
-  defp key_finding(repo, trigger, keys, columns, config) do
+  defp key_finding(repo, trigger, keys, columns, config, setup) do
     recorded = recorded_key(trigger)
     {expected, unresolved_reason, unresolved_extra} = expected_key(repo, trigger, keys, config)
     live_cols = Map.get(columns, trigger.relid, MapSet.new())
@@ -371,23 +576,28 @@ defmodule Threadline.Health.TriggerFindings do
             live_cols
           )
 
-        [pk_drift(trigger, recorded, expected, unresolved_reason, extra)]
+        [pk_drift(trigger, recorded, expected, unresolved_reason, extra, setup)]
 
       missing != [] ->
         [
-          pk_drift(trigger, recorded, expected, :recorded_column_missing, %{
-            missing_columns: Enum.sort(missing)
-          })
+          pk_drift(
+            trigger,
+            recorded,
+            expected,
+            :recorded_column_missing,
+            %{missing_columns: Enum.sort(missing)},
+            setup
+          )
         ]
 
       trigger.nargs == 0 and MapSet.equal?(expected, MapSet.new(["id"])) ->
-        [legacy_warning(trigger, recorded, expected)]
+        [legacy_warning(trigger, recorded, expected, setup)]
 
       trigger.nargs == 0 ->
-        [pk_drift(trigger, recorded, expected, :legacy_trigger_on_non_id_key, %{})]
+        [pk_drift(trigger, recorded, expected, :legacy_trigger_on_non_id_key, %{}, setup)]
 
       not MapSet.equal?(recorded, expected) ->
-        [pk_drift(trigger, recorded, expected, :key_mismatch, %{})]
+        [pk_drift(trigger, recorded, expected, :key_mismatch, %{}, setup)]
 
       true ->
         []
@@ -517,14 +727,14 @@ defmodule Threadline.Health.TriggerFindings do
   end
 
   @doc false
-  @spec legacy_warning(map(), MapSet.t(), MapSet.t()) :: Finding.t()
-  def legacy_warning(%{schema: schema, table: table} = trigger, recorded, expected) do
+  @spec legacy_warning(map(), MapSet.t(), MapSet.t(), CaptureSetup.t() | nil) :: Finding.t()
+  def legacy_warning(%{schema: schema, table: table} = trigger, recorded, expected, setup \\ nil) do
     %Finding{
       code: :legacy_trigger_no_pk_args,
       severity: :warning,
       schema: schema,
       table: table,
-      message: legacy_warning_message(trigger),
+      message: legacy_warning_message(trigger, setup),
       details: %{
         trigger: trigger.trigger,
         recorded_key: sorted_key(recorded),
@@ -533,34 +743,59 @@ defmodule Threadline.Health.TriggerFindings do
     }
   end
 
-  defp legacy_warning_message(%{schema: schema, table: table, trigger: name} = trigger) do
+  defp legacy_warning_message(%{schema: schema, table: table, trigger: name} = trigger, setup) do
     qualified = "#{schema}.#{table}"
 
     "#{qualified}: the capture trigger \"#{name}\" was installed before primary keys " <>
       "were recorded (it has no trigger arguments) and still records the id column. " <>
-      "Fix: #{regenerate_fix(trigger)}"
+      "Fix: #{regenerate_fix(trigger, setup)}"
   end
 
   # A trigger added by hand keeps recording beside the one the command writes,
   # so the same migration has to remove it. One that calls another function may
-  # record more than the new trigger would, so it is not removed for the reader.
-  defp regenerate_fix(%{schema: schema, table: table, trigger: name} = trigger) do
+  # record more than the new trigger would, so it is not removed for the reader,
+  # and nor is one the page would not remove. The command's trigger runs in
+  # ordinary sessions only, so capture that runs during replication is set to
+  # again in the same migration.
+  defp regenerate_fix(%{schema: schema, table: table, trigger: name} = trigger, setup) do
     canonical = canonical_trigger_name(schema, table)
     command = FixCommand.command([{schema, table}])
+    cover = cover_after_command(setup, schema, table, canonical)
+    plain = "#{regenerate(schema, table)}, then mix ecto.migrate."
 
     cond do
       canonical in [nil, name] or not is_binary(command) ->
-        "#{regenerate(schema, table)}, then mix ecto.migrate."
+        if cover == [],
+          do: plain,
+          else: "#{add_to_migration(command, cover)}"
 
-      default_function?(trigger) ->
-        "#{command}, add #{FixSQL.drop(schema, table, name)} " <>
-          "to the end of def up in the migration it writes, then mix ecto.migrate."
-
-      true ->
+      not default_function?(trigger) ->
         "by hand. This trigger was added by hand and calls another function, so " <>
           "removing it could lose what it records."
+
+      reason = by_hand(setup, {schema, table}) ->
+        "by hand. #{reason}"
+
+      true ->
+        add_to_migration(command, cover ++ [FixSQL.drop(schema, table, name)])
     end
   end
+
+  defp cover_after_command(nil, _schema, _table, _canonical), do: []
+
+  defp cover_after_command(setup, schema, table, canonical) do
+    if canonical && CaptureSetup.replicates?(setup, {schema, table}),
+      do: [FixSQL.enable(schema, table, canonical, :always)],
+      else: []
+  end
+
+  defp add_to_migration(command, statements) when is_binary(command) do
+    "#{command}, add #{Enum.join(statements, " ")} " <>
+      "to the end of def up in the migration it writes, then mix ecto.migrate."
+  end
+
+  defp add_to_migration(_no_command, _statements),
+    do: "regenerate capture for this table, then mix ecto.migrate."
 
   defp default_function?(trigger) do
     Map.get(trigger, :function) == "threadline_capture_changes" and
@@ -568,14 +803,17 @@ defmodule Threadline.Health.TriggerFindings do
   end
 
   @doc false
-  @spec pk_drift(map(), MapSet.t(), MapSet.t() | nil, atom(), map()) :: Finding.t()
-  def pk_drift(%{schema: schema, table: table} = trigger, recorded, expected, reason, extra) do
+  @spec pk_drift(map(), MapSet.t(), MapSet.t() | nil, atom(), map(), CaptureSetup.t() | nil) ::
+          Finding.t()
+  def pk_drift(trigger, recorded, expected, reason, extra, setup \\ nil) do
+    %{schema: schema, table: table} = trigger
+
     %Finding{
       code: :pk_drift,
       severity: :error,
       schema: schema,
       table: table,
-      message: pk_drift_message(trigger, recorded, expected, reason, extra),
+      message: pk_drift_message(trigger, recorded, expected, reason, extra, setup),
       details:
         Map.merge(
           %{
@@ -594,14 +832,15 @@ defmodule Threadline.Health.TriggerFindings do
          recorded,
          expected,
          reason,
-         extra
+         extra,
+         setup
        ) do
     qualified = "#{schema}.#{table}"
     recorded_str = format_key(recorded)
 
     "#{qualified}: the capture trigger \"#{name}\" recorded key #{recorded_str}, but " <>
       pk_drift_reason_text(qualified, expected, reason, extra) <>
-      " Fix: #{regenerate_fix(trigger)}"
+      " Fix: #{regenerate_fix(trigger, setup)}"
   end
 
   defp pk_drift_reason_text(_qualified, expected, :key_mismatch, _extra) do

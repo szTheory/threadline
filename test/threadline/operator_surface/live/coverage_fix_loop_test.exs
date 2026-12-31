@@ -1230,8 +1230,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         IF EXISTS (SELECT FROM pg_trigger
                    WHERE tgrelid = to_regclass('#{on}')
                      AND tgname = '#{kept || trigger(table)}'
-                     AND tgenabled IN ('O', 'A') AND tgtype & 28 = 28
-                     AND tgqual IS NULL AND tgattr::text = '') THEN
+                     AND tgenabled IN ('O', 'A') AND tgtype & 29 = 29
+                     AND tgqual IS NULL AND tgattr::text = ''
+                     AND (tgenabled = 'A' OR NOT EXISTS (
+                           SELECT FROM pg_trigger other
+                           WHERE other.tgrelid = pg_trigger.tgrelid
+                             AND other.tgname = '#{name}'
+                             AND other.tgenabled IN ('R', 'A')))) THEN
           DROP TRIGGER IF EXISTS "#{name}" ON #{on};
         END IF;
       END $threadline$;\

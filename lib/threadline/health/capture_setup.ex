@@ -20,7 +20,9 @@ defmodule Threadline.Health.CaptureSetup do
           standard?: boolean(),
           function_schema: String.t(),
           function: String.t(),
-          before_values?: boolean()
+          before_values?: boolean(),
+          enabled: String.t(),
+          redacts: [String.t()] | :unknown
         }
 
   @typedoc "What the catalog and config say a new capture migration for a table needs."
@@ -46,25 +48,41 @@ defmodule Threadline.Health.CaptureSetup do
           | {:missing_column, key()}
           | {:redacted_key, key()}
           | {:key_type, key(), String.t()}
+          | {:unmasked, key(), [String.t()]}
+          | {:masked_key, key(), String.t()}
+          | {:custom_function, key()}
 
   @type t :: %{
           declared: %{key() => [trigger()]},
           parents: %{key() => key()},
           children: %{key() => [key()]},
-          storage_schema: String.t()
+          storage_schema: String.t(),
+          replicating: MapSet.t(key())
         }
 
   @doc false
   # `parents` maps each partition to the partitioned table right above it. The
-  # copies PostgreSQL clones onto partitions are not among `triggers`.
-  @spec new([trigger()], %{key() => key()}, String.t()) :: t()
-  def new(triggers, parents, storage_schema) do
+  # copies PostgreSQL clones onto partitions are not among `triggers`; they are
+  # passed as `copies`, for the sessions they run in.
+  @spec new([trigger()], %{key() => key()}, String.t(), [map()]) :: t()
+  def new(triggers, parents, storage_schema, copies \\ []) do
     %{
       declared: Enum.group_by(triggers, &key/1),
       parents: parents,
       children: Enum.group_by(parents, &elem(&1, 1), &elem(&1, 0)),
-      storage_schema: storage_schema
+      storage_schema: storage_schema,
+      replicating:
+        for(t <- triggers ++ copies, t.enabled in ["R", "A"], into: MapSet.new(), do: key(t))
     }
+  end
+
+  @doc false
+  # Whether a trigger on the table, or on a partition below it, runs during
+  # replication. `ENABLE` and a new trigger would both stop that.
+  @spec replicates?(t(), key()) :: boolean()
+  def replicates?(setup, table) do
+    table in setup.replicating or
+      setup.children |> Map.get(table, []) |> Enum.any?(&replicates?(setup, &1))
   end
 
   @doc false
@@ -99,7 +117,8 @@ defmodule Threadline.Health.CaptureSetup do
 
       shared_hold(setup, tables, table) ++
         in_use_hold(setup, tables, table, need) ++
-        before_values_hold(setup, table, need) ++ column_holds(table, need)
+        before_values_hold(setup, table, need) ++
+        redaction_holds(setup, tables, needs, table) ++ column_holds(table, need)
     end)
   end
 
@@ -176,6 +195,49 @@ defmodule Threadline.Health.CaptureSetup do
     if (redacted != [] or store?) and used_elsewhere?(setup, tables, table),
       do: [{:function_in_use, table}],
       else: []
+  end
+
+  # The command writes a function from config. A column the current one hides
+  # and config no longer lists would be stored in clear from then on.
+  defp redaction_holds(setup, tables, needs, table) do
+    case Map.fetch(needs, table) do
+      {:ok, need} ->
+        setup
+        |> replaced(table)
+        |> Enum.flat_map(&redaction_hold(setup, tables, needs, table, need, &1))
+        |> Enum.uniq()
+
+      :error ->
+        []
+    end
+  end
+
+  # The table's own triggers, and those below that the command takes over.
+  defp replaced(setup, table), do: declared(setup, table) ++ below(setup, table)
+
+  defp redaction_hold(_setup, _tables, _needs, table, _need, %{redacts: :unknown}),
+    do: [{:custom_function, table}]
+
+  defp redaction_hold(setup, tables, needs, table, need, %{redacts: hidden} = trigger) do
+    # A function borrowed from another table hides that table's columns, so a
+    # column any table of this command still hides is not being given up.
+    kept =
+      if own_function?(setup, table, trigger),
+        do: need.redacted,
+        else: Enum.flat_map(tables, &Map.get(needs, &1, %{redacted: []}).redacted)
+
+    lost = Enum.filter(hidden -- kept, &(&1 in need.columns))
+    {keys, plain} = Enum.split_with(lost, &(&1 in need.key))
+
+    Enum.map(keys, &{:masked_key, table, &1}) ++
+      if(plain == [], do: [], else: [{:unmasked, table, Enum.sort(plain)}])
+  end
+
+  defp own_function?(setup, {schema, name} = _table, trigger) do
+    function_of(trigger) ==
+      {setup.storage_schema, Naming.function_name(%{schema: schema, table: name})}
+  rescue
+    ArgumentError -> false
   end
 
   defp used_elsewhere?(setup, tables, {schema, name} = table) do

@@ -106,7 +106,38 @@ defmodule Threadline.OperatorSurface.Coverage.ByHand do
     [
       "No command is shown: Threadline can't use key column ",
       {:code, column},
-      " of #{name(table)}, whose type it doesn't support."
+      " of #{name(table)}, whose type it doesn't support. Add capture with your own migration."
+    ]
+  end
+
+  def hold(_row, {:unmasked, table, columns}) do
+    stored = if length(columns) == 1, do: "it", else: "them"
+
+    [
+      "First add ",
+      {:code, Enum.join(columns, ", ")},
+      " to ",
+      {:code, "mask:"},
+      " or ",
+      {:code, "exclude:"},
+      " for #{name(table)} in ",
+      {:code, ":trigger_capture"},
+      " and restart your app, or the command would store #{stored} unmasked."
+    ]
+  end
+
+  def hold(_row, {:masked_key, table, column}) do
+    [
+      "No command is shown: capture hides ",
+      {:code, column},
+      ", now a key column of #{name(table)}. Change it in your own migration."
+    ]
+  end
+
+  def hold(_row, {:custom_function, table}) do
+    [
+      "No command is shown: the capture function of #{name(table)} was edited by hand, " <>
+        "and the command would replace it. Change it in your own migration."
     ]
   end
 

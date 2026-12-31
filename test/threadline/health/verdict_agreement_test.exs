@@ -143,6 +143,35 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert Verdict.count(verdict, :needs_fix) == 1
     end
 
+    test "a trigger that skips changes is never Covered or Ready on any surface", %{conn: conn} do
+      healthy_table!("healthy")
+      table!("partial_t")
+
+      query!(
+        "CREATE TRIGGER threadline_audit_#{@schema}_partial_t AFTER INSERT " <>
+          "ON #{@schema}.partial_t FOR EACH ROW EXECUTE FUNCTION #{@global_function}('id')"
+      )
+
+      {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
+      html = render(view)
+
+      assert page_rows(html) == [{"partial_t", "Needs a fix"}, {"healthy", "Covered"}]
+      assert page_badge(html) == "Not ready"
+
+      row = row_html(view, "tl-table__row--needs-fix")
+      assert row =~ "Capture misses changes"
+      assert row =~ "Fix this by hand"
+      refute row =~ "data-tl-copy"
+
+      assert header_text(view) == "#{@schema}: Not ready (1 table)"
+
+      {reason, output} = verify_coverage(["partial_t", "healthy"])
+
+      assert reason == {:shutdown, 1}
+      assert mix_rows(output) == %{"partial_t" => "needs_fix", "healthy" => "covered"}
+      assert output =~ ~r/^ERROR +capture_trigger_incomplete /m
+    end
+
     test "every state reads the same on the page, the header and the Mix task", %{conn: conn} do
       build_matrix!()
 

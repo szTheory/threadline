@@ -20,7 +20,8 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
     :duplicate_capture_trigger,
     :pk_drift,
     :legacy_trigger_no_pk_args,
-    :shared_capture_function
+    :shared_capture_function,
+    :capture_trigger_incomplete
   ]
 
   @run_sql "Run this on the database, then select Check again."
@@ -31,9 +32,10 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
   @apply_and_restart "Apply the migration, restart your app, then select Check again."
 
   @doc false
-  # The blocks for a table nothing records.
+  # The blocks for a table nothing records. `after_command` is what the same
+  # migration has to run once the command's trigger is there.
   @spec uncovered(map(), String.t() | nil, [String.t()], [String.t()]) :: [block()]
-  def uncovered(_entry, nil, _index, _drops), do: []
+  def uncovered(_entry, nil, _index, _after_command), do: []
 
   def uncovered(entry, command, [], []) do
     follow_up = if entry.override_unneeded?, do: @apply_and_restart, else: @apply_migration
@@ -41,34 +43,31 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
     [command_block(command, [follow_up], nil)]
   end
 
-  def uncovered(_entry, command, index, drops),
-    do: numbered_blocks(command, index, drops)
+  def uncovered(_entry, command, index, after_command),
+    do: numbered_blocks(command, index, after_command)
 
   # At most one SQL block and one command. When dropping triggers needs capture
   # generated in the same migration, the two are numbered steps.
   #
   # `index_in_migration?` is set for a table with no trigger under Threadline's
   # name. Its command follows once the index exists, and runs wherever
-  # migrations do, so the index has to be built there too.
+  # migrations do, so the index has to be built there too. `also_index` is what
+  # another table the command generates needs, and `cover` lists
+  # `{finding_table, statement}` for triggers the command's migration has to set
+  # to run during replication again.
   @doc false
   @spec row(String.t(), [Finding.t()], String.t() | nil, [String.t()], keyword()) :: [block()]
   def row(schema, findings, command, drops, opts) do
-    numbered? =
-      is_binary(command) and
-        (drops != [] or Enum.any?(findings, &(missing_canonical?(&1) or index?(&1))))
-
-    migration? =
-      Enum.any?(findings, &removes?/1) or
-        (Keyword.fetch!(opts, :index_in_migration?) and Enum.any?(findings, &index?/1))
-
-    statements = statements(findings, drops, command, numbered? or migration?)
+    cover = Keyword.get(opts, :cover, [])
+    also_index = Keyword.get(opts, :also_index, [])
+    findings = Enum.map(findings, &covered_by(&1, cover))
+    numbered? = numbered?(command, findings, drops ++ cover ++ also_index)
+    migration? = migration?(findings, Keyword.fetch!(opts, :index_in_migration?))
+    statements = statements(findings, drops, command, numbered? or migration?, cover)
 
     fix =
       if numbered? do
-        # An index goes in before the trigger that needs it is created.
-        index = Enum.flat_map(findings, &finding_index/1)
-
-        numbered_blocks(command, index, statements -- index)
+        numbered_row(command, findings, statements, also_index, cover)
       else
         sql_blocks(statements, findings, migration?) ++
           command_blocks(command, Keyword.fetch!(opts, :restart?))
@@ -77,12 +76,60 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
     fix ++ check_blocks(schema, findings)
   end
 
+  # Anything else the command's migration has to carry makes numbered steps.
+  defp numbered?(nil, _findings, _carried), do: false
+
+  defp numbered?(_command, findings, carried),
+    do: carried != [] or Enum.any?(findings, &(missing_canonical?(&1) or index?(&1)))
+
+  defp migration?(findings, index_in_migration?) do
+    Enum.any?(findings, &removes?/1) or
+      (index_in_migration? and Enum.any?(findings, &index?/1))
+  end
+
+  # An index goes in before the trigger that needs it is created.
+  defp numbered_row(command, findings, statements, also_index, cover) do
+    index = Enum.uniq(Enum.flat_map(findings, &finding_index/1) ++ also_index)
+    rest = Enum.map(cover, &elem(&1, 1)) ++ (statements -- index)
+    locked = if also_index == [], do: "this table", else: "these tables"
+
+    numbered_blocks(command, index, rest, locked)
+  end
+
+  # Where the command's migration sets the kept trigger to run during
+  # replication itself, a duplicate finding's own statement for that is left out.
+  defp covered_by(%{code: :duplicate_capture_trigger, details: details} = finding, cover) do
+    table = {finding.schema, finding.table}
+
+    case details do
+      %{statements: statements} ->
+        if List.keymember?(cover, table, 0) do
+          redundant =
+            FixSQL.cover_replication(
+              finding.schema,
+              finding.table,
+              details.canonical,
+              details.extra
+            )
+
+          %{finding | details: %{details | statements: List.delete(statements, redundant)}}
+        else
+          finding
+        end
+
+      _by_hand ->
+        finding
+    end
+  end
+
+  defp covered_by(finding, _cover), do: finding
+
   # Step 1 writes a migration, and the code that follows goes before or after
   # what it wrote.
-  defp numbered_blocks(command, before, rest) do
+  defp numbered_blocks(command, before, rest, locked \\ "this table") do
     code =
       Enum.reject(
-        [{before, at_start(rest == [])}, {rest, at_end(rest)}],
+        [{before, at_start(rest == [], locked)}, {rest, at_end(rest)}],
         fn {statements, _follow_up} -> statements == [] end
       )
 
@@ -95,13 +142,13 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
       end)
   end
 
-  defp at_start(last?) do
+  defp at_start(last?, locked) do
     apply = if last?, do: ", apply it, then select Check again. ", else: ". "
 
     [
       "Add this at the start of ",
       {:code, "def up"},
-      " in that migration" <> apply <> "Reads and writes to this table wait while it runs."
+      " in that migration" <> apply <> "Reads and writes to #{locked} wait while it runs."
     ]
   end
 
@@ -122,14 +169,28 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
 
   # What goes into a migration has to run where the trigger to turn on does not
   # exist.
-  defp statements(findings, drops, command, migration?) do
-    off = left_off(findings, drops, command)
+  defp statements(findings, drops, command, migration?, cover) do
+    off = left_off(findings, drops, command) ++ switched_on(findings, cover)
 
     findings
     |> Enum.reject(&(&1.code == :capture_trigger_disabled and &1.details.trigger in off))
     |> Enum.flat_map(&finding_statements(&1, migration?))
     |> Enum.concat(drops)
     |> Enum.uniq()
+  end
+
+  # The triggers something else here already turns on: one the command's
+  # migration covers, or a partition's copy that its duplicate finding keeps.
+  defp switched_on(findings, cover) do
+    covered =
+      for %{code: :capture_trigger_disabled} = finding <- findings,
+          List.keymember?(cover, {finding.schema, finding.table}, 0),
+          do: finding.details.trigger
+
+    case duplicate(findings) do
+      %{details: %{kept: kept, statements: _}} -> [kept | covered]
+      _other -> covered
+    end
   end
 
   # The switched-off triggers that stay off: those about to be removed. Where no
@@ -166,14 +227,9 @@ defmodule Threadline.OperatorSurface.Coverage.FixBlocks do
   defp removes?(_finding), do: false
 
   defp finding_statements(%{code: :capture_trigger_disabled, details: details} = finding, true) do
-    [
-      FixSQL.enable_if_present(
-        finding.schema,
-        finding.table,
-        details.trigger,
-        details.enabled_state
-      )
-    ]
+    mode = if details.enable_always, do: :always, else: :origin
+
+    [FixSQL.enable_if_present(finding.schema, finding.table, details.trigger, mode)]
   end
 
   defp finding_statements(%{details: details}, _migration?),

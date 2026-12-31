@@ -4,7 +4,7 @@ defmodule Threadline.Health.TriggerFindingsTest do
   alias Ecto.Adapters.SQL
   alias Threadline.Capture.{Naming, TriggerSQL}
   alias Threadline.Health
-  alias Threadline.Health.{Finding, TriggerCatalog}
+  alias Threadline.Health.{CaptureFunction, Finding, TriggerCatalog}
   alias Threadline.Test.LegacyTriggerSQL
 
   @repo Threadline.Test.Repo
@@ -495,7 +495,7 @@ defmodule Threadline.Health.TriggerFindingsTest do
       assert statements == [
                only_where(
                  "events_eu",
-                 "tgname = '#{copy}'",
+                 "tgname = '#{copy}' AND tgenabled = 'D'",
                  ~s(ALTER TABLE #{on} ENABLE TRIGGER "#{copy}";)
                ),
                removal("threadline_audit_hlth_find_state_events_eu", "events_eu", copy)
@@ -529,8 +529,13 @@ defmodule Threadline.Health.TriggerFindingsTest do
     defp removal(name, table, kept) do
       only_where(
         table,
-        "tgname = '#{kept}'\n               AND tgenabled IN ('O', 'A') AND tgtype & 28 = 28" <>
-          "\n               AND tgqual IS NULL AND tgattr::text = ''",
+        "tgname = '#{kept}'\n               AND tgenabled IN ('O', 'A') AND tgtype & 29 = 29" <>
+          "\n               AND tgqual IS NULL AND tgattr::text = ''" <>
+          "\n               AND (tgenabled = 'A' OR NOT EXISTS (" <>
+          "\n                     SELECT FROM pg_trigger other" <>
+          "\n                     WHERE other.tgrelid = pg_trigger.tgrelid" <>
+          "\n                       AND other.tgname = '#{name}'" <>
+          "\n                       AND other.tgenabled IN ('R', 'A')))",
         ~s(DROP TRIGGER IF EXISTS "#{name}" ON "hlth_find_state"."#{table}";)
       )
     end
@@ -774,8 +779,13 @@ defmodule Threadline.Health.TriggerFindingsTest do
     defp doubled!(table, triggers) do
       sql!(~s|CREATE TABLE hlth_find_state."#{table}" (id bigserial PRIMARY KEY)|)
 
-      for name <- triggers,
-          do: trigger!(name, table, global_capture_function(), "'id'")
+      for name <- triggers do
+        sql!(
+          ~s|CREATE TRIGGER #{name} AFTER INSERT OR UPDATE OR DELETE ON | <>
+            ~s|hlth_find_state."#{table}" FOR EACH ROW | <>
+            "EXECUTE FUNCTION #{global_capture_function()}('id')"
+        )
+      end
     end
 
     defp shared!(tables) do
@@ -957,4 +967,168 @@ defmodule Threadline.Health.TriggerFindingsTest do
       assert findings == []
     end
   end
+
+  describe "capture_trigger_incomplete" do
+    setup do
+      table = "hlth_find_state.partial_t"
+      query!("CREATE TABLE #{table} (id bigint PRIMARY KEY, note text)")
+
+      {:ok, table: table, name: "threadline_audit_hlth_find_state_partial_t"}
+    end
+
+    defp partial_trigger(name, table, events, level \\ "ROW", condition \\ "") do
+      query!(
+        "CREATE TRIGGER #{name} AFTER #{events} ON #{table} FOR EACH #{level} #{condition} " <>
+          "EXECUTE FUNCTION " <>
+          "#{Threadline.StorageSchema.function("threadline_capture_changes")}('id')"
+      )
+    end
+
+    test "flags a trigger that skips operations, and says to replace it by hand", context do
+      partial_trigger(context.name, context.table, "INSERT")
+
+      assert [%Finding{code: :capture_trigger_incomplete, severity: :error} = finding] =
+               Health.trigger_findings(repo: @repo, schema: "hlth_find_state")
+
+      assert finding.details.operations == ["insert"]
+      assert finding.message =~ "it doesn't run on update or delete"
+      assert finding.message =~ "Fix: by hand."
+      refute finding.message =~ "mix threadline.gen.triggers"
+      refute Map.has_key?(finding.details, :statements)
+    end
+
+    test "flags a column list, a WHEN condition and a statement-level trigger", context do
+      for {events, level, condition, key, sentence} <- [
+            {"INSERT OR UPDATE OF note OR DELETE", "ROW", "", :column_list, "listed columns"},
+            {"INSERT", "ROW", "WHEN (false)", :condition, "WHEN condition"},
+            {"INSERT OR UPDATE OR DELETE", "STATEMENT", "", :per_row, "once per statement"}
+          ] do
+        partial_trigger(context.name, context.table, events, level, condition)
+
+        assert [%Finding{code: :capture_trigger_incomplete} = finding] =
+                 Health.trigger_findings(repo: @repo, schema: "hlth_find_state")
+
+        assert finding.details[key] == (key != :per_row)
+        assert finding.message =~ sentence
+
+        query!("DROP TRIGGER #{context.name} ON #{context.table}")
+      end
+    end
+
+    test "a trigger under an older name is replaced by the command", context do
+      partial_trigger("threadline_audit_partial_t_old", context.table, "INSERT")
+
+      assert [%Finding{code: :capture_trigger_incomplete} = finding] =
+               Health.trigger_findings(repo: @repo, schema: "hlth_find_state")
+
+      assert finding.message =~ "mix threadline.gen.triggers --tables hlth_find_state.partial_t"
+      assert finding.message =~ ~s|DROP TRIGGER IF EXISTS "threadline_audit_partial_t_old"|
+    end
+
+    test "keeps a duplicate's DROP out of reach while the kept trigger is altered", context do
+      partial_trigger(context.name, context.table, "INSERT")
+      partial_trigger("audit_copy", context.table, "INSERT OR UPDATE OR DELETE")
+
+      assert [duplicate] =
+               for(
+                 %{code: :duplicate_capture_trigger} = finding <-
+                   Health.trigger_findings(repo: @repo, schema: "hlth_find_state"),
+                 do: finding
+               )
+
+      refute Map.has_key?(duplicate.details, :statements)
+      refute duplicate.message =~ "DROP TRIGGER"
+      assert duplicate.message =~ "Fix: by hand."
+    end
+
+    test "is silent when another Threadline trigger records everything", context do
+      partial_trigger("threadline_audit_partial_t_old", context.table, "INSERT")
+      query!(TriggerSQL.create_trigger(context.table))
+
+      codes =
+        for finding <- Health.trigger_findings(repo: @repo, schema: "hlth_find_state"),
+            do: finding.code
+
+      assert codes == [:duplicate_capture_trigger]
+    end
+
+    test "does not flag what any generator option or earlier release writes", context do
+      options = [store_changed_from: true, except_columns: ["note"], exclude: ["note"]]
+      query!(TriggerSQL.install_function_for_table(context.table, options))
+      query!(TriggerSQL.create_trigger(context.table, :per_table))
+
+      query!("CREATE TABLE hlth_find_state.older_t (id bigint PRIMARY KEY)")
+      global = Threadline.StorageSchema.function("threadline_capture_changes") <> "()"
+      query!(LegacyTriggerSQL.v0_10_2_create_trigger("hlth_find_state", "older_t", global))
+
+      codes =
+        for finding <- Health.trigger_findings(repo: @repo, schema: "hlth_find_state"),
+            do: finding.code
+
+      assert codes == [:legacy_trigger_no_pk_args]
+
+      query!("DROP TABLE #{context.table}")
+
+      query!(
+        "DROP FUNCTION " <>
+          Threadline.StorageSchema.function(
+            Naming.function_name(%{schema: "hlth_find_state", table: "partial_t"})
+          ) <> "()"
+      )
+    end
+  end
+
+  describe "the columns a capture function hides" do
+    @placeholder "it's [hidden]; really"
+
+    test "are read from every body this and earlier releases write" do
+      schema = Threadline.StorageSchema.get()
+      redaction = [mask: ["note", "email"], exclude: ["secret"], mask_placeholder: @placeholder]
+
+      bodies = [
+        {TriggerSQL.install_function(), []},
+        {TriggerSQL.install_function(redaction), ["secret", "note", "email"]},
+        {TriggerSQL.install_function_for_table("orders", [store_changed_from: true] ++ redaction),
+         ["secret", "note", "email"]},
+        {TriggerSQL.install_function_for_table("orders",
+           store_changed_from: true,
+           except_columns: ["note"]
+         ), []},
+        {LegacyTriggerSQL.v0_10_2_install_function(~s|"#{schema}"."f"|, schema), []},
+        {LegacyTriggerSQL.v0_10_2_install_function_for_table("f", schema, redaction),
+         ["secret", "note", "email"]},
+        {LegacyTriggerSQL.v0_10_2_install_function_for_table("f", schema,
+           store_changed_from: true
+         ), []}
+      ]
+
+      for {body, hidden} <- bodies do
+        read = CaptureFunction.redacted_columns(body)
+
+        assert is_list(read), body
+        assert Enum.sort(read) == Enum.sort(hidden), body
+      end
+    end
+
+    test "are unknown for a body shaped by hand" do
+      body = TriggerSQL.install_function_for_table("orders", mask: ["note"])
+
+      # Nothing is written, so nothing is hidden.
+      assert CaptureFunction.redacted_columns("BEGIN RETURN NEW; END") == []
+
+      for edited <- [
+            String.replace(
+              body,
+              ~r/v_data_after \|\| jsonb_build_object\([^\n]*\);/,
+              "NULL::jsonb;"
+            ),
+            String.replace(body, ~r/v_data_after\s*:= NULL;/, "v_data_after := v_row - 'note';")
+          ] do
+        assert edited != body
+        assert CaptureFunction.redacted_columns(edited) == :unknown, edited
+      end
+    end
+  end
+
+  defp query!(sql), do: SQL.query!(@repo, sql, [])
 end

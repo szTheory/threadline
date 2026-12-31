@@ -39,6 +39,10 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     :override_on_table_with_primary_key
   ]
 
+  @own_migration "Add capture with your own migration."
+  @expression_key "This table is partitioned by an expression, so it can have no primary " <>
+                    "key. " <> @own_migration
+
   # A migration that generates capture for a table with one of these stops.
   @blocking_reasons [
     :override_without_qualifying_index,
@@ -97,22 +101,30 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     {command, no_command} =
       schema
       |> command(table, own, entry.group)
+      |> possible(entry)
       |> held(schema, entry)
 
     drops =
       other_drops(schema, table, entry.other_triggers, command, own) ++
         group_drops(entry.group, command)
 
+    cover = cover(entry, command)
+
     steps =
-      Enum.uniq(Enum.flat_map(own, &precondition/1)) ++
+      Enum.uniq(Enum.flat_map(own, &precondition(&1, entry))) ++
         group_preconditions(entry.group, command) ++
         no_command ++
         choice(command, entry.holds, own) ++
-        repeat_options(entry, command) ++ listed(entry, own)
+        repeat_options(entry, command) ++ cover_note(cover) ++ listed(entry, own)
 
     restart? = restart?(own ++ Enum.flat_map(entry.group, & &1.findings))
 
-    opts = [restart?: restart?, index_in_migration?: entry.hand_made_only?]
+    opts = [
+      restart?: restart?,
+      index_in_migration?: entry.hand_made_only?,
+      also_index: member_index_statements(entry.group, command),
+      cover: cover
+    ]
 
     %{
       causes: own |> Enum.map(&cause/1) |> Enum.uniq(),
@@ -131,6 +143,34 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   defp held(command, _schema, _entry), do: command
 
+  # No migration can give a table partitioned by an expression the key
+  # capture needs.
+  defp possible({command, _none}, %{expression_key?: true}) when is_binary(command),
+    do: {nil, [[@expression_key]]}
+
+  defp possible(generated, _entry), do: generated
+
+  # The command creates its trigger to run in ordinary sessions only. Where
+  # capture runs during replication now, the same migration sets it to again.
+  defp cover(_entry, nil), do: []
+
+  defp cover(entry, _command) do
+    for {schema, table} <- entry.replicating,
+        name = TriggerFindings.canonical_trigger_name(schema, table) do
+      {{schema, table}, FixSQL.enable(schema, table, name, :always)}
+    end
+  end
+
+  defp cover_note([]), do: []
+
+  defp cover_note(_cover),
+    do: [
+      [
+        {:code, "ENABLE ALWAYS"},
+        " keeps capture running during replication, as it does now."
+      ]
+    ]
+
   # Nothing records a Not covered table under the name Threadline looks for. A
   # partition of an uncaptured parent gets its capture there.
   defp uncovered(schema, %{capture_via: nil, table: table} = entry) do
@@ -145,10 +185,12 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
         {_index, command} -> {command, []}
       end
 
-    {command, no_command} = held(generated, schema, entry)
+    {command, no_command} = generated |> possible(entry) |> held(schema, entry)
 
     # Without a command nothing replaces what records now, so nothing is removed.
     drops = if command, do: uncovered_drops(schema, table, entry), else: []
+    cover = cover(entry, command)
+    after_command = Enum.map(cover, &elem(&1, 1)) ++ drops
 
     outcome =
       cond do
@@ -160,8 +202,10 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     %{
       causes: uncovered_causes(entry, outcome),
       pointers: [],
-      steps: uncovered_preconditions(entry) ++ no_command ++ repeat_options(entry, command),
-      blocks: FixBlocks.uncovered(entry, command, index_statements(entry), drops),
+      steps:
+        uncovered_preconditions(entry) ++
+          no_command ++ repeat_options(entry, command) ++ cover_note(cover),
+      blocks: FixBlocks.uncovered(entry, command, index_statements(entry), after_command),
       by_hand?: false
     }
   end
@@ -268,7 +312,11 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   defp uncovered_preconditions(%{override_index: {:ok, _columns, _statements}}), do: []
 
-  defp uncovered_preconditions(%{override_index: {:error, :partition_expression}}), do: []
+  defp uncovered_preconditions(%{override_index: {:error, :partition_expression}}),
+    do: [[@own_migration]]
+
+  # `possible/2` says why there is no command, and there is no key to add.
+  defp uncovered_preconditions(%{expression_key?: true}), do: []
 
   defp uncovered_preconditions(%{override_index: {:error, _reason}}), do: [[correct_entry()]]
 
@@ -310,10 +358,21 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     end
   end
 
-  defp blocks_migration?(%{code: :pk_drift, details: %{reason: reason}}),
-    do: reason in @blocking_reasons
+  # A missing index goes into this row's migration instead, so two tables that
+  # both need one never each say the other comes first.
+  defp blocks_migration?(%{code: :pk_drift, details: %{reason: reason} = details}),
+    do: reason in @blocking_reasons and not is_map_key(details, :statements)
 
   defp blocks_migration?(_finding), do: false
+
+  defp member_index_statements(_members, nil), do: []
+
+  defp member_index_statements(members, _command) do
+    for member <- members,
+        %{code: :pk_drift, details: %{statements: statements}} <- member.findings,
+        statement <- statements,
+        do: statement
+  end
 
   defp restart?(findings),
     do:
@@ -459,6 +518,9 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     ["Shares a capture function with #{list(others)}, so one can apply the other's field rules."]
   end
 
+  defp cause(%{code: :capture_trigger_incomplete, details: details}),
+    do: ["Capture misses changes: #{Enum.join(TriggerFindings.gaps(details), "; ")}."]
+
   defp cause(%{code: :legacy_trigger_no_pk_args}),
     do: ["An older release installed this trigger, so Threadline can't detect a key change."]
 
@@ -467,7 +529,10 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   defp list(names), do: Enum.join(names, ", ")
 
   # What has to be true before the command below it can work.
-  defp precondition(%{code: :pk_drift, details: %{reason: :no_primary_key}}), do: [add_key()]
+  defp precondition(%{code: :pk_drift, details: %{reason: :no_primary_key}}, entry),
+    do: if(entry.expression_key?, do: [], else: [add_key()])
+
+  defp precondition(finding, _entry), do: precondition(finding)
 
   defp precondition(%{code: :pk_drift, details: %{reason: :override_on_table_with_primary_key}}),
     do: [remove_override()]
@@ -482,7 +547,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
         [unusable_key({:partition_key, columns}) ++ [" ", correct_entry()]]
 
       %{partition_expression: true} ->
-        [capitalized(unusable_key(:partition_expression))]
+        [capitalized(unusable_key(:partition_expression)) ++ [" ", @own_migration]]
 
       _details ->
         [unusable_key(:missing_column) ++ [" ", correct_entry()]]
@@ -572,7 +637,10 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   defp regenerates?(%{code: :pk_drift, details: %{reason: reason}}),
     do: reason in @regenerating_reasons
 
-  defp regenerates?(%{code: :legacy_trigger_no_pk_args}), do: true
+  defp regenerates?(%{code: code})
+       when code in [:legacy_trigger_no_pk_args, :capture_trigger_incomplete],
+       do: true
+
   defp regenerates?(finding), do: FixBlocks.missing_canonical?(finding)
 
   # Why there is no command, and what to do. `context` is what the table has

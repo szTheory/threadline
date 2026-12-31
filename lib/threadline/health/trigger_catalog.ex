@@ -3,6 +3,9 @@ defmodule Threadline.Health.TriggerCatalog do
 
   alias Ecto.Adapters.SQL
   alias Threadline.Capture.PrimaryKeySQL
+  alias Threadline.Health.{CaptureFunction, CaptureSetup}
+
+  @operations [{"insert", 4}, {"update", 16}, {"delete", 8}]
 
   # Kept in lockstep with Threadline.Capture.Naming's prefixes by a test pin;
   # the underscore is escaped for LIKE, never interpreted as a wildcard.
@@ -22,7 +25,8 @@ defmodule Threadline.Health.TriggerCatalog do
   def threadline_triggers(repo) do
     sql = """
     SELECT n.nspname, c.relname, c.oid::bigint, t.tgname, t.tgenabled::text,
-           t.tgnargs, t.tgargs, pn.nspname, p.proname
+           t.tgnargs, t.tgargs, pn.nspname, p.proname, t.tgtype::int,
+           t.tgattr::text <> '', t.tgqual IS NOT NULL
     FROM pg_trigger t
     JOIN pg_class c ON c.oid = t.tgrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -355,16 +359,31 @@ defmodule Threadline.Health.TriggerCatalog do
   defp before_values_predicate, do: "strpos(p.prosrc, 'jsonb_object_agg(') > 0"
 
   @doc """
+  What `Threadline.Health.CaptureSetup` judges a fix from: the declared triggers,
+  the copies PostgreSQL made of them on partitions, and the partition tree.
+  """
+  @spec capture_setup(module()) :: CaptureSetup.t()
+  def capture_setup(repo) do
+    CaptureSetup.new(
+      capture_triggers(repo),
+      partition_parents(repo),
+      Threadline.StorageSchema.get(),
+      repo |> partition_triggers() |> Enum.filter(& &1.inherited?)
+    )
+  end
+
+  @doc """
   Every declared Threadline trigger, with what `Threadline.Health.CaptureSetup`
   needs to judge it. `standard?` is the shape `gen.triggers` writes: after every
   insert, update and delete, for each row, with no column list or condition.
+  `redacts` lists the columns its function hides, or `:unknown`.
   """
   @spec capture_triggers(module()) :: [Threadline.Health.CaptureSetup.trigger()]
   def capture_triggers(repo) do
     sql = """
     SELECT n.nspname, c.relname, t.tgname,
            t.tgtype = 29 AND t.tgqual IS NULL AND t.tgattr::text = '' AND t.tgconstraint = 0,
-           pn.nspname, p.proname, #{before_values_predicate()}
+           pn.nspname, p.proname, #{before_values_predicate()}, t.tgenabled::text, p.prosrc
     FROM pg_trigger t
     JOIN pg_class c ON c.oid = t.tgrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -376,7 +395,7 @@ defmodule Threadline.Health.TriggerCatalog do
 
     %{rows: rows} = SQL.query!(repo, sql, [])
 
-    Enum.map(rows, fn [schema, table, trigger, standard?, f_schema, f, before?] ->
+    Enum.map(rows, fn [schema, table, trigger, standard?, f_schema, f, before?, enabled, source] ->
       %{
         schema: schema,
         table: table,
@@ -384,7 +403,9 @@ defmodule Threadline.Health.TriggerCatalog do
         standard?: standard?,
         function_schema: f_schema,
         function: f,
-        before_values?: before?
+        before_values?: before?,
+        enabled: enabled,
+        redacts: CaptureFunction.redacted_columns(source)
       }
     end)
   end
@@ -458,7 +479,9 @@ defmodule Threadline.Health.TriggerCatalog do
     end)
   end
 
-  defp row_to_map([schema, table, relid, trigger, enabled, nargs, args, function_schema, function]) do
+  defp row_to_map([schema, table, relid, trigger, enabled, nargs, args, f_schema, f | shape]) do
+    [type, column_list?, condition?] = shape
+
     %{
       schema: schema,
       table: table,
@@ -467,8 +490,14 @@ defmodule Threadline.Health.TriggerCatalog do
       enabled: enabled,
       nargs: nargs,
       args: decode_tgargs(args || <<>>),
-      function_schema: function_schema,
-      function: function
+      function_schema: f_schema,
+      function: f,
+      # pg_trigger.tgtype bits: 1 row, 4 insert, 8 delete, 16 update.
+      per_row?: Bitwise.band(type, 1) != 0,
+      operations:
+        for({operation, bit} <- @operations, Bitwise.band(type, bit) != 0, do: operation),
+      column_list?: column_list?,
+      condition?: condition?
     }
   end
 

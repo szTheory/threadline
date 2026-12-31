@@ -2601,10 +2601,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
        "public.tickets_archive",
        "Add --except-columns to the command if you used it before"
      ]},
-    {"fix_by_hand", "Triggers to fix by hand", "public: Not ready (2 tables)",
+    {"fix_by_hand", "Triggers to fix by hand", "public: Not ready (3 tables)",
      [
        "Fix this by hand: tickets_audit_capture uses another function",
        "Fix this by hand: threadline_audit_organizations differs from the trigger",
+       "Fix this by hand: threadline_audit_agents differs from the trigger",
+       "Capture misses changes: it doesn't run on update or delete.",
        "2 capture triggers record every change more than once."
      ]},
     {"long_names", "Long names, and a name without a command", "public: Not ready (3 tables)",

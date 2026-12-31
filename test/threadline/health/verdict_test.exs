@@ -375,17 +375,26 @@ defmodule Threadline.Health.VerdictTest do
 
       assert records_per_write(1, "us") == 2
 
-      message =
-        assert_doubled({@other_schema, "events_us"}, [
-          "threadline_audit_verdict_rules_other_events_us"
-        ])
+      own = "threadline_audit_verdict_rules_other_events_us"
+
+      assert [%{code: :duplicate_capture_trigger, table: "events_us"} = finding] =
+               Health.trigger_findings(repo: @repo, schema: [@schema, @other_schema])
+
+      assert finding.details.extra == [own]
+
+      # The page offers no removal from a partition that has partitions of its
+      # own, so the finding offers none either.
+      refute Map.has_key?(finding.details, :statements)
+      refute finding.message =~ "DROP TRIGGER"
+      assert finding.message =~ "Fix: by hand. Capture here overlaps with #{@schema}.events"
 
       assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
       assert Verdict.tables(verdict, :needs_fix) == ["events", "events_us_one"]
 
       assert %{inherited_from: {@other_schema, "events_us"}} = entry(verdict, "events_us_one")
 
-      apply_fix!(message)
+      # Removing the reported trigger is what puts it right.
+      query!("DROP TRIGGER #{own} ON #{@other_schema}.events_us")
 
       assert_one_record_per_write(2, "us")
     end

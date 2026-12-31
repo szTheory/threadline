@@ -29,34 +29,65 @@ defmodule Threadline.Health.FixSQL do
     do: "DROP TRIGGER IF EXISTS #{quote_identifier(name)} ON #{qualified(schema, table)};"
 
   @doc false
-  # Removes `name` where `kept` fires for every insert, update and delete on the
-  # table, with no column list or condition. 28 is the insert, delete and update
-  # bits of `pg_trigger.tgtype`.
+  # Removes `name` where `kept` records everything it does: after every row's
+  # insert, update and delete, with no column list or condition, and in replica
+  # sessions too if `name` fires in them. 29 is the row, insert, delete and
+  # update bits of `pg_trigger.tgtype`.
   @spec drop_beside(String.t(), String.t(), String.t(), String.t()) :: String.t()
   def drop_beside(schema, table, name, kept) do
     records =
       "tgname = #{literal(kept)}\n" <>
-        "               AND tgenabled IN ('O', 'A') AND tgtype & 28 = 28\n" <>
-        "               AND tgqual IS NULL AND tgattr::text = ''"
+        "               AND tgenabled IN ('O', 'A') AND tgtype & 29 = 29\n" <>
+        "               AND tgqual IS NULL AND tgattr::text = ''\n" <>
+        "               AND (tgenabled = 'A' OR NOT EXISTS (\n" <>
+        "                     SELECT FROM pg_trigger other\n" <>
+        "                     WHERE other.tgrelid = pg_trigger.tgrelid\n" <>
+        "                       AND other.tgname = #{literal(name)}\n" <>
+        "                       AND other.tgenabled IN ('R', 'A')))"
 
     only_where(schema, table, records, drop(schema, table, name))
   end
 
-  @doc false
-  # `state` is the trigger's `tgenabled`: "R" fires for replication only.
-  @spec enable(String.t(), String.t(), String.t(), String.t()) :: String.t()
-  def enable(schema, table, trigger, state) do
-    mode = if state == "R", do: "ENABLE ALWAYS TRIGGER", else: "ENABLE TRIGGER"
+  @typedoc "Which sessions an `ENABLE` turns a trigger on for."
+  @type mode :: :origin | :always
 
-    "ALTER TABLE #{qualified(schema, table)} #{mode} #{quote_identifier(trigger)};"
+  @doc false
+  # `ENABLE TRIGGER` runs a trigger in ordinary sessions only, so it is not used
+  # where that would stop one running during replication.
+  @spec enable(String.t(), String.t(), String.t(), mode()) :: String.t()
+  def enable(schema, table, trigger, mode) do
+    verb = if mode == :always, do: "ENABLE ALWAYS TRIGGER", else: "ENABLE TRIGGER"
+
+    "ALTER TABLE #{qualified(schema, table)} #{verb} #{quote_identifier(trigger)};"
   end
 
   @doc false
-  @spec enable_if_present(String.t(), String.t(), String.t(), String.t()) :: String.t()
-  def enable_if_present(schema, table, trigger, state) do
-    present = "tgname = #{literal(trigger)}"
+  # For a migration. It only ever adds sessions: `ENABLE` runs where the trigger
+  # is switched off, `ENABLE ALWAYS` wherever it does not already run always.
+  @spec enable_if_present(String.t(), String.t(), String.t(), mode()) :: String.t()
+  def enable_if_present(schema, table, trigger, mode) do
+    state = if mode == :always, do: "tgenabled <> 'A'", else: "tgenabled = 'D'"
+    present = "tgname = #{literal(trigger)} AND #{state}"
 
-    only_where(schema, table, present, enable(schema, table, trigger, state))
+    only_where(schema, table, present, enable(schema, table, trigger, mode))
+  end
+
+  @doc false
+  # For a migration: `kept` is set to run during replication where one of the
+  # triggers about to be removed does.
+  @spec cover_replication(String.t(), String.t(), String.t(), [String.t()]) :: String.t()
+  def cover_replication(schema, table, kept, removed) do
+    names = Enum.map_join(removed, ", ", &literal/1)
+
+    needed =
+      "tgname = #{literal(kept)} AND tgenabled <> 'A'\n" <>
+        "               AND EXISTS (\n" <>
+        "                     SELECT FROM pg_trigger other\n" <>
+        "                     WHERE other.tgrelid = pg_trigger.tgrelid\n" <>
+        "                       AND other.tgname IN (#{names})\n" <>
+        "                       AND other.tgenabled IN ('R', 'A'))"
+
+    only_where(schema, table, needed, enable(schema, table, kept, :always))
   end
 
   @doc false
