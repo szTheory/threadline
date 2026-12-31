@@ -74,7 +74,7 @@ defmodule Threadline.Health.FindingMessageHoldsTest do
        "where it may still be needed.", ""},
     {:levels, "events_eu",
      "Fix this by hand: capture here overlaps with msg_holds.events above, so a change " <>
-       "could lose records or double them.", " Keep it at one level."},
+       "could lose records or double them. Keep it at one level.", ""},
     {:partition_first, "events",
      "Fix partition msg_holds.events_eu first: it has its own capture, so a fix here could " <>
        "lose records or double them.", ""}

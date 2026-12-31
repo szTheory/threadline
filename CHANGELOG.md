@@ -159,6 +159,10 @@ coverage data. No public function signature, tuple shape or config key changed.
   rerun `mix threadline.gen.triggers` where that would store a hidden column,
   stop recording before-values or replica writes, or record a change twice.
   The hint says what the Coverage row says instead.
+- A capture function edited by hand is now noticed where the edit assigns with
+  `=` or changes a value as the row is recorded. No command is offered to
+  replace it, which would have stored what the edit hid. The Coverage page's
+  overlap sentence now ends "Keep it at one level."
 
 ## [2.0.0] - 2026-12-28
 

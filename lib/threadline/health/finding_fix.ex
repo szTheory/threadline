@@ -42,7 +42,6 @@ defmodule Threadline.Health.FindingFix do
 
   # What a message adds that the row does not need to.
   defp advice({:altered, _table, _trigger}), do: " Replace it in your own migration."
-  defp advice({:levels, _above}), do: " Keep it at one level."
   defp advice(_reason), do: ""
 
   @doc false

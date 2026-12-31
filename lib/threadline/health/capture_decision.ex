@@ -370,7 +370,7 @@ defmodule Threadline.Health.CaptureDecision do
   def by_hand_sentence(_row, {:levels, above}) do
     [
       "Fix this by hand: capture here overlaps with #{name(above)} above, " <>
-        "so a change could lose records or double them."
+        "so a change could lose records or double them. Keep it at one level."
     ]
   end
 
