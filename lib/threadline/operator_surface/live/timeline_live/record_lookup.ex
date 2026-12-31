@@ -52,7 +52,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <UI.Actions.button
             class="tl-record-lookup__submit"
             type={if @editable_preview, do: "button", else: "submit"}
-            disabled={@editable_preview}
           >
             Open record history
           </UI.Actions.button>

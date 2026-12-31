@@ -87,7 +87,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       ~H"""
       <section id={@id} class="tl-export-history" aria-label="Recent exports" data-testid="export-jobs">
-        <div :if={@search_value || Script.enabled?()} id={"#{@id}-search"} class="tl-export-history__search" phx-update="ignore" hidden={is_nil(@search_value)} data-tl-export-search-control>
+        <div :if={@search_value || Script.enabled?()} id={"#{@id}-search"} class="tl-export-history__search" phx-update="ignore" hidden={is_nil(@search_value) and not @static_preview} data-tl-export-search-control>
           <UI.Form.field
             id={"#{@id}-query"}
             name="export_search"
@@ -225,7 +225,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <UI.Page.page_header
         title={Presentation.export_summary(safe_query_params(@job.query_params))}
         breadcrumbs={[
-          %{label: "Exports", href: @back_href || "#{@base_path}/exports"},
+          %{label: "Exports", href: @back_href || "#{@base_path}/exports", inert: @static_preview and is_nil(@back_href)},
           %{label: "Export details"}
         ]}
       />

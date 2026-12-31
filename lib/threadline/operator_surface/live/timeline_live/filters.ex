@@ -67,7 +67,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <:title>Couldn’t load changes</:title>
         Your filters are still applied.
         <:actions>
-          <UI.Actions.button :if={@static_preview} compact disabled>{@action_label}</UI.Actions.button>
+          <UI.Actions.button :if={@static_preview} compact>{@action_label}</UI.Actions.button>
           <a :if={!@static_preview} href={"#{@timeline_path}?#{@filter_query}"} class="tl-button tl-button--secondary tl-button--compact">
             {@action_label}
           </a>
@@ -98,7 +98,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <:title>{Helpers.timeline_empty_title(@filters_raw, @future_window_empty)}</:title>
         {Helpers.timeline_empty_body(@filters_raw, @future_window_empty)}
         <:actions>
-          <UI.Actions.button :if={@static_preview} disabled>{@action_label}</UI.Actions.button>
+          <UI.Actions.button :if={@static_preview}>{@action_label}</UI.Actions.button>
           <.link :if={!@static_preview} patch={@timeline_path} class="tl-button tl-button--secondary">
             {@action_label}
           </.link>
@@ -241,12 +241,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <.advanced_filters filters_raw={@filters_raw} field_prefix={@field_prefix} />
             </details>
             <div class="tl-filter-actions__apply">
+              <%!-- A preview renders no drawer, so it names none and opens none. --%>
               <UI.Actions.disclosure_button
-                :if={!@static_preview}
                 icon={:kebab}
                 dialog
-                controls="timeline-filters-drawer"
-                phx-click={JS.push_focus() |> UI.Overlay.show_drawer("timeline-filters-drawer")}
+                controls={unless @static_preview, do: "timeline-filters-drawer"}
+                phx-click={unless @static_preview, do: JS.push_focus() |> UI.Overlay.show_drawer("timeline-filters-drawer")}
               >
                 Search tools
               </UI.Actions.disclosure_button>
@@ -462,7 +462,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <.link
           patch={@remove_path}
           inert={@static_preview}
-          aria-disabled={if @static_preview, do: "true"}
           aria-label={@remove_label}
           class="tl-filter-chip__remove"
         >

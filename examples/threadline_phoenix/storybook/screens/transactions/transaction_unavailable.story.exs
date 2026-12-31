@@ -21,7 +21,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.TransactionUnavail
   def render(assigns) do
     ~H"""
     <.operator_screen current={:timeline} scoped id_prefix="transaction-unavailable">
-      <Threadline.OperatorSurface.Live.TransactionLive.load_error timeline_path="/dev/storybook/screens/timeline/several_changes_one_transaction" />
+      <Threadline.OperatorSurface.Live.TransactionLive.load_error timeline_path="/dev/storybook/screens/timeline/several_changes_one_transaction" static_preview />
     </.operator_screen>
     """
   end

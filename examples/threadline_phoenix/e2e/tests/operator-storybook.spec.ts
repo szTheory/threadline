@@ -4418,7 +4418,7 @@ test.describe("operator Storybook maintainer lane", () => {
     await expect(page).toHaveURL(/#investigation-step-transaction$/);
     await expect(flow.locator("#investigation-step-transaction")).toBeVisible();
 
-    await flow.getByRole("link", { name: "Row history", exact: true }).click();
+    await flow.locator("#investigation-step-transaction").getByRole("link", { name: "Row history", exact: true }).click();
     await expect(page).toHaveURL(/#investigation-step-history$/);
     await expect(flow.getByTestId("row-history-drawer")).toBeVisible();
 

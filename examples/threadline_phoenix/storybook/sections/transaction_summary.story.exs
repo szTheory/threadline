@@ -85,7 +85,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.TransactionSummaryStory do
           <p class="psb-user-flow__description">Support opens the ticket transaction while audit storage is temporarily unavailable.</p>
         </header>
         <.threadline_preview theme_mode="storybook" inset>
-          <TransactionLive.load_error timeline_path="/dev/storybook/screens/timeline/several_changes_one_transaction" />
+          <TransactionLive.load_error timeline_path="/dev/storybook/screens/timeline/several_changes_one_transaction" static_preview />
         </.threadline_preview>
       </section>
     </div>

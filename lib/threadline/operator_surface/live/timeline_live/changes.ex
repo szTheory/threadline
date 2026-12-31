@@ -15,7 +15,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:filter_query, :string, default: "")
     attr(:static_preview, :boolean, default: false)
     attr(:preview_transaction_path, :string, default: nil)
-    attr(:preview_transaction_links, :boolean, default: false)
     attr(:id, :string, default: "timeline-rows")
 
     def change_list(assigns) do
@@ -71,9 +70,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp transaction_link_path(%{static_preview: true, preview_transaction_path: path}, _id)
          when is_binary(path),
          do: path
-
-    defp transaction_link_path(%{static_preview: true, preview_transaction_links: false}, _id),
-      do: nil
 
     defp transaction_link_path(assigns, id),
       do:

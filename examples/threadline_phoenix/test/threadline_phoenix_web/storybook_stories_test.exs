@@ -2849,7 +2849,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute html =~ "Show IDs and links"
     assert html =~ "No changes match these filters"
     assert html =~ "Couldn’t load changes"
-    assert html =~ ~r/<button\b[^>]*\bdisabled\b[^>]*>.*?Retry search.*?<\/button>/s
+    assert_inert_button(html, "Retry search")
   end
 
   test "Clipboard feedback shows a pinned toast and a real copy control" do
@@ -2993,8 +2993,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         unavailable.attributes
       )
 
-    refute unavailable_html =~ "Retry row history"
-    refute unavailable_html =~ "tl-empty__actions"
+    assert unavailable_html =~ "tl-empty__actions"
+    assert_inert_button(unavailable_html, "Retry row history")
     assert unavailable_html =~ "tl-row-history-drawer__error"
     assert unavailable_html =~ "timeline-context-loss"
     refute unavailable_html =~ "Row timeline"
@@ -3006,7 +3006,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
 
     assert invalid_html =~ "This snapshot time is invalid"
-    refute invalid_html =~ "View latest snapshot"
+    assert invalid_html =~ "clear the field to view the latest snapshot"
+    assert_inert_button(invalid_html, "View latest snapshot")
     refute invalid_html =~ "row-history-latest-snapshot"
 
     deleted_html =
@@ -3126,7 +3127,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert transaction_step =~ "Select <strong>Row history</strong>"
     assert reply_step =~ "read the <code>body</code> field"
     assert html =~ "Row history"
-    assert length(Regex.scan(~r/data-testid="row-history-link"/, html)) == 1
+    # The transaction step links to the last step. The rows behind the drawer
+    # there keep the same control, inert.
+    assert [[step_link]] = Regex.scan(row_history_link(), transaction_step)
+    refute step_link =~ ~r/\sinert(?:\s|=|>)/
+    assert [[context_link]] = Regex.scan(row_history_link(), reply_step)
+    assert context_link =~ ~r/\sinert(?:\s|=|>)/
     assert html =~ ~s|href="#investigation-step-transaction"|
     assert html =~ ~s|href="#investigation-step-history"|
     assert html =~ ~s|href="#investigation-step-timeline"|
@@ -4235,6 +4241,43 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert preview_html =~ production_html
   end
+
+  test "read error previews keep the controls their screens have" do
+    retention = render_story(ThreadlinePhoenixWeb.Storybook.Screens.Retention.ErrorStory)
+    assert_inert_button(retention, "Refresh cleanup history")
+
+    for story <- [
+          ThreadlinePhoenixWeb.Storybook.Screens.Transactions.TransactionUnavailableStory,
+          ThreadlinePhoenixWeb.Storybook.Sections.TransactionSummaryStory,
+          ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory
+        ] do
+      html = render_story(story)
+
+      assert html =~ "The transaction could not be loaded. Retry or return to Timeline.",
+             inspect(story)
+
+      assert html =~ ~r/<a\b[^>]*\sinert(?=[\s=>])[^>]*>\s*Retry\s*<\/a>/, inspect(story)
+      assert html =~ ~r/<a\b[^>]*>\s*Open timeline\s*<\/a>/, inspect(story)
+    end
+  end
+
+  # Enabled-looking and bound to nothing, as a preview control is.
+  defp assert_inert_button(html, label) do
+    buttons =
+      ~r/<button\b[^>]*>(?:(?!<\/button>).)*<\/button>/s
+      |> Regex.scan(html)
+      |> Enum.map(&hd/1)
+      |> Enum.filter(&(&1 =~ label))
+
+    assert buttons != [], "no #{label} button"
+
+    for button <- buttons do
+      [opening_tag] = Regex.run(~r/^<button\b[^>]*>/, button)
+      refute opening_tag =~ ~r/\sdisabled\b|phx-click/, opening_tag
+    end
+  end
+
+  defp row_history_link, do: ~r/<a\b[^>]*data-testid="row-history-link"[^>]*>/
 
   defp helper_sources do
     @wrapper_glob

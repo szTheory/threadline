@@ -220,6 +220,11 @@
       "label": "filters patch={@timeline_path} inert={@static_preview} class=\"tl-button tl-butto"
     },
     {
+      "id": "control.filters.ca61ed9351",
+      "kind": "control",
+      "label": "filters phx-click={unless @static_preview, do: JS.push_focus() |> UI.Overlay.sho"
+    },
+    {
       "id": "control.filters.f62b8e9b7a",
       "kind": "control",
       "label": "filters patch={@remove_path}"
@@ -253,11 +258,6 @@
       "id": "control.filters.navigate.7250f72902",
       "kind": "control",
       "label": "filters navigate={\"#{@base_path}/exports?#{@filter_query}\"}"
-    },
-    {
-      "id": "control.filters.phx-click.36684b05f0",
-      "kind": "control",
-      "label": "filters phx-click={JS.push_focus() |> UI.Overlay.show_drawer(\"timeline-filters-drawer\")}"
     },
     {
       "id": "control.filters.phx-click.91ff08e109",
@@ -550,14 +550,14 @@
       "label": "row-history-view href={if @static_preview, do: @close_path}"
     },
     {
+      "id": "control.row-history-view.5814025fdd",
+      "kind": "control",
+      "label": "row-history-view patch={as_of_path(@history_path, change.captured_at)} inert={@s"
+    },
+    {
       "id": "control.row-history-view.68ab79ede7",
       "kind": "control",
       "label": "row-history-view patch={unless @static_preview, do: @close_path}"
-    },
-    {
-      "id": "control.row-history-view.702437715c",
-      "kind": "control",
-      "label": "row-history-view patch={as_of_path(@history_path, change.captured_at)}"
     },
     {
       "id": "control.row-history-view.8580c05ba9",
@@ -565,9 +565,9 @@
       "label": "row-history-view phx-change={unless @static_preview, do: \"update-as-of\"}"
     },
     {
-      "id": "control.row-history-view.c73a66fb9e",
+      "id": "control.row-history-view.8d2f295ef7",
       "kind": "control",
-      "label": "row-history-view phx-click=\"retry\""
+      "label": "row-history-view phx-click={unless @static_preview, do: \"retry\"}"
     },
     {
       "id": "control.row-history-view.f2e78c8f71",
@@ -775,14 +775,14 @@
       "label": "timeline phx-viewport-bottom={@cursor && \"next-page\"}"
     },
     {
-      "id": "control.transaction-live.02fab10647",
-      "kind": "control",
-      "label": "transaction-live navigate={@timeline_path} class=\"tl-button tl-button--secondary"
-    },
-    {
       "id": "control.transaction-live.083900f55d",
       "kind": "control",
       "label": "transaction-live patch={unless @static_preview, do: row_history_path}"
+    },
+    {
+      "id": "control.transaction-live.1b8ae6842e",
+      "kind": "control",
+      "label": "transaction-live navigate={@timeline_path || \"#\"} inert={@static_preview and is_"
     },
     {
       "id": "control.transaction-live.4699217e4f",
@@ -805,14 +805,14 @@
       "label": "transaction-live href={if @static_preview, do: row_history_path}"
     },
     {
-      "id": "control.transaction-live.9fc996bb5f",
-      "kind": "control",
-      "label": "transaction-live href={@retry_path} class=\"tl-button tl-button--secondary\">"
-    },
-    {
       "id": "control.transaction-live.bccb966e84",
       "kind": "control",
       "label": "transaction-live href={path}"
+    },
+    {
+      "id": "control.transaction-live.f2e741162e",
+      "kind": "control",
+      "label": "transaction-live href={@retry_path || \"#\"} inert={@static_preview and is_nil(@re"
     },
     {
       "id": "control.transaction-live.fb12dbdb2e",
