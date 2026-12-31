@@ -215,7 +215,7 @@ defmodule ThreadlinePhoenix.Demo.Seed.RetentionTail do
       Evidence.record_retention_policy(
         Manifest.evidence_subject_ref(:retention_policy),
         %{
-          summary_status: "active",
+          summary_status: "completed",
           detail: %{
             "enabled" => true,
             "keep_days" => 30,
@@ -229,7 +229,7 @@ defmodule ThreadlinePhoenix.Demo.Seed.RetentionTail do
       Evidence.record_redaction_policy(
         Manifest.evidence_subject_ref(:redaction_policy),
         %{
-          summary_status: "active",
+          summary_status: "completed",
           detail: %{
             "masked_fields" => ["ticket_replies.internal_note_body"],
             "source" => "trigger_capture"
@@ -244,7 +244,7 @@ defmodule ThreadlinePhoenix.Demo.Seed.RetentionTail do
       Evidence.record_trigger_coverage(
         Manifest.evidence_subject_ref(:trigger_coverage),
         %{
-          summary_status: "snapshot",
+          summary_status: "completed",
           detail: trigger_coverage_detail(coverage)
         },
         repo: Repo
@@ -259,7 +259,7 @@ defmodule ThreadlinePhoenix.Demo.Seed.RetentionTail do
   # drill-down history. Inferred already comes from the posture subjects above
   # (retention_policy / redaction_policy); here we add an explicit Proven and
   # Unsupported (via detail.claim_assessment.status), plus two earlier states
-  # for the offboard run so its subject_ref history renders pending -> running
+  # for the offboard run so its subject_ref history renders queued -> running
   # -> completed. All recorded_at are epoch-relative for determinism.
   defp record_verdict_spread!(retention_run_ref) do
     now = Manifest.epoch()
@@ -296,7 +296,7 @@ defmodule ThreadlinePhoenix.Demo.Seed.RetentionTail do
         repo: Repo
       )
 
-    for {status, days} <- [{"pending", -90}, {"running", -2}] do
+    for {status, days} <- [{"queued", -90}, {"running", -2}] do
       {:ok, _} =
         Evidence.record_retention_run(
           retention_run_ref,

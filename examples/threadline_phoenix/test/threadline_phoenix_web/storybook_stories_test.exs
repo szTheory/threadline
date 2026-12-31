@@ -1771,7 +1771,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "many",
         ThreadlinePhoenixWeb.Storybook.Sections.Exports.ManyStory,
         "ExportStatusLive.Components.job_history",
-        ["five jobs across its existing readiness groups", "does not create export jobs"],
+        ["four jobs across its existing readiness groups", "does not create export jobs"],
         ["Completed", "Queued", "Processing", "Failed"]
       },
       {
@@ -1854,13 +1854,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
       if scene == "many" do
         jobs = Enum.flat_map(fixture.job_groups, & &1.jobs)
-        assert fixture.jobs_count == 5
+        assert fixture.jobs_count == 4
 
         assert Enum.sort(Enum.map(jobs, & &1.status)) == [
                  "completed",
                  "failed",
                  "pending",
-                 "queued",
                  "running"
                ]
       end
@@ -1932,9 +1931,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "No start time recorded"
         ],
         [
-          "one pending row",
-          "no deletion count, duration, start time, or completion time recorded",
-          "pending status and missing metadata visible",
+          "one queued row",
+          "no start time, duration, or completion time",
+          "queued status and says it has not started",
           "no completed run yet",
           "static estimate",
           "not a partial SQL query result",
@@ -2084,8 +2083,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert partial.preview.result.deleted_changes == 14
     assert partial.preview.policy.delete_empty_transactions == false
     [{_dom_id, partial_run}] = partial.runs
-    assert partial_run.status == "pending"
-    assert is_nil(partial_run.deleted_count)
+    assert partial_run.status == "queued"
+    assert partial_run.deleted_count == 0
     assert is_nil(partial_run.duration_ms)
     assert is_nil(partial_run.started_at)
     assert is_nil(partial_run.completed_at)
@@ -3631,7 +3630,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert length(Regex.scan(~r/data-tl-export-match="[^"]*walk-acme-4521-close[^"]*"/, review)) ==
              1
 
-    assert length(Regex.scan(~r/data-testid="export-job"/, open)) == 4
+    assert length(Regex.scan(~r/data-testid="export-job"/, open)) == 3
     assert length(Regex.scan(~r/data-testid="export-job"/, review)) == 1
     refute review =~ "Preparing"
     refute review =~ "Needs attention"
@@ -4104,7 +4103,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     scene = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention_with_queued_cleanup()
     assert scene.runs_count == 5
     [{_dom_id, queued} | rest] = scene.runs
-    assert queued.status == "pending"
+    assert queued.status == "queued"
     assert Enum.any?(rest, fn {_dom_id, run} -> run.status == "failed" end)
 
     assert html =~ "4200 before it stopped"

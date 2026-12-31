@@ -4584,7 +4584,7 @@ async function exercisePhase261CatalogRoute(
             await expect(exportJobs.first()).toContainText("File unavailable");
             break;
           case "sections/exports/many":
-            await expect(exportJobs).toHaveCount(5);
+            await expect(exportJobs).toHaveCount(4);
             break;
           case "sections/exports/long_text": {
             const longId = "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113";

@@ -41,7 +41,6 @@ defmodule ThreadlinePhoenix.Demo.Seed.Exports do
           actor_ref: actor_ref,
           error_message: "Demo export failed while writing the destination file.",
           started_at: usec(DateTime.add(now, -12, :minute)),
-          completed_at: usec(DateTime.add(now, -11, :minute)),
           expires_at: usec(DateTime.add(now, 7, :day))
         },
         %{

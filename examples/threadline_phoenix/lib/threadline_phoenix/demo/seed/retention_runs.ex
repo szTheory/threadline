@@ -1,10 +1,12 @@
 defmodule ThreadlinePhoenix.Demo.Seed.RetentionRuns do
   @moduledoc """
   Plants a deterministic spread of `threadline_retention_runs` so the retention
-  history screen demonstrates its full lifecycle — a small succeeded run, a
-  failed run (exercises the danger summary card + warning alert), a large
-  offboarding prune (big-number formatting), and a not-yet-started run — rather
-  than a single row.
+  history screen demonstrates a small succeeded run, a failed run (exercises the
+  danger summary card + warning alert) and a large offboarding prune (big-number
+  formatting), rather than a single row.
+
+  No run is left queued or running: the screen would refuse to start another, and
+  nothing in the demo would ever finish it.
 
   Mirrors `Demo.Seed.Exports`: fixed UUIDv5 ids and epoch-relative timestamps so
   screenshots are stable across runs. Additive to the real purge run recorded by
@@ -33,6 +35,7 @@ defmodule ThreadlinePhoenix.Demo.Seed.RetentionRuns do
     inserted_at = DateTime.utc_now(:second)
 
     small_started = usec(DateTime.add(now, -2, :day))
+    failed_started = usec(DateTime.add(now, -14, :day))
     large_started = usec(DateTime.add(now, -90, :day))
 
     rows =
@@ -43,13 +46,16 @@ defmodule ThreadlinePhoenix.Demo.Seed.RetentionRuns do
           deleted_count: 14,
           duration_ms: 320,
           started_at: small_started,
-          completed_at: usec(DateTime.add(small_started, 1, :second))
+          completed_at: DateTime.add(small_started, 320, :millisecond)
         },
         %{
           id: run_id("failed"),
           status: "failed",
-          error_message: "Demo prune aborted: lock timeout on audit_changes.",
-          started_at: usec(DateTime.add(now, -14, :day))
+          deleted_count: 0,
+          duration_ms: 30_000,
+          error_message: "prune_error",
+          started_at: failed_started,
+          completed_at: DateTime.add(failed_started, 30_000, :millisecond)
         },
         %{
           id: run_id("completed-large"),
@@ -57,11 +63,7 @@ defmodule ThreadlinePhoenix.Demo.Seed.RetentionRuns do
           deleted_count: 18_342,
           duration_ms: 9_120,
           started_at: large_started,
-          completed_at: usec(DateTime.add(large_started, 10, :second))
-        },
-        %{
-          id: run_id("pending"),
-          status: "pending"
+          completed_at: DateTime.add(large_started, 9_120, :millisecond)
         }
       ]
       |> Enum.map(&Map.merge(&1, %{inserted_at: inserted_at, updated_at: inserted_at}))

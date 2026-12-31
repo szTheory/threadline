@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.PartialStory do
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "Read a cleanup when some of its details weren’t recorded."
+    "See a cleanup that is queued and hasn’t started."
   end
 
   def source_doc do
@@ -16,10 +16,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.PartialStory do
     `source-retention-preview`, and `source-retention-6`. Mounted owners are
     `proof-retention-1` and `proof-retention-2`.
 
-    The deterministic fixture contains one pending row with no deletion count,
-    duration, start time, or completion time recorded. The shared history keeps
-    the pending status and missing metadata visible; there is no completed run
-    yet. Its preview is a static estimate, not a partial SQL query result. It is
+    The deterministic fixture contains one queued row with a deletion count of
+    zero and no start time, duration, or completion time. The shared history
+    shows the queued status and says it has not started; there is no completed
+    run yet. Its preview is a static estimate, not a partial SQL query result. It is
     not a recorded outcome. This page performs no SQL query, prune, schedule,
     refresh, or mutation and constructs no destructive confirmation target.
     """
