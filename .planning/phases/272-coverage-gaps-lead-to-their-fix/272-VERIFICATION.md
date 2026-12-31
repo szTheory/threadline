@@ -1,6 +1,6 @@
 ---
 phase: 272-coverage-gaps-lead-to-their-fix
-verified: 2026-12-30T21:45:33Z
+verified: 2026-12-31T00:10:50Z
 status: gaps_found
 score: 4/6 must-haves verified
 covered_files:
@@ -33,6 +33,7 @@ covered_files:
   - "examples/threadline_phoenix/storybook/screens/coverage/capture_off.story.exs"
   - "examples/threadline_phoenix/storybook/screens/coverage/couldnt_check.story.exs"
   - "examples/threadline_phoenix/storybook/screens/coverage/earlier_results.story.exs"
+  - "examples/threadline_phoenix/storybook/screens/coverage/fix_by_hand.story.exs"
   - "examples/threadline_phoenix/storybook/screens/coverage/key_changed.story.exs"
   - "examples/threadline_phoenix/storybook/screens/coverage/long_names.story.exs"
   - "examples/threadline_phoenix/storybook/screens/coverage/no_primary_key.story.exs"
@@ -53,12 +54,15 @@ covered_files:
   - "guides/operator-surface.md"
   - "guides/production-checklist.md"
   - "lib/mix/tasks/threadline.verify_coverage.ex"
+  - "lib/threadline/capture/primary_key_sql.ex"
+  - "lib/threadline/health/capture_setup.ex"
   - "lib/threadline/health/fix_command.ex"
   - "lib/threadline/health/fix_sql.ex"
   - "lib/threadline/health/trigger_catalog.ex"
   - "lib/threadline/health/trigger_findings.ex"
   - "lib/threadline/health/verdict.ex"
   - "lib/threadline/operator_surface/components/surface_header.ex"
+  - "lib/threadline/operator_surface/coverage/by_hand.ex"
   - "lib/threadline/operator_surface/coverage/fix_blocks.ex"
   - "lib/threadline/operator_surface/coverage/remediation.ex"
   - "lib/threadline/operator_surface/live/coverage_live.ex"
@@ -76,10 +80,14 @@ covered_files:
   - "test/partition_weights.txt"
   - "test/partition_weights_latest.txt"
   - "test/partition_weights_min.txt"
+  - "test/support/coverage_fix_matrix.ex"
+  - "test/support/coverage_fix_scenarios.ex"
+  - "test/threadline/capture/public_sql_contract_test.exs"
   - "test/threadline/health/trigger_findings_test.exs"
   - "test/threadline/health/verdict_agreement_test.exs"
   - "test/threadline/health/verdict_test.exs"
   - "test/threadline/operator_surface/coverage/denied_access_test.exs"
+  - "test/threadline/operator_surface/coverage/fix_matrix_test.exs"
   - "test/threadline/operator_surface/coverage/remediation_test.exs"
   - "test/threadline/operator_surface/coverage_doc_contract_test.exs"
   - "test/threadline/operator_surface/live/coverage_fix_loop_test.exs"
@@ -88,209 +96,225 @@ covered_files:
   - "test/threadline/operator_surface/presentation_test.exs"
   - "test/threadline/operator_surface/style_byte_lock_test.exs"
   - "test/threadline/operator_surface/style_contract_test.exs"
-covered_digest: "v5:sha256:16c8ac9183c4428cc963338264a991467eca0a081387ae203ff47f1af3bd9474"
+covered_digest: "v5:sha256:c9397c9061c202f077c39066e544a5766c6d66845e2f6b1c1480cb01e57977d8"
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: gaps_found
+  previous_score: 4/6
+  gaps_closed:
+    - "Shared capture with a hand-named trigger no longer offers a migration that the owner guard refuses"
+    - "No offered fix in a partition tree loses or doubles records, or fails where the hand-added trigger is absent"
+  gaps_remaining: []
+  regressions:
+    - "A switched-off partitioned table with a switched-off partition trigger now has no way forward on the page"
 gaps:
-  - truth: "Each table that needs attention states its cause and a copyable fix that matches that cause (roadmap SC1, COV-05, D-20)"
+  - truth: "Each table that needs attention states its cause and a copyable fix that matches that cause (roadmap SC1, COV-05)"
     status: failed
-    reason: "For tables that share a capture function, with a hand-named trigger on one of them and capture rules for the function's owner in :trigger_capture, the offered migration fails in the database the operator is looking at. The generator's owner guard raises before the pasted DROP TRIGGER at the end of def up runs. Both rows offer the same failing fix, so there is no way through from the page."
+    reason: "When a partitioned table's Threadline trigger is switched off or replica-only and a partition has its own trigger that is also off or replica-only, the parent row says to fix the partition first, the partition row offers a migration whose guard matches nothing, and the other partitions point at the parent. Following the page changes nothing, so writes stay unrecorded. The gap closure introduced this."
     artifacts:
-      - path: "lib/threadline/operator_surface/coverage/fix_blocks.ex"
-        issue: "at_end/1 places the sharer's trigger drop after every generated statement, including function_owner_guard"
-      - path: "lib/threadline/operator_surface/coverage/remediation.ex"
-        issue: "group_drops/2 adds removals that can only run after the guard has already raised"
-      - path: "lib/mix/tasks/threadline.gen.triggers.ex"
-        issue: "migration_content/3 orders functions, triggers, owner guard, retire (lines 479-487)"
-      - path: "test/threadline/operator_surface/live/coverage_fix_loop_test.exs"
-        issue: "The shared hand-trigger test (line 808) builds the owner's per-table function with no :trigger_capture entry, so the regenerated migration is default mode and has no guard"
-    missing:
-      - "For a table the same command generates capture for, the drop has to run before the owner guard. Tried on PostgreSQL 16: a plain DROP TRIGGER IF EXISTS pasted at the start of def up migrates and records each write once."
-      - "Fix-loop cases with :trigger_capture rules on the owner (mask, and store_changed_from), and with --store-changed-from added to the command as the row says"
-  - truth: "No offered command or migration code leaves a table recorded less or twice, or fails where the hand-added trigger does not exist"
-    status: partial
-    reason: "Holds for plain tables. Breaks in partition trees where the page lists or orders rows so that one row's fix is right only after another's, or only for this database. The combinations are narrow; see the adversarial table."
-    artifacts:
-      - path: "lib/threadline/operator_surface/coverage/remediation.ex"
-        issue: "Partition row drops the partition's own trigger in favour of a hand-named parent trigger (guarded, so a no-op elsewhere); the parent row's later migration then does not drop it, and another database records the partition twice"
       - path: "lib/threadline/health/trigger_findings.ex"
-        issue: "A parent's ENABLE or DROP does not look at the state of each partition below it"
+        issue: "inherited_duplicate turns the switched-off copy on only when an own trigger fires, while the drop it offers requires the copy to fire"
+      - path: "lib/threadline/health/capture_setup.ex"
+        issue: "under_parent allows that fix; above_partitions holds the parent with :partition_first until the partition is resolved"
+      - path: "test/support/coverage_fix_scenarios.ex"
+        issue: "'partitions: top off, eu own_off' and 'eu copy_off' are enumerated as :safe, so a text that does nothing passes"
     missing:
-      - "When the trigger a partition copies is hand-named, send the partition row to the parent, so one migration adds the parent's capture and drops both"
-      - "Offer no parent removal while a partition's copy of the kept trigger is switched off, and no parent ENABLE that doubles a partition with its own capture, or point at the partition first"
+      - "Turn the switched-off copy on before dropping the partition's own triggers whether or not one of them fires, or give the parent row its ENABLE, or say to fix it by hand"
+      - "In the matrix, require every offered text to change the page, and every Needs a fix row to end with something the reader can do"
 ---
 
 # Phase 272: Coverage Gaps Lead to Their Fix - Verification Report
 
 **Phase Goal:** An operator can go from a coverage gap to its cause, apply the fix outside the UI, and confirm the result
-**Verified:** 2026-12-30T21:45:33Z
+**Verified:** 2026-12-31T00:10:50Z
 **Status:** gaps_found
-**Re-verification:** No, initial verification (HEAD 78928a952, review fixes included)
+**Re-verification:** Yes, after gap closure (HEAD 79efbb29f)
 
 ## Goal Achievement
 
-The loop works for every single-table cause and for the ordinary partition cases. It
-does not work for one of the causes the page names: shared capture with a hand-named
-trigger, when the function's owner has capture rules.
+Both previous gaps are closed: no setup tried here has an offered fix that loses or
+doubles records in an ordinary session, or whose migration fails where the hand-added
+trigger is absent. One new defect came with the closure: a partition-tree state that
+the page can no longer lead out of.
 
 ### Observable Truths
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | Each table that needs attention states its cause and a copyable fix that matches it; the UI runs nothing | FAILED | Causes render and the UI only reads (`coverage_live_test.exs` query telemetry). The shared-capture fix fails to migrate, gap 1 |
-| 2 | Warnings are visible while the schema can still show Ready | VERIFIED | `coverage_live_test.exs` "stays Covered, shows why, and leaves the schema Ready": Covered and Warning chips, header Ready, card sentence. Passed |
-| 3 | After applying a fix the operator can check again and sees the new verdict | VERIFIED | Fix-loop test applies the copied text on PostgreSQL, selects Check again, reads Covered and Ready. Passed; repeated in the scenarios below |
-| 4 | A Covered table leads to its Timeline | VERIFIED | "View activity lists only the records of that schema" follows the link to the right transaction. A partitioned parent has no link and says why (D-14); its partitions link |
-| 5 | Storybook shows the new screen situations and the walkthrough | VERIFIED | 16 stories plus `user_flows/coverage_fix.story.exs`, all rendering the production `Page.body` from `Verdict.build` fixtures. `storybook_stories_test.exs`: 62 tests, 0 failures. Browser rendering not run here |
-| 6 | No offered text leaves a table recorded less or twice, or fails where the hand-added trigger is absent | FAILED | Holds for plain tables; breaks in partition-tree combinations, gap 2 |
+| 1 | Each table that needs attention states its cause and a copyable fix that matches it; the UI runs nothing | FAILED | Holds except for the dead end below (see also W3). Read-only queries confirmed by `coverage_live_test.exs` |
+| 2 | Warnings are visible while the schema can still show Ready | VERIFIED | `coverage_live_test.exs`, in the 286 focused tests, 0 failures |
+| 3 | After applying a fix the operator can check again and sees the new verdict | VERIFIED | Fix-loop and matrix tests apply the copied text on PostgreSQL and re-render |
+| 4 | A Covered table leads to its Timeline | VERIFIED | `coverage_live_test.exs`, same run |
+| 5 | Storybook shows the new screen situations and the walkthrough | VERIFIED | `storybook_stories_test.exs`: 63 tests, 0 failures, including `fix_by_hand` |
+| 6 | No offered text leaves a table recorded less or twice, or fails where the hand-added trigger is absent | UNCERTAIN | Holds on every setup tried for ordinary writes. One exception in replica sessions, warning W1 |
 
 **Score:** 4/6 truths verified (0 present, behavior-unverified)
 
-### Gap 1: the offered shared-capture fix does not migrate (BLOCKER)
+### The gap: a switched-off tree with no way forward (BLOCKER)
 
-Reproduced through the mounted page by copying the phase's own test "a hand-named
-trigger on one is dropped by the same migration" and adding one line of config:
+Setup: `events` is captured, `events_eu` also has its own trigger, and both are
+switched off (matrix scenario `partitions: top off, eu own_off`).
 
-```elixir
-Application.put_env(:threadline, :trigger_capture,
-  tables: %{"coverage_fix_loop.accounts" => [store_changed_from: true]})
-```
+| Row | What it says | Following it |
+|-----|--------------|--------------|
+| `events` | Capture is switched off. Fix partition `events_eu` first | nothing to copy |
+| `events_eu` | Its own capture on top of its parent's. Migration code that drops it | runs, changes nothing |
+| `events_us` | Fix `events` | points back |
 
-Result: `Postgrex.Error P0001: triggers on coverage_fix_loop.orders also use the capture
-function of coverage_fix_loop.accounts`. The hint tells the operator to run the command
-they just ran, "or regenerate orders first". Doing that leaves `orders` recording each
-write twice, and regenerating `accounts` afterwards is still refused.
+Writes to every partition stay unrecorded. The partition's `DROP` is guarded on the
+parent's copy firing, which it does not, and `inherited_duplicate` adds the `ENABLE`
+only when the partition's own trigger fires (`trigger_findings.ex`).
 
-The same failure occurs:
+Extent, on PostgreSQL 16:
 
-- with `mask` or `exclude` on the owner, followed from either row;
-- when the owner's function was installed by `mix threadline.gen.triggers` itself;
-- when the sharer also has its own trigger (it stays at 2 records per write);
-- with no config at all, once the operator adds `--store-changed-from` as the row says.
+- A cross product of 342 partition trees had 72 dead ends. They are exactly the 72
+  trees where the parent's Threadline trigger is off or replica-only and at least one
+  partition has its own trigger (Threadline's or hand-added) off or replica-only. The
+  other 270 had none.
+- Two of them are in the matrix's own enumeration.
+- Three hand-written variants that are dead ends now all reached Covered by following
+  the page on the code before the closure (`dcdd86eea`). The parent row offered its
+  `ENABLE` then.
 
-With the hand-named trigger present, the fix migrates only for an owner with no
-configured rules and no added flag. That moves the owner to the default capture
-function, which stops recording `changed_from`.
+Tried on a scratch copy: removing the "an own trigger fires" condition from the
+`turn_on` rule in `inherited_duplicate` left no violation and no dead end on 15 trees
+sampled from the 72.
 
-Nothing is damaged (the transaction rolls back), but the row cannot be resolved by
-following it. A per-table function exists only because a table was given capture rules,
-so configured rules are the normal case for this cause. CR-03 in `272-REVIEW-FIX.md`
-is therefore only partly fixed.
+This state needs a redundant partition trigger and two switch-offs, so it is narrow.
+It blocks because the page gives a text that cannot work, for a state where nothing is
+being recorded.
 
-### Gap 2 and other adversarial results
+### Previous gaps and safety-bar breaks
 
-Each was run on PostgreSQL 16 with the row's own text, used as the line under it says.
-Records per write are for the named table.
+| Previous break | Now |
+|----------------|-----|
+| Shared capture with a hand-named trigger: offered migration stopped on the owner guard | Closed. No command; the row says to fix it by hand. 196 shared-function combinations: no violation, no dead end |
+| Partition row drops its trigger for a hand-named parent trigger; other database then records twice | Closed. By hand |
+| One partition's copy off under a hand-named parent trigger: parent row lost writes | Closed. By hand (`:beside_partitions`) |
+| Parent off, partition has its own firing trigger: parent row doubled | Closed. Parent waits for the partition, whose text turns the copy on and drops its own |
+| `UPDATE OF` or `WHEN` on Threadline's trigger plus a full hand-named one lost updates | Closed. By hand (`:altered`) |
+| `primary_key:` without index on a hand-named trigger failed elsewhere | Closed. Index code is in the migration; matrix runs it elsewhere |
+| Trigger name containing `$threadline$` broke the migration | Closed. The dollar tag is chosen to be absent from the body |
 
-| Setup | What was followed | Result | Severity |
-|-------|-------------------|--------|----------|
-| Partition captured by migration; hand-named trigger on the parent in this database only | Partition row (the parent row offers only a pointer), then parent row | Here 1. On a database with only the migrations: `events_eu` 1 -> 2 | Gap 2 |
-| Parent and partitions captured; one partition's copy switched off; hand-named trigger on the parent records it | Parent row (listed first) | `events_eu` 1 -> 0 until the partition row is followed too | Gap 2 |
-| Parent trigger switched off; partition has its own capture | Parent row (listed first) | `events_eu` 1 -> 2 until the partition row is followed | Gap 2 |
-| Threadline's own trigger hand-edited with `UPDATE OF` or `WHEN`, plus a full hand-named one | The duplicate row | Updates 1 -> 0 and the row reads Covered. Stated as a limit in `272-REVIEW-FIX.md` | Warning |
-| `primary_key:` with no index, only a hand-named trigger | Index SQL (this database), then command and drop | Fine here; on another database the second migration stops with "no unique index" | Warning |
-| Hand trigger named like `x$threadline$y` | The duplicate row | Migration syntax error: the name ends the `DO $threadline$` quote | Warning (contrived, but injection-shaped) |
+### The matrix test
 
-Held up (each migrated, recorded once, and where a hand-added trigger was involved also
-migrated and recorded once on a database without it): own plus extra trigger; hand-named
-only; two hand-named; own trigger off or replica-only plus an extra; disabled hand-named
-only; key drift with an extra or on a lone hand-named trigger; a partition's hand-named
-trigger under a captured parent; a three-level tree; a partition in another schema;
-63-byte, reserved-word, mixed-case and leading-underscore names; legacy shared function
-with both triggers canonical.
+`fix_matrix_test.exs`: 294 tests, 0 failures. It does what the fix report says:
 
-Also held, run on this database only: extra trigger names with pipes, quotes,
-backslashes, `#{`, `"""`, semicolons, non-ASCII characters and 63 bytes.
+- **Other database:** `elsewhere/2` drops the schemas, replays only the `:both` steps
+  and runs the written migrations through `Ecto.Migrator`. Checked by mutation: an
+  unguarded `DROP TRIGGER` fails it with "trigger does not exist".
+- **Counts:** after each row it inserts, updates and deletes in every table and counts
+  per operation. 245 of 294 setups start with a counted update or delete and 84 start
+  doubled. A mutated generator that dropped `OR UPDATE` was caught.
 
-### The CLI leftover in 272-REVIEW-FIX.md: not a phase gap
+What it cannot see:
 
-Confirmed: after following only the message for `:pk_drift`,
-`:legacy_trigger_no_pk_args` or `:shared_capture_function` on a hand-named trigger, the
-table records each write twice. It is not counted against this phase because:
+| Blind spot | Consequence |
+|------------|-------------|
+| A `:safe` setup need not progress | A text that does nothing passes. This hid the gap |
+| Rows saying "First" or "too before you run this" are never followed | Warning W3 |
+| Writes run with the origin role only | Warning W1 |
+| Stored values are not compared, only whether before-values exist | Warning W2 |
 
-- the message text predates the phase (at 086728600 it named only the command);
-- the success criteria and COV-05 are about the page, which adds the drop itself and
-  does not send the operator to the CLI for these codes;
-- the next check reports the duplicate with its `DROP TRIGGER`, which resolves the
-  double recording.
+### Setups outside the enumeration
 
-It is still worth a follow-up (WARNING): for the legacy warning, following the message
-turns a non-blocking warning into a duplicate error, and with owner capture rules the
-shared command fails on the same guard as gap 1. Neither suggestion in the generator's
-hint gets past it.
+Held to the matrix's own bar plus a dead-end check: 64 single-table, 196 shared and
+342 partition combinations, plus about 35 hand-written setups (public and mixed-case
+schemas, expected-gap parents, borrowed and chained functions, redaction config). No
+cross-product combination broke the bar. The hand-written ones found W1 to W3.
 
-### Required Artifacts
+| # | Severity | Finding | Suggested handling |
+|---|----------|---------|--------------------|
+| W1 | Warning | A hand-added second trigger set `ENABLE ALWAYS` is the only one recording in replica sessions. The offered drop removes it (`drop_beside` accepts a kept trigger in `O` mode). Replica-session writes recorded before: 3, after: 0 | Require the kept trigger's mode to cover the removed one's, or say by hand |
+| W2 | Warning | A function that masks a column whose `mask:` is no longer in config: after a key change the offered command records the value in clear (`[REDACTED]` before, plain text after). Before-values have a hold; masking has none | Hold the command, or say which columns will stop being masked |
+| W3 | Warning | Two tables sharing a function, both lacking their `primary_key:` index: each row says to fix the other first, and either one followed as written fails. Putting both index blocks in one migration works | Give both rows both index blocks |
 
-| Artifact | Expected | Status | Details |
-|----------|----------|--------|---------|
-| `coverage/remediation.ex`, `coverage/fix_blocks.ex` | Cause copy and fix shape per row | VERIFIED, one defect | Used by `rows.ex`; gap 1 |
-| `health/fix_command.ex` | One rule for offering a command | VERIFIED | Used by remediation and finding messages |
-| `health/fix_sql.ex` | Guarded migration SQL | VERIFIED | Guards behaved as written except the dollar-quote name |
-| `health/trigger_catalog.ex` | Table facts per schema | VERIFIED | Read inside `Verdict.fetch` |
-| `coverage_live/page.ex` | Shared page body | VERIFIED | Used by the LiveView and the stories |
-| `user_flows/coverage_fix.story.exs` | Walkthrough | VERIFIED | Renders in the story tests |
+### The two open notes in the fix report
 
-### Key Link Verification
+**`health.coverage` printing old-rule DROP statements: not a Phase 272 gap (WARNING).**
+Confirmed: for a second trigger that records before-values through its own function,
+the page says by hand, while the task prints `DROP TRIGGER`, and running
+`details.statements` leaves the table without before-values. The success criteria are
+about the page, and the message's DROP predates the phase. But `details.statements` is
+new in this phase and the CHANGELOG tells operators to run the finding's DROP, so this
+deserves a follow-up in this milestone: apply the `CaptureSetup` rules to findings.
 
-`verify.key-links` reported "not referenced" for all six because Elixir refers to module
-aliases, not paths. Checked by reading the source:
+**A disabled insert-only old-name trigger reading Ready after `ENABLE`: not a Phase 272
+gap (WARNING), but the verdict is wrong.** Confirmed: the row reaches Covered with
+inserts recorded and updates and deletes not. The same is true without any fix for an
+enabled `AFTER INSERT` or `UPDATE OF` trigger under Threadline's own name: Covered and
+Ready, with no finding. Phase 271's criteria name four faults (disabled, key drift,
+duplicate, shared function) and COV-02 speaks of error findings, so they still pass as
+written; "Coverage never says Covered when it is not" does not hold for hand-edited
+triggers. No release creates such a trigger, the gap predates both phases, and the
+offered `ENABLE` only adds records. Follow-up: a finding for a Threadline trigger that
+does not fire on all three operations (`CaptureSetup` already computes `standard?`).
+This needs a maintainer scope decision because it adds a finding code.
 
-| From | To | Status |
-|------|----|--------|
-| finding `details.statements` | `FixBlocks.finding_statements/2` | WIRED |
-| `remediation.ex` | `FixCommand.command/1` | WIRED |
-| `rows.ex` | `Remediation.for_entry/2` | WIRED |
-| `verdict.ex` | `TriggerCatalog.table_facts/2` | WIRED |
-| Coverage stories | `Page.body` through `CoveragePreview` | WIRED |
-| story fixtures | `Verdict.build` and finding constructors | WIRED |
+### Common cases
 
-### Data-Flow Trace
+Each still gets something to copy and reaches Ready in the matrix or here: table not
+recorded, partitioned table not recorded, `primary_key:` without index, switched off or
+replica-only (including a partitioned table), recorded twice, key changed, older
+release trigger, shared function with generated triggers, `public` and mixed-case
+schemas. One change to note: a table whose before-values came from the
+`--store-changed-from` flag now needs `store_changed_from: true` in config before its
+command appears.
 
-Rows come from `Snapshot` -> `Verdict.fetch` -> catalog queries on the connected
-database. Copy values are `block.value` from that entry. FLOWING.
+### Roadmap wording (needs maintainer acceptance)
+
+D-22 and the new COV-05 text allow "fix it by hand" rows with nothing to copy.
+Roadmap SC1 still says every table that needs attention gets a copyable fix. The
+narrowing is consistent with the safety bar, but no acceptance of it against SC1 is
+recorded. Prefer rewording SC1 to match COV-05 over an override here, since an override on
+SC1 would also hide defects like the one above.
+
+### Advisory (New Scope, Unevidenced)
+
+None. Every finding above was reproduced.
+
+### Required Artifacts and Key Links
+
+| Artifact | Status | Details |
+|----------|--------|---------|
+| `health/capture_setup.ex` | VERIFIED, one defect | Used by `Verdict.guard`; see gap |
+| `coverage/by_hand.ex` | VERIFIED | Used by `remediation.ex` |
+| `coverage/remediation.ex`, `coverage/fix_blocks.ex` | VERIFIED | Used by `rows.ex` |
+| `health/fix_sql.ex` | VERIFIED | Guards behaved as written; see W1 |
+| `screens/coverage/fix_by_hand.story.exs` | VERIFIED | Renders in the story tests |
+| `Verdict.fetch` to `TriggerCatalog` setup queries | WIRED | Rows are built from the connected database |
 
 ### Behavioral Spot-Checks
 
-PostgreSQL 16 in compose project `threadline-272` on port 5433.
+PostgreSQL 16 in compose project `threadline-272` on port 5433, torn down afterwards.
 
 | Check | Result | Status |
 |-------|--------|--------|
-| `mix verify.test` | 3684 tests, 32 properties, 1 failure, 3 excluded. The failure was a leftover temp directory (`File.mkdir!` already exists) in `planning_independence_contract_test.exs` | see next row |
-| That file alone | 5 tests, 0 failures | PASS |
-| Coverage, health and doc-contract files | 280 tests, 0 failures | PASS |
-| Example app `storybook_stories_test.exs` | 62 tests, 0 failures | PASS |
-| `mix verify.format`, `mix verify.credo` | clean | PASS |
-| Browser lane (poll, 390px, keyboard, both themes) | not run, CI owns it | SKIP (not run) |
-
-### Probe Execution
-
-No probes declared for this phase.
+| `fix_matrix_test.exs` | 294 tests, 0 failures | PASS |
+| Health, remediation, permission, doc contract, fix-loop, LiveView and public SQL files | 286 tests, 0 failures | PASS |
+| Example app `storybook_stories_test.exs` | 63 tests, 0 failures | PASS |
+| `mix format --check-formatted`, `mix credo --strict` | clean | PASS |
+| Full suite, browser lane, dialyzer | not run, CI owns them | SKIP (not run) |
 
 ### Requirements Coverage
 
-| Requirement | Source Plan | Status | Evidence |
-|-------------|-------------|--------|----------|
-| COV-05 cause and matching copyable fix; warnings visible | 272-01, 272-02, 272-03 | BLOCKED | Gap 1. REQUIREMENTS.md already marks it Complete |
-| COV-06 check again; Covered leads to Timeline | 272-01, 272-02, 272-03 | SATISFIED | Truths 3 and 4 |
+| Requirement | Status | Evidence |
+|-------------|--------|----------|
+| COV-05 cause and fix or hand guidance; warnings visible | BLOCKED | The gap. REQUIREMENTS.md already marks it Complete |
+| COV-06 check again; Covered leads to Timeline | SATISFIED | Truths 3 and 4 |
 
-No orphaned requirement IDs. The CAT-04 and FLOW-01 shares are covered by truth 5.
-
-### Test Quality Audit
-
-No skipped tests in the coverage, health or story files. The fix-loop test uses real
-PostgreSQL and behavioral assertions. One test passes without exercising what its name
-claims in the normal setup: the shared hand-trigger case (line 808), see gap 1. No test
-covers the owner guard refusing an offered migration.
+The CAT-04 and FLOW-01 shares are covered by truth 5.
 
 ### Anti-Patterns Found
 
-No `TBD`, `FIXME`, `XXX`, `TODO` or placeholder marker in lines the phase added.
-`guides/operator-surface.md` line 407 says each row gives text "that runs as written",
-which gap 1 makes untrue.
+No `TBD`, `FIXME`, `XXX` or `TODO` marker in the code and test files changed since the
+review fixes.
 
-### Decision Coverage
+### Decision Coverage (warning)
 
-All trackable CONTEXT.md decisions are honored by shipped artifacts (21/21).
+21 of 22 trackable decisions are cited by shipped artifacts. D-22 is not: it was added
+after the plans. It is implemented (`CaptureSetup`).
 
 ### Human Verification Required
 
@@ -298,14 +322,10 @@ None. The unrun browser checks are automated and belong to CI.
 
 ### Gaps Summary
 
-Gap 1 should block: one of the page's named causes offers a fix that cannot be applied.
-It is small to close (where the drop goes, plus the missing test cases).
-
-Gap 2 covers narrow partition-tree combinations. All are visible to a later check and
-two recover by following the other row, but they break the stated safety bar. Fix them,
-or accept them with an override naming who accepted and why.
+One gap, small to close: the switched-off partition state that the page cannot lead out
+of. W1 to W3 and the two open notes do not block, and are worth a follow-up each.
 
 ---
 
-_Verified: 2026-12-30T21:45:33Z_
+_Verified: 2026-12-31T00:10:50Z_
 _Verifier: Claude (gsd-verifier)_
