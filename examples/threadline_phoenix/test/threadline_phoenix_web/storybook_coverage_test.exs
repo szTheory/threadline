@@ -16,6 +16,10 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageTest do
   @new {:component, Made.UI, :new}
   @gone {:component, Made.UI, :gone}
 
+  setup_all do
+    %{tree: Coverage.read_tree()}
+  end
+
   describe "compare/3 on made-up inputs" do
     test "names something with no story and no entry" do
       assert Coverage.compare([@kept, @new], MapSet.new([@kept]), []) == [{:missing, @new}]
@@ -312,10 +316,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageTest do
   end
 
   describe "the real tree" do
-    setup do
-      %{tree: Coverage.read_tree()}
-    end
-
     test "every component, variant and screen has a story or a named entry", %{tree: tree} do
       problems = Coverage.problems(tree, Manifest.entries(), Manifest.screen_folders())
 
