@@ -142,6 +142,9 @@ coverage data. No public function signature, tuple shape or config key changed.
   is also an expected gap.
 - A user without coverage permission no longer causes a catalog query from
   Timeline, and Results no longer links them to Coverage.
+- A health finding message no longer offers `mix threadline.gen.triggers` where
+  the Coverage page holds it back. It says what to change first instead, and
+  reminds you to repeat `--except-columns` where that applies.
 
 ## [2.0.0] - 2026-12-28
 
