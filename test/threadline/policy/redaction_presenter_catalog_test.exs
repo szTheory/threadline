@@ -81,3 +81,178 @@ defmodule Threadline.Policy.RedactionPresenterCatalogTest do
     assert row.deployed.mask_placeholder == "[REDACTED]"
   end
 end
+
+defmodule Threadline.Policy.RedactionRerunHintTest do
+  @moduledoc """
+  A row that does not match says to rerun `mix threadline.gen.triggers` only
+  where that plain command is what the table's Coverage row offers. Elsewhere it
+  says what the row and the finding messages say.
+  """
+
+  use Threadline.DataCase
+
+  alias Ecto.Adapters.SQL
+  alias Threadline.Capture.{Naming, TriggerSQL}
+  alias Threadline.Policy.RedactionPresenter
+
+  @repo Threadline.Test.Repo
+  @schema "redaction_hint"
+  @table "redaction_hint.orders"
+
+  @drift "Configured redaction does not match deployed trigger SQL."
+  @plain "#{@drift} Rerun `mix threadline.gen.triggers` and apply the migration."
+
+  setup do
+    config = Application.fetch_env(:threadline, :trigger_capture)
+    Application.delete_env(:threadline, :trigger_capture)
+    reset!()
+
+    on_exit(fn ->
+      case config do
+        {:ok, value} -> Application.put_env(:threadline, :trigger_capture, value)
+        :error -> Application.delete_env(:threadline, :trigger_capture)
+      end
+
+      reset!()
+    end)
+
+    query!("CREATE SCHEMA #{@schema}")
+    table!("orders")
+    :ok
+  end
+
+  test "a column config stopped listing is named, and no rerun is advised" do
+    per_table!("orders", mask: ["note"])
+
+    expected =
+      "#{@drift} Fix: First add note to mask: or exclude: for #{@table} in " <>
+        ":trigger_capture and restart your app, or the command would store it unmasked."
+
+    # With an entry that lists nothing, and with no entry at all.
+    for config <- [%{@table => []}, %{}] do
+      configure(config)
+
+      assert hint("orders") == expected
+
+      assert [^expected] =
+               for({_status, rows} <- report().grouped, row <- rows, do: row.hint)
+    end
+
+    configure(%{@table => [mask: ["note"], mask_placeholder: "[GONE]"]})
+    assert hint("orders") == @plain
+  end
+
+  test "a column hidden through another table's function is named" do
+    table!("accounts")
+    per_table!("accounts", mask: ["note"])
+    hand_trigger!(canonical("orders"), "orders", function_of("accounts"))
+    configure(%{"#{@schema}.accounts" => [mask: ["note"]]})
+
+    assert hint("orders") =~ "First add note to mask: or exclude: for #{@table} in "
+    refute hint("orders") =~ "Rerun"
+  end
+
+  test "a function edited by hand is not rerun over" do
+    per_table!("orders", mask: ["note"])
+
+    edited =
+      Regex.replace(
+        ~r/v_data_after \|\| jsonb_build_object\([^\n]*\);/,
+        TriggerSQL.install_function_for_table(@table, mask: ["note"]),
+        "v_data_after #- '{note}';"
+      )
+
+    query!(edited)
+    configure(%{@table => [mask: ["note"]]})
+
+    assert hint("orders") =~
+             "No command is shown: the capture function of #{@table} was edited by hand"
+
+    refute hint("orders") =~ "Rerun"
+  end
+
+  test "a plain rerun keeps the plain hint" do
+    query!(TriggerSQL.create_trigger(@table))
+    configure(%{@table => [mask: ["note"]]})
+
+    assert hint("orders") == @plain
+  end
+
+  test "a second trigger's removal comes with the command" do
+    query!(TriggerSQL.create_trigger(@table))
+    hand_trigger!("audit_copy", "orders", global())
+    configure(%{@table => [mask: ["note"]]})
+
+    assert hint("orders") =~
+             "#{@drift} Fix: mix threadline.gen.triggers --tables #{@table}, add "
+
+    assert hint("orders") =~ ~s|DROP TRIGGER "audit_copy"|
+  end
+
+  test "capture that runs during replication keeps running after the command" do
+    query!(TriggerSQL.create_trigger(@table))
+    query!("ALTER TABLE #{@table} ENABLE ALWAYS TRIGGER #{canonical("orders")}")
+    configure(%{@table => [mask: ["note"]]})
+
+    assert hint("orders") =~ "ENABLE ALWAYS TRIGGER"
+    assert hint("orders") =~ " to the end of def up in the migration it writes"
+  end
+
+  test "a configured table the database doesn't have keeps the plain hint" do
+    configure(%{"#{@schema}.ghosts" => [mask: ["note"]]})
+
+    assert hint("ghosts") == @plain
+  end
+
+  defp report, do: RedactionPresenter.build(repo: @repo, schema: @schema)
+
+  defp hint(table) do
+    row = Enum.find(report().tables, &(&1.table == "#{@schema}.#{table}"))
+    row.hint
+  end
+
+  defp configure(tables), do: Application.put_env(:threadline, :trigger_capture, tables: tables)
+
+  defp table!(table) do
+    query!("CREATE TABLE #{@schema}.#{table} (id bigint PRIMARY KEY, region text, note text)")
+  end
+
+  defp per_table!(table, options) do
+    query!(TriggerSQL.install_function_for_table("#{@schema}.#{table}", options))
+    query!(TriggerSQL.create_trigger("#{@schema}.#{table}", :per_table))
+  end
+
+  defp hand_trigger!(name, table, function) do
+    query!(
+      "CREATE TRIGGER #{name} AFTER INSERT OR UPDATE OR DELETE ON #{@schema}.#{table} " <>
+        "FOR EACH ROW EXECUTE FUNCTION #{function}()"
+    )
+  end
+
+  defp canonical(table), do: Naming.trigger_name(%{schema: @schema, table: table})
+  defp global, do: Threadline.StorageSchema.function("threadline_capture_changes")
+
+  defp function_of(table),
+    do: Threadline.StorageSchema.function(Naming.function_name("#{@schema}.#{table}"))
+
+  defp reset! do
+    query!("DROP SCHEMA IF EXISTS #{@schema} CASCADE")
+
+    query!("""
+    DO $reset$
+    DECLARE f regprocedure;
+    BEGIN
+      FOR f IN
+        SELECT p.oid::regprocedure FROM pg_proc p
+        JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'threadline'
+          AND p.proname LIKE 'threadline\\_capture\\_changes\\_redaction\\_hint%' ESCAPE '\\'
+      LOOP
+        EXECUTE format('DROP FUNCTION %s CASCADE', f);
+      END LOOP;
+    END $reset$
+    """)
+  end
+
+  defp query!(sql), do: SQL.query!(@repo, sql, [])
+end
