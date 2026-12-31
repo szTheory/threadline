@@ -114,6 +114,26 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         else: Application.put_env(:threadline, :trigger_capture, tables: config)
     end
 
+    @doc "The steps `table`'s row says to take before anything is copied, as written."
+    def first_steps(table) do
+      for row <- rows(),
+          row.table == table,
+          step <- row.steps,
+          step =~ ~r/^First |Correct that entry/,
+          do: step
+    end
+
+    @doc """
+    Carries out the step `sentence` asks for on `table`, as the walk does.
+    Returns the SQL it ran and the `:trigger_capture` entries it left.
+    """
+    def carry_out!(sentence, table, config) do
+      case perform(:first, sentence, %{table: table}, %{config: config}, nil) do
+        {:ok, effects, config} -> {for({:sql, statement} <- effects, do: statement), config}
+        {:error, message} -> raise message
+      end
+    end
+
     @doc """
     Builds the setup in this database. `:elsewhere` leaves out what was done by
     hand in one database only.

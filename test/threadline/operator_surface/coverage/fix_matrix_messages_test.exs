@@ -20,6 +20,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # A run of every setup runs at least this much, so a message that stops being
     # read, or a setup list that shrinks, cannot pass by doing nothing.
     @command_floor 90
+    # Commands run only after the step their message names was taken.
+    @after_a_step_floor 10
     @sql_floor 300
 
     # Every code whose message can carry a command.
@@ -35,7 +37,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # Places in the tally, after one for each code.
     @followed length(@command_codes) + 1
     @commands @followed + 1
-    @sql @commands + 1
+    @after_a_step @commands + 1
+    @sql @after_a_step + 1
 
     setup_all do
       tally = :counters.new(@sql, [])
@@ -69,15 +72,38 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
-    test "a message that names a step to take first is not followed" do
+    test "a command comes with the steps the message names before it" do
+      command = "mix threadline.gen.triggers --tables s.t, then mix ecto.migrate."
+      none = %{start: [], end: []}
+
+      add =
+        "First add a primary key, or name a unique index as primary_key: in " <>
+          ":trigger_capture and restart your app."
+
+      remove = "Remove primary_key: from this table's :trigger_capture entry."
+
+      for {message, steps} <- [
+            {"s.t: stale. Fix: #{command}", []},
+            {"s.t: stale. Fix: #{add} After that, run #{command}", [add_key: nil]},
+            {"s.t: stale. Fix s.u too before you run this. Its row says how. " <>
+               "After that, run #{command}", [fix_too: "s.u"]},
+            {"s.t: stale. #{remove} Fix: #{command}", [remove_override: nil]},
+            {"s.t: stale. Declare one with: config x, backed by a unique index over " <>
+               "NOT NULL columns. Fix: #{command}", [declare_key: nil]}
+          ] do
+        assert {:command, ["s.t"], ^none, ^steps} = Messages.action(message)
+      end
+    end
+
+    test "a step the runner does not know is not silently skipped" do
       command = "mix threadline.gen.triggers --tables s.t, then mix ecto.migrate."
 
       for message <- [
-            "s.t: stale. Fix: First add a primary key. After that, run #{command}",
-            "s.t: stale. Declare one with: config. Fix: #{command}",
-            "s.t: stale. Remove primary_key: from this table's entry. Fix: #{command}"
+            "s.t: stale. Fix: First vacuum the table. After that, run #{command}",
+            "s.t: stale. Fix: First vacuum the table. Fix s.u too before you run this. " <>
+              "Its row says how. After that, run #{command}"
           ] do
-        assert Messages.action(message) == :waits
+        assert {:unreadable, ^message} = Messages.action(message)
       end
     end
 
@@ -97,6 +123,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp count(tally, result) do
       :counters.add(tally, @followed, 1)
       :counters.add(tally, @commands, result.commands)
+      :counters.add(tally, @after_a_step, result.after_a_step)
       :counters.add(tally, @sql, result.sql)
 
       for code <- result.command_codes do
@@ -108,6 +135,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp assert_ran_enough(tally) do
       if :counters.get(tally, @followed) == length(@setups) do
         assert :counters.get(tally, @commands) >= @command_floor
+        assert :counters.get(tally, @after_a_step) >= @after_a_step_floor
         assert :counters.get(tally, @sql) >= @sql_floor
 
         unrun =
