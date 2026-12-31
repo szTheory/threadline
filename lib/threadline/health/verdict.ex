@@ -151,7 +151,10 @@ defmodule Threadline.Health.Verdict do
         entry
         |> Map.merge(known)
         |> Map.put(:expected_gap?, table in gaps)
-        |> Map.put(:other_triggers, other_triggers(key, Map.get(declared, key, [])))
+        |> Map.put(
+          :other_triggers,
+          CaptureDecision.other_triggers(key, Map.get(declared, key, []))
+        )
         |> Map.update!(:group, &place_members(&1, declared))
         |> place_capture(Map.get(ancestors, table, []), Map.get(declared_below, key, []), gaps)
       end)
@@ -216,16 +219,8 @@ defmodule Threadline.Health.Verdict do
     Enum.map(members, fn member ->
       key = {member.schema, member.table}
 
-      %{member | other_triggers: other_triggers(key, Map.get(declared, key, []))}
+      %{member | other_triggers: CaptureDecision.other_triggers(key, Map.get(declared, key, []))}
     end)
-  end
-
-  defp other_triggers(_key, []), do: []
-
-  defp other_triggers({schema, table}, names) do
-    canonical = TriggerFindings.canonical_trigger_name(schema, table)
-
-    names |> Enum.reject(&(&1 == canonical)) |> Enum.sort()
   end
 
   @doc "Table names in the given state, sorted."

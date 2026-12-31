@@ -407,8 +407,9 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   end
 
   # `names` removed in a migration that leaves the trigger `kept` recording.
+  # A finding message's migration removes the same ones.
   defp removals(schema, table, names, kept),
-    do: Enum.map(names, &FixSQL.drop_beside(schema, table, &1, kept))
+    do: CaptureDecision.removals({schema, table}, names, kept)
 
   # A table the host chose not to record still has to be fixed once it has
   # capture that does not work. A warning is not that.

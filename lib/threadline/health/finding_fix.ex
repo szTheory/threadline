@@ -41,10 +41,22 @@ defmodule Threadline.Health.FindingFix do
   defp advice(_reason), do: ""
 
   @doc false
+  # Whether a command may be offered on `row`.
+  @spec command?(CaptureDecision.context() | nil, CaptureSetup.key()) :: boolean()
+  def command?(context, row) do
+    tables = CaptureDecision.command_tables(context, row)
+
+    by_hand(context, row) == nil and is_binary(FixCommand.command(tables)) and
+      CaptureDecision.withheld(context, row, tables) == []
+  end
+
+  @doc false
   # The command generating `tables`, offered on `row`, with what its migration
-  # has to carry; or what to change first. Options: `:add`, statements for the
-  # end of `def up`; `:in_words`, said where the names cannot go into a command;
-  # `:said`, a key finding's reason whose own text names its first step.
+  # has to carry; or what to change first. Its migration also removes every
+  # other trigger on those tables, as the row's does. Options: `:add`,
+  # statements for the end of `def up` before those removals; `:in_words`, said
+  # where the names cannot go into a command; `:said`, a key finding's reason
+  # whose own text names its first step.
   @spec command_fix(
           CaptureDecision.context() | nil,
           CaptureSetup.key(),
@@ -68,7 +80,10 @@ defmodule Threadline.Health.FindingFix do
     {first, index} =
       CaptureDecision.preconditions(context, row, tables, Keyword.get(opts, :said))
 
-    run = migration(command, index, Keyword.get(opts, :add, []))
+    last =
+      Enum.uniq(Keyword.get(opts, :add, []) ++ CaptureDecision.other_removals(context, tables))
+
+    run = migration(command, index, Enum.map(last, &FixSQL.one_line/1))
 
     step =
       if first == [],
@@ -99,7 +114,8 @@ defmodule Threadline.Health.FindingFix do
   # A trigger added by hand keeps recording beside the one the command writes,
   # so the same migration has to remove it. One that calls another function may
   # record more than the new trigger would, so it is not removed for the reader,
-  # and nor is one the page would not remove.
+  # and nor is one the page would not remove. A fixture with no context names
+  # only the trigger it was given.
   @spec regenerate_fix(map(), CaptureDecision.context() | nil, keyword()) :: String.t()
   def regenerate_fix(%{schema: schema, table: table} = trigger, context, opts \\ []) do
     row = {schema, table}
@@ -114,7 +130,8 @@ defmodule Threadline.Health.FindingFix do
     if extra? and is_binary(FixCommand.command([row])) and not default_function?(trigger) do
       @by_hand_trigger
     else
-      drop = if extra?, do: [FixSQL.drop(schema, table, name)], else: []
+      kept = CaptureSetup.canonical_name(schema, table)
+      drop = if extra?, do: CaptureDecision.removals(row, [name], kept), else: []
 
       command_fix(context, row, tables,
         add: CaptureDecision.cover(context, tables) ++ drop,

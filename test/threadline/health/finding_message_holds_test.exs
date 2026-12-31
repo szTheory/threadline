@@ -11,7 +11,7 @@ defmodule Threadline.Health.FindingMessageHoldsTest do
   alias Ecto.Adapters.SQL
   alias Threadline.Capture.{Naming, TriggerSQL}
   alias Threadline.Health
-  alias Threadline.Health.{CaptureDecision, CaptureSetup, TriggerCatalog, Verdict}
+  alias Threadline.Health.{CaptureDecision, CaptureSetup, FixSQL, TriggerCatalog, Verdict}
   alias Threadline.OperatorSurface.Coverage.Remediation
   alias Threadline.Test.LegacyTriggerSQL
 
@@ -211,6 +211,96 @@ defmodule Threadline.Health.FindingMessageHoldsTest do
     assert message =~ always <> " to the end of def up in the migration it writes"
   end
 
+  # One case for each message that offers a command beside a second trigger:
+  # the message removes what the row's migration removes, in the same words.
+  for {code, setup} <- [
+        pk_drift: :drifted,
+        legacy_trigger_no_pk_args: :legacy,
+        capture_trigger_incomplete: :old_name
+      ] do
+    test "a #{code} message removes the trigger added beside capture, as the row does" do
+      removed = beside(unquote(setup))
+      page = row("orders")
+      assert [command] = page.commands
+
+      assert [message] =
+               for(%{code: unquote(code)} = f <- findings("orders"), do: f.message)
+
+      assert message =~ " Fix: #{command}, add "
+
+      for name <- removed do
+        statement = FixSQL.drop_beside(@schema, "orders", name, canonical("orders"))
+
+        assert message =~ FixSQL.one_line(statement)
+        assert Enum.any?(page.migrations, &(&1 =~ statement))
+      end
+    end
+  end
+
+  test "a disabled trigger beside a second one is turned on and the second removed" do
+    table!("orders")
+    query!(TriggerSQL.create_trigger("#{@schema}.orders"))
+    hand_trigger!("audit_copy", "orders", global())
+    query!("ALTER TABLE #{@schema}.orders DISABLE TRIGGER #{canonical("orders")}")
+
+    disabled = Enum.find(findings("orders"), &(&1.code == :capture_trigger_disabled))
+
+    assert String.ends_with?(
+             disabled.message,
+             ~s| Fix: ALTER TABLE "#{@schema}"."orders" ENABLE TRIGGER "#{canonical("orders")}"; | <>
+               ~s|DROP TRIGGER IF EXISTS "audit_copy" ON "#{@schema}"."orders";|
+           )
+
+    # The details keep the one statement that turns the trigger on.
+    assert [statement] = disabled.details.statements
+    assert statement =~ "ENABLE"
+  end
+
+  test "a disabled trigger beside another, with none of Threadline's name, says the command" do
+    table!("orders")
+    hand_trigger!("audit_copy", "orders", global())
+    hand_trigger!("audit_copy_b", "orders", global())
+    query!("ALTER TABLE #{@schema}.orders DISABLE TRIGGER audit_copy")
+
+    disabled = Enum.find(findings("orders"), &(&1.code == :capture_trigger_disabled))
+
+    assert disabled.message =~ " Fix: #{@generate} --tables #{@schema}.orders, add "
+    refute disabled.message =~ "ENABLE TRIGGER \"audit_copy\""
+
+    for name <- ["audit_copy", "audit_copy_b"] do
+      statement = FixSQL.drop_beside(@schema, "orders", name, canonical("orders"))
+      assert disabled.message =~ FixSQL.one_line(statement)
+    end
+  end
+
+  test "with every trigger off and the command held, one is still turned on" do
+    table!("orders")
+    hand_trigger!("audit_copy", "orders", global())
+    hand_trigger!("audit_copy_b", "orders", global())
+    query!("ALTER TABLE #{@schema}.orders DISABLE TRIGGER audit_copy")
+    query!("ALTER TABLE #{@schema}.orders DISABLE TRIGGER audit_copy_b")
+    configure(%{"orders" => [mask: ["gone"]]})
+
+    for name <- ["audit_copy", "audit_copy_b"] do
+      enable = ~s|ALTER TABLE "#{@schema}"."orders" ENABLE TRIGGER "#{name}";|
+      assert Enum.any?(disabled_messages("orders"), &String.ends_with?(&1, " Fix: " <> enable))
+    end
+
+    # Beside one that fires, turning the other on would record twice.
+    query!("ALTER TABLE #{@schema}.orders ENABLE TRIGGER audit_copy_b")
+
+    assert [message] = disabled_messages("orders")
+    assert message =~ "First remove the columns msg_holds.orders doesn't have"
+    refute message =~ "ENABLE"
+  end
+
+  test "a statement put on one line keeps what is quoted as it is" do
+    statement = "DO $t$ BEGIN\n  DROP TRIGGER \"a\n  b\" ON t WHERE x = '  y\n z';\nEND $t$;"
+
+    assert FixSQL.one_line(statement) ==
+             "DO $t$ BEGIN DROP TRIGGER \"a\n  b\" ON t WHERE x = '  y\n z'; END $t$;"
+  end
+
   test "a table with no key is told to add one before the command for its old trigger" do
     table!("orders", "id bigint NOT NULL")
     hand_trigger!("threadline_audit_orders", "orders", global(), "INSERT")
@@ -395,6 +485,30 @@ defmodule Threadline.Health.FindingMessageHoldsTest do
     query!(TriggerSQL.create_trigger("#{@schema}.events_eu"))
   end
 
+  # `orders` with a second trigger added by hand beside its own, which needs
+  # generating again. Returns the names the migration has to remove.
+  defp beside(:drifted) do
+    table!("orders")
+    query!(TriggerSQL.create_trigger("#{@schema}.orders"))
+    move_key!("orders")
+    hand_trigger!("audit_copy", "orders", global())
+    ["audit_copy"]
+  end
+
+  defp beside(:legacy) do
+    table!("orders")
+    old_trigger!("orders")
+    hand_trigger!("audit_copy", "orders", global())
+    ["audit_copy"]
+  end
+
+  defp beside(:old_name) do
+    table!("orders")
+    hand_trigger!("threadline_audit_was_orders", "orders", global(), "INSERT")
+    hand_trigger!("audit_copy", "orders", global())
+    ["audit_copy", "threadline_audit_was_orders"]
+  end
+
   defp table!(table, key \\ "id bigint PRIMARY KEY") do
     query!(
       "CREATE TABLE #{@schema}.#{table} " <>
@@ -510,6 +624,9 @@ defmodule Threadline.Health.FindingMessageHoldsTest do
   end
 
   defp messages(table), do: Enum.map(findings(table), & &1.message)
+
+  defp disabled_messages(table),
+    do: for(%{code: :capture_trigger_disabled} = f <- findings(table), do: f.message)
 
   defp hold_kinds(tables) do
     tables = Enum.map(tables, &{@schema, &1})

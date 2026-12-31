@@ -78,8 +78,10 @@ defmodule Threadline.Health.TriggerFindings do
     below =
       partitions |> Map.values() |> Enum.flat_map(&inherited_copy_findings(&1, copies, context))
 
+    doubled_fixes = doubled_fixes(declared, context)
+
     all_findings =
-      (disabled_findings(declared, copies, context) ++
+      (disabled_findings(declared, copies, context, doubled_fixes) ++
          Enum.map(below, &elem(&1, 0)) ++
          duplicate_findings(declared, context) ++
          incomplete_findings(declared, context) ++
@@ -117,15 +119,16 @@ defmodule Threadline.Health.TriggerFindings do
         []
 
       {copies, own} ->
+        {doubled, remedy} =
+          if own == [], do: {[], nil}, else: inherited_duplicate(copies, own, context)
+
         lost =
           if Enum.any?(own, &fires?/1),
             do: [],
             else:
               copies
               |> Enum.filter(&switched_off_here?/1)
-              |> Enum.map(&disabled_finding(&1, enable_mode(&1, all_copies), context))
-
-        doubled = if own == [], do: [], else: [inherited_duplicate(copies, own, context)]
+              |> Enum.map(&disabled_finding(&1, enable_mode(&1, all_copies), context, remedy))
 
         Enum.map(lost ++ doubled, &{&1, ancestors})
     end
@@ -197,10 +200,14 @@ defmodule Threadline.Health.TriggerFindings do
 
   # capture_trigger_disabled: a Threadline trigger that is disabled ('D') or
   # fires only for replica sessions ('R').
-  defp disabled_findings(rows, copies, context) do
+  defp disabled_findings(rows, copies, context, doubled_fixes) do
     rows
     |> Enum.filter(&(&1.enabled in ["D", "R"]))
-    |> Enum.map(&disabled_finding(&1, enable_mode(&1, copies), context))
+    |> Enum.map(fn row ->
+      remedy = Map.get(doubled_fixes, {row.schema, row.table})
+
+      disabled_finding(row, enable_mode(row, copies), context, remedy)
+    end)
   end
 
   # Enabling a partitioned table's trigger sets every partition's copy too, so
@@ -222,10 +229,12 @@ defmodule Threadline.Health.TriggerFindings do
   def disabled_finding(%{enabled: enabled} = trigger),
     do: disabled_finding(trigger, if(enabled == "R", do: :always, else: :origin))
 
-  defp disabled_finding(%{schema: schema, table: table} = row, mode, context \\ nil) do
-    %{trigger: trigger, enabled: enabled} = row
+  # `remedy`, where given, is what the table's duplicate finding says to do, and
+  # this message says it instead of turning the trigger on.
+  defp disabled_finding(row, mode, context \\ nil, remedy \\ nil) do
+    %{schema: schema, table: table, trigger: trigger, enabled: enabled} = row
     statement = FixSQL.enable(schema, table, trigger, mode)
-    fix = FindingFix.by_hand(context, {schema, table}) || statement
+    fix = remedy || FindingFix.by_hand(context, {schema, table}) || statement
 
     %Finding{
       code: :capture_trigger_disabled,
@@ -327,6 +336,19 @@ defmodule Threadline.Health.TriggerFindings do
     end)
   end
 
+  # What a switched-off trigger's message says on a table with several: turning
+  # one on beside another that fires would record every write twice, so it says
+  # what the duplicate finding does. With all of them off and nothing to run,
+  # turning one on records each write once, so it keeps saying that.
+  defp doubled_fixes(rows, context) do
+    for {{schema, table}, [_, _ | _] = group} <- Enum.group_by(rows, &{&1.schema, &1.table}),
+        {details, fix} = duplicate_remedy(schema, table, group, context),
+        Map.has_key?(details, :statements) or Enum.any?(group, &fires?/1) or
+          FindingFix.command?(context, {schema, table}),
+        into: %{},
+        do: {{schema, table}, fix}
+  end
+
   @doc false
   # The findings for one table's triggers: none when there is only one.
   @spec duplicate_finding(String.t(), String.t(), [map()], CaptureDecision.context() | nil) :: [
@@ -337,6 +359,22 @@ defmodule Threadline.Health.TriggerFindings do
   def duplicate_finding(_schema, _table, [_single], _context), do: []
 
   def duplicate_finding(schema, table, group, context) do
+    {details, fix} = duplicate_remedy(schema, table, group, context)
+
+    [
+      %Finding{
+        code: :duplicate_capture_trigger,
+        severity: :error,
+        schema: schema,
+        table: table,
+        message: duplicate_message(schema, table, details.triggers, fix),
+        details: details
+      }
+    ]
+  end
+
+  # The details of a table's duplicate finding, and what it says to do.
+  defp duplicate_remedy(schema, table, group, context) do
     names = group |> Enum.map(& &1.trigger) |> Enum.sort()
     canonical = CaptureSetup.canonical_name(schema, table)
     extra = Enum.reject(names, &(&1 == canonical))
@@ -352,16 +390,7 @@ defmodule Threadline.Health.TriggerFindings do
           Map.put(details, :statements, kept_statements(schema, table, group, canonical, extra)),
         else: details
 
-    [
-      %Finding{
-        code: :duplicate_capture_trigger,
-        severity: :error,
-        schema: schema,
-        table: table,
-        message: duplicate_message(schema, table, group, details, reason, context),
-        details: details
-      }
-    ]
+    {details, reason || duplicate_fix(schema, table, group, details, context)}
   end
 
   # Where a trigger to be removed runs during replication and the kept one does
@@ -374,7 +403,7 @@ defmodule Threadline.Health.TriggerFindings do
         do: [FixSQL.cover_replication(schema, table, kept, extra)],
         else: []
 
-    cover ++ removals(schema, table, extra, kept)
+    cover ++ CaptureDecision.removals({schema, table}, extra, kept)
   end
 
   defp replicating_names(group, names) do
@@ -384,13 +413,7 @@ defmodule Threadline.Health.TriggerFindings do
         do: name
   end
 
-  # The `extra` triggers removed in a migration that leaves `kept` in place.
-  defp removals(schema, table, extra, kept),
-    do: Enum.map(extra, &FixSQL.drop_beside(schema, table, &1, kept))
-
-  defp duplicate_message(schema, table, group, %{triggers: names} = details, reason, context) do
-    fix = reason || duplicate_fix(schema, table, group, details, context)
-
+  defp duplicate_message(schema, table, names, fix) do
     "#{schema}.#{table}: #{length(names)} Threadline capture triggers record every write more " <>
       "than once (#{Enum.join(names, ", ")}). #{FindingFix.labelled(fix)}"
   end
@@ -428,7 +451,7 @@ defmodule Threadline.Health.TriggerFindings do
         else: []
 
     FindingFix.command_fix(context, row, CaptureDecision.command_tables(context, row),
-      add: cover ++ Enum.map(extra, &FixSQL.drop(schema, table, &1)),
+      add: cover ++ CaptureDecision.removals(row, extra, canonical),
       in_words:
         "keep one of these triggers and remove the others in your own migration; " <>
           "removing all of them stops recording."
@@ -437,7 +460,8 @@ defmodule Threadline.Health.TriggerFindings do
 
   # A copy cloned from a partitioned table cannot be dropped on its partition,
   # so the partition's declared triggers are the ones to drop. Generating
-  # capture for the partition again would bring the duplicate back.
+  # capture for the partition again would bring the duplicate back. Returns the
+  # finding, in a list, and what it says to do.
   defp inherited_duplicate([%{schema: schema, table: table} = first | _] = copies, own, context) do
     inherited = copies |> Enum.map(& &1.trigger) |> Enum.sort()
     extra = own |> Enum.map(& &1.trigger) |> Enum.sort()
@@ -462,7 +486,9 @@ defmodule Threadline.Health.TriggerFindings do
         {Enum.join(sql, " "), Map.put(details, :statements, statements)}
       end
 
-    %Finding{
+    remedy = fix <> " Do not generate capture for this partition again."
+
+    finding = %Finding{
       code: :duplicate_capture_trigger,
       severity: :error,
       schema: schema,
@@ -471,10 +497,11 @@ defmodule Threadline.Health.TriggerFindings do
         "#{schema}.#{table}: #{length(names)} Threadline capture triggers are on this " <>
           "partition (#{Enum.join(names, ", ")}), and each enabled one records every write. " <>
           "Inherited from the partitioned table above, and kept: #{Enum.join(inherited, ", ")}. " <>
-          "#{FindingFix.labelled(fix)} " <>
-          "Do not generate capture for this partition again.",
+          FindingFix.labelled(remedy),
       details: details
     }
+
+    {[finding], remedy}
   end
 
   # `{statements to read, statements for a migration}` that leave only the copy
@@ -497,7 +524,7 @@ defmodule Threadline.Health.TriggerFindings do
       end
 
     {turn_on ++ Enum.map(extra, &FixSQL.drop(schema, table, &1)),
-     in_migration ++ removals(schema, table, extra, kept)}
+     in_migration ++ CaptureDecision.removals({schema, table}, extra, kept)}
   end
 
   defp drop_sentence(schema, table, names),

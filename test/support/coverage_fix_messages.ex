@@ -217,7 +217,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp waits?(before),
       do:
         String.ends_with?(before, "After that, run ") or
-          String.contains?(before, "Remove primary_key: from this table's")
+          String.contains?(before, ["Remove primary_key: from this table's", "Declare one with:"])
 
     # "X to the start of def up and Y to the end of def up", or one of the two.
     defp additions("", found), do: {:ok, found}

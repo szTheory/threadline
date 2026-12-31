@@ -216,6 +216,40 @@ defmodule Threadline.Health.CaptureDecision do
   end
 
   @doc false
+  # The `names` on a table other than the trigger `gen.triggers` writes there.
+  # Each records beside that one.
+  @spec other_triggers(CaptureSetup.key(), [String.t()]) :: [String.t()]
+  def other_triggers({schema, table}, names) do
+    canonical = CaptureSetup.canonical_name(schema, table)
+
+    names |> Enum.reject(&(&1 == canonical)) |> Enum.sort()
+  end
+
+  @doc false
+  # Removes `names` from a table in a migration that leaves the trigger `kept`
+  # recording, each only where `kept` records everything it does. A table with
+  # no name for that trigger gets no command, and loses nothing.
+  @spec removals(CaptureSetup.key(), [String.t()], String.t() | nil) :: [String.t()]
+  def removals(_table, _names, nil), do: []
+
+  def removals({schema, table}, names, kept),
+    do: for(name <- names, name != kept, do: FixSQL.drop_beside(schema, table, name, kept))
+
+  @doc false
+  # What a migration generating `tables` also has to remove, or what stays
+  # beside the new triggers records every write twice.
+  @spec other_removals(context() | nil, [CaptureSetup.key()]) :: [String.t()]
+  def other_removals(nil, _tables), do: []
+
+  def other_removals(context, tables) do
+    Enum.flat_map(Enum.sort(tables), fn {schema, table} = key ->
+      names = for trigger <- Map.get(context.setup.declared, key, []), do: trigger.trigger
+
+      removals(key, other_triggers(key, names), CaptureSetup.canonical_name(schema, table))
+    end)
+  end
+
+  @doc false
   # What has to be true before the command for `tables` can run, as sentences,
   # and the index statements its migration carries. `said` is the key finding's
   # reason when its own message already names that step.

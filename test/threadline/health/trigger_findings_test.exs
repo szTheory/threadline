@@ -394,6 +394,20 @@ defmodule Threadline.Health.TriggerFindingsTest do
     end
   end
 
+  # A message's removal for a migration, on one line: it runs only where the
+  # table's own trigger records every write.
+  defp guarded_drop(name, table) do
+    ~s|DO $threadline$ BEGIN IF EXISTS (SELECT FROM pg_trigger | <>
+      ~s|WHERE tgrelid = to_regclass('"hlth_find_state"."#{table}"') | <>
+      ~s|AND tgname = 'threadline_audit_hlth_find_state_#{table}' | <>
+      ~s|AND tgenabled IN ('O', 'A') AND tgtype & 29 = 29 | <>
+      ~s|AND tgqual IS NULL AND tgattr::text = '' | <>
+      ~s|AND (tgenabled = 'A' OR NOT EXISTS ( SELECT FROM pg_trigger other | <>
+      ~s|WHERE other.tgrelid = pg_trigger.tgrelid AND other.tgname = '#{name}' | <>
+      ~s|AND other.tgenabled IN ('R', 'A')))) THEN | <>
+      ~s|DROP TRIGGER IF EXISTS "#{name}" ON "hlth_find_state"."#{table}"; END IF; END $threadline$;|
+  end
+
   describe "details.statements" do
     @statements_schema "hlth_find_state"
 
@@ -467,9 +481,10 @@ defmodule Threadline.Health.TriggerFindingsTest do
       assert String.ends_with?(
                message,
                "Fix: mix threadline.gen.triggers --tables hlth_find_state.orders, add " <>
-                 ~s(DROP TRIGGER IF EXISTS "audit_copy_a" ON "hlth_find_state"."orders"; ) <>
-                 ~s(DROP TRIGGER IF EXISTS "audit_copy_b" ON "hlth_find_state"."orders"; ) <>
-                 "to the end of def up in the migration it writes, then mix ecto.migrate."
+                 guarded_drop("audit_copy_a", "orders") <>
+                 " " <>
+                 guarded_drop("audit_copy_b", "orders") <>
+                 " to the end of def up in the migration it writes, then mix ecto.migrate."
              )
     end
 
@@ -662,8 +677,8 @@ defmodule Threadline.Health.TriggerFindingsTest do
         assert String.ends_with?(
                  message("#{table}", code),
                  "Fix: mix threadline.gen.triggers --tables hlth_find_state.#{table}, add " <>
-                   ~s(DROP TRIGGER IF EXISTS "audit_copy" ON "hlth_find_state"."#{table}"; ) <>
-                   "to the end of def up in the migration it writes, then mix ecto.migrate."
+                   guarded_drop("audit_copy", "#{table}") <>
+                   " to the end of def up in the migration it writes, then mix ecto.migrate."
                )
       end
     end

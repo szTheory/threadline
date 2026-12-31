@@ -100,7 +100,9 @@ coverage data. No public function signature, tuple shape or config key changed.
   Threadline's own trigger has none, nor does one whose triggers are not proven
   safe to remove (its message says to fix it by hand), and an unindexed
   override that leaves out a partition key has `details.partition_key_missing`
-  instead. Finding messages use `DROP TRIGGER IF EXISTS`.
+  instead. SQL a finding message gives you to run uses
+  `DROP TRIGGER IF EXISTS`; what it adds to a migration checks the database
+  first.
 - Commands now appear for mixed-case table names, and no longer for names
   `mix threadline.gen.triggers` would refuse or a shell would misread. A finding
   message for such a name describes the step in words.
@@ -145,6 +147,10 @@ coverage data. No public function signature, tuple shape or config key changed.
 - A health finding message no longer offers `mix threadline.gen.triggers` where
   the Coverage page holds it back. It says what to change first instead, and
   reminds you to repeat `--except-columns` where that applies.
+- Following a health finding's fix no longer records a change twice where a
+  second trigger was added by hand. A command comes with the removal for its
+  migration, and a switched-off trigger beside another one gets the duplicate
+  finding's fix instead of `ENABLE` alone.
 
 ## [2.0.0] - 2026-12-28
 
