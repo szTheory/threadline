@@ -48,6 +48,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
     - [Detail Header](/dev/storybook/components/page/detail_header)
     - [Segmented Control](/dev/storybook/components/page/segmented_control)
     - [Unavailable View](/dev/storybook/components/page/unsupported_view)
+    - [Surface Header](/dev/storybook/components/page/surface_header)
+    - [Page Shell](/dev/storybook/components/page/shell)
 
     Storybook documentation only. Static component previews do not establish mounted host routing or behavior.
     """
@@ -86,6 +88,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
         <li><a href="/dev/storybook/components/page/detail_header">Detail Header</a></li>
         <li><a href="/dev/storybook/components/page/segmented_control">Segmented Control</a></li>
         <li><a href="/dev/storybook/components/page/unsupported_view">Unavailable View</a></li>
+        <li><a href="/dev/storybook/components/page/surface_header">Surface Header</a></li>
+        <li><a href="/dev/storybook/components/page/shell">Page Shell</a></li>
       </ul>
     </nav>
     """

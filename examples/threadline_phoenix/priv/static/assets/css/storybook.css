@@ -639,6 +639,64 @@ html.psb:not(.psb\:dark) .psb .psb-variation-block > [id$="-component"] {
   overflow: visible !important;
 }
 
+/* The header previews keep the shell's frame: the bar across the top and, at
+   desktop width, the navigation in its own column. The preview wrapper flows as
+   a block, and the shell is at least one viewport tall, so both are framed here
+   to the height of their content. */
+.psb .psb-variation-block > [id$="-component"] .threadline-ui:has(.psb-shell-frame),
+.psb .psb-variation-block > [id$="-component"] .psb-shell-screen > .threadline-ui {
+  width: 100% !important;
+  min-height: 0 !important;
+}
+
+.psb .psb-variation-block > [id$="-component"] .psb-shell-frame {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  place-items: stretch;
+  min-height: 0;
+}
+
+/* Beside a long code sample the box would stretch and centre the preview in the
+   empty height. */
+.psb .psb-variation-block > [id$="-component"]:has(.psb-shell-frame, .psb-shell-screen) {
+  align-self: start !important;
+  block-size: fit-content;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+
+/* On the smallest phones the frame runs to both screen edges, so the header
+   gets the width it has in the app and not the narrower width of the box. */
+@media (max-width: 359px) {
+  .psb .psb-variation-block > [id$="-component"]:has(.psb-shell-frame, .psb-shell-screen) {
+    margin-inline: -1rem;
+    border-inline-width: 0 !important;
+    border-radius: 0 !important;
+  }
+}
+
+.psb .psb-variation-block > [id$="-component"] .psb-shell-screen {
+  inline-size: 100%;
+  min-width: 0;
+}
+
+.psb .psb-shell-frame > :is(.tl-topbar, .tl-shell-nav) {
+  position: static !important;
+}
+
+.psb .psb-shell-frame > .tl-shell-nav {
+  align-self: stretch !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+@media (min-width: 768px) {
+  .psb .psb-variation-block > [id$="-component"] .psb-shell-frame {
+    grid-template-columns: minmax(196px, 232px) minmax(0, 1fr);
+  }
+}
+
 /* State index: a single-select button group injected by storybook.js so every
    story with more than one state navigates the same way. This is catalog chrome,
    so it is styled here and never borrows Threadline product classes or tokens. */

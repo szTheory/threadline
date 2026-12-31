@@ -3991,7 +3991,7 @@ async function collectReportedStoryScenario(
       await expect(preview, "component guide prose stays in Storybook chrome").toHaveCount(0);
       const docBody = page.locator("[data-storybook-guide]").first();
       const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/"]');
-      await expect(ownerLinks, "guide links directly to the focused component stories").toHaveCount(29);
+      await expect(ownerLinks, "guide links directly to the focused component stories").toHaveCount(31);
       const hrefs = await ownerLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
       expect(new Set(hrefs).size, "component guide links must resolve to unique story owners").toBe(hrefs.length);
       for (const href of hrefs) expect(href).toMatch(/^\/dev\/storybook\/components\/(actions|display|page)\//);
@@ -5085,7 +5085,7 @@ test("Phase261 focused component guide (components/guides/actions_display_page)"
   const documentation = await inspectPageStoryDocumentation(page, storyPath);
   const docBody = page.locator("[data-storybook-guide]").first();
   const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/"]');
-  await expect(ownerLinks).toHaveCount(29);
+  await expect(ownerLinks).toHaveCount(31);
   const hrefs = await ownerLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
   expect(new Set(hrefs).size, "component guide links must be unique").toBe(hrefs.length);
   for (const href of hrefs) {
