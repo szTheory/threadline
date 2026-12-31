@@ -95,8 +95,18 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
             "Illustrative system checks by status"
           ),
         slots: severity_columns()
+      },
+      %Variation{
+        id: :row_actions,
+        description: "Each captured change has its own link in the last column.",
+        attributes: table_attributes("row-actions", rows),
+        slots: columns() ++ [view_action()]
       }
     ]
+  end
+
+  defp view_action do
+    ~s|<:action :let={row}><Threadline.OperatorSurface.UI.Actions.link href={"#data-table-story-single-row-actions-" <> row.key} aria-label={"View change to " <> row.record}>View change</Threadline.OperatorSurface.UI.Actions.link></:action>|
   end
 
   defp table_attributes(variation, rows, aria_label \\ nil) do

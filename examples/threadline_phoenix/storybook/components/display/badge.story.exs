@@ -45,7 +45,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.BadgeStory do
       {:danger, "Table that is not covered", "Not covered"},
       {:success, "Audit cleanup completed", Presentation.status_label(:completed)},
       {:accent, "Correlation label", "Correlated"},
-      {:muted, "Coverage summary", "public: Ready"}
+      {:muted, "Coverage summary", "public: Ready"},
+      {:neutral, "Table gap that is expected", Presentation.status_label(:expected_uncovered)}
     ]
     |> Enum.map(fn {variant, description, label} ->
       %Variation{

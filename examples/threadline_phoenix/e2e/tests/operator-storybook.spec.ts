@@ -183,6 +183,12 @@ let phase260FocusedStories = [
       { id: "one", componentId: "stat-tile-story-single-one", role: "generic", name: "", text: "Failures 1", state: "one failed run", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "many", componentId: "stat-tile-story-single-many", role: "generic", name: "", text: "Rows reported deleted 22,854", state: "sum of available deletion counts", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "long_label", componentId: "stat-tile-story-single-long-label", role: "generic", name: "", text: "Rows reported deleted 9,999,999,999", state: "large count with long label", fixture: "long Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "warning", componentId: "stat-tile-story-single-warning", role: "generic", name: "", text: "Cleanups without a deletion count 1", state: "a deletion count is missing", fixture: "illustrative missing count", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "success", componentId: "stat-tile-story-single-success", role: "generic", name: "", text: "Latest cleanup Completed", state: "latest cleanup completed", fixture: "ordinary Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "info", componentId: "stat-tile-story-single-info", role: "generic", name: "", text: "Latest cleanup Queued", state: "latest cleanup waiting to start", fixture: "queued Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "signal", componentId: "stat-tile-story-single-signal", role: "generic", name: "", text: "Last completed May 27, 12:00 PM UTC", state: "time of the last completed cleanup", fixture: "ordinary Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "with_detail", componentId: "stat-tile-story-single-with-detail", role: "generic", name: "", text: "Rows reported deleted 22,854 From 3 completed cleanups.", state: "supporting content under the value", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "linked_value", componentId: "stat-tile-story-single-linked-value", role: "generic", name: "", text: "Failures 1", state: "value that links to the failed cleanup", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
     ],
   },
   {
@@ -200,6 +206,17 @@ let phase260FocusedStories = [
       { id: "long_id", componentId: "ref-story-single-long-id", role: "button", name: "Copy request or job ID", textIncludes: ["req_4521", "114c90f8"], inlineReferenceValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8", state: "truncated display copies the complete ID", fixture: "long ReplyDock request identifier", modifierClass: "tl-ref__inline", elementTag: "BUTTON" },
       { id: "non_ascii", componentId: "ref-story-single-non-ascii", role: "button", name: "Copy request or job ID", text: "req_東京_42_再開", inlineReferenceValue: "req_東京_42_再開", state: "non-ASCII reference", fixture: "Unicode ReplyDock request identifier", modifierClass: "tl-ref__inline", elementTag: "BUTTON" },
       { id: "null_value", componentId: "ref-story-single-null-value", role: "generic", name: "", text: "null", state: "null has no copy action", fixture: "previous value in the null-field fixture", modifierClass: "tl-secondary-ref", elementTag: "CODE" },
+      { id: "uuid", componentId: "ref-story-single-uuid", role: "generic", name: "", textIncludes: ["0f8b7c1e-5a2d-4...3e-7d1a2b3c4d5e", "Copy"], copyLabel: "Copy record ID", disclosedValue: "0f8b7c1e-5a2d-4f5b-9c3e-7d1a2b3c4d5e", state: "shortened reference with the full value to open", fixture: "invented ReplyDock value", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "correlation", componentId: "ref-story-single-correlation", role: "generic", name: "", textIncludes: ["req_4521_reply_and_close", "Copy"], copyLabel: "Copy request or job ID", state: "short reference with a Copy button", fixture: "invented ReplyDock value", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "arn", componentId: "ref-story-single-arn", role: "generic", name: "", textIncludes: ["arn:aws:iam::00...pport-retention", "Copy"], copyLabel: "Copy resource name", disclosedValue: "arn:aws:iam::000000000000:role/replydock-support-retention", state: "shortened reference with the full value to open", fixture: "invented ReplyDock value", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "actor", componentId: "ref-story-single-actor", role: "generic", name: "", textIncludes: ["user:maya.chen@replydock.example", "Copy"], copyLabel: "Copy actor", state: "short reference with a Copy button", fixture: "invented ReplyDock value", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "hash", componentId: "ref-story-single-hash", role: "generic", name: "", textIncludes: ["sha256:7c1...a1f3d5e7b9", "Copy"], copyLabel: "Copy content hash", disclosedValue: "sha256:7c1f0d9a4b2e8f36c5a1d7e90b4c2f8a6d3e5b1c9f07a2d4e6b8c0a1f3d5e7b9", state: "shortened reference with the full value to open", fixture: "invented ReplyDock value", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "path", componentId: "ref-story-single-path", role: "generic", name: "", textIncludes: ["...k/2026-05/ticket-4521-audit-changes.ndjson", "Copy"], copyLabel: "Copy file path", disclosedValue: "/var/exports/replydock/2026-05/ticket-4521-audit-changes.ndjson", state: "shortened reference with the full value to open", fixture: "invented ReplyDock value", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "email", componentId: "ref-story-single-email", role: "generic", name: "", textIncludes: ["customer.succ...@support.replydock.example", "Copy"], copyLabel: "Copy email address", disclosedValue: "customer.success.escalations@support.replydock.example", state: "shortened reference with the full value to open", fixture: "invented ReplyDock value", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "url", componentId: "ref-story-single-url", role: "generic", name: "", textIncludes: ["https://support.replydock.example/...return-label-delivery", "Copy"], copyLabel: "Copy web address", disclosedValue: "https://support.replydock.example/tickets/4521/replies/return-label-delivery", state: "shortened reference with the full value to open", fixture: "invented ReplyDock value", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "timestamp", componentId: "ref-story-single-timestamp", role: "generic", name: "", textIncludes: ["2026-06-27T01:12:00Z", "Copy"], copyLabel: "Copy recorded time", state: "short reference with a Copy button", fixture: "invented ReplyDock value", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "table", componentId: "ref-story-single-table", role: "generic", name: "", textIncludes: ["ticket_replies", "Copy"], copyLabel: "Copy table name", state: "short reference with a Copy button", fixture: "invented ReplyDock value", modifierClass: "tl-ref", elementTag: "SPAN" },
+      { id: "short_label", componentId: "ref-story-single-short-label", role: "button", name: "Copy request or job ID", text: "Ticket #4521 reply", inlineReferenceValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8", state: "short label copies the complete ID", fixture: "long ReplyDock request identifier", modifierClass: "tl-ref__inline", elementTag: "BUTTON" },
     ],
   },
   {
@@ -270,6 +287,8 @@ let phase260FocusedStories = [
       { id: "ghost_with_icon", componentId: "button-story-single-ghost-with-icon", role: "button", name: "View activity", text: "View activity", state: "ghost action", fixture: "Coverage results", modifierClass: "tl-button--ghost", buttonIcon: true },
       { id: "danger", componentId: "button-story-single-danger", role: "button", name: "Permanently delete", text: "Permanently delete", state: "danger action", fixture: "Retention action", modifierClass: "tl-button--danger" },
       { id: "disabled", componentId: "button-story-single-disabled", role: "button", name: "Refresh export history", text: "Refresh export history", state: "disabled", fixture: "button.disabled_label", modifierClass: "tl-button--secondary", disabled: true },
+      { id: "icon_only", componentId: "button-story-single-icon-only", role: "button", name: "Refresh export history", text: "", state: "icon-only action", fixture: "button.disabled_label", modifierClass: "tl-button--icon" },
+      { id: "compact", componentId: "button-story-single-compact", role: "button", name: "Download", text: "Download", state: "compact action", fixture: "Export history row", modifierClass: "tl-button--compact" },
     ],
   },
   {
@@ -299,6 +318,7 @@ let phase260FocusedStories = [
     limitation: "The link stays within Storybook.",
     variations: [
       { id: "retention_runs", componentId: "link-story-single-retention-runs", role: "link", name: "See recent cleanups", text: "See recent cleanups", href: "/dev/storybook/screens/retention/many", state: "links to recorded cleanup outcomes", fixture: "Retention fixture with a failed run" },
+      { id: "back_to_timeline", componentId: "link-story-single-back-to-timeline", role: "link", name: "Back to Timeline", text: "Back to Timeline", href: "/dev/storybook/screens/timeline/busy_shift", state: "quieter link back to a list", fixture: "Timeline preview", modifierClass: "tl-link--back" },
     ],
   },
   {
@@ -318,6 +338,7 @@ let phase260FocusedStories = [
       { id: "success", componentId: "badge-story-single-success", role: "generic", name: "", text: "Completed", state: "retention run completed", fixture: "Presentation.status_label(:completed)", modifierClass: "tl-chip--success", elementTag: "SPAN" },
       { id: "accent", componentId: "badge-story-single-accent", role: "generic", name: "", text: "Correlated", state: "correlation label", fixture: "production-supported accent variant", modifierClass: "tl-chip--accent", elementTag: "SPAN" },
       { id: "muted", componentId: "badge-story-single-muted", role: "generic", name: "", text: "public: Ready", state: "coverage summary", fixture: "header coverage result", modifierClass: "tl-chip--muted", elementTag: "SPAN" },
+      { id: "neutral", componentId: "badge-story-single-neutral", role: "generic", name: "", text: "Expected gap", state: "table gap that is expected", fixture: "Presentation.status_label(:expected_uncovered)", modifierClass: "tl-chip--neutral", elementTag: "SPAN" },
     ],
   },
   {
@@ -399,6 +420,8 @@ let phase260FocusedStories = [
     variations: [
       { id: "title_body", componentId: "card-story-single-title-body", role: "generic", name: "", text: "ReplyDock ticket #4521 I've sent a new return label. Give it a few minutes to arrive.", state: "title and body slots", fixture: "ReplyDock ticket #4521", modifierClass: "tl-card", elementTag: "DIV" },
       { id: "with_actions", componentId: "card-story-single-with-actions", role: "generic", name: "", text: "Audit cleanup Check whether past cleanups finished before starting another one. View results", state: "title, body and action slots", fixture: "Audit cleanup copy", modifierClass: "tl-card", elementTag: "DIV", nestedButton: "View results" },
+      { id: "body_only", componentId: "card-story-single-body-only", role: "generic", name: "", text: "I've sent a new return label. Give it a few minutes to arrive.", state: "body slot alone", fixture: "ReplyDock ticket #4521", modifierClass: "tl-card", elementTag: "DIV" },
+      { id: "with_meta", componentId: "card-story-single-with-meta", role: "generic", name: "", text: "ReplyDock ticket #4521 maya.chen@replydock.example I've sent a new return label. Give it a few minutes to arrive.", state: "title, meta and body slots", fixture: "ReplyDock ticket #4521", modifierClass: "tl-card", elementTag: "DIV" },
     ],
   },
   {
@@ -673,6 +696,7 @@ let phase260FocusedStories = [
       { id: "repeated_labels", componentId: "data-table-story-single-repeated-labels", role: "table", name: "Audit Change records: repeated labels", state: "25 imported replies with the same operation and distinct IDs", fixture: "Threadline.OperatorSurface.StressFixtures.by_id(\"state.many\")", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: ["Audit Change", "Operation", "Table", "Actor", "Captured at"], rows: [] }, repeatedLabels: { count: 25, operation: "Insert", firstIdentity: "766bbf9e-91c7-4850-bb31-d76231e247fe", lastIdentity: "7d9f6c72-df75-420f-934c-e2f357a0a61f" } },
       { id: "long_values", componentId: "data-table-story-single-long-values", role: "table", name: "Audit Change records: long values", state: "long reference and non-ASCII value", fixture: "ReplyDock reply with long and Unicode values", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: [...dataTableHeaders.slice(0, 2), "Request or job ID", ...dataTableHeaders.slice(2)], rows: [longDataTableRow] } },
       { id: "mixed_severity", componentId: "data-table-story-single-mixed-severity", role: "table", name: "Illustrative system checks by status", state: "different check statuses", fixture: "mixed_severity checks", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: ["Check", "Status", "Count"], rows: statusTableRows } },
+      { id: "row_actions", componentId: "data-table-story-single-row-actions", role: "table", name: "Audit Change records: row actions", state: "a link for each row", fixture: "ReplyDock ticket #4521", modifierClass: "tl-table--responsive", elementTag: "TABLE", dataTable: { headers: [...dataTableHeaders, "Actions"], rows: dataTableRows.map((row) => ({ ...row, cells: [...row.cells, "View change"] })) } },
     ],
   },
   {
@@ -709,6 +733,7 @@ let phase260FocusedStories = [
     variations: [
       { id: "ordinary", componentId: "stale-banner-story-single-ordinary", role: "status", name: "", state: "last-known Timeline data with the fixed stale timestamp", fixture: "Fixtures.sample(\"stale\")", modifierClass: "tl-alert--warning", elementTag: "DIV", textIncludes: ["Could not refresh - showing last known Timeline entries", "2026-06-27 01:12:00Z", "Retry."] },
       { id: "long_object_label", componentId: "stale-banner-story-single-long-object-label", role: "status", name: "", state: "warning with the complete long object label", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-alert--warning", elementTag: "DIV", textIncludes: ["Could not refresh - showing last known ticket replies from the North America support inbox", "2026-06-27 01:12:00Z"] },
+      { id: "no_timestamp", componentId: "stale-banner-story-single-no-timestamp", role: "status", name: "", state: "warning with no refresh time", fixture: "no refresh time", modifierClass: "tl-alert--warning", elementTag: "DIV", textIncludes: ["Could not refresh - showing last known audit data from the last successful refresh. Retry."] },
     ],
   },
   {

@@ -282,7 +282,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/actions/button.story.exs",
       Threadline.OperatorSurface.UI.Actions,
       :button,
-      ~w(primary primary_with_icon secondary retry_row_history ghost ghost_with_icon danger disabled)a
+      ~w(primary primary_with_icon secondary retry_row_history ghost ghost_with_icon danger disabled icon_only compact)a
     )
 
     assert_component_story_contract!(
@@ -312,7 +312,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert {:arity, 1} = :erlang.fun_info(link_renderer, :arity)
 
     link_variations = apply(link_story, :variations, [])
-    assert Enum.map(link_variations, & &1.id) == [:retention_runs]
+    assert Enum.map(link_variations, & &1.id) == [:retention_runs, :back_to_timeline]
 
     assert Enum.all?(
              link_variations,
@@ -358,7 +358,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for {story, path, function, variation_ids} <- [
           {ThreadlinePhoenixWeb.Storybook.Components.Display.BadgeStory,
            "components/display/badge.story.exs", :badge,
-           ~w(info warning danger success accent muted)a},
+           ~w(info warning danger success accent muted neutral)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.AlertStory,
            "components/display/alert.story.exs", :alert,
            ~w(info warning success error with_action error_with_action long_text)a},
@@ -369,15 +369,18 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           {ThreadlinePhoenixWeb.Storybook.Components.Display.AvatarStory,
            "components/display/avatar.story.exs", :avatar, ~w(default descriptive_alt slate)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.CardStory,
-           "components/display/card.story.exs", :card, ~w(title_body with_actions)a},
+           "components/display/card.story.exs", :card,
+           ~w(title_body with_actions body_only with_meta)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.StackStory,
            "components/display/stack.story.exs", :stack, ~w(stack section inline tight)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.ClusterStory,
            "components/display/cluster.story.exs", :cluster, ~w(start end)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.StatTileStory,
-           "components/display/stat_tile.story.exs", :stat_tile, ~w(zero one many long_label)a},
+           "components/display/stat_tile.story.exs", :stat_tile,
+           ~w(zero one many long_label warning success info signal with_detail linked_value)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.RefStory,
-           "components/display/ref.story.exs", :ref, ~w(ordinary long_id non_ascii null_value)a},
+           "components/display/ref.story.exs", :ref,
+           ~w(ordinary long_id non_ascii null_value uuid correlation arn actor hash path email url timestamp table short_label)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.FullValueStory,
            "components/display/full_value.story.exs", :full_value,
            ~w(correlation_id request_context)a},
@@ -1226,7 +1229,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/data/data_table.story.exs",
       Threadline.OperatorSurface.UI.Data,
       :data_table,
-      ~w(one many zero repeated_labels long_values mixed_severity)a,
+      ~w(one many zero repeated_labels long_values mixed_severity row_actions)a,
       "Data",
       true
     )
@@ -1289,7 +1292,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/data/stale_banner.story.exs",
       Threadline.OperatorSurface.UI.Data,
       :stale_banner,
-      ~w(ordinary long_object_label)a,
+      ~w(ordinary long_object_label no_timestamp)a,
       "Data",
       true
     )

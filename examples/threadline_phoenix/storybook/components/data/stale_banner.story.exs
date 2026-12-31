@@ -60,6 +60,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.StaleBannerStory do
           as_of: stale.as_of,
           object_label: "ticket replies from the North America support inbox"
         }
+      },
+      %Variation{
+        id: :no_timestamp,
+        description: "Last-known audit data with no refresh time recorded.",
+        attributes: %{id: "stale-banner-story-single-no-timestamp"}
       }
     ]
   end

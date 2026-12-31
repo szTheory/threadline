@@ -401,12 +401,12 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
       assert declared -- shown == [], "statuses with no variation"
     end
 
-    test "supporting content, a linked value and a number given as text are shown" do
+    test "supporting content, a linked value and the number style are shown" do
       shown = variations("components/display/stat_tile")
 
       assert Enum.any?(shown, &slot?(&1, :inner_block)), "no supporting content"
       assert Enum.any?(shown, &slot?(&1, :value_content)), "no value content"
-      assert Enum.any?(shown, & &1.attributes[:numeric]), "no text value set as a number"
+      assert Enum.any?(shown, & &1.attributes[:numeric]), "no linked value set as a number"
     end
   end
 

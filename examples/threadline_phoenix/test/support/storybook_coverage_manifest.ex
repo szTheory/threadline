@@ -15,7 +15,7 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   story writes it in a variation or on a tag.
   """
 
-  alias Threadline.OperatorSurface.{Components, Live, Script, Style, UI}
+  alias Threadline.OperatorSurface.{Live, Script, Style, UI}
 
   def entries, do: primitives() ++ primitive_variants() ++ areas() ++ screens()
 
@@ -54,12 +54,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
 
   defp primitive_variants do
     [
-      pending(274, UI.Actions, :button, variant: "icon"),
-      pending(274, UI.Actions, :link, variant: "back"),
-      pending(274, UI.Display, :stat_tile, status: "warning"),
-      pending(274, UI.Display, :stat_tile, status: "success"),
-      pending(274, UI.Display, :stat_tile, status: "info"),
-      pending(274, UI.Display, :stat_tile, status: "signal"),
       pending(274, UI.Overlay, :drawer, motion: :immediate),
       pending(274, UI.Page, :page_header, variant: "display")
     ]

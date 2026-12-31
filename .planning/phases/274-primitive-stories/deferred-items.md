@@ -16,3 +16,11 @@
   status: open
   **What:** at 768px and wider `.tl-page` is placed in the second grid column even when no header is drawn, so the content sits right of an empty column. The shell story shows it. Screens assign a `base_path` before they render, so no screen is known to reach this state.
   **Found during:** 274-02
+- `stat_tile` status `signal` has no style rule
+  status: open
+  **What:** `06a_layout_primitives.css` colors `danger`, `warning`, `success` and `info`, not `signal`, so a signal tile looks like a tile with no status. The story shows what renders (D-05) and no CSS was added. Either add a rule or drop `signal` from the declared values.
+  **Found during:** 274-03
+- Block references lower-case "ID" in their disclosure label
+  status: open
+  **What:** `UI.Display.ref/1` without `inline` down-cases its `copy_label` for the disclosure, so "Copy record ID" opens with "Show full record id". No mounted screen uses the block form today. Library code; not changed here.
+  **Found during:** 274-03
