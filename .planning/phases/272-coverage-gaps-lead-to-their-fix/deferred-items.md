@@ -20,3 +20,7 @@
   **Scope:** Not from phase 272: the disclosures and the poll hook are the same as on origin/main (not re-run there). Coverage fixes are not affected (server-held, proven in the browser spec). Redaction rows and full-value disclosures use the same markup but were not probed.
   **Why not fixed here:** `Phoenix.LiveView.JS.ignore_attributes(["open"])` needs LiveView 1.1 and the library allows 1.0 (272 D-07). On "More filters" it would also stop the server opening the panel after a patch to a URL with those filters. So it needs one decision across views: hold the state in the LiveView, as Coverage does, or use `ignore_attributes` when the host has 1.1.
   **Test effect:** Under heavy load, specs that keep one of these open past 30 s can fail (`operator-zoom-proof`, the Timeline spec, the nav-menu steps in `operator-accessibility`).
+
+- Command-line finding messages offer a bare command where the page holds it
+  status: open
+  **What:** 272-VERIFICATION.md W-a to W-e. For key, legacy and shared-function findings the Mix messages can drop flag-set before-values, store a previously hidden value in clear (7 of the reproduced cases), or print a command whose migration a guard refuses. Older than this phase. Take W-a first: make the messages hold where the page holds.

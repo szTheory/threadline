@@ -404,8 +404,9 @@ defmodule Threadline.Health.TriggerFindings do
           []
       end
 
-    Enum.join(enable ++ [drop_sentence(schema, table, extra)], " ") <>
-      " then #{FindingFix.regenerate(schema, table)} to confirm the canonical trigger."
+    # No regenerate step: it would reset which sessions the kept trigger fires in
+    # and drop before-values that were set only by a generator flag.
+    Enum.join(enable ++ [drop_sentence(schema, table, extra)], " ")
   end
 
   defp duplicate_fix(schema, table, group, %{extra: extra, canonical: canonical}) do

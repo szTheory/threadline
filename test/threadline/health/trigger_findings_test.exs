@@ -203,7 +203,10 @@ defmodule Threadline.Health.TriggerFindingsTest do
       assert finding.message =~
                ~s(DROP TRIGGER IF EXISTS "audit_copy_dup_t" ON "hlth_find_dup"."dup_t";)
 
-      assert finding.message =~ "mix threadline.gen.triggers --tables hlth_find_dup.dup_t"
+      assert finding.message =~
+               ~s(DROP TRIGGER IF EXISTS "audit_copy_dup_t" ON "hlth_find_dup"."dup_t";)
+
+      refute finding.message =~ "gen.triggers"
 
       SQL.query!(@repo, "DROP TRIGGER audit_copy_dup_t ON hlth_find_dup.dup_t", [])
       assert Health.trigger_findings(repo: @repo, schema: "hlth_find_dup") == []
@@ -265,7 +268,9 @@ defmodule Threadline.Health.TriggerFindingsTest do
                )
 
       assert finding.message =~
-               "mix threadline.gen.triggers --tables public.hlth_find_dup_public_t"
+               ~s(DROP TRIGGER IF EXISTS "audit_copy_public" ON "public"."hlth_find_dup_public_t";)
+
+      refute finding.message =~ "gen.triggers"
     end
   end
 
@@ -639,9 +644,7 @@ defmodule Threadline.Health.TriggerFindingsTest do
       assert message("msg_dup", :duplicate_capture_trigger) ==
                "hlth_find_state.msg_dup: 2 Threadline capture triggers record every write " <>
                  "more than once (audit_copy, threadline_audit_hlth_find_state_msg_dup). " <>
-                 ~s(Fix: DROP TRIGGER IF EXISTS "audit_copy" ON "hlth_find_state"."msg_dup"; then ) <>
-                 "mix threadline.gen.triggers --tables hlth_find_state.msg_dup " <>
-                 "to confirm the canonical trigger."
+                 ~s(Fix: DROP TRIGGER IF EXISTS "audit_copy" ON "hlth_find_state"."msg_dup";)
 
       assert message("msg_a", :shared_capture_function) ==
                "hlth_find_state.msg_a: its capture trigger's function " <>

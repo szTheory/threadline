@@ -292,3 +292,7 @@ None.
 
 _Verified: 2026-12-31T04:23:14Z_
 _Verifier: Claude (gsd-verifier)_
+
+## Addendum: duplicate-message blocker closed
+
+Checked by the orchestrating session, not by a fresh verifier. The duplicate message no longer ends with a `gen.triggers` step (`trigger_findings.ex`, `duplicate_fix/4`), so nothing resets the kept trigger's session mode or drops flag-set before-values. 677 health, coverage and contract tests ran; the only 2 failures asserted the removed sentence, were updated, and their file passed 44/44. W-a to W-e stay open in `deferred-items.md`.
