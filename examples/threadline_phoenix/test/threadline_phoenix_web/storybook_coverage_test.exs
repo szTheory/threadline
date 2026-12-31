@@ -119,8 +119,9 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageTest do
     end
 
     test "every primitive in the real tree has a story or a named entry", %{tree: tree} do
-      inventory = Enum.map(tree.components, &Coverage.subject/1)
-      covered = Coverage.covered_components(tree.components, tree.stories)
+      primitives = Enum.filter(tree.components, &Coverage.primitive?(&1.module))
+      inventory = Enum.map(primitives, &Coverage.subject/1)
+      covered = Coverage.covered_components(primitives, tree.stories)
       problems = Coverage.compare(inventory, covered, Manifest.entries())
 
       assert problems == [], Coverage.report(problems)
