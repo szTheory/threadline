@@ -13,6 +13,7 @@ const storybookRoot = resolve(process.cwd(), "../storybook");
 const previewRoot = ".threadline-ui[data-tl-theme]";
 const liveRoot = "[data-phx-main][data-phx-session]";
 const storyPane = "#psb-live-container";
+const storyHeader = "body.psb > [data-phx-main] > header.psb";
 
 // These four render a written guide and no product preview.
 const storiesWithoutPreview = new Set([
@@ -58,7 +59,7 @@ async function openStory(page: Page, story: string) {
 // only the real LiveView root (the one with a session) counts as broken.
 function layoutFindings(page: Page): Promise<string[]> {
   return page.evaluate(
-    ({ previewRoot, liveRoot, storyPane }) => {
+    ({ previewRoot, liveRoot, storyPane, storyHeader }) => {
       const describe = (element: Element) => {
         const classes = [...element.classList].slice(0, 3).join(".");
         return `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ""}${classes ? `.${classes}` : ""}`;
@@ -96,11 +97,12 @@ function layoutFindings(page: Page): Promise<string[]> {
 
       const findings: string[] = [];
       if (document.querySelector(`${liveRoot}.phx-error`)) findings.push("the LiveView root carries phx-error");
-      // Storybook hides what sticks out of its content pane, so the document
-      // alone never reports an over-wide story.
+      // Storybook hides what sticks out of its content pane, and its header is
+      // fixed, so the document alone reports neither.
       for (const [name, pane] of [
         ["the document", document.documentElement],
         ["the Storybook content pane", document.querySelector(storyPane)],
+        ["the Storybook header", document.querySelector(storyHeader)],
       ] as const) {
         if (!pane) {
           findings.push(`${name} is missing`);
@@ -132,7 +134,7 @@ function layoutFindings(page: Page): Promise<string[]> {
       }
       return findings;
     },
-    { previewRoot, liveRoot, storyPane },
+    { previewRoot, liveRoot, storyPane, storyHeader },
   );
 }
 
@@ -179,6 +181,15 @@ test("the probes report an over-wide element and a console error", async ({ page
   const outside = (await layoutFindings(page)).join("\n");
   expect(outside).toMatch(/preview .* is cut off by /);
   expect(outside).toMatch(/the document is .* wider than the phone/);
+
+  await page.evaluate((selector) => {
+    const wide = document.createElement("div");
+    wide.style.width = "900px";
+    wide.style.height = "1px";
+    document.querySelector(selector)?.append(wide);
+  }, storyHeader);
+
+  expect((await layoutFindings(page)).join("\n")).toMatch(/the Storybook header is .* wider than the phone/);
 });
 
 test("the theme switch changes a preview and a pinned preview is reported", async ({ page }) => {
