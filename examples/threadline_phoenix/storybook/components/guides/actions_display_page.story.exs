@@ -47,6 +47,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
     - [Toolbar](/dev/storybook/components/page/toolbar)
     - [Detail Header](/dev/storybook/components/page/detail_header)
     - [Segmented Control](/dev/storybook/components/page/segmented_control)
+    - [Unavailable View](/dev/storybook/components/page/unsupported_view)
 
     Storybook documentation only. Static component previews do not establish mounted host routing or behavior.
     """
@@ -84,6 +85,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
         <li><a href="/dev/storybook/components/page/toolbar">Toolbar</a></li>
         <li><a href="/dev/storybook/components/page/detail_header">Detail Header</a></li>
         <li><a href="/dev/storybook/components/page/segmented_control">Segmented Control</a></li>
+        <li><a href="/dev/storybook/components/page/unsupported_view">Unavailable View</a></li>
       </ul>
     </nav>
     """

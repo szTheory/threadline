@@ -20,6 +20,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.FormsStory do
     - [Checkbox](/dev/storybook/components/forms/checkbox)
     - [Select](/dev/storybook/components/forms/select)
     - [Textarea](/dev/storybook/components/forms/textarea)
+    - [Control](/dev/storybook/components/forms/input_control)
 
     fixture provenance: Each linked entry identifies its exact production form renderer and fixture.
     Storybook documentation only. The guide is documentation only; static component examples do not submit or validate host form data.
@@ -38,6 +39,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.FormsStory do
         <li><a href="/dev/storybook/components/forms/checkbox">Checkbox</a></li>
         <li><a href="/dev/storybook/components/forms/select">Select</a></li>
         <li><a href="/dev/storybook/components/forms/textarea">Textarea</a></li>
+        <li><a href="/dev/storybook/components/forms/input_control">Control</a></li>
       </ul>
     </nav>
     """

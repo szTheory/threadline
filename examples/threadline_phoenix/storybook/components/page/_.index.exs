@@ -14,4 +14,5 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.PageIndex do
   def entry("detail_header"), do: [name: "Detail Header", index: 5]
   def entry("tabs"), do: [name: "Tabs", index: 6]
   def entry("segmented_control"), do: [name: "Segmented Control", index: 7]
+  def entry("unsupported_view"), do: [name: "Unavailable View", index: 8]
 end

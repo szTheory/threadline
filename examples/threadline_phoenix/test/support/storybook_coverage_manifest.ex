@@ -43,8 +43,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   defp primitives do
     [
       pending(274, Components.SurfaceHeader, :surface_header),
-      pending(274, Components.UnsupportedView, :unsupported_view),
-      pending(274, UI.Form, :input),
       pending(274, UI.Page, :shell),
       exempt(Script, :js, "Writes the copy script tag. It draws nothing."),
       exempt(Style, :css, "Writes the stylesheet tag. It draws nothing."),
