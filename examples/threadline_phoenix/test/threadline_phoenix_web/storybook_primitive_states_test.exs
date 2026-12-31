@@ -15,7 +15,7 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
 
   alias PhoenixStorybook.Rendering.{ComponentRenderer, RenderingContext}
   alias PhoenixStorybook.Stories.VariationGroup
-  alias Threadline.OperatorSurface.{UI, Unsupported}
+  alias Threadline.OperatorSurface.{Presentation, UI, Unsupported}
 
   @surface Path.expand("../../../../lib/threadline/operator_surface", __DIR__)
   @copy_button ~r/<button\b[^>]*\sdata-tl-copy=/
@@ -326,6 +326,159 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
     end
   end
 
+  describe "UI.Actions.button" do
+    test "every declared variant has a variation, the default included" do
+      shown = values(variations("components/actions/button"), :variant)
+
+      assert declared_values(UI.Actions, :button, :variant) -- shown == [],
+             "button variants with no variation"
+    end
+
+    test "the compact size is shown" do
+      assert true in values(variations("components/actions/button"), :compact)
+    end
+
+    test "an icon-only button draws a glyph and has an accessible name" do
+      path = "components/actions/button"
+      icon_only = Enum.filter(variations(path), &(&1.attributes[:variant] == "icon"))
+
+      assert icon_only != [], "no icon-only button"
+
+      for variation <- icon_only do
+        name = variation.attributes[:"aria-label"]
+        html = markup(path, variation)
+
+        assert is_binary(name) and name != "", "#{variation.id} has no accessible name"
+        assert html =~ ~s(aria-label="#{name}")
+        assert html =~ "<svg"
+      end
+    end
+  end
+
+  describe "UI.Actions.link" do
+    test "every declared variant is drawn, the default included" do
+      path = "components/actions/link"
+      html = Enum.map_join(variations(path), &markup(path, &1))
+
+      for variant <- declared_values(UI.Actions, :link, :variant) do
+        assert html =~ "tl-link--#{variant}", "no #{variant} link"
+      end
+    end
+  end
+
+  describe "UI.Display.badge" do
+    test "every declared variant has a variation, the default included" do
+      shown = values(variations("components/display/badge"), :variant)
+
+      assert declared_values(UI.Display, :badge, :variant) -- shown == [],
+             "badge variants with no variation"
+    end
+  end
+
+  describe "UI.Display.card" do
+    test "is shown with and without each optional slot, and with the body alone" do
+      shown = variations("components/display/card")
+      optional = [:title, :meta, :actions]
+
+      for slot <- optional do
+        assert Enum.any?(shown, &slot?(&1, slot)), "none with #{slot}"
+        assert Enum.any?(shown, &(not slot?(&1, slot))), "none without #{slot}"
+      end
+
+      assert Enum.any?(shown, fn variation ->
+               not Enum.any?(optional, &slot?(variation, &1))
+             end),
+             "no body on its own"
+    end
+  end
+
+  describe "UI.Display.stat_tile" do
+    test "every declared status, and none, has a variation" do
+      shown = values(variations("components/display/stat_tile"), :status)
+      declared = declared_values(UI.Display, :stat_tile, :status)
+
+      assert nil in declared
+      assert declared -- shown == [], "statuses with no variation"
+    end
+
+    test "supporting content, a linked value and a number given as text are shown" do
+      shown = variations("components/display/stat_tile")
+
+      assert Enum.any?(shown, &slot?(&1, :inner_block)), "no supporting content"
+      assert Enum.any?(shown, &slot?(&1, :value_content)), "no value content"
+      assert Enum.any?(shown, & &1.attributes[:numeric]), "no text value set as a number"
+    end
+  end
+
+  describe "UI.Display.ref" do
+    test "every kind has a variation with its Copy button" do
+      path = "components/display/ref"
+      block = block_refs()
+      kinds = Enum.map(Presentation.kinds(), &Atom.to_string/1)
+
+      assert kinds -- values(block, :kind) == [], "reference kinds with no variation"
+
+      for variation <- block do
+        html = markup(path, variation)
+
+        assert html =~ @copy_button, "#{variation.id} has no Copy button"
+        assert html =~ ~s(data-tl-copy="#{variation.attributes.value}")
+        assert html =~ ~s(aria-label="#{variation.attributes.copy_label}")
+      end
+    end
+
+    test "a reference is shown short, and truncated with the full value to open" do
+      path = "components/display/ref"
+      disclosed = Enum.map(block_refs(), &(markup(path, &1) =~ "tl-full-value"))
+
+      assert true in disclosed, "no truncated reference"
+      assert false in disclosed, "no short reference"
+    end
+
+    test "an inline reference can carry a shorter label" do
+      assert Enum.any?(variations("components/display/ref"), fn %{attributes: attributes} ->
+               attributes[:inline] == true and is_binary(attributes[:display_value])
+             end)
+    end
+
+    test "invented addresses use reserved example domains" do
+      for %{attributes: %{value: value}} <- variations("components/display/ref"),
+          is_binary(value) and value =~ ~r{@|://} do
+        assert value =~ ~r{\.example(/|$)}, value
+      end
+    end
+  end
+
+  describe "UI.Data.stale_banner" do
+    test "is shown with and without the time and the object" do
+      shown = variations("components/data/stale_banner")
+
+      for attr <- [:as_of, :object_label] do
+        given = values(shown, attr)
+
+        assert nil in given, "none without #{attr}"
+        assert Enum.any?(given, & &1), "none with #{attr}"
+      end
+    end
+  end
+
+  describe "UI.Data.data_table" do
+    test "is shown with and without a row action column" do
+      path = "components/data/data_table"
+      {with_action, without} = Enum.split_with(variations(path), &slot?(&1, :action))
+
+      assert with_action != [], "no row action column"
+      assert without != []
+
+      for variation <- with_action do
+        html = markup(path, variation)
+
+        assert html =~ "tl-table__actions"
+        assert html =~ ~r/<a\b[^>]*\saria-label="/
+      end
+    end
+  end
+
   # `theme_mode="fixed"` is not shown: a fixed preview is pinned to one theme,
   # which the render check rejects, and Storybook's theme switch covers both.
   describe "UI.Page.shell" do
@@ -366,6 +519,10 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
       assert Enum.all?(prefixes, &is_binary/1) and prefixes == Enum.uniq(prefixes), path
     end
   end
+
+  # The references drawn with their own Copy button.
+  defp block_refs,
+    do: Enum.reject(variations("components/display/ref"), & &1.attributes[:inline])
 
   # Every `paths/1` clause but the catch-all names its icon literally.
   defp icon_names do
@@ -477,7 +634,7 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
     do: Enum.any?(variation.slots, &(not String.starts_with?(&1, "<:")))
 
   defp slot?(variation, name),
-    do: Enum.any?(variation.slots, &String.starts_with?(&1, "<:#{name}>"))
+    do: Enum.any?(variation.slots, &String.starts_with?(&1, ["<:#{name}>", "<:#{name} "]))
 
   # The markup without the embedded stylesheet, whose selectors name the same
   # attributes.
