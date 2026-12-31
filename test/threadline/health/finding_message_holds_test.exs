@@ -154,6 +154,32 @@ defmodule Threadline.Health.FindingMessageHoldsTest do
     assert String.ends_with?(message, " Fix: " <> sentence)
   end
 
+  test "a borrowed function's rules are kept until config names them for the borrowing table" do
+    table!("accounts")
+    per_table!("accounts", mask: ["note"])
+    configure(%{"accounts" => [mask: ["note"]]})
+    table!("orders")
+    hand_trigger!(canonical("orders"), "orders", function_of("accounts"))
+
+    # One command regenerates both, and config says nothing about `orders`.
+    sentence =
+      "First add note to mask: or exclude: for msg_holds.orders in :trigger_capture and " <>
+        "restart your app, or the command would store it unmasked."
+
+    assert_no_command("accounts", sentence)
+    assert_no_command("orders", sentence)
+
+    configure(%{"accounts" => [mask: ["note"]], "orders" => [mask: ["note"]]})
+
+    command = "#{@generate} --tables #{@schema}.accounts,#{@schema}.orders"
+
+    for table <- ["accounts", "orders"] do
+      assert row(table).commands == [command]
+      assert [message] = messages(table)
+      assert message =~ " Fix: #{command}"
+    end
+  end
+
   test "a command comes with the reminder the row shows under it" do
     table!("orders")
     per_table!("orders", store_changed_from: true)

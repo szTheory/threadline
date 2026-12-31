@@ -5,9 +5,7 @@ defmodule Threadline.Test.CoverageFixScenarios do
   and shared capture functions are laid out, and which names are involved.
 
   `expect: :ready` marks the setups whose rows must still lead to a Ready
-  schema. Every other setup only has to stay within the bar. `unmask_ok` names
-  tables that record through another table's capture function, which may start
-  storing in clear what that table's rules hid.
+  schema. Every other setup only has to stay within the bar.
 
   `partition_cross/0` is every state of a partitioned table's trigger against
   every state of its two partitions.
@@ -546,17 +544,7 @@ defmodule Threadline.Test.CoverageFixScenarios do
              (sharer in [:two, :schema] and
                 variant in [:mask_in_config, :older_masking_function]))
 
-      sharing = [
-        "#{@schema}.orders",
-        "#{@schema}.lines",
-        "#{@other}.orders",
-        "#{@schema}.events",
-        "#{@schema}.events_eu"
-      ]
-
-      "shared #{variant}: #{sharer}"
-      |> scenario(steps, config_for(config), ready?)
-      |> Map.put(:unmask_ok, sharing)
+      scenario("shared #{variant}: #{sharer}", steps, config_for(config), ready?)
     end
   end
 
@@ -648,7 +636,7 @@ defmodule Threadline.Test.CoverageFixScenarios do
   defp scenario(name, steps, config, ready?) do
     expect = if ready?, do: :ready, else: :safe
 
-    %{name: name, steps: steps, config: config, expect: expect, unmask_ok: []}
+    %{name: name, steps: steps, config: config, expect: expect}
   end
 
   defp both(statement), do: {:both, statement}

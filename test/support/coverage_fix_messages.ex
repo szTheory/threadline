@@ -140,7 +140,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       case Matrix.migrate(file) do
         :ok ->
-          judged(setup, before, "here, after #{said}", tables) ++
+          judged(before, "here, after #{said}", tables) ++
             elsewhere(setup, file, said, tables)
 
         {:error, message} ->
@@ -150,7 +150,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       error -> ["here, following #{said} fails: #{Exception.message(error)}"]
     end
 
-    defp perform({:sql, statements}, setup, findings, said, _tmp) do
+    defp perform({:sql, statements}, _setup, findings, said, _tmp) do
       before = Matrix.probe()
       Enum.each(statements, &query!/1)
 
@@ -160,7 +160,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           do: Enum.uniq(for f <- findings, do: "#{f.schema}.#{f.table}"),
           else: []
 
-      judged(setup, before, "here, after #{said}", tables)
+      judged(before, "here, after #{said}", tables)
     rescue
       error -> ["here, following #{said} fails: #{Exception.message(error)}"]
     end
@@ -171,12 +171,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       before = Matrix.probe()
 
       case Matrix.migrate(file) do
-        :ok -> judged(setup, before, "elsewhere, after #{said}", tables)
+        :ok -> judged(before, "elsewhere, after #{said}", tables)
         {:error, message} -> ["elsewhere, following #{said} fails: #{message}"]
       end
     end
 
-    defp judged(setup, before, at, tables) do
+    defp judged(before, at, tables) do
       counts = Matrix.probe()
 
       doubled =
@@ -186,7 +186,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             now != nil and now > 1,
             do: "#{at}: #{table} still records an #{op} #{now} times"
 
-      Matrix.broken(setup, before, counts, at) ++ doubled
+      Matrix.broken(before, counts, at) ++ doubled
     end
 
     defp paste!(_file, [], _where), do: :ok

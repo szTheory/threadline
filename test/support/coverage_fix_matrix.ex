@@ -19,11 +19,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       * the migrations written along the way have to run on a second database
         built without the hand-made changes, and are held to the same bar there.
 
-    A setup is `%{name, steps, config, expect, unmask_ok}`. `steps` are
-    `{:both, sql}` for what migrations install everywhere and `{:here, sql}` for
-    what was done by hand in one database. `expect: :ready` also requires the
-    rows to lead to a Ready schema. `unmask_ok` names tables that may start
-    storing in clear what another table's capture rules hid.
+    A setup is `%{name, steps, config, expect}`. `steps` are `{:both, sql}` for
+    what migrations install everywhere and `{:here, sql}` for what was done by
+    hand in one database. `expect: :ready` also requires the rows to lead to a
+    Ready schema.
     """
 
     import Phoenix.LiveViewTest, only: [render_component: 2]
@@ -263,7 +262,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, effects, config} ->
           counts = probe()
           rows = rows()
-          broken = broken(setup, run.counts, counts, "here, after the #{table} row")
+          broken = broken(run.counts, counts, "here, after the #{table} row")
 
           idle =
             if rows == run.rows,
@@ -505,7 +504,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           case result do
             :ok ->
               counts = probe()
-              broken = broken(setup, before, counts, "elsewhere, after #{name}")
+              broken = broken(before, counts, "elsewhere, after #{name}")
               {counts, violations ++ broken}
 
             {:error, message} ->
@@ -707,28 +706,28 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp schema_array, do: "ARRAY['#{Enum.join(@schemas, "','")}']"
 
     @doc "Every table of `counts` that breaks the bar against `before`, as sentences."
-    def broken(setup, before, counts, at) do
+    def broken(before, counts, at) do
       for {table, was} <- before,
           now = Map.get(counts, table),
           now != nil,
-          sentence <- judge(setup, table, was, now),
+          sentence <- judge(was, now),
           do: "#{at}: #{table} #{sentence}"
     end
 
     # Records may appear where there were none, and a double may become one.
-    defp judge(setup, table, was, now) do
+    defp judge(was, now) do
       records =
         for op <- @ops, sentence = judged(op, was[op], now[op]), sentence != nil, do: sentence
 
       values =
         for prefix <- ["", "replica "],
-            sentence <- values(setup, table, was, now, prefix),
+            sentence <- values(was, now, prefix),
             do: sentence
 
       records ++ values
     end
 
-    defp values(setup, table, was, now, prefix) do
+    defp values(was, now, prefix) do
       before =
         if was[prefix <> "before_values"] > 0 and now[prefix <> "before_values"] == 0,
           do: ["no longer records #{prefix}before-values"],
@@ -737,7 +736,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       hidden? = was[prefix <> "insert"] > 0 and was[prefix <> "clear"] == 0
 
       clear =
-        if hidden? and now[prefix <> "clear"] > 0 and table not in setup.unmask_ok,
+        if hidden? and now[prefix <> "clear"] > 0,
           do: ["now stores a hidden value in clear (#{prefix}writes)"],
           else: []
 
