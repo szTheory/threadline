@@ -41,9 +41,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           class="tl-filter-disclosure__summary"
           phx-click={if @held?, do: "toggle-disclosure"}
           phx-value-name={if @held?, do: "lookup"}
-        >
-          Look up a record
-        </summary>
+        >Look up a record</summary>
         <.dynamic_tag
           tag_name={if @editable_preview, do: "div", else: "form"}
           id={@id}

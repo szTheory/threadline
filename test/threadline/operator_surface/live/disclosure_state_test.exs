@@ -128,6 +128,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute open?(view, @more)
       end
 
+      # Browser specs match a summary with an anchored expression, which space
+      # around the label defeats.
+      test "each summary holds its label with no space around it", %{conn: conn} do
+        {:ok, _view, html} = live(conn, "/audit/timeline?table=disclosure_rows")
+
+        assert html =~ ">Look up a record</summary>"
+        assert html =~ ">More filters</summary>"
+      end
+
       test "a disclosure name the page does not hold changes nothing", %{conn: conn} do
         view = timeline(conn)
         held = assigns(view).disclosures

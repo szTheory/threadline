@@ -255,9 +255,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 class="tl-filter-disclosure__summary"
                 phx-click={unless @static_preview, do: "toggle-disclosure"}
                 phx-value-name={unless @static_preview, do: "more-filters"}
-              >
-                More filters
-              </summary>
+              >More filters</summary>
               <.advanced_filters filters_raw={@filters_raw} field_prefix={@field_prefix} />
             </details>
             <div class="tl-filter-actions__apply">
