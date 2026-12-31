@@ -114,6 +114,11 @@ function layoutFindings(page: Page): Promise<string[]> {
         }
       }
       for (const preview of document.querySelectorAll(previewRoot)) {
+        // A preview pinned to one theme would be checked twice in that theme.
+        const theme = preview.getAttribute("data-tl-theme");
+        if (theme !== "storybook") {
+          findings.push(`preview ${describe(preview)} is pinned to the ${theme} theme`);
+        }
         const box = preview.getBoundingClientRect();
         const over = preview.scrollWidth - preview.clientWidth;
         if (over > 1) {
@@ -174,6 +179,20 @@ test("the probes report an over-wide element and a console error", async ({ page
   const outside = (await layoutFindings(page)).join("\n");
   expect(outside).toMatch(/preview .* is cut off by /);
   expect(outside).toMatch(/the document is .* wider than the phone/);
+});
+
+test("the theme switch changes a preview and a pinned preview is reported", async ({ page }) => {
+  await openStory(page, "components/actions/button");
+  const preview = page.locator(previewRoot).first();
+  const colors = () => preview.evaluate((root) => `${getComputedStyle(root).color} ${getComputedStyle(root).backgroundColor}`);
+
+  await setTheme(page, "light");
+  const light = await colors();
+  await setTheme(page, "dark");
+  expect(await colors()).not.toBe(light);
+
+  await preview.evaluate((root) => root.setAttribute("data-tl-theme", "dark"));
+  expect((await layoutFindings(page)).join("\n")).toMatch(/preview .* is pinned to the dark theme/);
 });
 
 for (const story of stories) {

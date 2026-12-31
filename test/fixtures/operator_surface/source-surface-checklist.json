@@ -3780,6 +3780,58 @@
     {
       "anchors": [
         {
+          "anchor": "test(`${story} renders and fits a phone`",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook-render.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook-render.00a522914f",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"the probes report an over-wide element and a console error\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook-render.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook-render.02b003aa74",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"the theme switch changes a preview and a pinned preview is reported\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook-render.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook-render.41c892c488",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"the story directory yields stories\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook-render.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook-render.afbc3d8729",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "test(\"distinct toast notifications stack and dismiss independently\"",
           "kind": "state",
           "occurrence": 1,

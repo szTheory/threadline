@@ -1385,6 +1385,26 @@
       "label": "redirects the mount to Timeline with its requested filters"
     },
     {
+      "id": "state.operator-storybook-render.00a522914f",
+      "kind": "state",
+      "label": "test(`${story} renders and fits a phone`"
+    },
+    {
+      "id": "state.operator-storybook-render.02b003aa74",
+      "kind": "state",
+      "label": "the probes report an over-wide element and a console error"
+    },
+    {
+      "id": "state.operator-storybook-render.41c892c488",
+      "kind": "state",
+      "label": "the theme switch changes a preview and a pinned preview is reported"
+    },
+    {
+      "id": "state.operator-storybook-render.afbc3d8729",
+      "kind": "state",
+      "label": "the story directory yields stories"
+    },
+    {
       "id": "state.operator-storybook.12c6b66a43",
       "kind": "state",
       "label": "distinct toast notifications stack and dismiss independently"
