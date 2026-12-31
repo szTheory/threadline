@@ -172,6 +172,9 @@ coverage data. No public function signature, tuple shape or config key changed.
   `=` or changes a value as the row is recorded. No command is offered to
   replace it, which would have stored what the edit hid. The Coverage page's
   overlap sentence now ends "Keep it at one level."
+- The phone **Audit navigation** menu, **Look up a record**, **More filters**,
+  full values and redaction policy rows now stay as you left them when the page
+  refreshes in the background.
 
 ## [2.0.0] - 2026-12-28
 

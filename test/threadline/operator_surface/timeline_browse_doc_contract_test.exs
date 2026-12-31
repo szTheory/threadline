@@ -130,7 +130,9 @@ defmodule Threadline.OperatorSurface.TimelineBrowseDocContractTest do
            |> List.flatten() == ~w(table actor_kind actor_id from to)
 
     assert form_src =~ ~s(class="tl-filter-disclosure tl-timeline-more-filters")
-    assert form_src =~ "open={Helpers.advanced_filter_count(@filters_raw) > 0}"
+    assert form_src =~ "open={@open?}"
+    # The LiveView holds the state. Without it, an active advanced filter opens it.
+    assert live_src =~ "do: Helpers.advanced_filter_count(assigns.filters_raw) > 0"
     assert form_src =~ "<.advanced_filters"
 
     for key <- ~w(table_schema correlation_id) do

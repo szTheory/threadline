@@ -13,6 +13,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.Governance.ExportJob
     alias Threadline.Governance.SavedView
     alias Threadline.OperatorSurface.Live.TimelineLive.Changes
+    alias Threadline.OperatorSurface.Live.TimelineLive.Disclosures
     alias Threadline.OperatorSurface.Live.TimelineLive.Filters
     alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
     alias Threadline.OperatorSurface.Live.TimelineLive.RecordLookup
@@ -71,6 +72,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:shown_count, 0)
         |> assign(:filter_query, "")
         |> assign(:mutation_revision, nil)
+        |> Disclosures.init()
 
       {:ok, socket}
     end
@@ -118,6 +120,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         socket =
           socket
+          |> Disclosures.filters_changed(filters_raw)
           |> assign(:filters_raw, filters_raw)
           |> assign(:filter_query, filter_query)
           |> assign(:search_url, search_url)
@@ -404,8 +407,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         end
 
       if error do
-        {:noreply,
-         assign(socket, :record_lookup, %{table: raw_table, record_id: raw_id, error: error})}
+        lookup = %{table: raw_table, record_id: raw_id, error: error}
+        {:noreply, socket |> assign(:record_lookup, lookup) |> Disclosures.lookup_failed()}
       else
         %{base_path: base_path, filters_raw: filters, filter_query: query} = socket.assigns
         path = Helpers.row_history_path(base_path, table, record_id, filters, query == "from=")
@@ -416,8 +419,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def handle_event("open-row-history", _params, socket) do
       lookup = %{socket.assigns.record_lookup | error: "Choose a table and enter a record id."}
-      {:noreply, assign(socket, :record_lookup, lookup)}
+      {:noreply, socket |> assign(:record_lookup, lookup) |> Disclosures.lookup_failed()}
     end
+
+    def handle_event("toggle-disclosure", params, socket),
+      do: {:noreply, Disclosures.toggle(socket, params)}
 
     def handle_event(
           "request_background_export",
@@ -557,9 +563,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           audited_tables={Helpers.audited_tables(@threadline_coverage)}
           form_error={@form_error}
           timeline_path={@timeline_path}
+          more_filters_open={@disclosures["more-filters"]}
         >
           <:lookup>
-            <RecordLookup.lookup tables={@record_tables} lookup={@record_lookup} />
+            <RecordLookup.lookup
+              tables={@record_tables}
+              lookup={@record_lookup}
+              open={@disclosures["lookup"]}
+            />
           </:lookup>
         </Filters.timeline_command>
 

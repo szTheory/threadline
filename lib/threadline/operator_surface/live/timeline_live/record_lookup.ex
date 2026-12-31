@@ -10,20 +10,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:tables, :list, required: true)
     attr(:lookup, :map, required: true)
     attr(:expanded, :boolean, default: false)
+
+    attr(:open, :boolean,
+      default: nil,
+      doc: "The open state the LiveView holds. Without it, expanded or an error opens it"
+    )
+
     attr(:static_preview, :boolean, default: false)
     attr(:editable_preview, :boolean, default: false)
 
     def lookup(assigns) do
       prefix = if assigns.id == "tl-record-lookup", do: "record-lookup", else: assigns.id
-      assigns = assign(assigns, :field_prefix, prefix)
+
+      open =
+        if is_nil(assigns.open),
+          do: assigns.expanded or not is_nil(assigns.lookup.error),
+          else: assigns.open
+
+      # A preview has no LiveView to tell, so the browser alone opens it.
+      held? = not (assigns.static_preview or assigns.editable_preview)
+      assigns = assign(assigns, field_prefix: prefix, open: open, held?: held?)
 
       ~H"""
       <details
         :if={@tables != []}
         class="tl-filter-disclosure tl-timeline-record-lookup"
-        open={@expanded or not is_nil(@lookup.error)}
+        open={@open}
       >
-        <summary class="tl-filter-disclosure__summary">Look up a record</summary>
+        <summary
+          class="tl-filter-disclosure__summary"
+          phx-click={if @held?, do: "toggle-disclosure"}
+          phx-value-name={if @held?, do: "lookup"}
+        >
+          Look up a record
+        </summary>
         <.dynamic_tag
           tag_name={if @editable_preview, do: "div", else: "form"}
           id={@id}

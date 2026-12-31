@@ -220,6 +220,11 @@
       "label": "filters patch={@timeline_path} inert={@static_preview} class=\"tl-button tl-butto"
     },
     {
+      "id": "control.filters.8bc0b3af22",
+      "kind": "control",
+      "label": "filters phx-click={unless @static_preview, do: \"toggle-disclosure\"}"
+    },
+    {
       "id": "control.filters.ca61ed9351",
       "kind": "control",
       "label": "filters phx-click={unless @static_preview, do: JS.push_focus() |> UI.Overlay.sho"
@@ -490,6 +495,11 @@
       "label": "retention-history phx-disable-with=\"Generating preview…\""
     },
     {
+      "id": "control.policy-redaction-live.1d61297bf9",
+      "kind": "control",
+      "label": "policy-redaction-live phx-click={unless @static_preview, do: \"toggle-policy-row\""
+    },
+    {
       "id": "control.policy-redaction-live.64050721f5",
       "kind": "control",
       "label": "policy-redaction-live navigate={timeline_table_path(@base_path, row.table_name, "
@@ -513,6 +523,11 @@
       "id": "control.policy-redaction.navigate.7a66b5c7b9",
       "kind": "control",
       "label": "policy-redaction navigate={policy_path(@base_path, \"public\")} inert={@static_preview} class=\"tl-button tl-button--secondary\">"
+    },
+    {
+      "id": "control.record-lookup.6e6eb695cd",
+      "kind": "control",
+      "label": "record-lookup phx-click={if @held?, do: \"toggle-disclosure\"}"
     },
     {
       "id": "control.record-lookup.77ce60bf94",

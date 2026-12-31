@@ -549,6 +549,19 @@
     {
       "anchors": [
         {
+          "anchor": "phx-click={unless @static_preview, do: \"toggle-disclosure\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.filters.8bc0b3af22",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "phx-click={unless @static_preview, do: JS.push_focus() |> UI.Overlay.show_drawer(\"timeline-filters-drawer\")}",
           "kind": "control",
           "occurrence": 1,
@@ -1237,6 +1250,19 @@
     {
       "anchors": [
         {
+          "anchor": "phx-click={unless @static_preview, do: \"toggle-policy-row\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/policy_redaction_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.policy-redaction-live.1d61297bf9",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "navigate={timeline_table_path(@base_path, row.table_name, row.table_schema)} inert={@static_preview}>",
           "kind": "control",
           "occurrence": 1,
@@ -1297,6 +1323,19 @@
       ],
       "exclusion": "",
       "id": "control.policy-redaction.navigate.7a66b5c7b9",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={if @held?, do: \"toggle-disclosure\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/timeline_live/record_lookup.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.record-lookup.6e6eb695cd",
       "kind": "control"
     },
     {
