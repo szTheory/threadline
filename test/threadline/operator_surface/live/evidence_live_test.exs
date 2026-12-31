@@ -672,13 +672,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> :binary.matches(needle)
       |> length()
     end
-
-    defp byte_index(html, needle) do
-      case :binary.match(html, needle) do
-        {index, _length} -> index
-        :nomatch -> flunk("expected #{inspect(needle)} in rendered HTML")
-      end
-    end
   end
 
   defmodule Threadline.OperatorSurface.EvidenceUnavailableLiveTest do

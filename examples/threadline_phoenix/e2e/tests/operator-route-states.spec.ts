@@ -1986,8 +1986,8 @@ test("Phase251 Coverage availability boundaries", async ({ page, browser }) => {
     await login(support, "support@acme.example.com");
     await support.goto("/audit/coverage?schema=public");
     await expect(support.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-    await expect(support.getByRole("heading", { name: "Coverage unavailable", exact: true })).toBeVisible();
-    await expect(support.locator("#tl-main")).toContainText("This is not a permissions issue.");
+    await expect(support.getByRole("heading", { name: "Coverage isn’t turned on", exact: true })).toBeVisible();
+    await expect(support.locator("#tl-main")).toContainText("Your app hasn’t enabled Coverage.");
     await expect(support.getByTestId("coverage-table")).toHaveCount(0);
     await expect(support.locator("#coverage-schema")).toHaveCount(0);
     const anonymous = await anonymousContext.newPage();
