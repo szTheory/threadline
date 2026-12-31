@@ -3,11 +3,14 @@ defmodule Threadline.Policy.RedactionPresenter do
 
   alias Ecto.Adapters.SQL
   alias Threadline.Capture.{RedactionPolicy, TriggerCaptureConfig}
+  alias Threadline.Health.{FindingFix, TriggerFindings}
   alias Threadline.StorageSchema
 
   @group_order [:drift_detected, :could_not_introspect, :config_matches_deployed]
   @match_hint "Configured redaction matches deployed trigger redaction."
-  @drift_hint "Configured redaction does not match deployed trigger SQL. Rerun `mix threadline.gen.triggers` and apply the migration."
+  @drift_lead "Configured redaction does not match deployed trigger SQL."
+  @drift_hint "#{@drift_lead} Rerun `mix threadline.gen.triggers` and apply the migration."
+  @introspect_lead "Could not inspect deployed trigger SQL. Do not assume capture is aligned."
   @introspect_hint "Could not inspect deployed trigger SQL. Rerun `mix threadline.gen.triggers`; do not assume capture is aligned."
   @missing_trigger_warning "No deployed Threadline trigger found for configured table."
 
@@ -24,7 +27,9 @@ defmodule Threadline.Policy.RedactionPresenter do
     repo = Keyword.fetch!(opts, :repo)
     schema = Keyword.get(opts, :schema, "public")
 
-    build_report(TriggerCaptureConfig.load(), fetch_deployed(repo, schema), schema: schema)
+    TriggerCaptureConfig.load()
+    |> build_report(fetch_deployed(repo, schema), schema: schema)
+    |> check_rerun_advice(repo)
   end
 
   @doc """
@@ -57,11 +62,6 @@ defmodule Threadline.Policy.RedactionPresenter do
       |> Enum.map(&build_row(&1, configured, deployed_by_table))
       |> Enum.sort_by(fn row -> {section_rank(row.status), row.table} end)
 
-    grouped =
-      Enum.map(@group_order, fn status ->
-        {status, Enum.filter(tables, &(&1.status == status))}
-      end)
-
     %{
       summary: %{
         drift_detected: Enum.count(tables, &(&1.status == :drift_detected)),
@@ -69,10 +69,54 @@ defmodule Threadline.Policy.RedactionPresenter do
         config_matches_deployed: Enum.count(tables, &(&1.status == :config_matches_deployed))
       },
       tables: tables,
-      grouped: grouped,
+      grouped: group(tables),
       schema: schema
     }
   end
+
+  defp group(tables) do
+    Enum.map(@group_order, fn status ->
+      {status, Enum.filter(tables, &(&1.status == status))}
+    end)
+  end
+
+  # A row that does not match says to rerun the generator. It first asks what
+  # the Coverage row and the finding messages ask, so that following the hint
+  # stores nothing capture hides now, and records no table less or twice.
+  defp check_rerun_advice(report, repo) do
+    case for(row <- report.tables, row.status != :config_matches_deployed, do: key(row)) do
+      [] ->
+        report
+
+      asked ->
+        context = TriggerFindings.decision_context(repo, asked)
+        tables = Enum.map(report.tables, &advise(&1, context))
+
+        %{report | tables: tables, grouped: group(tables)}
+    end
+  end
+
+  defp key(row), do: {row.table_schema, row.table_name}
+
+  defp advise(%{status: :config_matches_deployed} = row, _context), do: row
+
+  defp advise(row, context) do
+    key = key(row)
+
+    # A configured table the database doesn't have has nothing to ask about.
+    with %{^key => %{columns: [_ | _]}} <- context.needs,
+         {_kind, _text} = advice <- FindingFix.rerun_advice(context, key) do
+      %{row | hint: advised(row, advice)}
+    else
+      _plain -> row
+    end
+  end
+
+  defp advised(row, {:also, reminder}), do: "#{row.hint} #{reminder}"
+  defp advised(row, {:instead, fix}), do: "#{lead(row.status)} #{fix}"
+
+  defp lead(:drift_detected), do: @drift_lead
+  defp lead(:could_not_introspect), do: @introspect_lead
 
   defp fetch_deployed(repo, schema) do
     sql = """

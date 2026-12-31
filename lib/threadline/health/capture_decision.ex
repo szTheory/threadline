@@ -36,11 +36,14 @@ defmodule Threadline.Health.CaptureDecision do
         }
 
   @doc false
-  # `shared` lists the tables of each shared capture function, and `doubled` the
-  # partitions whose own capture runs beside their parent's.
-  @spec context(module(), CaptureSetup.t(), [[CaptureSetup.key()]], MapSet.t()) :: context()
-  def context(repo, setup, shared, doubled) do
-    tables = Map.keys(setup.declared)
+  # `shared` lists the tables of each shared capture function, `doubled` the
+  # partitions whose own capture runs beside their parent's, and `asked` the
+  # tables to answer for that may have no trigger.
+  @spec context(module(), CaptureSetup.t(), [[CaptureSetup.key()]], MapSet.t(), [
+          CaptureSetup.key()
+        ]) :: context()
+  def context(repo, setup, shared, doubled, asked \\ []) do
+    tables = Enum.uniq(Map.keys(setup.declared) ++ asked)
 
     facts =
       for schema <- tables |> Enum.map(&elem(&1, 0)) |> Enum.uniq(),

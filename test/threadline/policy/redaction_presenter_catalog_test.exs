@@ -178,6 +178,16 @@ defmodule Threadline.Policy.RedactionRerunHintTest do
     assert hint("orders") == @plain
   end
 
+  test "a plain rerun of a table recording before-values carries the row's reminder" do
+    per_table!("orders", store_changed_from: true)
+    configure(%{@table => [mask: ["note"], store_changed_from: true]})
+
+    assert hint("orders") ==
+             @plain <>
+               " Add --except-columns to the command if you used it before, so the same " <>
+               "columns stay out of before-values."
+  end
+
   test "a second trigger's removal comes with the command" do
     query!(TriggerSQL.create_trigger(@table))
     hand_trigger!("audit_copy", "orders", global())
@@ -186,7 +196,7 @@ defmodule Threadline.Policy.RedactionRerunHintTest do
     assert hint("orders") =~
              "#{@drift} Fix: mix threadline.gen.triggers --tables #{@table}, add "
 
-    assert hint("orders") =~ ~s|DROP TRIGGER "audit_copy"|
+    assert hint("orders") =~ ~s|DROP TRIGGER IF EXISTS "audit_copy"|
   end
 
   test "capture that runs during replication keeps running after the command" do
@@ -196,6 +206,25 @@ defmodule Threadline.Policy.RedactionRerunHintTest do
 
     assert hint("orders") =~ "ENABLE ALWAYS TRIGGER"
     assert hint("orders") =~ " to the end of def up in the migration it writes"
+  end
+
+  test "a partition with its own capture is not to be generated again" do
+    query!(
+      "CREATE TABLE #{@schema}.events (id bigint NOT NULL, region text NOT NULL, note text, " <>
+        "PRIMARY KEY (id, region)) PARTITION BY LIST (region)"
+    )
+
+    query!(
+      "CREATE TABLE #{@schema}.events_eu PARTITION OF #{@schema}.events FOR VALUES IN ('eu')"
+    )
+
+    query!(TriggerSQL.create_trigger("#{@schema}.events"))
+    query!(TriggerSQL.create_trigger("#{@schema}.events_eu"))
+
+    assert hint("events_eu") ==
+             "Could not inspect deployed trigger SQL. Do not assume capture is aligned. " <>
+               "This partition has its own capture on top of its parent's, so do not " <>
+               "generate capture for it again. Its Coverage row says how to fix it."
   end
 
   test "a configured table the database doesn't have keeps the plain hint" do

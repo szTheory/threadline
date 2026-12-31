@@ -155,6 +155,10 @@ coverage data. No public function signature, tuple shape or config key changed.
   fix. Where a table uses another table's function and its own
   `:trigger_capture` entry doesn't list a hidden column, no command is shown
   until it does.
+- The redaction policy page and `mix threadline.policy.show` no longer say to
+  rerun `mix threadline.gen.triggers` where that would store a hidden column,
+  stop recording before-values or replica writes, or record a change twice.
+  The hint says what the Coverage row says instead.
 
 ## [2.0.0] - 2026-12-28
 

@@ -500,6 +500,8 @@ The page groups tables into three operator-safe states:
 - **Could not inspect** — Threadline could not safely parse the deployed trigger SQL. Treat this as unresolved drift; rerun `mix threadline.gen.triggers` and do not assume capture is aligned.
 - **Config matches deployed** — configured redaction matches deployed trigger redaction.
 
+A row advises a plain rerun only where its Coverage row would offer it. Where a rerun would store a column capture hides today, record a table less or twice, or replace a capture function edited by hand, the row says what to do instead.
+
 Tables are shown alphabetically within each section. Expanding a row shows the exact configured and deployed `exclude`, `mask`, and `mask placeholder` facts for that table.
 
 ### No sample values

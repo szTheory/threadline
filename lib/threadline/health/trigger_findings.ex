@@ -53,21 +53,10 @@ defmodule Threadline.Health.TriggerFindings do
     keys = TriggerCatalog.primary_keys(repo)
     columns = TriggerCatalog.live_columns(repo)
     shared_groups = shared_groups(repo)
-
-    partitions =
-      repo
-      |> TriggerCatalog.partition_triggers()
-      |> reject_storage_own_tables()
-      |> Enum.group_by(&{&1.schema, &1.table})
+    partitions = partitions(repo)
 
     # What the messages read to offer a command only where the row would.
-    context =
-      CaptureDecision.context(
-        repo,
-        TriggerCatalog.capture_setup(repo),
-        Enum.map(shared_groups, & &1.tables),
-        doubled(partitions)
-      )
+    context = context(repo, shared_groups, partitions, [])
 
     # A partition that carries a copy of a trigger from above needs none of its
     # own, so its declared triggers are extras. The duplicate finding is what
@@ -96,6 +85,30 @@ defmodule Threadline.Health.TriggerFindings do
     names = Enum.group_by(triggers, &{&1.schema, &1.table}, & &1.trigger)
 
     {findings, all_findings, by_ancestor(below), declared_below(partitions), names}
+  end
+
+  @doc false
+  # What the messages read, for a surface that advises a command without running
+  # the findings. `asked` are its tables, which may have no trigger.
+  @spec decision_context(module(), [CaptureSetup.key()]) :: CaptureDecision.context()
+  def decision_context(repo, asked),
+    do: context(repo, shared_groups(repo), partitions(repo), asked)
+
+  defp context(repo, shared_groups, partitions, asked) do
+    CaptureDecision.context(
+      repo,
+      TriggerCatalog.capture_setup(repo),
+      Enum.map(shared_groups, & &1.tables),
+      doubled(partitions),
+      asked
+    )
+  end
+
+  defp partitions(repo) do
+    repo
+    |> TriggerCatalog.partition_triggers()
+    |> reject_storage_own_tables()
+    |> Enum.group_by(&{&1.schema, &1.table})
   end
 
   defp inherits?(partitions, %{schema: schema, table: table}),

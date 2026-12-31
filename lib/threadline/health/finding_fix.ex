@@ -11,6 +11,11 @@ defmodule Threadline.Health.FindingFix do
   @by_hand_trigger "by hand. This trigger was added by hand and calls another function, " <>
                      "so removing it could lose what it records."
 
+  # The row of a partition with its own capture offers no command; its finding
+  # says how to take that capture off.
+  @doubled_row "This partition has its own capture on top of its parent's, so do not " <>
+                 "generate capture for it again. Its Coverage row says how to fix it."
+
   @doc false
   # "Fix: " before a sentence that does not already begin that way.
   @spec labelled(String.t()) :: String.t()
@@ -48,6 +53,64 @@ defmodule Threadline.Health.FindingFix do
 
     by_hand(context, row) == nil and is_binary(FixCommand.command(tables)) and
       CaptureDecision.withheld(context, row, tables) == []
+  end
+
+  @doc false
+  # What a surface that advises rerunning `gen.triggers` for `row` has to say.
+  # `{:instead, fix}` where the plain rerun is not the fix its Coverage row
+  # offers, in the words a finding message uses; `{:also, reminder}` where it is
+  # and the row says more under the command; nil where there is nothing to add.
+  @spec rerun_advice(CaptureDecision.context(), CaptureSetup.key()) ::
+          {:instead, String.t()} | {:also, String.t()} | nil
+  def rerun_advice(context, row) do
+    parent = CaptureDecision.parent_to_cover(context, row)
+    by_hand = by_hand(context, row)
+
+    cond do
+      parent ->
+        cover = CaptureDecision.as_text([CaptureDecision.cover_partition(parent)])
+        {:instead, labelled(cover)}
+
+      by_hand ->
+        {:instead, labelled(by_hand)}
+
+      row in context.doubled ->
+        {:instead, @doubled_row}
+
+      fix = beyond_plain(context, row) ->
+        {:instead, labelled(fix)}
+
+      true ->
+        case CaptureDecision.repeat(context, row) do
+          [] -> nil
+          repeat -> {:also, CaptureDecision.as_text(repeat)}
+        end
+    end
+  end
+
+  # Holds apply whatever the names are. A name no command can carry is otherwise
+  # left to the generator, which refuses it.
+  defp beyond_plain(context, row) do
+    tables = CaptureDecision.command_tables(context, row)
+
+    case CaptureDecision.withheld(context, row, tables) do
+      [] -> more_than_plain(context, row, tables, FixCommand.command([row]))
+      sentences -> CaptureDecision.as_text(sentences)
+    end
+  end
+
+  defp more_than_plain(_context, _row, _tables, {:error, _reason}), do: nil
+
+  defp more_than_plain(context, row, tables, plain) do
+    fix =
+      command_fix(context, row, tables,
+        add: CaptureDecision.cover(context, tables),
+        in_words:
+          "regenerate capture for this table and those that share its function, " <>
+            "then mix ecto.migrate."
+      )
+
+    if fix != with_reminder(context, row, migration(plain, [], [])), do: fix
   end
 
   @doc false
@@ -90,6 +153,10 @@ defmodule Threadline.Health.FindingFix do
         do: run,
         else: CaptureDecision.as_text(first) <> " After that, run " <> run
 
+    with_reminder(context, row, step)
+  end
+
+  defp with_reminder(context, row, step) do
     case CaptureDecision.repeat(context, row) do
       [] -> step
       repeat -> step <> " " <> CaptureDecision.as_text(repeat)
