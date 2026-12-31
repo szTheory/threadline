@@ -48,6 +48,13 @@ coverage data. No public function signature, tuple shape or config key changed.
   finding behind that row as gated and names its table, even in another schema.
   Run `mix threadline.health.coverage` to see why, with `--schema=NAME` outside
   `public`.
+- **A trigger that records only some changes now needs a fix.** A table whose
+  only Threadline-named trigger skips inserts, updates or deletes, runs only
+  when listed columns change, has a `WHEN` condition or runs once per statement
+  no longer reads Covered or Ready, and fails
+  `mix threadline.verify_coverage` when listed. `mix threadline.gen.triggers`
+  writes no such trigger in any release, so it was made or altered by hand.
+  Its row or finding says whether a command is safe or you replace it yourself.
 - **A partition with its own capture trigger records every write twice.** This
   happens when capture was generated for a partitioned table and also for one of
   its partitions, or when an audited table was attached as a partition. It now
@@ -77,14 +84,23 @@ coverage data. No public function signature, tuple shape or config key changed.
 - The `:pk_drift`, `:legacy_trigger_no_pk_args` and `:shared_capture_function`
   messages no longer lead to double recording when a trigger was added by hand:
   they add the `DROP TRIGGER` to the same migration, or say to fix it by hand.
+- `:capture_trigger_incomplete` is a new error finding, with the operations the
+  trigger covers in `details.operations`.
+- Where capture runs during replication (`ENABLE ALWAYS` or `ENABLE REPLICA`),
+  a fix keeps it running: the command's migration runs
+  `ENABLE ALWAYS TRIGGER` after it, and a trigger is turned on with
+  `ENABLE ALWAYS` where plain `ENABLE` would stop it.
+- A command is not shown when regenerating would store a column that capture
+  hides today, or replace a capture function edited by hand.
 - A warning now shows on its Covered row and in the summary, and does not block
   Ready.
 - `details.statements` is new on `:capture_trigger_disabled`,
   `:duplicate_capture_trigger` and unindexed-override `:pk_drift` findings,
   including in `mix threadline.health.coverage --json`. A duplicate without
-  Threadline's own trigger has none, and an unindexed override that leaves out a
-  partition key has `details.partition_key_missing` instead. Finding messages
-  use `DROP TRIGGER IF EXISTS`.
+  Threadline's own trigger has none, nor does one whose triggers are not proven
+  safe to remove (its message says to fix it by hand), and an unindexed
+  override that leaves out a partition key has `details.partition_key_missing`
+  instead. Finding messages use `DROP TRIGGER IF EXISTS`.
 - Commands now appear for mixed-case table names, and no longer for names
   `mix threadline.gen.triggers` would refuse or a shell would misread. A finding
   message for such a name describes the step in words.

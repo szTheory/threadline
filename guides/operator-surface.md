@@ -416,10 +416,11 @@ Capture on a partitioned table covers every partition, and a second trigger on a
 A fix never removes capture that nothing replaces:
 
 - Migration code runs in every environment, so each statement checks the database first. It removes a trigger only where the trigger that stays fires after every insert, update and delete, with no column list or condition, and turns one on only where it exists.
+- Capture that runs during replication (`ENABLE ALWAYS` or `ENABLE REPLICA`) keeps running. The command creates its trigger for ordinary sessions, so the row adds `ENABLE ALWAYS TRIGGER` to the same migration.
 - Where `mix threadline.gen.triggers` refuses a table name, the row offers no removal that would stop recording. It says to keep the current capture, or to choose which trigger stays in your own migration.
 - Rolling back a numbered migration drops the new trigger and does not restore removed ones.
 
-The command reads capture options from `:trigger_capture`. A table that records before-values needs `store_changed_from: true` there before its command is shown. If you used `--except-columns`, add it to the command again. A `primary_key:` entry with no unique index gives the index statements; on a partitioned table the entry has to include the partition key.
+The command reads capture options from `:trigger_capture`. A table that records before-values needs `store_changed_from: true` there before its command is shown, and a column that capture hides today needs to stay in `mask:` or `exclude:`. If you used `--except-columns`, add it to the command again. A `primary_key:` entry with no unique index gives the index statements; on a partitioned table the entry has to include the partition key.
 
 #### Rows you fix by hand
 
@@ -428,11 +429,12 @@ A row offers no fix when one built from the database could record a table less, 
 - Threadline's trigger was edited: it doesn't fire after every insert, update and delete, has a column list or a `WHEN` condition, or calls a function that isn't Threadline's.
 - Removing another trigger could lose something, because it calls a function other than `threadline_capture_changes()` and the one the kept trigger calls. Such a function may record before-values.
 - A partitioned table that Threadline already records has a second trigger of its own.
+- A partitioned table is partitioned by an expression and has no key, so no migration can give it one.
 - Triggers are on more than one level of a partition tree. Two cases still have a fix: a switched-off partition copy with no other trigger on the partition, and a partition's own triggers beside the parent's trigger that Threadline created. A table whose partitions have their own triggers waits until those are removed, unless it has no trigger of its own and the command can replace theirs.
 - Tables share a capture function, and one of them has a trigger the command wouldn't replace, or is a partition or has triggers on its partitions.
 - A trigger on another table calls the function the command would write.
 
-No command is shown, and the row says what to change first, when the migration would stop or record less: a `mask:` or `exclude:` entry names a missing column or a key column, a key column has a type Threadline doesn't support, or before-values aren't in config.
+No command is shown, and the row says what to change first, when the migration would stop or record less: a `mask:` or `exclude:` entry names a missing column or a key column, a key column has a type Threadline doesn't support, before-values aren't in config, or the current capture hides a column that config no longer lists. A capture function edited by hand is never replaced.
 
 To fix a table by hand, write a migration that leaves it with one trigger that fires after every insert, update and delete, and run it in every environment.
 
