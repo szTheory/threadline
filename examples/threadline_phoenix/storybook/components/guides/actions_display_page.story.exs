@@ -33,6 +33,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
     - [Reference](/dev/storybook/components/display/ref)
     - [Key Value](/dev/storybook/components/display/kv)
     - [Code Block](/dev/storybook/components/display/code_block)
+    - [Icon](/dev/storybook/components/display/icon)
 
     ### Page
 
@@ -69,6 +70,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
         <li><a href="/dev/storybook/components/display/full_value">Full Value</a></li>
         <li><a href="/dev/storybook/components/display/kv">Key Value</a></li>
         <li><a href="/dev/storybook/components/display/code_block">Code Block</a></li>
+        <li><a href="/dev/storybook/components/display/icon">Icon</a></li>
         <li><a href="/dev/storybook/components/page/page_header">Page Header</a></li>
       <li><a href="/dev/storybook/components/page/active_filters">Active Filters</a></li>
       <li><a href="/dev/storybook/components/page/breadcrumbs">Breadcrumbs</a></li>

@@ -30,7 +30,7 @@ Stories and tests only. No new public API, route, config key, dependency or oper
   1. `<name>.story.exs`: `def doc, do: nil`, `source_doc/0` naming its fixtures, `def function` pointing at the production component, `theme_mode="storybook"` on every preview, a non-empty description and no `note` on every variation, `id_prefix` or ids that stay unique on the page.
   2. Entry in the folder's `_.index.exs`, appended after the existing ones.
   3. `sourceRefs` entry under `resource.storybook` in `e2e/support/operator-journey-inventory.json` (`catalog-path-...` id, `defmodule` line as locator).
-  4. A guide link: display and page stories in `components/guides/actions_display_page`, forms in `components/guides/forms`; update the link counts in `operator-storybook.spec.ts`. Data stories need none.
+  4. A guide link: display and page stories in `components/guides/actions_display_page`, forms in `components/guides/forms`; update the link counts in `operator-storybook.spec.ts`. Data stories need none. (Found in 274-01: the actions/display/page guide lists its links twice, in `source_doc/0` and in `render/1`, and the spec counts them in two places, the reported-story case and the "Phase261 focused component guide" test.)
   5. Delete its `pending(274` lines.
   6. Its rows in the states test.
 - **D-08: Changing an existing story** also means appending the new variation ids, in order, to the ExUnit list in `storybook_stories_test.exs` and, where the story is in `phase260FocusedStories`, to `operator-storybook.spec.ts`.

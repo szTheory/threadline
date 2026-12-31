@@ -42,7 +42,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
 
   defp primitives do
     [
-      pending(274, Components.Icon, :icon),
       pending(274, Components.Logo, :compact),
       pending(274, Components.SurfaceHeader, :surface_header),
       pending(274, Components.UnsupportedView, :unsupported_view),
