@@ -5,18 +5,18 @@ milestone_name: Full operator coverage
 current_phase: 273
 current_phase_name: Consistent Rules and a Test for Missing Stories
 current_plan: 9
-status: executing
-stopped_at: Completed 273-08-PLAN.md
-last_updated: "2026-12-31T14:15:04.405Z"
+status: verifying
+stopped_at: Completed 273-09-PLAN.md
+last_updated: "2026-12-31T20:58:57.564Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 273 plan 08 complete
-state_head: db6125f8d87a376fca74eb5a3ac783b3f361244c
+last_activity_desc: Phase 273 plan 09 complete
+state_head: 17df7a3a1824bc5ae88635689da3450370437c94
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 16
-  completed_plans: 15
-  percent: 41
+  completed_plans: 16
+  percent: 43
 closeout_type: override_closeout
 ---
 
@@ -34,10 +34,10 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 Phase: 273 of 277 (Consistent Rules and a Test for Missing Stories)
 Current Plan: 9
 Total Plans in Phase: 9
-Status: Executing Phase 273
-Last activity: 2026-12-31 — Completed 273-08 (a test that fails when something ships without a story; 30, 18 and 3 gaps listed for Phases 274-276)
+Status: Phase complete — ready for verification
+Last activity: 2026-12-31 — Completed 273-09 (opened disclosures stay open; full local gate passed on 17df7a3a1; hosted CI not run, branch not pushed)
 
-Progress: [████░░░░░░] 41%
+Progress: [████░░░░░░] 43%
 
 
 ## Performance Metrics
@@ -69,6 +69,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 273 P06 | 69min | 2 tasks | 24 files |
 | Phase 273 P07 | 80min | 3 tasks | 26 files |
 | Phase 273 P08 | 12min | 2 tasks | 3 files |
+| Phase 273 P09 | 403min | 3 tasks | 43 files |
 
 ## Accumulated Context
 
@@ -122,6 +123,8 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 273]: Demo seeds no queued or running cleanup: D-06 rename would disable starting a cleanup in the demo (maintainer to confirm)
 - [Phase 273]: Saved-result title is 24px at every width, from --tl-font-size-subtitle
 - [Phase 273]: Missing-story test: a pattern or area counts only from components, groups or sections stories; area variants close in 275; pending screens are mapped to expected folders
+- [Phase 273]: Plan 09: a server-held disclosure sends its toggle from the details element and the summary only asks it to, because LiveView drops a click on an element awaiting its reply while the browser toggles it anyway
+- [Phase 273]: Plan 09: browser specs wait for the join after every page load that goes on to click or press, because the join patch can undo what was done before it
 
 ### Pending Todos
 
@@ -170,9 +173,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-31T14:15:04.029Z
+Last session: 2026-12-31T20:58:57.134Z
 
-Stopped at: Completed 273-08-PLAN.md
+Stopped at: Completed 273-09-PLAN.md
 
 Resume file: None
 

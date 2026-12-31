@@ -19,7 +19,7 @@
 ### Leftover sweep
 
 - [x] **SWP-01**: The UI review checklist and DESIGN-SYSTEM.md give one non-contradicting rule for screen states and for preview controls.
-- [ ] **SWP-02**: Operator-visible copy and stories follow GLOSSARY.md (no "Evidence" where "Results" is meant).
+- [x] **SWP-02**: Operator-visible copy and stories follow GLOSSARY.md (no "Evidence" where "Results" is meant).
 - [x] **SWP-03**: Fixtures and demo data show only statuses the library can write, and each scenario's data is coherent.
 - [x] **SWP-04**: The saved-result identifier title is sized at 24px on the token scale.
 
@@ -68,7 +68,7 @@
 | COV-07 | Phase 271 | Complete |
 | COV-08 | Phase 271 | Complete |
 | SWP-01 | Phase 273 | Complete |
-| SWP-02 | Phase 273 | Pending |
+| SWP-02 | Phase 273 | Complete |
 | SWP-03 | Phase 273 | Complete |
 | SWP-04 | Phase 273 | Complete |
 | CAT-01 | Phase 273 | Complete |

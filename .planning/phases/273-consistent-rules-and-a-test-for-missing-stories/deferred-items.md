@@ -60,6 +60,48 @@
   **Why not fixed in 273-07:** D-08 sets field rules for cleanups. A fixed expiry date on a fixture would read as expired once it passed.
 
 - Some example-app browser tests fail without any change from this phase
-  status: open
+  status: resolved
+  **Resolved in 273-09:** all four fail on a copy of `origin/main` too. Three were test races: a click before the view joined (fixed in `a8e65d8d1`, 48 of 48 repeats pass). The export and retention journey was a product defect: the join patch closed a phone menu opened before it (fixed in `69a97b223`; the unchanged test then passed on both projects).
   **What:** measured on a copy of `8bdcc5a16` as well as after 273-07, four repeats on each browser project. `ticket_replies row history shows redacted capture`, `admin investigation and governance surfaces` and the mobile `captures accessibility-tree evidence` fail in some repeats, at similar rates before and after; the screens are clicked before LiveView connects. `keeps export and retention journeys readable across themes, widths, and a live reconnect` failed on both trees, both projects, at the theme button, so its cleanup steps do not run.
   **Why not fixed in 273-07:** none of the four is in this plan's files or caused by it. They matter to any run of the whole browser lane.
+
+- A disclosure the server holds can still be closed if it is opened before the view joins
+  status: open
+  **What:** Look up a record, More filters and the Redaction rows report their open state by `phx-click`. A click made before the join is not sent, so the join patch closes the element again. The phone menu and full values do not have this window.
+  **Why not fixed in 273-09:** D-16 chose server-held state for these three, and `JS.ignore_attributes` is not available on LiveView 1.0.
+
+- The Redaction drift hint shows literal backticks on the page
+  status: open
+  **What:** `/audit/policy/redaction` prints the backticks around `mix threadline.gen.triggers`. It is on `origin/main` too.
+  **Why not fixed in 273-09:** the hint is shared with `mix threadline.policy.show`, so splitting the command out is its own change.
+
+- Exports opened from Results shows two cards that say the same thing
+  status: open
+  **What:** "Results filters ready" and "Results filters" sit one above the other, and the search field label touches the second card. Both cards are on `origin/main` too; this phase changed only their words. The checklist gate "every element serves the job" would reject the first one.
+  **Why not fixed in 273-09:** tests assert both cards and Timeline uses the same pair, so it belongs with the screen review in Phase 276.
+
+- A saved result with no reference is titled with its status, repeating the chip
+  status: open
+  **What:** on `/audit/evidence` a record reads "Completed" as a chip and again as its monospace title. The fallback is on `origin/main` too.
+  **Why not fixed in 273-09:** choosing what titles such a record is a screen decision (Phase 276).
+
+- The drawer clipboard Storybook test failed once on the mobile project
+  status: open
+  **What:** `drawer preview keeps clipboard feedback compact at the bottom right` read a 169px inset in one full Storybook run, then passed three of three alone on each project. It failed once again in a full gate (mobile) and passed on retry. It is the intermittent clipboard test 273-09's plan names as known.
+  **Why not fixed in 273-09:** not reproduced.
+
+- The cleanup confirmation focus test failed once under the full browser lane
+  status: open
+  **What:** `Retention confirmation focus and cancel preserve state` (desktop) found focus outside the dialog after a Tab, then passed on retry.
+  **Why not fixed in 273-09:** not reproduced in 50 repeats on its own, so there is no cause to fix yet. This phase changes nothing on that screen but the shared header.
+
+
+- The Coverage fix row can close if it is pressed twice before the reply
+  status: open
+  **What:** `toggle-fix` on `/audit/coverage` has the shape this plan fixed elsewhere: the server holds the open state and the summary sends the event, so LiveView drops a second press made before the reply. It is on `origin/main` too.
+  **Why not fixed in 273-09:** this plan did not change that row. `DisclosureEvents` is the fix to reuse.
+
+- Something done on a page before its view joins can be undone by the join
+  status: open
+  **What:** a copy made then loses its toast, and a toast closed then comes back. Both reproduce on `origin/main` with the join held. The window is the time between first paint and the join. A server patch within a toast's four seconds may remove it too; only the join was observed.
+  **Why not fixed in 273-09:** this plan covers disclosures. The browser specs now wait for the join.
