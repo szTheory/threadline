@@ -204,6 +204,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    @doc false
+    # The chip's words for one schema's result, as one string.
+    def result_text(coverage, error, schema) do
+      case coverage_state(coverage, error, schema) do
+        :not_inspected -> coverage_result(:not_inspected, coverage)
+        state -> schema <> coverage_result(state, coverage)
+      end
+    end
+
     # The text after the schema name. The name is its own element so that only
     # it can be truncated.
     defp coverage_result(:not_inspected, _coverage), do: "Coverage not inspected"

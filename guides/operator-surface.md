@@ -357,10 +357,10 @@ Each table in the selected schema has one state:
 
 | State | What it means | Row action |
 |-------|---------------|------------|
-| **Needs a fix** | A finding says changes are not recorded correctly: the trigger is disabled or fires only for replica sessions, records the wrong key, is duplicated, or shares its capture function with another table. A partition of such a table needs a fix too, and so does a partitioned table when one of its partitions has the trigger switched off or records each write twice. | None. Run `mix threadline.health.coverage` to see why. |
-| **Not covered** | The table has no Threadline trigger. | **Add capture** |
+| **Needs a fix** | A finding says changes are not recorded correctly: the trigger is disabled or fires only for replica sessions, records the wrong key, is duplicated, or shares its capture function with another table. A partition of such a table needs a fix too, and so does a partitioned table when one of its partitions has the trigger switched off or records each write twice. | The cause and its fix, or the table to fix instead |
+| **Not covered** | The table has no Threadline trigger. | **Add capture**, or the partitioned table to add it to |
 | **Expected gap** | You chose not to record this table. It does not block Ready. | None |
-| **Covered** | An enabled trigger and no error finding. | **View activity** |
+| **Covered** | An enabled trigger and no error finding. A **Warning** says something could not be checked. | **View activity**, and an optional fix for a warning |
 
 An error finding wins over every other state, including Expected gap. Warnings never change a state. Threadline's own tables in the storage schema are not listed.
 
@@ -382,9 +382,11 @@ Use the native **Schema** select on `/audit/coverage` to switch schemas. The sel
 
 Any existing non-system schema opens, including mixed-case, dotted and hyphenated names. The name is matched exactly and passed to PostgreSQL as a query parameter. The storage schema is not offered when it holds only Threadline's tables. An unknown name renders a schema-not-found message, keeps the picker usable, and offers **Use public schema** when `public` exists.
 
-A schema or table name goes into a copyable command only when it is safe to paste into a shell (lowercase letters, digits and underscores, not starting with a digit). Otherwise the page names it in prose.
+A schema or table name goes into a copyable command only when `mix threadline.gen.triggers` accepts it: letters, digits and underscores, not starting with a digit, at most 63 bytes, mixed case included. A table named like one of Threadline's own gets no command either. The page then says why. Copyable SQL quotes every identifier.
 
-### Refresh and Couldn't check
+`mix threadline.verify_coverage` checks the names in `:expected_tables` in whichever `--schema` the run uses. Add a `public` table to that list in the same change that adds its capture when losing its history would be a defect. Do not add a table from another schema to a run that checks `public`.
+
+### Check again and Couldn't check
 
 The page polls every 30 seconds by default. Override globally:
 
@@ -394,7 +396,7 @@ config :threadline, :coverage_poll_ms, 30_000
 
 Floor is `5_000` ms. The header runs the same coverage and findings queries as the page on each page load and poll, so a shorter interval makes them a noisy neighbor on busy schemas. Each run emits `[:threadline, :health, :checked]` and `[:threadline, :health, :findings_checked]`.
 
-When a check fails, the page and header read **Couldn't check**, never Ready, and no error text is shown. With no earlier result for that schema, the page shows no counts or rows. After a failed refresh it keeps the last results for the same schema, marked with the time they were checked. Select **Refresh coverage** to try again.
+When a check fails, the page and header read **Couldn't check**, never Ready, and no error text is shown. With no earlier result for that schema, the page shows no counts or rows. After a failed check it keeps the last results for the same schema, marked with the time they were checked. Select **Check again** to try again, or after you apply a fix.
 
 ### Permissions
 
@@ -402,13 +404,41 @@ Coverage is shown only to users `coverage_authorize_fn` permits, and it denies b
 
 ### Row actions and remediation
 
-Covered rows link to Timeline activity. Public-schema links omit `table_schema`; non-public links include `table_schema=NAME&table=TABLE`.
+Each row that needs attention says why. Where a fix is safe to run as written, the row gives text to copy: SQL to run on the database, migration code (`execute` lines) to paste into an Ecto migration, or a `mix` command whose migration you apply. Otherwise it says what is wrong and that you [fix it by hand](#rows-you-fix-by-hand), and offers nothing to copy. Nothing on the page runs a fix. When a step has to come first, such as adding a primary key, the row says so. When several steps belong in one migration, they are numbered, and each says whether its code goes at the start or the end of `def up`. After the fix, select **Check again**. A fix that changes config (`primary_key:`, `store_changed_from:` or `expected_uncovered_tables`) needs an app restart first, because the check reads the loaded config.
 
-Not covered rows expose **Add capture** details with the generator command and follow-up verification.
+- **Needs a fix** rows show the fix directly. **Not covered** rows hold it under **Add capture**, with the other way out: list the table name in `expected_uncovered_tables`. That list matches a name in every schema.
+- A row whose fault is on a partitioned table above it, or on a partition below it, names that table and offers nothing to copy.
+- A warning leaves the table Covered and the schema able to read Ready. Its command is optional.
+- Covered rows link to Timeline activity with `table_schema=NAME&table=TABLE`, `public` included, so a same-named table in another schema is not mixed in. A partitioned table has no link, because PostgreSQL records each change under the partition's name; use the partition's link.
 
-Capture on a partitioned table covers every partition, and a second trigger on a partition records its writes twice. So a Not covered partition offers no command; its row says to add capture to the partitioned table above it. When partitions already have their own capture, the parent's row shows no command to copy. It gives the command with the `DROP TRIGGER` statements to add to the same migration.
+Capture on a partitioned table covers every partition, and a second trigger on a partition records its writes twice. So a Not covered partition offers no command; its row says to add capture to the partitioned table above it. When partitions already have their own capture through `threadline_capture_changes()`, the parent's row gives the command and then the migration code that removes theirs. A trigger on a table under another name is removed the same way.
 
-After applying trigger migrations, run:
+A fix never removes capture that nothing replaces:
+
+- Migration code runs in every environment, so each statement checks the database first. It removes a trigger only where the trigger that stays fires after every insert, update and delete, with no column list or condition, and turns one on only where it exists.
+- Capture that runs during replication (`ENABLE ALWAYS` or `ENABLE REPLICA`) keeps running. The command creates its trigger for ordinary sessions, so the row adds `ENABLE ALWAYS TRIGGER` to the same migration.
+- Where `mix threadline.gen.triggers` refuses a table name, the row offers no removal that would stop recording. It says to keep the current capture, or to choose which trigger stays in your own migration.
+- Rolling back a numbered migration drops the new trigger and does not restore removed ones.
+
+The command reads capture options from `:trigger_capture`. A table that records before-values needs `store_changed_from: true` there before its command is shown, and a column that capture hides today needs to stay in `mask:` or `exclude:`. If you used `--except-columns`, add it to the command again. A `primary_key:` entry with no unique index gives the index statements; on a partitioned table the entry has to include the partition key.
+
+#### Rows you fix by hand
+
+A row offers no fix when one built from the database could record a table less, record it twice, or fail in another environment:
+
+- Threadline's trigger was edited: it doesn't fire after every insert, update and delete, has a column list or a `WHEN` condition, or calls a function that isn't Threadline's.
+- Removing another trigger could lose something, because it calls a function other than `threadline_capture_changes()` and the one the kept trigger calls. Such a function may record before-values.
+- A partitioned table that Threadline already records has a second trigger of its own.
+- A partitioned table is partitioned by an expression and has no key, so no migration can give it one.
+- Triggers are on more than one level of a partition tree. Two cases still have a fix: a switched-off partition copy with no other trigger on the partition, and a partition's own triggers beside the parent's trigger that Threadline created. A table whose partitions have their own triggers waits until those are removed, unless it has no trigger of its own and the command can replace theirs.
+- Tables share a capture function, and one of them has a trigger the command wouldn't replace, or is a partition or has triggers on its partitions.
+- A trigger on another table calls the function the command would write.
+
+No command is shown, and the row says what to change first, when the migration would stop or record less: a `mask:` or `exclude:` entry names a missing column or a key column, a key column has a type Threadline doesn't support, before-values aren't in config, or the current capture hides a column that config no longer lists. A capture function edited by hand is never replaced.
+
+To fix a table by hand, write a migration that leaves it with one trigger that fires after every insert, update and delete, and run it in every environment.
+
+To gate the same result in CI after applying trigger migrations, run:
 
     mix threadline.verify_coverage
 

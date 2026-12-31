@@ -86,6 +86,10 @@ _Avoid_: Compliance, complete history
 A table whose changes made now will be recorded correctly. A warning may accompany it when something could not be checked.
 _Avoid_: Trigger installed, which is not enough on its own
 
+**Coverage warning**:
+A note on a Covered table that Threadline could not check something about it. It does not block Ready.
+_Avoid_: Needs a fix, which does block Ready
+
 **Needs a fix**:
 A table that has Threadline capture which is switched off or would record changes wrongly.
 _Avoid_: Covered, missing trigger

@@ -328,71 +328,6 @@
     {
       "anchors": [
         {
-          "anchor": "data-tl-copy={remediation.command} aria-label={\"Copy #{@schema_param}.#{table} capture command\"}>",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/coverage_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.coverage.data-tl-copy.4453682638",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--secondary\">",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/coverage_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.coverage.navigate.5be8e5d6cf",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "navigate={timeline_table_path(@base_path, table, @schema_param)} class=\"tl-button tl-button--compact tl-button--ghost\">",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/coverage_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.coverage.navigate.f8d8d9e358",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click=\"refresh\"",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/coverage_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.coverage.phx-click.f1a6f3f868",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-submit=\"select-schema\"",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/coverage_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.coverage.phx-submit.3b3e7b3381",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "phx-mounted={@focus_heading && JS.focus(to: \"##{@resolved_heading_id}\")}",
           "kind": "control",
           "occurrence": 1,
@@ -1172,6 +1107,32 @@
     {
       "anchors": [
         {
+          "anchor": "phx-click={if !@static_preview, do: \"refresh\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/coverage_live/page.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.page.3524a1b3fa",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-submit={if !@static_preview, do: \"select-schema\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/coverage_live/page.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.page.68855ee921",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "href={crumb[:href]}",
           "kind": "control",
           "occurrence": 1,
@@ -1180,6 +1141,32 @@
       ],
       "exclusion": "",
       "id": "control.page.71a0b6d074",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-disable-with=\"Checking…\"",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/coverage_live/page.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.page.c6ce80ff44",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--secondary\">",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/coverage_live/page.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.page.c8cf9a8948",
       "kind": "control"
     },
     {
@@ -1466,6 +1453,45 @@
       ],
       "exclusion": "",
       "id": "control.row-history-view.f2e78c8f71",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "navigate={coverage_path(@base_path, @pointer.schema)} inert={@static_preview}><code>{qualified({@pointer.schema, @pointer.table})}</code></.link>\"",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/coverage_live/rows.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.rows.34ea02ecd3",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "navigate={timeline_table_path(@base_path, @table, @schema)} class=\"tl-button tl-button--compact tl-button--ghost\">",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/coverage_live/rows.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.rows.75fb443554",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={if !@static_preview, do: \"toggle-fix\"} phx-value-table={@table}>",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/coverage_live/rows.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.rows.8ff296c382",
       "kind": "control"
     },
     {
@@ -3520,6 +3546,45 @@
     {
       "anchors": [
         {
+          "anchor": "test(\"keeps public covered-row Timeline links scoped by schema and table\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-coverage-readiness.07719eba19",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"the copied SQL turns capture back on, and Check again shows Ready\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-coverage-readiness.1b53cc5a33",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"a fix opened by keyboard stays open through Check again and a poll\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-coverage-readiness.542c160304",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "test(\"a long schema name keeps the header result visible at 390px\"",
           "kind": "state",
           "occurrence": 1,
@@ -4256,19 +4321,6 @@
       ],
       "exclusion": "",
       "id": "state.probe.00bcfb637b35",
-      "kind": "state"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "test(\"keeps public covered-row Timeline links scoped by table without table_schema\"",
-          "kind": "state",
-          "occurrence": 1,
-          "path": "examples/threadline_phoenix/e2e/tests/operator-coverage-readiness.spec.ts"
-        }
-      ],
-      "exclusion": "",
-      "id": "state.probe.01f898dbb288",
       "kind": "state"
     },
     {

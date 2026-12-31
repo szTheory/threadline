@@ -70,12 +70,15 @@ Plans:
 **Depends on**: Phase 271
 **Requirements**: COV-05, COV-06
 **Success Criteria** (what must be TRUE):
-  1. Each table that needs attention states its cause and a copyable fix that matches that cause; the UI runs no migration or fix itself.
+  1. Each table that needs attention states its cause and a fix, or, where none is proven safe, what to do by hand or change first. A fix is copyable and matches that cause; the UI runs no migration or fix itself.
   2. Warnings are visible on the page while the schema can still show Ready.
   3. After applying a fix the operator can check again from the page and sees the updated verdict.
   4. A Covered table leads to its Timeline.
   5. Storybook shows the new Coverage screen situations and a walkthrough from verdict through fix to recheck (this is the Coverage share of CAT-04 and FLOW-01).
-**Plans**: TBD
+**Plans**: 3/3 plans executed
+- [x] 272-01-PLAN.md
+- [x] 272-02-PLAN.md
+- [x] 272-03-PLAN.md
 **UI hint**: yes
 
 ### Phase 273: Consistent Rules and a Test for Missing Stories
@@ -142,7 +145,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 271. Coverage Verdicts Are True | 4/4 | Complete    | 2026-12-29 |
-| 272. Coverage Gaps Lead to Their Fix | 0/TBD | Not started | - |
+| 272. Coverage Gaps Lead to Their Fix | 3/3 | In Progress | - |
 | 273. Consistent Rules and a Test for Missing Stories | 0/TBD | Not started | - |
 | 274. Primitive Stories | 0/TBD | Not started | - |
 | 275. Pattern and Area Stories | 0/TBD | Not started | - |

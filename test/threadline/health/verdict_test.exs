@@ -341,7 +341,7 @@ defmodule Threadline.Health.VerdictTest do
       own = "threadline_audit_verdict_rules_events_old"
       message = assert_doubled({@schema, "events_old"}, [own])
 
-      refute message =~ ~s|DROP TRIGGER "#{@parent_trigger}"|
+      refute message =~ ~s|DROP TRIGGER IF EXISTS "#{@parent_trigger}"|
       refute message =~ "gen.triggers"
 
       assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
@@ -375,17 +375,26 @@ defmodule Threadline.Health.VerdictTest do
 
       assert records_per_write(1, "us") == 2
 
-      message =
-        assert_doubled({@other_schema, "events_us"}, [
-          "threadline_audit_verdict_rules_other_events_us"
-        ])
+      own = "threadline_audit_verdict_rules_other_events_us"
+
+      assert [%{code: :duplicate_capture_trigger, table: "events_us"} = finding] =
+               Health.trigger_findings(repo: @repo, schema: [@schema, @other_schema])
+
+      assert finding.details.extra == [own]
+
+      # The page offers no removal from a partition that has partitions of its
+      # own, so the finding offers none either.
+      refute Map.has_key?(finding.details, :statements)
+      refute finding.message =~ "DROP TRIGGER"
+      assert finding.message =~ "Fix: by hand. Capture here overlaps with #{@schema}.events"
 
       assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
       assert Verdict.tables(verdict, :needs_fix) == ["events", "events_us_one"]
 
       assert %{inherited_from: {@other_schema, "events_us"}} = entry(verdict, "events_us_one")
 
-      apply_fix!(message)
+      # Removing the reported trigger is what puts it right.
+      query!("DROP TRIGGER #{own} ON #{@other_schema}.events_us")
 
       assert_one_record_per_write(2, "us")
     end
@@ -433,7 +442,8 @@ defmodule Threadline.Health.VerdictTest do
           assert_doubled({@schema, "events_eu"}, ["threadline_audit_verdict_rules_events_eu"])
 
         assert message =~
-                 ~s|#{unquote(enable)} "#{@parent_trigger}"; DROP TRIGGER "threadline_audit_verdict_rules_events_eu"|
+                 ~s|#{unquote(enable)} "#{@parent_trigger}"; | <>
+                   ~s|DROP TRIGGER IF EXISTS "threadline_audit_verdict_rules_events_eu"|
 
         apply_fix!(message)
 
@@ -527,6 +537,61 @@ defmodule Threadline.Health.VerdictTest do
                  }
                ]
              } = entry(verdict, "events")
+    end
+  end
+
+  describe "what the catalog says about each table" do
+    test "partitioned, identifiable, other trigger names and expected gaps" do
+      Application.put_env(:threadline, :health, expected_uncovered_tables: ["listed"])
+
+      query!("CREATE TABLE #{@schema}.plain (id bigserial PRIMARY KEY)")
+      query!("CREATE TABLE #{@schema}.keyless (a int NOT NULL)")
+      query!("CREATE TABLE #{@schema}.indexed (a int NOT NULL)")
+      query!("CREATE UNIQUE INDEX ON #{@schema}.indexed (a)")
+      query!("CREATE TABLE #{@schema}.listed (id bigserial PRIMARY KEY)")
+
+      query!(
+        "CREATE TABLE #{@schema}.parted (id int NOT NULL, PRIMARY KEY (id)) " <>
+          "PARTITION BY LIST (id)"
+      )
+
+      query!(
+        "CREATE TRIGGER hand_named AFTER INSERT ON #{@schema}.plain " <>
+          "FOR EACH ROW EXECUTE FUNCTION #{@global_function}('id')"
+      )
+
+      Application.put_env(:threadline, :trigger_capture,
+        tables: %{
+          "#{@schema}.indexed" => [primary_key: ["a"]],
+          "#{@schema}.plain" => [primary_key: ["id"]]
+        }
+      )
+
+      assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
+      entries = Map.new(verdict.tables, &{&1.table, &1})
+
+      assert entries["plain"].other_triggers == ["hand_named"]
+      assert entries["plain"].override_unneeded?
+      assert entries["plain"].identifiable?
+      assert entries["indexed"].identifiable?
+      refute entries["indexed"].override_unneeded?
+      refute entries["keyless"].identifiable?
+      assert entries["keyless"].other_triggers == []
+      assert entries["listed"].expected_gap?
+      assert entries["parted"].partitioned?
+      refute entries["plain"].partitioned?
+    end
+
+    test "a result built without the catalog has every fact at its default" do
+      assert [entry] = Verdict.build("public", [{:uncovered, "orders"}], []).tables
+
+      assert %{
+               partitioned?: false,
+               identifiable?: true,
+               override_unneeded?: false,
+               other_triggers: [],
+               expected_gap?: false
+             } = entry
     end
   end
 
@@ -633,7 +698,7 @@ defmodule Threadline.Health.VerdictTest do
            ] = Health.trigger_findings(repo: @repo, schema: [@schema, @other_schema])
 
     for name <- extra do
-      assert message =~ ~s|DROP TRIGGER "#{name}" ON "#{schema}"."#{table}";|
+      assert message =~ ~s|DROP TRIGGER IF EXISTS "#{name}" ON "#{schema}"."#{table}";|
     end
 
     message

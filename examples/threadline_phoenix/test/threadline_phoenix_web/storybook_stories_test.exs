@@ -571,7 +571,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
 
     page_header_source = story_file!("components/page/page_header.story.exs")
-    assert page_header_source =~ "Refresh coverage"
+    assert page_header_source =~ "Check again"
     assert page_header_source =~ "Threadline.OperatorSurface.UI.Actions.button"
 
     pager_source = story_file!("components/page/pager.story.exs")
@@ -2366,9 +2366,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     story_source = story_file!(story_path)
     refute File.exists?(Path.join(@storybook_root, "screens/coverage/tracked_ready.story.exs"))
 
-    live_source = File.read!("../../lib/threadline/operator_surface/live/coverage_live.ex")
+    page_source = File.read!("../../lib/threadline/operator_surface/live/coverage_live/page.ex")
     assert story_source =~ "def function, do: &Components.coverage_verdict/1"
-    assert live_source =~ "Components.coverage_verdict"
+    assert page_source =~ "Components.coverage_verdict"
     refute story_source =~ "operator_screen"
 
     story = ThreadlinePhoenixWeb.Storybook.Sections.CoverageVerdictStory
@@ -2508,8 +2508,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert needs_fix =~ ~r/tl-coverage-verdict__status[^>]*>\s*Not ready\s*</
     assert needs_fix =~ ~r/<dt>Needs a fix<\/dt>\s*<dd>1<\/dd>/
 
-    assert needs_fix =~
-             "<code>mix threadline.health.coverage</code> to see why tables need a fix."
+    assert needs_fix =~ "Apply each fix outside Threadline, then select Check again."
 
     assert empty =~ "No tables found"
     assert empty =~ "Schema support_archive has no tables to check. Choose another schema."
@@ -2520,17 +2519,252 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     story = ThreadlinePhoenixWeb.Storybook.Sections.CoverageTableStory
     html = render_story(story)
 
+    text = plain_text(html)
+
     assert html =~ ~s|data-testid="coverage-table"|
     assert html =~ ~r/<tr class="tl-table__row--needs-fix">.*?ticket_attachments.*?Needs a fix/s
     assert html =~ ~r/<tr class="tl-table__row--uncovered">.*?ticket_replies.*?Not covered/s
-    assert html =~ "trigger problem"
-    assert html =~ "Run the coverage check"
-    assert html =~ "Expected gap"
-    assert html =~ "Does not block Ready"
-    assert html =~ "Covered"
-    assert html =~ "Add capture"
+    assert text =~ "Capture is switched off, so changes aren't recorded."
+    assert text =~ "No capture, so changes aren't recorded."
+    assert text =~ "Add capture"
+    assert text =~ "Expected gap"
+    assert text =~ "Does not block Ready"
+    assert html =~ "tl-table__row--warning"
+    assert text =~ "Optional fix"
+    assert text =~ "Add capture to public.ticket_events to cover this partition"
+    assert text =~ "Fix partition public.ticket_events_2026_12."
+    assert text =~ "Changes are listed under each partition."
     refute html =~ ~s|aria-label="Selected schema readiness"|
     refute html =~ ~s|data-threadline-screen-preview="true"|
+  end
+
+  # slug, sidebar label, header result, and what the screen's body says
+  @coverage_screens [
+    {"all_recorded", "Every table recorded", "public: Ready",
+     ["View activity", "Covered", "Changes are listed under each partition."]},
+    {"with_warning", "Ready with a warning", "public: Ready",
+     [
+       "1 table has a warning. It does not block Ready.",
+       "An older release installed this trigger, so Threadline can't detect a key change.",
+       "Optional fix",
+       "mix threadline.gen.triggers --tables public.organizations"
+     ]},
+    {"not_recorded", "A table isn't recorded", "public: Not ready (1 table)",
+     [
+       "No capture, so changes aren't recorded.",
+       "Add capture",
+       "mix threadline.gen.triggers --tables public.ticket_attachments",
+       "which applies in every schema"
+     ]},
+    {"no_primary_key", "Table without a primary key", "public: Not ready (1 table)",
+     [
+       "No capture, and no primary key to identify rows.",
+       "First add a primary key",
+       "mix threadline.gen.triggers --tables public.ticket_tags"
+     ]},
+    {"partitioned_not_recorded", "Partitioned table not recorded", "public: Not ready (2 tables)",
+     [
+       "Partitions below have their own capture",
+       "1. Command",
+       "2. Migration code",
+       "DROP TRIGGER IF EXISTS",
+       "Rolling it back does not restore removed triggers.",
+       "Add capture to public.ticket_events to cover this partition"
+     ]},
+    {"partition_needs_fix", "A partition needs a fix", "public: Not ready (2 tables)",
+     [
+       "Fix partition public.ticket_events_2026_12.",
+       "Capture is switched off, so changes aren't recorded.",
+       ~s|ALTER TABLE "public"."ticket_events_2026_12" ENABLE TRIGGER|
+     ]},
+    {"capture_off", "Capture switched off", "public: Not ready (1 table)",
+     [
+       "Changes made while it was off are not in history.",
+       ~s|ALTER TABLE "public"."ticket_replies" ENABLE TRIGGER|
+     ]},
+    {"recorded_twice", "Recorded twice", "public: Not ready (1 table)",
+     [
+       "2 capture triggers record every change more than once.",
+       "Migration code",
+       "Add this to a migration so every environment gets it",
+       ~s|DROP TRIGGER IF EXISTS "tickets_audit_capture" ON "public"."tickets";|
+     ]},
+    {"key_changed", "Primary key changed", "public: Not ready (1 table)",
+     [
+       "Capture records id as the key, but the table's key is agent_id, organization_id.",
+       "mix threadline.gen.triggers --tables public.org_memberships"
+     ]},
+    {"shared_capture", "Two tables share capture", "public: Not ready (2 tables)",
+     [
+       "Shares a capture function with public.tickets_archive",
+       "Shares a capture function with public.tickets,",
+       "public.tickets_archive",
+       "Add --except-columns to the command if you used it before"
+     ]},
+    {"fix_by_hand", "Triggers to fix by hand", "public: Not ready (3 tables)",
+     [
+       "Fix this by hand: tickets_audit_capture uses another function",
+       "Fix this by hand: threadline_audit_organizations differs from the trigger",
+       "Fix this by hand: threadline_audit_agents differs from the trigger",
+       "Capture misses changes: it doesn't run on update or delete.",
+       "2 capture triggers record every change more than once."
+     ]},
+    {"long_names", "Long names, and a name without a command", "public: Not ready (3 tables)",
+     [
+       "customer_satisfaction_survey_response_attachment_archive_2019",
+       "outbound_carrier_return_label_delivery_attempt_history",
+       "No command is shown because this name isn't safe to paste into a shell."
+     ]},
+    {"couldnt_check", "Couldn't check", "public: Couldn't check",
+     ["There is no result for this schema. Select Check again to try again."]},
+    {"earlier_results", "Earlier results shown", "public: Couldn't check",
+     ["Showing results from", "ticket_attachments"]},
+    {"no_tables", "No tables found", "support_archive: No tables found",
+     ["Schema support_archive has no tables to check. Choose another schema."]},
+    {"schema_not_found", "Schema not found", "Coverage not inspected",
+     ["Schema support_2019 was not found.", "Use public schema"]},
+    {"not_enabled", "Coverage isn't turned on", nil, ["Coverage isn’t turned on"]}
+  ]
+
+  test "a Coverage row to fix by hand offers nothing to copy" do
+    html = without_styles(render_story(coverage_story("fix_by_hand")))
+    [main] = Regex.run(~r/<main\b[^>]*>.*<\/main>/s, html)
+
+    refute main =~ "data-tl-copy"
+    refute main =~ "DROP TRIGGER"
+    refute main =~ "ENABLE TRIGGER"
+    refute main =~ "mix threadline."
+  end
+
+  test "Coverage screens list the seventeen situations and nothing else" do
+    index = ThreadlinePhoenixWeb.Storybook.Screens.CoverageIndex
+    Code.ensure_loaded!(index)
+
+    assert index.folder_name() == "Coverage"
+    assert length(@coverage_screens) == 17
+
+    for {{slug, label, _result, _body}, position} <- Enum.with_index(@coverage_screens) do
+      assert index.entry(slug) == [name: label, index: position]
+    end
+
+    assert Path.wildcard(Path.join(@storybook_root, "screens/coverage/*.story.exs"))
+           |> Enum.map(&Path.basename(&1, ".story.exs"))
+           |> Enum.sort() ==
+             @coverage_screens |> Enum.map(&elem(&1, 0)) |> Enum.sort()
+  end
+
+  test "each Coverage screen shows its situation on the whole page, with inert controls" do
+    for {slug, _label, result, body} <- @coverage_screens do
+      html = without_styles(render_story(coverage_story(slug)))
+      [main] = Regex.run(~r/<main\b[^>]*>.*<\/main>/s, html)
+      text = plain_text(main)
+
+      assert html =~ ~s|data-threadline-screen-preview="true"|, slug
+      assert text =~ "Audit coverage" or slug == "not_enabled", slug
+
+      for expected <- body, do: assert(text =~ expected, "#{slug}: #{expected}")
+
+      chip = Regex.run(~r/<a\b[^>]*data-testid="coverage-status"[^>]*>(.*?)<\/a>/s, html)
+
+      if result do
+        assert [_, words] = chip
+        assert plain_text(words) == result, slug
+      else
+        refute chip, slug
+      end
+
+      refute main =~ ~r/\sphx-(?:click|submit)=/, slug
+
+      for tag <- Regex.scan(~r/<(?:a|form)\b[^>]*>/, main) |> List.flatten() do
+        assert tag =~ ~r/\sinert(?:=|\s|>)/, "#{slug}: #{tag}"
+      end
+
+      outside_inert_forms =
+        String.replace(main, ~r/<form\b[^>]*\sinert[^>]*>.*?<\/form>/s, "")
+
+      for tag <- Regex.scan(~r/<button\b[^>]*>/, outside_inert_forms) |> List.flatten() do
+        assert tag =~ ~r/\sinert(?:=|\s|>)/, "#{slug}: #{tag}"
+      end
+
+      refute text =~ ~r/static|preview|storybook/i, slug
+    end
+  end
+
+  test "the Coverage walkthrough goes from the verdict through the fix to Check again" do
+    story = ThreadlinePhoenixWeb.Storybook.UserFlows.CoverageFixStory
+    Code.ensure_loaded!(story)
+    html = without_styles(render_story(story))
+
+    [find, apply_fix, check] =
+      for step <- ~w(find apply check) do
+        [section] =
+          Regex.run(
+            ~r/<section id="coverage-fix-step-#{step}".*?(?=<section id="coverage-fix-step-|\z)/s,
+            html
+          )
+
+        section
+      end
+
+    titles =
+      ~r/psb-user-flow__step-title"><a[^>]*>(.*?)<\/a>/s
+      |> Regex.scan(html, capture: :all_but_first)
+      |> Enum.map(fn [title] -> plain_text(title) end)
+
+    assert titles == [
+             "Find the table that isn't recorded",
+             "Turn capture back on",
+             "Check again"
+           ]
+
+    rows = fn step ->
+      ~r/<td data-label="TABLE"><code>([^<]+)<\/code>/
+      |> Regex.scan(step, capture: :all_but_first)
+      |> List.flatten()
+      |> Enum.sort()
+    end
+
+    assert rows.(find) == rows.(apply_fix)
+    assert rows.(find) == rows.(check)
+
+    counts = fn step ->
+      ~r/<dt>[^<]+<\/dt>\s*<dd>(\d+)<\/dd>/
+      |> Regex.scan(step, capture: :all_but_first)
+      |> Enum.map(fn [count] -> String.to_integer(count) end)
+    end
+
+    # Covered, Needs a fix, Not covered, Expected gaps.
+    assert counts.(find) == [5, 1, 0, 1]
+    assert counts.(check) == [6, 0, 0, 1]
+    assert length(rows.(check)) == Enum.sum(counts.(find))
+
+    assert plain_text(apply_fix) =~ ~s|ALTER TABLE "public"."ticket_replies" ENABLE TRIGGER|
+    refute check =~ "tl-table__row--needs-fix"
+
+    schema_ids =
+      ~r/\sid="([^"]+-schema)"/ |> Regex.scan(html, capture: :all_but_first) |> List.flatten()
+
+    assert schema_ids == ["coverage-fix-find-schema", "coverage-fix-check-schema"]
+
+    # Each copy control's description has its own id, though two steps show one row.
+    code_ids = ~r/\sid="([^"]+-fix-\d+)"/ |> Regex.scan(html, capture: :all_but_first)
+    assert code_ids != []
+    assert code_ids == Enum.uniq(code_ids)
+
+    description = story.doc() |> String.replace(~r/\s+/, " ")
+    assert description =~ "expected_tables"
+    assert description =~ "whichever --schema the run uses"
+  end
+
+  defp coverage_story(slug) do
+    module =
+      Module.concat([
+        ThreadlinePhoenixWeb.Storybook.Screens.Coverage,
+        Macro.camelize(slug) <> "Story"
+      ])
+
+    Code.ensure_loaded!(module)
+    module
   end
 
   test "Timeline screen preview renders the canonical Acme investigation" do
@@ -3580,6 +3814,22 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       fn assigns -> apply(module, :render, [assigns]) end,
       %{}
     )
+  end
+
+  # The words on screen: no styles or tags, entities decoded, spaces collapsed.
+  defp without_styles(html), do: String.replace(html, ~r/<style\b.*?<\/style>/s, "")
+
+  defp plain_text(html) do
+    html
+    |> without_styles()
+    |> String.replace(~r/<[^>]*>/, "")
+    |> String.replace("&#39;", "'")
+    |> String.replace("&quot;", ~s("))
+    |> String.replace("&lt;", "<")
+    |> String.replace("&gt;", ">")
+    |> String.replace("&amp;", "&")
+    |> String.replace(~r/\s+/, " ")
+    |> String.trim()
   end
 
   defp policy_detail_tags(html) do

@@ -124,8 +124,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       drifted_row = row_html(view, "tl-table__row--needs-fix")
       assert drifted_row =~ "drifted"
-      assert drifted_row =~ "trigger problem"
-      assert drifted_row =~ "Run the coverage check"
+      assert drifted_row =~ "Capture records"
+      assert drifted_row =~ "mix threadline.gen.triggers --tables #{@schema}.drifted"
       refute drifted_row =~ "Add capture"
 
       assert header_text(view) == "#{@schema}: Not ready (1 table)"
@@ -143,6 +143,35 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert Verdict.count(verdict, :needs_fix) == 1
     end
 
+    test "a trigger that skips changes is never Covered or Ready on any surface", %{conn: conn} do
+      healthy_table!("healthy")
+      table!("partial_t")
+
+      query!(
+        "CREATE TRIGGER threadline_audit_#{@schema}_partial_t AFTER INSERT " <>
+          "ON #{@schema}.partial_t FOR EACH ROW EXECUTE FUNCTION #{@global_function}('id')"
+      )
+
+      {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
+      html = render(view)
+
+      assert page_rows(html) == [{"partial_t", "Needs a fix"}, {"healthy", "Covered"}]
+      assert page_badge(html) == "Not ready"
+
+      row = row_html(view, "tl-table__row--needs-fix")
+      assert row =~ "Capture misses changes"
+      assert row =~ "Fix this by hand"
+      refute row =~ "data-tl-copy"
+
+      assert header_text(view) == "#{@schema}: Not ready (1 table)"
+
+      {reason, output} = verify_coverage(["partial_t", "healthy"])
+
+      assert reason == {:shutdown, 1}
+      assert mix_rows(output) == %{"partial_t" => "needs_fix", "healthy" => "covered"}
+      assert output =~ ~r/^ERROR +capture_trigger_incomplete /m
+    end
+
     test "every state reads the same on the page, the header and the Mix task", %{conn: conn} do
       build_matrix!()
 
@@ -153,8 +182,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
       html = render(view)
 
+      # The legacy trigger is covered, and says it could not be fully checked.
       assert Map.new(page_rows(html)) ==
-               Map.new(@matrix, fn {table, state} -> {table, @page_chips[state]} end)
+               @matrix
+               |> Map.new(fn {table, state} -> {table, @page_chips[state]} end)
+               |> Map.put("legacy_t", "Covered Warning")
 
       assert page_badge(html) == "Not ready"
       assert header_text(view) == "#{@schema}: Not ready (14 tables)"
@@ -189,7 +221,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert offered_command(html, partition) == nil
 
         assert uncovered_actions(html, partition) ==
-                 "Add capture to #{@schema}.parted to cover this partition"
+                 "No capture, so changes aren't recorded. " <>
+                   "Add capture to #{@schema}.parted to cover this partition"
       end
 
       # Running everything the page offers leaves the tree Ready.
@@ -198,7 +231,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert {:ok, %{status: :ready}} = Verdict.fetch(@repo, @schema)
     end
 
-    test "a parent whose partition has capture is not offered the command on its own",
+    test "a parent whose partition has capture is offered the command only with the drop",
          %{conn: conn} do
       partitioned!("parted", ["eu"])
       query!(TriggerSQL.create_trigger("#{@schema}.parted_eu"))
@@ -206,14 +239,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
       html = render(view)
 
-      assert offered_command(html, "parted") == nil
+      assert offered_command(html, "parted") ==
+               "mix threadline.gen.triggers --tables #{@schema}.parted"
 
       actions = uncovered_actions(html, "parted")
 
       drop =
-        ~s|DROP TRIGGER "threadline_audit_#{@schema}_parted_eu" ON "#{@schema}"."parted_eu";|
+        ~s|DROP TRIGGER IF EXISTS "threadline_audit_#{@schema}_parted_eu" | <>
+          ~s|ON "#{@schema}"."parted_eu";|
 
-      assert actions =~ "mix threadline.gen.triggers --tables #{@schema}.parted"
+      assert actions =~ "1. Command"
+      assert actions =~ "2. Migration code"
       assert actions =~ drop
 
       # Following that text: the parent's migration plus the drop.
@@ -295,8 +331,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       {:ok, view, _html} = live(conn, "/audit/coverage?schema=#{@schema}")
 
-      assert render(element(view, ".tl-coverage-verdict__next-step")) =~
-               "mix threadline.health.coverage --schema=#{@parent_schema}</code>"
+      assert has_element?(
+               view,
+               ~s|.tl-coverage-pointer a[href="/audit/coverage?schema=#{@parent_schema}"]|,
+               "#{@parent_schema}.orders"
+             )
     end
 
     test "a listed parent fails on a partition in another schema that is switched off" do
@@ -491,7 +530,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> LazyHTML.from_fragment()
       |> LazyHTML.query(~s([data-testid="coverage-table"] tbody tr.tl-table__row--uncovered))
       |> Enum.find(&(cell_text(&1, "TABLE") == table))
-      |> cell_text("Actions")
+      |> LazyHTML.query(~s(td[data-label="DETAILS"] .tl-coverage-actions > *))
+      |> Enum.map_join(" ", &(&1 |> LazyHTML.text() |> String.trim()))
       |> String.replace(~r/\s+/, " ")
     end
 
@@ -530,7 +570,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       |> LazyHTML.from_fragment()
       |> LazyHTML.query(~s([data-testid="coverage-table"] tbody tr))
       |> Enum.map(fn row ->
-        {cell_text(row, "TABLE"), cell_text(row, "STATUS")}
+        chips = LazyHTML.query(row, ~s(td[data-label="STATUS"] .tl-chip))
+
+        {cell_text(row, "TABLE"), Enum.map_join(chips, " ", &LazyHTML.text/1)}
       end)
     end
 

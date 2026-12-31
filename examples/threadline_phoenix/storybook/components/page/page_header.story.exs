@@ -48,11 +48,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory do
       },
       %Variation{
         id: :with_actions,
-        description: "Coverage with a refresh action",
+        description: "Coverage with a check action",
         attributes: %{title: "Audit coverage"},
         slots: [
           "<:lede>Selected-schema audit readiness and table-level capture gaps.</:lede>",
-          ~S'<:actions><Threadline.OperatorSurface.UI.Actions.button icon={:refresh}>Refresh coverage</Threadline.OperatorSurface.UI.Actions.button></:actions>'
+          ~S'<:actions><Threadline.OperatorSurface.UI.Actions.button icon={:refresh}>Check again</Threadline.OperatorSurface.UI.Actions.button></:actions>'
         ]
       }
     ]

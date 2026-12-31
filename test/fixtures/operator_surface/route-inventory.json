@@ -135,31 +135,6 @@
       "label": "components navigate={\"#{@base_path}/timeline\"} inert={@static_preview}>"
     },
     {
-      "id": "control.coverage.data-tl-copy.4453682638",
-      "kind": "control",
-      "label": "coverage data-tl-copy={remediation.command} aria-label={\"Copy #{@schema_param}.#{table} capture command\"}>"
-    },
-    {
-      "id": "control.coverage.navigate.5be8e5d6cf",
-      "kind": "control",
-      "label": "coverage navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--secondary\">"
-    },
-    {
-      "id": "control.coverage.navigate.f8d8d9e358",
-      "kind": "control",
-      "label": "coverage navigate={timeline_table_path(@base_path, table, @schema_param)} class=\"tl-button tl-button--co"
-    },
-    {
-      "id": "control.coverage.phx-click.f1a6f3f868",
-      "kind": "control",
-      "label": "coverage phx-click=\"refresh\""
-    },
-    {
-      "id": "control.coverage.phx-submit.3b3e7b3381",
-      "kind": "control",
-      "label": "coverage phx-submit=\"select-schema\""
-    },
-    {
       "id": "control.data.phx-mounted.c1734f2f05",
       "kind": "control",
       "label": "data phx-mounted={@focus_heading && JS.focus(to: \"##{@resolved_heading_id}\")}"
@@ -465,9 +440,29 @@
       "label": "overlay phx-mounted={@show && show_modal(@id)}"
     },
     {
+      "id": "control.page.3524a1b3fa",
+      "kind": "control",
+      "label": "page phx-click={if !@static_preview, do: \"refresh\"}"
+    },
+    {
+      "id": "control.page.68855ee921",
+      "kind": "control",
+      "label": "page phx-submit={if !@static_preview, do: \"select-schema\"}"
+    },
+    {
       "id": "control.page.71a0b6d074",
       "kind": "control",
       "label": "page href={crumb[:href]}"
+    },
+    {
+      "id": "control.page.c6ce80ff44",
+      "kind": "control",
+      "label": "page phx-disable-with=\"Checking…\""
+    },
+    {
+      "id": "control.page.c8cf9a8948",
+      "kind": "control",
+      "label": "page navigate={coverage_path(@base_path, \"public\")} class=\"tl-button tl-button--"
     },
     {
       "id": "control.page.phx-click.4e46cc0ad7",
@@ -578,6 +573,21 @@
       "id": "control.row-history-view.f2e78c8f71",
       "kind": "control",
       "label": "row-history-view patch={as_of_path(@history_path, nil)}"
+    },
+    {
+      "id": "control.rows.34ea02ecd3",
+      "kind": "control",
+      "label": "rows navigate={coverage_path(@base_path, @pointer.schema)} inert={@static_previe"
+    },
+    {
+      "id": "control.rows.75fb443554",
+      "kind": "control",
+      "label": "rows navigate={timeline_table_path(@base_path, @table, @schema)} class=\"tl-butto"
+    },
+    {
+      "id": "control.rows.8ff296c382",
+      "kind": "control",
+      "label": "rows phx-click={if !@static_preview, do: \"toggle-fix\"} phx-value-table={@table}>"
     },
     {
       "id": "control.saved-search-modal.00f9f9196c",
@@ -1285,6 +1295,21 @@
       "label": "a disabled capture trigger reads Needs a fix on the page and the header"
     },
     {
+      "id": "state.operator-coverage-readiness.07719eba19",
+      "kind": "state",
+      "label": "keeps public covered-row Timeline links scoped by schema and table"
+    },
+    {
+      "id": "state.operator-coverage-readiness.1b53cc5a33",
+      "kind": "state",
+      "label": "the copied SQL turns capture back on, and Check again shows Ready"
+    },
+    {
+      "id": "state.operator-coverage-readiness.542c160304",
+      "kind": "state",
+      "label": "a fix opened by keyboard stays open through Check again and a poll"
+    },
+    {
       "id": "state.operator-coverage-readiness.f87c258e5e",
       "kind": "state",
       "label": "a long schema name keeps the header result visible at 390px"
@@ -1568,11 +1593,6 @@
       "id": "state.probe.00bcfb637b35",
       "kind": "state",
       "label": "transaction mobile opens from Timeline with semantic values and copy controls"
-    },
-    {
-      "id": "state.probe.01f898dbb288",
-      "kind": "state",
-      "label": "keeps public covered-row Timeline links scoped by table without table_schema"
     },
     {
       "id": "state.probe.02a3b7f54f0d",

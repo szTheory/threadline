@@ -311,7 +311,7 @@ test.describe("operator accessibility baseline", () => {
         await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
         await expect(page.locator(".threadline-ui").first()).toHaveAttribute("data-tl-theme", theme.toLowerCase());
         await expect(page.getByRole("region", { name: "Selected schema readiness" })).toContainText("public");
-        const refreshCoverage = page.getByRole("button", { name: "Refresh coverage", exact: true });
+        const refreshCoverage = page.getByRole("button", { name: "Check again", exact: true });
         await refreshCoverage.focus();
         await expectNonObscuredFocused(refreshCoverage, page);
         if (isMobile) await refreshCoverage.tap();
@@ -416,6 +416,8 @@ test.describe("operator accessibility baseline", () => {
   }) => {
     await page.setViewportSize({ width: 375, height: 900 });
     await page.goto("/audit");
+    // The mobile menu is a native <details>; joining the page would close it again.
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     const nav = page.getByTestId("operator-nav-shell");
     const disclosure = nav.locator(".tl-shell-nav__disclosure");
@@ -450,6 +452,8 @@ test.describe("operator accessibility baseline", () => {
     page,
   }) => {
     await page.goto("/audit/coverage");
+    // A fix opened before the page connects would be closed again on join.
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     const readiness = page.getByRole("region", {
       name: "Selected schema readiness",
@@ -472,7 +476,7 @@ test.describe("operator accessibility baseline", () => {
     await applySchema.focus();
     await expectNonObscuredFocused(applySchema, page);
 
-    const refresh = page.getByRole("button", { name: "Refresh" });
+    const refresh = page.getByRole("button", { name: "Check again", exact: true });
     await refresh.focus();
     await expectNonObscuredFocused(refresh, page);
 
@@ -485,7 +489,7 @@ test.describe("operator accessibility baseline", () => {
     await expect(rowAction).toHaveAttribute("open", "");
 
     const copyCommand = rowAction.getByRole("button", {
-      name: /Copy .* capture command/,
+      name: /^Copy command for /,
     });
     await expect(copyCommand).toBeVisible();
     await copyCommand.focus();
@@ -500,6 +504,8 @@ test.describe("operator accessibility baseline", () => {
     await expectNonObscuredFocused(usePublicSchema, page);
 
     await page.goto("/audit");
+    // The mobile menu is a native <details>; joining the page would close it again.
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await openOperatorNav(page);
     const themeGroup = page.getByTestId("operator-nav-group-display");
     await expect(themeGroup).toBeVisible();
@@ -744,6 +750,8 @@ test.describe("operator accessibility baseline", () => {
     page,
   }) => {
     await page.goto(`/audit/exports?table=${encodeURIComponent(rowTable)}`);
+    // Joining the page redraws it, which would drop focus.
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     const exportContext = page.getByTestId("timeline-export-context");
     await expect(exportContext).toBeVisible();

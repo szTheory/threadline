@@ -27,6 +27,11 @@ coverage data. No public function signature, tuple shape or config key changed.
 
 ### Required action
 
+- **The Coverage button is now Check again**, not Refresh coverage. Update any
+  browser test or runbook that names it.
+- **View activity now names the schema in its address**, `public` included
+  (`table_schema=public`). A partitioned table has no link, because its changes
+  are listed under each partition. Update tests that expect the old address.
 - **Timeline table suggestions now need coverage permission.** If your mount has
   no `coverage_authorize_fn`, the **Table** filter offers no suggestions and no
   message about tables that are not audited. Typing a table name still filters.
@@ -43,12 +48,20 @@ coverage data. No public function signature, tuple shape or config key changed.
   finding behind that row as gated and names its table, even in another schema.
   Run `mix threadline.health.coverage` to see why, with `--schema=NAME` outside
   `public`.
+- **A trigger that records only some changes now needs a fix.** A table whose
+  only Threadline-named trigger skips inserts, updates or deletes, runs only
+  when listed columns change, has a `WHEN` condition or runs once per statement
+  no longer reads Covered or Ready, and fails
+  `mix threadline.verify_coverage` when listed. `mix threadline.gen.triggers`
+  writes no such trigger in any release, so it was made or altered by hand.
+  Its row or finding says whether a command is safe or you replace it yourself.
 - **A partition with its own capture trigger records every write twice.** This
   happens when capture was generated for a partitioned table and also for one of
   its partitions, or when an audited table was attached as a partition. It now
   needs a fix, and so does every partitioned table above it. Run the
-  `DROP TRIGGER` statement in the finding, in a migration, and do not generate
-  capture for that partition again. Rows already recorded twice stay.
+  `DROP TRIGGER` statement in the finding, or paste the migration code from its
+  Coverage row, which checks each database first. Do not generate capture for
+  that partition again. Rows already recorded twice stay.
 - **`mix threadline.verify_coverage` rejects unknown arguments.** A mistyped
   switch such as `--shema=tenant` used to check `public` silently. It now stops
   with an error, so fix any such argument in CI.
@@ -59,6 +72,38 @@ coverage data. No public function signature, tuple shape or config key changed.
 
 ### Changed
 
+- Each Coverage row that needs attention now says why. It gives SQL, migration
+  code or a command only for trigger setups where that fix runs in every
+  environment and records no table less or twice; otherwise it says what is
+  wrong and that you fix it by hand. It can also name the table to fix instead.
+  Migration code removes a trigger only where the one that stays fires after
+  every insert, update and delete. A table that records before-values needs
+  `store_changed_from: true` in `:trigger_capture` before a command is shown.
+  The Coverage table columns are Table, Status and Details. See "Rows you fix
+  by hand" in the operator surface guide.
+- The `:pk_drift`, `:legacy_trigger_no_pk_args` and `:shared_capture_function`
+  messages no longer lead to double recording when a trigger was added by hand:
+  they add the `DROP TRIGGER` to the same migration, or say to fix it by hand.
+- `:capture_trigger_incomplete` is a new error finding, with the operations the
+  trigger covers in `details.operations`.
+- Where capture runs during replication (`ENABLE ALWAYS` or `ENABLE REPLICA`),
+  a fix keeps it running: the command's migration runs
+  `ENABLE ALWAYS TRIGGER` after it, and a trigger is turned on with
+  `ENABLE ALWAYS` where plain `ENABLE` would stop it.
+- A command is not shown when regenerating would store a column that capture
+  hides today, or replace a capture function edited by hand.
+- A warning now shows on its Covered row and in the summary, and does not block
+  Ready.
+- `details.statements` is new on `:capture_trigger_disabled`,
+  `:duplicate_capture_trigger` and unindexed-override `:pk_drift` findings,
+  including in `mix threadline.health.coverage --json`. A duplicate without
+  Threadline's own trigger has none, nor does one whose triggers are not proven
+  safe to remove (its message says to fix it by hand), and an unindexed
+  override that leaves out a partition key has `details.partition_key_missing`
+  instead. Finding messages use `DROP TRIGGER IF EXISTS`.
+- Commands now appear for mixed-case table names, and no longer for names
+  `mix threadline.gen.triggers` would refuse or a shell would misread. A finding
+  message for such a name describes the step in words.
 - `mix threadline.verify_coverage` prints `covered`, `needs_fix`, `uncovered`,
   `expected` or `missing` per table, then a `result:` line for the whole schema.
   The `summary:` line counts only `covered`.
@@ -70,8 +115,8 @@ coverage data. No public function signature, tuple shape or config key changed.
   `public: Not ready (2 tables)`, instead of a count of audited tables.
 - A Not covered partition offers no **Add capture** command; its row names the
   partitioned table to add capture to. A partitioned table whose partitions
-  already have capture shows the `DROP TRIGGER` statements to put in the same
-  migration instead of a command to copy.
+  already have capture gives the command and then the migration code that
+  removes theirs.
 - `[:threadline, :health, :findings_checked]` now also fires on each operator
   page load and coverage poll, with the counts for the schema it checked.
 - `Threadline.Continuity.assert_capture_ready!/2` accepts mixed-case schema

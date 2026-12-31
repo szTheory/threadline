@@ -31,6 +31,11 @@ defmodule Threadline.Health.Finding do
     writes to the table are not being captured at all. When only one
     partition's copy of a partitioned table's trigger is switched off, the
     finding names that partition.
+  - `:capture_trigger_incomplete` (error) — no trigger of Threadline's on the
+    table records every insert, update and delete: it names only some of them,
+    fires only when listed columns change, has a `WHEN` condition, or runs once
+    per statement. `gen.triggers` writes no such trigger, so this one was made
+    or altered by hand.
   - `:unresolved_legacy_keys` (warning) — audit rows were captured before the
     table's trigger was regenerated to record its key columns, so their
     `table_pk` is still unresolved. `history/3` cannot find them by their real
@@ -66,6 +71,7 @@ defmodule Threadline.Health.Finding do
           | :shared_capture_function
           | :duplicate_capture_trigger
           | :capture_trigger_disabled
+          | :capture_trigger_incomplete
           | :unresolved_legacy_keys
 
   @typedoc "Code-specific JSON-encodable details, with atom or string keys."

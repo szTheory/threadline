@@ -12,12 +12,14 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
   import ExUnit.CaptureIO
 
   alias Mix.Tasks.Threadline.Health.Coverage
+  alias Threadline.Test.SourceFamily
 
   @router_path "lib/threadline/operator_surface/router.ex"
   @health_path "lib/threadline/health.ex"
   @policy_path "lib/threadline/health/policy.ex"
   @coverage_lv_path "lib/threadline/operator_surface/live/coverage_live.ex"
   @coverage_components_path "lib/threadline/operator_surface/live/coverage_live/components.ex"
+  @coverage_rows_path "lib/threadline/operator_surface/live/coverage_live/rows.ex"
   @coverage_schemas_path "lib/threadline/health/coverage_schemas.ex"
   @on_mount_path "lib/threadline/operator_surface/coverage/on_mount.ex"
   @surface_header_path "lib/threadline/operator_surface/components/surface_header.ex"
@@ -82,36 +84,36 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
   end
 
   describe "table state literals on CoverageLive (D-32d, D-35 #5)" do
-    test "coverage_live.ex renders the literal \"Covered\" badge state" do
-      src = File.read!(@coverage_lv_path)
+    test "rows.ex renders the literal \"Covered\" badge state" do
+      src = File.read!(@coverage_rows_path)
 
       assert String.contains?(src, ">Covered<"),
-             "expected literal `Covered` badge in #{@coverage_lv_path}"
+             "expected literal `Covered` badge in #{@coverage_rows_path}"
     end
 
-    test "coverage_live.ex renders the literal \"Needs a fix\" badge state" do
-      src = File.read!(@coverage_lv_path)
+    test "rows.ex renders the literal \"Needs a fix\" badge state" do
+      src = File.read!(@coverage_rows_path)
 
       assert String.contains?(src, ">Needs a fix<"),
-             "expected literal `Needs a fix` badge in #{@coverage_lv_path}"
+             "expected literal `Needs a fix` badge in #{@coverage_rows_path}"
     end
 
-    test "coverage_live.ex renders the literal \"Not covered\" badge state" do
-      src = File.read!(@coverage_lv_path)
+    test "rows.ex renders the literal \"Not covered\" badge state" do
+      src = File.read!(@coverage_rows_path)
 
       assert String.contains?(src, ">Not covered<"),
-             "expected literal `Not covered` badge in #{@coverage_lv_path}"
+             "expected literal `Not covered` badge in #{@coverage_rows_path}"
     end
 
-    test "coverage_live.ex renders the literal \"Expected gap\" badge state" do
-      src = File.read!(@coverage_lv_path)
+    test "rows.ex renders the literal \"Expected gap\" badge state" do
+      src = File.read!(@coverage_rows_path)
 
       assert String.contains?(src, ">Expected gap<"),
-             "expected literal `Expected gap` badge in #{@coverage_lv_path}"
+             "expected literal `Expected gap` badge in #{@coverage_rows_path}"
     end
 
     test "coverage_live.ex page heading and schema picker literals" do
-      src = File.read!(@coverage_lv_path)
+      src = SourceFamily.read!(@coverage_lv_path)
 
       assert String.contains?(src, "Audit coverage"),
              "expected literal page heading `Audit coverage` in #{@coverage_lv_path}"
@@ -127,32 +129,31 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
              "expected selected-schema not-found copy fragment per D-33a in #{@coverage_schemas_path}"
     end
 
-    test "coverage_live.ex shows Refresh affordance with phx-click=refresh" do
-      src = File.read!(@coverage_lv_path)
+    test "coverage_live.ex shows Check again with phx-click=refresh" do
+      src = SourceFamily.read!(@coverage_lv_path)
 
-      assert String.contains?(src, "Refresh"),
-             "expected `Refresh` literal per D-30b in #{@coverage_lv_path}"
+      assert String.contains?(src, "Check again"),
+             "expected `Check again` literal in #{@coverage_lv_path}"
 
-      assert String.contains?(src, ~s|phx-click="refresh"|),
-             "expected `phx-click=\"refresh\"` attribute per D-30b in #{@coverage_lv_path}"
+      # A static preview of the page body has no server to tell.
+      assert String.contains?(src, ~s|phx-click={if !@static_preview, do: "refresh"}|),
+             "expected the live page to bind `refresh` per D-30b in #{@coverage_lv_path}"
     end
 
     test "coverage_live.ex locks the next-step copy and accent action classes" do
       component_src = File.read!(@coverage_components_path)
-      live_src = File.read!(@coverage_lv_path)
+      live_src = SourceFamily.read!(@coverage_lv_path)
+      rows_src = File.read!(@coverage_rows_path)
 
       assert String.contains?(
                component_src,
-               "Add capture to each Not covered table, apply the migration, then select Refresh coverage."
+               "Apply each fix outside Threadline, then select Check again."
              )
-
-      assert String.contains?(component_src, "to see why tables need a fix")
-      assert String.contains?(component_src, "mix threadline.health.coverage")
 
       assert String.contains?(live_src, ~s|class="tl-button tl-button--secondary"|)
 
       assert String.contains?(
-               live_src,
+               rows_src,
                ~s|class="tl-button tl-button--compact tl-button--ghost"|
              )
     end
@@ -160,16 +161,16 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
 
   describe "Phase 185 selected-schema readiness contracts (COV-01/COV-02/COV-03)" do
     test "coverage_live.ex owns one selected-schema verdict and native schema select" do
-      live_src = File.read!(@coverage_lv_path)
+      live_src = SourceFamily.read!(@coverage_lv_path)
       component_src = File.read!(@coverage_components_path)
 
       assert String.contains?(component_src, "Selected schema readiness")
       assert String.contains?(component_src, "tl-coverage-verdict")
       form_src = File.read!("lib/threadline/operator_surface/ui/form.ex")
-      assert live_src =~ ~s|<UI.Form.input id="coverage-schema" name="schema" type="select"|
+      assert live_src =~ ~s|<UI.Form.input id={@schema_select_id} name="schema" type="select"|
       assert form_src =~ ~s|def input(%{type: "select"} = assigns)|
       assert form_src =~ ~s|<select id={@id} name={@name}|
-      assert String.contains?(live_src, ~s|id="coverage-schema"|)
+      assert String.contains?(live_src, ~s|default: "coverage-schema"|)
       assert String.contains?(live_src, ~s|name="schema"|)
       refute String.contains?(live_src, ~s|<datalist|)
       refute String.contains?(live_src, ~s|list="coverage-schema-options"|)
@@ -276,7 +277,7 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
 
   describe "atom-safety refute (Pitfall 11, D-35 #12)" do
     test "coverage_live.ex source does NOT call String.to_atom (atom-leak vector closed)" do
-      src = File.read!(@coverage_lv_path)
+      src = SourceFamily.read!(@coverage_lv_path)
 
       refute src =~ ~r/String\.to_atom\b/,
              "atom-leak vector via String.to_atom in #{@coverage_lv_path}"
@@ -313,7 +314,7 @@ defmodule Threadline.OperatorSurface.CoverageDocContractTest do
     end
 
     test "coverage_live.ex source does NOT contain interpolated nspname = '#" do
-      src = File.read!(@coverage_lv_path)
+      src = SourceFamily.read!(@coverage_lv_path)
 
       refute src =~ ~r/nspname = '#/,
              "SQL-injection vector in #{@coverage_lv_path}"

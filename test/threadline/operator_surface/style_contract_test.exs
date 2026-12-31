@@ -993,8 +993,8 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
       "width: 22%;"
     ])
 
-    assert_selector_contains(desktop, ".tl-table--coverage td:nth-child(4)", [
-      "width: 48%;"
+    assert_selector_contains(desktop, ".tl-table--coverage td:nth-child(3)", [
+      "width: 62%;"
     ])
 
     assert_selector_contains(desktop, ".tl-table--responsive tr", [

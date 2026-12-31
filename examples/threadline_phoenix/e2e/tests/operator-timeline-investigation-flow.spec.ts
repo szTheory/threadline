@@ -426,6 +426,7 @@ async function expectTimelineRouteTransition(page: Page, proof: CorrelatedPost) 
   expect(relatedQuery.get("to")).toBe("2099-01-01T00:00");
 
   await page.goto(timelineUrl({ table: rowTable }));
+  await expectLiveViewConnected(page);
   await page.locator(".tl-timeline-record-lookup > summary").click();
   const recordForm = page.locator("#tl-record-lookup");
   await recordForm.locator('[name="record_lookup[table]"]').selectOption(rowTable);
@@ -451,6 +452,7 @@ async function expectTimelineRouteTransition(page: Page, proof: CorrelatedPost) 
   await expect(page.getByRole("link", { name: "Open transaction" }).first()).toBeVisible();
 
   await page.goto(timelineUrl({ correlation: proof.correlation, table: proof.table }));
+  await expectLiveViewConnected(page);
   await page.getByRole("button", { name: "Search tools", exact: true }).click();
   await page.getByRole("link", { name: "Carry to Exports" }).click();
   await expect.poll(() => new URL(page.url()).pathname).toBe("/audit/exports");
@@ -461,6 +463,7 @@ async function expectTimelineRouteTransition(page: Page, proof: CorrelatedPost) 
 
 async function expectUrlRecovery(page: Page, proof: CorrelatedPost) {
   await page.goto("/audit/timeline");
+  await expectLiveViewConnected(page);
   await expect(page.locator("#filter-from")).toHaveValue(
     /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/,
   );
@@ -580,6 +583,8 @@ async function expectKeyboardWorkflow(page: Page, proof: CorrelatedPost) {
 async function expectReducedMotionStableRows(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(timelineUrl({ table: rowTable }));
+  // The connected render can move the rows, so measure only after it.
+  await expectLiveViewConnected(page);
   const row = page.getByTestId("timeline-row").first();
   await expect(row).toBeVisible();
 

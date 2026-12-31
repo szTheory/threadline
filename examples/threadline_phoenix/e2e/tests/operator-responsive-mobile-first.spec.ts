@@ -341,6 +341,8 @@ async function expectResponsiveTable(locator: Locator, viewportWidth: number) {
 }
 
 async function expectCoverageCaptureDisclosure(page: Page, viewportWidth: number) {
+  // A fix opened before the page connects would be closed again on join.
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const firstUncoveredRow = page.locator(".tl-table__row--uncovered").first();
   await expect(firstUncoveredRow).toBeVisible();
 
@@ -357,24 +359,13 @@ async function expectCoverageCaptureDisclosure(page: Page, viewportWidth: number
   await expect(summary).toContainText("Add capture");
   await summary.click();
 
-  const command = action.locator(".tl-remediation__command");
-  const copy = action.locator(".tl-copy--command");
+  // The command is itself the copy control, so it has to hold the whole text
+  // and stay on screen.
+  const copy = action.getByRole("button", { name: /^Copy command for / });
+  const command = copy.locator(".tl-remediation__command");
   await expect(command).toBeVisible();
-  await expect(copy).toBeVisible();
-
-  const commandBox = await command.boundingBox();
-  const copyBox = await copy.boundingBox();
-  expect(commandBox).not.toBeNull();
-  expect(copyBox).not.toBeNull();
-
-  const overlaps = !(
-    commandBox!.x + commandBox!.width <= copyBox!.x ||
-    copyBox!.x + copyBox!.width <= commandBox!.x ||
-    commandBox!.y + commandBox!.height <= copyBox!.y ||
-    copyBox!.y + copyBox!.height <= commandBox!.y
-  );
-
-  expect(overlaps).toBe(false);
+  expect(await copy.getAttribute("data-tl-copy")).toBe(await command.textContent());
+  await expectBoxWithinViewport(command, viewportWidth);
 }
 
 async function discoverMatrixRoutes(page: Page): Promise<MatrixRoute[]> {

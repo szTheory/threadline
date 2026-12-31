@@ -80,9 +80,14 @@ async function expectKeyboardFocus(locator: Locator, page: Page, maxTabs = 30) {
   expect(hasFocusRing).toBe(true);
 }
 
+async function connected(page: Page) {
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+}
+
 async function openCoverage(page: Page) {
   await login(page);
   await page.goto("/audit/coverage");
+  await connected(page);
   await expect(
     page.getByRole("heading", { name: "Audit coverage" }),
   ).toBeVisible();
@@ -91,25 +96,16 @@ async function openCoverage(page: Page) {
   ).toBeVisible();
 }
 
-async function expectCommandAndCopyDoNotOverlap(action: Locator) {
-  const command = action.locator(".tl-remediation__command");
-  const copy = action.locator(".tl-copy--command");
-  await expect(command).toBeVisible();
+// The command is itself the copy control, so it has to hold the whole text and
+// stay on screen. The button's label replaces its contents for assistive
+// technology, so the text is also its description.
+async function expectCopyControlHoldsCommand(copy: Locator, viewportWidth: number) {
   await expect(copy).toBeVisible();
-
-  const commandBox = await command.boundingBox();
-  const copyBox = await copy.boundingBox();
-  expect(commandBox).not.toBeNull();
-  expect(copyBox).not.toBeNull();
-
-  const overlaps = !(
-    commandBox!.x + commandBox!.width <= copyBox!.x ||
-    copyBox!.x + copyBox!.width <= commandBox!.x ||
-    commandBox!.y + commandBox!.height <= copyBox!.y ||
-    copyBox!.y + copyBox!.height <= commandBox!.y
-  );
-
-  expect(overlaps).toBe(false);
+  const command = copy.locator(".tl-remediation__command");
+  await expect(command).toBeVisible();
+  expect(await copy.getAttribute("data-tl-copy")).toBe(await command.textContent());
+  await expect(copy).toHaveAccessibleDescription((await command.textContent())!);
+  await expectBoxWithinViewport(command, viewportWidth);
 }
 
 for (const viewport of viewports) {
@@ -151,7 +147,7 @@ for (const viewport of viewports) {
       );
       expect(optionValues).toContain("public");
       await expect(
-        page.getByRole("button", { name: "Refresh coverage" }),
+        page.getByRole("button", { name: "Check again", exact: true }),
       ).toBeVisible();
       await expect(table).toBeVisible();
       await expect(firstUncovered.getByText("Add capture")).toBeVisible();
@@ -168,14 +164,15 @@ for (const viewport of viewports) {
       );
       await expect(
         firstUncovered.getByRole("button", {
-          name: `Copy public.${uncoveredTable} capture command`,
+          name: `Copy command for public.${uncoveredTable}`,
+          exact: true,
         }),
       ).toHaveAttribute(
         "data-tl-copy",
         `mix threadline.gen.triggers --tables public.${uncoveredTable}`,
       );
       await expect(firstUncovered).toContainText(
-        "Run mix threadline.verify_coverage --schema=public after applying the migration.",
+        "Apply the migration, then select Check again.",
       );
 
       await expectBoxWithinViewport(verdict, viewport.width);
@@ -195,19 +192,19 @@ test.describe("Coverage readiness keyboard and row-action proof", () => {
     await openCoverage(page);
 
     const schemaSelect = page.locator("#coverage-schema");
-    const refresh = page.getByRole("button", { name: "Refresh coverage" });
+    const checkAgain = page.getByRole("button", { name: "Check again", exact: true });
     const firstAction = page.locator(".tl-row-action").first();
     const summary = firstAction.locator(".tl-row-action__summary");
 
     await expectKeyboardFocus(schemaSelect, page);
-    await expectKeyboardFocus(refresh, page);
+    await expectKeyboardFocus(checkAgain, page);
     await expectKeyboardFocus(summary, page);
 
     await summary.press("Enter");
     await expect(firstAction).toHaveAttribute("open", "");
-    await expectCommandAndCopyDoNotOverlap(firstAction);
 
-    const copy = firstAction.locator(".tl-copy--command");
+    const copy = firstAction.getByRole("button", { name: /^Copy command for / });
+    await expectCopyControlHoldsCommand(copy, 375);
     await expectKeyboardFocus(copy, page);
 
     const firstCoveredLink = page
@@ -221,21 +218,21 @@ test.describe("Coverage readiness keyboard and row-action proof", () => {
 });
 
 test.describe("Coverage readiness link behavior", () => {
-  test("keeps public covered-row Timeline links scoped by table without table_schema", async ({
+  test("keeps public covered-row Timeline links scoped by schema and table", async ({
     page,
   }) => {
     await openCoverage(page);
 
-    const firstCoveredLink = page
-      .locator(".tl-table__row--covered")
-      .getByRole("link", { name: "View activity" })
-      .first();
-    await expect(firstCoveredLink).toBeVisible();
+    const row = page.locator(".tl-table__row--covered").first();
+    const table = (await row.locator('td[data-label="TABLE"] code').textContent())?.trim();
+    const link = row.getByRole("link", { name: "View activity" });
+    await expect(link).toBeVisible();
 
-    const href = await firstCoveredLink.getAttribute("href");
+    const href = await link.getAttribute("href");
     expect(href).not.toBeNull();
-    expect(href!).toContain("/audit/timeline?table=");
-    expect(href!).not.toContain("table_schema=");
+    const url = new URL(href!, page.url());
+    expect(url.pathname).toBe("/audit/timeline");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ table_schema: "public", table });
   });
 });
 
@@ -273,7 +270,7 @@ test("Phase251 Coverage selected snapshot", async ({ page }) => {
     await expect(page.locator("tr.tl-table__row--expected")).toContainText("Expected gap");
     const longTable = "payments_with_a_long_external_reference_for_operations";
     sql(`CREATE TABLE ${selected}.${longTable} (id integer PRIMARY KEY)`);
-    await page.getByRole("button", { name: "Refresh coverage", exact: true }).click();
+    await page.getByRole("button", { name: "Check again", exact: true }).click();
     await expect(status).toContainText(`${selected}: Not ready (2 tables)`);
     expect(await page.locator("tr.tl-table__row--uncovered td[data-label=TABLE]").allTextContents()).toEqual(["invoices", longTable]);
     const longRow = page.locator("tr.tl-table__row--uncovered").filter({ hasText: longTable });
@@ -281,7 +278,7 @@ test("Phase251 Coverage selected snapshot", async ({ page }) => {
     await disclosure.focus();
     await expect(disclosure).toBeFocused();
     await page.keyboard.press("Enter");
-    const copy = longRow.getByRole("button", { name: `Copy ${selected}.${longTable} capture command`, exact: true });
+    const copy = longRow.getByRole("button", { name: `Copy command for ${selected}.${longTable}`, exact: true });
     await expect(copy).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(copy).toBeFocused();
@@ -315,21 +312,92 @@ test("Phase251 Coverage selected snapshot", async ({ page }) => {
 test("a disabled capture trigger reads Needs a fix on the page and the header", async ({ page }) => {
   await login(page);
   await withPhase251CoverageFixture(page, async ({ selected, sql }) => {
-    sql(`CREATE TRIGGER threadline_audit_invoices AFTER INSERT ON ${selected}.invoices FOR EACH ROW EXECUTE FUNCTION suppress_redundant_updates_trigger(); ALTER TABLE ${selected}.invoices DISABLE TRIGGER threadline_audit_invoices`);
+    // It calls Threadline's own capture function: a trigger that calls another
+    // one is fixed by hand, with nothing to copy. It passes no key columns, as
+    // releases before 0.11 did, so capture has to be generated again.
+    sql(`CREATE TRIGGER threadline_audit_invoices AFTER INSERT ON ${selected}.invoices FOR EACH ROW EXECUTE FUNCTION threadline.threadline_capture_changes(); ALTER TABLE ${selected}.invoices DISABLE TRIGGER threadline_audit_invoices`);
     await page.goto(`/audit/coverage?schema=${selected}`);
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     const row = page.locator("tr.tl-table__row--needs-fix");
     await expect(row).toContainText("invoices");
     await expect(row).toContainText("Needs a fix");
-    await expect(row).toContainText("Run the coverage check");
+    await expect(row).toContainText("Capture is switched off, so changes aren't recorded.");
+    // The switched-off trigger has an older name, so the fix generates capture
+    // and removes the old trigger in that same migration.
+    await expect(row.getByRole("button", { name: `Copy command for ${selected}.invoices`, exact: true })).toBeVisible();
+    await expect(row.getByRole("button", { name: `Copy migration code for ${selected}.invoices`, exact: true })).toHaveAccessibleDescription(/^execute [\s\S]*DROP TRIGGER IF EXISTS "threadline_audit_invoices"/);
     await expect(row.getByText("Add capture")).toHaveCount(0);
     await expect(row, "a row that needs a fix carries the same danger stripe as Not covered").not.toHaveCSS("box-shadow", "none");
     await expect(page.locator(".tl-coverage-verdict__status")).toHaveText("Not ready");
     await expect(page.locator(".tl-coverage-verdict__count dt")).toHaveText(["Covered", "Needs a fix", "Not covered", "Expected gaps"]);
     await expect(page.locator(".tl-coverage-verdict__count dd")).toHaveText(["0", "1", "0", "1"]);
-    await expect(page.locator(".tl-coverage-verdict__next-step")).toHaveText(`Run mix threadline.health.coverage --schema=${selected} to see why tables need a fix.`);
+    await expect(page.locator(".tl-coverage-verdict__next-step")).toHaveText("Apply each fix outside Threadline, then select Check again.");
     await expect(page.getByTestId("coverage-status")).toContainText(`${selected}: Not ready (1 table)`);
+  });
+});
+
+test("the copied SQL turns capture back on, and Check again shows Ready", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await installControlledClipboard(page);
+  await login(page);
+  await withPhase251CoverageFixture(page, async ({ selected, sql }) => {
+    sql(`CREATE TRIGGER threadline_audit_invoices AFTER INSERT OR UPDATE OR DELETE ON ${selected}.invoices FOR EACH ROW EXECUTE FUNCTION threadline.threadline_capture_changes('id'); ALTER TABLE ${selected}.invoices DISABLE TRIGGER threadline_audit_invoices`);
+    await page.goto(`/audit/coverage?schema=${selected}`);
+    await connected(page);
+
+    const row = page.locator("tr.tl-table__row--needs-fix");
+    await expect(row).toContainText("Capture is switched off");
+    await expectNoHorizontalOverflow(page);
+    const enable = row.getByRole("button", { name: `Copy SQL for ${selected}.invoices`, exact: true });
+    await expect(enable).toHaveAccessibleDescription(/ENABLE TRIGGER/);
+    await enable.click();
+    await expect.poll(() => page.evaluate(() => (window as any).__phase251CopyCounter.lastValue)).toContain("ENABLE TRIGGER");
+    const copied: string = await page.evaluate(() => (window as any).__phase251CopyCounter.lastValue);
+
+    // Run exactly what was copied, as an operator would.
+    sql(copied);
+    await page.getByRole("button", { name: "Check again", exact: true }).click();
+
+    await expect(page.getByTestId("coverage-announcement")).toHaveText(`${selected}: Ready`);
+    await expect(row).toHaveCount(0);
+    const covered = page.locator("tr.tl-table__row--covered").filter({ hasText: "invoices" });
+    await expect(covered).toContainText("Covered");
+    await expect(covered.getByRole("link", { name: "View activity" })).toBeVisible();
+    await expect(page.getByTestId("coverage-status")).toContainText(`${selected}: Ready`);
+    await expect(page.locator(".tl-coverage-verdict__status")).toHaveText("Ready");
+    await expectNoHorizontalOverflow(page);
+  });
+});
+
+// The open state is the server's, so neither a manual check nor the 30 s poll
+// may close a fix someone is reading.
+test("a fix opened by keyboard stays open through Check again and a poll", async ({ page }) => {
+  test.setTimeout(180_000);
+  await login(page);
+  await withPhase251CoverageFixture(page, async ({ selected, sql }) => {
+    await page.goto(`/audit/coverage?schema=${selected}`);
+    await connected(page);
+
+    const row = page.locator("tr.tl-table__row--uncovered").filter({ hasText: "invoices" });
+    const disclosure = row.locator("details");
+    await row.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(disclosure).toHaveAttribute("open", "");
+    const copy = row.getByRole("button", { name: `Copy command for ${selected}.invoices`, exact: true });
+    await expectKeyboardFocus(copy, page, 1);
+
+    await page.getByRole("button", { name: "Check again", exact: true }).click();
+    await expect(page.getByTestId("coverage-announcement")).toHaveText(`${selected}: Not ready (1 table)`);
+    await expect(disclosure).toHaveAttribute("open", "");
+
+    // A new table sorts above the open row. Only the poll can bring it in.
+    sql(`CREATE TABLE ${selected}.accounts (id integer PRIMARY KEY)`);
+    const added = page.locator("tr.tl-table__row--uncovered").filter({ hasText: "accounts" });
+    await expect(added).toBeVisible({ timeout: 60_000 });
+    await expect(disclosure).toHaveAttribute("open", "");
+    await expect(copy).toBeVisible();
+    await expect(added.locator("details")).not.toHaveAttribute("open", "");
   });
 });
 

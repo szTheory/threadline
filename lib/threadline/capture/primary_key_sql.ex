@@ -11,6 +11,14 @@ defmodule Threadline.Capture.PrimaryKeySQL do
   alias Threadline.Capture.Naming
   alias Threadline.StorageSchema
 
+  # The base types with a stable text form for an audit key. Enums and domains
+  # over these, or over an enum, are accepted too.
+  @key_type_names ~w(int2 int4 int8 text varchar bpchar citext uuid date timestamp)
+
+  @doc false
+  @spec key_type_names() :: [String.t()]
+  def key_type_names, do: @key_type_names
+
   @doc """
   Returns the shared PL/pgSQL fragment that reads `v_row` (already assigned
   by the caller to `to_jsonb(NEW)` or `to_jsonb(OLD)`) and sets `v_table_pk`.
@@ -403,7 +411,7 @@ defmodule Threadline.Capture.PrimaryKeySQL do
               )
               SELECT 1 FROM base_type
                WHERE typtype = 'e'
-                  OR typname IN ('int2', 'int4', 'int8', 'text', 'varchar', 'bpchar', 'citext', 'uuid', 'date', 'timestamp')
+                  OR typname IN (#{Enum.map_join(@key_type_names, ", ", &sql_string_literal/1)})
             )
         THEN
           RAISE EXCEPTION 'threadline: primary key column % of #{qualified} has type %, which has no stable text form for audit keys', col, coltype

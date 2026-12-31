@@ -4,6 +4,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     use Phoenix.Component
 
+    alias Threadline.OperatorSurface.Coverage.Remediation
     alias Threadline.OperatorSurface.Coverage.Snapshot
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI.Display
@@ -19,7 +20,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def coverage_alert(%{snapshot: %{last_checked_at: nil}} = assigns) do
       ~H"""
       <Display.alert variant="error" title={"Couldn't check #{@schema}"} data-testid="coverage-unavailable">
-        There is no result for this schema. Select Refresh coverage to try again.
+        There is no result for this schema. Select Check again to try again.
       </Display.alert>
       """
     end
@@ -29,7 +30,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <Display.alert variant="warning" title={"Couldn't check #{@schema}"}>
         <p>
-          No tables were found at <.checked_at at={@snapshot.last_checked_at} />. Select Refresh coverage to try again.
+          No tables were found at <.checked_at at={@snapshot.last_checked_at} />. Select Check again to try again.
         </p>
       </Display.alert>
       """
@@ -39,7 +40,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <Display.alert variant="warning" title={"Couldn't check #{@schema}"}>
         <p>
-          Showing results from <.checked_at at={@snapshot.last_checked_at} />. Select Refresh coverage to try again.
+          Showing results from <.checked_at at={@snapshot.last_checked_at} />. Select Check again to try again.
         </p>
       </Display.alert>
       """
@@ -93,9 +94,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             </div>
           </dl>
 
-          <.next_step snapshot={@snapshot} schema={@schema} />
+          <.next_step snapshot={@snapshot} />
         </Display.card>
       </section>
+      """
+    end
+
+    attr(:announcement, :map, default: nil)
+
+    # Read out after a manual check. The region stays in the page so that its
+    # new content is announced.
+    def check_announcement(assigns) do
+      ~H"""
+      <p class="tl-sr-only" role="status" aria-live="polite" data-testid="coverage-announcement"><span :if={@announcement} id={"coverage-announcement-#{@announcement.id}"}>{@announcement.text}</span></p>
       """
     end
 
@@ -119,61 +130,24 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp badge_label(%{status: :ready}), do: "Ready"
     defp badge_label(%{status: :not_ready}), do: "Not ready"
 
-    # One sentence saying what to do next. A Ready schema needs none, and a
-    # result that could not be refreshed offers none.
+    # One sentence saying what to do next. Each row carries its own cause and
+    # fix, so it is the same for every Not ready result. A Ready schema mentions
+    # only warnings, and a result that could not be refreshed offers nothing.
     defp next_step(%{snapshot: %{error: error}} = assigns) when is_binary(error), do: ~H""
-    defp next_step(%{snapshot: %{status: :ready}} = assigns), do: ~H""
 
-    defp next_step(%{snapshot: %{needs_fix_count: 0}} = assigns) do
+    defp next_step(%{snapshot: %{status: :ready, entries: entries}} = assigns) do
+      assigns = assign(assigns, :warned, Enum.count(entries, &Remediation.warned?/1))
+
       ~H"""
-      <p class="tl-coverage-verdict__next-step">Add capture to each Not covered table, apply the migration, then select Refresh coverage.</p>
+      <p :if={@warned == 1} class="tl-coverage-verdict__next-step">1 table has a warning. It does not block Ready.</p>
+      <p :if={@warned > 1} class="tl-coverage-verdict__next-step">{@warned} tables have warnings. They do not block Ready.</p>
       """
     end
 
     defp next_step(assigns) do
-      {command, subject} =
-        case cause_schemas(assigns.snapshot) do
-          [] -> coverage_check(assigns.schema)
-          [schema] -> coverage_check(schema)
-          _several -> {"mix threadline.health.coverage --all-schemas", ""}
-        end
-
-      assigns =
-        assigns
-        |> assign(:command, command)
-        |> assign(:subject, subject)
-        |> assign(
-          :ending,
-          if(assigns.snapshot.uncovered_count > 0,
-            do: ", then add capture to Not covered tables.",
-            else: "."
-          )
-        )
-
       ~H"""
-      <p class="tl-coverage-verdict__next-step">Run <code>{@command}</code>{@subject} to see why tables need a fix{@ending}</p>
+      <p class="tl-coverage-verdict__next-step">Apply each fix outside Threadline, then select Check again.</p>
       """
-    end
-
-    # The schemas whose findings are behind the Needs a fix rows. A partition's
-    # cause can be on a parent in another schema, and a parent's on a partition.
-    defp cause_schemas(%{entries: entries}) do
-      for %{state: :needs_fix, findings: findings} <- entries,
-          %{severity: :error, schema: schema} <- findings,
-          uniq: true,
-          do: schema
-    end
-
-    # A schema name goes into a copyable command only when it is safe to paste
-    # into a shell. Otherwise the sentence names the schema in prose.
-    defp coverage_check("public"), do: {"mix threadline.health.coverage", ""}
-
-    defp coverage_check(schema) do
-      if Presentation.copy_safe_identifier?(schema) do
-        {"mix threadline.health.coverage --schema=#{schema}", ""}
-      else
-        {"mix threadline.health.coverage", " for schema #{schema}"}
-      end
     end
   end
 end

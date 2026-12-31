@@ -143,6 +143,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       render_hook(view, "refresh", %{})
       assert_no_coverage_read("refresh")
 
+      render_hook(view, "toggle-fix", %{"table" => @untracked})
+      assert_no_coverage_in(render(view), "toggle-fix")
+      assert_no_coverage_read("toggle-fix")
+
       render_hook(view, "select-schema", %{"schema" => "threadline"})
       assert_patch(view, "/audit/coverage?schema=threadline")
       assert_no_coverage_read("select-schema")
@@ -165,7 +169,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert connected =~ @tracked
       assert connected =~ @untracked
       assert connected =~ ~s|data-testid="coverage-status"|
-      assert drain(:catalog_query) != []
+      # The table facts query is among what the probe sees for a permitted user.
+      assert Enum.any?(drain(:catalog_query), &(&1 =~ "c.relkind = 'p'"))
       health = drain(:health_event)
       assert [:threadline, :health, :checked] in health
       assert [:threadline, :health, :findings_checked] in health

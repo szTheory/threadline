@@ -112,6 +112,7 @@ Each finding names its fix:
 | `shared_capture_function` | error | Regenerate every table that shares the function together, in one `--tables` run, then `mix ecto.migrate`. |
 | `duplicate_capture_trigger` | error | More than one Threadline trigger fires on the table. Drop the extra trigger(s) the finding names, then regenerate and migrate. On a partition with an inherited trigger, drop only; do not regenerate the partition. |
 | `capture_trigger_disabled` | error | The trigger is disabled or replica-only. `ALTER TABLE ... ENABLE TRIGGER` (or `ENABLE ALWAYS TRIGGER` to keep firing for replica sessions too). |
+| `capture_trigger_incomplete` | error | The trigger does not record every insert, update and delete. Follow the message: regenerate, or replace a changed trigger in your own migration. |
 
 A table whose key type was refused in Step 2 keeps its legacy trigger, which
 still records exactly what it always did, so `trigger_coverage` still counts

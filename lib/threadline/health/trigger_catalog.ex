@@ -3,6 +3,9 @@ defmodule Threadline.Health.TriggerCatalog do
 
   alias Ecto.Adapters.SQL
   alias Threadline.Capture.PrimaryKeySQL
+  alias Threadline.Health.{CaptureFunction, CaptureSetup}
+
+  @operations [{"insert", 4}, {"update", 16}, {"delete", 8}]
 
   # Kept in lockstep with Threadline.Capture.Naming's prefixes by a test pin;
   # the underscore is escaped for LIKE, never interpreted as a wildcard.
@@ -22,7 +25,8 @@ defmodule Threadline.Health.TriggerCatalog do
   def threadline_triggers(repo) do
     sql = """
     SELECT n.nspname, c.relname, c.oid::bigint, t.tgname, t.tgenabled::text,
-           t.tgnargs, t.tgargs, pn.nspname, p.proname
+           t.tgnargs, t.tgargs, pn.nspname, p.proname, t.tgtype::int,
+           t.tgattr::text <> '', t.tgqual IS NOT NULL
     FROM pg_trigger t
     JOIN pg_class c ON c.oid = t.tgrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -169,6 +173,38 @@ defmodule Threadline.Health.TriggerCatalog do
     Map.new(rows, fn [relid, cols] -> {relid, MapSet.new(cols)} end)
   end
 
+  @doc false
+  @spec columns(module(), integer()) :: MapSet.t(String.t())
+  def columns(repo, relid) do
+    sql = """
+    SELECT attname::text FROM pg_attribute
+    WHERE attrelid = $1::oid AND attnum > 0 AND NOT attisdropped
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [relid])
+
+    MapSet.new(rows, fn [column] -> column end)
+  end
+
+  @doc false
+  # Every column the table, or a partitioned table below it, is partitioned by.
+  # nil stands for an expression. A unique index has to include each of them.
+  @spec partition_key(module(), integer()) :: [String.t() | nil]
+  def partition_key(repo, relid) do
+    sql = """
+    SELECT DISTINCT a.attname::text
+    FROM pg_partition_tree($1::oid) AS tree
+    JOIN pg_partitioned_table p ON p.partrelid = tree.relid
+    CROSS JOIN LATERAL unnest(p.partattrs::int2[]) AS k(attnum)
+    LEFT JOIN pg_attribute a ON a.attrelid = p.partrelid AND a.attnum = k.attnum
+    ORDER BY 1
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [relid])
+
+    Enum.map(rows, fn [column] -> column end)
+  end
+
   @doc """
   Whether a unique index on `relid` qualifies as the stand-in for a
   `primary_key:` override declaring `declared`.
@@ -277,7 +313,175 @@ defmodule Threadline.Health.TriggerCatalog do
     end)
   end
 
-  defp row_to_map([schema, table, relid, trigger, enabled, nargs, args, function_schema, function]) do
+  @doc """
+  What the catalog says about each table of `schema`: its oid, whether it is a
+  partitioned table, whether it has a primary key and whether a trigger on it
+  records before-values.
+  """
+  @spec table_facts(module(), String.t()) :: %{
+          String.t() => %{
+            oid: integer(),
+            partitioned?: boolean(),
+            primary_key?: boolean(),
+            before_values?: boolean()
+          }
+        }
+  def table_facts(repo, schema) do
+    sql = """
+    SELECT c.relname, c.oid::bigint, c.relkind = 'p',
+           EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.oid AND i.indisprimary),
+           EXISTS (SELECT 1 FROM pg_trigger t
+                   JOIN pg_proc p ON p.oid = t.tgfoid
+                   WHERE t.tgrelid = c.oid AND NOT t.tgisinternal
+                     AND p.proname LIKE '#{@function_name_like}' ESCAPE '\\'
+                     AND #{before_values_predicate()})
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = $1
+      AND c.relkind IN ('r', 'p')
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [schema])
+
+    Map.new(rows, fn [table, oid, partitioned?, primary_key?, before_values?] ->
+      {table,
+       %{
+         oid: oid,
+         partitioned?: partitioned?,
+         primary_key?: primary_key?,
+         before_values?: before_values?
+       }}
+    end)
+  end
+
+  # A capture function that stores `changed_from` builds it with this call, in
+  # this release and in 0.10. Assumes the alias p (pg_proc).
+  defp before_values_predicate, do: "strpos(p.prosrc, 'jsonb_object_agg(') > 0"
+
+  @doc """
+  What `Threadline.Health.CaptureSetup` judges a fix from: the declared triggers,
+  the copies PostgreSQL made of them on partitions, and the partition tree.
+  """
+  @spec capture_setup(module()) :: CaptureSetup.t()
+  def capture_setup(repo) do
+    CaptureSetup.new(
+      capture_triggers(repo),
+      partition_parents(repo),
+      Threadline.StorageSchema.get(),
+      repo |> partition_triggers() |> Enum.filter(& &1.inherited?)
+    )
+  end
+
+  @doc """
+  Every declared Threadline trigger, with what `Threadline.Health.CaptureSetup`
+  needs to judge it. `standard?` is the shape `gen.triggers` writes: after every
+  insert, update and delete, for each row, with no column list or condition.
+  `redacts` lists the columns its function hides, or `:unknown`.
+  """
+  @spec capture_triggers(module()) :: [Threadline.Health.CaptureSetup.trigger()]
+  def capture_triggers(repo) do
+    sql = """
+    SELECT n.nspname, c.relname, t.tgname,
+           t.tgtype = 29 AND t.tgqual IS NULL AND t.tgattr::text = '' AND t.tgconstraint = 0,
+           pn.nspname, p.proname, #{before_values_predicate()}, t.tgenabled::text, p.prosrc
+    FROM pg_trigger t
+    JOIN pg_class c ON c.oid = t.tgrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    JOIN pg_proc p ON p.oid = t.tgfoid
+    JOIN pg_namespace pn ON pn.oid = p.pronamespace
+    WHERE #{identification_predicate()}
+    ORDER BY 1, 2, 3
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [])
+
+    Enum.map(rows, fn [schema, table, trigger, standard?, f_schema, f, before?, enabled, source] ->
+      %{
+        schema: schema,
+        table: table,
+        trigger: trigger,
+        standard?: standard?,
+        function_schema: f_schema,
+        function: f,
+        before_values?: before?,
+        enabled: enabled,
+        redacts: CaptureFunction.redacted_columns(source)
+      }
+    end)
+  end
+
+  @doc false
+  # Each partition and the partitioned table right above it.
+  @spec partition_parents(module()) :: %{{String.t(), String.t()} => {String.t(), String.t()}}
+  def partition_parents(repo) do
+    sql = """
+    SELECT n.nspname, c.relname, pn.nspname, parent.relname
+    FROM pg_inherits i
+    JOIN pg_class c ON c.oid = i.inhrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    JOIN pg_class parent ON parent.oid = i.inhparent
+    JOIN pg_namespace pn ON pn.oid = parent.relnamespace
+    WHERE c.relispartition AND c.relkind IN ('r', 'p') AND parent.relkind = 'p'
+    """
+
+    %{rows: rows} = SQL.query!(repo, sql, [])
+
+    Map.new(rows, fn [schema, table, parent_schema, parent] ->
+      {{schema, table}, {parent_schema, parent}}
+    end)
+  end
+
+  @doc false
+  # Each column of the named tables: whether `gen.triggers` accepts its type in
+  # a key, and whether it is part of the primary key.
+  @spec columns_of(module(), [{String.t(), String.t()}]) :: %{
+          {String.t(), String.t()} => [
+            %{column: String.t(), supported?: boolean(), primary_key?: boolean()}
+          ]
+        }
+  def columns_of(repo, tables) do
+    sql = """
+    WITH RECURSIVE wanted AS (
+      SELECT c.oid, n.nspname, c.relname
+      FROM unnest($1::text[], $2::text[]) AS w(schema_name, table_name)
+      JOIN pg_namespace n ON n.nspname = w.schema_name
+      JOIN pg_class c ON c.relnamespace = n.oid AND c.relname = w.table_name
+    ), base AS (
+      SELECT w.nspname, w.relname, a.attrelid, a.attnum, a.attname,
+             t.typtype, t.typbasetype, t.typname
+      FROM wanted w
+      JOIN pg_attribute a ON a.attrelid = w.oid AND a.attnum > 0 AND NOT a.attisdropped
+      JOIN pg_type t ON t.oid = a.atttypid
+      UNION ALL
+      SELECT b.nspname, b.relname, b.attrelid, b.attnum, b.attname,
+             t.typtype, t.typbasetype, t.typname
+      FROM base b
+      JOIN pg_type t ON t.oid = b.typbasetype
+      WHERE b.typtype = 'd'
+    )
+    SELECT b.nspname::text, b.relname::text, b.attname::text,
+           bool_or(b.typtype = 'e' OR b.typname::text = ANY($3::text[])),
+           bool_or(EXISTS (SELECT 1 FROM pg_index i
+                           WHERE i.indrelid = b.attrelid AND i.indisprimary
+                             AND b.attnum = ANY(i.indkey::int2[])))
+    FROM base b
+    GROUP BY b.nspname, b.relname, b.attname, b.attnum
+    ORDER BY b.nspname, b.relname, b.attnum
+    """
+
+    {schemas, names} = Enum.unzip(tables)
+    params = [schemas, names, PrimaryKeySQL.key_type_names()]
+    %{rows: rows} = SQL.query!(repo, sql, params)
+
+    Enum.group_by(rows, fn [schema, table | _] -> {schema, table} end, fn
+      [_schema, _table, column, supported?, primary_key?] ->
+        %{column: column, supported?: supported?, primary_key?: primary_key?}
+    end)
+  end
+
+  defp row_to_map([schema, table, relid, trigger, enabled, nargs, args, f_schema, f | shape]) do
+    [type, column_list?, condition?] = shape
+
     %{
       schema: schema,
       table: table,
@@ -286,8 +490,14 @@ defmodule Threadline.Health.TriggerCatalog do
       enabled: enabled,
       nargs: nargs,
       args: decode_tgargs(args || <<>>),
-      function_schema: function_schema,
-      function: function
+      function_schema: f_schema,
+      function: f,
+      # pg_trigger.tgtype bits: 1 row, 4 insert, 8 delete, 16 update.
+      per_row?: Bitwise.band(type, 1) != 0,
+      operations:
+        for({operation, bit} <- @operations, Bitwise.band(type, bit) != 0, do: operation),
+      column_list?: column_list?,
+      condition?: condition?
     }
   end
 

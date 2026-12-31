@@ -19,6 +19,7 @@ defmodule Threadline.ExportPublicContractTest do
     :shared_capture_function,
     :duplicate_capture_trigger,
     :capture_trigger_disabled,
+    :capture_trigger_incomplete,
     :unresolved_legacy_keys
   ]
 

@@ -10,13 +10,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @ui_form_policy {:has_forms, "schema selector owning ?schema= URL state"}
 
     alias Threadline.Health.CoverageSchemas
+    alias Threadline.OperatorSurface.Components.SurfaceHeader
     alias Threadline.OperatorSurface.Coverage.Snapshot
-    alias Threadline.OperatorSurface.Live.CoverageLive.Components
-    alias Threadline.OperatorSurface.Presentation
+    alias Threadline.OperatorSurface.Live.CoverageLive.Page
+    alias Threadline.OperatorSurface.Live.CoverageLive.Rows
     alias Threadline.OperatorSurface.UI
     alias Threadline.OperatorSurface.Unsupported
-
-    @baseline ~w(schema_migrations)
 
     # :threadline_coverage and :threadline_coverage_error are populated by
     # Coverage.OnMount BEFORE this mount/3 runs (router on_mount: order
@@ -35,6 +34,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:available_schemas, [])
         |> assign(:public_schema?, false)
         |> assign(:form_error, nil)
+        # Open fixes are held here so a patch does not close them.
+        |> assign(:open_fixes, MapSet.new())
+        |> assign(:manual_checks, 0)
+        |> assign(:announcement, nil)
 
       {:ok, socket}
     end
@@ -72,6 +75,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
        |> assign_selected_snapshot(nil, Snapshot.empty(nil))}
     end
 
+    def handle_event("toggle-fix", %{"table" => table}, socket) when is_binary(table) do
+      if socket.assigns[:threadline_coverage_enabled] &&
+           Enum.any?(socket.assigns.coverage_for_schema.entries, &(&1.table == table)) do
+        {:noreply, update(socket, :open_fixes, &toggle(&1, table))}
+      else
+        {:noreply, socket}
+      end
+    end
+
+    def handle_event("toggle-fix", _params, socket), do: {:noreply, socket}
+
     def handle_event("refresh", _params, socket) do
       cond do
         not socket.assigns[:threadline_coverage_enabled] ->
@@ -99,7 +113,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           new_ref = Process.send_after(self(), :threadline_refresh_coverage, interval)
           socket = assign(socket, :threadline_timer_ref, new_ref)
 
-          {:noreply, socket}
+          {:noreply, announce(socket)}
       end
     end
 
@@ -111,6 +125,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
 
       :ok
+    end
+
+    defp toggle(open, table) do
+      if MapSet.member?(open, table),
+        do: MapSet.delete(open, table),
+        else: MapSet.put(open, table)
+    end
+
+    # Only a manual check is announced. The count makes a repeated result new.
+    defp announce(socket) do
+      %{coverage_for_schema: snapshot, coverage_for_schema_name: schema} = socket.assigns
+      count = socket.assigns.manual_checks + 1
+      text = SurfaceHeader.result_text(snapshot, snapshot.error, schema)
+
+      socket
+      |> assign(:manual_checks, count)
+      |> assign(:announcement, %{id: count, text: text})
     end
 
     def render(assigns) do
@@ -131,31 +162,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         main_class="tl-page"
       >
           <%= if @threadline_coverage_enabled do %>
-            <.coverage_header
+            <Page.body
               schema_param={@schema_param}
               form_error={@form_error}
-              coverage_for_schema={@coverage_for_schema}
+              public?={@public_schema?}
+              snapshot={@coverage_for_schema}
               available_schemas={@available_schemas}
+              base_path={@base_path}
+              open_fixes={@open_fixes}
+              announcement={@announcement}
             />
-
-            <%= if @form_error do %>
-              <.invalid_schema form_error={@form_error} base_path={@base_path} public?={@public_schema?} />
-            <% else %>
-              <Components.coverage_alert snapshot={@coverage_for_schema} schema={@schema_param} />
-
-              <Components.coverage_verdict
-                :if={Components.result?(@coverage_for_schema)}
-                snapshot={@coverage_for_schema}
-                schema={@schema_param}
-              />
-
-              <.coverage_table
-                :if={Components.result?(@coverage_for_schema) and not Components.empty_snapshot?(@coverage_for_schema)}
-                coverage_for_schema={@coverage_for_schema}
-                schema_param={@schema_param}
-                base_path={@base_path}
-              />
-            <% end %>
           <% else %>
             <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
               descriptor={Unsupported.descriptor(:coverage_unavailable)}
@@ -165,161 +181,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
-    attr(:schema_param, :string, required: true)
-    attr(:form_error, :string, default: nil)
-    attr(:coverage_for_schema, :map, required: true)
-    attr(:available_schemas, :list, default: [])
-
-    defp coverage_header(assigns) do
-      ~H"""
-            <UI.Page.page_header title="Audit coverage">
-              <:lede>
-                Selected-schema audit readiness and table-level capture gaps.
-              </:lede>
-              <:meta>
-                Schema: <%= @schema_param %>
-                <%= if is_nil(@form_error) and is_nil(@coverage_for_schema.error) and @coverage_for_schema.last_checked_at do %>
-                  (<%= Presentation.checked_label(@coverage_for_schema.last_checked_at) %>)
-                <% end %>
-              </:meta>
-              <:actions>
-                <.schema_form schema={@schema_param} available_schemas={@available_schemas} />
-                <UI.Actions.button
-                  icon={:refresh}
-                  phx-click="refresh"
-                  disabled={not is_nil(@form_error)}
-                >
-                  Refresh coverage
-                </UI.Actions.button>
-              </:actions>
-            </UI.Page.page_header>
-      """
-    end
-
-    attr(:coverage_for_schema, :map, required: true)
-    attr(:schema_param, :string, required: true)
-    attr(:base_path, :string, required: true)
-
-    attr(:static_preview, :boolean, default: false)
-
-    def coverage_table(assigns) do
-      entries = Map.new(assigns.coverage_for_schema.entries, &{&1.table, &1})
-      assigns = assign(assigns, :entries, entries)
-
-      ~H"""
-                <div class="tl-table-wrap" data-testid="coverage-table">
-                  <table aria-label={"Coverage for schema #{@schema_param}"} class="tl-table tl-table--coverage tl-table--compact tl-table--sticky tl-table--actionable tl-table--responsive">
-                    <thead>
-                      <tr><th>TABLE</th><th>STATUS</th><th>SOURCE</th><th>Actions</th></tr>
-                    </thead>
-                    <tbody>
-                      <%= for table <- @coverage_for_schema.tables[:needs_fix] do %>
-                        <tr class="tl-table__row--needs-fix">
-                          <td data-label="TABLE"><code><%= table %></code></td>
-                          <td data-label="STATUS"><span class="tl-chip tl-chip--danger">Needs a fix</span></td>
-                          <td data-label="SOURCE">trigger problem</td>
-                          <td data-label="Actions" class="tl-table__actions">
-                            <div class="tl-coverage-actions">
-                              <span class="tl-hint">Run the coverage check</span>
-                            </div>
-                          </td>
-                        </tr>
-                      <% end %>
-                      <%= for table <- @coverage_for_schema.tables[:uncovered] do %>
-                        <% entry = Map.get(@entries, table, %{capture_via: nil, captured_below: []}) %>
-                        <% remediation = Presentation.coverage_remediation(table, schema: @schema_param, captured_below: entry.captured_below) %>
-                        <tr class="tl-table__row--uncovered">
-                          <td data-label="TABLE"><code><%= table %></code></td>
-                          <td data-label="STATUS"><span class="tl-chip tl-chip--danger">Not covered</span></td>
-                          <td data-label="SOURCE">missing trigger</td>
-                          <td data-label="Actions" class="tl-table__actions">
-                            <div class="tl-coverage-actions">
-                              <span :if={entry.capture_via} class="tl-hint tl-row-action__hint">Add capture to <code>{qualified(entry.capture_via)}</code> to cover this partition</span>
-                              <details :if={!entry.capture_via} class="tl-row-action tl-row-action--capture">
-                                <summary class="tl-row-action__summary">
-                                  <Threadline.OperatorSurface.Components.Icon.icon name={:warning} class="tl-button__icon" />
-                                  <span><%= remediation.label %></span>
-                                </summary>
-                                <div class="tl-row-action__body">
-                                  <div :if={remediation.command} class="tl-command-copy">
-                                    <code class="tl-remediation__command"><%= remediation.command %></code>
-                                    <button :if={Threadline.OperatorSurface.Script.enabled?()} type="button" class="tl-copy tl-copy--command" data-tl-copy={remediation.command} aria-label={"Copy #{@schema_param}.#{table} capture command"}>
-                                      Copy
-                                    </button>
-                                    <span :if={Threadline.OperatorSurface.Script.enabled?()} class="tl-copy-status" data-tl-copy-status role="status" aria-live="polite" aria-atomic="true"></span>
-                                  </div>
-                                  <span class="tl-hint tl-row-action__hint"><%= remediation.follow_up %></span>
-                                </div>
-                              </details>
-                            </div>
-                          </td>
-                        </tr>
-                      <% end %>
-                      <%= for table <- @coverage_for_schema.tables[:expected_uncovered] do %>
-                        <tr class="tl-table__row--expected" title={tooltip_for(table)}>
-                          <td data-label="TABLE"><code><%= table %></code></td>
-                          <td data-label="STATUS"><span class="tl-chip tl-chip--warning">Expected gap</span></td>
-                          <td data-label="SOURCE"><%= source_for(table) %></td>
-                          <td data-label="Actions" class="tl-table__actions">
-                            <div class="tl-coverage-actions">
-                              <span class="tl-hint">Does not block Ready</span>
-                            </div>
-                          </td>
-                        </tr>
-                      <% end %>
-                      <%= for table <- @coverage_for_schema.tables[:covered] do %>
-                        <tr class="tl-table__row--covered">
-                          <td data-label="TABLE"><code><%= table %></code></td>
-                          <td data-label="STATUS"><span class="tl-chip tl-chip--success">Covered</span></td>
-                          <td data-label="SOURCE">trigger present</td>
-                          <td data-label="Actions" class="tl-table__actions">
-                            <div class="tl-coverage-actions">
-                              <.link inert={@static_preview} navigate={timeline_table_path(@base_path, table, @schema_param)} class="tl-button tl-button--compact tl-button--ghost">
-                                <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
-                                View activity
-                              </.link>
-                            </div>
-                          </td>
-                        </tr>
-                      <% end %>
-                    </tbody>
-                  </table>
-                </div>
-      """
-    end
-
-    attr(:form_error, :string, required: true)
-    attr(:base_path, :string, required: true)
-    attr(:public?, :boolean, required: true)
-
-    @doc false
-    def invalid_schema(assigns) do
-      ~H"""
-      <UI.Display.alert variant="error">
-        <p><%= @form_error %></p>
-        <p :if={@public?}>Choose a schema from the list or use public schema.</p>
-        <p :if={not @public?}>Choose a schema from the list.</p>
-        <.link :if={@public?} navigate={coverage_path(@base_path, "public")} class="tl-button tl-button--secondary">
-          Use public schema
-        </.link>
-      </UI.Display.alert>
-      """
-    end
-
-    attr(:schema, :string, required: true)
-    attr(:available_schemas, :list, default: [])
-
-    defp schema_form(assigns) do
-      assigns = assign(assigns, :options, Enum.map(assigns.available_schemas, &{&1, &1}))
-
-      ~H"""
-      <form phx-submit="select-schema" class="tl-schema-picker" aria-label="Coverage schema">
-        <UI.Form.label for="coverage-schema">Schema</UI.Form.label>
-        <UI.Form.input id="coverage-schema" name="schema" type="select" options={@options} value={@schema} class="tl-schema-picker__control" />
-        <UI.Actions.button type="submit" variant="primary">Apply schema</UI.Actions.button>
-      </form>
-      """
-    end
+    defdelegate coverage_table(assigns), to: Rows
+    defdelegate invalid_schema(assigns), to: Page
 
     defp schema_display(schema) when is_binary(schema) do
       if CoverageSchemas.displayable?(schema), do: schema, else: "Invalid schema"
@@ -417,10 +280,22 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp assign_selected_snapshot(socket, schema, snapshot) do
       socket
+      |> reset_on_new_schema(schema)
       |> assign(:coverage_for_schema, snapshot)
       |> assign(:coverage_for_schema_name, schema)
       |> assign(:threadline_coverage, snapshot)
       |> assign(:threadline_coverage_error, snapshot.error)
+    end
+
+    # Another schema's rows start closed and unannounced.
+    defp reset_on_new_schema(socket, schema) do
+      if socket.assigns[:coverage_for_schema_name] == schema do
+        socket
+      else
+        socket
+        |> assign(:open_fixes, MapSet.new())
+        |> assign(:announcement, nil)
+      end
     end
 
     defp resolve_repo(socket) do
@@ -432,32 +307,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       socket
       |> resolve_repo()
       |> CoverageSchemas.available()
-    end
-
-    defp coverage_path(base_path, schema) do
-      "#{base_path}/coverage?#{URI.encode_query(%{"schema" => schema})}"
-    end
-
-    defp qualified({schema, table}), do: "#{schema}.#{table}"
-
-    defp source_for(table) do
-      if table in @baseline, do: "baseline", else: "config"
-    end
-
-    defp tooltip_for(table) do
-      if table in @baseline do
-        "Baseline: schema_migrations"
-      else
-        "Configured via :expected_uncovered_tables"
-      end
-    end
-
-    defp timeline_table_path(base_path, table, "public") do
-      "#{base_path}/timeline?#{URI.encode_query(%{"table" => table})}"
-    end
-
-    defp timeline_table_path(base_path, table, schema) do
-      "#{base_path}/timeline?#{URI.encode_query(%{"table_schema" => schema, "table" => table})}"
     end
   end
 end

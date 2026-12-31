@@ -13,6 +13,17 @@
 # uses one local run on Elixir 1.17.3 / OTP 27 / PostgreSQL 16.14 (2026-12-29).
 # Uncalibrated estimate in all three files, not a measured CI-lane result.
 # Replace through normal successful CI timing ingestion; existing weights unchanged.
+# Admission exception: operator_surface/live/coverage_fix_loop_test.exs (1500ms)
+# uses one local run on Elixir 1.17.3 / OTP 27 / PostgreSQL 16 (2026-12-29).
+# Uncalibrated estimate in all three files, not a measured CI-lane result.
+# Replace through normal successful CI timing ingestion; existing weights unchanged.
+# Admission exception: operator_surface/coverage/remediation_test.exs (20ms)
+# is a pure unit file; uncalibrated estimate in all three files.
+# Admission exception: operator_surface/coverage/fix_matrix_test.exs (160000ms)
+# and fix_matrix_partition_test.exs (100000ms) are local runs on Elixir 1.17.3 /
+# OTP 27 / PostgreSQL 16.14 (2026-12-30), scaled down for a loaded machine.
+# Uncalibrated estimates in all three files, not measured CI-lane results.
+# Replace through normal successful CI timing ingestion; existing weights unchanged.
 165 test/mix/tasks/threadline.evidence_show_test.exs
 182 test/mix/tasks/threadline.incident_test.exs
 35 test/mix/tasks/threadline/export_test.exs
@@ -118,7 +129,10 @@
 2396 test/threadline/operator_surface/controllers/export_controller_test.exs
 666 test/threadline/operator_surface/copy_contract_test.exs
 3800 test/threadline/operator_surface/coverage/denied_access_test.exs
+100000 test/threadline/operator_surface/coverage/fix_matrix_partition_test.exs
+160000 test/threadline/operator_surface/coverage/fix_matrix_test.exs
 98 test/threadline/operator_surface/coverage/on_mount_test.exs
+20 test/threadline/operator_surface/coverage/remediation_test.exs
 51 test/threadline/operator_surface/coverage_doc_contract_test.exs
 4063 test/threadline/operator_surface/coverage_mix_test.exs
 757 test/threadline/operator_surface/data_state_mapping_wave0_test.exs
@@ -130,6 +144,7 @@
 9 test/threadline/operator_surface/fonts_test.exs
 182 test/threadline/operator_surface/gating_test.exs
 857 test/threadline/operator_surface/live/actor_live_test.exs
+1500 test/threadline/operator_surface/live/coverage_fix_loop_test.exs
 579 test/threadline/operator_surface/live/coverage_live_test.exs
 693 test/threadline/operator_surface/live/evidence_live_test.exs
 1304 test/threadline/operator_surface/live/export_status_live_test.exs

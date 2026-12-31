@@ -10,4 +10,5 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlowsIndex do
   def entry("operator_redaction_inspection"), do: [name: "Check redaction is working", index: 1]
   def entry("operator_export_status"), do: [name: "Download an investigation export", index: 2]
   def entry("audit_cleanup"), do: [name: "Audit cleanup", index: 3]
+  def entry("coverage_fix"), do: [name: "Fix a table that isn't recorded", index: 4]
 end
