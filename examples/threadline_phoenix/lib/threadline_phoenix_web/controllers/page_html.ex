@@ -10,7 +10,7 @@ defmodule ThreadlinePhoenixWeb.PageHTML do
           <h1 id="rd-home-title">RelayDesk</h1>
           <p class="rd-hero__lede">
             A realistic customer-support workspace for Acme, Globex, and Offboarded Co.
-            Use it to see how Threadline captures ticket replies, deletions, retention, and evidence
+            Use it to see how Threadline captures ticket replies, deletions, retention, and saved results
             without making the host app look like the Threadline admin UI.
           </p>
 
@@ -108,8 +108,8 @@ defmodule ThreadlinePhoenixWeb.PageHTML do
           </div>
           <div>
             <span>3</span>
-            <strong>Prove the controls</strong>
-            <p>Review evidence, redaction, coverage, and retention from the admin UI.</p>
+            <strong>Check the controls</strong>
+            <p>Review results, redaction, coverage, and retention from the admin UI.</p>
           </div>
         </div>
       </section>

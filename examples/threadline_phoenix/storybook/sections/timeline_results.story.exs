@@ -55,7 +55,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.TimelineResultsStory do
             changes={example.changes}
             base_path="/audit"
             preview_transaction_path={example.transaction_path}
-            preview_transaction_links
             static_preview
           />
           <UI.Page.pager shown={length(example.changes)} match_count={length(example.changes)} older_event={nil} newer_event={nil} />

@@ -47,6 +47,8 @@ The Coverage table has three columns, and each row shows the cause of its state 
 
 Wider platform fonts (Linux) still wrapped it, so below 360px the status now takes only the space beside the brand, leaving the schema name to truncate, and the chip side padding drops to 4px. A header with a scope label keeps its old wrapping.
 
+A saved result on Results is titled by its reference in the new 24px subtitle size instead of the 28px page title size, so a long identifier no longer competes with the page heading. This adds one token and changes one declaration.
+
 ## Updating
 
 Only an intentional change to the rendered CSS may update this file. Phase 239 changed decorative Home card kickers from accent styling to neutral tokens, as required by the approved UI contract. That historical responsive follow-up retained the 32px Home lead on mobile, wrapped long active-filter values in a compact rectangular treatment, and kept Timeline fact cards at two columns on tablet before restoring three columns on wide desktop. The current Phase251 heading change supersedes that historical 32px exception. Phase 240 keeps row-history and investigation evidence immediate and puts clipboard status in normal flow so success and recovery messages do not cover values or controls.

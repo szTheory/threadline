@@ -15,6 +15,23 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
     refute selector_block!(src, ".tl-card__title") =~ "var(--tl-font-heading)"
   end
 
+  test "the saved-result identifier title is a mono subtitle that wraps at every width" do
+    src = StyleSource.read!()
+    title = selector_block!(src, ".tl-evidence__record-title")
+
+    assert title =~ "font-family: var(--tl-font-mono);"
+    assert title =~ "font-size: var(--tl-font-size-subtitle);"
+    assert title =~ "font-weight: var(--tl-weight-regular);"
+    assert title =~ "overflow-wrap: anywhere;"
+
+    # One rule sizes and wraps the title, so no width restyles it. The other rule
+    # for the class only hands its font down to the reference inside.
+    assert Regex.scan(~r/\.tl-evidence__record-title\b[^{};]*\{/, src) == [
+             [".tl-evidence__record-title {"],
+             [".tl-evidence__record-title .tl-secondary-ref {"]
+           ]
+  end
+
   test "card body copy uses the approved reading size and body line height" do
     src = File.read!("lib/threadline/operator_surface/style/06a_layout_primitives.css")
 
@@ -1092,6 +1109,7 @@ defmodule Threadline.OperatorSurface.StyleContractTest do
           "--tl-font-size-body: 16px;",
           "--tl-font-size-label: 12px;",
           "--tl-font-size-ui: 16px;",
+          "--tl-font-size-subtitle: 24px;",
           "--tl-font-size-heading: 28px;",
           "--tl-font-size-title: 28px;",
           "--tl-font-size-display: 32px;",

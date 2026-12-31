@@ -2,20 +2,21 @@
 gsd_state_version: "1.0"
 milestone: v1.58
 milestone_name: Full operator coverage
-current_phase: 272
-current_phase_name: Coverage Gaps Lead to Their Fix
+current_phase: 273
+current_phase_name: Consistent Rules and a Test for Missing Stories
+current_plan: 9
 status: verifying
-stopped_at: Completed 272-03-PLAN.md
-last_updated: "2026-12-30T20:05:32.227Z"
-last_activity: 2026-12-29
-last_activity_desc: Phase 271 complete, transitioned to Phase 272
-state_head: 8f7341a9483934a4bbda9177947e45b103cbf088
+stopped_at: Completed 273-09-PLAN.md
+last_updated: "2026-12-31T20:58:57.564Z"
+last_activity: 2026-12-31
+last_activity_desc: Phase 273 plan 09 complete
+state_head: 17df7a3a1824bc5ae88635689da3450370437c94
 progress:
   total_phases: 7
-  completed_phases: 1
-  total_plans: 7
-  completed_plans: 7
-  percent: 29
+  completed_phases: 2
+  total_plans: 16
+  completed_plans: 16
+  percent: 43
 closeout_type: override_closeout
 ---
 
@@ -30,12 +31,13 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 
 ## Current Position
 
-Phase: 272 of 277 (Coverage Gaps Lead to Their Fix)
-Plan: 3 of 3
+Phase: 273 of 277 (Consistent Rules and a Test for Missing Stories)
+Current Plan: 9
+Total Plans in Phase: 9
 Status: Phase complete — ready for verification
-Last activity: 2026-12-29 — Phase 271 complete, transitioned to Phase 272
+Last activity: 2026-12-31 — Completed 273-09 (opened disclosures stay open; full local gate passed on 17df7a3a1; hosted CI not run, branch not pushed)
 
-Progress: [███░░░░░░░] 29%
+Progress: [████░░░░░░] 43%
 
 
 ## Performance Metrics
@@ -59,6 +61,15 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 272 P01 | 35min | 3 tasks | 23 files |
 | Phase 272 P02 | 90min | 3 tasks | 30 files |
 | Phase 272 P03 | not measured | 3 tasks | 42 files |
+| Phase 273 P01 | 56min | 3 tasks | 5 files |
+| Phase 273 P02 | 23min | 3 tasks | 14 files |
+| Phase 273 P03 | 47min | 3 tasks | 16 files |
+| Phase 273 P04 | 55min | 2 tasks | 19 files |
+| Phase 273 P05 | 57min | 2 tasks | 22 files |
+| Phase 273 P06 | 69min | 2 tasks | 24 files |
+| Phase 273 P07 | 80min | 3 tasks | 26 files |
+| Phase 273 P08 | 12min | 2 tasks | 3 files |
+| Phase 273 P09 | 403min | 3 tasks | 43 files |
 
 ## Accumulated Context
 
@@ -100,6 +111,20 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 272]: A partitioned table has no View activity link, because its changes are recorded under the partition names
 - [Phase 272]: One Storybook story per Coverage situation, per D-18
 - [Phase 272]: The coverage poll closing open disclosures elsewhere is deferred, not fixed in phase 272
+- [Phase 273]: The story render check measures Storybook's content pane, header and each preview root, because the document alone never reports an over-wide story (CAT-05)
+- [Phase 273]: A finding message offers gen.triggers only where the Coverage row does; the hidden CaptureDecision module decides and words both
+- [Phase 273]: A statement a finding message adds to a migration is the Coverage page's guarded removal; SQL a message gives to run by hand keeps the plain DROP
+- [Phase 273]: A switched-off trigger beside another says the duplicate finding's fix; with every trigger off and nothing to run, only the first by name says to turn it on, as the page does
+- [Phase 273]: The redaction drift hint asks the same decision as the Coverage row and keeps its old text only where a plain rerun is what the row offers
+- [Phase 273]: A capture function assigning with =, writing INTO the row or changing an inserted value is read as edited by hand
+- [Phase 273]: A banned word in any story preview fails the render check, which also reads collapsed content and aria-label, title, placeholder and alt
+- [Phase 273]: 273-06: one preview rule - show the controls the mounted screen has, enabled-looking and inert. D-02 narrows a v1.57 maintainer correction and is open to being overturned.
+- [Phase 273]: 273-06: preview destinations a story passes on purpose, and the local export search, stay working; neither reaches a host.
+- [Phase 273]: Demo seeds no queued or running cleanup: D-06 rename would disable starting a cleanup in the demo (maintainer to confirm)
+- [Phase 273]: Saved-result title is 24px at every width, from --tl-font-size-subtitle
+- [Phase 273]: Missing-story test: a pattern or area counts only from components, groups or sections stories; area variants close in 275; pending screens are mapped to expected folders
+- [Phase 273]: Plan 09: a server-held disclosure sends its toggle from the details element and the summary only asks it to, because LiveView drops a click on an element awaiting its reply while the browser toggles it anyway
+- [Phase 273]: Plan 09: browser specs wait for the join after every page load that goes on to click or press, because the join patch can undo what was done before it
 
 ### Pending Todos
 
@@ -148,9 +173,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-30T20:05:31.888Z
+Last session: 2026-12-31T20:58:57.134Z
 
-Stopped at: Completed 272-03-PLAN.md
+Stopped at: Completed 273-09-PLAN.md
 
 Resume file: None
 

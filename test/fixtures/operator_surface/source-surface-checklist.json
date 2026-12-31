@@ -419,6 +419,19 @@
     {
       "anchors": [
         {
+          "anchor": "phx-click={unless @static_preview, do: \"retry\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/evidence_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.evidence-live.d305685d51",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "href={action.path} inert={@static_preview}>{action.label}</UI.Actions.link>",
           "kind": "control",
           "occurrence": 1,
@@ -453,19 +466,6 @@
       ],
       "exclusion": "",
       "id": "control.evidence.patch.68ccdeb6b5",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click=\"retry\"",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/evidence_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.evidence.phx-click.retry",
       "kind": "control"
     },
     {
@@ -544,6 +544,32 @@
       ],
       "exclusion": "",
       "id": "control.filters.7dd7d64514",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={unless @static_preview, do: DisclosureEvents.ask(\"#{@form_id}-more\")}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.filters.e7af6c69f9",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={unless @static_preview, do: JS.push_focus() |> UI.Overlay.show_drawer(\"timeline-filters-drawer\")}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.filters.ca61ed9351",
       "kind": "control"
     },
     {
@@ -635,19 +661,6 @@
       ],
       "exclusion": "",
       "id": "control.filters.navigate.7250f72902",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click={JS.push_focus() |> UI.Overlay.show_drawer(\"timeline-filters-drawer\")}",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.filters.phx-click.36684b05f0",
       "kind": "control"
     },
     {
@@ -1237,6 +1250,19 @@
     {
       "anchors": [
         {
+          "anchor": "phx-click={unless @static_preview, do: DisclosureEvents.ask(row_id(row.table))}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/policy_redaction_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.policy-redaction-live.b7451f244f",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "navigate={timeline_table_path(@base_path, row.table_name, row.table_schema)} inert={@static_preview}>",
           "kind": "control",
           "occurrence": 1,
@@ -1297,6 +1323,19 @@
       ],
       "exclusion": "",
       "id": "control.policy-redaction.navigate.7a66b5c7b9",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={if @held?, do: DisclosureEvents.ask(\"#{@id}-panel\")}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/timeline_live/record_lookup.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.record-lookup.7abad44d53",
       "kind": "control"
     },
     {
@@ -1393,6 +1432,19 @@
     {
       "anchors": [
         {
+          "anchor": "patch={as_of_path(@history_path, change.captured_at)} inert={@static_preview}>",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/row_history_view.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.row-history-view.5814025fdd",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "patch={unless @static_preview, do: @close_path}",
           "kind": "control",
           "occurrence": 1,
@@ -1401,19 +1453,6 @@
       ],
       "exclusion": "",
       "id": "control.row-history-view.68ab79ede7",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "patch={as_of_path(@history_path, change.captured_at)}",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/row_history_view.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.row-history-view.702437715c",
       "kind": "control"
     },
     {
@@ -1432,14 +1471,14 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click=\"retry\"",
+          "anchor": "phx-click={unless @static_preview, do: \"retry\"}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/row_history_view.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.row-history-view.c73a66fb9e",
+      "id": "control.row-history-view.8d2f295ef7",
       "kind": "control"
     },
     {
@@ -1971,19 +2010,6 @@
     {
       "anchors": [
         {
-          "anchor": "navigate={@timeline_path} class=\"tl-button tl-button--secondary\">",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/transaction_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.transaction-live.02fab10647",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "patch={unless @static_preview, do: row_history_path}",
           "kind": "control",
           "occurrence": 1,
@@ -1992,6 +2018,19 @@
       ],
       "exclusion": "",
       "id": "control.transaction-live.083900f55d",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "navigate={@timeline_path || \"#\"} inert={@static_preview and is_nil(@timeline_path)} class=\"tl-button tl-button--secondary\">",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/transaction_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.transaction-live.1b8ae6842e",
       "kind": "control"
     },
     {
@@ -2049,19 +2088,6 @@
     {
       "anchors": [
         {
-          "anchor": "href={@retry_path} class=\"tl-button tl-button--secondary\">",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/transaction_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.transaction-live.9fc996bb5f",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "href={path}",
           "kind": "control",
           "occurrence": 1,
@@ -2070,6 +2096,19 @@
       ],
       "exclusion": "",
       "id": "control.transaction-live.bccb966e84",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "href={@retry_path || \"#\"} inert={@static_preview and is_nil(@retry_path)} class=\"tl-button tl-button--secondary\">",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/transaction_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.transaction-live.f2e741162e",
       "kind": "control"
     },
     {
@@ -3780,6 +3819,71 @@
     {
       "anchors": [
         {
+          "anchor": "test(`${story} renders and fits a phone`",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook-render.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook-render.00a522914f",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"the probes report an over-wide element and a console error\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook-render.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook-render.02b003aa74",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"the word probe reports banned words wherever a preview holds them\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook-render.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook-render.3d0325f84a",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"the theme switch changes a preview and a pinned preview is reported\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook-render.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook-render.41c892c488",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"the story directory yields stories\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook-render.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook-render.afbc3d8729",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "test(\"distinct toast notifications stack and dismiss independently\"",
           "kind": "state",
           "occurrence": 1,
@@ -3944,6 +4048,19 @@
       ],
       "exclusion": "",
       "id": "state.operator-storybook.b63cf061d9",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(\"an inert link in a screen preview looks enabled and goes nowhere\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook.b7a36b6552",
       "kind": "state"
     },
     {

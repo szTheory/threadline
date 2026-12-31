@@ -5,9 +5,8 @@ defmodule Threadline.Health.Verdict do
   # per table and a status for the schema. Every surface that reports coverage
   # reads this; none of them derives a state from coverage tuples itself.
 
-  alias Threadline.Capture.{Naming, TriggerCaptureConfig}
   alias Threadline.Health
-  alias Threadline.Health.{CaptureSetup, ExpectedGaps, Finding, KeyDriftFindings}
+  alias Threadline.Health.{CaptureDecision, CaptureSetup, ExpectedGaps, Finding}
   alias Threadline.Health.{TriggerCatalog, TriggerFindings}
 
   defstruct schema: nil, status: :empty, tables: [], coverage: [], findings: []
@@ -68,7 +67,7 @@ defmodule Threadline.Health.Verdict do
       TriggerFindings.run_with_all(repo: repo, schema: schema)
 
     ancestors = TriggerCatalog.partition_ancestors(repo, schema)
-    facts = facts(repo, schema)
+    facts = CaptureDecision.facts(repo, schema)
     verdict = build(schema, coverage, findings, ancestors, from_partitions)
     placed = place(verdict, facts, ancestors, declared_below, declared)
 
@@ -152,7 +151,10 @@ defmodule Threadline.Health.Verdict do
         entry
         |> Map.merge(known)
         |> Map.put(:expected_gap?, table in gaps)
-        |> Map.put(:other_triggers, other_triggers(key, Map.get(declared, key, [])))
+        |> Map.put(
+          :other_triggers,
+          CaptureDecision.other_triggers(key, Map.get(declared, key, []))
+        )
         |> Map.update!(:group, &place_members(&1, declared))
         |> place_capture(Map.get(ancestors, table, []), Map.get(declared_below, key, []), gaps)
       end)
@@ -200,36 +202,8 @@ defmodule Threadline.Health.Verdict do
 
         tables = candidates |> Enum.flat_map(&command_tables(schema, &1)) |> Enum.uniq()
 
-        guard(verdict, setup, needs(repo, tables))
+        guard(verdict, setup, CaptureDecision.needs(repo, tables))
     end
-  end
-
-  defp needs(repo, tables) do
-    config = TriggerCaptureConfig.load()
-    columns = TriggerCatalog.columns_of(repo, tables)
-
-    Map.new(tables, fn {schema, table} = key ->
-      {key, need(Map.get(columns, key, []), capture_entry(config, "#{schema}.#{table}"))}
-    end)
-  end
-
-  # What `gen.triggers` would generate for one table, from the same config.
-  defp need(columns, entry) do
-    detected = for %{primary_key?: true, column: column} <- columns, do: column
-
-    %{
-      columns: Enum.map(columns, & &1.column),
-      key: Keyword.get(entry, :primary_key) || detected,
-      unsupported_columns: for(%{supported?: false, column: column} <- columns, do: column),
-      redacted: Keyword.get(entry, :exclude, []) ++ Keyword.get(entry, :mask, []),
-      store_changed_from?: Keyword.get(entry, :store_changed_from, false) == true
-    }
-  end
-
-  defp capture_entry(config, qualified) do
-    Enum.find_value(config, [], fn {key, entry} ->
-      if Naming.qualified(key) == qualified, do: entry
-    end)
   end
 
   defp place_capture(%{state: :not_covered} = entry, ancestors, below, gaps) do
@@ -245,64 +219,9 @@ defmodule Threadline.Health.Verdict do
     Enum.map(members, fn member ->
       key = {member.schema, member.table}
 
-      %{member | other_triggers: other_triggers(key, Map.get(declared, key, []))}
+      %{member | other_triggers: CaptureDecision.other_triggers(key, Map.get(declared, key, []))}
     end)
   end
-
-  defp other_triggers(_key, []), do: []
-
-  defp other_triggers({schema, table}, names) do
-    canonical = TriggerFindings.canonical_trigger_name(schema, table)
-
-    names |> Enum.reject(&(&1 == canonical)) |> Enum.sort()
-  end
-
-  # A table is identifiable by its primary key, or by a `primary_key:` entry
-  # with an index that can stand in for one. An entry on a table that has a
-  # primary key stops the generated migration, so it has to go first.
-  defp facts(repo, schema) do
-    config = TriggerCaptureConfig.load()
-
-    repo
-    |> TriggerCatalog.table_facts(schema)
-    |> Map.new(fn {table, fact} ->
-      columns = KeyDriftFindings.override_columns(config, "#{schema}.#{table}")
-      identifiable? = identifiable?(repo, fact, columns)
-
-      {table,
-       %{
-         partitioned?: fact.partitioned?,
-         before_values?: fact.before_values?,
-         identifiable?: identifiable?,
-         # A table partitioned by an expression can have no unique index.
-         expression_key?:
-           fact.partitioned? and not identifiable? and
-             nil in TriggerCatalog.partition_key(repo, fact.oid),
-         override_unneeded?: fact.primary_key? and columns != nil,
-         override_index:
-           if(columns && not identifiable?,
-             do: override_index(repo, schema, table, fact, columns)
-           )
-       }}
-    end)
-  end
-
-  # What a `primary_key:` entry with no index to stand on needs: the columns it
-  # names and the statements that build one, or why none would work.
-  defp override_index(repo, schema, table, %{oid: oid}, columns) do
-    live = TriggerCatalog.columns(repo, oid)
-
-    case KeyDriftFindings.override_index(repo, schema, table, oid, columns, live) do
-      {:ok, statements} -> {:ok, columns, statements}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  defp identifiable?(_repo, %{primary_key?: true}, _columns), do: true
-  defp identifiable?(_repo, _fact, nil), do: false
-
-  defp identifiable?(repo, %{oid: oid}, columns),
-    do: TriggerCatalog.qualifying_override_index?(repo, oid, columns)
 
   @doc "Table names in the given state, sorted."
   @spec tables(t(), state()) :: [String.t()]

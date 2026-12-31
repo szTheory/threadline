@@ -62,7 +62,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory do
       },
       %{
         id: "missing-field-evidence",
-        title: "Missing field evidence",
+        title: "Missing field values",
         description: "A legacy import captured the table update without field values.",
         changes: [legacy_import_change()],
         history: nil
@@ -98,7 +98,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory do
           <p class="psb-user-flow__description">Support opens the ticket update while audit storage is temporarily unavailable.</p>
         </header>
         <.threadline_preview theme_mode="storybook" inset>
-          <TransactionLive.load_error />
+          <TransactionLive.load_error static_preview />
         </.threadline_preview>
       </section>
     </div>

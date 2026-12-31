@@ -8,7 +8,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   # and says to fix it by hand. It reads finding codes and details, never a
   # finding's message.
 
-  alias Threadline.Health.{Finding, FixCommand, FixSQL, TriggerFindings}
+  alias Threadline.Health.{CaptureDecision, Finding, FixCommand, FixSQL, TriggerFindings}
   alias Threadline.OperatorSurface.Coverage.{ByHand, FixBlocks}
 
   @typedoc "Sentence parts; `{:code, value}` renders as code."
@@ -38,10 +38,6 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     :no_primary_key,
     :override_on_table_with_primary_key
   ]
-
-  @own_migration "Add capture with your own migration."
-  @expression_key "This table is partitioned by an expression, so it can have no primary " <>
-                    "key. " <> @own_migration
 
   # A migration that generates capture for a table with one of these stops.
   @blocking_reasons [
@@ -101,7 +97,6 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
     {command, no_command} =
       schema
       |> command(table, own, entry.group)
-      |> possible(entry)
       |> held(schema, entry)
 
     drops =
@@ -137,18 +132,14 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   # A command whose migration would stop, or would record less than now, is not
   # shown; the row says why instead.
-  defp held({command, _none}, schema, %{holds: [_ | _] = holds, table: table})
-       when is_binary(command),
-       do: {nil, Enum.map(holds, &ByHand.hold({schema, table}, &1))}
+  defp held({command, none}, schema, %{table: table} = entry) when is_binary(command) do
+    case CaptureDecision.reasons({schema, table}, entry) do
+      [] -> {command, none}
+      reasons -> {nil, reasons}
+    end
+  end
 
   defp held(command, _schema, _entry), do: command
-
-  # No migration can give a table partitioned by an expression the key
-  # capture needs.
-  defp possible({command, _none}, %{expression_key?: true}) when is_binary(command),
-    do: {nil, [[@expression_key]]}
-
-  defp possible(generated, _entry), do: generated
 
   # The command creates its trigger to run in ordinary sessions only. Where
   # capture runs during replication now, the same migration sets it to again.
@@ -185,7 +176,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
         {_index, command} -> {command, []}
       end
 
-    {command, no_command} = generated |> possible(entry) |> held(schema, entry)
+    {command, no_command} = held(generated, schema, entry)
 
     # Without a command nothing replaces what records now, so nothing is removed.
     drops = if command, do: uncovered_drops(schema, table, entry), else: []
@@ -313,15 +304,18 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   defp uncovered_preconditions(%{override_index: {:ok, _columns, _statements}}), do: []
 
   defp uncovered_preconditions(%{override_index: {:error, :partition_expression}}),
-    do: [[@own_migration]]
+    do: [[CaptureDecision.own_migration()]]
 
-  # `possible/2` says why there is no command, and there is no key to add.
+  # `held/3` says why there is no command, and there is no key to add.
   defp uncovered_preconditions(%{expression_key?: true}), do: []
 
   defp uncovered_preconditions(%{override_index: {:error, _reason}}), do: [[correct_entry()]]
 
-  defp uncovered_preconditions(%{identifiable?: false}), do: [add_key()]
-  defp uncovered_preconditions(%{override_unneeded?: true}), do: [remove_override()]
+  defp uncovered_preconditions(%{identifiable?: false}), do: [CaptureDecision.add_key()]
+
+  defp uncovered_preconditions(%{override_unneeded?: true}),
+    do: [CaptureDecision.remove_override()]
+
   defp uncovered_preconditions(_entry), do: []
 
   # Triggers under another name keep recording beside the one a command adds.
@@ -354,7 +348,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   defp group_preconditions(members, _command) do
     for member <- members, Enum.any?(member.findings, &blocks_migration?/1) do
-      ["Fix #{member.schema}.#{member.table} too before you run this. Its row says how."]
+      CaptureDecision.fix_too({member.schema, member.table})
     end
   end
 
@@ -381,18 +375,10 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
         &match?(%{details: %{reason: :override_on_table_with_primary_key}}, &1)
       )
 
-  # The generator reads capture options from config. Columns left out of
-  # before-values by a flag alone are not known here. (Before-values themselves
-  # have to be in config before a command is shown.)
-  defp repeat_options(%{before_values?: true}, command) when is_binary(command) do
-    [
-      [
-        "Add ",
-        {:code, "--except-columns"},
-        " to the command if you used it before, so the same columns stay out of before-values."
-      ]
-    ]
-  end
+  # Columns left out of before-values by a flag alone are not known here.
+  # (Before-values themselves have to be in config before a command is shown.)
+  defp repeat_options(%{before_values?: true}, command) when is_binary(command),
+    do: [CaptureDecision.repeat_options()]
 
   defp repeat_options(_entry, _command), do: []
 
@@ -421,8 +407,9 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
   end
 
   # `names` removed in a migration that leaves the trigger `kept` recording.
+  # A finding message's migration removes the same ones.
   defp removals(schema, table, names, kept),
-    do: Enum.map(names, &FixSQL.drop_beside(schema, table, &1, kept))
+    do: CaptureDecision.removals({schema, table}, names, kept)
 
   # A table the host chose not to record still has to be fixed once it has
   # capture that does not work. A warning is not that.
@@ -530,12 +517,12 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   # What has to be true before the command below it can work.
   defp precondition(%{code: :pk_drift, details: %{reason: :no_primary_key}}, entry),
-    do: if(entry.expression_key?, do: [], else: [add_key()])
+    do: if(entry.expression_key?, do: [], else: [CaptureDecision.add_key()])
 
   defp precondition(finding, _entry), do: precondition(finding)
 
   defp precondition(%{code: :pk_drift, details: %{reason: :override_on_table_with_primary_key}}),
-    do: [remove_override()]
+    do: [CaptureDecision.remove_override()]
 
   defp precondition(%{
          code: :pk_drift,
@@ -547,7 +534,10 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
         [unusable_key({:partition_key, columns}) ++ [" ", correct_entry()]]
 
       %{partition_expression: true} ->
-        [capitalized(unusable_key(:partition_expression)) ++ [" ", @own_migration]]
+        [
+          capitalized(unusable_key(:partition_expression)) ++
+            [" ", CaptureDecision.own_migration()]
+        ]
 
       _details ->
         [unusable_key(:missing_column) ++ [" ", correct_entry()]]
@@ -560,26 +550,6 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
 
   defp capitalized(["this" <> rest | parts]), do: ["This" <> rest | parts]
 
-  defp add_key do
-    [
-      "First add a primary key, or name a unique index as ",
-      {:code, "primary_key:"},
-      " in ",
-      {:code, ":trigger_capture"},
-      " and restart your app."
-    ]
-  end
-
-  defp remove_override do
-    [
-      "First remove ",
-      {:code, "primary_key:"},
-      " from this table's ",
-      {:code, ":trigger_capture"},
-      " entry."
-    ]
-  end
-
   # The one command that covers every finding needing capture generated again,
   # or the sentence saying why none is shown. Generating capture for a partition
   # that already gets it from above would record its writes twice.
@@ -591,13 +561,7 @@ defmodule Threadline.OperatorSurface.Coverage.Remediation do
         {nil, []}
 
       doubled ->
-        {nil,
-         [
-           [
-             "No command is shown yet: fix #{doubled.schema}.#{doubled.table} first. " <>
-               "Its row says how."
-           ]
-         ]}
+        {nil, [CaptureDecision.fix_first({doubled.schema, doubled.table})]}
 
       true ->
         generate(command_tables(schema, table, findings, members), findings)

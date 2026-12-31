@@ -170,6 +170,11 @@
       "label": "evidence-live data-tl-copy={@row.subject_ref_json}"
     },
     {
+      "id": "control.evidence-live.d305685d51",
+      "kind": "control",
+      "label": "evidence-live phx-click={unless @static_preview, do: \"retry\"}"
+    },
+    {
       "id": "control.evidence-live.df8f07d057",
       "kind": "control",
       "label": "evidence-live href={action.path} inert={@static_preview}>{action.label}</UI.Acti"
@@ -183,11 +188,6 @@
       "id": "control.evidence.patch.68ccdeb6b5",
       "kind": "control",
       "label": "evidence patch={subject_path(@base_path, group.title)}"
-    },
-    {
-      "id": "control.evidence.phx-click.retry",
-      "kind": "control",
-      "label": "evidence phx-click=\"retry\""
     },
     {
       "id": "control.export-status.navigate.81c4385aef",
@@ -218,6 +218,16 @@
       "id": "control.filters.7dd7d64514",
       "kind": "control",
       "label": "filters patch={@timeline_path} inert={@static_preview} class=\"tl-button tl-butto"
+    },
+    {
+      "id": "control.filters.e7af6c69f9",
+      "kind": "control",
+      "label": "filters phx-click={unless @static_preview, do: DisclosureEvents.ask(\"#{@form_id}"
+    },
+    {
+      "id": "control.filters.ca61ed9351",
+      "kind": "control",
+      "label": "filters phx-click={unless @static_preview, do: JS.push_focus() |> UI.Overlay.sho"
     },
     {
       "id": "control.filters.f62b8e9b7a",
@@ -253,11 +263,6 @@
       "id": "control.filters.navigate.7250f72902",
       "kind": "control",
       "label": "filters navigate={\"#{@base_path}/exports?#{@filter_query}\"}"
-    },
-    {
-      "id": "control.filters.phx-click.36684b05f0",
-      "kind": "control",
-      "label": "filters phx-click={JS.push_focus() |> UI.Overlay.show_drawer(\"timeline-filters-drawer\")}"
     },
     {
       "id": "control.filters.phx-click.91ff08e109",
@@ -490,6 +495,11 @@
       "label": "retention-history phx-disable-with=\"Generating preview…\""
     },
     {
+      "id": "control.policy-redaction-live.b7451f244f",
+      "kind": "control",
+      "label": "policy-redaction-live phx-click={unless @static_preview, do: DisclosureEvents.as"
+    },
+    {
       "id": "control.policy-redaction-live.64050721f5",
       "kind": "control",
       "label": "policy-redaction-live navigate={timeline_table_path(@base_path, row.table_name, "
@@ -513,6 +523,11 @@
       "id": "control.policy-redaction.navigate.7a66b5c7b9",
       "kind": "control",
       "label": "policy-redaction navigate={policy_path(@base_path, \"public\")} inert={@static_preview} class=\"tl-button tl-button--secondary\">"
+    },
+    {
+      "id": "control.record-lookup.7abad44d53",
+      "kind": "control",
+      "label": "record-lookup phx-click={if @held?, do: DisclosureEvents.ask(\"#{@id}-panel\")}"
     },
     {
       "id": "control.record-lookup.77ce60bf94",
@@ -550,14 +565,14 @@
       "label": "row-history-view href={if @static_preview, do: @close_path}"
     },
     {
+      "id": "control.row-history-view.5814025fdd",
+      "kind": "control",
+      "label": "row-history-view patch={as_of_path(@history_path, change.captured_at)} inert={@s"
+    },
+    {
       "id": "control.row-history-view.68ab79ede7",
       "kind": "control",
       "label": "row-history-view patch={unless @static_preview, do: @close_path}"
-    },
-    {
-      "id": "control.row-history-view.702437715c",
-      "kind": "control",
-      "label": "row-history-view patch={as_of_path(@history_path, change.captured_at)}"
     },
     {
       "id": "control.row-history-view.8580c05ba9",
@@ -565,9 +580,9 @@
       "label": "row-history-view phx-change={unless @static_preview, do: \"update-as-of\"}"
     },
     {
-      "id": "control.row-history-view.c73a66fb9e",
+      "id": "control.row-history-view.8d2f295ef7",
       "kind": "control",
-      "label": "row-history-view phx-click=\"retry\""
+      "label": "row-history-view phx-click={unless @static_preview, do: \"retry\"}"
     },
     {
       "id": "control.row-history-view.f2e78c8f71",
@@ -775,14 +790,14 @@
       "label": "timeline phx-viewport-bottom={@cursor && \"next-page\"}"
     },
     {
-      "id": "control.transaction-live.02fab10647",
-      "kind": "control",
-      "label": "transaction-live navigate={@timeline_path} class=\"tl-button tl-button--secondary"
-    },
-    {
       "id": "control.transaction-live.083900f55d",
       "kind": "control",
       "label": "transaction-live patch={unless @static_preview, do: row_history_path}"
+    },
+    {
+      "id": "control.transaction-live.1b8ae6842e",
+      "kind": "control",
+      "label": "transaction-live navigate={@timeline_path || \"#\"} inert={@static_preview and is_"
     },
     {
       "id": "control.transaction-live.4699217e4f",
@@ -805,14 +820,14 @@
       "label": "transaction-live href={if @static_preview, do: row_history_path}"
     },
     {
-      "id": "control.transaction-live.9fc996bb5f",
-      "kind": "control",
-      "label": "transaction-live href={@retry_path} class=\"tl-button tl-button--secondary\">"
-    },
-    {
       "id": "control.transaction-live.bccb966e84",
       "kind": "control",
       "label": "transaction-live href={path}"
+    },
+    {
+      "id": "control.transaction-live.f2e741162e",
+      "kind": "control",
+      "label": "transaction-live href={@retry_path || \"#\"} inert={@static_preview and is_nil(@re"
     },
     {
       "id": "control.transaction-live.fb12dbdb2e",
@@ -1385,6 +1400,31 @@
       "label": "redirects the mount to Timeline with its requested filters"
     },
     {
+      "id": "state.operator-storybook-render.00a522914f",
+      "kind": "state",
+      "label": "test(`${story} renders and fits a phone`"
+    },
+    {
+      "id": "state.operator-storybook-render.02b003aa74",
+      "kind": "state",
+      "label": "the probes report an over-wide element and a console error"
+    },
+    {
+      "id": "state.operator-storybook-render.3d0325f84a",
+      "kind": "state",
+      "label": "the word probe reports banned words wherever a preview holds them"
+    },
+    {
+      "id": "state.operator-storybook-render.41c892c488",
+      "kind": "state",
+      "label": "the theme switch changes a preview and a pinned preview is reported"
+    },
+    {
+      "id": "state.operator-storybook-render.afbc3d8729",
+      "kind": "state",
+      "label": "the story directory yields stories"
+    },
+    {
       "id": "state.operator-storybook.12c6b66a43",
       "kind": "state",
       "label": "distinct toast notifications stack and dismiss independently"
@@ -1448,6 +1488,11 @@
       "id": "state.operator-storybook.b63cf061d9",
       "kind": "state",
       "label": "test(`Phase260 focused component ${story.name} (${story.routeKey})`"
+    },
+    {
+      "id": "state.operator-storybook.b7a36b6552",
+      "kind": "state",
+      "label": "an inert link in a screen preview looks enabled and goes nowhere"
     },
     {
       "id": "state.operator-timeline-investigation-flow.06613bac43",

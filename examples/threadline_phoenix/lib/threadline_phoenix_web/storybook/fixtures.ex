@@ -758,7 +758,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
         :many ->
           Enum.map(
-            ["completed", "queued", "pending", "running", "failed"],
+            ["completed", "pending", "running", "failed"],
             &operation_export(scene, &1)
           )
 
@@ -806,7 +806,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
     query_params =
       case {scene, status} do
-        {:many, "queued"} -> %{"correlation_id" => "walk-acme-4587-return-label"}
         {:many, "pending"} -> %{"table" => "ticket_assignments"}
         {:many, "running"} -> %{"table" => "ticket_replies"}
         _ -> %{"correlation_id" => Manifest.correlation_id(:acme_4521_close)}
@@ -816,7 +815,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       case status do
         "completed" -> -21
         "failed" -> -46
-        "queued" -> -2
         "pending" -> -4
         "running" -> -12
       end
@@ -826,7 +824,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     started_at =
       if status in ["completed", "failed", "running"], do: DateTime.add(requested_at, 1, :minute)
 
-    completed_at = if status in ["completed", "failed"], do: DateTime.add(started_at, 2, :minute)
+    completed_at = if status == "completed", do: DateTime.add(started_at, 2, :minute)
 
     %Threadline.Governance.ExportJob{
       id: id,
@@ -870,7 +868,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
             status: status,
             origin: "scheduled",
             started_at: started_at,
-            completed_at: DateTime.add(started_at, 1, :second),
+            completed_at: DateTime.add(started_at, attrs[:duration_ms] || 0, :millisecond),
             cutoff_at: DateTime.add(started_at, -30, :day),
             inserted_at: started_at,
             updated_at: started_at
@@ -896,11 +894,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
             %{
               ordinary
               | id: operation_id("static/retention/partial"),
-                status: "pending",
-                deleted_count: nil,
+                status: "queued",
+                deleted_count: 0,
                 duration_ms: nil,
                 started_at: nil,
-                completed_at: nil
+                completed_at: nil,
+                cutoff_at: nil
             }
           ]
 
@@ -911,7 +910,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
             run.(operation_id("static/retention/failed"), "failed", epoch, %{
               deleted_count: 4_200,
               duration_ms: 38_000,
-              completed_at: DateTime.add(epoch, 38, :second),
               error_message: "prune_error"
             }),
             run.(
@@ -1037,10 +1035,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         status: "completed",
         origin: "manual",
         started_at: retried_at,
-        completed_at: DateTime.add(retried_at, 1, :second),
+        completed_at: DateTime.add(retried_at, 1_200, :millisecond),
         cutoff_at: DateTime.add(retried_at, -30, :day),
         inserted_at: retried_at,
-        updated_at: DateTime.add(retried_at, 1, :second),
+        updated_at: DateTime.add(retried_at, 1_200, :millisecond),
         deleted_count: 14,
         duration_ms: 1_200,
         actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"}
@@ -1080,14 +1078,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     queued_run =
       struct!(Threadline.Governance.RetentionRun, %{
         id: operation_id("retention_run/queued"),
-        status: "pending",
+        status: "queued",
         origin: "manual",
         started_at: nil,
         completed_at: nil,
         cutoff_at: nil,
         inserted_at: queued_at,
         updated_at: queued_at,
-        deleted_count: nil,
+        deleted_count: 0,
         duration_ms: nil
       })
 
@@ -1100,7 +1098,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     |> Map.update!(:retention_summary, fn summary ->
       %{
         summary
-        | latest_status: Threadline.OperatorSurface.Presentation.status_label("pending")
+        | latest_status: Threadline.OperatorSurface.Presentation.status_label("queued")
       }
     end)
   end
@@ -1127,7 +1125,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   end
 
   @doc """
-  An Audit cleanup scene for a host that has Evidence enabled. `state` is the
+  An Audit cleanup scene for a host that has Results enabled. `state` is the
   Cleanup results section state: `:loaded`, `:empty` or `:error`. Pass `more?: true`
   when the host has saved more results than the page shows.
   """

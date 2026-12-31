@@ -33,6 +33,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.Exports.LongTextStory do
         id="operation-exports-long-text"
         job_groups={@scene.job_groups}
         base_path={@scene.base_path}
+        static_preview
       />
     </.threadline_preview>
     """

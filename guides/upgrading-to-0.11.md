@@ -110,7 +110,7 @@ Each finding names its fix:
 | `legacy_trigger_no_pk_args` | warning | The trigger was installed before it recorded key columns. Regenerate it: `mix threadline.gen.triggers --tables <table>`, then `mix ecto.migrate`. |
 | `pk_drift` | error | The recorded key no longer matches the table's expected key. Regenerate: `mix threadline.gen.triggers --tables <table>`, then `mix ecto.migrate`. A legacy trigger with no arguments on a table whose real key is not `id` reports this code too -- the fix is the same regenerate-and-migrate, or a `primary_key:` override naming a unique index over supported-type columns if the table has no usable primary key. |
 | `shared_capture_function` | error | Regenerate every table that shares the function together, in one `--tables` run, then `mix ecto.migrate`. |
-| `duplicate_capture_trigger` | error | More than one Threadline trigger fires on the table. Drop the extra trigger(s) the finding names, then regenerate and migrate. On a partition with an inherited trigger, drop only; do not regenerate the partition. |
+| `duplicate_capture_trigger` | error | More than one Threadline trigger fires on the table. Follow the message. It drops the extra trigger(s), with no regenerate step when Threadline's own trigger is already there. On a partition with an inherited trigger, drop only; do not regenerate the partition. |
 | `capture_trigger_disabled` | error | The trigger is disabled or replica-only. `ALTER TABLE ... ENABLE TRIGGER` (or `ENABLE ALWAYS TRIGGER` to keep firing for replica sessions too). |
 | `capture_trigger_incomplete` | error | The trigger does not record every insert, update and delete. Follow the message: regenerate, or replace a changed trigger in your own migration. |
 

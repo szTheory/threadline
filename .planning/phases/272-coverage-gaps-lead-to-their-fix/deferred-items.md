@@ -24,3 +24,7 @@
 - Command-line finding messages offer a bare command where the page holds it
   status: open
   **What:** 272-VERIFICATION.md W-a to W-e. For key, legacy and shared-function findings the Mix messages can drop flag-set before-values, store a previously hidden value in clear (7 of the reproduced cases), or print a command whose migration a guard refuses. Older than this phase. Take W-a first: make the messages hold where the page holds.
+
+- Two guides still gave the removed regenerate step
+  status: resolved
+  **What:** 272-VERIFICATION.md W-f. `guides/domain-reference.md` and `guides/upgrading-to-0.11.md` now end the duplicate fix at the message's statements. Lands with the next PR.

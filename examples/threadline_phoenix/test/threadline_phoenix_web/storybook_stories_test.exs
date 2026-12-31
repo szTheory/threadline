@@ -1771,7 +1771,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "many",
         ThreadlinePhoenixWeb.Storybook.Sections.Exports.ManyStory,
         "ExportStatusLive.Components.job_history",
-        ["five jobs across its existing readiness groups", "does not create export jobs"],
+        ["four jobs across its existing readiness groups", "does not create export jobs"],
         ["Completed", "Queued", "Processing", "Failed"]
       },
       {
@@ -1854,13 +1854,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
       if scene == "many" do
         jobs = Enum.flat_map(fixture.job_groups, & &1.jobs)
-        assert fixture.jobs_count == 5
+        assert fixture.jobs_count == 4
 
         assert Enum.sort(Enum.map(jobs, & &1.status)) == [
                  "completed",
                  "failed",
                  "pending",
-                 "queued",
                  "running"
                ]
       end
@@ -1932,9 +1931,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "No start time recorded"
         ],
         [
-          "one pending row",
-          "no deletion count, duration, start time, or completion time recorded",
-          "pending status and missing metadata visible",
+          "one queued row",
+          "no start time, duration, or completion time",
+          "queued status and says it has not started",
           "no completed run yet",
           "static estimate",
           "not a partial SQL query result",
@@ -2084,8 +2083,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert partial.preview.result.deleted_changes == 14
     assert partial.preview.policy.delete_empty_transactions == false
     [{_dom_id, partial_run}] = partial.runs
-    assert partial_run.status == "pending"
-    assert is_nil(partial_run.deleted_count)
+    assert partial_run.status == "queued"
+    assert partial_run.deleted_count == 0
     assert is_nil(partial_run.duration_ms)
     assert is_nil(partial_run.started_at)
     assert is_nil(partial_run.completed_at)
@@ -2849,7 +2848,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     refute html =~ "Show IDs and links"
     assert html =~ "No changes match these filters"
     assert html =~ "Couldn’t load changes"
-    assert html =~ ~r/<button\b[^>]*\bdisabled\b[^>]*>.*?Retry search.*?<\/button>/s
+    assert_inert_button(html, "Retry search")
   end
 
   test "Clipboard feedback shows a pinned toast and a real copy control" do
@@ -2993,8 +2992,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         unavailable.attributes
       )
 
-    refute unavailable_html =~ "Retry row history"
-    refute unavailable_html =~ "tl-empty__actions"
+    assert unavailable_html =~ "tl-empty__actions"
+    assert_inert_button(unavailable_html, "Retry row history")
     assert unavailable_html =~ "tl-row-history-drawer__error"
     assert unavailable_html =~ "timeline-context-loss"
     refute unavailable_html =~ "Row timeline"
@@ -3006,7 +3005,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       )
 
     assert invalid_html =~ "This snapshot time is invalid"
-    refute invalid_html =~ "View latest snapshot"
+    assert invalid_html =~ "clear the field to view the latest snapshot"
+    assert_inert_button(invalid_html, "View latest snapshot")
     refute invalid_html =~ "row-history-latest-snapshot"
 
     deleted_html =
@@ -3126,7 +3126,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert transaction_step =~ "Select <strong>Row history</strong>"
     assert reply_step =~ "read the <code>body</code> field"
     assert html =~ "Row history"
-    assert length(Regex.scan(~r/data-testid="row-history-link"/, html)) == 1
+    # The transaction step links to the last step. The rows behind the drawer
+    # there keep the same control, inert.
+    assert [[step_link]] = Regex.scan(row_history_link(), transaction_step)
+    refute step_link =~ ~r/\sinert(?:\s|=|>)/
+    assert [[context_link]] = Regex.scan(row_history_link(), reply_step)
+    assert context_link =~ ~r/\sinert(?:\s|=|>)/
     assert html =~ ~s|href="#investigation-step-transaction"|
     assert html =~ ~s|href="#investigation-step-history"|
     assert html =~ ~s|href="#investigation-step-timeline"|
@@ -3625,7 +3630,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert length(Regex.scan(~r/data-tl-export-match="[^"]*walk-acme-4521-close[^"]*"/, review)) ==
              1
 
-    assert length(Regex.scan(~r/data-testid="export-job"/, open)) == 4
+    assert length(Regex.scan(~r/data-testid="export-job"/, open)) == 3
     assert length(Regex.scan(~r/data-testid="export-job"/, review)) == 1
     refute review =~ "Preparing"
     refute review =~ "Needs attention"
@@ -4098,7 +4103,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     scene = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention_with_queued_cleanup()
     assert scene.runs_count == 5
     [{_dom_id, queued} | rest] = scene.runs
-    assert queued.status == "pending"
+    assert queued.status == "queued"
     assert Enum.any?(rest, fn {_dom_id, run} -> run.status == "failed" end)
 
     assert html =~ "4200 before it stopped"
@@ -4235,6 +4240,107 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     assert preview_html =~ production_html
   end
+
+  test "read error previews keep the controls their screens have" do
+    retention = render_story(ThreadlinePhoenixWeb.Storybook.Screens.Retention.ErrorStory)
+    assert_inert_button(retention, "Refresh cleanup history")
+
+    for story <- [
+          ThreadlinePhoenixWeb.Storybook.Screens.Transactions.TransactionUnavailableStory,
+          ThreadlinePhoenixWeb.Storybook.Sections.TransactionSummaryStory,
+          ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory
+        ] do
+      html = render_story(story)
+
+      assert html =~ "The transaction could not be loaded. Retry or return to Timeline.",
+             inspect(story)
+
+      assert html =~ ~r/<a\b[^>]*\sinert(?=[\s=>])[^>]*>\s*Retry\s*<\/a>/, inspect(story)
+      assert html =~ ~r/<a\b[^>]*>\s*Open timeline\s*<\/a>/, inspect(story)
+    end
+  end
+
+  test "no page story links into the host app or sends an event" do
+    pages =
+      for %{path: path} <- ThreadlinePhoenixWeb.Storybook.leaves(),
+          {:ok, story} =
+            ThreadlinePhoenixWeb.Storybook.load_story(String.trim_leading(path, "/")),
+          story.storybook_type() == :page,
+          do: {path, render_story(story)}
+
+    assert length(pages) > 50
+
+    offenders =
+      for {path, html} <- pages,
+          tag <- acting_tags(html),
+          do: {path, tag}
+
+    assert offenders == []
+  end
+
+  test "the page story sweep catches a command that reaches the server" do
+    alias Phoenix.LiveView.JS
+
+    button = fn command ->
+      value = command |> Phoenix.HTML.Safe.to_iodata() |> IO.iodata_to_binary()
+      ~s(<button phx-click="#{value}">Press</button>)
+    end
+
+    for command <- [
+          JS.push("delete"),
+          "#a" |> then(&JS.toggle(to: &1)) |> JS.push("delete"),
+          JS.navigate("/audit"),
+          JS.patch("/audit/timeline")
+        ] do
+      assert [_tag] = acting_tags(button.(command))
+    end
+
+    # A command that stays in the browser sends nothing.
+    for command <- [
+          JS.toggle(to: "#a"),
+          JS.add_class("push", to: "#a"),
+          JS.exec("data-tl-toggle", to: "#a"),
+          JS.dispatch("tl:copy")
+        ] do
+      assert acting_tags(button.(command)) == []
+    end
+
+    held = ~s(<details data-tl-toggle="[[&quot;push&quot;,{&quot;event&quot;:&quot;a&quot;}]]">)
+
+    assert acting_tags(held) == [held]
+    assert acting_tags(~s(<a href="/audit" inert>Open</a>)) == []
+    assert [_tag] = acting_tags(~s(<a href="/audit">Open</a>))
+  end
+
+  # The tags that act when pressed: a host link, an event name, a `JS` command
+  # that pushes or changes the page, or a disclosure that reports its toggle.
+  # `inert` is what stops one.
+  defp acting_tags(html) do
+    acting =
+      ~r/<[^>]+\s(?:href="\/audit|phx-(?:click|submit|change)="(?:(?!\[)|[^"]*\[&quot;(?:push|navigate|patch)&quot;,\{)|data-tl-toggle=")[^>]*>/
+
+    for [tag] <- Regex.scan(acting, html),
+        not (tag =~ ~r/\sinert(?=[\s=>])/),
+        do: tag
+  end
+
+  # Enabled-looking and bound to nothing, as a preview control is.
+  defp assert_inert_button(html, label) do
+    buttons =
+      ~r/<button\b[^>]*>(?:(?!<\/button>).)*<\/button>/s
+      |> Regex.scan(html)
+      |> Enum.map(&hd/1)
+      |> Enum.filter(&(&1 =~ label))
+
+    assert buttons != [], "no #{label} button"
+
+    for button <- buttons do
+      [opening_tag] = Regex.run(~r/^<button\b[^>]*>/, button)
+      refute opening_tag =~ ~r/\sdisabled\b|phx-click/, opening_tag
+    end
+  end
+
+  defp row_history_link, do: ~r/<a\b[^>]*data-testid="row-history-link"[^>]*>/
 
   defp helper_sources do
     @wrapper_glob

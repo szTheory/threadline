@@ -37,6 +37,7 @@ test.describe("Phase 175 UAT — runtime theme picker (real user flow)", () => {
   }) => {
     await login(page);
     await page.goto("/audit");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     // Theme is decided server-side on the LiveView root (no client-applied flash / FOUC).
     await expect(root(page)).toHaveAttribute("data-tl-theme", /^(dark|light|system)$/);

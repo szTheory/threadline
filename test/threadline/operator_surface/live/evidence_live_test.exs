@@ -310,9 +310,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           }
         )
 
-        {:ok, _view, html} = live(conn, "/audit/evidence")
+        {:ok, view, html} = live(conn, "/audit/evidence")
 
-        assert html =~ "Evidence"
+        assert has_element?(view, ".tl-page__header h1", "Results")
         refute html =~ "Evidence scope"
         assert html =~ "Audit cleanup"
         refute html =~ ~s(class="tl-trust-rail")
@@ -333,7 +333,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ ~s(title="{&quot;run_id&quot;:&quot;ret-run-1&quot;}")
       end
 
-      test "renders failed export evidence as presentation-only failure context", %{conn: conn} do
+      test "renders a failed export result as presentation-only failure context", %{conn: conn} do
         insert_evidence(
           subject: "export_delivery",
           subject_ref: %{"export_id" => "export-123"},
@@ -341,13 +341,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           detail: %{"error" => "runtime unavailable"}
         )
 
-        {:ok, _view, html} = live(conn, "/audit/evidence")
+        {:ok, view, html} = live(conn, "/audit/evidence")
 
-        assert html =~ "Failed export evidence"
+        assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Failed export")
+        refute html =~ "Failed export evidence"
         assert html =~ "export_delivery"
 
         refute html =~
-                 ">Unsupported</span>\n                          <span>Failed export evidence"
+                 ">Unsupported</span>\n                          <span>Failed export"
       end
 
       test "opens support navigation from the result group footer", %{conn: conn} do
@@ -670,13 +671,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       html
       |> :binary.matches(needle)
       |> length()
-    end
-
-    defp byte_index(html, needle) do
-      case :binary.match(html, needle) do
-        {index, _length} -> index
-        :nomatch -> flunk("expected #{inspect(needle)} in rendered HTML")
-      end
     end
   end
 

@@ -535,7 +535,7 @@
     min-inline-size: 0;
     margin: 0;
     font-family: var(--tl-font-mono);
-    font-size: var(--tl-font-size-title);
+    font-size: var(--tl-font-size-subtitle);
     line-height: var(--tl-line-heading);
     font-weight: var(--tl-weight-regular);
     letter-spacing: normal;

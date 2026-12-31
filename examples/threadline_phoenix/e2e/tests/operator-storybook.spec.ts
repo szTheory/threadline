@@ -398,7 +398,7 @@ let phase260FocusedStories = [
     limitation: "The nested button is a static production component preview and does not trigger host behavior.",
     variations: [
       { id: "title_body", componentId: "card-story-single-title-body", role: "generic", name: "", text: "ReplyDock ticket #4521 I've sent a new return label. Give it a few minutes to arrive.", state: "title and body slots", fixture: "ReplyDock ticket #4521", modifierClass: "tl-card", elementTag: "DIV" },
-      { id: "with_actions", componentId: "card-story-single-with-actions", role: "generic", name: "", text: "Audit cleanup Check whether past cleanups finished before starting another one. Review evidence", state: "title, body and action slots", fixture: "Audit cleanup copy", modifierClass: "tl-card", elementTag: "DIV", nestedButton: "Review evidence" },
+      { id: "with_actions", componentId: "card-story-single-with-actions", role: "generic", name: "", text: "Audit cleanup Check whether past cleanups finished before starting another one. View results", state: "title, body and action slots", fixture: "Audit cleanup copy", modifierClass: "tl-card", elementTag: "DIV", nestedButton: "View results" },
     ],
   },
   {
@@ -440,11 +440,11 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/page.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Page.page_header/1",
     purpose: "Page Header component variations",
-    fixture: "Evidence and Coverage page labels",
+    fixture: "Results and Coverage page labels",
     fixtureDetails: "Short page names and a Coverage check action",
     limitation: "The example shows the layout of the refresh action.",
     variations: [
-      { id: "title_only", componentId: "page-header-story-single-title-only", role: "generic", name: "", text: "Evidence", state: "page title only", fixture: "Evidence page title", elementTag: "H1" },
+      { id: "title_only", componentId: "page-header-story-single-title-only", role: "generic", name: "", text: "Results", state: "page title only", fixture: "Results page title", elementTag: "H1" },
       { id: "with_actions", componentId: "page-header-story-single-with-actions", role: "generic", name: "", text: "Audit coverage", state: "page title with a check action below it", fixture: "Coverage page title", elementTag: "H1", nestedButton: "Check again" },
     ],
   },
@@ -3136,7 +3136,7 @@ async function collectHistoricalCoverageStoryEvidence(
   const expectedHeading = "Coverage for public";
   const expectedCounts = [
     { label: "Covered", value: "3" },
-    { label: "Needs capture", value: "0" },
+    { label: "Not covered", value: "0" },
     { label: "Expected gaps", value: "1" },
   ];
   const expectedNextStep = "Run mix threadline.verify_coverage, then refresh.";
@@ -3265,7 +3265,7 @@ async function collectHistoricalCoverageStoryEvidence(
     expect(layout.threadlineThemes, `Coverage authored theme at ${width}px`).toEqual(["dark"]);
     const verdictTargets = layout.targets.filter((target) =>
       target.className.split(/\s+/).some((className) => className.startsWith("tl-coverage-verdict")) ||
-      ["Covered", "Needs capture", "Expected gaps", "3", "0", "1", disclaimerText].includes(target.text),
+      ["Covered", "Not covered", "Expected gaps", "3", "0", "1", disclaimerText].includes(target.text),
     );
     const clipping = verdictTargets.flatMap((target) => target.clippingAncestors.map((ancestor) => ({
       target: target.text,
@@ -3276,7 +3276,7 @@ async function collectHistoricalCoverageStoryEvidence(
 
     expect(actualText).toContain(expectedHeading);
     expect(actualText).toContain("Covered 3");
-    expect(actualText).toContain("Needs capture 0");
+    expect(actualText).toContain("Not covered 0");
     expect(actualText).toContain("Expected gaps 1");
     expect(actualText).toContain(expectedNextStep);
     expect(layout.document.horizontalOverflow).toBeLessThanOrEqual(1);
@@ -3407,7 +3407,7 @@ async function collectPhase259CoverageStoryEvidence(
   const expectedNextStep = "Run mix threadline.verify_coverage, then refresh.";
   const expectedCounts = [
     { label: "Covered", value: "3" },
-    { label: "Needs capture", value: "0" },
+    { label: "Not covered", value: "0" },
     { label: "Expected gaps", value: "1" },
   ];
 
@@ -4418,7 +4418,7 @@ test.describe("operator Storybook maintainer lane", () => {
     await expect(page).toHaveURL(/#investigation-step-transaction$/);
     await expect(flow.locator("#investigation-step-transaction")).toBeVisible();
 
-    await flow.getByRole("link", { name: "Row history", exact: true }).click();
+    await flow.locator("#investigation-step-transaction").getByRole("link", { name: "Row history", exact: true }).click();
     await expect(page).toHaveURL(/#investigation-step-history$/);
     await expect(flow.getByTestId("row-history-drawer")).toBeVisible();
 
@@ -4584,7 +4584,7 @@ async function exercisePhase261CatalogRoute(
             await expect(exportJobs.first()).toContainText("File unavailable");
             break;
           case "sections/exports/many":
-            await expect(exportJobs).toHaveCount(5);
+            await expect(exportJobs).toHaveCount(4);
             break;
           case "sections/exports/long_text": {
             const longId = "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113";
@@ -5698,4 +5698,31 @@ for (const story of representativeStories) {
       }
     }
   });
+});
+
+// A preview control is disabled only when the mounted one is. An inert link in
+// a screen preview loses its destination and must not take on a disabled look.
+test("an inert link in a screen preview looks enabled and goes nowhere", async ({ page }) => {
+  await page.goto("/dev/storybook/screens/exports/preparing_and_failed");
+  const link = page
+    .locator("[data-threadline-screen-preview] a.tl-button--primary", { hasText: "Download export" })
+    .first();
+
+  await expect(link).toHaveAttribute("data-threadline-preview-link", "");
+  await expect(link).not.toHaveAttribute("href");
+  await expect(link).not.toHaveAttribute("aria-disabled");
+
+  // White text on anything but the accent fill cannot be read.
+  await expect
+    .poll(() =>
+      link.evaluate((element) => {
+        const accent = document.createElement("span");
+        accent.style.background = "var(--tl-color-accent)";
+        element.parentElement!.append(accent);
+        const filled = getComputedStyle(element).backgroundColor === getComputedStyle(accent).backgroundColor;
+        accent.remove();
+        return filled;
+      }),
+    )
+    .toBe(true);
 });

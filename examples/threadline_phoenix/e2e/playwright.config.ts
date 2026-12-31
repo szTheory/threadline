@@ -20,7 +20,13 @@ const lightLane = process.env.THREADLINE_E2E_THEME === "system";
 // operator-stress.spec.ts:268 `!== "desktop-chromium"`). Deleting it removes ~a
 // third of the browser lane's serialized invocations for zero coverage loss.
 const projects = [
-  { name: "desktop-chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } } },
+  // The story render check sets its own phone viewport, so it runs on the mobile
+  // project only and is not repeated here.
+  {
+    name: "desktop-chromium",
+    testIgnore: /operator-storybook-render\.spec\.ts/,
+    use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } },
+  },
   { name: "mobile-chromium", use: { ...devices["Pixel 5"] } },
   // Route render smoke (Phase 196; Browser-full's only project since 246). Drives
   // operator-page-capture.spec.ts against the seeded, authed /audit/* routes.

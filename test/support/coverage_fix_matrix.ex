@@ -19,11 +19,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       * the migrations written along the way have to run on a second database
         built without the hand-made changes, and are held to the same bar there.
 
-    A setup is `%{name, steps, config, expect, unmask_ok}`. `steps` are
-    `{:both, sql}` for what migrations install everywhere and `{:here, sql}` for
-    what was done by hand in one database. `expect: :ready` also requires the
-    rows to lead to a Ready schema. `unmask_ok` names tables that may start
-    storing in clear what another table's capture rules hid.
+    A setup is `%{name, steps, config, expect}`. `steps` are `{:both, sql}` for
+    what migrations install everywhere and `{:here, sql}` for what was done by
+    hand in one database. `expect: :ready` also requires the rows to lead to a
+    Ready schema.
     """
 
     import Phoenix.LiveViewTest, only: [render_component: 2]
@@ -105,13 +104,41 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """)
     end
 
-    defp put_config(config) do
+    # The steps of the walk that `CoverageFixMessages` shares: one way to build a
+    # setup, write to its tables, run a migration and judge what changed.
+
+    @doc "Sets `:trigger_capture` to the setup's table entries."
+    def put_config(config) do
       if config == %{},
         do: Application.delete_env(:threadline, :trigger_capture),
         else: Application.put_env(:threadline, :trigger_capture, tables: config)
     end
 
-    defp build!(setup, environment) do
+    @doc "The steps `table`'s row says to take before anything is copied, as written."
+    def first_steps(table) do
+      for row <- rows(),
+          row.table == table,
+          step <- row.steps,
+          step =~ ~r/^First |Correct that entry/,
+          do: step
+    end
+
+    @doc """
+    Carries out the step `sentence` asks for on `table`, as the walk does.
+    Returns the SQL it ran and the `:trigger_capture` entries it left.
+    """
+    def carry_out!(sentence, table, config) do
+      case perform(:first, sentence, %{table: table}, %{config: config}, nil) do
+        {:ok, effects, config} -> {for({:sql, statement} <- effects, do: statement), config}
+        {:error, message} -> raise message
+      end
+    end
+
+    @doc """
+    Builds the setup in this database. `:elsewhere` leaves out what was done by
+    hand in one database only.
+    """
+    def build!(setup, environment) do
       reset!()
 
       # One commit for the whole setup: committing each statement is what takes
@@ -156,7 +183,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp follow(setup, tmp, run, {action, index}, {violations, seen}) do
       if index > 0, do: restore(setup, run)
 
-      next = step(setup, tmp, run, action)
+      next = step(tmp, run, action)
       state = state(next)
 
       if not next.stopped? and MapSet.member?(seen, state),
@@ -245,7 +272,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       if sentence =~ ~r/fix_matrix/, do: sentence, else: {table, sentence}
     end
 
-    defp step(setup, tmp, run, %{id: {table, kind, payload}, row: row}) do
+    defp step(tmp, run, %{id: {table, kind, payload}, row: row}) do
       run = %{run | depth: run.depth + 1}
 
       case perform(kind, payload, row, run, tmp) do
@@ -255,7 +282,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, effects, config} ->
           counts = probe()
           rows = rows()
-          broken = broken(setup, run.counts, counts, "here, after the #{table} row")
+          broken = broken(run.counts, counts, "here, after the #{table} row")
 
           idle =
             if rows == run.rows,
@@ -497,7 +524,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           case result do
             :ok ->
               counts = probe()
-              broken = broken(setup, before, counts, "elsewhere, after #{name}")
+              broken = broken(before, counts, "elsewhere, after #{name}")
               {counts, violations ++ broken}
 
             {:error, message} ->
@@ -525,9 +552,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       migrate(file)
     end
 
-    # A migration is run again here when a branch is replayed, and elsewhere, so
-    # its module is forgotten afterwards.
-    defp migrate(file) do
+    @doc """
+    Runs a migration and returns `:ok` or `{:error, message}`. It is run again
+    when a branch is replayed, and elsewhere, so its module is forgotten.
+    """
+    def migrate(file) do
       {:ok, _log} = Harness.migrate_up(file)
       :ok
     rescue
@@ -558,7 +587,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       file
     end
 
-    defp paste!(file, %{value: code, follow_up: follow_up}) do
+    @doc "Puts `code` at the start or the end of the migration's `def up`, as `follow_up` says."
+    def paste!(file, %{value: code, follow_up: follow_up}) do
       {anchor, replacement} =
         if follow_up =~ "start of",
           do: {"def up do\n", "def up do\n" <> code <> "\n"},
@@ -629,10 +659,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     # -- Writing to every table ----------------------------------------------
 
-    # What one insert, one update and one delete leave in the audit trail, for
-    # every table rows can be written to. Each table is written to and rolled
-    # back, so nothing stays.
-    defp probe do
+    @doc """
+    What one insert, one update and one delete leave in the audit trail, for
+    every table rows can be written to. Each table is written to and rolled
+    back, so nothing stays.
+    """
+    def probe do
       %{rows: [[counts]]} = query!("SELECT fix_matrix.probe(#{schema_array()})")
 
       counts
@@ -693,28 +725,29 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp schema_array, do: "ARRAY['#{Enum.join(@schemas, "','")}']"
 
-    defp broken(setup, before, counts, at) do
+    @doc "Every table of `counts` that breaks the bar against `before`, as sentences."
+    def broken(before, counts, at) do
       for {table, was} <- before,
           now = Map.get(counts, table),
           now != nil,
-          sentence <- judge(setup, table, was, now),
+          sentence <- judge(was, now),
           do: "#{at}: #{table} #{sentence}"
     end
 
     # Records may appear where there were none, and a double may become one.
-    defp judge(setup, table, was, now) do
+    defp judge(was, now) do
       records =
         for op <- @ops, sentence = judged(op, was[op], now[op]), sentence != nil, do: sentence
 
       values =
         for prefix <- ["", "replica "],
-            sentence <- values(setup, table, was, now, prefix),
+            sentence <- values(was, now, prefix),
             do: sentence
 
       records ++ values
     end
 
-    defp values(setup, table, was, now, prefix) do
+    defp values(was, now, prefix) do
       before =
         if was[prefix <> "before_values"] > 0 and now[prefix <> "before_values"] == 0,
           do: ["no longer records #{prefix}before-values"],
@@ -723,7 +756,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       hidden? = was[prefix <> "insert"] > 0 and was[prefix <> "clear"] == 0
 
       clear =
-        if hidden? and now[prefix <> "clear"] > 0 and table not in setup.unmask_ok,
+        if hidden? and now[prefix <> "clear"] > 0,
           do: ["now stores a hidden value in clear (#{prefix}writes)"],
           else: []
 

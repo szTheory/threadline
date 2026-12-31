@@ -100,13 +100,24 @@ coverage data. No public function signature, tuple shape or config key changed.
   Threadline's own trigger has none, nor does one whose triggers are not proven
   safe to remove (its message says to fix it by hand), and an unindexed
   override that leaves out a partition key has `details.partition_key_missing`
-  instead. Finding messages use `DROP TRIGGER IF EXISTS`.
+  instead. SQL a finding message gives you to run uses
+  `DROP TRIGGER IF EXISTS`; what it adds to a migration checks the database
+  first.
 - Commands now appear for mixed-case table names, and no longer for names
   `mix threadline.gen.triggers` would refuse or a shell would misread. A finding
   message for such a name describes the step in words.
 - `mix threadline.verify_coverage` prints `covered`, `needs_fix`, `uncovered`,
   `expected` or `missing` per table, then a `result:` line for the whole schema.
   The `summary:` line counts only `covered`.
+- The Exports context opened from Results, its errors and the Redaction link
+  now say Results, not Evidence: the chip reads "From Results" and the links
+  "View these results" and "View results". A failed export result reads "Failed
+  export". Routes, query parameters, `data-testid` names and Mix tasks keep
+  `evidence`. Update tests that match the old text.
+- A result your app records as `covered` or `uncovered` now reads Covered or
+  Not covered, not Captured or Needs capture.
+- The reference that titles a saved result is 24px, from the new
+  `--tl-font-size-subtitle` token, instead of 28px.
 - The Coverage page, its header result and Timeline use one set of words:
   Covered, Needs a fix, Not covered, Expected gap, Ready, Not ready and
   Couldn't check. "Needs capture" and "Ready for tracked tables" are gone from
@@ -142,6 +153,29 @@ coverage data. No public function signature, tuple shape or config key changed.
   is also an expected gap.
 - A user without coverage permission no longer causes a catalog query from
   Timeline, and Results no longer links them to Coverage.
+- A health finding message no longer offers `mix threadline.gen.triggers` where
+  the Coverage page holds it back. It says what to change first instead, and
+  reminds you to repeat `--except-columns` where that applies.
+- Following a health finding's fix no longer records a change twice where a
+  second trigger was added by hand. A command comes with the removal for its
+  migration, and the message for a switched-off trigger no longer tells you to
+  turn it on beside another one.
+- A shared capture function's redaction rules are no longer lost by the offered
+  fix. Where a table uses another table's function and its own
+  `:trigger_capture` entry doesn't list a hidden column, no command is shown
+  until it does.
+- The redaction policy page and `mix threadline.policy.show` no longer say to
+  rerun `mix threadline.gen.triggers` where that would store a hidden column,
+  stop recording before-values or replica writes, or record a change twice.
+  The hint says what the Coverage row says instead. For a partition that records
+  through its parent's trigger, it points at the parent's row.
+- A capture function edited by hand is now noticed where the edit assigns with
+  `=` or changes a value as the row is recorded. No command is offered to
+  replace it, which would have stored what the edit hid. The Coverage page's
+  overlap sentence now ends "Keep it at one level."
+- The phone **Audit navigation** menu, **Look up a record**, **More filters**,
+  full values and redaction policy rows now stay as you left them when the page
+  refreshes in the background.
 
 ## [2.0.0] - 2026-12-28
 

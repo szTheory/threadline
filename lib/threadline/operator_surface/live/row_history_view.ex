@@ -59,6 +59,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             >
               Close
             </.link>
+            <%!-- A preview given no destination keeps the control, inert. --%>
+            <button :if={@static_preview and is_nil(@close_path)} type="button" class="tl-button tl-button--ghost">
+              Close
+            </button>
           </div>
 
           <UI.Display.alert :if={@context_lost?} variant="warning" data-testid="timeline-context-loss">
@@ -87,11 +91,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <%= if @error do %>
         <UI.Data.empty_state variant="error" role="alert" icon={:warning} class="tl-row-history-drawer__error">
           {@error}
-          <:actions :if={@retryable && !@static_preview}>
+          <:actions :if={@retryable}>
             <UI.Actions.button
               icon={:refresh}
-              phx-click="retry"
-              phx-target={@myself}
+              phx-click={unless @static_preview, do: "retry"}
+              phx-target={unless @static_preview, do: @myself}
             >
               Retry row history
             </UI.Actions.button>
@@ -125,7 +129,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <section class="tl-subview__panel tl-row-history-drawer__snapshot" aria-label="Snapshot">
         <%= if @snapshot_invalid? do %>
           <UI.Display.alert variant="warning" role="alert">
-            <p>This snapshot time is invalid.<%= unless @static_preview, do: " Enter a valid date and time, or clear the field to view the latest snapshot." %></p>
+            <p>This snapshot time is invalid. Enter a valid date and time, or clear the field to view the latest snapshot.</p>
             <.link
               :if={!@static_preview}
               patch={as_of_path(@history_path, nil)}
@@ -133,6 +137,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             >
               View latest snapshot
             </.link>
+            <button :if={@static_preview} type="button" class="tl-button tl-button--secondary">
+              View latest snapshot
+            </button>
           </UI.Display.alert>
         <% else %>
           <h4 class="tl-subview__panel-title">
@@ -168,15 +175,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         </form>
         <ul :if={@history != []} class="tl-subview__timeline">
           <li :for={change <- @history}>
-            <.link
-              :if={!@static_preview}
-              patch={as_of_path(@history_path, change.captured_at)}
-            >
+            <.link patch={as_of_path(@history_path, change.captured_at)} inert={@static_preview}>
               <.change_label change={change} />
             </.link>
-            <span :if={@static_preview}>
-              <.change_label change={change} />
-            </span>
           </li>
         </ul>
       </section>

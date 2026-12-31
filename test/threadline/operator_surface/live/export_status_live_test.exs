@@ -472,14 +472,24 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert has_element?(
                  view,
                  ~s|[data-testid="evidence-export-context"]|,
-                 "Evidence handoff"
+                 "Results filters"
+               )
+
+        assert has_element?(
+                 view,
+                 ~s|[data-testid="evidence-export-context"] .tl-chip|,
+                 "From Results"
                )
 
         assert has_element?(
                  view,
                  ~s|[data-testid="evidence-export-context"] a[href^="/audit/evidence?"]|,
-                 "Reopen Evidence"
+                 "View these results"
                )
+
+        assert has_element?(view, ~s|[role="status"]|, "From Results")
+        assert html =~ "Results filters ready"
+        assert html =~ "View the same results here while exports run below."
 
         for planning_attribute <- ~w(data-earned-flow data-persona data-jtbd) do
           refute has_element?(
@@ -488,7 +498,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                  )
         end
 
-        assert html =~ "active Evidence view"
+        assert html =~ "Filled in from the Results view you came from."
         assert html =~ "export_delivery"
         assert html =~ "history"
         assert html =~ "export-123"
@@ -496,8 +506,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "subject=export_delivery"
         assert html =~ "subject_ref_json="
         assert html =~ "mode=history"
-        assert html =~ ~s|aria-label="Evidence filters"|
-        assert html =~ "Reopen Evidence"
+        assert html =~ ~s|aria-label="Results filters"|
+        assert html =~ "View these results"
+        refute html =~ "Evidence handoff"
+        refute html =~ "Reopen Evidence"
         refute html =~ "Evidence proof context"
         refute html =~ "Proof handoff"
         refute html =~ "Reopen Evidence proof"
@@ -508,9 +520,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       @tag :phase268
       test "rejects invalid Evidence context without creating ExportJobs", %{conn: conn} do
         for {query, message} <- [
-              {"source=evidence&subject=not_supported", "Unsupported evidence subject"},
+              {"source=evidence&subject=not_supported", "Unsupported results subject"},
               {"source=evidence&subject=export_delivery&mode=archive",
-               "Unsupported evidence mode"},
+               "Unsupported results mode"},
               {"source=evidence&subject_ref_json=%7Bbad", "Invalid subject_ref_json"},
               {"source=evidence&subject_ref_json=%7B%22export_id%22%3A%22123%22%7D",
                "subject_ref_json requires a subject filter"},
@@ -521,11 +533,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               {"source=evidence&subject=export_delivery&subject_ref_json%5B%5D=y",
                "subject_ref_json must be a JSON object encoded as a string"},
               {"source=evidence&subject=export_delivery&unexpected=param",
-               "Unsupported Evidence context parameter"}
+               "Unsupported results filter"}
             ] do
           {:ok, _view, html} = live(conn, "/audit/exports?#{query}")
 
-          assert html =~ "Evidence context could not be applied"
+          assert html =~ "Results filters couldn’t be applied."
+          assert html =~ "Go to Results and open Exports from there again."
           assert html =~ message
           refute html =~ "Evidence proof context could not be applied"
           refute html =~ "Reopen Evidence proof"

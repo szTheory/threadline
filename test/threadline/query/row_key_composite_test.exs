@@ -51,6 +51,13 @@ defmodule Threadline.Query.RowKeyCompositeTest do
     Repo.query!("DROP TABLE IF EXISTS #{@dropped_pairs} CASCADE")
   end
 
+  # The capture trigger stamps `captured_at` from this clock. The BEAM clock can
+  # run behind it, and an `as_of` taken from there then misses the newest row.
+  defp database_now do
+    %{rows: [[now]]} = Repo.query!("SELECT clock_timestamp()")
+    now
+  end
+
   defmodule RkLineItem do
     use Ecto.Schema
 
@@ -131,7 +138,7 @@ defmodule Threadline.Query.RowKeyCompositeTest do
       assert length(page.entries) == 2
 
       assert {:ok, %{"qty" => 2}} =
-               Threadline.as_of(RkLineItem, [tenant_id: 1, id: 5], DateTime.utc_now(), repo: Repo)
+               Threadline.as_of(RkLineItem, [tenant_id: 1, id: 5], database_now(), repo: Repo)
     end
 
     test "adjacency: a hand-built change with a single-key table_pk is never returned by a composite lookup" do
@@ -200,7 +207,7 @@ defmodule Threadline.Query.RowKeyCompositeTest do
       assert Enum.map(after_drop, & &1.id) == Enum.map(before_drop, & &1.id)
 
       assert {:ok, %{"note" => "b"}} =
-               Threadline.as_of(RkDroppedPair, [account_id: 1, token: token], DateTime.utc_now(),
+               Threadline.as_of(RkDroppedPair, [account_id: 1, token: token], database_now(),
                  repo: Repo
                )
     end

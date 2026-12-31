@@ -374,9 +374,12 @@ async function expectExportAnchorsUseCurrentQuery(page: Page, proof: CorrelatedP
     );
   }
 
+  // Disabled until the view has joined, and Tab steps over a disabled button.
+  const exportChanges = drawer.getByRole("button", { name: "Export changes" });
+  await expect(exportChanges).toBeEnabled();
   await carry.focus();
   await page.keyboard.press("Tab");
-  await expect(drawer.getByRole("button", { name: "Export changes" })).toBeFocused();
+  await expect(exportChanges).toBeFocused();
 
   for (const format of ["CSV", "JSON", "NDJSON"]) {
     await page.keyboard.press("Tab");
@@ -405,6 +408,7 @@ async function expectTimelineRouteTransition(page: Page, proof: CorrelatedPost) 
   );
 
   await page.goto(timelineUrl({ correlation: proof.correlation, table: proof.table }));
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const transaction = page.getByTestId("transaction-link").first();
   await expect(transaction).toBeVisible();
   await transaction.click();
@@ -426,6 +430,7 @@ async function expectTimelineRouteTransition(page: Page, proof: CorrelatedPost) 
   expect(relatedQuery.get("to")).toBe("2099-01-01T00:00");
 
   await page.goto(timelineUrl({ table: rowTable }));
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expectLiveViewConnected(page);
   await page.locator(".tl-timeline-record-lookup > summary").click();
   const recordForm = page.locator("#tl-record-lookup");
@@ -452,6 +457,7 @@ async function expectTimelineRouteTransition(page: Page, proof: CorrelatedPost) 
   await expect(page.getByRole("link", { name: "Open transaction" }).first()).toBeVisible();
 
   await page.goto(timelineUrl({ correlation: proof.correlation, table: proof.table }));
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expectLiveViewConnected(page);
   await page.getByRole("button", { name: "Search tools", exact: true }).click();
   await page.getByRole("link", { name: "Carry to Exports" }).click();
@@ -463,6 +469,7 @@ async function expectTimelineRouteTransition(page: Page, proof: CorrelatedPost) 
 
 async function expectUrlRecovery(page: Page, proof: CorrelatedPost) {
   await page.goto("/audit/timeline");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expectLiveViewConnected(page);
   await expect(page.locator("#filter-from")).toHaveValue(
     /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/,
@@ -502,6 +509,7 @@ async function expectUrlRecovery(page: Page, proof: CorrelatedPost) {
 
 async function expectKeyboardWorkflow(page: Page, proof: CorrelatedPost) {
   await page.goto(timelineUrl({ correlation: proof.correlation, table: proof.table }));
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
   await page.keyboard.press("Tab");
   const skipLink = page.locator(".tl-skip-link");
@@ -551,6 +559,7 @@ async function expectKeyboardWorkflow(page: Page, proof: CorrelatedPost) {
   await tabTo(page, header.getByRole("link", { name: "Open timeline", exact: true }), "Related changes");
 
   await page.goto(timelineUrl({ table: rowTable }));
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const lookup = page.locator(".tl-timeline-record-lookup > summary");
   await tabTo(page, lookup, "Look up a record");
   await page.keyboard.press("Enter");
@@ -638,6 +647,7 @@ test.describe("Timeline investigation flow browser proof", () => {
         expect(response.status()).toBe(201);
 
         await page.goto(timelineUrl({ table: "posts" }));
+        await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
         await expectLiveViewConnected(page);
         const filters = page.locator("#timeline-filters");
         const details = await openTimelineFilters(page);
@@ -691,6 +701,7 @@ test.describe("Timeline investigation flow browser proof", () => {
     });
 
     await page.goto(`/audit/timeline?${query.toString()}`);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expectLiveViewConnected(page);
 
     await page.getByRole("link", { name: "Remove request or job ID filter" }).click();
@@ -726,6 +737,7 @@ test.describe("Timeline investigation flow browser proof", () => {
     const proof = await createCorrelatedPost(page);
 
     await page.goto("/audit");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expect(page).toHaveURL(/\/audit\/timeline(?:\?|$)/);
     await expect(page.getByRole("heading", { name: "Timeline", exact: true, level: 1 })).toBeVisible();
 
@@ -770,6 +782,7 @@ test.describe("Timeline investigation flow browser proof", () => {
     const proof = await createCorrelatedPost(page);
     const appliedUrl = `${timelineUrl({ table: proof.table, correlation: proof.correlation })}&scope=forged`;
     await page.goto(appliedUrl);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     const table = page.locator("#filter-table");
     const matchingRow = page.getByTestId("timeline-row").filter({ hasText: proof.table });
@@ -869,6 +882,7 @@ test("Phase251 Timeline record lookup and actor lifecycle", async ({ page }) => 
   const table = decodeURIComponent(rowParts.at(-2)!);
   const rowId = decodeURIComponent(rowParts.at(-1)!);
   await page.goto("/audit");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page).toHaveURL(/\/audit\/timeline\?/);
   await expectLiveViewConnected(page);
   await page.locator(".tl-timeline-record-lookup > summary").click();
@@ -909,6 +923,7 @@ test("Phase251 Timeline record lookup and actor lifecycle", async ({ page }) => 
   await expect.poll(() => new URL(page.url()).searchParams.get("correlation_id")).toBe(correlation);
 
   await page.goto("/audit/actors/service_account/zendesk-sync");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expectLiveViewConnected(page);
   await expect(page.locator(".tl-detail-header__title")).toContainText("service_account actor");
   await expect(page.getByTestId("actor-transaction-row").first()).toBeVisible();
@@ -945,6 +960,7 @@ test("Phase251 Timeline record lookup and actor lifecycle", async ({ page }) => 
   }
   const longId = `integration-long-${"id".repeat(80)}`;
   await page.goto(`/audit/actors/service_account/${longId}`);
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expectLiveViewConnected(page);
   await expect(page.getByRole("heading", { name: "No actor activity recorded", exact: true })).toBeVisible();
   const copy = page.getByRole("button", { name: "Copy actor id", exact: true });

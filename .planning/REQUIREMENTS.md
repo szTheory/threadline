@@ -18,18 +18,18 @@
 
 ### Leftover sweep
 
-- [ ] **SWP-01**: The UI review checklist and DESIGN-SYSTEM.md give one non-contradicting rule for screen states and for preview controls.
-- [ ] **SWP-02**: Operator-visible copy and stories follow GLOSSARY.md (no "Evidence" where "Results" is meant).
-- [ ] **SWP-03**: Fixtures and demo data show only statuses the library can write, and each scenario's data is coherent.
-- [ ] **SWP-04**: The saved-result identifier title is sized at 24px on the token scale.
+- [x] **SWP-01**: The UI review checklist and DESIGN-SYSTEM.md give one non-contradicting rule for screen states and for preview controls.
+- [x] **SWP-02**: Operator-visible copy and stories follow GLOSSARY.md (no "Evidence" where "Results" is meant).
+- [x] **SWP-03**: Fixtures and demo data show only statuses the library can write, and each scenario's data is coherent.
+- [x] **SWP-04**: The saved-result identifier title is sized at 24px on the token scale.
 
 ### Catalog coverage
 
-- [ ] **CAT-01**: A test fails when a shared component, declared variant or operator screen has neither a story nor a stated exemption.
+- [x] **CAT-01**: A test fails when a shared component, declared variant or operator screen has neither a story nor a stated exemption.
 - [ ] **CAT-02**: Every shared primitive has stories showing each variant, size and state it supports.
 - [ ] **CAT-03**: Every reused pattern and area shows its normal, empty, loading, error and long-content cases where those can happen.
 - [ ] **CAT-04**: Every operator screen (including Coverage, Actor history, Row history and Results; Home only redirects to Timeline, so it is exempt) has a story for each situation that changes what the operator concludes or does next.
-- [ ] **CAT-05**: Every story renders without error in both themes and fits a 390px width, checked automatically.
+- [x] **CAT-05**: Every story renders without error in both themes and fits a 390px width, checked automatically.
 
 ### Operator job walkthroughs
 
@@ -67,15 +67,15 @@
 | COV-06 | Phase 272 | Complete |
 | COV-07 | Phase 271 | Complete |
 | COV-08 | Phase 271 | Complete |
-| SWP-01 | Phase 273 | Pending |
-| SWP-02 | Phase 273 | Pending |
-| SWP-03 | Phase 273 | Pending |
-| SWP-04 | Phase 273 | Pending |
-| CAT-01 | Phase 273 | Pending |
+| SWP-01 | Phase 273 | Complete |
+| SWP-02 | Phase 273 | Complete |
+| SWP-03 | Phase 273 | Complete |
+| SWP-04 | Phase 273 | Complete |
+| CAT-01 | Phase 273 | Complete |
 | CAT-02 | Phase 274 | Pending |
 | CAT-03 | Phase 275 | Pending |
 | CAT-04 | Phase 276 | Pending |
-| CAT-05 | Phase 273 | Pending |
+| CAT-05 | Phase 273 | Complete |
 | FLOW-01 | Phase 277 | Pending |
 | FLOW-02 | Phase 277 | Pending |
 | FLOW-03 | Phase 277 | Pending |

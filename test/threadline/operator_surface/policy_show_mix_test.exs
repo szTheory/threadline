@@ -52,7 +52,11 @@ defmodule Threadline.OperatorSurface.PolicyShowMixTest do
 
     Application.put_env(:threadline, :trigger_capture,
       tables: %{
-        @drift_table => [mask: ["email"], mask_placeholder: "[REDACTED]"],
+        @drift_table => [
+          mask: ["email"],
+          mask_placeholder: "[REDACTED]",
+          store_changed_from: true
+        ],
         @introspect_table => [],
         @match_table => [exclude: ["password_hash"], mask: ["email"]]
       }
@@ -137,6 +141,23 @@ defmodule Threadline.OperatorSurface.PolicyShowMixTest do
 
       assert bravo_index < charlie_index
       assert charlie_index < delta_index
+    end
+
+    test "advises no rerun where it would stop recording before-values" do
+      Application.put_env(:threadline, :trigger_capture,
+        tables: %{@drift_table => [mask: ["email"], mask_placeholder: "[REDACTED]"]}
+      )
+
+      output = capture_io(fn -> Show.run([]) end)
+
+      [_, details] = String.split(output, "DETAILS #{@drift_table}\n", parts: 2)
+      [details | _] = String.split(details, "DETAILS ", parts: 2)
+
+      assert details =~
+               "Hint: Configured redaction does not match deployed trigger SQL. " <>
+                 "Fix: First set store_changed_from: true for public.#{@drift_table}"
+
+      refute details =~ "Rerun"
     end
 
     test "returns success even when drift exists and never prints sample values" do

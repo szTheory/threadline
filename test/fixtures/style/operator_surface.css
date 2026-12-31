@@ -21,6 +21,7 @@
     --tl-font-size-body: 16px;
     --tl-font-size-label: 12px;
     --tl-font-size-ui: 16px;
+    --tl-font-size-subtitle: 24px;
     --tl-font-size-heading: 28px;
     --tl-font-size-title: 28px;
     --tl-font-size-display: 32px;
@@ -5983,7 +5984,7 @@
     min-inline-size: 0;
     margin: 0;
     font-family: var(--tl-font-mono);
-    font-size: var(--tl-font-size-title);
+    font-size: var(--tl-font-size-subtitle);
     line-height: var(--tl-line-heading);
     font-weight: var(--tl-weight-regular);
     letter-spacing: normal;

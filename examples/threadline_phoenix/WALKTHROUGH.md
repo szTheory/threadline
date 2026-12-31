@@ -686,7 +686,7 @@ Document these fields — not full JSON blobs: **`subject`**, **`subject_ref`** 
 
 - **`subject`:** `redaction_policy`
 - **`subject_ref`:** `policy` = **`walk-demo-redaction-policy`**
-- **`summary_status`:** **`active`**
+- **`summary_status`:** **`completed`**
 - **`claim_assessment.status`:** **`inferred_posture`** (posture inferred from trigger capture config, not a live legal-hold proof)
 - Ticket **#4521** close reply capture shows **`[REDACTED]`** on masked fields — corroborates the policy narrative
 
@@ -696,7 +696,7 @@ Document these fields — not full JSON blobs: **`subject`**, **`subject_ref`** 
 |-------|----------|
 | subject | `redaction_policy` |
 | subject_ref | `policy` → `walk-demo-redaction-policy` |
-| summary_status | `active` |
+| summary_status | `completed` |
 | claim_assessment.status | `inferred_posture` |
 
 **Operator surface:**
@@ -740,7 +740,7 @@ Document these fields — not full JSON blobs: **`subject`**, **`subject_ref`** 
 
 - **`subject`:** `trigger_coverage`
 - **`subject_ref`:** `snapshot` = **`walk-demo-trigger-coverage`**
-- **`summary_status`:** **`snapshot`**
+- **`summary_status`:** **`completed`**
 - **`claim_assessment.status`:** **`proven`** (trigger inventory matches on-disk capture state post-seed)
 - Help-desk audited tables appear in **covered** buckets; no unexpected **uncovered** surprises on shipped tables
 
@@ -750,7 +750,7 @@ Document these fields — not full JSON blobs: **`subject`**, **`subject_ref`** 
 |-------|----------|
 | subject | `trigger_coverage` |
 | subject_ref | `snapshot` → `walk-demo-trigger-coverage` |
-| summary_status | `snapshot` |
+| summary_status | `completed` |
 | claim_assessment.status | `proven` |
 
 **Operator surface:**

@@ -144,7 +144,9 @@ test.describe("operator surface — pass-3 features", () => {
     ).toBeVisible();
     const table = page.getByTestId("retention-runs-table");
     await expect(table.getByText("Failed").first()).toBeVisible();
-    await expect(table.getByText("Queued").first()).toBeVisible();
+    // The demo seeds only finished cleanups: a queued one would block starting
+    // another, and nothing in the demo would ever finish it.
+    await expect(table.getByText("Completed").first()).toBeVisible();
     await expect(table.getByText("18342")).toBeVisible();
   });
 
@@ -175,6 +177,7 @@ test.describe("operator surface — pass-3 features", () => {
     await login(page);
     // Open a recent change, then use its transaction's actor link to inspect activity.
     await page.goto("/audit/timeline");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const userChange = page.getByTestId("timeline-row").filter({
       has: page.locator('button[data-tl-copy^="user/"]'),
     }).first();
@@ -198,6 +201,7 @@ test.describe("operator surface — pass-3 features", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await login(page);
     await page.goto(`/audit/timeline?table=${encodeURIComponent("ticket_replies")}`);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const copyBtn = page.locator("button[data-tl-copy]").first();
     await expect(copyBtn).toBeVisible();
     const expectedCopy = await copyBtn.getAttribute("data-tl-copy");

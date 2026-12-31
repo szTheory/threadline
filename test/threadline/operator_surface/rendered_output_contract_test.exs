@@ -175,7 +175,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # cleanup controls and the shared toolbar, and rebuilt the row-history drawer.
     # Keep the historical maps above intact and pin the reviewed current structures.
     # The header coverage chip then split into a schema span and a result span, so
-    # only the shell pin moved, by two elements.
+    # only the shell pin moved, by two elements. The Results wording then moved the
+    # Exports context pin: its filter list is labelled "Results filters".
     @current_candidate_receipts %{
       "evidence.carry_to_exports" => %{
         elements: 1,
@@ -183,7 +184,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       },
       "exports.evidence_context" => %{
         elements: 30,
-        sha256: "d52ee327034e59e9e5b9af79c472dd3461bd319aa4442e93c86662a288714829"
+        sha256: "01e92ffa774a80e0e8578199a116c2a942b39e1095c92d95e252fbab21c0dcfc"
       },
       "exports.timeline_context" => %{
         elements: 29,
@@ -191,7 +192,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       },
       "row_history.shell" => %{
         elements: 216,
-        sha256: "5d857994b740c1a350fdb9e2901bef7fb4b736e899eb069eb2d05d460895a1e1"
+        sha256: "8f7844e7795fa5aa8bf1e3c80594abd17ff17502d1ff7ee3ecea2e75d2a3013e"
       },
       "timeline.carry_to_exports" => %{
         elements: 4,
@@ -199,7 +200,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       },
       "timeline.filters" => %{
         elements: 143,
-        sha256: "5e7a052000bdb46b96b63e26af9dae3a013c3041b9c569692631d8681061b405"
+        sha256: "ea5e04b2adb3a5d5f5f8f28fce6e6a9f65b874d553831cf68e85e762af7fa308"
       },
       "timeline.record_lookup" => %{
         elements: 14,

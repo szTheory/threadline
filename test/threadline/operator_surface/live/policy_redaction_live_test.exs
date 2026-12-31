@@ -648,7 +648,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         src = File.read!("lib/threadline/operator_surface/live/policy_redaction_live.ex")
 
         assert src =~ "Configured policy matches deployed trigger policy"
-        assert src =~ "Review evidence"
+        assert src =~ "View results"
       end
 
       test "hides contextual Coverage and Evidence links when those features are disabled", %{

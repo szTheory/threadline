@@ -17,7 +17,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.Exports.ManyStory do
     source: `route.exports`, `job.operator-export-status`, and `source-exports-6`.
     Mounted owners: `proof-exports-1` and `proof-exports-2`.
 
-    The deterministic fixture contains five jobs across its existing readiness
+    The deterministic fixture contains four jobs across its existing readiness
     groups. Search filters the visible fixture rows. The preview does not create
     export jobs or files.
     """

@@ -538,6 +538,7 @@ test.describe("Timeline row-first command surface", () => {
     await page.goto(
       "/audit/timeline?from=2020-01-01T00%3A00&to=2099-01-01T00%3A00",
     );
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expectTimelineIntroFlow(page);
     await expectTimelineRowsFirstViewport(page);
     const more = page.locator("#timeline-filters .tl-timeline-more-filters");

@@ -1,8 +1,8 @@
 ---
 phase: 272-coverage-gaps-lead-to-their-fix
-verified: 2026-12-31T04:23:14Z
-status: gaps_found
-score: 6/7 must-haves verified
+verified: 2026-12-31T05:28:55Z
+status: passed
+score: 7/7 must-haves verified
 covered_files:
   - ".planning/phases/272-coverage-gaps-lead-to-their-fix/272-01-PLAN.md"
   - ".planning/phases/272-coverage-gaps-lead-to-their-fix/272-01-SUMMARY.md"
@@ -103,139 +103,134 @@ covered_files:
   - "test/threadline/operator_surface/presentation_test.exs"
   - "test/threadline/operator_surface/style_byte_lock_test.exs"
   - "test/threadline/operator_surface/style_contract_test.exs"
-covered_digest: "v5:sha256:ee1cb1dcef137c9ea3a33b0a2a432dc7429c00f4fa524b859cf06ef6dfd2fa6c"
+covered_digest: "v5:sha256:2ebcb290046de7303f09af7cb381a6c08566eb6e49e24c3aa858a73e433ed4e2"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: gaps_found
-  previous_score: 4/6
+  previous_score: 6/7
   gaps_closed:
-    - "A switched-off partitioned table with a switched-off partition trigger can be followed to Covered"
-    - "W1 on the page and in details.statements: the only trigger recording in replica sessions is no longer removed"
-    - "W2: the page offers no command that would stop hiding a column the generated function hides"
-    - "W3: two tables that both lack their primary_key index are fixed by one migration"
-  gaps_remaining:
-    - "W1 on the printed duplicate message: its last step resets ENABLE ALWAYS"
+    - "Following what mix threadline.health.coverage prints for a duplicate never records less than before"
+  gaps_remaining: []
   regressions: []
-gaps:
-  - truth: "Following what mix threadline.health.coverage prints for a duplicate never records less than before"
-    status: failed
-    reason: "The message ends 'then mix threadline.gen.triggers --tables X to confirm the canonical trigger.' The statements before it fix the finding. That last step regenerates the trigger and function, which stops replica-session capture (ENABLE ALWAYS is reset) and drops before-values set up with --store-changed-from. health.coverage reports nothing afterwards in the reproduced cases."
-    artifacts:
-      - path: "lib/threadline/health/trigger_findings.ex"
-        issue: "duplicate_fix/4 (line 408) appends the regenerate step after the statements, undoing the ENABLE ALWAYS the same function adds"
-      - path: "test/threadline/health/trigger_findings_test.exs"
-        issue: "line 644 asserts the sentence"
-    missing:
-      - "End the message after the statements (delete the 'then ... to confirm the canonical trigger.' clause) and update the asserting test"
 ---
 
 # Phase 272: Coverage Gaps Lead to Their Fix - Verification Report
 
 **Phase Goal:** An operator can go from a coverage gap to its cause, apply the fix outside the UI, and confirm the result
-**Verified:** 2026-12-31T04:23:14Z, HEAD 18f5276a8
-**Status:** gaps_found (one CLI message; the Coverage page passes)
-**Re-verification:** Yes, final round. Scope: the delta since 8e69fd0ea and the last section of `272-REVIEW-FIX.md`.
+**Verified:** 2026-12-31T05:28:55Z, HEAD b84f1aba2
+**Status:** passed, with warnings
+**Re-verification:** Yes, closing round. Scope: the two source commits since the last round, `ef1edb2c5` and `c6c7a4ca3`.
 
 ## Verdict
 
-The previous blocker, W2 and W3 are closed. W1 is closed on the page and in
-`details.statements`, but not for someone who follows the printed message to the end.
-The new finding flags nothing a release or generator option writes. No `DROP` printed by
-`health.coverage` loses a record. The declared by-hand exception is acceptable.
+The blocker is closed. The printed duplicate message ends at its statements, and running
+them on PostgreSQL lost no record and no before-values in any setup tried.
 
-One blocker: the last step of the duplicate message. The fix is one clause and one
-assertion. The sentence dates from #52, before the phase, but this round added
-`ENABLE ALWAYS` to the same message and the sentence undoes it.
+One new warning, W-f: two guide tables still tell the operator to regenerate after the
+`DROP`, which is the step removed from the message. It should be fixed before the next
+release. W-a to W-e stay deferred.
 
 ## Goal Achievement
 
 ### Observable Truths
 
+Truths 1 to 6 are carried from the last full round (HEAD 18f5276a8) and were not audited
+again. The only `lib/` change since then is the duplicate message string, and CI passed on
+`c6c7a4ca3`.
+
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | Each table that needs attention states its cause and a fix, or what to do by hand or change first; a fix is copyable; the UI runs nothing | VERIFIED | Both matrix files: 533 tests, 0 failures. The previous dead end now follows to all Covered |
-| 2 | Warnings are visible while the schema can still show Ready | VERIFIED | `coverage_live_test.exs`, in the focused run |
-| 3 | After applying a fix the operator can check again and sees the new verdict | VERIFIED | Fix-loop and matrix tests apply the copied text on PostgreSQL and re-render |
-| 4 | A Covered table leads to its Timeline | VERIFIED | `coverage_live_test.exs`, same run |
-| 5 | Storybook shows the screen situations and the walkthrough | VERIFIED | `storybook_stories_test.exs`: 63 tests, 0 failures |
-| 6 | No text the page offers leaves a table recorded less or twice, or breaks a migration where the hand change is absent | VERIFIED | Matrix, all orders, ordinary and replica sessions, second database. One hand-edited-function case is warning W-c |
-| 7 | Following `health.coverage` for a duplicate never records less than before | FAILED | See below |
+| 1 | Each table that needs attention states its cause and a fix, or what to do by hand or change first; a fix is copyable; the UI runs nothing | VERIFIED | Carried: both fix matrices, 533 tests, 0 failures |
+| 2 | Warnings are visible while the schema can still show Ready | VERIFIED | Carried: `coverage_live_test.exs` |
+| 3 | After applying a fix the operator can check again and sees the new verdict | VERIFIED | Carried: fix-loop and matrix tests on PostgreSQL |
+| 4 | A Covered table leads to its Timeline | VERIFIED | Carried: `coverage_live_test.exs` |
+| 5 | Storybook shows the screen situations and the walkthrough | VERIFIED | Carried: `storybook_stories_test.exs`, 63 tests, 0 failures |
+| 6 | No text the page offers leaves a table recorded less or twice, or breaks a migration where the hand change is absent | VERIFIED | Carried. The page builds from `details.statements`, which did not change |
+| 7 | Following what `health.coverage` prints for a duplicate never records less than before | VERIFIED | Run here, below |
 
-**Score:** 6/7 truths verified (0 present, behavior-unverified)
+**Score:** 7/7 truths verified (0 present, behavior-unverified)
 
-### The gap
+### The closed blocker
 
-Reproduced on PostgreSQL 16 with the message exactly as printed. Each number is how many
-records one write produced with the property in question.
+Each setup is a table with Threadline's trigger and a second one added by hand. The finding
+was built by `Threadline.Health.trigger_findings/1` and its statements run exactly as
+printed. Numbers are records from one update with the property named. The last column is a
+control: the statements plus the removed regenerate step, simulated with the generator's
+trigger SQL.
 
-| Setup (a hand-added second trigger in each) | Before | After the statements | After the last step | Findings left |
-|---|---|---|---|---|
-| Hand-added trigger `ENABLE ALWAYS` (the W1 setup): replica-session write | 1 | 1 | 0 | none |
-| Threadline trigger `ENABLE ALWAYS`: replica-session write | 1 | 1 | 0 | none |
-| `--store-changed-from`: update with before-values | 1 | 1 | 0 | none |
+| Setup | Counted | Before | After the statements | Control |
+|-------|---------|--------|----------------------|---------|
+| Hand-added trigger `ENABLE ALWAYS` | replica session | 1 | 1 | 0 |
+| Threadline trigger `ENABLE ALWAYS` | replica session | 1 | 1 | 0 |
+| Both `ENABLE ALWAYS` | replica session | 2 | 1 | 0 |
+| `--store-changed-from`, second trigger on the default function | with before-values | 1 | 1 | 0 |
+| `--store-changed-from`, second trigger on the same function | with before-values | 2 | 1 | 0 |
+| `--store-changed-from`, Threadline trigger `ENABLE ALWAYS` | replica, with before-values | 1 | 1 | 0 |
+| `--store-changed-from`, hand-added trigger `ENABLE ALWAYS` | replica, with before-values | 0 | 1 | 0 |
+| Threadline trigger disabled, hand-added `ENABLE ALWAYS` | replica session | 1 | 1 | 0 |
+| Threadline trigger replica-only | replica session | 1 | 1 | 0 |
 
-Across all 533 matrix setups, one finding at a time: the duplicate statements alone never
-lost, doubled or unmasked anything. With the last step, 30 cases lost replica-session
-capture, all with no finding left, and 9 lost before-values. No ordinary-session record
-was lost. It needs a duplicate trigger plus a hand-set `ENABLE ALWAYS` or before-values
-set by flag.
+A drop from 2 to 1 is the duplicate going away. No setup had a finding left afterwards, and
+no message named `gen.triggers`.
 
-### Previous blocker and warnings
+- **Other message branch** (no Threadline trigger, two added by hand, one `ENABLE ALWAYS`):
+  it still names `gen.triggers`, because nothing else can create the trigger, and adds
+  `ENABLE ALWAYS`. Replica-session records 1 to 1, no findings left. It is offered only
+  when every trigger calls the default function, so no before-values are at stake.
+- **Nothing the removed step was needed to repair:** where Threadline's trigger is
+  `INSERT` only, has a `WHEN` condition or has a column list, the message says to fix it by
+  hand and offers no statements.
 
-Each fix was also undone in memory (no file changed) to confirm the runs depend on it.
+### What the two commits change
 
-| Item | Now | Setups run | With the fix undone |
-|---|---|---|---|
-| Switched-off parent and partition | Closed: `top off, eu own_off` and `eu copy_off` end Covered | 113, 0 failures | 38 fail |
-| W1 `ENABLE ALWAYS` lost | Closed on the page and in `details.statements`; open in the printed message (the gap) | 34 page setups, 0 failures | 6 fail |
-| W2 mask removed from config | Closed on the page; CLI commands are W-a | 14, 0 failures | 8 fail |
-| W3 two tables each pointing at the other | Closed | 3, 0 failures | 1 fails |
+| Commit | Change | Result |
+|--------|--------|--------|
+| `ef1edb2c5` | `duplicate_fix/4` drops the appended clause; its tests assert the new sentence and refute `gen.triggers`; two planning notes | Closes the blocker. One assertion now appears twice in a row (info) |
+| `c6c7a4ca3` | A browser spec waits for LiveView to connect before measuring rows | Test only; the assertions are unchanged |
 
-### `:capture_trigger_incomplete` on legitimate triggers
-
-No false positive found.
-
-- The current generator, with every option (`--store-changed-from`, `--except-columns`,
-  `mask`, `exclude`, `primary_key`), on mixed-case, long and reserved names, a two-level
-  partition tree, a partition-only capture and a partition attached afterwards: no
-  finding of any kind.
-- The trigger statement of 17 of the 20 release tags, v0.1.0 to v2.0.0, run on real
-  tables: all are `AFTER INSERT OR UPDATE OR DELETE ... FOR EACH ROW`, no column list,
-  no `WHEN`. None is flagged (releases before 0.11 get the expected legacy warning). The
-  other three tags have the same `trigger_sql.ex` as a tested one.
-- The new function reader reads the generated bodies of 16 release tags and HEAD
-  correctly.
-
-Upgraders do not turn red from this finding.
-
-### `health.coverage` and `DROP`
-
-`details.statements`, the message SQL and the message commands were applied finding by
-finding in all 533 setups. No `DROP` lost a record, lost before-values or unmasked a
-value. Where records stay doubled after one finding, another hand-added trigger is still
-in place (W-b). Eight generated migrations carrying a `DROP` were refused by a guard and
-rolled back (W-a). The same harness on the code at 8e69fd0ea found 559 violating cases
-against 382 now, including 89 record losses from the old duplicate `DROP`s, all gone.
-
-### The declared exception: 10 of 306 partition trees
-
-**Acceptable.** The full 306-tree product was run: 0 violations, 72 trees end with a
-by-hand row, and exactly 10 of those carry out a step first. All 72 have a hand-added
-trigger on the partitioned table and none has Threadline's own. In the 10, the step is an
-`ENABLE` of a switched-off copy on one partition. It only adds records, in every order.
-The row then points at the parent, which points at the partition that says to fix it by
-hand. Criterion 1 allows that. Nothing is left silent.
+PR #129 (squash `9d2ae2cfe`) has the same tree as `c6c7a4ca3`, and its 17 checks all read
+SUCCESS.
 
 ### Warnings
 
-| # | Finding | Evidence | Suggested handling |
-|---|---------|----------|--------------------|
-| W-a | CLI command messages for `:pk_drift`, `:legacy_trigger_no_pk_args` and `:shared_capture_function` name a bare command where the page holds or covers it. 71 cases drop before-values set by flag. 7 store in clear a value that was hidden (a removed `mask:`/`exclude:`, or another table's rules; one is a per-statement trigger that had recorded no values). 73 stop the migration on a guard, which rolls back. In 14 of those the shared-function command can never succeed: a hand-added trigger still calls the function, and the hint asks for the tables already named. None is new since 8e69fd0ea; the guard dates from #52. **Read literally, the severity bar covers these too**; they are warnings here because the round is scoped to the delta. The fix report mentions only hand-edited triggers | Harness over 533 setups | Follow-up: apply the page's holds to the messages, or say which flags to repeat and which trigger to drop |
-| W-b | Following one message alone can double records while a second hand-added trigger is in place (disabled, incomplete, key and legacy messages). All 191 such cases raise a duplicate finding afterwards, so none is silent | Same harness | Leave, or name the other trigger |
-| W-c | The function reader misses a hand edit written with `=` instead of `:=`, or one that hides a column inside the `INSERT` values. With `=` the page offers the command and the column is stored in clear. It needs a hand-edited generated function, which is not a supported way to mask; before this round every hand edit got the command. CHANGELOG says an edited function gets none | `=` reproduced on the page; the `INSERT` form on the reader only | Treat any body that differs from the generated one as unknown, or soften the CHANGELOG line |
-| W-d | On a shared-function fix, a table that hid a column only through the other table's function starts storing it, and the row does not name the column | `CaptureSetup.redaction_hold/6`; the matrix allows it (`unmask_ok`) | Name the columns in the row |
-| W-e | The page's overlap sentence says "fix this by hand" without the CLI's "Keep it at one level" | `by_hand.ex` | Add the sentence |
+#### W-f (new): two guides still give the removed step
+
+| File | What the row says |
+|------|-------------------|
+| `guides/domain-reference.md:270` | `DROP TRIGGER ...`, then `mix threadline.gen.triggers --tables <schema.table>` |
+| `guides/upgrading-to-0.11.md:113` | "Drop the extra trigger(s) the finding names, then regenerate and migrate" |
+
+Run here in the `domain-reference.md` order: with a hand-added `ENABLE ALWAYS` trigger,
+replica-session records went from 1 to 0; with flag-set before-values, records carrying
+them went from 1 to 0. No finding remained in either case. The upgrading row prescribes the
+same order and was not run separately.
+
+Both rows had this step before the last round, which did not check the guides. Since
+`ef1edb2c5` they also disagree with the message.
+
+It is a warning and not a blocker: no success criterion or plan must-have covers these
+tables, the page and the command line are right, and the loss needs a hand-set
+`ENABLE ALWAYS` or flag-set before-values, as in W-a.
+
+Fix: end both rows at the `DROP`, keeping "generate first" only for the case with no
+Threadline trigger. Both files are in `covered_files`, so editing them makes this report
+read `stale`.
+
+#### W-a to W-e (carried, deferred, not re-run)
+
+Recorded in `deferred-items.md`.
+
+| # | Finding |
+|---|---------|
+| W-a | Command-line messages for key, legacy and shared-function findings name a bare command where the page holds it: it can drop flag-set before-values, store a hidden value in clear, or write a migration a guard refuses |
+| W-b | Following one message alone can double records while a second hand-added trigger is in place; a duplicate finding then says so |
+| W-c | The function reader misses a hand edit written with `=`, or one inside the `INSERT` values, in a generated function |
+| W-d | A shared-function fix can start storing a column hidden only through the other table's function, without naming it |
+| W-e | The page's overlap sentence lacks the command line's "Keep it at one level" |
+
+Also open in `deferred-items.md`, and not from this phase: the coverage poll closes open
+disclosures on other operator pages.
 
 ### Advisory (New Scope, Unevidenced)
 
@@ -245,12 +240,11 @@ None.
 
 | Artifact | Status | Details |
 |----------|--------|---------|
-| `health/capture_setup.ex` | VERIFIED | Fed by `TriggerCatalog.capture_setup/1`, used by findings and `Verdict` |
-| `health/capture_function.ex` | VERIFIED, see W-c | Feeds `redacts` in the catalog |
-| `health/finding_fix.ex`, `health/key_drift_findings.ex` | VERIFIED | Used by `TriggerFindings` |
-| `health/trigger_findings.ex` | VERIFIED, one defect | The gap |
-| `coverage/remediation.ex`, `fix_blocks.ex`, `by_hand.ex` | VERIFIED | Rendered rows in the matrix |
-| `fix_matrix_partition_test.exs` | VERIFIED | 153 trees, part of the 533 |
+| `health/trigger_findings.ex` | VERIFIED | The last round's defect is gone |
+| `health/capture_setup.ex`, `finding_fix.ex`, `fix_sql.ex` | VERIFIED | Decide when a duplicate gets statements; unchanged |
+| `health/capture_function.ex` | VERIFIED, see W-c | Carried |
+| `health/key_drift_findings.ex` | VERIFIED, see W-a | Carried |
+| `coverage/remediation.ex`, `fix_blocks.ex`, `by_hand.ex` | VERIFIED | Carried |
 
 ### Behavioral Spot-Checks
 
@@ -258,26 +252,32 @@ PostgreSQL 16 in compose project `threadline-272` on port 5433, torn down afterw
 
 | Check | Result | Status |
 |-------|--------|--------|
-| `fix_matrix_test.exs` and `fix_matrix_partition_test.exs` | 533 tests, 0 failures | PASS |
-| Health, remediation, permission, doc contract, fix-loop, LiveView, public SQL, export contract, changelog files | 338 tests, 0 failures | PASS |
-| Example app `storybook_stories_test.exs` | 63 tests, 0 failures | PASS |
-| `mix format --check-formatted`, `mix credo --strict` | clean | PASS |
+| Message statements run and counted (table above) | No loss in 9 setups and the other branch | PASS |
+| Control with the removed step | Loses replica-session records or before-values | PASS (the harness detects the loss) |
+| `trigger_findings_test.exs`, `verdict_test.exs`, `verdict_agreement_test.exs`, `coverage_doc_contract_test.exs` | 123 tests, 0 failures | PASS |
+| `mix format --check-formatted` on the two changed Elixir files | clean | PASS |
 
-Not run here: the full suite and browser lane (CI is running them) and dialyzer.
+Not run here: the full suite, the browser lanes, Credo and Dialyzer. All passed in CI on
+`c6c7a4ca3`.
+
+### Test Quality Audit (delta only)
+
+`trigger_findings_test.exs`: 44 active, none skipped, expected sentences written as
+literals. No committed test runs a plain-table duplicate message in a replica session or
+with before-values; the exact sentence and `refute ... "gen.triggers"` are what stop the
+step returning. `verdict_test.exs` does run message statements and count records, for
+partition duplicates.
 
 ### Requirements Coverage
 
 | Requirement | Status | Evidence |
 |-------------|--------|----------|
-| COV-05 cause and fix or hand guidance; warnings visible | SATISFIED | Truths 1, 2, 6 |
+| COV-05 cause and fix or hand guidance; warnings visible | SATISFIED | Truths 1, 2, 6, 7 |
 | COV-06 check again; Covered leads to Timeline | SATISFIED | Truths 3 and 4 |
-
-The roadmap wording question from the last round is settled: criterion 1 now allows a
-by-hand row. The CAT-04 and FLOW-01 shares are covered by truth 5.
 
 ### Anti-Patterns Found
 
-No `TBD`, `FIXME`, `XXX` or `TODO` marker in the files changed since 8e69fd0ea.
+No `TBD`, `FIXME`, `XXX` or `TODO` marker in the three changed source files.
 
 ### Decision Coverage (warning)
 
@@ -288,11 +288,19 @@ after the plans. It is implemented (`CaptureSetup`).
 
 None.
 
+## Earlier Rounds
+
+| Round | HEAD or commit of report | Status | Score | What was open |
+|-------|--------------------------|--------|-------|---------------|
+| 1 | `dcdd86eea` | gaps_found | 4/6 | Fixes that did not match their cause, or left a table recorded less or twice |
+| 2 | `8e69fd0ea` | gaps_found | 4/6 | A dead end on switched-off partition trees, plus W1 to W3 |
+| 3 | `7cb75e4f5` | gaps_found | 6/7 | One blocker: the last step of the printed duplicate message |
+| 4 | this report | passed | 7/7 | Warnings only |
+
+After round 3, `ef1edb2c5` added a short addendum by the orchestrating session saying the
+blocker was closed. This report replaces it with an independent run.
+
 ---
 
-_Verified: 2026-12-31T04:23:14Z_
+_Verified: 2026-12-31T05:28:55Z_
 _Verifier: Claude (gsd-verifier)_
-
-## Addendum: duplicate-message blocker closed
-
-Checked by the orchestrating session, not by a fresh verifier. The duplicate message no longer ends with a `gen.triggers` step (`trigger_findings.ex`, `duplicate_fix/4`), so nothing resets the kept trigger's session mode or drops flag-set before-values. 677 health, coverage and contract tests ran; the only 2 failures asserted the removed sentence, were updated, and their file passed 44/44. W-a to W-e stay open in `deferred-items.md`.

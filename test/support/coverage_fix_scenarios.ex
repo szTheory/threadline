@@ -5,9 +5,7 @@ defmodule Threadline.Test.CoverageFixScenarios do
   and shared capture functions are laid out, and which names are involved.
 
   `expect: :ready` marks the setups whose rows must still lead to a Ready
-  schema. Every other setup only has to stay within the bar. `unmask_ok` names
-  tables that record through another table's capture function, which may start
-  storing in clear what that table's rules hid.
+  schema. Every other setup only has to stay within the bar.
 
   `partition_cross/0` is every state of a partitioned table's trigger against
   every state of its two partitions.
@@ -186,19 +184,52 @@ defmodule Threadline.Test.CoverageFixScenarios do
         scenario("redaction edited by hand, key moved #{drift?}", steps, config, not drift?)
       end
 
-    dropped ++ edited
+    dropped ++ edited ++ unlisted()
+  end
+
+  # Two edits the generator never writes, over a column config doesn't list: a
+  # reading that missed either would offer a command that stores it.
+  defp unlisted do
+    forms = [with_equals: &assigned_with_equals/1, in_the_values: &changed_in_the_values/1]
+
+    for {form, function} <- forms, drift? <- [false, true] do
+      steps =
+        [both(table("orders"))] ++
+          capture_through([mask: ["note"]], "orders") ++
+          [both(function.("orders"))] ++
+          if(drift?, do: moved_key("orders"), else: [])
+
+      scenario("redaction edited by hand #{form}, key moved #{drift?}", steps, %{}, not drift?)
+    end
+  end
+
+  defp assigned_with_equals(table),
+    do: edited_masking(table, "v_data_after = v_data_after - 'note';")
+
+  # The removal moves from a statement of its own into the row as it is recorded.
+  defp changed_in_the_values(table) do
+    table
+    |> edited_masking("")
+    |> String.replace(
+      "v_data_after, v_changed_fields",
+      "v_data_after - 'note', v_changed_fields"
+    )
   end
 
   # The generated masking function with the mask swapped for a removal written
   # by hand, which the page cannot read.
-  defp edited_function(table) do
-    qualified = "#{@schema}.#{table}"
-    generated = TriggerSQL.install_function_for_table(qualified, mask: ["note"])
+  defp edited_function(table),
+    do: edited_masking(table, "v_data_after := v_data_after #- '{note}';")
+
+  # The generated masking function with each statement that masks replaced by
+  # `statement`.
+  defp edited_masking(table, statement) do
+    generated = TriggerSQL.install_function_for_table("#{@schema}.#{table}", mask: ["note"])
 
     Regex.replace(
-      ~r/v_data_after \|\| jsonb_build_object\([^\n]*\);/,
+      ~r/v_data_after := v_data_after \|\| jsonb_build_object\([^\n]*\);/,
       generated,
-      "v_data_after #- '{note}';"
+      statement
     )
   end
 
@@ -546,17 +577,7 @@ defmodule Threadline.Test.CoverageFixScenarios do
              (sharer in [:two, :schema] and
                 variant in [:mask_in_config, :older_masking_function]))
 
-      sharing = [
-        "#{@schema}.orders",
-        "#{@schema}.lines",
-        "#{@other}.orders",
-        "#{@schema}.events",
-        "#{@schema}.events_eu"
-      ]
-
-      "shared #{variant}: #{sharer}"
-      |> scenario(steps, config_for(config), ready?)
-      |> Map.put(:unmask_ok, sharing)
+      scenario("shared #{variant}: #{sharer}", steps, config_for(config), ready?)
     end
   end
 
@@ -648,7 +669,7 @@ defmodule Threadline.Test.CoverageFixScenarios do
   defp scenario(name, steps, config, ready?) do
     expect = if ready?, do: :ready, else: :safe
 
-    %{name: name, steps: steps, config: config, expect: expect, unmask_ok: []}
+    %{name: name, steps: steps, config: config, expect: expect}
   end
 
   defp both(statement), do: {:both, statement}

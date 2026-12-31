@@ -12,6 +12,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Threadline.Capture.TriggerCaptureConfig
     alias Threadline.Health.CoverageSchemas
+    alias Threadline.OperatorSurface.DisclosureEvents
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
     alias Threadline.OperatorSurface.Unsupported
@@ -33,7 +34,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
        |> assign(:form_error, nil)
        |> assign(:inspected_at, nil)
        |> assign(:report, nil)
-       |> assign(:sections, [])}
+       |> assign(:sections, [])
+       # Open rows are held here so a patch does not close them.
+       |> assign(:open_rows, MapSet.new())}
     end
 
     def handle_params(params, uri, socket) do
@@ -47,6 +50,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
              {:ok, schema} <- safe_validate_schema(socket, schema_param, schemas) do
           {:noreply,
            socket
+           |> close_rows_on_new_schema(schema)
            |> assign(:schema_param, schema)
            |> assign(:available_schemas, schemas)
            |> assign(:form_error, nil)
@@ -94,6 +98,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
        |> assign(:sections, [])}
     end
 
+    # Only a table listed on the page can be held open.
+    def handle_event("toggle-policy-row", %{"table" => table}, socket) when is_binary(table) do
+      if socket.assigns.report && Enum.any?(socket.assigns.report.tables, &(&1.table == table)) do
+        {:noreply, update(socket, :open_rows, &toggle(&1, table))}
+      else
+        {:noreply, socket}
+      end
+    end
+
+    def handle_event("toggle-policy-row", _params, socket), do: {:noreply, socket}
+
     def render(assigns) do
       ~H"""
       <UI.Page.shell
@@ -119,6 +134,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               base_path={@base_path}
               coverage_enabled={@threadline_coverage_enabled}
               evidence_enabled={@threadline_evidence_enabled}
+              open_rows={@open_rows}
             />
           <% else %>
             <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
@@ -139,6 +155,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:coverage_enabled, :boolean, default: false)
     attr(:evidence_enabled, :boolean, default: false)
     attr(:open_policy_details, :boolean, default: false)
+    attr(:open_rows, :any, default: [])
     attr(:static_preview, :boolean, default: false)
 
     def inspection(assigns) do
@@ -162,6 +179,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         coverage_enabled={@coverage_enabled}
         evidence_enabled={@evidence_enabled}
         open_policy_details={@open_policy_details}
+        open_rows={@open_rows}
         static_preview={@static_preview}
       />
       """
@@ -176,6 +194,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:coverage_enabled, :boolean, default: false)
     attr(:evidence_enabled, :boolean, default: false)
     attr(:open_policy_details, :boolean, default: false)
+    attr(:open_rows, :any, default: [])
     attr(:static_preview, :boolean, default: false)
 
     def inspection_results(assigns) do
@@ -211,10 +230,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <div class="tl-policy__rows">
                 <%= for row <- section.rows do %>
                   <details
-                    open={@open_policy_details}
+                    id={unless @static_preview, do: row_id(row.table)}
+                    open={@open_policy_details or row.table in @open_rows}
                     class={["tl-policy__row", row_modifier(row.status)]}
+                    data-tl-toggle={unless @static_preview, do: DisclosureEvents.toggle("toggle-policy-row", %{table: row.table})}
                   >
-                    <summary class="tl-policy__summary">
+                    <summary
+                      class="tl-policy__summary"
+                      phx-click={unless @static_preview, do: DisclosureEvents.ask(row_id(row.table))}
+                    >
                       <div class="tl-policy__row-main">
                         <span class="tl-policy__table"><%= row.table %></span>
                         <UI.Display.badge variant={status_variant(row.status)}>{status_label(row.status)}</UI.Display.badge>
@@ -267,6 +291,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <% end %>
       </UI.Display.stack>
       """
+    end
+
+    defp toggle(open, table) do
+      if MapSet.member?(open, table),
+        do: MapSet.delete(open, table),
+        else: MapSet.put(open, table)
+    end
+
+    # Another schema's rows start closed.
+    defp close_rows_on_new_schema(socket, schema) do
+      if socket.assigns.schema_param == schema,
+        do: socket,
+        else: assign(socket, :open_rows, MapSet.new())
     end
 
     defp build_sections(%{tables: []}), do: []
@@ -555,7 +592,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         if(assigns.evidence_enabled and assigns.base_path,
           do: %{
             path: "#{assigns.base_path}/evidence?subject=redaction_policy",
-            label: "Review evidence"
+            label: "View results"
           }
         )
       ]
@@ -564,6 +601,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp status_variant(:config_matches_deployed), do: "success"
     defp status_variant(_status), do: "warning"
+
+    # A table name can hold characters a selector can't.
+    defp row_id(table), do: "tl-policy-row-" <> Base.encode16(table, case: :lower)
 
     defp row_modifier(:drift_detected), do: "tl-policy__row--drift"
     defp row_modifier(:could_not_introspect), do: "tl-policy__row--introspect"

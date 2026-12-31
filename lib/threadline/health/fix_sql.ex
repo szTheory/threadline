@@ -23,6 +23,21 @@ defmodule Threadline.Health.FixSQL do
   end
 
   @doc false
+  # The same statement on one line, for a finding message. Quoted names and
+  # values are left as they are.
+  @spec one_line(String.t()) :: String.t()
+  def one_line(statement) do
+    @quoted
+    |> Regex.compile!()
+    |> Regex.split(statement, include_captures: true)
+    |> Enum.with_index()
+    |> Enum.map_join(fn
+      {quoted, index} when rem(index, 2) == 1 -> quoted
+      {between, _index} -> String.replace(between, ~r/\s*\n\s*/, " ")
+    end)
+  end
+
+  @doc false
   # For a finding message, which a person reads and runs on this database.
   @spec drop(String.t(), String.t(), String.t()) :: String.t()
   def drop(schema, table, name),

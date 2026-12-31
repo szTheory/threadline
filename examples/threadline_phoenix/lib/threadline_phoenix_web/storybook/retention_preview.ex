@@ -40,7 +40,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
           latest_failure_id={Map.get(@scene, :latest_failure_id)}
           saved_results={Map.get(@scene, :saved_results)}
           static_preview
-        />
+        >
+          <:refresh_action>
+            <button type="button" class="tl-button tl-button--secondary">
+              <Threadline.OperatorSurface.Components.Icon.icon name={:refresh} class="tl-button__icon" />
+              Refresh cleanup history
+            </button>
+          </:refresh_action>
+        </Components.retention_page>
       <% end %>
     </.operator_screen>
     """

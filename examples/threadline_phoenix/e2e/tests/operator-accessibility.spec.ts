@@ -237,6 +237,8 @@ async function openOperatorNav(page: Page) {
   const toggle = shell.locator(".tl-shell-nav__toggle");
   const panel = shell.locator(".tl-shell-nav__panel");
 
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+
   if ((await toggle.isVisible()) && !(await panel.isVisible())) {
     await toggle.focus();
     await expectFocused(toggle);
@@ -370,6 +372,7 @@ test.describe("operator accessibility baseline", () => {
     page,
   }) => {
     await page.goto("/audit");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     await page.keyboard.press("Tab");
     await expectFocused(page.locator(".tl-skip-link"));
@@ -540,6 +543,7 @@ test.describe("operator accessibility baseline", () => {
     page,
   }) => {
     await page.goto("/audit");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     const themeGroup = page.getByTestId("operator-nav-group-display");
     await openOperatorNav(page);
@@ -679,6 +683,7 @@ test.describe("operator accessibility baseline", () => {
     await expect(correlationFilter).toBeVisible();
 
     await page.goto(`/audit/actors/user/${leavingAgentId}`);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await page.getByRole("button", { name: "30d" }).click();
     const selectedWindow = page.getByRole("button", { pressed: true }).first();
     await expect(selectedWindow).toBeVisible();
@@ -812,6 +817,7 @@ test.describe("operator accessibility baseline", () => {
 
     for (const theme of ["Light", "Dark", "System"] as const) {
       await page.goto("/audit");
+      await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
       await openOperatorNav(page);
       const themeGroup = page.getByTestId("operator-nav-group-display");
       const themeButton = themeGroup.getByRole("button", { name: theme, exact: true });
@@ -1370,6 +1376,7 @@ test.describe("operator accessibility baseline", () => {
     page,
   }, testInfo) => {
     await page.goto("/audit");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await page.locator(".tl-timeline-record-lookup summary").click();
     const landingSnapshot = await expectAriaSnapshotContains(
       page.locator("#tl-main"),

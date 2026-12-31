@@ -43,8 +43,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory do
     [
       %Variation{
         id: :title_only,
-        description: "Evidence",
-        attributes: %{title: "Evidence"}
+        description: "Results",
+        attributes: %{title: "Results"}
       },
       %Variation{
         id: :with_actions,
