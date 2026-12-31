@@ -4,19 +4,19 @@ milestone: v1.58
 milestone_name: Full operator coverage
 current_phase: 273
 current_phase_name: Consistent Rules and a Test for Missing Stories
-current_plan: 3
+current_plan: 4
 status: executing
-stopped_at: Completed 273-02-PLAN.md
-last_updated: "2026-12-31T07:03:53.253Z"
+stopped_at: Completed 273-03-PLAN.md
+last_updated: "2026-12-31T07:54:03.088Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 273 plan 02 complete
-state_head: cb893eff298cb39d1b957ff29843b25cf56d075e
+last_activity_desc: Phase 273 plan 03 complete
+state_head: 6a86ff2c0bb025e3d597a8d42560923824728454
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 16
-  completed_plans: 9
-  percent: 32
+  completed_plans: 10
+  percent: 33
 closeout_type: override_closeout
 ---
 
@@ -32,12 +32,12 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 273 of 277 (Consistent Rules and a Test for Missing Stories)
-Current Plan: 3
+Current Plan: 4
 Total Plans in Phase: 9
 Status: Executing Phase 273
-Last activity: 2026-12-31 — Completed 273-02 (finding messages follow the Coverage row)
+Last activity: 2026-12-31 — Completed 273-03 (following a finding message no longer records a change twice)
 
-Progress: [███░░░░░░░] 32%
+Progress: [███░░░░░░░] 33%
 
 
 ## Performance Metrics
@@ -63,6 +63,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 272 P03 | not measured | 3 tasks | 42 files |
 | Phase 273 P01 | 56min | 3 tasks | 5 files |
 | Phase 273 P02 | 23min | 3 tasks | 14 files |
+| Phase 273 P03 | 47min | 3 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -106,6 +107,8 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 272]: The coverage poll closing open disclosures elsewhere is deferred, not fixed in phase 272
 - [Phase 273]: The story render check measures Storybook's content pane, header and each preview root, because the document alone never reports an over-wide story (CAT-05)
 - [Phase 273]: A finding message offers gen.triggers only where the Coverage row does; the hidden CaptureDecision module decides and words both
+- [Phase 273]: A statement a finding message adds to a migration is the Coverage page's guarded removal; SQL a message gives to run by hand keeps the plain DROP
+- [Phase 273]: A switched-off trigger beside another says the duplicate finding's fix; with every trigger off and nothing to run, only the first by name says to turn it on, as the page does
 
 ### Pending Todos
 
@@ -154,9 +157,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-31T07:03:52.891Z
+Last session: 2026-12-31T07:54:02.715Z
 
-Stopped at: Completed 273-02-PLAN.md
+Stopped at: Completed 273-03-PLAN.md
 
 Resume file: None
 
