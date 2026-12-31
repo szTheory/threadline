@@ -374,9 +374,12 @@ async function expectExportAnchorsUseCurrentQuery(page: Page, proof: CorrelatedP
     );
   }
 
+  // Disabled until the view has joined, and Tab steps over a disabled button.
+  const exportChanges = drawer.getByRole("button", { name: "Export changes" });
+  await expect(exportChanges).toBeEnabled();
   await carry.focus();
   await page.keyboard.press("Tab");
-  await expect(drawer.getByRole("button", { name: "Export changes" })).toBeFocused();
+  await expect(exportChanges).toBeFocused();
 
   for (const format of ["CSV", "JSON", "NDJSON"]) {
     await page.keyboard.press("Tab");
