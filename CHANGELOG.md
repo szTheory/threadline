@@ -149,8 +149,8 @@ coverage data. No public function signature, tuple shape or config key changed.
   reminds you to repeat `--except-columns` where that applies.
 - Following a health finding's fix no longer records a change twice where a
   second trigger was added by hand. A command comes with the removal for its
-  migration, and a switched-off trigger beside another one gets the duplicate
-  finding's fix instead of `ENABLE` alone.
+  migration, and the message for a switched-off trigger no longer tells you to
+  turn it on beside another one.
 
 ## [2.0.0] - 2026-12-28
 

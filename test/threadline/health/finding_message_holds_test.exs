@@ -273,7 +273,7 @@ defmodule Threadline.Health.FindingMessageHoldsTest do
     end
   end
 
-  test "with every trigger off and the command held, one is still turned on" do
+  test "with every trigger off and the command held, only the first is turned on" do
     table!("orders")
     hand_trigger!("audit_copy", "orders", global())
     hand_trigger!("audit_copy_b", "orders", global())
@@ -281,10 +281,12 @@ defmodule Threadline.Health.FindingMessageHoldsTest do
     query!("ALTER TABLE #{@schema}.orders DISABLE TRIGGER audit_copy_b")
     configure(%{"orders" => [mask: ["gone"]]})
 
-    for name <- ["audit_copy", "audit_copy_b"] do
-      enable = ~s|ALTER TABLE "#{@schema}"."orders" ENABLE TRIGGER "#{name}";|
-      assert Enum.any?(disabled_messages("orders"), &String.ends_with?(&1, " Fix: " <> enable))
-    end
+    # Both turned on would record every write twice.
+    enable = ~s| Fix: ALTER TABLE "#{@schema}"."orders" ENABLE TRIGGER "audit_copy";|
+    assert [first, second] = Enum.sort_by(disabled_messages("orders"), &(&1 =~ "audit_copy_b"))
+    assert String.ends_with?(first, enable)
+    assert second =~ "First remove the columns msg_holds.orders doesn't have"
+    refute second =~ "ENABLE"
 
     # Beside one that fires, turning the other on would record twice.
     query!("ALTER TABLE #{@schema}.orders ENABLE TRIGGER audit_copy_b")

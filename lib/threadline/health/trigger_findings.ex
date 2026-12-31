@@ -204,7 +204,7 @@ defmodule Threadline.Health.TriggerFindings do
     rows
     |> Enum.filter(&(&1.enabled in ["D", "R"]))
     |> Enum.map(fn row ->
-      remedy = Map.get(doubled_fixes, {row.schema, row.table})
+      remedy = Map.get(doubled_fixes, {row.schema, row.table, row.trigger})
 
       disabled_finding(row, enable_mode(row, copies), context, remedy)
     end)
@@ -336,17 +336,24 @@ defmodule Threadline.Health.TriggerFindings do
     end)
   end
 
-  # What a switched-off trigger's message says on a table with several: turning
-  # one on beside another that fires would record every write twice, so it says
-  # what the duplicate finding does. With all of them off and nothing to run,
-  # turning one on records each write once, so it keeps saying that.
+  # What a switched-off trigger's message says on a table with several, by
+  # trigger. Turning one on beside another that fires would record every write
+  # twice, so it says what the duplicate finding does.
   defp doubled_fixes(rows, context) do
     for {{schema, table}, [_, _ | _] = group} <- Enum.group_by(rows, &{&1.schema, &1.table}),
         {details, fix} = duplicate_remedy(schema, table, group, context),
-        Map.has_key?(details, :statements) or Enum.any?(group, &fires?/1) or
-          FindingFix.command?(context, {schema, table}),
+        name <- details.triggers -- to_turn_on(group, details, context),
         into: %{},
-        do: {{schema, table}, fix}
+        do: {{schema, table, name}, fix}
+  end
+
+  # The one trigger whose message still turns it on: the first by name, as the
+  # Coverage page does, and only where all are off and there is nothing to run.
+  defp to_turn_on([%{schema: schema, table: table} | _] = group, details, context) do
+    if Map.has_key?(details, :statements) or Enum.any?(group, &fires?/1) or
+         FindingFix.command?(context, {schema, table}),
+       do: [],
+       else: Enum.take(details.triggers, 1)
   end
 
   @doc false
