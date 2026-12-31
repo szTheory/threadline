@@ -555,7 +555,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         if(assigns.evidence_enabled and assigns.base_path,
           do: %{
             path: "#{assigns.base_path}/evidence?subject=redaction_policy",
-            label: "Review evidence"
+            label: "View results"
           }
         )
       ]

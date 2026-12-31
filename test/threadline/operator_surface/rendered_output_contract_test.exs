@@ -175,7 +175,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # cleanup controls and the shared toolbar, and rebuilt the row-history drawer.
     # Keep the historical maps above intact and pin the reviewed current structures.
     # The header coverage chip then split into a schema span and a result span, so
-    # only the shell pin moved, by two elements.
+    # only the shell pin moved, by two elements. The Results wording then moved the
+    # Exports context pin: its filter list is labelled "Results filters".
     @current_candidate_receipts %{
       "evidence.carry_to_exports" => %{
         elements: 1,
@@ -183,7 +184,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       },
       "exports.evidence_context" => %{
         elements: 30,
-        sha256: "d52ee327034e59e9e5b9af79c472dd3461bd319aa4442e93c86662a288714829"
+        sha256: "01e92ffa774a80e0e8578199a116c2a942b39e1095c92d95e252fbab21c0dcfc"
       },
       "exports.timeline_context" => %{
         elements: 29,

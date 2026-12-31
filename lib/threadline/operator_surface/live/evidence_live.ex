@@ -340,7 +340,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           {:ok, subject}
 
         {:error, {:unsupported_subject, value}} ->
-          {:error, "Unsupported evidence subject: #{inspect(value)}"}
+          {:error, "Unsupported results subject: #{inspect(value)}"}
       end
     end
 
@@ -357,7 +357,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp parse_mode("latest"), do: {:ok, :latest}
     defp parse_mode("history"), do: {:ok, :history}
-    defp parse_mode(mode), do: {:error, "Unsupported evidence mode: #{inspect(mode)}"}
+    defp parse_mode(mode), do: {:error, "Unsupported results mode: #{inspect(mode)}"}
 
     defp validate_request_shape(nil, nil, :latest), do: :ok
     defp validate_request_shape(subject, nil, :latest) when is_binary(subject), do: :ok
@@ -510,7 +510,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp proof_label(%{subject: "export_delivery", summary_status: status})
          when status in ["failed", "error", "unsupported"] do
-      "Failed export evidence"
+      "Failed export"
     end
 
     defp proof_label(%{summary_status: status}), do: Presentation.status_label(status)

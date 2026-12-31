@@ -350,10 +350,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               >
                 <div class="tl-job__main">
                   <div class="tl-job__summary">
-                    <span class="tl-chip tl-chip--info">Evidence export context</span>
+                    <span class="tl-chip tl-chip--info">From Results</span>
                     <div class="tl-job__title">
-                      <strong>Evidence handoff</strong>
-                      <span>Pre-populated from the active Evidence view.</span>
+                      <strong>Results filters</strong>
+                      <span>Filled in from the Results view you came from.</span>
                     </div>
                   </div>
                   <div class="tl-job__actions">
@@ -363,20 +363,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       class="tl-button tl-button--compact tl-button--secondary"
                     >
                       <Threadline.OperatorSurface.Components.Icon.icon name={:evidence} class="tl-button__icon" />
-                      Reopen Evidence
+                      View these results
                     </.link>
                   </div>
                 </div>
 
-                <UI.Display.kv :if={@evidence_export_context.status == :valid} aria-label="Evidence filters">
+                <UI.Display.kv :if={@evidence_export_context.status == :valid} aria-label="Results filters">
                   <:item :for={{key, value} <- @evidence_export_context.pairs} key={key}>
                     <UI.Display.ref value={value} copy_label={"Copy #{key} filter"} inline />
                   </:item>
                 </UI.Display.kv>
 
                 <UI.Display.alert :if={@evidence_export_context.status == :invalid} variant="error">
-                  <strong>Evidence context could not be applied.</strong>
-                  Return to Evidence, then carry the Evidence context to Exports again.
+                  <strong>Results filters couldn’t be applied.</strong>
+                  Go to Results and open Exports from there again.
                   <span><%= @evidence_export_context.error %></span>
                 </UI.Display.alert>
               </section>
@@ -518,9 +518,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         match?(%{status: :valid}, assigns[:evidence_export_context]) ->
           %{
-            title: "Evidence handoff ready",
-            body: "Reopen the Evidence source view here while export jobs continue below.",
-            status: "Evidence context"
+            title: "Results filters ready",
+            body: "View the same results here while exports run below.",
+            status: "From Results"
           }
 
         true ->
@@ -610,7 +610,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           :ok
 
         [key | _rest] ->
-          {:error, "Unsupported Evidence context parameter: #{key}."}
+          {:error, "Unsupported results filter: #{key}."}
       end
     end
 
@@ -623,7 +623,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           {:ok, subject}
 
         {:error, {:unsupported_subject, value}} ->
-          {:error, "Unsupported evidence subject: #{inspect(value)}"}
+          {:error, "Unsupported results subject: #{inspect(value)}"}
       end
     end
 
@@ -643,7 +643,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp parse_evidence_mode("latest"), do: {:ok, :latest}
     defp parse_evidence_mode("history"), do: {:ok, :history}
-    defp parse_evidence_mode(mode), do: {:error, "Unsupported evidence mode: #{inspect(mode)}"}
+    defp parse_evidence_mode(mode), do: {:error, "Unsupported results mode: #{inspect(mode)}"}
 
     defp validate_evidence_context_shape(nil, nil, :latest), do: :ok
     defp validate_evidence_context_shape(subject, nil, :latest) when is_binary(subject), do: :ok

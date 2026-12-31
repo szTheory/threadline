@@ -109,6 +109,13 @@ coverage data. No public function signature, tuple shape or config key changed.
 - `mix threadline.verify_coverage` prints `covered`, `needs_fix`, `uncovered`,
   `expected` or `missing` per table, then a `result:` line for the whole schema.
   The `summary:` line counts only `covered`.
+- The Exports context opened from Results, its errors and the Redaction link
+  now say Results, not Evidence: the chip reads "From Results" and the links
+  "View these results" and "View results". A failed export result reads "Failed
+  export". Routes, query parameters, `data-testid` names and Mix tasks keep
+  `evidence`. Update tests that match the old text.
+- A result your app records as `covered` or `uncovered` now reads Covered or
+  Not covered, not Captured or Needs capture.
 - The Coverage page, its header result and Timeline use one set of words:
   Covered, Needs a fix, Not covered, Expected gap, Ready, Not ready and
   Couldn't check. "Needs capture" and "Ready for tracked tables" are gone from

@@ -439,6 +439,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert Presentation.status_label(:custom_review_state) == "Custom review state"
     end
 
+    test "host-recorded coverage statuses use the Coverage words" do
+      assert Presentation.status_label("covered") == "Covered"
+      assert Presentation.status_label("uncovered") == "Not covered"
+    end
+
     defp render_shell do
       render_component(&SurfaceHeader.surface_header/1, %{
         coverage: @coverage,
