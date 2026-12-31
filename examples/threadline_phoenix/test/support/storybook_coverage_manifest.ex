@@ -12,6 +12,8 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
 
   def entries, do: primitives()
 
+  def screen_folders, do: %{}
+
   defp primitives do
     [
       pending(274, Components.Icon, :icon),

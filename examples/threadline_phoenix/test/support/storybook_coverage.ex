@@ -264,6 +264,15 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverage do
         do: subject(component)
   end
 
+  def with_variations(story, _variations), do: story
+  def variants(_components), do: []
+  def slot_values(_components), do: []
+  def covered_variants(_variants, _stories), do: MapSet.new()
+  def live_screens(_routes), do: []
+  def covered_screens(_screens, _folders, _story_folders), do: MapSet.new()
+  def folder_problems(_screens, _folders, _story_folders), do: []
+  def problems(_tree, _manifest, _folders), do: []
+
   # Source reading
 
   defp parse(source, file), do: Code.string_to_quoted!(source, file: file)
