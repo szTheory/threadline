@@ -205,3 +205,55 @@ Main checkout, no worktree, PostgreSQL 16.14 in compose project `threadline-272`
 - `mix verify.dialyzer`: 0 errors. `mix verify.example`: 202 tests, 0 failures.
 - `mix verify.example_browser operator-coverage-readiness.spec.ts operator-storybook.spec.ts`: 463 passed, 2 failed, 3 skipped. Both failures were one Coverage test on desktop and mobile whose fixture passed key columns, so the row rightly offered no command. With the fixture corrected the Coverage spec passed, 24 of 24. No screenshot baseline changed.
 
+
+---
+
+# Second gap closure (2026-12-30)
+
+Closes what `272-VERIFICATION.md` (8e69fd0ea) left open: the blocker, W1 to W3, the two open notes and the roadmap wording.
+
+## Fixed
+
+- **Blocker, parent and partition both switched off.** The partition's copy was turned on only when the partition's own trigger fired, so the guarded `DROP` changed nothing and writes stayed unrecorded. The copy is now turned on either way.
+- **W1, `ENABLE ALWAYS` lost.** Whatever replaces, removes or turns on a trigger now sets `ENABLE ALWAYS` where a trigger it replaces or resets runs during replication.
+- **W2, a mask removed from config.** No command is offered that would store in clear a column the current function hides. The row says to add it to `mask:` or `exclude:` first. A key column the function hides, or a function edited by hand, gets no command.
+- **W3, two tables each sending the other first.** The index code for every table of a shared command goes into one migration.
+- **`health.coverage` statements.** `details.statements` is emitted only where the setup rules allow it, and never without Threadline's own trigger to keep.
+- **Partial triggers.** New, additive finding code `:capture_trigger_incomplete`: every `threadline_audit_%` trigger on the table misses some change (an operation, an `UPDATE OF` list, `WHEN`, or statement level). The page, header and `verify_coverage` then read Needs a fix or Not ready. The row gives the generated migration where the setup rules allow it, and otherwise says to fix it by hand. No release or generator option creates such a trigger.
+- **Partition key that is an expression, without a primary key.** No command: PostgreSQL allows such a table no unique index for the key.
+- **Roadmap.** Phase 272 success criterion 1 now allows a fix, or what to do by hand or change first.
+- **Module size.** `trigger_findings.ex` passed the 800-line limit, so key drift moved to `KeyDriftFindings` and the fix wording to `FindingFix`. The trigger name has one definition, in `CaptureSetup`, and the pinned list of naming call sites lost the findings module.
+
+## The matrix requires progress
+
+From every setup it follows the rows in every order the page allows. It carries out the "First ..." lines (adds the key, edits the config entry) and the rows that name another table. It fails on copied text that changes nothing, a row with nothing to copy that does not say what to do, a table recorded less or twice, a lost before-value, and a hidden value stored in clear. Writes run in ordinary and replica sessions, and the migrations replay on a second database.
+
+- `fix_matrix_test.exs`: 380 setups.
+- `fix_matrix_partition_test.exs` (new): 153 partition trees. Every parent state with every state of one partition, with the second partition taking all its states under a switched-off or replica-only parent and one in turn elsewhere. The full 306-tree product passed once (800 s on a loaded machine) and was then cut for the CI time budget.
+
+Reverting each of the blocker, replication, mask and shared-index fixes alone makes a matrix test fail.
+
+**One rule to accept.** A setup with a part that is by hand from the start may end not Covered. A row left over must offer nothing, say what to do by hand, and be by hand from the start or point at a row that was. A setup with no such part must end with every row done.
+
+## Left as it was
+
+- CLI finding messages still name `gen.triggers` for a key or legacy fault on a canonical trigger that was edited by hand. The Coverage row says to fix that by hand. Only `details.statements` was in scope.
+- `ENABLE` statements on `:capture_trigger_disabled` are not limited by the setup rules. They only add records.
+
+## For the maintainer
+
+- The two partition weights for the matrix files are local estimates (160 s and 100 s). The first CI run replaces them, and may show the partition split needs rebalancing.
+
+## Verification
+
+Run in the main checkout against Postgres 16 in compose project `threadline-272` on port 5433. Load average was 10 to 100 from other work on the machine.
+
+- `mix verify.test`: the first run had 2 failures (a new naming call site and the 800-line limit), fixed in f6c24c6ca. The second run had 32 properties and 4231 tests, 0 failures, 3 excluded.
+- `mix format --check-formatted`, `mix credo --strict`, `mix compile --warnings-as-errors` and `mix verify.dialyzer` (0 errors): passed.
+- `mix verify.example`: 202 tests, 0 failures.
+- `mix verify.example_browser operator-coverage-readiness.spec.ts`: 24 passed. No baseline changed.
+- PostgreSQL 15 and 18.6, the CI `min` and `latest` lanes, in throwaway containers: the health, fix-loop and both matrix files, 722 tests, run before the module split. 18.6 had no failure. 15 had one, a temp-directory clash between the two runs side by side, and that file then passed alone (45 tests).
+
+---
+
+_Fixed: 2026-12-30_
