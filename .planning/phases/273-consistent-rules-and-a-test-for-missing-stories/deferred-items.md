@@ -26,9 +26,17 @@
   **Why not fixed in 273-04:** W-c names `=` and the inserted values. Closing the class needs the whole body compared with the generator's output, which is a design change.
 
 - `Phase251 retained-context recovery` fails in `operator-earned-flows.spec.ts`
+  status: resolved
+  **What:** on both projects the Row history drawer never opened after Timeline → transaction → Row history. It failed the same way on this branch and on a copy of `origin/main`.
+  **Cause:** a connect race in the test. It clicked Row history without waiting for the transaction view to join. LiveView takes over a patch link once the socket is open, but can only push the patch once the view has joined; a click in between reloads the current page. Probed at the click: socket connected, view `phx-loading`, join reply 12 ms later, then a second GET of the transaction page. Not a Row history defect: an operator would have to click inside the join, and the reloaded page works.
+  **CI:** the spec runs there, and this test passed on both projects in the `main` push run for #129 (timing fell outside the join). It was never skipped or retried.
+  **Fixed:** the test now waits for the transaction row and `phx-connected`, as the spec already does elsewhere. With every join reply held back 750 ms it passes with the wait and fails without it.
+  **The 271-04 revert:** the old link also had a plain `href`, so the browser loaded the page as well and a Close click during that load did nothing. That change stays.
+
+- Some timestamp assertions stop matching on 2027-01-01 UTC
   status: open
-  **What:** on both projects the Row history drawer never opens after Timeline → transaction → Row history (line 1341). It fails the same way with the library as it was before 273-05 (`d2cfef5c2`). With 271-04's `transaction_live.ex` change (`9a7c1be46`) reverted, the drawer opens and the test fails later (line 1348): Close leaves it covering the page. CI runs this spec, so this branch is expected to fail there until it is fixed.
-  **Why not fixed in 273-05:** not caused by a wording change, and the cause is not diagnosed.
+  **What:** `Presentation.human_time/2` adds the year to dates outside the current year, so `May 26, 2:30 PM UTC` becomes `May 26, 2026, 2:30 PM UTC`. Assertions on the short form that pass no `now:` will fail: `presentation_test.exs` (the `value_token` timestamps), `live/evidence_live_test.exs` (`May 26, 12:05 PM UTC`) and `operator-storybook.spec.ts` (the Transaction summary story's captured time). Found by searching for month-day-time literals; there may be others. It is on `origin/main` too.
+  **Why not fixed here:** found while ruling out a date cause for the item above, and outside that fix.
 
 - The redaction hint shows migration lines inline
   status: open
