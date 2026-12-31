@@ -48,3 +48,18 @@
   status: open
   **What:** where the command needs extra lines (removing a second trigger, keeping replica capture), the SQL is part of the hint sentence on `/audit/policy/redaction` and in the `mix threadline.policy.show` table, as it already is in finding messages.
   **Why not fixed in 273-04:** a formatted block is a UI change that needs its own review.
+
+- The example app's vendored `phoenix.mjs` is behind its locked Phoenix
+  status: open
+  **What:** `priv/static/assets/phoenix.mjs` differs from `deps/phoenix/priv/static/phoenix.mjs` (1.8.19) by hundreds of lines. Unchanged since phase 140.
+  **Why not fixed in 273-07:** D-18 names the LiveView client. Replacing the socket client changes browser behavior and wants its own run; `vendored_assets_test.exs` is where to hold it.
+
+- Some export records still differ from what the library writes
+  status: open
+  **What:** the Storybook completed exports have no `expires_at`, though `mark_completed` always sets one. The demo's failed export carries a free sentence as `error_message`, though the library writes an inspected reason, a queueing sentence or "Abandoned".
+  **Why not fixed in 273-07:** D-08 sets field rules for cleanups. A fixed expiry date on a fixture would read as expired once it passed.
+
+- Some example-app browser tests fail without any change from this phase
+  status: open
+  **What:** measured on a copy of `8bdcc5a16` as well as after 273-07, four repeats on each browser project. `ticket_replies row history shows redacted capture`, `admin investigation and governance surfaces` and the mobile `captures accessibility-tree evidence` fail in some repeats, at similar rates before and after; the screens are clicked before LiveView connects. `keeps export and retention journeys readable across themes, widths, and a live reconnect` failed on both trees, both projects, at the theme button, so its cleanup steps do not run.
+  **Why not fixed in 273-07:** none of the four is in this plan's files or caused by it. They matter to any run of the whole browser lane.
