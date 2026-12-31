@@ -4860,7 +4860,9 @@ test("transaction summary handles optional facts, long references, and unavailab
   await expect(ordinary.locator(".tl-transaction-summary__facts dt")).toHaveText(["Actor", "Captured", "Audit action"]);
   const timestamp = ordinary.getByRole("button", { name: /^Copy exact captured time/ });
   const tooltip = ordinary.getByRole("tooltip", { includeHidden: true });
-  await expect(timestamp.locator("time")).toHaveText("May 26, 2:30 PM UTC");
+  // The story renders on the server's clock. A time outside the current UTC year shows its year.
+  const year = new Date().getUTCFullYear() === 2026 ? "" : ", 2026";
+  await expect(timestamp.locator("time")).toHaveText(`May 26${year}, 2:30 PM UTC`);
   await expect(ordinary.locator("details")).toHaveCount(0);
   await expect(tooltip).toBeHidden();
   await timestamp.focus();

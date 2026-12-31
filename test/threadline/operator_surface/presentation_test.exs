@@ -317,15 +317,17 @@ defmodule Threadline.OperatorSurface.PresentationTest do
 
     test "renders DateTime and ISO8601 timestamp strings with exact titles" do
       dt = ~U[2026-06-04 12:30:00Z]
+      # value_token/1 takes no clock. A time outside the current UTC year shows its year.
+      year = if Date.utc_today().year == 2026, do: "", else: ", 2026"
 
       assert Presentation.value_token(dt) == %{
-               text: "Jun 4, 12:30 PM UTC",
+               text: "Jun 4#{year}, 12:30 PM UTC",
                title: "2026-06-04T12:30:00Z",
                modifier: "tl-value--time"
              }
 
       assert Presentation.value_token("2026-06-04T12:30:00Z") == %{
-               text: "Jun 4, 12:30 PM UTC",
+               text: "Jun 4#{year}, 12:30 PM UTC",
                title: "2026-06-04T12:30:00Z",
                modifier: "tl-value--time"
              }
