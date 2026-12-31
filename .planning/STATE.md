@@ -4,18 +4,18 @@ milestone: v1.58
 milestone_name: Full operator coverage
 current_phase: 273
 current_phase_name: Consistent Rules and a Test for Missing Stories
-status: planning
-stopped_at: Phase 272 complete and merged (#129), ready to discuss Phase 273
-last_updated: "2026-12-31T05:30:06.752Z"
+status: executing
+stopped_at: Completed 273-01-PLAN.md
+last_updated: "2026-12-31T06:40:12.245Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 272 complete, transitioned to Phase 273
-state_head: 7588c0f7ec1117cc85b2f86f54789f1644871dbd
+last_activity_desc: Phase 273 plan 01 complete
+state_head: e2212c050081bbfa57829b4f6dcca4661979ff0d
 progress:
   total_phases: 7
   completed_phases: 2
-  total_plans: 7
-  completed_plans: 7
-  percent: 29
+  total_plans: 16
+  completed_plans: 8
+  percent: 30
 closeout_type: override_closeout
 ---
 
@@ -31,11 +31,12 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 273 of 277 (Consistent Rules and a Test for Missing Stories)
-Plan: Not started
-Status: Ready to discuss
-Last activity: 2026-12-31 — Phase 272 complete, transitioned to Phase 273
+Current Plan: 2
+Total Plans in Phase: 9
+Status: Executing Phase 273
+Last activity: 2026-12-31 — Completed 273-01 (story render check)
 
-Progress: [███░░░░░░░] 29%
+Progress: [███░░░░░░░] 30%
 
 
 ## Performance Metrics
@@ -59,6 +60,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 272 P01 | 35min | 3 tasks | 23 files |
 | Phase 272 P02 | 90min | 3 tasks | 30 files |
 | Phase 272 P03 | not measured | 3 tasks | 42 files |
+| Phase 273 P01 | 56min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -100,6 +102,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 272]: A partitioned table has no View activity link, because its changes are recorded under the partition names
 - [Phase 272]: One Storybook story per Coverage situation, per D-18
 - [Phase 272]: The coverage poll closing open disclosures elsewhere is deferred, not fixed in phase 272
+- [Phase 273]: The story render check measures Storybook's content pane, header and each preview root, because the document alone never reports an over-wide story (CAT-05)
 
 ### Pending Todos
 
@@ -148,9 +151,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-30T20:05:31.888Z
+Last session: 2026-12-31T06:40:11.859Z
 
-Stopped at: Phase 272 complete and merged (#129), ready to discuss Phase 273
+Stopped at: Completed 273-01-PLAN.md
 
 Resume file: None
 
