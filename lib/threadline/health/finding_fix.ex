@@ -186,7 +186,10 @@ defmodule Threadline.Health.FindingFix do
   def regenerate_fix(%{schema: schema, table: table} = trigger, context, opts \\ []) do
     row = {schema, table}
 
-    by_hand(context, row) || regenerate(trigger, context, row, opts)
+    case by_hand(context, row) do
+      nil -> regenerate(trigger, context, row, opts)
+      sentence -> sentence
+    end
   end
 
   defp regenerate(%{schema: schema, table: table, trigger: name} = trigger, context, row, opts) do

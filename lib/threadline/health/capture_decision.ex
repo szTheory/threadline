@@ -183,8 +183,9 @@ defmodule Threadline.Health.CaptureDecision do
   # means one may. A table partitioned by an expression can never be given the
   # key capture needs; anything else is a hold.
   @spec reasons(CaptureSetup.key(), %{
-          expression_key?: boolean(),
-          holds: [CaptureSetup.hold()]
+          required(:expression_key?) => boolean(),
+          required(:holds) => [CaptureSetup.hold()],
+          optional(atom()) => term()
         }) :: [text()]
   def reasons(_row, %{expression_key?: true}), do: [expression_key()]
   def reasons(row, %{holds: holds}), do: Enum.map(holds, &hold_sentence(row, &1))
