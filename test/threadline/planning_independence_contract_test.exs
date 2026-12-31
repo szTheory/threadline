@@ -261,8 +261,11 @@ defmodule Threadline.PlanningIndependenceContractTest do
 
   defp path_with(fake_bin), do: fake_bin <> ":" <> System.get_env("PATH", "")
 
+  # unique_integer restarts with each VM, so on its own it names a directory an
+  # interrupted earlier run may have left behind.
   defp unique_temp_path(prefix) do
-    Path.join(System.tmp_dir!(), "#{prefix}-#{System.unique_integer([:positive, :monotonic])}")
+    suffix = "#{System.os_time(:nanosecond)}-#{System.unique_integer([:positive])}"
+    Path.join(System.tmp_dir!(), "#{prefix}-#{suffix}")
   end
 
   defp canonical_path(path) do
