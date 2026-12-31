@@ -1336,6 +1336,10 @@ test("Phase251 retained-context recovery", async ({ page }) => {
   await expectLiveViewConnected(page);
   const expected = [...new URL(page.url()).searchParams.entries()];
   await page.getByTestId("timeline-row").first().getByTestId("transaction-link").click();
+  // Wait for the transaction view to join before the Row history patch link. A click
+  // after the socket opens but before the join makes LiveView reload this page.
+  await expect(page.getByTestId("transaction-change-row").first()).toBeVisible();
+  await expectLiveViewConnected(page);
   await expect(page.getByTestId("timeline-context-loss")).toHaveCount(0);
   await page.getByTestId("transaction-change-row").filter({ hasText: rowTable }).getByTestId("row-history-link").first().click();
   await expect(page.getByTestId("row-history-drawer")).toBeVisible();
