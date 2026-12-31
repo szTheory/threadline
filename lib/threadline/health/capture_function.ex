@@ -4,17 +4,18 @@ defmodule Threadline.Health.CaptureFunction do
   # Which columns a capture function hides, read from its body. It knows the
   # statements this and earlier releases write. A body that shapes the recorded
   # row any other way was changed by hand, and regenerating it could store what
-  # it hides, so it is reported as `:unknown`. A body that never writes to
-  # `audit_changes` stores nothing, so it hides nothing. Pure.
+  # it hides, so it is reported as `:unknown`. A body that only returns does
+  # nothing, so it hides nothing. Pure.
 
   # A value up to the statement's end, skipping semicolons inside literals.
   @assignment ~S/\bv_(data_after|row)\s*:=\s*((?:'(?:[^']|'')*'|[^';])*);/
   @literal ~S/'((?:[^']|'')*)'/
+  @returns_only ~S/\A\s*BEGIN\s+RETURN\s+(NULL|NEW|OLD)\s*;\s*END\s*;?\s*\z/
 
   @doc false
   @spec redacted_columns(String.t()) :: [String.t()] | :unknown
   def redacted_columns(source) do
-    if String.contains?(source, "audit_changes"), do: read(source), else: []
+    if Regex.match?(Regex.compile!(@returns_only, "i"), source), do: [], else: read(source)
   end
 
   defp read(source) do

@@ -1113,8 +1113,13 @@ defmodule Threadline.Health.TriggerFindingsTest do
     test "are unknown for a body shaped by hand" do
       body = TriggerSQL.install_function_for_table("orders", mask: ["note"])
 
-      # Nothing is written, so nothing is hidden.
+      # A body that only returns does nothing, so it hides nothing. One that does
+      # more could record through another function.
       assert CaptureFunction.redacted_columns("BEGIN RETURN NEW; END") == []
+      assert CaptureFunction.redacted_columns("\nBEGIN\n  RETURN NULL;\nEND;\n") == []
+
+      delegating = "BEGIN PERFORM record_elsewhere(); RETURN NULL; END"
+      assert CaptureFunction.redacted_columns(delegating) == :unknown
 
       for edited <- [
             String.replace(
