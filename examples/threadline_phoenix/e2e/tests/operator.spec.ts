@@ -19,6 +19,47 @@ async function joined(page: Page) {
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 }
 
+// Resolves after the next patch the server sends on its own. On these pages that
+// is the coverage poll; an answer to a click is a reply, not a "diff". The
+// channel calls its handlers in order, so this one runs after the page is patched.
+async function serverPatch(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        (window as any).liveSocket.main.channel.on("diff", () => resolve());
+      }),
+  );
+}
+
+// Holds the server's replies until the returned function is called, so a test can
+// act on the page before the view has joined.
+async function holdJoin(page: Page) {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.routeWebSocket(/\/live\/websocket/, (socket) => {
+    const server = socket.connectToServer();
+    server.onMessage((message) => void released.then(() => socket.send(message)));
+  });
+  return release;
+}
+
+// A value too long to show whole, so its change has a "Show full" control.
+async function createLongValuePost(page: Page) {
+  const correlation = `tl273-disclosure-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const response = await page.request.post("/api/posts", {
+    data: { post: { title: `Held open ${"long-value-".repeat(8)}`, slug: correlation } },
+    headers: {
+      "content-type": "application/json",
+      "x-correlation-id": correlation,
+      "x-request-id": correlation,
+    },
+  });
+  expect(response.status()).toBe(201);
+  return correlation;
+}
+
+const postsTimeline = "/audit/timeline?table=posts&from=2020-01-01T00:00&to=2099-01-01T00:00";
+
 async function gotoTicketRepliesTimeline(page: Page) {
   await page.goto(`/audit/timeline?table=${encodeURIComponent(rowTable)}`);
   await expect(page.locator("#filter-table")).toHaveValue(rowTable);
@@ -84,17 +125,11 @@ test.describe("operator surface (demo fiction)", () => {
   });
 
   // Joining patches the whole page, as the coverage poll does later. Hold the
-  // server's replies so the menu is opened before the join, every time.
+  // join so the control is opened before it, every time.
   test("phone navigation opened before the view joins stays open", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "mobile-chromium", "the menu button shows at phone width only");
 
-    let release = () => {};
-    const released = new Promise<void>((resolve) => (release = resolve));
-    await page.routeWebSocket(/\/live\/websocket/, (socket) => {
-      const server = socket.connectToServer();
-      server.onMessage((message) => void released.then(() => socket.send(message)));
-    });
-
+    const release = await holdJoin(page);
     await page.goto("/audit/timeline");
     const main = page.locator("[data-phx-main]");
     const panel = page.locator(".tl-shell-nav__panel");
@@ -105,6 +140,66 @@ test.describe("operator surface (demo fiction)", () => {
     release();
     await joined(page);
     await expect(panel).toBeVisible();
+  });
+
+  test("a full value opened before the view joins stays open", async ({ page }) => {
+    const correlation = await createLongValuePost(page);
+    await page.goto(`${postsTimeline}&correlation_id=${correlation}`);
+    const link = page.getByTestId("transaction-link");
+    const href = await link.getAttribute("href");
+
+    const release = await holdJoin(page);
+    await page.goto(href!);
+    const main = page.locator("[data-phx-main]");
+    const fullValue = page.locator("details.tl-full-value").first();
+    await expect(main).not.toHaveClass(/phx-connected/);
+    await fullValue.locator("summary").click();
+    await expect(fullValue).toHaveAttribute("open", "");
+
+    release();
+    await joined(page);
+    await expect(fullValue).toHaveAttribute("open", "");
+  });
+
+  // One real coverage poll, 30 seconds after the view joins, patches every
+  // operator page. What the operator opened stays open through it.
+  test("opened disclosures stay open past a coverage poll", async ({ page, context }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile-chromium", "one project: this test waits for a real poll");
+    test.setTimeout(90_000);
+
+    const correlation = await createLongValuePost(page);
+
+    // The full value is on the transaction page; a second tab lets one wait
+    // cover both pages.
+    const detail = await context.newPage();
+    await detail.goto(`${postsTimeline}&correlation_id=${correlation}`);
+    await joined(detail);
+    await detail.getByTestId("transaction-link").click();
+    await expect(detail).toHaveURL(/\/audit\/transactions\/[^/]+/);
+    await expect(detail.getByTestId("transaction-change-row")).toBeVisible();
+    await joined(detail);
+    const fullValue = detail.locator("details.tl-full-value").first();
+    await fullValue.locator("summary").click();
+    await expect(fullValue).toHaveAttribute("open", "");
+
+    await page.goto(postsTimeline);
+    await joined(page);
+    const lookup = page.locator(".tl-timeline-record-lookup");
+    const moreFilters = page.locator(".tl-timeline-more-filters");
+    const navPanel = page.locator(".tl-shell-nav__panel");
+    await lookup.locator("summary").click();
+    await moreFilters.locator("summary").click();
+    await page.locator(".tl-shell-nav__toggle").click();
+    await expect(lookup).toHaveAttribute("open", "");
+    await expect(moreFilters).toHaveAttribute("open", "");
+    await expect(navPanel).toBeVisible();
+
+    await Promise.all([serverPatch(page), serverPatch(detail)]);
+
+    await expect.soft(navPanel, "phone navigation").toBeVisible();
+    await expect.soft(lookup, "Look up a record").toHaveAttribute("open", "");
+    await expect.soft(moreFilters, "More filters").toHaveAttribute("open", "");
+    await expect.soft(fullValue, "full value").toHaveAttribute("open", "");
   });
 
   test("ticket_replies delete row opens actor transaction", async ({ page }) => {
