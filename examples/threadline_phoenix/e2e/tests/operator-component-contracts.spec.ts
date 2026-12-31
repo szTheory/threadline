@@ -249,6 +249,7 @@ test.describe("Phase 177 UAT #3 — overlay motion (default motion)", () => {
     page,
   }) => {
     await page.goto(`/audit/__stress?story=${motionStory}`);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await page.getByRole("button", { name: "Show Modal" }).click();
 
     // Threshold: the reduced-motion collapse floor is exactly "0.001s" (`09_responsive.css`
@@ -267,6 +268,7 @@ test.describe("Phase 177 UAT #3 — overlay motion (default motion)", () => {
     page,
   }) => {
     await page.goto(`/audit/__stress?story=${motionStory}`);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await page.getByRole("button", { name: "Show Drawer" }).click();
 
     // Threshold: same passing side as the modal test above — strictly above the
@@ -296,6 +298,7 @@ test.describe("Phase 177 UAT #3 — overlay motion collapses under reduced motio
 
   test("modal transition collapses to ~instant", async ({ page }) => {
     await page.goto(`/audit/__stress?story=${motionStory}`);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await page.getByRole("button", { name: "Show Modal" }).click();
 
     // Threshold: under reduced motion the collapse floor is exactly "0.001s" — the
@@ -312,6 +315,7 @@ test.describe("Phase 177 UAT #3 — overlay motion collapses under reduced motio
 
   test("drawer transition collapses to ~instant", async ({ page }) => {
     await page.goto(`/audit/__stress?story=${motionStory}`);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await page.getByRole("button", { name: "Show Drawer" }).click();
 
     // Threshold: same passing side as the modal test above — exact equality to "0.001s".

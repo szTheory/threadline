@@ -576,6 +576,7 @@ test.describe("operator earned-flow browser UAT", () => {
     const timelineUrl = investigationSearch();
     if (currentJourney) {
       await page.goto("/audit");
+      await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
       // The compatibility root now lands directly on the Timeline query.
       // Keep the historical `home` checkpoint name so paired evidence remains comparable.
       await expectPath(page, "/audit/timeline");
@@ -1169,6 +1170,7 @@ test.describe("operator earned-flow browser UAT", () => {
     page,
   }) => {
     await page.goto("/audit");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expectPath(page, "/audit/timeline");
     await expectLiveViewConnected(page);
 
@@ -1218,6 +1220,7 @@ test.describe("operator earned-flow browser UAT", () => {
         closeCorrelation,
       )}`,
     );
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expectLiveViewConnected(page);
 
     const more = page.locator("#timeline-filters .tl-timeline-more-filters");
@@ -1308,6 +1311,7 @@ test("Phase251 retained-context recovery", async ({ page }) => {
   const drawerPath = new URL(seeded.drawer, page.url()).pathname;
   for (const path of [transactionPath, seeded.row, drawerPath]) {
     await page.goto(`${path}?origin=timeline&unsupported_only=private-value`);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expectLiveViewConnected(page);
     const notice = page.getByTestId("timeline-context-loss");
     await expect(notice).toBeVisible();
@@ -1333,6 +1337,7 @@ test("Phase251 retained-context recovery", async ({ page }) => {
   }
 
   await page.goto(investigationSearch());
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expectLiveViewConnected(page);
   const expected = [...new URL(page.url()).searchParams.entries()];
   await page.getByTestId("timeline-row").first().getByTestId("transaction-link").click();
@@ -1365,6 +1370,7 @@ test("Phase251 standalone snapshot intent", async ({ page }) => {
   const retained = "origin=timeline&from=&table=tickets";
   for (const value of ["not-a-date", "2026-02-30T12:00:00Z"]) {
     await page.goto(`${path}?${retained}&as_of=${encodeURIComponent(value)}`);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expectLiveViewConnected(page);
     const drawer = page.getByTestId("row-history-drawer");
     await expect(drawer.getByRole("alert")).toContainText("This snapshot time is invalid. Enter a valid date and time, or clear the field to view the latest snapshot.");
@@ -1377,6 +1383,7 @@ test("Phase251 standalone snapshot intent", async ({ page }) => {
     await expect(drawer.getByRole("heading", { name: /^Snapshot as of/ })).toBeVisible();
   }
   await page.goto(`${path}?${retained}&as_of=2026-05-26T16%3A30%3A00%2B02%3A00`);
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expectLiveViewConnected(page);
   let drawer = page.getByTestId("row-history-drawer");
   await expect(drawer.getByRole("heading", { name: /^Snapshot as of/ }).locator("time")).toHaveAttribute("datetime", "2026-05-26T14:30:00Z");
@@ -1400,6 +1407,7 @@ test("Phase251 transaction snapshot intent", async ({ page }) => {
   const path = new URL(seeded.drawer, page.url()).pathname;
   const transaction = new URL(seeded.transaction, page.url()).pathname;
   await page.goto(`${path}?origin=timeline&from=&table=tickets&as_of=not-a-date`);
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expectLiveViewConnected(page);
   const drawer = page.getByTestId("row-history-drawer");
   await expect(drawer.getByRole("alert")).toContainText("This snapshot time is invalid.");

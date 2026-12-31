@@ -189,6 +189,7 @@ test.describe("operator motion contracts with default motion", () => {
 
   test("Timeline record lookup opens without entrance motion", async ({ page }) => {
     await page.goto("/audit");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const lookup = page.locator(".tl-timeline-record-lookup");
     await lookup.locator("summary").click();
     await expect(lookup.locator("form")).toBeVisible();
@@ -226,6 +227,7 @@ test.describe("operator motion contracts with default motion", () => {
     await expectNoEntranceMotion(evidenceCard);
 
     await page.goto("/audit/timeline?correlation_id=walk-acme-4521-close");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await page.getByTestId("timeline-row").first().getByTestId("transaction-link").click();
     await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+/);
     await page.locator('.tl-transaction-summary__facts a[href^="/audit/actors/"]').first().click();
@@ -296,6 +298,7 @@ test.describe("operator motion contracts with default motion", () => {
     await page.getByRole("button", { name: "Accordion Section" }).click();
 
     await page.goto("/audit/policy/redaction");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const policyRow = page.locator("details.tl-policy__row").first();
     await policyRow.locator("summary").click();
     const detailsContentStyle = await computedStyle(policyRow, "::details-content");
@@ -462,6 +465,7 @@ test.describe("operator motion contracts with reduced motion", () => {
 
   test("policy details content transition durations collapse", async ({ page }) => {
     await page.goto("/audit/policy/redaction");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     const policyRow = page.locator("details.tl-policy__row").first();
     await expect(policyRow).toBeVisible();
@@ -475,6 +479,7 @@ test.describe("operator motion contracts with reduced motion", () => {
     page,
   }) => {
     await page.goto("/audit/__stress?story=group.modal-destructive.current");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expect(page.getByTestId("stress-preview")).toBeVisible();
 
     const toast = page.locator("#stress-toast");

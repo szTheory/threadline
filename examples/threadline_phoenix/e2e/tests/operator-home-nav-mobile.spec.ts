@@ -134,6 +134,7 @@ test.describe("operator Timeline landing mobile UAT", () => {
 
     for (const savedSearch of savedSearches) {
       await page.goto(`/audit/timeline?${savedSearch.query}`);
+      await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
       await expectLiveViewConnected(page);
       await page.getByRole("button", { name: "Search tools", exact: true }).click();
       const tools = page.getByRole("dialog", { name: "Search tools" });
@@ -152,6 +153,7 @@ test.describe("operator Timeline landing mobile UAT", () => {
     }
 
     await page.goto("/audit");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await expectPath(page, "/audit/timeline");
     await expectLiveViewConnected(page);
     await expect(page.getByTestId("operator-nav-timeline")).toHaveAttribute("aria-current", "page");
@@ -193,6 +195,7 @@ test.describe("operator Timeline landing mobile UAT", () => {
   }) => {
     for (const destination of destinations) {
       await page.goto("/audit");
+      await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
       await expectPath(page, "/audit/timeline");
       await expectLiveViewConnected(page);
 

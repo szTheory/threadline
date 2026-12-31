@@ -706,6 +706,7 @@ test("theme preference, effective cascade and reduced motion are distinct observ
   }
   const e = await startEvidence(page, browser, info);
   await page.goto("/audit");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const light = info.project.name === "desktop-chromium-light";
   const reducedDuration = await page.locator(".tl-home__card").first().evaluate((el) => getComputedStyle(el).animationDuration);
   expect(reducedDuration).toBe("0.001s");
@@ -735,6 +736,7 @@ for (const [name, path] of [["Evidence", "/audit/evidence"], ["Exports", "/audit
     const e = await startEvidence(page, browser, info);
     // No prior operator navigation in this context may preload delegated handlers.
     await page.goto(path);
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const copy = page.locator("button[data-tl-copy]").first();
     await expect(copy).toBeVisible();
     const value = await copy.getAttribute("data-tl-copy");
@@ -754,6 +756,7 @@ test("bound Timeline Copy observes exact completion and real denied permission s
   await login(page);
   const e = await startEvidence(page, browser, info);
   await page.goto("/audit/timeline?correlation_id=walk-acme-4521-close");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const copy = page.locator("button[data-tl-copy]").first();
   await expect(copy).toBeVisible();
   const expected = await copy.getAttribute("data-tl-copy");
@@ -930,6 +933,7 @@ test("Copy feedback fits long URLs and redacted values stay non-copyable", async
   const correlation = `copy-long-${"x".repeat(180)}`;
   const appliedUrl = `/audit/timeline?table=ticket_replies&correlation_id=${encodeURIComponent(correlation)}`;
   await page.goto(appliedUrl);
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await page.getByRole("button", { name: "Search tools", exact: true }).click();
   const drawer = page.getByRole("dialog", { name: "Search tools" });
   const copySearch = drawer.getByRole("button", { name: "Copy search URL", exact: true });
@@ -957,6 +961,7 @@ test("Copy feedback fits long URLs and redacted values stay non-copyable", async
   expect(geometry.statusText).toBe("Copied.");
 
   await page.goto("/audit/timeline?correlation_id=walk-acme-4521-close");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await page.getByTestId("timeline-row").first().getByTestId("transaction-link").click();
   // Inline references confirm through the toast, which must stay inside the viewport.
   const referenceCopy = page.locator("button.tl-ref__inline[data-tl-copy]").first();
@@ -975,6 +980,7 @@ test("Copy feedback fits long URLs and redacted values stay non-copyable", async
   expect(referenceGeometry).toEqual({ statusInsideViewport: true });
 
   await page.goto("/audit/timeline?table=ticket_replies");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const redactedUpdate = page
     .getByTestId("timeline-row")
     .filter({ hasText: "UPDATE" })
@@ -1640,6 +1646,7 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
     await installControlledClipboard(touch);
     await login(touch);
     await touch.goto("/audit");
+    await expect(touch.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     const toggle = touch.locator(".tl-shell-nav__toggle");
     await expect(toggle).toBeVisible();
     await toggle.tap();
@@ -1798,6 +1805,7 @@ test("saved search actions stay in bounds at verified 200% browser zoom", async 
 test("actor and correlation pivots re-enter Timeline with only their supported filters", async ({ page }) => {
   await login(page);
   await page.goto("/audit/timeline?correlation_id=walk-acme-4521-close");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page.getByTestId("timeline-row").first()).toBeVisible();
 
   await page.getByTestId("timeline-row").first().getByTestId("transaction-link").click();
@@ -1816,6 +1824,7 @@ test("actor and correlation pivots re-enter Timeline with only their supported f
   await expect(page.locator("#tl-main")).not.toContainText("incident/walk-acme-4521-close");
 
   await page.goto(actorHref!);
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page.getByRole("heading", { name: "Actor activity", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Open timeline", exact: true }).first().click();
   await expect(page).toHaveURL(/\/audit\/timeline\?actor_kind=[^&]+&actor_id=/);

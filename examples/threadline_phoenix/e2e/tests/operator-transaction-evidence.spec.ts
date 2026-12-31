@@ -70,6 +70,7 @@ test("opens an authorized transaction with separate action and row evidence", as
     correlation_id: correlation,
   });
   await page.goto(`/audit/timeline?${fromTo.toString()}`);
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const matchingRow = page.getByTestId("timeline-row");
   await expect(matchingRow).toHaveCount(1);
   await expect(matchingRow).toBeVisible();
@@ -122,6 +123,7 @@ test("opens an authorized transaction with separate action and row evidence", as
     correlation_id: nextCorrelation,
   });
   await page.goto(`/audit/timeline?${nextFilter.toString()}`);
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const nextRow = page.getByTestId("timeline-row");
   await expect(nextRow).toHaveCount(1);
   await expect(nextRow).toBeVisible();

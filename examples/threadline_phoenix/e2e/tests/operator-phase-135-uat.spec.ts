@@ -61,6 +61,7 @@ test.describe("operator surface - Phase 135 automated UAT", () => {
   }) => {
     await login(page, adminEmail);
     await page.goto("/audit/timeline?table=ticket_replies");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     const replyUpdate = page
       .getByTestId("timeline-row")

@@ -160,6 +160,7 @@ test.describe("Phase 178 PAGE-03 — transaction page centers within grid column
 
       // Discover a real transaction route from the timeline.
       await page.goto("/audit/timeline");
+      await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
       const firstTxn = page.getByTestId("transaction-link").first();
       await expect(firstTxn).toBeVisible();
       await firstTxn.click();
@@ -604,6 +605,7 @@ test.describe("Phase 178 keyboard-only + reduced-motion sample (D-02)", () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/audit/timeline");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
 
     // Tab from the document start; the first focus must land on the skip link or a
     // real interactive control, and the focused element must be keyboard-operable.
@@ -626,6 +628,7 @@ test.describe("Phase 178 keyboard-only + reduced-motion sample (D-02)", () => {
     await page.goto(
       `/audit/__stress?story=${encodeURIComponent("group.modal-destructive.current")}`,
     );
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await page.getByRole("button", { name: "Show Modal" }).click();
 
     const content = page.locator("#stress-modal-content");
