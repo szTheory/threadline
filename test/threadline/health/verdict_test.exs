@@ -386,7 +386,7 @@ defmodule Threadline.Health.VerdictTest do
       # own, so the finding offers none either.
       refute Map.has_key?(finding.details, :statements)
       refute finding.message =~ "DROP TRIGGER"
-      assert finding.message =~ "Fix: by hand. Capture here overlaps with #{@schema}.events"
+      assert finding.message =~ "Fix this by hand: capture here overlaps with #{@schema}.events"
 
       assert {:ok, verdict} = Verdict.fetch(@repo, @schema)
       assert Verdict.tables(verdict, :needs_fix) == ["events", "events_us_one"]

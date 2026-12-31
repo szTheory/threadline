@@ -648,7 +648,7 @@ defmodule Threadline.Health.TriggerFindingsTest do
 
       assert message("msg_a", :shared_capture_function) ==
                "hlth_find_state.msg_a: its capture trigger's function " <>
-                 "hlth_find_state.threadline_capture_changes_msg is also used by " <>
+                 "threadline.threadline_capture_changes_msg is also used by " <>
                  "hlth_find_state.msg_b; hlth_find_state.msg_a may now apply another " <>
                  "table's redaction rules. Fix: mix threadline.gen.triggers --tables " <>
                  "hlth_find_state.msg_a,hlth_find_state.msg_b, then mix ecto.migrate."
@@ -685,22 +685,27 @@ defmodule Threadline.Health.TriggerFindingsTest do
 
       assert String.ends_with?(
                message("hand_own", :legacy_trigger_no_pk_args),
-               "Fix: by hand. This trigger was added by hand and calls another function, " <>
-                 "so removing it could lose what it records."
+               "Fix this by hand: audit_copy uses another function, so removing it " <>
+                 "could lose what it records."
              )
     end
 
     test "a shared function with a trigger added by hand is fixed by hand" do
       shared!(["msg_a", "msg_b"])
-      trigger!("audit_copy", "msg_b", "hlth_find_state.threadline_capture_changes_msg", "'id'")
+      trigger!("audit_copy", "msg_b", "threadline.threadline_capture_changes_msg", "'id'")
 
-      for table <- ["msg_a", "msg_b"] do
-        assert String.ends_with?(
-                 message(table, :shared_capture_function),
-                 "Fix: by hand. A trigger on hlth_find_state.msg_b was added by hand, so " <>
-                   "regenerating could stop the migration or record changes twice."
-               )
-      end
+      assert String.ends_with?(
+               message("msg_a", :shared_capture_function),
+               "Fix: No command is shown: hlth_find_state.msg_b shares this capture " <>
+                 "function and has triggers the command wouldn't replace, so fix it by " <>
+                 "hand first."
+             )
+
+      assert String.ends_with?(
+               message("msg_b", :shared_capture_function),
+               "Fix: No command is shown: this table shares a capture function and has " <>
+                 "triggers the command wouldn't replace, so fix it by hand."
+             )
     end
 
     test "a name a shell would misread gets the instruction in words" do
@@ -726,13 +731,19 @@ defmodule Threadline.Health.TriggerFindingsTest do
              )
 
       # One unsafe name in a shared group withholds the command from every table.
-      for table <- ["odd-shared", "msg_b"] do
-        assert String.ends_with?(
-                 message(table, :shared_capture_function),
-                 "Fix: regenerate capture for these tables in one migration, " <>
-                   "then mix ecto.migrate."
-               )
-      end
+      assert String.ends_with?(
+               message("msg_b", :shared_capture_function),
+               "Fix: regenerate capture for these tables in one migration, " <>
+                 "then mix ecto.migrate."
+             )
+
+      # A name with no trigger of Threadline's own is fixed by hand, as its row
+      # says.
+      assert String.ends_with?(
+               message("odd-shared", :shared_capture_function),
+               "Fix this by hand: threadline_audit_msg uses another function, so " <>
+                 "removing it could lose what it records."
+             )
 
       for finding <- Health.trigger_findings(repo: @repo, schema: @message_schema) do
         refute finding.message =~ "mix threadline.gen.triggers"
@@ -791,8 +802,11 @@ defmodule Threadline.Health.TriggerFindingsTest do
       end
     end
 
+    # A capture function lives in the storage schema; anywhere else the row is
+    # fixed by hand.
     defp shared!(tables) do
-      function = "hlth_find_state.threadline_capture_changes_msg"
+      function = "threadline.threadline_capture_changes_msg"
+      on_exit(fn -> sql!("DROP FUNCTION IF EXISTS #{function}() CASCADE") end)
 
       sql!(
         "CREATE FUNCTION #{function}() RETURNS trigger " <>
@@ -809,8 +823,8 @@ defmodule Threadline.Health.TriggerFindingsTest do
 
     defp trigger!(name, table, function, args) do
       sql!(
-        ~s|CREATE TRIGGER #{name} AFTER INSERT ON hlth_find_state."#{table}" | <>
-          "FOR EACH ROW EXECUTE FUNCTION #{function}(#{args})"
+        ~s|CREATE TRIGGER #{name} AFTER INSERT OR UPDATE OR DELETE ON | <>
+          ~s|hlth_find_state."#{table}" FOR EACH ROW EXECUTE FUNCTION #{function}(#{args})|
       )
     end
 
@@ -854,6 +868,19 @@ defmodule Threadline.Health.TriggerFindingsTest do
     defp quote_ident(name), do: ~s("threadline"."#{name}")
 
     test "a per-table function shared by two tables yields one finding per table naming both, and the same regenerate-all fix" do
+      config = Application.fetch_env(:threadline, :trigger_capture)
+
+      on_exit(fn ->
+        case config do
+          {:ok, value} -> Application.put_env(:threadline, :trigger_capture, value)
+          :error -> Application.delete_env(:threadline, :trigger_capture)
+        end
+      end)
+
+      Application.put_env(:threadline, :trigger_capture,
+        tables: %{"hlth_share.a" => [mask: ["note"]]}
+      )
+
       SQL.query!(@repo, "CREATE TABLE hlth_share.a (id bigserial PRIMARY KEY, note text)", [])
       SQL.query!(@repo, TriggerSQL.install_function_for_table("hlth_share.a", mask: ["note"]), [])
       SQL.query!(@repo, TriggerSQL.create_trigger("hlth_share.a", :per_table, []), [])
@@ -995,7 +1022,7 @@ defmodule Threadline.Health.TriggerFindingsTest do
 
       assert finding.details.operations == ["insert"]
       assert finding.message =~ "it doesn't run on update or delete"
-      assert finding.message =~ "Fix: by hand."
+      assert finding.message =~ "Fix this by hand: #{context.name} differs"
       refute finding.message =~ "mix threadline.gen.triggers"
       refute Map.has_key?(finding.details, :statements)
     end
@@ -1041,7 +1068,7 @@ defmodule Threadline.Health.TriggerFindingsTest do
 
       refute Map.has_key?(duplicate.details, :statements)
       refute duplicate.message =~ "DROP TRIGGER"
-      assert duplicate.message =~ "Fix: by hand."
+      assert duplicate.message =~ "Fix this by hand: #{context.name} differs"
     end
 
     test "is silent when another Threadline trigger records everything", context do

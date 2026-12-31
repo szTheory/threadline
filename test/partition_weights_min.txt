@@ -24,6 +24,9 @@
 # OTP 27 / PostgreSQL 16.14 (2026-12-30), scaled down for a loaded machine.
 # Uncalibrated estimates in all three files, not measured CI-lane results.
 # Replace through normal successful CI timing ingestion; existing weights unchanged.
+# Admission exception: health/finding_message_holds_test.exs (1500ms) uses local
+# runs on Elixir 1.17.3 / OTP 27 / PostgreSQL 16 (2026-12-31). Uncalibrated
+# estimate in all three files, not a measured CI-lane result.
 175 test/mix/tasks/threadline.evidence_show_test.exs
 95 test/mix/tasks/threadline.incident_test.exs
 38 test/mix/tasks/threadline/export_test.exs
@@ -95,6 +98,7 @@
 312 test/threadline/getting_started_fixtures_test.exs
 173 test/threadline/getting_started_saas_doc_contract_test.exs
 167 test/threadline/governance/evidence_record_test.exs
+1500 test/threadline/health/finding_message_holds_test.exs
 1272 test/threadline/health/legacy_key_findings_test.exs
 165 test/threadline/health/policy_test.exs
 664 test/threadline/health/trigger_findings_key_test.exs

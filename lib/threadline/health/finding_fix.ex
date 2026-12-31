@@ -1,106 +1,128 @@
 defmodule Threadline.Health.FindingFix do
   @moduledoc false
 
-  # What a trigger finding says to do: whether its table is fixed by hand, and
-  # the command and statements where it is not.
+  # What a trigger finding says to do, as text. `context` is what
+  # `CaptureDecision` reads, so a message offers a command only where the
+  # Coverage row does. Fixtures pass none, and then only the names decide.
 
-  alias Threadline.Health.{CaptureSetup, FixCommand, FixSQL}
+  alias Threadline.Health.{CaptureDecision, CaptureSetup, FixCommand, FixSQL}
   alias Threadline.StorageSchema
 
+  @by_hand_trigger "by hand. This trigger was added by hand and calls another function, " <>
+                     "so removing it could lose what it records."
+
   @doc false
-  # Why a table's triggers are not to be changed by a fix offered here, or nil.
-  # Fixtures pass no setup.
-  @spec by_hand(CaptureSetup.t() | nil, CaptureSetup.key()) :: String.t() | nil
+  # "Fix: " before a sentence that does not already begin that way.
+  @spec labelled(String.t()) :: String.t()
+  def labelled("Fix " <> _ = text), do: text
+  def labelled(text), do: "Fix: " <> text
+
+  @doc false
+  # Why a table's triggers are not to be changed by a fix offered here, as its
+  # row says it, or nil.
+  @spec by_hand(CaptureDecision.context() | nil, CaptureSetup.key()) :: String.t() | nil
   def by_hand(nil, _table), do: nil
 
-  def by_hand(setup, table) do
-    case CaptureSetup.by_hand(setup, table) do
-      nil -> nil
-      reason -> by_hand_reason(reason)
+  def by_hand(context, table) do
+    case CaptureSetup.by_hand(context.setup, table) do
+      nil ->
+        nil
+
+      reason ->
+        sentence = CaptureDecision.by_hand_sentence(table, reason)
+
+        CaptureDecision.as_text([sentence]) <> advice(reason)
     end
   end
 
-  defp by_hand_reason({:altered, _table, trigger}),
-    do:
-      "\"#{trigger}\" differs from the trigger Threadline creates. Replace it in your own migration."
-
-  defp by_hand_reason({:function, {schema, table}, trigger}),
-    do:
-      "\"#{trigger}\" on #{schema}.#{table} uses another function, so removing it could lose " <>
-        "what it records."
-
-  defp by_hand_reason({:beside_partitions, _table, trigger}),
-    do: "Removing \"#{trigger}\" would also remove it from the partitions."
-
-  defp by_hand_reason({:levels, {schema, table}}),
-    do: "Capture here overlaps with #{schema}.#{table} above. Keep it at one level."
-
-  defp by_hand_reason({:partition_first, {schema, table}}),
-    do: "Partition #{schema}.#{table} has its own capture, so fix that first."
+  # What a message adds that the row does not need to.
+  defp advice({:altered, _table, _trigger}), do: " Replace it in your own migration."
+  defp advice({:levels, _above}), do: " Keep it at one level."
+  defp advice(_reason), do: ""
 
   @doc false
-  # The command a message offers, or the same instruction in words when the
-  # names cannot go into one.
-  @spec regenerate(String.t(), String.t()) :: String.t()
-  def regenerate(schema, table),
-    do: regenerate_command([{schema, table}], "regenerate capture for this table")
-
-  @doc false
-  @spec regenerate_command([CaptureSetup.key()], String.t()) :: String.t()
-  def regenerate_command(tables, in_words) do
+  # The command generating `tables`, offered on `row`, with what its migration
+  # has to carry; or what to change first. Options: `:add`, statements for the
+  # end of `def up`; `:in_words`, said where the names cannot go into a command;
+  # `:said`, a key finding's reason whose own text names its first step.
+  @spec command_fix(
+          CaptureDecision.context() | nil,
+          CaptureSetup.key(),
+          [CaptureSetup.key()],
+          keyword()
+        ) :: String.t()
+  def command_fix(context, row, tables, opts) do
     case FixCommand.command(tables) do
-      {:error, _reason} -> in_words
-      command -> command
+      {:error, _reason} ->
+        Keyword.fetch!(opts, :in_words)
+
+      command ->
+        case CaptureDecision.withheld(context, row, tables) do
+          [] -> offered(context, row, tables, command, opts)
+          sentences -> CaptureDecision.as_text(sentences)
+        end
     end
   end
+
+  defp offered(context, row, tables, command, opts) do
+    {first, index} =
+      CaptureDecision.preconditions(context, row, tables, Keyword.get(opts, :said))
+
+    run = migration(command, index, Keyword.get(opts, :add, []))
+
+    step =
+      if first == [],
+        do: run,
+        else: CaptureDecision.as_text(first) <> " After that, run " <> run
+
+    case CaptureDecision.repeat(context, row) do
+      [] -> step
+      repeat -> step <> " " <> CaptureDecision.as_text(repeat)
+    end
+  end
+
+  defp migration(command, [], []), do: "#{command}, then mix ecto.migrate."
+
+  defp migration(command, index, statements) do
+    additions =
+      [added(index, "start"), added(statements, "end")]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.join(" and ")
+
+    "#{command}, add #{additions} in the migration it writes, then mix ecto.migrate."
+  end
+
+  defp added([], _where), do: nil
+  defp added(statements, where), do: "#{Enum.join(statements, " ")} to the #{where} of def up"
 
   @doc false
   # A trigger added by hand keeps recording beside the one the command writes,
   # so the same migration has to remove it. One that calls another function may
   # record more than the new trigger would, so it is not removed for the reader,
-  # and nor is one the page would not remove. The command's trigger runs in
-  # ordinary sessions only, so capture that runs during replication is set to
-  # again in the same migration.
-  @spec regenerate_fix(map(), CaptureSetup.t() | nil) :: String.t()
-  def regenerate_fix(%{schema: schema, table: table, trigger: name} = trigger, setup) do
-    canonical = CaptureSetup.canonical_name(schema, table)
-    command = FixCommand.command([{schema, table}])
-    cover = cover_after_command(setup, schema, table, canonical)
-    plain = "#{regenerate(schema, table)}, then mix ecto.migrate."
+  # and nor is one the page would not remove.
+  @spec regenerate_fix(map(), CaptureDecision.context() | nil, keyword()) :: String.t()
+  def regenerate_fix(%{schema: schema, table: table} = trigger, context, opts \\ []) do
+    row = {schema, table}
 
-    cond do
-      canonical in [nil, name] or not is_binary(command) ->
-        if cover == [],
-          do: plain,
-          else: "#{add_to_migration(command, cover)}"
+    by_hand(context, row) || regenerate(trigger, context, row, opts)
+  end
 
-      not default_function?(trigger) ->
-        "by hand. This trigger was added by hand and calls another function, so " <>
-          "removing it could lose what it records."
+  defp regenerate(%{schema: schema, table: table, trigger: name} = trigger, context, row, opts) do
+    extra? = CaptureSetup.canonical_name(schema, table) not in [nil, name]
+    tables = CaptureDecision.command_tables(context, row)
 
-      reason = by_hand(setup, {schema, table}) ->
-        "by hand. #{reason}"
+    if extra? and is_binary(FixCommand.command([row])) and not default_function?(trigger) do
+      @by_hand_trigger
+    else
+      drop = if extra?, do: [FixSQL.drop(schema, table, name)], else: []
 
-      true ->
-        add_to_migration(command, cover ++ [FixSQL.drop(schema, table, name)])
+      command_fix(context, row, tables,
+        add: CaptureDecision.cover(context, tables) ++ drop,
+        in_words: "regenerate capture for this table, then mix ecto.migrate.",
+        said: Keyword.get(opts, :said)
+      )
     end
   end
-
-  defp cover_after_command(nil, _schema, _table, _canonical), do: []
-
-  defp cover_after_command(setup, schema, table, canonical) do
-    if canonical && CaptureSetup.replicates?(setup, {schema, table}),
-      do: [FixSQL.enable(schema, table, canonical, :always)],
-      else: []
-  end
-
-  defp add_to_migration(command, statements) when is_binary(command) do
-    "#{command}, add #{Enum.join(statements, " ")} " <>
-      "to the end of def up in the migration it writes, then mix ecto.migrate."
-  end
-
-  defp add_to_migration(_no_command, _statements),
-    do: "regenerate capture for this table, then mix ecto.migrate."
 
   defp default_function?(trigger) do
     Map.get(trigger, :function) == "threadline_capture_changes" and

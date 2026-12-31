@@ -4,8 +4,7 @@ defmodule Threadline.Health.KeyDriftFindings do
   # Whether each table's capture trigger records the key its rows have now:
   # `:pk_drift` and `:legacy_trigger_no_pk_args`.
 
-  alias Threadline.Capture.Naming
-  alias Threadline.Health.{CaptureSetup, Finding, FindingFix, FixSQL, TriggerCatalog}
+  alias Threadline.Health.{CaptureDecision, CaptureSetup, Finding, FindingFix, TriggerCatalog}
 
   @doc false
   # legacy_trigger_no_pk_args / pk_drift: compares the CANONICAL Threadline
@@ -28,15 +27,15 @@ defmodule Threadline.Health.KeyDriftFindings do
           map(),
           map(),
           map(),
-          CaptureSetup.t() | nil
+          CaptureDecision.context() | nil
         ) :: [Finding.t()]
-  def run(repo, triggers, keys, columns, config, setup) do
+  def run(repo, triggers, keys, columns, config, context) do
     triggers
     |> Enum.group_by(&{&1.schema, &1.table})
     |> Enum.flat_map(fn {{schema, table}, group} ->
       case canonical_trigger_for_key_check(schema, table, group) do
         nil -> []
-        trigger -> key_finding(repo, trigger, keys, columns, config, setup)
+        trigger -> key_finding(repo, trigger, keys, columns, config, context)
       end
     end)
   end
@@ -48,7 +47,7 @@ defmodule Threadline.Health.KeyDriftFindings do
     Enum.find(group, &(&1.trigger == canonical_name))
   end
 
-  defp key_finding(repo, trigger, keys, columns, config, setup) do
+  defp key_finding(repo, trigger, keys, columns, config, context) do
     recorded = recorded_key(trigger)
     {expected, unresolved_reason, unresolved_extra} = expected_key(repo, trigger, keys, config)
     live_cols = Map.get(columns, trigger.relid, MapSet.new())
@@ -66,7 +65,7 @@ defmodule Threadline.Health.KeyDriftFindings do
             live_cols
           )
 
-        [pk_drift(trigger, recorded, expected, unresolved_reason, extra, setup)]
+        [pk_drift(trigger, recorded, expected, unresolved_reason, extra, context)]
 
       missing != [] ->
         [
@@ -76,18 +75,18 @@ defmodule Threadline.Health.KeyDriftFindings do
             expected,
             :recorded_column_missing,
             %{missing_columns: Enum.sort(missing)},
-            setup
+            context
           )
         ]
 
       trigger.nargs == 0 and MapSet.equal?(expected, MapSet.new(["id"])) ->
-        [legacy_warning(trigger, recorded, expected, setup)]
+        [legacy_warning(trigger, recorded, expected, context)]
 
       trigger.nargs == 0 ->
-        [pk_drift(trigger, recorded, expected, :legacy_trigger_on_non_id_key, %{}, setup)]
+        [pk_drift(trigger, recorded, expected, :legacy_trigger_on_non_id_key, %{}, context)]
 
       not MapSet.equal?(recorded, expected) ->
-        [pk_drift(trigger, recorded, expected, :key_mismatch, %{}, setup)]
+        [pk_drift(trigger, recorded, expected, :key_mismatch, %{}, context)]
 
       true ->
         []
@@ -104,9 +103,9 @@ defmodule Threadline.Health.KeyDriftFindings do
          config,
          live_cols
        ) do
-    declared = override_columns(config, "#{schema}.#{table}")
+    declared = CaptureDecision.override_columns(config, "#{schema}.#{table}")
 
-    case override_index(repo, schema, table, relid, declared, live_cols) do
+    case CaptureDecision.override_index(repo, schema, table, relid, declared, live_cols) do
       {:ok, statements} -> Map.put(extra, :statements, statements)
       {:error, {:partition_key, columns}} -> Map.put(extra, :partition_key_missing, columns)
       {:error, :partition_expression} -> Map.put(extra, :partition_expression, true)
@@ -115,31 +114,6 @@ defmodule Threadline.Health.KeyDriftFindings do
   end
 
   defp with_index_statements(extra, _reason, _repo, _trigger, _config, _live_cols), do: extra
-
-  @doc false
-  # The statements that build the unique index a `primary_key:` entry needs, or
-  # why PostgreSQL would refuse them.
-  @spec override_index(
-          module(),
-          String.t(),
-          String.t(),
-          integer(),
-          [String.t()],
-          MapSet.t(String.t())
-        ) ::
-          {:ok, [String.t()]}
-          | {:error,
-             :missing_column | :partition_expression | {:partition_key, [String.t(), ...]}}
-  def override_index(repo, schema, table, relid, declared, live_cols) do
-    partition_key = TriggerCatalog.partition_key(repo, relid)
-
-    cond do
-      not Enum.all?(declared, &MapSet.member?(live_cols, &1)) -> {:error, :missing_column}
-      nil in partition_key -> {:error, :partition_expression}
-      partition_key -- declared != [] -> {:error, {:partition_key, partition_key -- declared}}
-      true -> {:ok, FixSQL.index(schema, table, declared)}
-    end
-  end
 
   defp recorded_key(%{nargs: 0}), do: MapSet.new(["id"])
   defp recorded_key(%{args: args}), do: MapSet.new(args)
@@ -169,7 +143,7 @@ defmodule Threadline.Health.KeyDriftFindings do
     qualified = "#{trigger.schema}.#{trigger.table}"
     live_pk = Map.get(keys, trigger.relid)
 
-    case override_columns(config, qualified) do
+    case CaptureDecision.override_columns(config, qualified) do
       nil ->
         case live_pk do
           nil -> {nil, :no_primary_key, %{}}
@@ -193,26 +167,24 @@ defmodule Threadline.Health.KeyDriftFindings do
     end
   end
 
-  @doc false
-  # The `primary_key:` columns configured for a `schema.table` name, or nil.
-  def override_columns(config, qualified) do
-    Enum.find_value(config, fn {key, entry} ->
-      if Naming.qualified(key) == qualified, do: Keyword.get(entry, :primary_key)
-    end)
-  end
-
   defp sorted_key(nil), do: nil
   defp sorted_key(set), do: set |> MapSet.to_list() |> Enum.sort()
 
   @doc false
-  @spec legacy_warning(map(), MapSet.t(), MapSet.t(), CaptureSetup.t() | nil) :: Finding.t()
-  def legacy_warning(%{schema: schema, table: table} = trigger, recorded, expected, setup \\ nil) do
+  @spec legacy_warning(map(), MapSet.t(), MapSet.t(), CaptureDecision.context() | nil) ::
+          Finding.t()
+  def legacy_warning(
+        %{schema: schema, table: table} = trigger,
+        recorded,
+        expected,
+        context \\ nil
+      ) do
     %Finding{
       code: :legacy_trigger_no_pk_args,
       severity: :warning,
       schema: schema,
       table: table,
-      message: legacy_warning_message(trigger, setup),
+      message: legacy_warning_message(trigger, context),
       details: %{
         trigger: trigger.trigger,
         recorded_key: sorted_key(recorded),
@@ -221,18 +193,31 @@ defmodule Threadline.Health.KeyDriftFindings do
     }
   end
 
-  defp legacy_warning_message(%{schema: schema, table: table, trigger: name} = trigger, setup) do
+  defp legacy_warning_message(%{schema: schema, table: table, trigger: name} = trigger, context) do
     qualified = "#{schema}.#{table}"
+
+    # This is a warning, so its row may read Not covered and point above.
+    fix =
+      case CaptureDecision.parent_to_cover(context, {schema, table}) do
+        nil -> FindingFix.regenerate_fix(trigger, context)
+        parent -> CaptureDecision.as_text([CaptureDecision.cover_partition(parent)])
+      end
 
     "#{qualified}: the capture trigger \"#{name}\" was installed before primary keys " <>
       "were recorded (it has no trigger arguments) and still records the id column. " <>
-      "Fix: #{FindingFix.regenerate_fix(trigger, setup)}"
+      FindingFix.labelled(fix)
   end
 
   @doc false
-  @spec pk_drift(map(), MapSet.t(), MapSet.t() | nil, atom(), map(), CaptureSetup.t() | nil) ::
-          Finding.t()
-  def pk_drift(trigger, recorded, expected, reason, extra, setup \\ nil) do
+  @spec pk_drift(
+          map(),
+          MapSet.t(),
+          MapSet.t() | nil,
+          atom(),
+          map(),
+          CaptureDecision.context() | nil
+        ) :: Finding.t()
+  def pk_drift(trigger, recorded, expected, reason, extra, context \\ nil) do
     %{schema: schema, table: table} = trigger
 
     %Finding{
@@ -240,7 +225,7 @@ defmodule Threadline.Health.KeyDriftFindings do
       severity: :error,
       schema: schema,
       table: table,
-      message: pk_drift_message(trigger, recorded, expected, reason, extra, setup),
+      message: pk_drift_message(trigger, recorded, expected, reason, extra, context),
       details:
         Map.merge(
           %{
@@ -260,15 +245,48 @@ defmodule Threadline.Health.KeyDriftFindings do
          expected,
          reason,
          extra,
-         setup
+         context
        ) do
     qualified = "#{schema}.#{table}"
     recorded_str = format_key(recorded)
 
     "#{qualified}: the capture trigger \"#{name}\" recorded key #{recorded_str}, but " <>
       pk_drift_reason_text(qualified, expected, reason, extra) <>
-      " Fix: #{FindingFix.regenerate_fix(trigger, setup)}"
+      pk_drift_fix(trigger, reason, extra, context)
   end
+
+  # Generating capture stops while a `primary_key:` entry has no index to stand
+  # on, so no command is offered: the row shows the index, or says what to
+  # correct.
+  defp pk_drift_fix(
+         %{schema: schema, table: table},
+         :override_without_qualifying_index,
+         extra,
+         context
+       ) do
+    case FindingFix.by_hand(context, {schema, table}) do
+      nil -> index_fix(extra)
+      by_hand -> " " <> FindingFix.labelled(by_hand)
+    end
+  end
+
+  defp pk_drift_fix(trigger, reason, _extra, context),
+    do: " " <> FindingFix.labelled(FindingFix.regenerate_fix(trigger, context, said: reason))
+
+  defp index_fix(%{statements: statements}),
+    do:
+      " Fix: #{Enum.join(statements, " ")} " <>
+        "Reads and writes to this table wait while this runs."
+
+  defp index_fix(%{partition_key_missing: _}), do: " Then restart your app."
+
+  defp index_fix(%{partition_expression: true}),
+    do: " Fix: " <> CaptureDecision.own_migration()
+
+  defp index_fix(_missing_column),
+    do:
+      " Fix: correct that primary_key: entry, which names a column the table doesn't " <>
+        "have, and restart your app."
 
   defp pk_drift_reason_text(_qualified, expected, :key_mismatch, _extra) do
     "the expected key is #{format_key(expected)}."
