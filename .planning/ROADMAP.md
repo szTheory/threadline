@@ -111,7 +111,10 @@ Plans:
   1. Each shared primitive has a Storybook entry with every supported variant, size and state separately inspectable.
   2. The pending gap list contains no primitive or primitive variant, and each remaining exemption states its reason.
   3. Every added primitive story passes the both-themes and 390px check.
-**Plans**: TBD
+**Plans**: 3 plans
+- [ ] 274-01-PLAN.md — Display and data primitive stories, and the test that holds their states
+- [ ] 274-02-PLAN.md — Bare input, unavailable view, surface header and page shell stories
+- [ ] 274-03-PLAN.md — Missing variants and states in existing stories, then the phase gate
 **UI hint**: yes
 
 ### Phase 275: Pattern and Area Stories
