@@ -35,6 +35,10 @@
 # (2026-12-31). Uncalibrated estimate in all three files, not a measured CI-lane
 # result. Replace through normal successful CI timing ingestion; existing weights
 # unchanged.
+# Admission exception: operator_surface/static_preview_controls_test.exs (200ms)
+# renders components without a database, timed locally on Elixir 1.17.3 / OTP 27
+# (2026-12-31). Uncalibrated estimate in all three files, not a measured CI-lane
+# result.
 175 test/mix/tasks/threadline.evidence_show_test.exs
 95 test/mix/tasks/threadline.incident_test.exs
 38 test/mix/tasks/threadline/export_test.exs
@@ -178,6 +182,7 @@
 395 test/threadline/operator_surface/row_history_component_test.exs
 369 test/threadline/operator_surface/session_plug_test.exs
 724 test/threadline/operator_surface/skip_link_test.exs
+200 test/threadline/operator_surface/static_preview_controls_test.exs
 10174 test/threadline/operator_surface/storybook_boundary_test.exs
 450 test/threadline/operator_surface/stress_fixtures_test.exs
 1011 test/threadline/operator_surface/stress_ledger_test.exs

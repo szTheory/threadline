@@ -17,7 +17,7 @@ judgment, not repeated mechanical corrections.
 - [ ] **The UI explains itself.** Labels and structure carry the meaning; at most one front-loaded sentence of explanation per region.
 - [ ] **The primary action names its effect.** If pressing it starts the cleanup, it says “Start the cleanup”, not “Review and confirm”.
 - [ ] **Do not ask for a step the UI can do itself.** Estimate when the screen opens; do not put an “Estimate” button in front of the result the screen exists to show.
-- [ ] **No control that cannot act.** Remove disabled, dead, or decorative actions from static previews and from states where they cannot work. No “Back to …” that assumes the operator’s origin.
+- [ ] **No control that cannot act.** The product has no dead or decorative control, and no “Back to …” that assumes the operator’s origin. For controls in a static preview, follow [the preview control rule](../../DESIGN-SYSTEM.md#screen-states-and-storybook-conventions).
 - [ ] **One scenario per flow.** Subject, counts, and rows stay identical across the flow’s screens. A new row appears where it really appears — a queued cleanup above the existing history, not below it.
 - [ ] **Failure arithmetic reconciles.** After a failed run, keep the rows it did delete and add the retry’s work; do not restate the original total as if nothing happened.
 - [ ] **Every state has a real cause.** Name the situation that produces it. If the honest answer is “a 500”, it is not a screen — fold it into the generic failure state.
@@ -32,7 +32,7 @@ judgment, not repeated mechanical corrections.
 
 ## States and layout
 
-- [ ] **One screen owns its states.** One Storybook page, state button group at the top, each pill jumping to a section on the same page. No separate story per state of the same screen.
+- [ ] **Screen states follow one rule.** Lay out the states of a screen, section, or pattern as [the screen states section](../../DESIGN-SYSTEM.md#screen-states-and-storybook-conventions) says.
 - [ ] **Page-level states are page-level.** Not found, could not load, and unavailable use the shared `tl-page-state` block — no H1, no content card, no reference row. A missing record reads like a 404.
 - [ ] **Collapse distinctions that do not change the next action.** Several ways to be “not found” are one state, not four.
 - [ ] **Empty content region vs page-level state.** `tl-empty` (and `tl-empty--flush`) inside a content screen; `tl-page-state` when the page itself has nothing to show.

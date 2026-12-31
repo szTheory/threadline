@@ -39,6 +39,13 @@
 # (2026-12-31). Uncalibrated estimate in all three files, not a measured CI-lane
 # result. Replace through normal successful CI timing ingestion; existing weights
 # unchanged.
+# Admission exception: operator_surface/static_preview_controls_test.exs (200ms)
+# renders components without a database, timed locally on Elixir 1.17.3 / OTP 27
+# (2026-12-31). Uncalibrated estimate in all three files, not a measured CI-lane
+# result.
+# Admission exception: operator_ui_rules_doc_contract_test.exs (20ms) reads two
+# Markdown files (2026-12-31). Uncalibrated estimate; a repo_contract file, so
+# only this inventory lists it.
 195 test/mix/tasks/threadline.evidence_show_test.exs
 113 test/mix/tasks/threadline.incident_test.exs
 31 test/mix/tasks/threadline/export_test.exs
@@ -221,6 +228,7 @@
 238 test/threadline/operator_surface/row_history_component_test.exs
 31 test/threadline/operator_surface/session_plug_test.exs
 297 test/threadline/operator_surface/skip_link_test.exs
+200 test/threadline/operator_surface/static_preview_controls_test.exs
 20759 test/threadline/operator_surface/storybook_boundary_test.exs
 1042 test/threadline/operator_surface/stress_fixtures_test.exs
 470 test/threadline/operator_surface/stress_ledger_test.exs
@@ -237,6 +245,7 @@
 410 test/threadline/operator_surface/ui_stress_test.exs
 1097 test/threadline/operator_surface/ui_test.exs
 134 test/threadline/operator_surface_doc_contract_test.exs
+20 test/threadline/operator_ui_rules_doc_contract_test.exs
 128 test/threadline/option_allowlist_test.exs
 13304 test/threadline/optional_deps_contract_test.exs
 253 test/threadline/page_test.exs

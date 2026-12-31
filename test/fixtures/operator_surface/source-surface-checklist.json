@@ -419,6 +419,19 @@
     {
       "anchors": [
         {
+          "anchor": "phx-click={unless @static_preview, do: \"retry\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/evidence_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.evidence-live.d305685d51",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "href={action.path} inert={@static_preview}>{action.label}</UI.Actions.link>",
           "kind": "control",
           "occurrence": 1,
@@ -453,19 +466,6 @@
       ],
       "exclusion": "",
       "id": "control.evidence.patch.68ccdeb6b5",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click=\"retry\"",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/evidence_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.evidence.phx-click.retry",
       "kind": "control"
     },
     {

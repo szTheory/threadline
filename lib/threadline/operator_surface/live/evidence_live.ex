@@ -208,17 +208,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         />
         <h1 class="tl-page-state__title">Results unavailable</h1>
         <p class="tl-page-state__body">
-          <%= if @static_preview do %>
-            Threadline couldn’t load the saved results.
-          <% else %>
-            Threadline couldn’t load the saved results. Try again.
-          <% end %>
+          Threadline couldn’t load the saved results. Try again.
         </p>
-        <div :if={!@static_preview} class="tl-page-state__actions">
+        <div class="tl-page-state__actions">
           <button
             type="button"
             class="tl-button tl-button--compact tl-button--secondary"
-            phx-click="retry"
+            phx-click={unless @static_preview, do: "retry"}
           >
             Retry
           </button>

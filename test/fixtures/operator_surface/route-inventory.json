@@ -170,6 +170,11 @@
       "label": "evidence-live data-tl-copy={@row.subject_ref_json}"
     },
     {
+      "id": "control.evidence-live.d305685d51",
+      "kind": "control",
+      "label": "evidence-live phx-click={unless @static_preview, do: \"retry\"}"
+    },
+    {
       "id": "control.evidence-live.df8f07d057",
       "kind": "control",
       "label": "evidence-live href={action.path} inert={@static_preview}>{action.label}</UI.Acti"
@@ -183,11 +188,6 @@
       "id": "control.evidence.patch.68ccdeb6b5",
       "kind": "control",
       "label": "evidence patch={subject_path(@base_path, group.title)}"
-    },
-    {
-      "id": "control.evidence.phx-click.retry",
-      "kind": "control",
-      "label": "evidence phx-click=\"retry\""
     },
     {
       "id": "control.export-status.navigate.81c4385aef",
