@@ -105,13 +105,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """)
     end
 
-    defp put_config(config) do
+    # The steps of the walk that `CoverageFixMessages` shares: one way to build a
+    # setup, write to its tables, run a migration and judge what changed.
+
+    @doc "Sets `:trigger_capture` to the setup's table entries."
+    def put_config(config) do
       if config == %{},
         do: Application.delete_env(:threadline, :trigger_capture),
         else: Application.put_env(:threadline, :trigger_capture, tables: config)
     end
 
-    defp build!(setup, environment) do
+    @doc """
+    Builds the setup in this database. `:elsewhere` leaves out what was done by
+    hand in one database only.
+    """
+    def build!(setup, environment) do
       reset!()
 
       # One commit for the whole setup: committing each statement is what takes
@@ -525,9 +533,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       migrate(file)
     end
 
-    # A migration is run again here when a branch is replayed, and elsewhere, so
-    # its module is forgotten afterwards.
-    defp migrate(file) do
+    @doc """
+    Runs a migration and returns `:ok` or `{:error, message}`. It is run again
+    when a branch is replayed, and elsewhere, so its module is forgotten.
+    """
+    def migrate(file) do
       {:ok, _log} = Harness.migrate_up(file)
       :ok
     rescue
@@ -558,7 +568,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       file
     end
 
-    defp paste!(file, %{value: code, follow_up: follow_up}) do
+    @doc "Puts `code` at the start or the end of the migration's `def up`, as `follow_up` says."
+    def paste!(file, %{value: code, follow_up: follow_up}) do
       {anchor, replacement} =
         if follow_up =~ "start of",
           do: {"def up do\n", "def up do\n" <> code <> "\n"},
@@ -629,10 +640,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     # -- Writing to every table ----------------------------------------------
 
-    # What one insert, one update and one delete leave in the audit trail, for
-    # every table rows can be written to. Each table is written to and rolled
-    # back, so nothing stays.
-    defp probe do
+    @doc """
+    What one insert, one update and one delete leave in the audit trail, for
+    every table rows can be written to. Each table is written to and rolled
+    back, so nothing stays.
+    """
+    def probe do
       %{rows: [[counts]]} = query!("SELECT fix_matrix.probe(#{schema_array()})")
 
       counts
@@ -693,7 +706,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp schema_array, do: "ARRAY['#{Enum.join(@schemas, "','")}']"
 
-    defp broken(setup, before, counts, at) do
+    @doc "Every table of `counts` that breaks the bar against `before`, as sentences."
+    def broken(setup, before, counts, at) do
       for {table, was} <- before,
           now = Map.get(counts, table),
           now != nil,
