@@ -13,7 +13,7 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
 
   alias PhoenixStorybook.Rendering.{ComponentRenderer, RenderingContext}
   alias PhoenixStorybook.Stories.VariationGroup
-  alias Threadline.OperatorSurface.UI
+  alias Threadline.OperatorSurface.{UI, Unsupported}
 
   @surface Path.expand("../../../../lib/threadline/operator_surface", __DIR__)
   @copy_button ~r/<button\b[^>]*\sdata-tl-copy=/
@@ -186,6 +186,81 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
     end
   end
 
+  describe "UI.Form.input" do
+    test "every input type, and a plain text input, has a variation" do
+      shown = values(variations("components/forms/input_control"), :type)
+
+      assert input_types() -- shown == [], "input types with no variation"
+      assert Enum.any?(shown, &(&1 in [nil, "text"])), "no plain text input"
+    end
+
+    test "a checkbox is shown checked and unchecked" do
+      checked =
+        for %{attributes: %{type: "checkbox"} = attributes} = variation <-
+              variations("components/forms/input_control") do
+          markup("components/forms/input_control", variation) =~ ~r/<input\b[^>]*\schecked[\s>\/]/ and
+            attributes.value == true
+        end
+
+      assert true in checked, "no checked checkbox"
+      assert false in checked, "no unchecked checkbox"
+    end
+
+    test "a disabled and an invalid control are shown" do
+      path = "components/forms/input_control"
+      shown = variations(path)
+
+      disabled = Enum.find(shown, & &1.attributes[:disabled])
+      assert disabled && markup(path, disabled) =~ ~r/<input\b[^>]*\sdisabled[\s>\/]/
+
+      invalid = Enum.find(shown, &(&1.attributes[:"aria-invalid"] == "true"))
+      assert invalid && markup(path, invalid) =~ ~s(aria-invalid="true")
+    end
+
+    test "every control has an accessible name, since it draws no label" do
+      path = "components/forms/input_control"
+      shown = variations(path)
+      assert shown != []
+
+      for variation <- shown do
+        name = variation.attributes[:"aria-label"]
+        assert is_binary(name) and name != "", "#{variation.id} has no accessible name"
+        assert markup(path, variation) =~ ~s(aria-label="#{name}")
+      end
+    end
+  end
+
+  describe "Components.UnsupportedView" do
+    test "every unavailable descriptor has a variation" do
+      shown = values(variations("components/page/unsupported_view"), :descriptor)
+
+      missing = Enum.reject(descriptor_keys(), &(Unsupported.descriptor(&1) in shown))
+      assert missing == [], "descriptors with no variation"
+    end
+
+    test "export access is shown with and without the current filters in the command" do
+      kinds =
+        for %{attributes: %{descriptor: %{title: "Export access needed"} = descriptor}} <-
+              variations("components/page/unsupported_view"),
+            do: descriptor.fallback_kind
+
+      assert :generic in kinds, "none with the plain command"
+      assert :exact in kinds, "none with the filters in the command"
+    end
+
+    test "the plain default is shown with no command" do
+      path = "components/page/unsupported_view"
+
+      plain =
+        Enum.find(variations(path), fn %{attributes: attributes} ->
+          is_nil(attributes[:descriptor]) and is_nil(attributes[:fallback_value])
+        end)
+
+      assert plain, "no plain default"
+      refute markup(path, plain) =~ "tl-page-state__fallback"
+    end
+  end
+
   # Every `paths/1` clause but the catch-all names its icon literally.
   defp icon_names do
     source = File.read!(Path.join(@surface, "components/icon.ex"))
@@ -206,6 +281,33 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
            "a data_state/1 clause names its reason in a way this test does not read"
 
     Enum.map(reasons, &String.to_atom/1)
+  end
+
+  # Every `input/1` clause but the catch-all names its type literally.
+  defp input_types do
+    source = File.read!(Path.join(@surface, "ui/form.ex"))
+    types = scan(source, ~r/def input\(%\{type: "([\w-]+)"\}/)
+
+    assert length(types) == length(Regex.scan(~r/def input\(/, source)) - 1,
+           "an input/1 clause in form.ex names its type in a way this test does not read"
+
+    types
+  end
+
+  # The keys of the `@descriptors` map.
+  defp descriptor_keys do
+    source = File.read!(Path.join(@surface, "unsupported.ex"))
+
+    {_ast, keys} =
+      source
+      |> Code.string_to_quoted!()
+      |> Macro.prewalk([], fn
+        {:@, _, [{:descriptors, _, [{:%{}, _, pairs}]}]} = node, _ -> {node, Keyword.keys(pairs)}
+        node, keys -> {node, keys}
+      end)
+
+    assert keys != [], "unsupported.ex holds no @descriptors map this test can read"
+    keys
   end
 
   # The classes `Presentation.value_token/1` and `change_value_token/2` give.
