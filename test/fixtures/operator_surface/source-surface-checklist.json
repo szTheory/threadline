@@ -4053,6 +4053,19 @@
     {
       "anchors": [
         {
+          "anchor": "test(\"an inert link in a screen preview looks enabled and goes nowhere\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook.b7a36b6552",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "test(\"starts at the Timeline landing, applies a query, and opens its transaction\"",
           "kind": "state",
           "occurrence": 1,

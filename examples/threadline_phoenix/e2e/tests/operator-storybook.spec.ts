@@ -5699,3 +5699,30 @@ for (const story of representativeStories) {
     }
   });
 });
+
+// A preview control is disabled only when the mounted one is. An inert link in
+// a screen preview loses its destination and must not take on a disabled look.
+test("an inert link in a screen preview looks enabled and goes nowhere", async ({ page }) => {
+  await page.goto("/dev/storybook/screens/exports/preparing_and_failed");
+  const link = page
+    .locator("[data-threadline-screen-preview] a.tl-button--primary", { hasText: "Download export" })
+    .first();
+
+  await expect(link).toHaveAttribute("data-threadline-preview-link", "");
+  await expect(link).not.toHaveAttribute("href");
+  await expect(link).not.toHaveAttribute("aria-disabled");
+
+  // White text on anything but the accent fill cannot be read.
+  await expect
+    .poll(() =>
+      link.evaluate((element) => {
+        const accent = document.createElement("span");
+        accent.style.background = "var(--tl-color-accent)";
+        element.parentElement!.append(accent);
+        const filled = getComputedStyle(element).backgroundColor === getComputedStyle(accent).backgroundColor;
+        accent.remove();
+        return filled;
+      }),
+    )
+    .toBe(true);
+});

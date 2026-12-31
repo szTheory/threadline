@@ -1490,6 +1490,11 @@
       "label": "test(`Phase260 focused component ${story.name} (${story.routeKey})`"
     },
     {
+      "id": "state.operator-storybook.b7a36b6552",
+      "kind": "state",
+      "label": "an inert link in a screen preview looks enabled and goes nowhere"
+    },
+    {
       "id": "state.operator-timeline-investigation-flow.06613bac43",
       "kind": "state",
       "label": "starts at the Timeline landing, applies a query, and opens its transaction"

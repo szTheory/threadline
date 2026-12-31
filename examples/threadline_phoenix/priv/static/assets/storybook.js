@@ -28,6 +28,8 @@ if (sidebar) {
 const screenPreview = "[data-threadline-screen-preview]";
 
 // Static links can show hover without offering a destination or a tab stop.
+// They are not marked disabled: a preview control looks disabled only when the
+// mounted one is.
 function preparePreviewLink(link) {
   if (!link.matches("a[inert]") || !link.closest(screenPreview)) return;
 
@@ -35,7 +37,6 @@ function preparePreviewLink(link) {
     link.removeAttribute(attribute);
   }
   link.setAttribute("role", "link");
-  link.setAttribute("aria-disabled", "true");
   link.setAttribute("data-threadline-preview-link", "");
   link.removeAttribute("inert");
 }
