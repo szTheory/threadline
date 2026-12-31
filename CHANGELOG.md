@@ -116,6 +116,8 @@ coverage data. No public function signature, tuple shape or config key changed.
   `evidence`. Update tests that match the old text.
 - A result your app records as `covered` or `uncovered` now reads Covered or
   Not covered, not Captured or Needs capture.
+- The reference that titles a saved result is 24px, from the new
+  `--tl-font-size-subtitle` token, instead of 28px.
 - The Coverage page, its header result and Timeline use one set of words:
   Covered, Needs a fix, Not covered, Expected gap, Ready, Not ready and
   Couldn't check. "Needs capture" and "Ready for tracked tables" are gone from
