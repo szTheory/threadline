@@ -34,6 +34,26 @@ defmodule ThreadlinePhoenixWeb.StorybookRouteTest do
            "Storybook router fallback stubs hide dependency mistakes; dev_routes must fail loudly"
   end
 
+  # Retired story URLs are redirected ahead of `live_storybook`, so one left
+  # behind would hide a story that has since been written at the same path.
+  test "no redirect takes the path of a story" do
+    files = Path.wildcard("storybook/**/*.story.exs")
+    assert files != []
+
+    taken =
+      for file <- files,
+          story =
+            file |> Path.relative_to("storybook") |> String.replace_suffix(".story.exs", ""),
+          path = "/dev/storybook/" <> story,
+          match?(
+            %{plug: ThreadlinePhoenixWeb.PageController},
+            Phoenix.Router.route_info(@router, "GET", path, "localhost")
+          ),
+          do: path
+
+    assert Enum.sort(taken) == []
+  end
+
   test "Storybook remains outside the authenticated /audit operator route family" do
     routes = Phoenix.Router.routes(@router)
 
