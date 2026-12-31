@@ -253,6 +253,7 @@ Run in the main checkout against Postgres 16 in compose project `threadline-272`
 - `mix verify.example`: 202 tests, 0 failures.
 - `mix verify.example_browser operator-coverage-readiness.spec.ts`: 24 passed. No baseline changed.
 - PostgreSQL 15 and 18.6, the CI `min` and `latest` lanes, in throwaway containers: the health, fix-loop and both matrix files, 722 tests, run before the module split. 18.6 had no failure. 15 had one, a temp-directory clash between the two runs side by side, and that file then passed alone (45 tests).
+- After those runs, a last change reads only a return-only function body as hiding nothing. On that code: 779 tests touching coverage or SQL functions (the matrix files left out, since they use only generated functions), 0 failures, and Dialyzer again.
 
 ---
 
