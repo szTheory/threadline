@@ -54,9 +54,16 @@ async function capture(page: Page, testInfo: TestInfo, name: string) {
   }
 }
 
+// The server-rendered page is visible before the LiveView joins. A click made
+// in that window is lost, or reloads the page it was made on.
+async function joined(page: Page) {
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+}
+
 async function gotoTicketRepliesTimeline(page: Page) {
   await page.goto(`/audit/timeline?table=${encodeURIComponent(rowTable)}`);
   await expect(page.locator("#filter-table")).toHaveValue(rowTable);
+  await joined(page);
 }
 
 function screenshotViewport(testInfo: TestInfo) {
@@ -113,6 +120,7 @@ test.describe("operator surface screenshots", () => {
       .filter({ hasText: rowTable })
       .first();
     await expect(ticketReplyChange).toBeVisible();
+    await joined(page);
     await capture(page, testInfo, "transaction");
 
     await ticketReplyChange.getByTestId("row-history-link").first().click();
@@ -132,6 +140,7 @@ test.describe("operator surface screenshots", () => {
     await capture(page, testInfo, "admin-delete-ticket-replies-timeline");
 
     await page.goto(`/audit/actors/user/${leavingAgentId}`);
+    await joined(page);
     await page.getByRole("button", { name: "30d" }).click();
     // The `<:heading>Actor: {type} / {id}</:heading>` literal this assertion
     // originally targeted was removed by commit 3022e2e0 ("feat(186-01): align

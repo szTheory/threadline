@@ -237,6 +237,8 @@ async function openOperatorNav(page: Page) {
   const toggle = shell.locator(".tl-shell-nav__toggle");
   const panel = shell.locator(".tl-shell-nav__panel");
 
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+
   if ((await toggle.isVisible()) && !(await panel.isVisible())) {
     await toggle.focus();
     await expectFocused(toggle);
@@ -1370,6 +1372,7 @@ test.describe("operator accessibility baseline", () => {
     page,
   }, testInfo) => {
     await page.goto("/audit");
+    await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
     await page.locator(".tl-timeline-record-lookup summary").click();
     const landingSnapshot = await expectAriaSnapshotContains(
       page.locator("#tl-main"),

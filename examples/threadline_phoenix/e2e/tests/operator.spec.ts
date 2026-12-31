@@ -13,9 +13,16 @@ async function login(page: Page, email: string) {
   await expect(page).toHaveURL("/", { timeout: 30_000 });
 }
 
+// The server-rendered page is visible before the LiveView joins. A click made
+// in that window is lost, or reloads the page it was made on.
+async function joined(page: Page) {
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+}
+
 async function gotoTicketRepliesTimeline(page: Page) {
   await page.goto(`/audit/timeline?table=${encodeURIComponent(rowTable)}`);
   await expect(page.locator("#filter-table")).toHaveValue(rowTable);
+  await joined(page);
 }
 
 async function openFirstTicketReplyTransaction(page: Page) {
@@ -31,6 +38,8 @@ async function openFirstTicketReplyTransaction(page: Page) {
 
   await transactionLink.click();
   await expect(page).toHaveURL(/\/audit\/transactions\/[^/]+$/);
+  await expect(page.getByTestId("transaction-change-row").first()).toBeVisible();
+  await joined(page);
 
   return transactionHref!;
 }
