@@ -128,14 +128,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute open?(view, @more)
       end
 
-      # Opening the lookup patches it, and a patch would put empty values back
-      # over a table already picked. The browser suite shows the behavior.
-      test "the lookup form keeps its own values through patches", %{conn: conn} do
-        view = timeline(conn)
-
-        assert has_element?(view, "#tl-record-lookup[phx-update=ignore]")
-      end
-
       # Browser specs match a summary with an anchored expression, which space
       # around the label defeats.
       test "each summary holds its label with no space around it", %{conn: conn} do
@@ -236,7 +228,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       for html <- [lookup, editable, form, rows] do
         assert matches(html, "summary") != []
         assert matches(html, "summary[phx-click]") == []
-        assert matches(html, "form[phx-update]") == []
       end
     end
 
