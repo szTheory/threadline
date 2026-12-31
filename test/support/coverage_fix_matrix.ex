@@ -163,7 +163,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp follow(setup, tmp, run, {action, index}, {violations, seen}) do
       if index > 0, do: restore(setup, run)
 
-      next = step(setup, tmp, run, action)
+      next = step(tmp, run, action)
       state = state(next)
 
       if not next.stopped? and MapSet.member?(seen, state),
@@ -252,7 +252,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       if sentence =~ ~r/fix_matrix/, do: sentence, else: {table, sentence}
     end
 
-    defp step(setup, tmp, run, %{id: {table, kind, payload}, row: row}) do
+    defp step(tmp, run, %{id: {table, kind, payload}, row: row}) do
       run = %{run | depth: run.depth + 1}
 
       case perform(kind, payload, row, run, tmp) do
