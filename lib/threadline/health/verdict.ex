@@ -7,7 +7,8 @@ defmodule Threadline.Health.Verdict do
 
   alias Threadline.Capture.{Naming, TriggerCaptureConfig}
   alias Threadline.Health
-  alias Threadline.Health.{CaptureSetup, ExpectedGaps, Finding, TriggerCatalog, TriggerFindings}
+  alias Threadline.Health.{CaptureSetup, ExpectedGaps, Finding, KeyDriftFindings}
+  alias Threadline.Health.{TriggerCatalog, TriggerFindings}
 
   defstruct schema: nil, status: :empty, tables: [], coverage: [], findings: []
 
@@ -265,7 +266,7 @@ defmodule Threadline.Health.Verdict do
     repo
     |> TriggerCatalog.table_facts(schema)
     |> Map.new(fn {table, fact} ->
-      columns = TriggerFindings.override_columns(config, "#{schema}.#{table}")
+      columns = KeyDriftFindings.override_columns(config, "#{schema}.#{table}")
       identifiable? = identifiable?(repo, fact, columns)
 
       {table,
@@ -291,7 +292,7 @@ defmodule Threadline.Health.Verdict do
   defp override_index(repo, schema, table, %{oid: oid}, columns) do
     live = TriggerCatalog.columns(repo, oid)
 
-    case TriggerFindings.override_index(repo, schema, table, oid, columns, live) do
+    case KeyDriftFindings.override_index(repo, schema, table, oid, columns, live) do
       {:ok, statements} -> {:ok, columns, statements}
       {:error, reason} -> {:error, reason}
     end

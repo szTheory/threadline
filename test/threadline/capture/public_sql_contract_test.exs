@@ -18,7 +18,6 @@ defmodule Threadline.Capture.PublicSQLContractTest do
   @trigger_name_call_sites %{
     "lib/threadline/capture/trigger_sql.ex" => 1,
     "lib/threadline/capture/primary_key_sql.ex" => 1,
-    "lib/threadline/health/trigger_findings.ex" => 1,
     "lib/threadline/health/capture_setup.ex" => 1
   }
 

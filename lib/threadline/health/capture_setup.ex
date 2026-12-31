@@ -233,15 +233,19 @@ defmodule Threadline.Health.CaptureSetup do
       if(plain == [], do: [], else: [{:unmasked, table, Enum.sort(plain)}])
   end
 
-  defp own_function?(setup, {schema, name} = _table, trigger) do
-    function_of(trigger) ==
-      {setup.storage_schema, Naming.function_name(%{schema: schema, table: name})}
+  defp own_function?(setup, table, trigger) do
+    function_of(trigger) == written_function(setup, table)
   rescue
     ArgumentError -> false
   end
 
-  defp used_elsewhere?(setup, tables, {schema, name} = table) do
-    function = {setup.storage_schema, Naming.function_name(%{schema: schema, table: name})}
+  # The function `gen.triggers` would write for a table. A name it can derive
+  # none from raises.
+  defp written_function(setup, {schema, name}),
+    do: {setup.storage_schema, Naming.function_name(%{schema: schema, table: name})}
+
+  defp used_elsewhere?(setup, tables, table) do
+    function = written_function(setup, table)
 
     Enum.any?(setup.declared, fn {other, triggers} ->
       other != table and other not in tables and
@@ -286,10 +290,16 @@ defmodule Threadline.Health.CaptureSetup do
 
   defp canonical?(trigger), do: canonical?(trigger, key(trigger))
 
-  defp canonical?(trigger, {schema, table}) do
-    trigger.trigger == Naming.trigger_name(%{schema: schema, table: table})
+  defp canonical?(trigger, {schema, table}),
+    do: trigger.trigger == canonical_name(schema, table)
+
+  @doc false
+  # The name `gen.triggers` gives this table's trigger, or nil if it has none.
+  @spec canonical_name(String.t(), String.t()) :: String.t() | nil
+  def canonical_name(schema, table) do
+    Naming.trigger_name(%{schema: schema, table: table})
   rescue
-    ArgumentError -> false
+    ArgumentError -> nil
   end
 
   defp default?(setup, trigger),

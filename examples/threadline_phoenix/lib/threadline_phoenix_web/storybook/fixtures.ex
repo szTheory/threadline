@@ -2,7 +2,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   @moduledoc false
 
   alias Threadline.Capture.Naming
-  alias Threadline.Health.TriggerFindings
+  alias Threadline.Health.{KeyDriftFindings, TriggerFindings}
   alias Threadline.Health.Verdict
   alias Threadline.OperatorSurface.StressFixtures
   alias Threadline.OperatorSurface.Coverage.Snapshot
@@ -331,7 +331,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
   def coverage_screen(:with_warning) do
     warning =
-      TriggerFindings.legacy_warning(
+      KeyDriftFindings.legacy_warning(
         trigger_row("organizations"),
         MapSet.new(["id"]),
         MapSet.new(["id"])
@@ -411,7 +411,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
   def coverage_screen(:key_changed) do
     finding =
-      TriggerFindings.pk_drift(
+      KeyDriftFindings.pk_drift(
         trigger_row("org_memberships"),
         MapSet.new(["id"]),
         MapSet.new(["agent_id", "organization_id"]),
