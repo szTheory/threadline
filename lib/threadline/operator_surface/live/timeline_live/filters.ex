@@ -5,8 +5,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     use Phoenix.Component
 
     alias Phoenix.LiveView.JS
-    alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
     alias Threadline.OperatorSurface.{DisclosureEvents, Script, UI}
+    alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
     alias Threadline.Semantics.ActorRef
 
     attr(:form_error, :any, required: true)
