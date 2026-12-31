@@ -200,7 +200,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       },
       "timeline.filters" => %{
         elements: 143,
-        sha256: "a0683bcc6d6952157a6c0ab918496e6e8d638c4c34127eabd045bb43457287f9"
+        sha256: "ea5e04b2adb3a5d5f5f8f28fce6e6a9f65b874d553831cf68e85e762af7fa308"
       },
       "timeline.record_lookup" => %{
         elements: 14,

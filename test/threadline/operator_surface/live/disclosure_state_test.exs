@@ -228,6 +228,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       for html <- [lookup, editable, form, rows] do
         assert matches(html, "summary") != []
         assert matches(html, "summary[phx-click]") == []
+        assert matches(html, "details[data-tl-toggle]") == []
       end
     end
 
@@ -244,11 +245,33 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       view
     end
 
-    defp toggle(view, selector), do: view |> element("#{selector} > summary") |> render_click()
+    # A summary only asks its <details> to send the toggle, and LiveViewTest can't
+    # follow that step. Check the two are wired together, then send what the
+    # element holds.
+    defp toggle(view, selector, text \\ nil) do
+      details = attributes(view, selector, text)
+      summary = attributes(view, "#{selector} > summary", text)
+
+      assert [["exec", %{"attr" => "data-tl-toggle", "to" => to}]] =
+               Jason.decode!(summary["phx-click"])
+
+      assert to == "#" <> details["id"]
+
+      assert [["push", %{"event" => event, "value" => value}]] =
+               Jason.decode!(details["data-tl-toggle"])
+
+      render_click(view, event, value)
+    end
+
+    defp attributes(view, selector, text) do
+      html = view |> element(selector, text) |> render()
+      [attributes | _] = html |> LazyHTML.from_fragment() |> LazyHTML.attributes()
+      Map.new(attributes)
+    end
 
     defp open?(view, selector), do: has_element?(view, "#{selector}[open]")
 
-    defp toggle_row(view), do: view |> element("#{@row} > summary", @table) |> render_click()
+    defp toggle_row(view), do: toggle(view, @row, @table)
 
     defp row_open?(view), do: has_element?(view, "#{@row}[open]", @table)
 

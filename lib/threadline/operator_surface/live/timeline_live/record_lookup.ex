@@ -3,7 +3,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     @moduledoc false
     use Phoenix.Component
 
-    alias Threadline.OperatorSurface.UI
+    alias Threadline.OperatorSurface.{DisclosureEvents, UI}
 
     @doc false
     attr(:id, :string, default: "tl-record-lookup")
@@ -32,13 +32,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <details
         :if={@tables != []}
+        id={if @held?, do: "#{@id}-panel"}
         class="tl-filter-disclosure tl-timeline-record-lookup"
         open={@open}
+        data-tl-toggle={if @held?, do: DisclosureEvents.toggle("toggle-disclosure", %{name: "lookup"})}
       >
         <summary
           class="tl-filter-disclosure__summary"
-          phx-click={if @held?, do: "toggle-disclosure"}
-          phx-value-name={if @held?, do: "lookup"}
+          phx-click={if @held?, do: DisclosureEvents.ask("#{@id}-panel")}
         >Look up a record</summary>
         <.lookup_form
           id={@id}

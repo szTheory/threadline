@@ -6,7 +6,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Phoenix.LiveView.JS
     alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
-    alias Threadline.OperatorSurface.{Script, UI}
+    alias Threadline.OperatorSurface.{DisclosureEvents, Script, UI}
     alias Threadline.Semantics.ActorRef
 
     attr(:form_error, :any, required: true)
@@ -248,13 +248,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           </div>
           <div class="tl-toolbar__actions tl-filter-actions">
             <details
+              id={unless @static_preview, do: "#{@form_id}-more"}
               class="tl-filter-disclosure tl-timeline-more-filters"
               open={@open?}
+              data-tl-toggle={unless @static_preview, do: DisclosureEvents.toggle("toggle-disclosure", %{name: "more-filters"})}
             >
               <summary
                 class="tl-filter-disclosure__summary"
-                phx-click={unless @static_preview, do: "toggle-disclosure"}
-                phx-value-name={unless @static_preview, do: "more-filters"}
+                phx-click={unless @static_preview, do: DisclosureEvents.ask("#{@form_id}-more")}
               >More filters</summary>
               <.advanced_filters filters_raw={@filters_raw} field_prefix={@field_prefix} />
             </details>

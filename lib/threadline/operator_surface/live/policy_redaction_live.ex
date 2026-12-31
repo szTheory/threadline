@@ -12,6 +12,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Threadline.Capture.TriggerCaptureConfig
     alias Threadline.Health.CoverageSchemas
+    alias Threadline.OperatorSurface.DisclosureEvents
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
     alias Threadline.OperatorSurface.Unsupported
@@ -229,13 +230,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <div class="tl-policy__rows">
                 <%= for row <- section.rows do %>
                   <details
+                    id={unless @static_preview, do: row_id(row.table)}
                     open={@open_policy_details or row.table in @open_rows}
                     class={["tl-policy__row", row_modifier(row.status)]}
+                    data-tl-toggle={unless @static_preview, do: DisclosureEvents.toggle("toggle-policy-row", %{table: row.table})}
                   >
                     <summary
                       class="tl-policy__summary"
-                      phx-click={unless @static_preview, do: "toggle-policy-row"}
-                      phx-value-table={unless @static_preview, do: row.table}
+                      phx-click={unless @static_preview, do: DisclosureEvents.ask(row_id(row.table))}
                     >
                       <div class="tl-policy__row-main">
                         <span class="tl-policy__table"><%= row.table %></span>
@@ -599,6 +601,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp status_variant(:config_matches_deployed), do: "success"
     defp status_variant(_status), do: "warning"
+
+    # A table name can hold characters a selector can't.
+    defp row_id(table), do: "tl-policy-row-" <> Base.encode16(table, case: :lower)
 
     defp row_modifier(:drift_detected), do: "tl-policy__row--drift"
     defp row_modifier(:could_not_introspect), do: "tl-policy__row--introspect"

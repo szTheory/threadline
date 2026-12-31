@@ -549,14 +549,14 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click={unless @static_preview, do: \"toggle-disclosure\"}",
+          "anchor": "phx-click={unless @static_preview, do: DisclosureEvents.ask(\"#{@form_id}-more\")}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.filters.8bc0b3af22",
+      "id": "control.filters.e7af6c69f9",
       "kind": "control"
     },
     {
@@ -1250,14 +1250,14 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click={unless @static_preview, do: \"toggle-policy-row\"}",
+          "anchor": "phx-click={unless @static_preview, do: DisclosureEvents.ask(row_id(row.table))}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/policy_redaction_live.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.policy-redaction-live.1d61297bf9",
+      "id": "control.policy-redaction-live.b7451f244f",
       "kind": "control"
     },
     {
@@ -1328,14 +1328,14 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click={if @held?, do: \"toggle-disclosure\"}",
+          "anchor": "phx-click={if @held?, do: DisclosureEvents.ask(\"#{@id}-panel\")}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/record_lookup.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.record-lookup.6e6eb695cd",
+      "id": "control.record-lookup.7abad44d53",
       "kind": "control"
     },
     {

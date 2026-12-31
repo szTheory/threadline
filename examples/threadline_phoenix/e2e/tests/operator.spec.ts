@@ -180,8 +180,7 @@ test.describe("operator surface (demo fiction)", () => {
     const recordId = form.locator('[name="record_lookup[record_id]"]');
     await recordId.fill("4521");
 
-    await expect(summary).not.toHaveClass(/phx-click-loading/);
-    await expect(form).not.toHaveClass(/phx-change-loading/);
+    await expect(page.locator(".phx-click-loading")).toHaveCount(0);
     await expect(table).toHaveValue(rowTable);
     await expect(actorKind).toHaveValue("user");
 
@@ -195,6 +194,33 @@ test.describe("operator surface (demo fiction)", () => {
     await recordId.fill("4521");
     await submit.click();
     await expect.poll(() => new URL(page.url()).pathname).toBe(`/audit/rows/${rowTable}/4521`);
+  });
+
+  // LiveView drops a click on an element still awaiting its reply, while the
+  // browser toggles the disclosure anyway. The reply then undid the second press.
+  test("a disclosure reopened before the reply arrives stays open", async ({ page }) => {
+    for (const [path, selector] of [
+      ["/audit/timeline", ".tl-timeline-record-lookup"],
+      ["/audit/timeline", ".tl-timeline-more-filters"],
+      ["/audit/policy/redaction", "details.tl-policy__row"],
+    ]) {
+      await page.goto(path);
+      await joined(page);
+      const disclosure = page.locator(selector).first();
+      const summary = disclosure.locator(":scope > summary");
+      const waiting = page.locator(".phx-click-loading");
+
+      await summary.click();
+      await expect(waiting).toHaveCount(0);
+      await expect(disclosure).toHaveAttribute("open", "");
+
+      await page.evaluate(() => (window as any).liveSocket.enableLatencySim(500));
+      await summary.click();
+      await summary.click();
+      await expect(waiting).toHaveCount(0);
+      await expect.soft(disclosure, selector).toHaveAttribute("open", "");
+      await page.evaluate(() => (window as any).liveSocket.disableLatencySim());
+    }
   });
 
   // One real coverage poll, 30 seconds after the view joins, patches every
