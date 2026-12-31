@@ -34,9 +34,15 @@
   **The 271-04 revert:** the old link also had a plain `href`, so the browser loaded the page as well and a Close click during that load did nothing. That change stays.
 
 - Some timestamp assertions stop matching on 2027-01-01 UTC
-  status: open
+  status: resolved
+  **Resolved:** `7476971d3` ("test: keep date assertions true after the year rolls over") made the assertions named below hold in either year.
   **What:** `Presentation.human_time/2` adds the year to dates outside the current year, so `May 26, 2:30 PM UTC` becomes `May 26, 2026, 2:30 PM UTC`. Assertions on the short form that pass no `now:` will fail: `presentation_test.exs` (the `value_token` timestamps), `live/evidence_live_test.exs` (`May 26, 12:05 PM UTC`) and `operator-storybook.spec.ts` (the Transaction summary story's captured time). Found by searching for month-day-time literals; there may be others. It is on `origin/main` too.
   **Why not fixed here:** found while ruling out a date cause for the item above, and outside that fix.
+
+- A filter chip style rule now matches nothing
+  status: open
+  **What:** `07a_find_primitives.css` styles `a.tl-filter-chip__remove[aria-disabled="true"]`. Only the static preview set that attribute, and 273-06 removed it.
+  **Why not fixed in 273-06:** removing the rule also means regenerating the style fixture, and it does no harm.
 
 - The redaction hint shows migration lines inline
   status: open

@@ -4,19 +4,19 @@ milestone: v1.58
 milestone_name: Full operator coverage
 current_phase: 273
 current_phase_name: Consistent Rules and a Test for Missing Stories
-current_plan: 6
+current_plan: 7
 status: executing
-stopped_at: Completed 273-05-PLAN.md
-last_updated: "2026-12-31T09:49:12.676Z"
+stopped_at: Completed 273-06-PLAN.md
+last_updated: "2026-12-31T12:45:37.054Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 273 plan 05 complete
-state_head: 85557039520ccfe179c6fda52ac8489de674ebeb
+last_activity_desc: Phase 273 plan 06 complete
+state_head: eaae89c77b7ac9f234ecd13330f3663bc012a7a6
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 16
-  completed_plans: 12
-  percent: 37
+  completed_plans: 13
+  percent: 38
 closeout_type: override_closeout
 ---
 
@@ -32,12 +32,12 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 273 of 277 (Consistent Rules and a Test for Missing Stories)
-Current Plan: 6
+Current Plan: 7
 Total Plans in Phase: 9
 Status: Executing Phase 273
-Last activity: 2026-12-31 — Completed 273-05 (the screens, stories and demo app say Results)
+Last activity: 2026-12-31 — Completed 273-06 (one preview-control rule; previews show their screens' controls)
 
-Progress: [████░░░░░░] 37%
+Progress: [████░░░░░░] 38%
 
 
 ## Performance Metrics
@@ -66,6 +66,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 273 P03 | 47min | 3 tasks | 16 files |
 | Phase 273 P04 | 55min | 2 tasks | 19 files |
 | Phase 273 P05 | 57min | 2 tasks | 22 files |
+| Phase 273 P06 | 69min | 2 tasks | 24 files |
 
 ## Accumulated Context
 
@@ -114,6 +115,8 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 273]: The redaction drift hint asks the same decision as the Coverage row and keeps its old text only where a plain rerun is what the row offers
 - [Phase 273]: A capture function assigning with =, writing INTO the row or changing an inserted value is read as edited by hand
 - [Phase 273]: A banned word in any story preview fails the render check, which also reads collapsed content and aria-label, title, placeholder and alt
+- [Phase 273]: 273-06: one preview rule - show the controls the mounted screen has, enabled-looking and inert. D-02 narrows a v1.57 maintainer correction and is open to being overturned.
+- [Phase 273]: 273-06: preview destinations a story passes on purpose, and the local export search, stay working; neither reaches a host.
 
 ### Pending Todos
 
@@ -162,9 +165,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-31T09:49:12.293Z
+Last session: 2026-12-31T12:45:36.685Z
 
-Stopped at: Completed 273-05-PLAN.md
+Stopped at: Completed 273-06-PLAN.md
 
 Resume file: None
 
