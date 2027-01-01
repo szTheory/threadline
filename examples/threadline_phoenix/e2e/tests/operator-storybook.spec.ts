@@ -4571,6 +4571,19 @@ const storyExpectations: Record<string, (preview: Locator) => Promise<void>> = {
   },
   "screens/exports/from_results_invalid_filters": showsAlert("Results filters couldn’t be applied."),
 
+  "screens/evidence/every_kind": async (preview) => {
+    await expect(preview.locator("article.tl-evidence__record")).toHaveCount(6);
+    await expect(preview.getByRole("link", { name: "Check coverage" })).toHaveCount(1);
+  },
+  "screens/evidence/failed_export": async (preview) => {
+    await expect(preview).toContainText("Failed export");
+    await expect(preview.getByRole("link", { name: "Open exports" })).toHaveCount(1);
+  },
+  "screens/evidence/unsupported_result": async (preview) => {
+    await expect(preview).toContainText("Unsupported");
+    await expect(preview).toContainText("Custom or unrecognized recorded metadata (values hidden).");
+  },
+
   "screens/retention/ordinary": cleanupHistory(showsText("Completed")),
   "screens/retention/empty": cleanupHistory(async (preview) => {
     await expect(preview.getByRole("heading", { name: "No cleanups recorded", exact: true })).toBeVisible();

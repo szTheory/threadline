@@ -1315,7 +1315,16 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
     %{
       screen: "evidence",
       kinds: [
-        normal: [:cleanup_completed, :still_running, :saved_results, :history, :failed_cleanup],
+        normal: [
+          :cleanup_completed,
+          :still_running,
+          :saved_results,
+          :history,
+          :failed_cleanup,
+          :every_kind,
+          :failed_export,
+          :unsupported_result
+        ],
         empty: [:none_yet],
         loading: {:cannot, "The results are read before the page is drawn."},
         error: [:could_not_load, :invalid_link],
@@ -1406,9 +1415,50 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
           words: ["walk-retention-north-america-warehouse-north-america-warehouse-"],
           from: {EvidenceLive, :saved_evidence},
           proof: {@evidence_test, "a long cleanup job reference is shown whole"}
+        },
+        %{
+          id: :every_kind,
+          story: "every_kind",
+          words: [
+            "Export delivery",
+            "Redaction rules",
+            "Retention policy",
+            "Audit cleanup",
+            "Support access",
+            "Audit coverage",
+            "Open exports",
+            "Check redaction",
+            "Open Audit cleanup",
+            "Check coverage",
+            "Inferred",
+            "Drift detected"
+          ],
+          from: {EvidenceLive, :evidence_results},
+          proof:
+            {@evidence_test, "the overview lists every kind of saved result with its next step"}
+        },
+        %{
+          id: :failed_export,
+          story: "failed_export",
+          words: ["Failed export", "Open exports"],
+          from: {EvidenceLive, :proof_label},
+          proof:
+            {@evidence_test,
+             "renders a failed export result as presentation-only failure context"}
+        },
+        %{
+          id: :unsupported_result,
+          story: "unsupported_result",
+          words: ["Unsupported", "Custom or unrecognized recorded metadata (values hidden)."],
+          from: {EvidenceLive, :saved_evidence},
+          proof:
+            {@evidence_test, "an unsupported result says so and hides custom recorded details"}
         }
       ],
-      counts: [{"history", 2, "article.tl-evidence__record"}]
+      counts: [
+        {"history", 2, "article.tl-evidence__record"},
+        {"every_kind", 6, "article.tl-evidence__record"}
+      ]
     },
     %{
       screen: "redaction",

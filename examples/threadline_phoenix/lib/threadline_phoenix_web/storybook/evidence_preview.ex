@@ -17,6 +17,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.EvidencePreview do
       current={EvidenceLive.nav_current(@fixture.request)}
       evidence_enabled={@fixture.evidence_enabled}
       policy_enabled
+      coverage_enabled={@fixture.coverage_enabled}
       exports_enabled={@fixture.exports_enabled}
       id_prefix={@id_prefix}
     >
@@ -28,6 +29,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.EvidencePreview do
         read_unavailable={@fixture.read_unavailable}
         form_error={@fixture.form_error}
         exports_enabled={@fixture.exports_enabled}
+        coverage_enabled={@fixture.coverage_enabled}
         static_preview={true}
       />
     </.operator_screen>

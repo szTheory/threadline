@@ -14,4 +14,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.EvidenceIndex do
   def entry("failed_cleanup"), do: [name: "Failed cleanup", index: 8]
   def entry("none_yet"), do: [name: "No results yet", index: 9]
   def entry("invalid_link"), do: [name: "Link not recognized", index: 10]
+  def entry("every_kind"), do: [name: "Every kind of result", index: 11]
+  def entry("failed_export"), do: [name: "Failed export", index: 12]
+  def entry("unsupported_result"), do: [name: "Unsupported result", index: 13]
 end

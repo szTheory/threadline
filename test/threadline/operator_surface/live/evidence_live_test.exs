@@ -346,9 +346,87 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Failed export")
         refute html =~ "Failed export evidence"
         assert html =~ "export_delivery"
+        assert has_element?(view, ".tl-evidence__group-footer a", "Open exports")
 
         refute html =~
                  ">Unsupported</span>\n                          <span>Failed export"
+      end
+
+      test "the overview lists every kind of saved result with its next step", %{conn: conn} do
+        Application.put_env(:threadline, :test_allow_evidence_coverage, true)
+        on_exit(fn -> Application.delete_env(:threadline, :test_allow_evidence_coverage) end)
+
+        records = [
+          {"export_delivery", %{"export_id" => "export-123"}, "completed"},
+          {"redaction_policy", %{"policy" => "default"}, "drift_detected"},
+          {"retention_policy", %{"policy" => "default"}, "completed"},
+          {"retention_run", %{"run_id" => "walk-retention-finished"}, "completed"},
+          {"support_scope_posture", %{"scope" => "support"}, "completed"},
+          {"trigger_coverage", %{"snapshot" => "public"}, "covered"}
+        ]
+
+        assert Enum.map(records, &elem(&1, 0)) |> Enum.sort() ==
+                 Enum.sort(Subject.supported_subjects())
+
+        for {subject, reference, status} <- records do
+          insert_evidence(subject: subject, subject_ref: reference, summary_status: status)
+        end
+
+        {:ok, view, _html} = live(conn, "/audit/evidence")
+
+        title = ".tl-evidence__group-title"
+        assert has_element?(view, title, "Export delivery")
+        assert has_element?(view, title, "Redaction rules")
+        assert has_element?(view, title, "Retention policy")
+        assert has_element?(view, title, "Audit cleanup")
+        assert has_element?(view, title, "Support access")
+        assert has_element?(view, title, "Audit coverage")
+
+        next_step = ".tl-evidence__group-footer a"
+        assert has_element?(view, next_step, "Open exports")
+        assert has_element?(view, next_step, "Check redaction")
+        assert has_element?(view, next_step, "Open Audit cleanup")
+        assert has_element?(view, next_step, "Check coverage")
+
+        chip = ".tl-evidence__record-status .tl-chip"
+        assert has_element?(view, chip, "Inferred")
+        assert has_element?(view, chip, "Drift detected")
+        assert has_element?(view, chip, "Covered")
+
+        # Six "See only" links, and a next step for four of the six kinds.
+        links = render(view) |> then(&Regex.scan(~r/<footer\b.*?<\/footer>/s, &1)) |> Enum.join()
+        assert length(Regex.scan(~r/<a\b/, links)) == 10
+      end
+
+      test "an unsupported result says so and hides custom recorded details", %{conn: conn} do
+        insert_evidence(
+          subject: "support_scope_posture",
+          subject_ref: %{"scope" => "support"},
+          provenance: %{
+            "writer" => "private-writer-canary",
+            "entrypoint" => "record_support_scope_posture"
+          },
+          detail: %{
+            "claim_assessment" => %{
+              "status" => "unsupported",
+              "reason" => "host_owned_authorization"
+            }
+          }
+        )
+
+        {:ok, view, html} = live(conn, "/audit/evidence?subject=support_scope_posture")
+
+        assert has_element?(view, ".tl-evidence__group-title", "Support access")
+        assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Unsupported")
+
+        assert has_element?(
+                 view,
+                 ".tl-evidence__record dd",
+                 "Custom or unrecognized recorded metadata (values hidden)."
+               )
+
+        refute html =~ "private-writer-canary"
+        refute has_element?(view, ".tl-evidence__group-footer a")
       end
 
       test "opens support navigation from the result group footer", %{conn: conn} do
