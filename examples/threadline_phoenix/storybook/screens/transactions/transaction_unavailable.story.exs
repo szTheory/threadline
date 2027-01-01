@@ -1,7 +1,7 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.TransactionUnavailableStory do
   use PhoenixStorybook.Story, :page
 
-  import ThreadlinePhoenixWeb.Storybook.Wrapper
+  alias ThreadlinePhoenixWeb.Storybook.InvestigationPreview
 
   def doc do
     "The transaction could not be loaded."
@@ -11,7 +11,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.TransactionUnavail
     """
     The transaction could not be loaded.
 
-    State: `TransactionLive.load_error/1`.
+    State: the transaction could not be read. Mounted path:
+    `TransactionLive` at `/audit/transactions/:id`.
 
     Static screen: it does not query host data, establish authorization, or
     record a change.
@@ -20,9 +21,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.TransactionUnavail
 
   def render(assigns) do
     ~H"""
-    <.operator_screen current={:timeline} scoped id_prefix="transaction-unavailable">
-      <Threadline.OperatorSurface.Live.TransactionLive.load_error timeline_path="/dev/storybook/screens/timeline/several_changes_one_transaction" static_preview />
-    </.operator_screen>
+    <InvestigationPreview.transaction id_prefix="transaction-unavailable" unavailable />
     """
   end
 end

@@ -5,10 +5,15 @@ import { join, relative, resolve, sep } from "node:path";
 // Every story file on disk opens at phone width, in light and in dark, with each
 // of its states pressed, without a render error or a sideways scroll (CAT-05),
 // and no preview shows a word the glossary keeps from operators (SWP-02).
+// Each story as loaded is also resized to the smallest phones and to a wide
+// screen, still on the phone profile, and must fit with its preview in view.
 // The list is read from disk, so there is nothing to register when a story is
 // added. Runs on mobile-chromium only; see playwright.config.ts.
 
-test.use({ viewport: { width: 390, height: 844 } });
+const phone = { width: 390, height: 844 };
+const resizedWidths = [320, 375, 1280];
+
+test.use({ viewport: phone });
 
 const storybookRoot = resolve(process.cwd(), "../storybook");
 const previewRoot = ".threadline-ui[data-tl-theme]";
@@ -164,6 +169,38 @@ function pageFindings(page: Page): Promise<string[]> {
   );
 }
 
+// What the catalog spec asserts at each width: the layout viewport and the
+// document stay as wide as the screen, and each preview in view sits inside it.
+// A phone widens its layout viewport to hold what overflows.
+function fitFindings(page: Page, expectsPreview: boolean): Promise<string[]> {
+  return page.evaluate(
+    ({ previewRoot, setWidth, expectsPreview }) => {
+      const findings: string[] = [];
+      const documentWidth = document.documentElement.clientWidth;
+      if (window.innerWidth !== setWidth) {
+        findings.push(`the layout viewport is ${window.innerWidth}px wide on a ${setWidth}px screen`);
+      }
+      const excess = document.documentElement.scrollWidth - documentWidth;
+      if (excess > 0) findings.push(`the document is ${excess}px wider than the screen`);
+      const shown = [...document.querySelectorAll<HTMLElement>(previewRoot)].filter((preview) => {
+        const styles = getComputedStyle(preview);
+        const box = preview.getBoundingClientRect();
+        return styles.display !== "none" && styles.visibility !== "hidden" && box.width > 0 && box.height > 0;
+      });
+      if (expectsPreview && shown.length === 0) findings.push("no preview is in view");
+      for (const preview of shown) {
+        const box = preview.getBoundingClientRect();
+        if (box.left < -1 || box.right > documentWidth + 1) {
+          findings.push(`a preview reaches from ${Math.round(box.left)}px to ${Math.round(box.right)}px`);
+        }
+        if (!preview.dataset.tlTheme) findings.push("a preview has no product theme");
+      }
+      return findings;
+    },
+    { previewRoot, setWidth: page.viewportSize()!.width, expectsPreview },
+  );
+}
+
 // The same class switch the Storybook theme menu makes, without a reload.
 async function setTheme(page: Page, theme: "light" | "dark") {
   await page.evaluate((next) => {
@@ -207,6 +244,12 @@ test("the probes report an over-wide element and a console error", async ({ page
   const outside = (await pageFindings(page)).join("\n");
   expect(outside).toMatch(/preview .* is cut off by /);
   expect(outside).toMatch(/the document is .* wider than the phone/);
+
+  const resized = (await fitFindings(page, true)).join("\n");
+  expect(resized).toMatch(/the document is .* wider than the screen/);
+  expect(resized).toMatch(/a preview reaches from /);
+  await page.addStyleTag({ content: `${previewRoot} { display: none !important; }` });
+  expect(await fitFindings(page, true)).toContain("no preview is in view");
 
   await page.evaluate((selector) => {
     const wide = document.createElement("div");
@@ -267,6 +310,17 @@ for (const story of stories) {
     const errors = collectErrors(page);
     const findings: string[] = [];
     await openStory(page, story);
+
+    // Before any state is pressed, so each width sees the story as it loads.
+    for (const theme of ["light", "dark"] as const) {
+      await setTheme(page, theme);
+      for (const width of resizedWidths) {
+        await page.setViewportSize({ width, height: phone.height });
+        const problems = [...errors.splice(0), ...(await fitFindings(page, !storiesWithoutPreview.has(story)))];
+        findings.push(...problems.map((problem) => `${story} [${theme}, at ${width}px] ${problem}`));
+      }
+    }
+    await page.setViewportSize(phone);
 
     for (const theme of ["light", "dark"] as const) {
       const inspect = async (state: string) => {

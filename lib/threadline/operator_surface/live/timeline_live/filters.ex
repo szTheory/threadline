@@ -18,6 +18,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:filters_raw, :map, required: true)
     attr(:audited_tables, :list, required: true)
     attr(:match_count, :any, required: true)
+    attr(:exports_enabled, :boolean, default: true)
     attr(:static_preview, :boolean, default: false)
 
     def results_feedback(assigns) do
@@ -38,9 +39,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         </UI.Display.alert>
       <% end %>
 
-      <%= if not is_nil(@match_count) and @match_count >= 10_001 do %>
+      <%= if @exports_enabled and not is_nil(@match_count) and @match_count >= 10_001 do %>
         <UI.Display.alert variant="warning" role="alert">
-          Truncated to first 10,000 rows. Use `mix threadline.export --max-rows N` for the full window.
+          CSV, JSON and NDJSON downloads stop at 10,000 rows. Narrow the filters to include everything.
         </UI.Display.alert>
       <% end %>
       """

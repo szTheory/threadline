@@ -288,10 +288,16 @@ defmodule Threadline.Policy.RedactionRerunHintTest do
                "generate capture for it again. Its Coverage row says how to fix it."
   end
 
-  test "a configured table the database doesn't have keeps the plain hint" do
+  test "a configured table the database doesn't have is not to be rerun for" do
     configure(%{"#{@schema}.ghosts" => [mask: ["note"]]})
 
-    assert hint("ghosts") == @plain
+    assert hint("ghosts") ==
+             "#{@drift} This table isn’t in the database. Remove it from the redaction " <>
+               "settings, or correct its name."
+
+    refute hint("ghosts") =~ "gen.triggers"
+    # The grouped rows the page draws say the same.
+    assert [hint("ghosts")] == for({_status, rows} <- report().grouped, row <- rows, do: row.hint)
   end
 
   defp report, do: RedactionPresenter.build(repo: @repo, schema: @schema)

@@ -19,6 +19,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:table, table)
         |> assign(:record_id, record_id)
         |> assign(:snapshot_invalid?, snapshot_invalid?)
+        |> assign(:scoped, not is_nil(assigns[:scope]))
         |> assign_new(:close_path, fn -> assigns[:base_path] end)
         |> assign_new(:return_label, fn -> "Timeline" end)
         |> assign_new(:context_lost?, fn -> false end)
@@ -87,7 +88,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
          assign(
            socket,
            :error,
-           "Table '#{assigns.table}' is not mapped to an Ecto schema. Configure :schemas in the auth plug."
+           "Row history isn’t set up for #{assigns.table}. Ask your developers to add it to the operator surface’s schemas option."
          )
          |> assign(:retryable, false)}
       end

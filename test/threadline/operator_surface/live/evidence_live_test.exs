@@ -346,9 +346,87 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Failed export")
         refute html =~ "Failed export evidence"
         assert html =~ "export_delivery"
+        assert has_element?(view, ".tl-evidence__group-footer a", "Open exports")
 
         refute html =~
                  ">Unsupported</span>\n                          <span>Failed export"
+      end
+
+      test "the overview lists every kind of saved result with its next step", %{conn: conn} do
+        Application.put_env(:threadline, :test_allow_evidence_coverage, true)
+        on_exit(fn -> Application.delete_env(:threadline, :test_allow_evidence_coverage) end)
+
+        records = [
+          {"export_delivery", %{"export_id" => "export-123"}, "completed"},
+          {"redaction_policy", %{"policy" => "default"}, "drift_detected"},
+          {"retention_policy", %{"policy" => "default"}, "completed"},
+          {"retention_run", %{"run_id" => "walk-retention-finished"}, "completed"},
+          {"support_scope_posture", %{"scope" => "support"}, "completed"},
+          {"trigger_coverage", %{"snapshot" => "public"}, "covered"}
+        ]
+
+        assert Enum.map(records, &elem(&1, 0)) |> Enum.sort() ==
+                 Enum.sort(Subject.supported_subjects())
+
+        for {subject, reference, status} <- records do
+          insert_evidence(subject: subject, subject_ref: reference, summary_status: status)
+        end
+
+        {:ok, view, _html} = live(conn, "/audit/evidence")
+
+        title = ".tl-evidence__group-title"
+        assert has_element?(view, title, "Export delivery")
+        assert has_element?(view, title, "Redaction rules")
+        assert has_element?(view, title, "Retention policy")
+        assert has_element?(view, title, "Audit cleanup")
+        assert has_element?(view, title, "Support access")
+        assert has_element?(view, title, "Audit coverage")
+
+        next_step = ".tl-evidence__group-footer a"
+        assert has_element?(view, next_step, "Open exports")
+        assert has_element?(view, next_step, "Check redaction")
+        assert has_element?(view, next_step, "Open Audit cleanup")
+        assert has_element?(view, next_step, "Check coverage")
+
+        chip = ".tl-evidence__record-status .tl-chip"
+        assert has_element?(view, chip, "Inferred")
+        assert has_element?(view, chip, "Drift detected")
+        assert has_element?(view, chip, "Covered")
+
+        # Six "See only" links, and a next step for four of the six kinds.
+        links = render(view) |> then(&Regex.scan(~r/<footer\b.*?<\/footer>/s, &1)) |> Enum.join()
+        assert length(Regex.scan(~r/<a\b/, links)) == 10
+      end
+
+      test "an unsupported result says so and hides custom recorded details", %{conn: conn} do
+        insert_evidence(
+          subject: "support_scope_posture",
+          subject_ref: %{"scope" => "support"},
+          provenance: %{
+            "writer" => "private-writer-canary",
+            "entrypoint" => "record_support_scope_posture"
+          },
+          detail: %{
+            "claim_assessment" => %{
+              "status" => "unsupported",
+              "reason" => "host_owned_authorization"
+            }
+          }
+        )
+
+        {:ok, view, html} = live(conn, "/audit/evidence?subject=support_scope_posture")
+
+        assert has_element?(view, ".tl-evidence__group-title", "Support access")
+        assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Unsupported")
+
+        assert has_element?(
+                 view,
+                 ".tl-evidence__record dd",
+                 "Custom or unrecognized recorded metadata (values hidden)."
+               )
+
+        refute html =~ "private-writer-canary"
+        refute has_element?(view, ".tl-evidence__group-footer a")
       end
 
       test "opens support navigation from the result group footer", %{conn: conn} do
@@ -460,6 +538,134 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "subject_ref_json requires a subject filter."
         refute html =~ "Carry to Exports"
         refute html =~ ~s|href="/audit/exports?|
+      end
+
+      test "a finished cleanup run shows its status and who recorded it", %{conn: conn} do
+        insert_evidence(
+          subject_ref: %{"run_id" => "walk-retention-finished"},
+          summary_status: "completed",
+          provenance: %{"writer" => "threadline", "entrypoint" => "record_retention_run"}
+        )
+
+        {:ok, view, _html} = live(conn, cleanup_result("walk-retention-finished"))
+
+        assert has_element?(view, ".tl-page__header h1", "Cleanup results")
+        assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Completed")
+        assert has_element?(view, ".tl-evidence__record dt", "Recorded by")
+        assert has_element?(view, ".tl-evidence__record dd", "Threadline")
+      end
+
+      test "a cleanup run still going reads Running", %{conn: conn} do
+        insert_evidence(
+          subject_ref: %{"run_id" => "walk-retention-going"},
+          summary_status: "running",
+          detail: %{}
+        )
+
+        {:ok, view, _html} = live(conn, cleanup_result("walk-retention-going"))
+
+        assert has_element?(view, ".tl-page__header h1", "Cleanup results")
+        assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Running")
+      end
+
+      test "a failed cleanup run keeps its saved result", %{conn: conn} do
+        insert_evidence(
+          subject_ref: %{"run_id" => "walk-retention-globex-monthly"},
+          summary_status: "failed",
+          detail: %{"deleted_changes" => 0}
+        )
+
+        {:ok, view, _html} = live(conn, cleanup_result("walk-retention-globex-monthly"))
+
+        assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Failed")
+
+        assert has_element?(
+                 view,
+                 ".tl-evidence__record-title code",
+                 "walk-retention-globex-monthly"
+               )
+      end
+
+      test "a long cleanup job reference is shown whole", %{conn: conn} do
+        reference = "walk-retention-" <> String.duplicate("north-america-warehouse-", 7)
+        insert_evidence(subject_ref: %{"run_id" => reference})
+
+        {:ok, view, _html} = live(conn, cleanup_result(reference))
+
+        assert has_element?(
+                 view,
+                 ".tl-evidence__record-title code",
+                 "walk-retention-north-america-warehouse-north-america-warehouse-"
+               )
+
+        assert has_element?(view, ".tl-evidence__record-title code", reference)
+      end
+
+      test "saved cleanup results link to the cleanups that made them", %{conn: conn} do
+        insert_evidence(subject_ref: %{"run_id" => "walk-retention-weekly"})
+        insert_evidence(subject_ref: %{"run_id" => "walk-retention-monthly"})
+
+        {:ok, view, _html} = live(conn, "/audit/evidence")
+        footer = ".tl-evidence__group-footer a"
+
+        assert has_element?(view, footer, "See only Audit cleanup")
+        assert has_element?(view, footer, "Open Audit cleanup")
+      end
+
+      test "an app with no saved result says where they will appear", %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/evidence")
+
+        assert has_element?(view, ".tl-evidence .tl-empty--flush", "No results yet")
+
+        assert has_element?(
+                 view,
+                 ".tl-evidence .tl-empty--flush",
+                 "Saved results will appear here when your app records them."
+               )
+      end
+
+      test "an invalid link says the link is not recognized", %{conn: conn} do
+        invalid = [
+          "subject=retention_run&mode=history",
+          "subject=nonsense",
+          "subject=retention_run&subject_ref_json=not-json"
+        ]
+
+        for query <- invalid do
+          {:ok, view, html} = live(conn, "/audit/evidence?#{query}")
+
+          assert has_element?(view, ".tl-page-state h1", "Link not recognized")
+
+          if query =~ "mode=history" do
+            assert has_element?(
+                     view,
+                     ".tl-page-state p",
+                     "This link doesn’t point to a saved result."
+                   )
+          end
+
+          assert Regex.scan(~r/<h1\b/, html) |> length() == 1
+          refute html =~ "No results yet"
+        end
+      end
+
+      test "a result with no run, policy or organization is titled with its reference", %{
+        conn: conn
+      } do
+        insert_evidence(
+          subject: "export_delivery",
+          subject_ref: %{"export_id" => "export-123"},
+          summary_status: "completed",
+          detail: %{"status" => "completed"}
+        )
+
+        {:ok, view, _html} = live(conn, "/audit/evidence?subject=export_delivery")
+
+        title = ".tl-evidence__record-title code"
+
+        assert has_element?(view, title, ~s({"export_id":"export-123"}))
+        refute has_element?(view, title, "Completed")
+        assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Completed")
       end
 
       test "subject query param narrows to one subject family", %{conn: conn} do
@@ -665,6 +871,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert has_element?(view, ~s(a[href="/audit/coverage"]), "Check coverage")
       end
+    end
+
+    defp cleanup_result(run_id) do
+      "/audit/evidence?" <>
+        URI.encode_query(%{
+          "subject" => "retention_run",
+          "subject_ref_json" => Jason.encode!(%{"run_id" => run_id})
+        })
     end
 
     defp count_occurrences(html, needle) do

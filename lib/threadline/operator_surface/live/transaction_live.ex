@@ -15,7 +15,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
-    alias Threadline.Query.FilterParams
 
     def mount(%{"id" => id}, _session, socket) do
       repo =
@@ -149,57 +148,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         script
         main_class="tl-page tl-container"
       >
-        <UI.Display.alert :if={assigns[:context_lost?] == true and @live_action != :history} variant="warning" data-testid="timeline-context-loss">
-          Some Timeline filters could not be restored. Return to Timeline to choose filters before continuing.
-        </UI.Display.alert>
-        <%= if @not_found do %>
-          <.transaction_not_found timeline_return_path={@timeline_return_path} />
-        <% else %>
-          <%= if @unavailable do %>
-            <div class="tl-transaction tl-short-content">
-              <UI.Page.page_header
-                title="Transaction"
-                breadcrumbs={[
-                %{label: "Timeline", href: @timeline_return_path},
-                  %{label: "Transaction"}
-                ]}
-              >
-                <:lede>Changes captured together in one database transaction. Open row history when you need the record state before or after this moment.</:lede>
-              </UI.Page.page_header>
-
-              <.load_error retry_path={@transaction_return_path} timeline_path={@timeline_return_path} />
-            </div>
-          <% else %>
-            <.transaction_header
-              bundle={@bundle}
-              base_path={@base_path}
-              timeline_context_query={@timeline_context_query}
-              timeline_return_path={@timeline_return_path}
-            />
-
-            <%= if Enum.empty?(@bundle.changes) do %>
-              <UI.Data.empty_state variant="no_data" role="status" icon={:history}>
-                <:title>No row-level changes captured</:title>
-                A database transaction was found, but row-level changes were not captured.
-                Check audit readiness for this table, then return to Timeline.
-                <:actions>
-                  <.link navigate={@timeline_return_path} class="tl-button tl-button--secondary">
-                    <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_left} class="tl-button__icon" />
-                    Open timeline
-                  </.link>
-                </:actions>
-              </UI.Data.empty_state>
-            <% else %>
-              <.change_list
-                changes={@streams.changes}
-                all_changes={@bundle.changes}
-                count={length(@bundle.changes)}
-                base_path={@base_path}
-                timeline_context_query={@timeline_context_query}
-              />
-            <% end %>
-          <% end %>
-        <% end %>
+        <.page
+          not_found={@not_found}
+          unavailable={@unavailable}
+          context_lost?={assigns[:context_lost?] == true and @live_action != :history}
+          bundle={if @not_found or @unavailable, do: nil, else: @bundle}
+          changes={if @not_found or @unavailable, do: [], else: @streams.changes}
+          base_path={@base_path}
+          timeline_context_query={@timeline_context_query}
+          timeline_return_path={@timeline_return_path}
+          transaction_return_path={@transaction_return_path}
+        />
         <%= if @show_history and not @not_found and not @unavailable do %>
           <.live_component
             module={Threadline.OperatorSurface.Live.RowHistoryComponent}
@@ -229,6 +188,87 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       </UI.Page.shell>
       """
     end
+
+    @doc false
+    # Everything under the header bar, apart from row history. Storybook draws
+    # the screen with this, so its stories cannot drift from the mounted page.
+    attr(:not_found, :boolean, default: false)
+    attr(:unavailable, :boolean, default: false)
+    attr(:context_lost?, :boolean, default: false)
+    attr(:bundle, :map, default: nil, doc: "nil when not found or unavailable")
+    attr(:changes, :any, default: [], doc: "`{dom id, change}` pairs, or the stream of them")
+    attr(:base_path, :string, required: true)
+    attr(:timeline_context_query, :string, default: nil)
+    attr(:timeline_return_path, :string, required: true)
+    attr(:transaction_return_path, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
+    attr(:preview_row_history_path, :string, default: nil)
+    attr(:id_prefix, :string, default: "", doc: "Keeps ids apart when one page draws several")
+
+    def page(assigns) do
+      ~H"""
+      <UI.Display.alert :if={@context_lost?} variant="warning" data-testid="timeline-context-loss">
+        Some Timeline filters could not be restored. Return to Timeline to choose filters before continuing.
+      </UI.Display.alert>
+      <%= if @not_found do %>
+        <.transaction_not_found timeline_return_path={@timeline_return_path} />
+      <% else %>
+        <%= if @unavailable do %>
+          <div class="tl-transaction tl-short-content">
+            <UI.Page.page_header
+              title="Transaction"
+              breadcrumbs={[
+              %{label: "Timeline", href: @timeline_return_path},
+                %{label: "Transaction"}
+              ]}
+            >
+              <:lede>Changes captured together in one database transaction. Open row history when you need the record state before or after this moment.</:lede>
+            </UI.Page.page_header>
+
+            <.load_error retry_path={@transaction_return_path} timeline_path={@timeline_return_path} static_preview={@static_preview} />
+          </div>
+        <% else %>
+          <.transaction_header
+            bundle={@bundle}
+            base_path={@base_path}
+            timeline_context_query={@timeline_context_query}
+            timeline_return_path={@timeline_return_path}
+            static_preview={@static_preview}
+            id_prefix={@id_prefix}
+          />
+
+          <%= if Enum.empty?(@bundle.changes) do %>
+            <UI.Data.empty_state variant="no_data" role="status" icon={:history}>
+              <:title>No row-level changes captured</:title>
+              A database transaction was found, but row-level changes were not captured.
+              Check audit readiness for this table, then return to Timeline.
+              <:actions>
+                <.link navigate={@timeline_return_path} class="tl-button tl-button--secondary">
+                  <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_left} class="tl-button__icon" />
+                  Open timeline
+                </.link>
+              </:actions>
+            </UI.Data.empty_state>
+          <% else %>
+            <.change_list
+              id={prefixed(@id_prefix, "changes-list")}
+              id_prefix={@id_prefix}
+              changes={@changes}
+              all_changes={@bundle.changes}
+              count={length(@bundle.changes)}
+              base_path={@base_path}
+              timeline_context_query={@timeline_context_query}
+              static_preview={@static_preview}
+              preview_row_history_path={@preview_row_history_path}
+            />
+          <% end %>
+        <% end %>
+      <% end %>
+      """
+    end
+
+    defp prefixed("", id), do: id
+    defp prefixed(prefix, id), do: prefix <> "-" <> id
 
     @doc false
     attr(:retry_path, :string, default: nil)
@@ -286,11 +326,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:base_path, :string, default: nil)
     attr(:timeline_context_query, :string, default: nil)
     attr(:timeline_return_path, :string, required: true)
+    attr(:static_preview, :boolean, default: false)
+    attr(:id_prefix, :string, default: "")
 
     defp transaction_header(assigns) do
       ~H"""
       <.transaction_summary
-        id="transaction-summary"
+        id={prefixed(@id_prefix, "transaction-summary")}
         title="Transaction"
         timeline_href={@timeline_return_path}
         captured_at={transaction_time(@bundle.transaction)}
@@ -303,6 +345,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <a
               :if={path = transaction_actor_path(surface_root(@base_path), @bundle.transaction)}
               href={path}
+              inert={@static_preview}
               class="tl-link tl-link--deep"
               title="View actor activity"
             >Actor timeline</a>
@@ -321,7 +364,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             class="tl-transaction__correlation"
             inline
           />
-          <a href={timeline_correlation_path(surface_root(@base_path), correlation_id, @timeline_context_query)} class="tl-link tl-link--deep" title="View changes with this request or job ID in Timeline">
+          <a href={timeline_correlation_path(surface_root(@base_path), correlation_id, @timeline_context_query)} inert={@static_preview} class="tl-link tl-link--deep" title="View changes with this request or job ID in Timeline">
             <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
             Open timeline
           </a>
@@ -614,88 +657,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       {:noreply, assign(socket, :history_focus_return_id, nil)}
     end
 
-    # `@base_path` is the request path including `/transactions/:id` for
-    # in-LV navigation (history sub-route). The surface header needs the
-    # operator surface mount root (e.g. `/audit`) so the coverage badge
-    # links to `/audit/coverage`, not `/audit/transactions/:id/coverage`.
-    # Strip the `/transactions/...` suffix to recover the mount root.
-    defp timeline_correlation_path(base_path, correlation_id, nil)
-         when is_binary(correlation_id) do
-      "#{base_path}/timeline?#{URI.encode_query(%{"correlation_id" => correlation_id})}"
-    end
-
-    defp timeline_correlation_path(base_path, correlation_id, context_query)
-         when is_binary(correlation_id) and is_binary(context_query) do
-      filters_raw =
-        context_query
-        |> URI.decode_query()
-        |> Map.put("correlation_id", correlation_id)
-        |> FilterParams.filters_raw_from_params()
-
-      query = FilterParams.canonical_query(filters_raw)
-      "#{base_path}/timeline?#{query}"
-    end
-
-    defp timeline_correlation_path(base_path, _correlation_id, _context_query), do: base_path
-
-    defp history_path(base_path, table, record_id, timeline_context_query) do
-      path = "#{base_path}/history/#{encode_segment(table)}/#{encode_segment(record_id)}"
-      append_timeline_context(path, timeline_context_query)
-    end
-
-    defp encode_segment(value), do: URI.encode(to_string(value), &URI.char_unreserved?/1)
-
-    # Reuses the timeline's single-key guard so the two surfaces cannot drift:
-    # a composite table_pk, `{}`, or `{"id" => nil}` is not routeable and
-    # yields no link rather than a link to the wrong row.
-    defp change_history_path(base_path, change, timeline_context_query) do
-      case Helpers.routeable_row_ref(change) do
-        nil ->
-          nil
-
-        record_id ->
-          table = change.change_diff["table_name"]
-          captured_at = change.change_diff["captured_at"]
-          path = "#{base_path}/history/#{encode_segment(table)}/#{encode_segment(record_id)}"
-          context = timeline_origin_query(timeline_context_query)
-
-          as_of_query =
-            if is_nil(captured_at),
-              do: "",
-              else: URI.encode_query(%{"as_of" => change_datetime(captured_at)})
-
-          query = Enum.reject([context, as_of_query], &(&1 == "")) |> Enum.join("&")
-          if query == "", do: path, else: path <> "?" <> query
-      end
-    end
-
-    defp safe_decode_query(query) do
-      URI.decode_query(query)
-    rescue
-      ArgumentError -> %{}
-    end
-
-    defp timeline_return_path(base_path, nil), do: "#{base_path}/timeline"
-    defp timeline_return_path(base_path, ""), do: "#{base_path}/timeline"
-    defp timeline_return_path(base_path, query), do: "#{base_path}/timeline?#{query}"
-
-    defp transaction_return_path(base_path, nil), do: base_path
-    defp transaction_return_path(base_path, ""), do: base_path <> "?origin=timeline"
-
-    defp transaction_return_path(base_path, query),
-      do: base_path <> "?origin=timeline&" <> query
-
-    defp timeline_origin_query(nil), do: ""
-    defp timeline_origin_query(""), do: "origin=timeline"
-    defp timeline_origin_query(query), do: "origin=timeline&" <> query
-
-    defp append_timeline_context(path, query) do
-      case timeline_origin_query(query) do
-        "" -> path
-        context -> path <> "?" <> context
-      end
-    end
-
     defp row_history_focus_id(change, id_prefix) do
       case Helpers.routeable_row_ref(change) do
         nil ->
@@ -733,27 +694,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         _ -> value
       end
     end
-
-    defp change_time(value) when is_binary(value) do
-      case DateTime.from_iso8601(value) do
-        {:ok, dt, _offset} -> Presentation.human_time(dt)
-        _ -> value
-      end
-    end
-
-    defp change_time(%DateTime{} = value), do: Presentation.human_time(value)
-    defp change_time(value), do: inspect(value)
-
-    # Semantic <time datetime=…> attributes require UTC-explicit ISO timestamps.
-    defp change_datetime(value) when is_binary(value) do
-      case DateTime.from_iso8601(value) do
-        {:ok, dt, _offset} -> Presentation.exact_time(dt)
-        _ -> value
-      end
-    end
-
-    defp change_datetime(%DateTime{} = value), do: Presentation.exact_time(value)
-    defp change_datetime(value), do: to_string(value)
 
     defp normalized_fields(%{change_diff: %{} = diff}), do: normalized_fields(diff)
 

@@ -162,33 +162,33 @@ html.psb.psb\:dark .psb-user-flow__step-title {
 }
 
 /* Use the app preview as the drawer's viewport, including the app navigation. */
-.psb-investigation-flow [data-threadline-screen-preview] > .threadline-ui:has(.psb-static-drawer) {
+[data-threadline-screen-preview] > .threadline-ui:has(.psb-static-drawer) {
   isolation: isolate;
 }
 
-.psb-investigation-flow .psb-static-drawer__context {
+[data-threadline-screen-preview] .psb-static-drawer__context {
   box-sizing: border-box;
   min-block-size: 34rem;
 }
 
-.psb-investigation-flow .psb-static-drawer .tl-drawer-container {
+[data-threadline-screen-preview] .psb-static-drawer .tl-drawer-container {
   position: absolute !important;
   inset: var(--tl-header-height-mobile) 0 0 !important;
   display: block !important;
   z-index: 1 !important;
 }
 
-.psb-investigation-flow .psb-static-drawer .tl-drawer-scrim {
+[data-threadline-screen-preview] .psb-static-drawer .tl-drawer-scrim {
   display: block !important;
 }
 
-.psb-investigation-flow .psb-static-drawer .tl-drawer-wrapper {
+[data-threadline-screen-preview] .psb-static-drawer .tl-drawer-wrapper {
   position: absolute !important;
   inset: 0 !important;
   justify-content: flex-end;
 }
 
-.psb-investigation-flow .psb-static-drawer .tl-drawer {
+[data-threadline-screen-preview] .psb-static-drawer .tl-drawer {
   box-sizing: border-box;
   width: min(var(--tl-drawer-width), 100%);
   height: 100%;
@@ -198,9 +198,28 @@ html.psb.psb\:dark .psb-user-flow__step-title {
 }
 
 @media (min-width: 1280px) {
-  .psb-investigation-flow .psb-static-drawer .tl-drawer-container {
+  [data-threadline-screen-preview] .psb-static-drawer .tl-drawer-container {
     top: var(--tl-header-height) !important;
   }
+}
+
+/* An open confirmation dialog fills its screen preview, not the Storybook
+   window. */
+[data-threadline-screen-preview] > .threadline-ui:has(.psb-static-modal) {
+  contain: layout paint;
+  isolation: isolate;
+  /* The app shell sets its own minimum height; a short phone needs more than
+     that to show the whole dialog. */
+  min-block-size: max(100dvh, 50rem) !important;
+}
+
+[data-threadline-screen-preview] .psb-static-modal .tl-modal-container {
+  position: absolute !important;
+  inset: 0 !important;
+}
+
+[data-threadline-screen-preview] .psb-static-modal .tl-modal {
+  max-block-size: calc(100% - var(--tl-space-6)) !important;
 }
 
 /* Give the preview most of the space beside the sidebar. The grid overrides

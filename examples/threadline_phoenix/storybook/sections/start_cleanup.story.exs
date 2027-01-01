@@ -8,7 +8,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.StartCleanupStory do
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
   # What the mounted page shows when it refuses to start a cleanup.
-  @refused "Prune could not start because its audit record could not be saved."
+  @refused "The cleanup didn’t start because your request couldn’t be recorded."
 
   def doc do
     "See what Start a cleanup shows before you confirm, and when it can't estimate or start."
@@ -19,12 +19,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.StartCleanupStory do
     Job: `job.operator-retention-operations`. Route: `route.retention`.
 
     The previews render `RetentionHistoryLive.Components.start_cleanup_page/1`,
-    the screen below the app header, and `retention_preview/1`, the estimate that
-    the confirmation dialog repeats. The Start a cleanup screen stories show the
-    same situations inside the app.
+    the screen below the app header, with `retention_preview/1`, its estimate,
+    and `prune_modal/1`, the confirmation dialog, drawn open. The Start a cleanup
+    screen stories show the same situations inside the app.
 
     Fixtures: `Fixtures.operations_retention/1` with `:ordinary`, `:zero`,
-    `:loading`, `:error` and `:empty`, and
+    `:loading`, `:error` and `:empty`, `operations_retention_confirming/1` and
     `operations_retention_with_large_estimate/0`.
 
     Static previews: they do not check permissions, read the database or delete
@@ -44,6 +44,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.StartCleanupStory do
         "The estimate in the confirmation",
         Fixtures.operations_retention(:ordinary)
       ),
+      state(
+        "confirmation",
+        "The confirmation",
+        Fixtures.operations_retention_confirming()
+      ),
+      state(
+        "name_did_not_match",
+        "The typed name did not match",
+        Fixtures.operations_retention_confirming(:name_did_not_match)
+      ),
       state("nothing_to_delete", "Nothing to delete", Fixtures.operations_retention(:zero)),
       state("estimating", "Estimating", Fixtures.operations_retention(:loading)),
       state("failed", "The estimate failed", Fixtures.operations_retention(:error)),
@@ -62,13 +72,27 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.StartCleanupStory do
     <div class="psb-user-flow psb-section-states">
       <section :for={state <- @states} id={state.id} class="psb-user-flow__step">
         <h2 class="psb-user-flow__step-title"><a class="psb-example-anchor" href={"#" <> state.id}>{state.title}</a></h2>
-        <.threadline_preview theme_mode="storybook" inset>
-          <%= if state.id == "confirmation_estimate" do %>
-            <Components.retention_preview preview={state.scene.preview} state={:ready} />
-          <% else %>
+        <%= if confirm = state.scene[:confirm] do %>
+          <.threadline_preview theme_mode="storybook" class="tl-storybook-contained-dialog">
+            <Components.prune_modal
+              id={"start-cleanup-" <> state.id}
+              policy_name={confirm.policy_name}
+              preview={state.scene.preview}
+              confirmation_error={confirm.error}
+              static_preview
+            />
+          </.threadline_preview>
+        <% else %>
+          <.threadline_preview theme_mode="storybook" inset>
+            <Components.retention_preview
+              :if={state.id == "confirmation_estimate"}
+              preview={state.scene.preview}
+              state={:ready}
+            />
             <%!-- The mounted page fills these slots with live buttons; the
                   preview shows the same controls without handlers. --%>
             <Components.start_cleanup_page
+              :if={state.id != "confirmation_estimate"}
               preview={state.scene.preview}
               preview_state={state.scene.preview_state}
               window_label={state.scene.window_label}
@@ -85,8 +109,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.StartCleanupStory do
                 <button type="button" class="tl-button tl-button--primary">Start the cleanup</button>
               </:review_action>
             </Components.start_cleanup_page>
-          <% end %>
-        </.threadline_preview>
+          </.threadline_preview>
+        <% end %>
       </section>
     </div>
     """

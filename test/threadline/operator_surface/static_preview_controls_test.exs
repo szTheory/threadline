@@ -14,6 +14,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Threadline.OperatorSurface.Components.SurfaceHeader
     alias Threadline.OperatorSurface.Live.EvidenceLive
+    alias Threadline.OperatorSurface.Live.ExportStatusLive
     alias Threadline.OperatorSurface.Live.ExportStatusLive.Components, as: Exports
     alias Threadline.OperatorSurface.Live.PolicyRedactionLive
     alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components, as: Retention
@@ -414,6 +415,42 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert [{"Exports", false}] = assert_same_controls(unavailable)
         assert unavailable.(true) =~ "Export unavailable"
         assert unavailable.(true) =~ "Choose another export from the list."
+      end
+
+      test "the Exports page keeps the controls of its carried Timeline and Results filters" do
+        timeline = %{
+          status: :valid,
+          query_params: %{"table" => "tickets"},
+          pairs: [{"table", "tickets"}]
+        }
+
+        results = %{
+          status: :valid,
+          pairs: [{"subject", "retention_run"}],
+          evidence_path: "/audit/evidence?subject=retention_run"
+        }
+
+        for {label, carried} <- [
+              {"Queue Timeline export", [timeline_export_context: timeline]},
+              {"Use scoped download",
+               [timeline_export_context: timeline, threadline_export_scope: %{}]},
+              {"View these results", [evidence_export_context: results]}
+            ] do
+          page = fn static_preview ->
+            render_component(
+              &ExportStatusLive.page/1,
+              [
+                base_path: "/audit",
+                exports_enabled: true,
+                jobs_state: :loaded,
+                threadline_actor_ref: %ActorRef{type: :user, id: "owner"},
+                static_preview: static_preview
+              ] ++ carried
+            )
+          end
+
+          assert {label, false} in assert_same_controls(page)
+        end
       end
 
       test "recent exports show their search field" do

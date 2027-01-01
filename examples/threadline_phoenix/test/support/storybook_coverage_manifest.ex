@@ -1,13 +1,13 @@
 defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   @moduledoc """
-  Everything the operator surface ships that has no story, one line each, and the
-  Storybook folder of each screen.
+  Everything the operator surface ships that has no story, one line each, the
+  Storybook folder of each screen, and how many states each screen's stories show.
 
-  `pending` names the phase that writes the story: 276, for screens. A shared
-  primitive, pattern or area is never pending. `exempt` says why none is
-  needed. `storybook_coverage_test.exs` fails when something is missing and not
-  listed here, when a listed entry gains its story, when an entry names nothing
-  that exists, and when a reason is blank.
+  `exempt` says why no story is needed. `storybook_coverage_test.exs` fails when
+  something is missing and not listed here, when a listed entry gains its story,
+  when an entry names nothing that exists, and when a reason is blank. It also
+  fails on a `pending` entry: every story this manifest once waited for is
+  written.
 
   A primitive (`UI.*`, `Components.*`) gets its story from `def function`. A
   pattern or area (`Live.*`) also counts when a components, groups or sections
@@ -20,9 +20,7 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   def entries, do: primitives() ++ areas() ++ screens()
 
   @doc """
-  The folder under `storybook/screens/` that shows each route. A pending screen
-  is mapped to the folder it is expected to get, so that its first story turns
-  the pending entry into a failure.
+  The folder under `storybook/screens/` that shows each route.
   """
   def screen_folders do
     %{
@@ -37,6 +35,27 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
       {Live.RetentionHistoryLive, :index} => "retention",
       {Live.RetentionHistoryLive, :new} => "retention/start_cleanup",
       {Live.ExportStatusLive, :index} => "exports"
+    }
+  end
+
+  @doc """
+  How many states the table in `storybook_screen_states_test.exs` holds for each
+  screen folder. Change a number only when you add a situation, or when the
+  product can no longer reach one.
+  """
+  def screen_state_counts do
+    %{
+      "timeline" => 11,
+      "transactions" => 12,
+      "transactions/row_history" => 2,
+      "row_history" => 13,
+      "actor_history" => 9,
+      "coverage" => 17,
+      "evidence" => 14,
+      "redaction" => 10,
+      "retention" => 14,
+      "retention/start_cleanup" => 9,
+      "exports" => 21
     }
   end
 
@@ -65,19 +84,24 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
       exempt(Live.StressLive.Sections, :page_header, "Dev-only stress harness, not product."),
       exempt(Live.StressLive.Sections, :story_details, "Dev-only stress harness, not product."),
       exempt(Live.StressLive.Sections, :story_sidebar, "Dev-only stress harness, not product."),
-      exempt(Live.StressLive.Sections, :ui_matrix, "Dev-only stress harness, not product.")
+      exempt(Live.StressLive.Sections, :ui_matrix, "Dev-only stress harness, not product."),
+      exempt(Live.ActorLive, :page, "The whole page; its screen stories draw it."),
+      exempt(Live.ExportStatusLive, :page, "The whole page; its screen stories draw it."),
+      exempt(
+        Live.RowHistoryLive,
+        :header,
+        "The page behind the drawer; its screen stories draw it."
+      ),
+      exempt(Live.TransactionLive, :page, "The whole page; its screen stories draw it.")
     ]
   end
 
   defp screens do
     [
-      pending_screen(276, Live.TransactionLive, :history),
-      pending_screen(276, Live.RowHistoryLive, :show),
-      pending_screen(276, Live.ActorLive, :show),
       exempt_screen(
         Live.StartLive,
         :index,
-        "Redirects to Timeline and renders nothing. A mounted test holds the redirect."
+        "Redirects to Timeline and renders nothing. `start_live_test.exs` holds the redirect."
       ),
       exempt_screen(
         Live.StressLive,
@@ -88,9 +112,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   end
 
   defp exempt(module, name, reason), do: {{:component, module, name}, {:exempt, reason}}
-
-  defp pending_screen(phase, module, action),
-    do: {{:screen, module, action}, {:pending, phase}}
 
   defp exempt_screen(module, action, reason),
     do: {{:screen, module, action}, {:exempt, reason}}

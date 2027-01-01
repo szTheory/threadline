@@ -91,6 +91,32 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       router: Threadline.OperatorSurface.TransactionLiveTest.FailedRouter
   end
 
+  defmodule Threadline.OperatorSurface.TransactionLiveTest.FailedHistoryRouter do
+    use Threadline.OperatorSurfaceTest.Router
+
+    scope "/" do
+      pipe_through(:browser)
+
+      Threadline.OperatorSurface.Router.threadline_operator_surface("/audit_failed_history",
+        authorize_fn: &__MODULE__.auth/1,
+        scope_query_fn: &__MODULE__.fail_history/3,
+        schemas: %{"users" => Threadline.OperatorSurface.TransactionLiveTest.FakeUser}
+      )
+    end
+
+    def auth(_socket), do: {:ok, %{source: "test"}}
+
+    def fail_history(_query, _scope, %{surface: :row_history}),
+      do: raise(DBConnection.ConnectionError, "synthetic row history read failure")
+
+    def fail_history(query, _scope, _context), do: query
+  end
+
+  defmodule Threadline.OperatorSurface.TransactionLiveTest.FailedHistoryEndpoint do
+    use Threadline.OperatorSurfaceTest.Endpoint,
+      router: Threadline.OperatorSurface.TransactionLiveTest.FailedHistoryRouter
+  end
+
   defmodule Threadline.OperatorSurface.TransactionLiveTest.ScopedEndpoint do
     use Threadline.OperatorSurfaceTest.Endpoint,
       router: Threadline.OperatorSurface.TransactionLiveTest.ScopedRouter
@@ -125,6 +151,131 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp assert_single_h1(html, text) do
       assert Regex.scan(~r/<h1\b[^>]*>\s*#{Regex.escape(text)}\s*<\/h1>/, html) |> length() == 1
       assert Regex.scan(~r/<h1\b/, html) |> length() == 1
+    end
+
+    # The words the Transaction screen stories show, on the mounted page.
+    defp recorded!(attrs, changes) do
+      txn =
+        Repo.insert!(
+          AuditTransaction.changeset(
+            Map.merge(%{txid: Txid.next(), occurred_at: DateTime.utc_now()}, attrs)
+          ),
+          repo_opts()
+        )
+
+      for change <- changes do
+        defaults = %{
+          transaction_id: txn.id,
+          table_schema: "public",
+          table_name: "tickets",
+          table_pk: %{"id" => "4521"},
+          op: "update",
+          captured_at: DateTime.utc_now()
+        }
+
+        Repo.insert!(AuditChange.changeset(Map.merge(defaults, change)), repo_opts())
+      end
+
+      txn
+    end
+
+    defp action!(name, correlation_id, actor) do
+      Repo.insert!(
+        AuditAction.changeset(%{
+          name: name,
+          actor_ref: actor,
+          status: :ok,
+          correlation_id: correlation_id
+        }),
+        repo_opts()
+      )
+    end
+
+    test "a reply that closes a ticket shows its action and both changes", %{conn: conn} do
+      actor = %{"type" => "user", "id" => "closer@acme.example.com"}
+      action = action!("ticket_replied_and_closed", "walk-acme-4521-close", actor)
+
+      txn =
+        recorded!(%{actor_ref: actor, action_id: action.id}, [
+          %{
+            table_name: "ticket_replies",
+            op: "insert",
+            data_after: %{"body" => "Thanks", "internal_note_body" => "[REDACTED]"}
+          },
+          %{
+            data_after: %{"status" => "closed"},
+            changed_fields: ["status"],
+            changed_from: %{"status" => "open"}
+          }
+        ])
+
+      assert {:ok, _lv, html} = live(conn, "/audit/transactions/#{txn.id}")
+      assert_single_h1(html, "Transaction")
+      assert html =~ "ticket_replied_and_closed"
+      assert html =~ "closer@acme.example.com"
+      assert html =~ "walk-acme-4521-close"
+      assert html =~ "2 audit changes"
+    end
+
+    test "a change with no actor or action shows an unknown actor only", %{conn: conn} do
+      txn =
+        recorded!(%{}, [
+          %{
+            data_after: %{"delivery_status" => "in_transit"},
+            changed_fields: ["delivery_status"],
+            changed_from: %{"delivery_status" => "label_created"}
+          }
+        ])
+
+      assert {:ok, lv, html} = live(conn, "/audit/transactions/#{txn.id}")
+      assert html =~ "Unknown"
+      assert html =~ "in_transit"
+      assert html =~ "1 audit change"
+      refute has_element?(lv, ~s(a[href^="/audit/actors/"]))
+      refute html =~ "Audit action"
+    end
+
+    test "an integer user id is shown as it was recorded", %{conn: conn} do
+      txn = recorded!(%{actor_ref: %{"type" => "user", "id" => "8431905117"}}, [])
+
+      assert {:ok, _lv, html} = live(conn, "/audit/transactions/#{txn.id}")
+      assert html =~ "user/8431905117"
+    end
+
+    test "a redacted field shows the marker in place of its value", %{conn: conn} do
+      actor = %{"type" => "user", "id" => "maya.chen@replydock.example"}
+      action = action!("ticket_replied_and_closed", "req_4521_reply_and_close", actor)
+
+      txn =
+        recorded!(%{actor_ref: actor, action_id: action.id}, [
+          %{
+            table_name: "ticket_replies",
+            op: "insert",
+            data_after: %{"internal_note_body" => "[REDACTED]"}
+          }
+        ])
+
+      assert {:ok, _lv, html} = live(conn, "/audit/transactions/#{txn.id}")
+      assert html =~ "[REDACTED]"
+      assert html =~ "maya.chen@replydock.example"
+      assert html =~ "req_4521_reply_and_close"
+    end
+
+    test "a long table name and a two-part key are shown in full", %{conn: conn} do
+      txn =
+        recorded!(%{}, [
+          %{
+            table_name: "customer_support_ticket_reply_translations",
+            table_pk: %{"reply_id" => 260_491, "locale" => "ja-JP"},
+            data_after: %{"body" => "x"},
+            changed_fields: ["body"],
+            changed_from: %{"body" => "y"}
+          }
+        ])
+
+      assert {:ok, _lv, html} = live(conn, "/audit/transactions/#{txn.id}")
+      assert html =~ "customer_support_ticket_reply_translations"
+      assert html =~ "locale=ja-JP, reply_id=260491"
     end
 
     test "Case 1: renders explicit not-found state for missing transaction ID", %{conn: conn} do
@@ -1169,6 +1320,29 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     @tag :transaction_snapshot_intent
+    test "row history opens over its transaction", %{conn: conn} do
+      at = ~U[2026-10-03 12:00:00.000000Z]
+      txn = insert_transaction(%{occurred_at: at, source: "support"})
+
+      insert_change(txn, %{
+        table_pk: %{"id" => "row-under-transaction"},
+        data_after: %{"id" => "row-under-transaction", "name" => "Stored name"},
+        captured_at: at
+      })
+
+      assert {:ok, lv, _html} =
+               live(
+                 conn,
+                 "/audit_scoped/transactions/#{txn.id}/history/users/row-under-transaction"
+               )
+
+      assert has_element?(lv, "h1", "Transaction")
+
+      assert has_element?(lv, ~s([data-testid="row-history-drawer"]), "Row history: users")
+      assert has_element?(lv, ".tl-subview__panel", "Row timeline")
+      assert has_element?(lv, "#row-history-as-of-form", "View snapshot at")
+    end
+
     test "scoped transaction history rejects malformed explicit time and clears without losing context",
          %{conn: conn} do
       at = ~U[2026-10-03 12:00:00.000000Z]
@@ -1237,6 +1411,43 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert has_element?(lv, ~s|[data-testid="row-history-drawer"] h3|, "Row history: users")
       assert html =~ "Scoped Alpha"
       refute html =~ "Admin Secret"
+    end
+  end
+
+  defmodule Threadline.OperatorSurface.TransactionLiveFailedHistoryTest do
+    alias Threadline.Test.Txid
+    use ExUnit.Case, async: false
+
+    use Threadline.OperatorSurfaceCase,
+      endpoint: Threadline.OperatorSurface.TransactionLiveTest.FailedHistoryEndpoint
+
+    import Threadline.StorageSchemaCase
+
+    alias Threadline.Capture.AuditTransaction
+    alias Threadline.Test.Repo
+
+    setup_all do
+      start_endpoint!(@endpoint)
+      :ok
+    end
+
+    test "a failed row history read under a transaction offers retry" do
+      txn =
+        Repo.insert!(
+          AuditTransaction.changeset(%{txid: Txid.next(), occurred_at: DateTime.utc_now()}),
+          repo_opts()
+        )
+
+      assert {:ok, lv, html} =
+               live(
+                 Phoenix.ConnTest.build_conn(),
+                 "/audit_failed_history/transactions/#{txn.id}/history/users/row-1"
+               )
+
+      assert html =~ "Row history is unavailable. Retry row history or return to the transaction."
+      assert has_element?(lv, ".tl-row-history-drawer__error button", "Retry row history")
+      assert has_element?(lv, "h1", "Transaction")
+      refute html =~ "synthetic row history read failure"
     end
   end
 end

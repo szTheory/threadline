@@ -322,8 +322,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       end
     end
 
+    # Without a dialog, a save or apply error in Search tools stays on show.
+    def handle_event(
+          "close-delete-view",
+          _params,
+          %{assigns: %{pending_delete_view: nil}} = socket
+        ) do
+      {:noreply, socket}
+    end
+
+    # A failed delete is shown in the dialog. Closing it drops that error, so it
+    # does not move into Search tools.
     def handle_event("close-delete-view", _params, socket) do
-      {:noreply, assign(socket, :pending_delete_view, nil)}
+      {:noreply, assign(socket, pending_delete_view: nil, saved_search_error: nil)}
     end
 
     def handle_event("confirm-delete-view", _params, socket) do
@@ -585,6 +596,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             filters_raw={@filters_raw}
             audited_tables={Helpers.audited_tables(@threadline_coverage)}
             match_count={@match_count}
+            exports_enabled={@threadline_exports_enabled}
           />
 
           <Changes.change_list

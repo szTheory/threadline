@@ -13,6 +13,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:table, :string, required: true)
     attr(:record_id, :string, required: true)
     attr(:history, :list, default: [])
+    attr(:scoped, :boolean, default: false)
     attr(:error, :string, default: nil)
     attr(:retryable, :boolean, default: false)
     attr(:close_path, :string, required: true)
@@ -80,6 +81,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             as_of_dt={@as_of_dt}
             snapshot_result={@snapshot_result}
             history={@history}
+            scoped={@scoped}
           />
         </UI.Overlay.drawer>
       </div>
@@ -110,6 +112,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             history_path={@history_path}
             as_of_dt={@as_of_dt}
             snapshot_result={@snapshot_result}
+            history={@history}
+            scoped={@scoped}
           />
           <.timeline_section
             id={@id}
@@ -148,7 +152,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               as of <time datetime={Presentation.exact_time(@as_of_dt)} title={Presentation.exact_time(@as_of_dt)}>{Presentation.human_time(@as_of_dt)}</time>
             </span>
           </h4>
-          <.snapshot_result id={@id} result={@snapshot_result} />
+          <.snapshot_result id={@id} result={@snapshot_result} history={@history} scoped={@scoped} />
         <% end %>
       </section>
       """
@@ -197,6 +201,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:id, :string, required: true)
     attr(:result, :any, required: true)
+    attr(:history, :list, default: [])
+    attr(:scoped, :boolean, default: false)
 
     defp snapshot_result(%{result: {:ok, snapshot}} = assigns) when is_map(snapshot) do
       assigns = assign(assigns, :rows, snapshot_rows(snapshot))
@@ -223,6 +229,36 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       <UI.Data.empty_state variant="never" class="tl-row-history-drawer__snapshot-note">
         This row snapshot was deleted at the selected time.
         Choose an earlier point in row history.
+      </UI.Data.empty_state>
+      """
+    end
+
+    # A scope can hide changes, so an empty or early read does not show that
+    # none exist. These words hold either way and do not say which it is.
+    defp snapshot_result(
+           %{scoped: true, history: [], result: {:error, :before_audit_horizon}} = assigns
+         ) do
+      ~H"""
+      <UI.Data.empty_state variant="never" class="tl-row-history-drawer__snapshot-note">
+        No changes for this record are available in your current scope.
+      </UI.Data.empty_state>
+      """
+    end
+
+    defp snapshot_result(%{scoped: true, result: {:error, :before_audit_horizon}} = assigns) do
+      ~H"""
+      <UI.Data.empty_state variant="never" class="tl-row-history-drawer__snapshot-note">
+        No changes up to the selected time are available in your current scope.
+        Choose a later point in row history.
+      </UI.Data.empty_state>
+      """
+    end
+
+    # No change at all, so there is no later point to choose.
+    defp snapshot_result(%{history: [], result: {:error, :before_audit_horizon}} = assigns) do
+      ~H"""
+      <UI.Data.empty_state variant="never" class="tl-row-history-drawer__snapshot-note">
+        No changes are recorded for this record.
       </UI.Data.empty_state>
       """
     end

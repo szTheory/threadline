@@ -24,7 +24,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       )
     end
 
-    def auth(_socket), do: {:ok, %{source: "support"}}
+    def auth(_socket), do: {:ok, %{source: "support", access: :support_read_only}}
 
     def scope_operator_query(query, %{source: source}, %{surface: :actor_history}) do
       where(query, [at], at.source == ^source)
@@ -41,6 +41,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   defmodule Threadline.OperatorSurface.ActorLiveTest.ScopedEndpoint do
     use Threadline.OperatorSurfaceTest.Endpoint,
       router: Threadline.OperatorSurface.ActorLiveTest.ScopedRouter
+  end
+
+  defmodule Threadline.OperatorSurface.ActorLiveTest.FlakyRepo do
+    # Reads the test database until a test switches it to fail, so one mounted
+    # page can fail and then recover. The failure text must never be rendered.
+    alias Threadline.Test.Repo
+
+    @outage "synthetic actor read outage"
+
+    def all(query, opts) do
+      case Application.get_env(:threadline, :test_actor_read_failure) do
+        nil -> Repo.all(query, opts)
+        :raise -> raise @outage
+        :exit -> exit({:shutdown, @outage})
+      end
+    end
+  end
+
+  defmodule Threadline.OperatorSurface.ActorLiveTest.FlakyRouter do
+    use Threadline.OperatorSurfaceTest.Router
+
+    scope "/" do
+      pipe_through(:browser)
+
+      Threadline.OperatorSurface.Router.threadline_operator_surface("/audit_flaky",
+        adopter_acknowledges_unauthenticated: true,
+        repo: Threadline.OperatorSurface.ActorLiveTest.FlakyRepo
+      )
+    end
+  end
+
+  defmodule Threadline.OperatorSurface.ActorLiveTest.FlakyEndpoint do
+    use Threadline.OperatorSurfaceTest.Endpoint,
+      router: Threadline.OperatorSurface.ActorLiveTest.FlakyRouter
   end
 
   defmodule Threadline.OperatorSurface.Live.ActorLiveTest do
@@ -152,7 +186,98 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                "No transactions or actions are linked to this actor in the selected time window."
 
       assert html =~ "Widen the time window or open Timeline to adjust actor filters."
+      assert html =~ "This actor was last active"
+      assert html =~ "Widen to 30 days"
       refute html =~ "No events found in the selected time window."
+    end
+
+    test "an empty 30-day window does not offer a wider window", %{conn: conn} do
+      insert_transaction(%{
+        occurred_at: DateTime.utc_now() |> DateTime.add(-40 * 24, :hour),
+        actor_ref: %{"type" => "user", "id" => "quiet_for_a_month"}
+      })
+
+      {:ok, lv, html} = live(conn, "/audit/actors/user/quiet_for_a_month")
+      assert html =~ "Widen the time window or open Timeline to adjust actor filters."
+
+      html = render_click(lv, "set-window", %{"hours" => "720"})
+      assert html =~ "No actor activity in this window"
+      assert html =~ "Open Timeline to look further back."
+      refute html =~ "Widen the time window"
+      refute html =~ "Widen to 30 days"
+    end
+
+    test "two tables read as one more table", %{conn: conn} do
+      txn =
+        insert_transaction(%{
+          actor_ref: %{"type" => "user", "id" => "two_tables"},
+          occurred_at: DateTime.utc_now()
+        })
+
+      insert_change(txn, %{table_name: "tickets", changed_fields: ["status"]})
+      insert_change(txn, %{table_name: "ticket_replies", changed_fields: ["body"]})
+
+      {:ok, _lv, html} = live(conn, "/audit/actors/user/two_tables")
+
+      assert html =~ "UPDATE tickets + 1 table - 2 changes"
+      refute html =~ "+ 1 tables"
+    end
+
+    test "one person's transactions list what each one changed", %{conn: conn} do
+      actor = %{"type" => "user", "id" => "closer@acme.example.com"}
+      now = DateTime.utc_now()
+
+      closing = insert_transaction(%{actor_ref: actor, occurred_at: now})
+      insert_change(closing, %{table_name: "tickets", changed_fields: ["status"]})
+
+      insert_change(closing, %{
+        table_name: "ticket_replies",
+        op: "insert",
+        changed_fields: nil,
+        changed_from: nil
+      })
+
+      reply =
+        insert_transaction(%{actor_ref: actor, occurred_at: DateTime.add(now, -60, :second)})
+
+      insert_change(reply, %{
+        table_name: "ticket_replies",
+        op: "insert",
+        changed_fields: nil,
+        changed_from: nil
+      })
+
+      {:ok, _lv, html} = live(conn, "/audit/actors/user/closer%40acme.example.com")
+
+      assert html =~ "user actor"
+      assert html =~ "All visible activity"
+      assert html =~ "UPDATE tickets + 1 table - 1 change"
+      assert html =~ "INSERT ticket_replies"
+      assert html =~ "Open transaction"
+    end
+
+    test "a long service account id is cut in the middle and kept whole for copying", %{
+      conn: conn
+    } do
+      id = "enterprise-support-translation-sync@integrations.acme.example.com"
+
+      txn =
+        insert_transaction(%{
+          actor_ref: %{"type" => "service_account", "id" => id},
+          occurred_at: DateTime.utc_now()
+        })
+
+      insert_change(txn, %{
+        table_name: "customer_support_ticket_reply_translations",
+        changed_fields: ["body"]
+      })
+
+      {:ok, lv, html} =
+        live(conn, "/audit/actors/service_account/#{URI.encode_www_form(id)}")
+
+      assert html =~ "service_account actor"
+      assert html =~ "UPDATE customer_support_ticket_reply_translations - 1 change"
+      assert has_element?(lv, ~s([data-tl-copy="#{id}"]))
     end
 
     test "Case 4: Renders actor-linked transactions and their investigation links", %{conn: conn} do
@@ -267,6 +392,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert {:ok, lv, html} = live(conn, "/audit/actors/user/paging_51")
       assert count_transaction_rows(html) == 50
+      assert html =~ "50 transactions"
+      assert html =~ "Showing 50 matching changes"
 
       ref = make_ref()
 
@@ -461,6 +588,184 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
   end
 
+  defmodule Threadline.OperatorSurface.Live.ActorLiveReadFailureTest do
+    alias Threadline.Test.Txid
+    use Threadline.DataCase, async: false
+
+    use Threadline.OperatorSurfaceCase,
+      endpoint: Threadline.OperatorSurface.ActorLiveTest.FlakyEndpoint
+
+    import ExUnit.CaptureLog
+
+    alias Threadline.Capture.AuditTransaction
+
+    # Every test here fails a read on purpose; keep its log line out of the run.
+    @moduletag :capture_log
+
+    @unavailable_body "Threadline couldn’t load this actor’s activity. Try again."
+
+    setup_all do
+      start_endpoint!(@endpoint)
+      :ok
+    end
+
+    setup do
+      Application.delete_env(:threadline, :test_actor_read_failure)
+      on_exit(fn -> Application.delete_env(:threadline, :test_actor_read_failure) end)
+
+      {:ok, conn: Phoenix.ConnTest.build_conn()}
+    end
+
+    defp fail_reads(mode \\ :raise),
+      do: Application.put_env(:threadline, :test_actor_read_failure, mode)
+
+    defp restore_reads, do: Application.delete_env(:threadline, :test_actor_read_failure)
+
+    defp insert_transactions(actor_id, count) do
+      base_time = DateTime.utc_now()
+
+      for i <- 1..count do
+        Repo.insert!(
+          AuditTransaction.changeset(%{
+            txid: Txid.next(),
+            occurred_at: DateTime.add(base_time, -i, :second),
+            actor_ref: %{"type" => "user", "id" => actor_id}
+          }),
+          repo_opts()
+        )
+      end
+    end
+
+    defp row_count(html),
+      do: Regex.scan(~r/data-testid="actor-transaction-row"/, html) |> length()
+
+    defp assert_unavailable(lv, actor_id) do
+      html = render(lv)
+
+      assert has_element?(lv, ~s(.tl-page-state[role="alert"] h1), "Actor activity unavailable")
+      assert Regex.scan(~r/<h1\b/, html) |> length() == 1
+      assert html =~ @unavailable_body
+      assert has_element?(lv, ~s(button[phx-click="retry"]), "Retry")
+
+      assert has_element?(
+               lv,
+               ~s(.tl-page-state a[href="/audit_flaky/timeline?actor_kind=user&actor_id=#{actor_id}"]),
+               "Open timeline"
+             )
+
+      assert has_element?(
+               lv,
+               ~s(nav[aria-label="Breadcrumb"] a[href="/audit_flaky/timeline"]),
+               "Timeline"
+             )
+
+      assert has_element?(lv, ~s(nav[aria-label="Breadcrumb"] span), "Actor - user/#{actor_id}")
+
+      refute html =~ "synthetic actor read outage"
+      refute has_element?(lv, ".tl-detail-header")
+      refute has_element?(lv, ~s([aria-label="Actor activity window"]))
+      refute has_element?(lv, ~s([data-testid="actor-transaction-row"]))
+      refute html =~ "No actor activity"
+    end
+
+    test "a failed read on open shows the unavailable state and Retry reads again", %{conn: conn} do
+      insert_transactions("fails_on_open", 2)
+      fail_reads()
+
+      {:ok, lv, html} = live(conn, "/audit_flaky/actors/user/fails_on_open")
+      assert_unavailable(lv, "fails_on_open")
+      assert html =~ "Actor activity unavailable"
+      assert html =~ "Threadline couldn’t load this actor’s activity. Try again."
+
+      lv |> element("button", "Retry") |> render_click()
+      assert_unavailable(lv, "fails_on_open")
+
+      restore_reads()
+      html = lv |> element("button", "Retry") |> render_click()
+
+      assert row_count(html) == 2
+      assert html =~ "2 transactions"
+      refute html =~ "Actor activity unavailable"
+    end
+
+    test "a read that exits is a failed read too", %{conn: conn} do
+      fail_reads(:exit)
+
+      log =
+        capture_log(fn ->
+          {:ok, lv, _html} = live(conn, "/audit_flaky/actors/user/exits_on_open")
+          assert_unavailable(lv, "exits_on_open")
+        end)
+
+      assert log =~ "threadline actor activity read failed: exit"
+      refute log =~ "synthetic actor read outage"
+      refute log =~ "exits_on_open"
+    end
+
+    test "a failed read is logged with its kind and nothing from the request", %{conn: conn} do
+      fail_reads()
+
+      log =
+        capture_log(fn ->
+          {:ok, lv, _html} = live(conn, "/audit_flaky/actors/user/logged_on_open")
+          assert_unavailable(lv, "logged_on_open")
+        end)
+
+      assert log =~ "threadline actor activity read failed: RuntimeError"
+      refute log =~ "synthetic actor read outage"
+      refute log =~ "logged_on_open"
+    end
+
+    test "a failed window change shows the unavailable state and Retry keeps the window", %{
+      conn: conn
+    } do
+      insert_transactions("fails_on_window", 2)
+      {:ok, lv, _html} = live(conn, "/audit_flaky/actors/user/fails_on_window")
+
+      fail_reads()
+      render_click(lv, "set-window", %{"hours" => "168"})
+      assert_unavailable(lv, "fails_on_window")
+
+      restore_reads()
+      html = lv |> element("button", "Retry") |> render_click()
+
+      assert row_count(html) == 2
+      assert has_element?(lv, ~s([phx-value-hours="168"][aria-pressed="true"]))
+    end
+
+    test "a failed older page shows the unavailable state and Retry starts the window again", %{
+      conn: conn
+    } do
+      insert_transactions("fails_on_page", 51)
+      {:ok, lv, html} = live(conn, "/audit_flaky/actors/user/fails_on_page")
+      assert row_count(html) == 50
+
+      fail_reads()
+      render_hook(lv, "next-page", %{})
+      assert_unavailable(lv, "fails_on_page")
+
+      # A second request from a stale page must not read or crash.
+      render_hook(lv, "next-page", %{})
+      render_hook(lv, "prev-page", %{})
+      assert_unavailable(lv, "fails_on_page")
+
+      restore_reads()
+      html = lv |> element("button", "Retry") |> render_click()
+
+      assert row_count(html) == 50
+      assert html =~ "50 transactions"
+    end
+
+    test "a forged retry is ignored on a loaded page and on an invalid reference", %{conn: conn} do
+      insert_transactions("forged_retry", 1)
+      {:ok, lv, _html} = live(conn, "/audit_flaky/actors/user/forged_retry")
+      assert render_hook(lv, "retry", %{}) =~ "1 transaction"
+
+      {:ok, invalid, _html} = live(conn, "/audit_flaky/actors/not_a_kind/123")
+      assert render_hook(invalid, "retry", %{}) =~ "Invalid actor reference"
+    end
+  end
+
   defmodule Threadline.OperatorSurface.Live.ActorLiveScopedTest do
     alias Threadline.Test.Txid
     use Threadline.DataCase, async: false
@@ -526,6 +831,25 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert {:ok, _lv, html} = live(conn, "/audit_scoped/actors/user/scoped_actor")
       assert html =~ "No transactions or actions are linked to this actor yet."
       refute html =~ "View Incident"
+    end
+
+    test "a support-scoped account sees scoped activity without change labels", %{conn: conn} do
+      actor_id = "support_view_#{System.unique_integer([:positive])}"
+
+      txn =
+        insert_transaction(%{
+          actor_ref: %{"type" => "user", "id" => actor_id},
+          source: "support"
+        })
+
+      insert_change(txn, %{table_name: "tickets"})
+
+      {:ok, _lv, html} = live(conn, "/audit_scoped/actors/user/#{actor_id}")
+
+      assert html =~ "Read-only support access"
+      assert html =~ "Scoped activity"
+      assert html =~ "Changes unavailable"
+      refute html =~ "UPDATE tickets"
     end
 
     test "scoped actor rows use honest fallback without leaking table/change labels", %{

@@ -1693,7 +1693,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "Acme ticket #4521",
         ["seeded reply", "ticket closure"],
         ["route.transaction", "proof-4521-db"],
-        ["Transaction", "Acme ticket #4521", "walk-acme-4521-close"],
+        [
+          "Transaction",
+          "ticket_replied_and_closed",
+          "closer@acme.example.com",
+          "walk-acme-4521-close"
+        ],
         []
       }
     ]
@@ -1760,7 +1765,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "Unsupported.export_denied_descriptor/0",
           "does not establish that a host request was authorized or denied"
         ],
-        ["Export access needed", "export_authorize_fn"]
+        ["Export access needed", "Ask your developers to give your account export access."]
       },
       {
         "many",
@@ -1951,7 +1956,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "long_text",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.LongTextStory,
-        ["9999999999", long_id],
+        ["2147483647", "service_account/" <> long_id],
         ["complete", "long_id", "without abbreviation"]
       }
     ]
@@ -2105,9 +2110,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     long_text = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:long_text)
     assert long_text.runs_count == 1
     [{_dom_id, long_text_run}] = long_text.runs
-    assert long_text_run.id == long_id
-    assert long_text_run.deleted_count == 9_999_999_999
-    assert long_text.retention_summary.total_deleted == 9_999_999_999
+    assert long_text_run.actor_ref.id == long_id
+    assert long_text_run.deleted_count == 2_147_483_647
+    assert long_text.retention_summary.total_deleted == 2_147_483_647
     assert long_text.preview.result.deleted_changes == 14
   end
 
@@ -2124,6 +2129,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                %{
                  table: "ticket_replies",
                  operation: :insert,
+                 table_pk: %{"id" => "be1762ea-4371-406c-af82-cbbe4dd27126"},
                  fields: [
                    %{
                      name: "body",
@@ -2152,8 +2158,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     html = render_acme_4521_story(nil)
     assert html =~ ~s|data-tl-theme="storybook"|
-    assert html =~ "Transaction"
-    assert html =~ fixture.ticket
+    # The mounted page's own title; it has no room for a ticket name.
+    assert html =~ ~r/<h1\b[^>]*>\s*Transaction\s*<\/h1>/
+    assert html =~ ~s|data-tl-copy="#{fixture.transaction_id}"|
     assert html =~ fixture.audit_action
     assert html =~ fixture.actor
     assert html =~ fixture.correlation
@@ -2984,7 +2991,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         empty_timeline.attributes
       )
 
-    assert empty_html =~ "did not exist at the selected time"
+    assert empty_html =~ "No changes are recorded for this record."
+    refute empty_html =~ "did not exist at the selected time"
     assert empty_html =~ "Row timeline"
 
     unavailable_html =
@@ -3395,7 +3403,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     flows_index_source = story_file!(flows_index_path)
 
     assert screens_index_source =~
-             ~s|def entry("redaction"), do: [name: "Redaction", index: 4]|
+             ~s|def entry("redaction"), do: [name: "Redaction", index: 6]|
 
     actor_screen_entries =
       screens_index_source
@@ -3541,8 +3549,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     normalized_doc = Regex.replace(~r/\s+/, doc, " ")
 
     assert html =~ "Export access needed"
-    assert html =~ "You do not have access to exports."
-    assert html =~ "export_authorize_fn"
+
+    assert html =~
+             "You don’t have access to exports. Ask your developers to give your account export access."
+
+    refute html =~ "export_authorize_fn"
     assert html =~ descriptor.fallback_value
     refute html =~ "Back to Timeline"
     assert_storybook_root_theme!(html)

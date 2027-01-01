@@ -158,8 +158,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     def render(assigns) do
-      assigns = assign(assigns, :workflow_summary, export_workflow_summary(assigns))
-
       ~H"""
       <UI.Page.shell
         theme={@threadline_theme}
@@ -174,95 +172,119 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         script
         main_class="tl-page"
       >
-          <span hidden data-tl-mutation-revision={@mutation_revision}></span>
-          <%= cond do %>
-          <% @threadline_exports_enabled && @selected_job_id && @jobs_state == :loaded -> %>
-            <%= case @jobs do %>
-              <% [job] -> %>
-                <Components.job_detail job={job} base_path={@base_path} />
-              <% [] -> %>
-                <Components.job_unavailable base_path={@base_path} />
-            <% end %>
-          <% @threadline_exports_enabled -> %>
-            <UI.Page.page_header title="Exports">
-              <:lede>
-                Download the files you requested from Timeline.
-              </:lede>
-            </UI.Page.page_header>
-
-            <UI.Display.alert :if={Phoenix.Flash.get(@flash, :info)} variant="success">
-              <%= Phoenix.Flash.get(@flash, :info) %>
-            </UI.Display.alert>
-            <UI.Display.alert :if={Phoenix.Flash.get(@flash, :error)} variant="error">
-              <%= Phoenix.Flash.get(@flash, :error) %>
-            </UI.Display.alert>
-
-            <.workflow_summary
-              :if={@workflow_summary}
-              workflow_summary={@workflow_summary}
-            />
-
-            <%= if @timeline_export_context do %>
-              <.timeline_context
-                timeline_export_context={@timeline_export_context}
-                base_path={@base_path}
-                threadline_scope={assigns[:threadline_scope]}
-                threadline_export_scope={assigns[:threadline_export_scope]}
-                threadline_actor_ref={assigns[:threadline_actor_ref]}
-              />
-            <% end %>
-
-            <%= if @evidence_export_context do %>
-              <.evidence_context evidence_export_context={@evidence_export_context} />
-            <% end %>
-
-            <%= if @jobs_state == :loading do %>
-              <Components.history_loading />
-            <% else %>
-            <%= if @jobs_state == :scoped_unavailable do %>
-              <Components.scoped_history_unavailable base_path={@base_path} />
-            <% else %>
-            <%= if @jobs_state == :error do %>
-              <Components.history_error actor_unavailable={@jobs_error == :actor_unavailable} />
-            <% else %>
-            <%= if not @has_jobs do %>
-              <Components.history_empty base_path={@base_path} />
-            <% else %>
-              <Components.job_history
-                job_groups={@job_groups}
-                base_path={@base_path}
-              />
-            <% end %>
-            <% end %>
-            <% end %>
-            <% end %>
-          <% true -> %>
-            <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
-              descriptor={@export_denied_descriptor}
-            />
-          <% end %>
+        <span hidden data-tl-mutation-revision={@mutation_revision}></span>
+        <.page
+          base_path={@base_path}
+          exports_enabled={@threadline_exports_enabled}
+          selected_job_id={@selected_job_id}
+          jobs_state={@jobs_state}
+          jobs_error={@jobs_error}
+          jobs={@jobs}
+          job_groups={@job_groups}
+          has_jobs={@has_jobs}
+          flash={@flash}
+          timeline_export_context={@timeline_export_context}
+          evidence_export_context={@evidence_export_context}
+          threadline_scope={assigns[:threadline_scope]}
+          threadline_export_scope={assigns[:threadline_export_scope]}
+          threadline_actor_ref={assigns[:threadline_actor_ref]}
+          export_denied_descriptor={@export_denied_descriptor}
+        />
       </UI.Page.shell>
       """
     end
 
-    attr(:workflow_summary, :map, required: true)
+    # Everything inside the shell, so a static preview draws the screen with the
+    # function the mounted page uses.
+    @doc false
+    attr(:base_path, :string, default: nil)
+    attr(:exports_enabled, :boolean, required: true)
+    attr(:selected_job_id, :string, default: nil)
+    attr(:jobs_state, :atom, required: true)
+    attr(:jobs_error, :atom, default: nil)
+    attr(:jobs, :list, default: [])
+    attr(:job_groups, :list, default: [])
+    attr(:has_jobs, :boolean, default: false)
+    attr(:flash, :map, default: %{})
+    attr(:timeline_export_context, :map, default: nil)
+    attr(:evidence_export_context, :map, default: nil)
+    attr(:threadline_scope, :any, default: nil)
+    attr(:threadline_export_scope, :any, default: nil)
+    attr(:threadline_actor_ref, :any, default: nil)
+    attr(:export_denied_descriptor, :map, default: nil)
+    attr(:static_preview, :boolean, default: false)
 
-    defp workflow_summary(assigns) do
+    def page(assigns) do
       ~H"""
-            <section class="tl-job tl-job--info" aria-label="Export workflow summary">
-              <div class="tl-job__main">
-                <div class="tl-job__summary">
-                  <span class="tl-chip tl-chip--info">Export workflow</span>
-                  <div class="tl-job__title">
-                    <strong><%= @workflow_summary.title %></strong>
-                    <span><%= @workflow_summary.body %></span>
-                  </div>
-                </div>
-                <div class="tl-job__actions">
-                  <span class="tl-hint" role="status"><%= @workflow_summary.status %></span>
-                </div>
-              </div>
-            </section>
+      <%= cond do %>
+      <% @exports_enabled && @selected_job_id && @jobs_state == :loaded -> %>
+        <%= case @jobs do %>
+          <% [job] -> %>
+            <Components.job_detail job={job} base_path={@base_path} static_preview={@static_preview} />
+          <% [] -> %>
+            <Components.job_unavailable base_path={@base_path} static_preview={@static_preview} />
+        <% end %>
+      <% @exports_enabled -> %>
+        <UI.Page.page_header title="Exports">
+          <:lede>
+            Download the files you requested from Timeline.
+          </:lede>
+        </UI.Page.page_header>
+
+        <UI.Display.alert :if={Phoenix.Flash.get(@flash, :info)} variant="success">
+          <%= Phoenix.Flash.get(@flash, :info) %>
+        </UI.Display.alert>
+        <UI.Display.alert :if={Phoenix.Flash.get(@flash, :error)} variant="error">
+          <%= Phoenix.Flash.get(@flash, :error) %>
+        </UI.Display.alert>
+
+        <%= if @timeline_export_context do %>
+          <.timeline_context
+            timeline_export_context={@timeline_export_context}
+            base_path={@base_path}
+            threadline_scope={@threadline_scope}
+            threadline_export_scope={@threadline_export_scope}
+            threadline_actor_ref={@threadline_actor_ref}
+            static_preview={@static_preview}
+          />
+        <% end %>
+
+        <%= if @evidence_export_context do %>
+          <.evidence_context
+            evidence_export_context={@evidence_export_context}
+            static_preview={@static_preview}
+          />
+        <% end %>
+
+        <%= if @jobs_state == :loading do %>
+          <Components.history_loading />
+        <% else %>
+        <%= if @jobs_state == :scoped_unavailable do %>
+          <Components.scoped_history_unavailable base_path={@base_path} static_preview={@static_preview} />
+        <% else %>
+        <%= if @jobs_state == :error do %>
+          <Components.history_error
+            actor_unavailable={@jobs_error == :actor_unavailable}
+            static_preview={@static_preview}
+          />
+        <% else %>
+        <%= if not @has_jobs do %>
+          <Components.history_empty base_path={@base_path} static_preview={@static_preview} />
+        <% else %>
+          <Components.job_history
+            job_groups={@job_groups}
+            base_path={@base_path}
+            static_preview={@static_preview}
+          />
+        <% end %>
+        <% end %>
+        <% end %>
+        <% end %>
+      <% true -> %>
+        <Threadline.OperatorSurface.Components.UnsupportedView.unsupported_view
+          descriptor={@export_denied_descriptor}
+        />
+      <% end %>
       """
     end
 
@@ -271,6 +293,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:threadline_scope, :any, default: nil)
     attr(:threadline_export_scope, :any, default: nil)
     attr(:threadline_actor_ref, :any, default: nil)
+    attr(:static_preview, :boolean, required: true)
 
     defp timeline_context(assigns) do
       ~H"""
@@ -295,7 +318,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                           ActorRef.identifiable?(@threadline_actor_ref)
                       }
                       type="button"
-                      phx-click="queue_timeline_export_context"
+                      phx-click={unless @static_preview, do: "queue_timeline_export_context"}
                       class="tl-button tl-button--primary tl-button--compact"
                       data-tl-mutating
                     >
@@ -309,6 +332,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                              not is_nil(@threadline_export_scope))
                       }
                       navigate={"#{@base_path}/timeline?#{FilterParams.canonical_query(@timeline_export_context.query_params)}"}
+                      inert={@static_preview}
                       class="tl-button tl-button--compact tl-button--secondary"
                     >
                       <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
@@ -333,6 +357,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     attr(:evidence_export_context, :map, required: true)
+    attr(:static_preview, :boolean, required: true)
 
     defp evidence_context(assigns) do
       ~H"""
@@ -352,6 +377,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                     <.link
                       :if={@evidence_export_context.status == :valid}
                       navigate={@evidence_export_context.evidence_path}
+                      inert={@static_preview}
                       class="tl-button tl-button--compact tl-button--secondary"
                     >
                       <Threadline.OperatorSurface.Components.Icon.icon name={:evidence} class="tl-button__icon" />
@@ -482,42 +508,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp mutation_revision do
       System.unique_integer([:positive, :monotonic])
-    end
-
-    defp export_workflow_summary(assigns) do
-      if scope_assigned?(assigns) do
-        nil
-      else
-        context_workflow_summary(assigns)
-      end
-    end
-
-    defp context_workflow_summary(assigns) do
-      cond do
-        match?(%{status: :invalid}, assigns[:timeline_export_context]) ->
-          %{
-            title: "Timeline context needs attention",
-            body: "Fix the Timeline filters before queuing another export.",
-            status: "Invalid context"
-          }
-
-        match?(%{status: :valid}, assigns[:timeline_export_context]) ->
-          %{
-            title: "Timeline search ready to queue",
-            body: "Queue this Timeline search here, then return for the completed export packet.",
-            status: "Ready to queue"
-          }
-
-        match?(%{status: :valid}, assigns[:evidence_export_context]) ->
-          %{
-            title: "Results filters ready",
-            body: "View the same results here while exports run below.",
-            status: "From Results"
-          }
-
-        true ->
-          nil
-      end
     end
 
     defp group_jobs(jobs) do

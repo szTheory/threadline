@@ -2,6 +2,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   defmodule Threadline.OperatorSurface.Live.RetentionHistoryLive.Components do
     @moduledoc false
     use Phoenix.Component
+    alias Phoenix.LiveView.JS
+    alias Threadline.OperatorSurface.Components.Icon
     alias Threadline.OperatorSurface.Live.EvidenceLive
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
@@ -122,6 +124,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:history_path, :string, required: true)
     attr(:static_preview, :boolean, default: false)
     attr(:window_label, :string, default: nil)
+
+    attr(:cleanup_active, :boolean,
+      default: false,
+      doc: "A cleanup is queued or running. The action buttons are disabled; this says why."
+    )
+
     slot(:notice)
     slot(:preview_action)
     slot(:review_action)
@@ -149,6 +157,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
 
         <div class="tl-retention-section tl-retention-section--deletion">
+          <p :if={@cleanup_active} id="start-cleanup-blocked" class="tl-hint">
+            A cleanup is already queued or running, so wait for it to finish before you start another.
+          </p>
           <div :if={@preview_state in [:idle, :error] and @preview_action != []} class="tl-page__actions">{render_slot(@preview_action)}</div>
           <.retention_preview preview={@preview} state={@preview_state} />
           <div :if={@preview_state == :ready and not @nothing_to_delete? and @review_action != []} class="tl-page__actions">
@@ -157,6 +168,79 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         </div>
       </div>
       """
+    end
+
+    attr(:id, :string, default: "prune-confirm")
+
+    attr(:policy_name, :string,
+      required: true,
+      doc: "The name the operator types. The server keeps its own copy and compares on submit."
+    )
+
+    attr(:preview, :map, required: true)
+    attr(:submitting, :boolean, default: false)
+    attr(:confirmation_error, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
+
+    @doc false
+    def prune_modal(assigns) do
+      assigns = assign(assigns, :copy, prune_modal_copy(assigns.policy_name))
+
+      ~H"""
+      <UI.Overlay.modal id={@id} show={true} static_preview={@static_preview} on_cancel={JS.push("close_prune_modal") |> JS.focus(to: "#tl-main")}>
+        <h2 id={"#{@id}-title"} class="tl-modal__title"><%= @copy.title %></h2>
+        <p id={"#{@id}-description"} class="tl-modal__body">
+          <%= @copy.scope_explanation %>
+          To confirm, type the policy name “<%= @copy.policy_name %>” exactly. This action cannot be undone.
+        </p>
+        <.retention_preview preview={@preview} state={:ready} />
+        <form phx-submit="prune_now" inert={@static_preview} class="tl-form">
+          <label class="tl-field">
+            <span class="tl-field__label">Type the policy name “<code><%= @copy.policy_name %></code>” to confirm</span>
+            <input
+              id={"#{@id}-input"}
+              type="text"
+              name="confirm"
+              autocomplete="off"
+              class="tl-control"
+              aria-label="Policy name to confirm"
+              aria-describedby={if(@confirmation_error, do: "#{@id}-error", else: nil)}
+              aria-invalid={@confirmation_error != nil}
+              required
+              data-tl-initial-focus
+            />
+          </label>
+          <UI.Display.alert
+            :if={@confirmation_error}
+            id={"#{@id}-error"}
+            variant="error"
+          >
+            <%= @confirmation_error %>
+          </UI.Display.alert>
+          <div class="tl-modal__actions">
+            <button type="button" class="tl-button tl-button--secondary" phx-click={unless @static_preview, do: JS.push("close_prune_modal") |> JS.focus(to: "#tl-main")}>
+              <%= @copy.cancel_label %>
+            </button>
+            <button type="submit" class="tl-button tl-button--danger" data-tl-mutating data-tl-server-disabled={if(@submitting, do: "true", else: "false")} disabled={@submitting} phx-disable-with="Starting cleanup…">
+              <Icon.icon name={:trash} class="tl-button__icon" />
+              <%= @copy.submit_label %>
+            </button>
+          </div>
+        </form>
+      </UI.Overlay.modal>
+      """
+    end
+
+    defp prune_modal_copy(policy_name) do
+      %{
+        open_label: "Permanently delete",
+        title: "Permanently delete old audit history?",
+        scope_explanation:
+          "This cleanup applies to audit history across all tenants in this audit store. It permanently deletes audit changes older than the policy cutoff and may also delete empty audit transactions if the policy allows it.",
+        policy_name: policy_name,
+        cancel_label: "Keep audit data",
+        submit_label: "Permanently delete"
+      }
     end
 
     attr(:cleanup_mode, :atom, default: nil)
@@ -221,7 +305,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <% :error -> %>
               <UI.Data.error_state class="tl-empty--flush">
                 <:title>Cleanup history could not be loaded</:title>
-                Refresh to check the saved results.
+                Refresh to try again.
                 <:actions :if={@refresh_action != []}>{render_slot(@refresh_action)}</:actions>
               </UI.Data.error_state>
             <% :empty -> %>
@@ -408,7 +492,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <p :if={@state == :loading} class="tl-hint" role="status">Estimating deletions…</p>
       <UI.Display.alert :if={@state == :error} variant="error">
-        Deletion estimate is unavailable. Try the preview again or contact your administrator if it keeps failing.
+        The deletion estimate isn’t available. Estimate again, or contact your administrator if it keeps failing.
       </UI.Display.alert>
       <p :if={@state == :ready and not is_nil(@preview) and nothing_to_delete?(@preview, @state)} class="tl-retention-estimate" data-testid="retention-preview">
         Nothing to delete. No audit changes are eligible for cleanup.

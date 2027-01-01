@@ -504,6 +504,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         render_click(view, "refresh")
 
         assert_stale_public_result(view)
+        assert has_element?(view, ".tl-alert--warning p", "Showing results from")
+        assert has_element?(view, ".tl-alert--warning p", "Select Check again to try again.")
       end
 
       test "one failed load emits the error event once", %{conn: conn} do
@@ -933,6 +935,31 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert text_in(row, ".tl-coverage-step") == @unsafe_note
         assert copies(row) == []
+      end
+
+      test "long table names are listed whole, and an unsafe one gets no command",
+           %{conn: conn} do
+        for table <- [
+              "customer_satisfaction_survey_response_attachment_archive_2019",
+              "outbound_carrier_return_label_delivery_attempt_history",
+              "legacy-helpdesk import"
+            ] do
+          run!(~s|CREATE TABLE #{@rows_schema}."#{table}" (id bigserial PRIMARY KEY)|)
+        end
+
+        {:ok, view, _html} = live(conn, coverage_url(@rows_schema))
+        cell = ~s([data-testid="coverage-table"] td[data-label="TABLE"])
+
+        assert has_element?(
+                 view,
+                 cell,
+                 "customer_satisfaction_survey_response_attachment_archive_2019"
+               )
+
+        assert has_element?(view, cell, "outbound_carrier_return_label_delivery_attempt_history")
+
+        assert text_in(row_of(view, "legacy-helpdesk import"), ".tl-coverage-step") =~
+                 "No command is shown because this name isn't safe to paste into a shell."
       end
 
       test "a table named like a Threadline table gets no command and says why",
@@ -1473,6 +1500,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert text_in(parent, ".tl-hint") == "Changes are listed under each partition."
         assert [partition_link] = links(row_of(view, "events_eu"))
         assert partition_link =~ "table=events_eu"
+        assert has_element?(view, ".tl-coverage-verdict .tl-chip--success", "Ready")
       end
 
       test "loading, opening a fix and checking again only read", %{conn: conn} do

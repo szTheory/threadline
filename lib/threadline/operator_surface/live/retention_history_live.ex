@@ -129,7 +129,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
        put_flash(
          socket,
          :error,
-         "A retention prune is already in progress. Follow its persisted status here."
+         "A cleanup is already in progress. Follow its status here."
        )}
     end
 
@@ -163,7 +163,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           {:noreply,
            socket
            |> clear_preview()
-           |> put_flash(:error, "Retention runtime is unavailable. Refresh and try again.")}
+           |> put_flash(:error, "Audit cleanup isn’t running right now. Refresh and try again.")}
 
         {:error, :acceptance_unknown} ->
           Process.send_after(self(), :refresh, 500)
@@ -174,14 +174,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            |> load_runs()
            |> put_flash(
              :error,
-             "The prune request could not be confirmed. It may still be queued. Refresh the history before making another deliberate request."
+             "The cleanup request couldn’t be confirmed. It may still be queued. Refresh the history before you start another."
            )}
 
         {:error, :unavailable} ->
           {:noreply,
            socket
            |> clear_preview()
-           |> put_flash(:error, "Prune could not be queued. Refresh the history and try again.")}
+           |> put_flash(
+             :error,
+             "The cleanup couldn’t be queued. Refresh the history and try again."
+           )}
 
         {:error, :audit_failed} ->
           {:noreply,
@@ -189,7 +192,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            |> clear_preview()
            |> put_flash(
              :error,
-             "Prune could not start because its audit record could not be saved."
+             "The cleanup didn’t start because your request couldn’t be recorded."
            )}
 
         {:error, :unauthorized} ->
@@ -200,7 +203,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            |> assign(:prune_confirmation_error, nil)
            |> put_flash(
              :error,
-             "You are not authorized to start this retention prune. Refresh the history or contact your administrator."
+             "You don’t have permission to start this cleanup. Refresh the history or contact your administrator."
            )}
 
         false ->
@@ -221,7 +224,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            |> assign(:prune_confirmation_error, nil)
            |> put_flash(
              :error,
-             "The prune could not start. Refresh the retention history and try again."
+             "The cleanup couldn’t start. Refresh the history and try again."
            )}
       end
     end
@@ -354,7 +357,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       )
     end
 
-    defp accepted_message(:ok), do: "Prune request accepted. Follow its persisted status here."
+    defp accepted_message(:ok), do: "Cleanup request accepted. Follow its status here."
 
     defp accepted_message({:ok, :already_active}),
       do: "A cleanup is already running, so no new one was started."
@@ -382,7 +385,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assigns =
         assigns
         |> assign(:retention_actions, retention_contextual_actions(assigns))
-        |> assign(:prune_copy, prune_modal_copy(@canonical_policy_name))
+        |> assign(:policy_name, @canonical_policy_name)
 
       ~H"""
       <UI.Page.shell
@@ -406,6 +409,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 preview_state={@preview_state}
                 window_label={@window_label}
                 history_path={"#{@base_path}/policy/retention"}
+                cleanup_active={@prune_submitting}
               >
                 <:notice :if={Phoenix.Flash.get(@flash, :error)}>
                   <UI.Display.alert variant="error">
@@ -413,12 +417,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   </UI.Display.alert>
                 </:notice>
                 <:preview_action>
-                  <button id="estimate-deletions" type="button" class="tl-button tl-button--secondary" phx-click="preview_retention" disabled={@preview_state == :loading or @prune_submitting} data-tl-mutating data-tl-server-disabled={if(@preview_state == :loading or @prune_submitting, do: "true", else: "false")} phx-disable-with="Generating preview…">
+                  <button id="estimate-deletions" type="button" class="tl-button tl-button--secondary" phx-click="preview_retention" disabled={@preview_state == :loading or @prune_submitting} data-tl-mutating data-tl-server-disabled={if(@preview_state == :loading or @prune_submitting, do: "true", else: "false")} aria-describedby={if @prune_submitting, do: "start-cleanup-blocked"} phx-disable-with="Generating preview…">
                     Estimate deletions
                   </button>
                 </:preview_action>
                 <:review_action>
-                  <button id="review-audit-deletion" phx-mounted={JS.focus()} type="button" class="tl-button tl-button--primary" phx-click={JS.push_focus(to: "#review-audit-deletion") |> JS.push("open_prune_modal")} disabled={@prune_submitting}>Start the cleanup</button>
+                  <button id="review-audit-deletion" phx-mounted={JS.focus()} type="button" class="tl-button tl-button--primary" phx-click={JS.push_focus(to: "#review-audit-deletion") |> JS.push("open_prune_modal")} disabled={@prune_submitting} aria-describedby={if @prune_submitting, do: "start-cleanup-blocked"}>Start the cleanup</button>
                 </:review_action>
               </Components.start_cleanup_page>
             <% else %>
@@ -460,9 +464,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   prune_now handler and is never shipped to the client for a
                   client-side comparison. The danger button copy names the
                   irreversible consequence (not "Continue"). --%>
-            <.prune_modal
+            <Components.prune_modal
               :if={@prune_modal_open}
-              prune_copy={@prune_copy}
+              policy_name={@policy_name}
               preview={@preview}
               submitting={@prune_submitting}
               confirmation_error={@prune_confirmation_error}
@@ -473,57 +477,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             />
           <% end %>
       </UI.Page.shell>
-      """
-    end
-
-    attr(:preview, :map, required: true)
-    attr(:prune_copy, :map, required: true)
-    attr(:submitting, :boolean, required: true)
-    attr(:confirmation_error, :string, default: nil)
-
-    defp prune_modal(assigns) do
-      ~H"""
-            <UI.Overlay.modal id="prune-confirm" show={true} on_cancel={JS.push("close_prune_modal") |> JS.focus(to: "#tl-main")}>
-              <h2 id="prune-confirm-title" class="tl-modal__title"><%= @prune_copy.title %></h2>
-              <p id="prune-confirm-description" class="tl-modal__body">
-                <%= @prune_copy.scope_explanation %>
-                To confirm, type the policy name “<%= @prune_copy.policy_name %>” exactly. This action cannot be undone.
-              </p>
-              <Components.retention_preview preview={@preview} state={:ready} />
-              <form phx-submit="prune_now" class="tl-form">
-                <label class="tl-field">
-                  <span class="tl-field__label">Type the policy name “<code><%= @prune_copy.policy_name %></code>” to confirm</span>
-                  <input
-                    id="prune-confirm-input"
-                    type="text"
-                    name="confirm"
-                    autocomplete="off"
-                    class="tl-control"
-                    aria-label="Policy name to confirm"
-                    aria-describedby={if(@confirmation_error, do: "prune-confirm-error", else: nil)}
-                    aria-invalid={@confirmation_error != nil}
-                    required
-                    data-tl-initial-focus
-                  />
-                </label>
-                <UI.Display.alert
-                  :if={@confirmation_error}
-                  id="prune-confirm-error"
-                  variant="error"
-                >
-                  <%= @confirmation_error %>
-                </UI.Display.alert>
-                <div class="tl-modal__actions">
-                  <button type="button" class="tl-button tl-button--secondary" phx-click={JS.push("close_prune_modal") |> JS.focus(to: "#tl-main")}>
-                    <%= @prune_copy.cancel_label %>
-                  </button>
-                  <button type="submit" class="tl-button tl-button--danger" data-tl-mutating data-tl-server-disabled={if(@submitting, do: "true", else: "false")} disabled={@submitting} phx-disable-with="Starting cleanup…">
-                    <Threadline.OperatorSurface.Components.Icon.icon name={:trash} class="tl-button__icon" />
-                    <%= @prune_copy.submit_label %>
-                  </button>
-                </div>
-              </form>
-            </UI.Overlay.modal>
       """
     end
 
@@ -735,18 +688,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         end
 
       %{evidence_path: evidence_path}
-    end
-
-    defp prune_modal_copy(policy_name) do
-      %{
-        open_label: "Permanently delete",
-        title: "Permanently delete old audit history?",
-        scope_explanation:
-          "This cleanup applies to audit history across all tenants in this audit store. It permanently deletes audit changes older than the policy cutoff and may also delete empty audit transactions if the policy allows it.",
-        policy_name: policy_name,
-        cancel_label: "Keep audit data",
-        submit_label: "Permanently delete"
-      }
     end
   end
 end

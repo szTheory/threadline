@@ -53,6 +53,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
   end
 
+  defmodule Threadline.OperatorSurface.ExportStatusLiveTest.RefusingQueueAdapter do
+    @behaviour Threadline.ExportQueue
+
+    @impl true
+    def init(_opts), do: :ok
+
+    @impl true
+    def enqueue(_job_id, _opts \\ []), do: {:error, :queue_unavailable}
+  end
+
   defmodule Threadline.OperatorSurface.ExportStatusLiveTest.FailingRepo do
     def all(_query, _opts) do
       if pid = Application.get_env(:threadline, :test_export_jobs_repo_notify_pid) do
@@ -78,6 +88,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.ExportStatusLiveTest.FailingRepo
     alias Threadline.OperatorSurface.Live.ExportStatusLive
     alias Threadline.Semantics.ActorRef
+
+    @actor_unknown "Export history isn’t available because Threadline can’t tell who you are. Ask your developers to identify signed-in users."
+
+    # The context cards are the whole explanation; no second card repeats them.
+    defp assert_no_workflow_summary(view, html) do
+      refute has_element?(view, ~s|[aria-label="Export workflow summary"]|)
+      refute html =~ "Export workflow"
+      refute html =~ "Ready to queue"
+      refute html =~ "Timeline search ready to queue"
+      refute html =~ "Timeline context needs attention"
+      refute html =~ "Results filters ready"
+    end
 
     setup_all do
       original_interval = Application.get_env(:threadline, :export_status_poll_ms)
@@ -192,10 +214,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         Application.put_env(:threadline, :test_allow_exports, false)
         on_exit(fn -> Application.put_env(:threadline, :test_allow_exports, true) end)
 
-        {:ok, _view, html} = live(conn, "/audit/exports?table=posts&actor_kind=user&actor_id=42")
+        {:ok, view, html} = live(conn, "/audit/exports?table=posts&actor_kind=user&actor_id=42")
         assert html =~ "Export access needed"
-        assert html =~ "You do not have access to exports."
-        assert html =~ "export_authorize_fn"
+        refute has_element?(view, "h1", "Exports")
+
+        assert html =~
+                 "You don’t have access to exports. Ask your developers to give your account export access."
+
+        refute html =~ "export_authorize_fn"
+        refute html =~ "export surface"
         assert html =~ "mix threadline.export --dry-run"
         refute html =~ "--actor_id"
         refute html =~ "--table 'posts'"
@@ -368,6 +395,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "unknown"
         refute html =~ "drop_me"
         refute html =~ "subject_ref_json"
+        assert_no_workflow_summary(view, html)
       end
 
       test "invalid carried Timeline context is visible and cannot queue a job", %{conn: conn} do
@@ -375,7 +403,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert html =~ "Timeline export context"
         assert html =~ "Timeline export context could not be applied"
+        assert html =~ "Fix the Timeline filters, then carry them to Exports again."
         refute html =~ "Queue Timeline export"
+        assert_no_workflow_summary(view, html)
 
         assert_raise ArgumentError, fn ->
           view |> element("button", "Queue Timeline export") |> render_click()
@@ -405,8 +435,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, view, html} = live(conn, "/audit/exports?table=ticket_replies")
 
-        assert html =~
-                 "Export history is unavailable because this session has no identifiable actor."
+        assert html =~ @actor_unknown
+        assert html =~ "Threadline can’t tell who you are"
+        assert html =~ "Ask your developers to identify signed-in users."
+        refute html =~ "identifiable actor"
+        refute has_element?(view, "button", "Refresh export history")
 
         refute html =~ "Queue Timeline export"
 
@@ -446,11 +479,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html_a =~ "private-anonymous-export"
         refute html_b =~ "private-anonymous-export"
 
-        assert html_a =~
-                 "Export history is unavailable because this session has no identifiable actor."
-
-        assert html_b =~
-                 "Export history is unavailable because this session has no identifiable actor."
+        assert html_a =~ @actor_unknown
+        assert html_b =~ @actor_unknown
+        refute has_element?(view_a, "button", "Refresh export history")
+        refute has_element?(view_b, "button", "Refresh export history")
 
         render_click(view_a, "queue_timeline_export_context", %{})
         render_click(view_b, "queue_timeline_export_context", %{})
@@ -487,9 +519,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                  "View these results"
                )
 
-        assert has_element?(view, ~s|[role="status"]|, "From Results")
-        assert html =~ "Results filters ready"
-        assert html =~ "View the same results here while exports run below."
+        assert_no_workflow_summary(view, html)
 
         for planning_attribute <- ~w(data-earned-flow data-persona data-jtbd) do
           refute has_element?(
@@ -544,6 +574,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           refute html =~ "Reopen Evidence proof"
           refute html =~ "Queue Timeline export"
         end
+
+        {:ok, _view, html} = live(conn, "/audit/exports?source=evidence&subject=not_supported")
+        assert html =~ "Unsupported results subject: &quot;not_supported&quot;"
 
         assert Repo.all(ExportJob, repo_opts()) == []
       end
@@ -612,6 +645,54 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                  "table" => "ticket_replies",
                  "correlation_id" => "req_ef3"
                }
+      end
+
+      test "a queued Timeline export lands on the history with what happened", %{conn: conn} do
+        with_test_env(
+          :export_queue_adapter,
+          Threadline.OperatorSurface.ExportStatusLiveTest.SuccessfulQueueAdapter
+        )
+
+        {:ok, view, _html} = live(conn, "/audit/exports?table=ticket_replies")
+
+        {:ok, _view, html} =
+          view
+          |> element("button", "Queue Timeline export")
+          |> render_click()
+          |> follow_redirect(conn, "/audit/exports")
+
+        assert html =~ "Export queued. You can follow its status here."
+        assert html =~ "Queued"
+        refute html =~ "Timeline handoff"
+      end
+
+      test "an export that cannot be queued says so and is listed as failed", %{conn: conn} do
+        with_test_env(
+          :export_queue_adapter,
+          Threadline.OperatorSurface.ExportStatusLiveTest.RefusingQueueAdapter
+        )
+
+        {:ok, view, _html} = live(conn, "/audit/exports?table=ticket_replies")
+
+        clicked = view |> element("button", "Queue Timeline export") |> render_click()
+
+        assert clicked =~
+                 "Export could not be queued. Check the export status, then try again from Timeline."
+
+        assert clicked =~ "Queue Timeline export"
+
+        send(view.pid, :refresh)
+        _refreshed_state = :sys.get_state(view.pid)
+        html = render(view)
+
+        assert html =~ "Needs attention"
+        assert html =~ "Failed"
+        refute html =~ "Download export"
+
+        assert [%{status: "failed", started_at: nil, completed_at: nil} = job] =
+                 Repo.all(ExportJob, repo_opts())
+
+        assert %DateTime{} = job.expires_at
       end
 
       @tag :phase268
@@ -818,6 +899,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert detail =~ ~s(aria-label="Breadcrumb")
         assert detail =~ ~s(href="/audit/exports")
         assert detail =~ "Timeline export for users"
+        assert detail =~ "Export details"
+        assert detail =~ "Download export"
         assert detail =~ "Expires"
         assert detail =~ "View in Timeline"
 
@@ -835,6 +918,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         for id <- [foreign_job.id, "invalid-id"] do
           {:ok, _missing, unavailable} = live(conn, "/audit/exports?job=#{id}")
           assert unavailable =~ "Export unavailable"
+          assert unavailable =~ "Choose another export from the list."
           refute unavailable =~ "private_table"
           refute unavailable =~ "Download export"
         end
@@ -954,10 +1038,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         })
         |> Repo.insert!(repo_opts())
 
-        {:ok, _view, html} = live(conn, "/audit/exports")
+        {:ok, view, html} = live(conn, "/audit/exports")
 
         refute html =~ "Download export"
         assert html =~ "Export expired"
+        assert has_element?(view, ".tl-job-group__title", "Unavailable")
       end
 
       test "shows safe failure copy for failed jobs", %{
@@ -981,6 +1066,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, _view, html} = live(conn, "/audit/exports?job=#{job.id}")
 
         assert html =~ "Failed"
+        assert html =~ "Export details"
         {:ok, _list, list} = live(conn, "/audit/exports")
         assert list =~ "Needs attention"
         refute list =~ "View in Timeline"
@@ -988,6 +1074,89 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "View in Timeline"
         assert html =~ "Return to Timeline to try again with the same filters."
         refute html =~ "built-in export runtime is unavailable"
+      end
+
+      test "the details of an export still being prepared offer no download", %{
+        conn: conn,
+        actor_ref: actor_ref
+      } do
+        job =
+          %ExportJob{}
+          |> ExportJob.changeset(%{
+            status: "running",
+            query_params: %{"table" => "ticket_replies"},
+            actor_ref: actor_ref,
+            started_at: DateTime.utc_now()
+          })
+          |> Repo.insert!(repo_opts())
+
+        {:ok, _view, html} = live(conn, "/audit/exports?job=#{job.id}")
+
+        assert html =~ "Export details"
+        assert html =~ "Processing"
+        refute html =~ "Download export"
+        refute html =~ "Expires"
+      end
+
+      test "the details of a finished export without its file say so", %{
+        conn: conn,
+        actor_ref: actor_ref
+      } do
+        now = DateTime.utc_now()
+
+        job =
+          %ExportJob{}
+          |> ExportJob.changeset(%{
+            status: "completed",
+            query_params: %{"table" => "ticket_replies"},
+            actor_ref: actor_ref,
+            started_at: now,
+            completed_at: now,
+            expires_at: DateTime.add(now, 7, :day)
+          })
+          |> Repo.insert!(repo_opts())
+
+        {:ok, _view, html} = live(conn, "/audit/exports?job=#{job.id}")
+
+        assert html =~ "Export details"
+        assert html =~ "File unavailable"
+        assert html =~ "Expires"
+        refute html =~ "Download export"
+      end
+
+      test "a support-scoped account is told why Exports has no history", %{conn: conn} do
+        with_test_env(:test_operator_scope, {:ok, %{access: :support_read_only}})
+
+        {:ok, _view, html} = live(conn, "/audit/exports")
+
+        assert html =~ "Export job history isn’t available for this scoped view."
+        refute html =~ "No export jobs"
+        refute html =~ "Download export"
+      end
+
+      test "a long correlation id is cut in the middle and kept whole for copying", %{
+        conn: conn,
+        actor_ref: actor_ref
+      } do
+        correlation =
+          "The first return label expired before the customer could print it. " <>
+            "Maya Chen reopened ticket #4521 and requested a replacement from the carrier."
+
+        %ExportJob{}
+        |> ExportJob.changeset(%{
+          status: "failed",
+          query_params: %{"correlation_id" => correlation},
+          actor_ref: actor_ref,
+          started_at: DateTime.utc_now(),
+          error_message: "runtime unavailable"
+        })
+        |> Repo.insert!(repo_opts())
+
+        {:ok, _view, html} = live(conn, "/audit/exports")
+
+        assert html =~ "Request or job ID"
+        assert html =~ "The first retur...om the carrier."
+        assert html =~ ~s(data-tl-copy="#{Plug.HTML.html_escape(correlation)}")
       end
 
       test "failed jobs keep safe recovery copy and reject invalid saved return filters", %{

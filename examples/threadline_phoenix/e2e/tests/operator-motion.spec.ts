@@ -405,7 +405,7 @@ test.describe("operator motion contracts with reduced motion", () => {
     await expect(
       page.getByRole("button", { name: "Estimate deletions", exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("Prune request accepted", { exact: false })).toHaveCount(0);
+    await expect(page.getByText("Cleanup request accepted", { exact: false })).toHaveCount(0);
   });
 
   test("row-history drawer and evidence stay immediate with reduced motion", async ({

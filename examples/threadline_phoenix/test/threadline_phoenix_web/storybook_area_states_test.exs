@@ -22,15 +22,14 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   `new` lists the stories this phase adds, or draws more operator chrome on.
   None may repeat an element `id`.
 
-  Every pattern and area, the stress harness aside, is named by exactly one row.
+  Every pattern and area, the stress harness and whole pages aside, is named by
+  exactly one row.
   A row for a pattern built from shared primitives names those instead.
   """
   use ExUnit.Case, async: true
 
-  require Phoenix.LiveViewTest
+  import ThreadlinePhoenixWeb.StorybookRender
 
-  alias PhoenixStorybook.Rendering.{ComponentRenderer, RenderingContext}
-  alias PhoenixStorybook.Stories.VariationGroup
   alias Threadline.OperatorSurface.Components.SurfaceHeader
   alias Threadline.OperatorSurface.Live.CoverageLive
   alias Threadline.OperatorSurface.Live.EvidenceLive
@@ -216,7 +215,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       loading:
         {:cannot, "Saved results are read before the page is drawn, so it has no waiting form."},
       error: [
-        {"sections/results_page", "invalid_link", ["This link doesn’t point to a saved result."]},
+        {"sections/results_page", "invalid_link",
+         ["Link not recognized", "This link doesn’t point to a saved result."]},
         {"sections/results_page", "unavailable", ["Results unavailable", "Retry"]}
       ],
       long: {"sections/results_page", "long_reference", [@long_reference]}
@@ -276,7 +276,11 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       ],
       long: [
         {"sections/cleanup_history", "capped", ["Showing the latest 40 cleanups."]},
-        {"sections/cleanup_history", "long_id", ["req_4...98113", "9999999999"]}
+        {"sections/cleanup_history", "long_id",
+         [
+           "service_account/req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113",
+           "2147483647"
+         ]}
       ],
       counts: [{"sections/cleanup_history", "capped", 40, "tr[data-status]"}]
     },
@@ -307,20 +311,32 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
          ["Cleanup history could not be loaded", "Refresh cleanup history"]},
         {"sections/audit_cleanup", "results_failed", ["Cleanup results could not be loaded"]}
       ],
-      long: {"sections/audit_cleanup", "long_values", ["req_4...98113", "9999999999"]}
+      long:
+        {"sections/audit_cleanup", "long_values",
+         [
+           "service_account/req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113",
+           "2147483647"
+         ]}
     },
     %{
       area: "Start a cleanup",
       components: [
         {RetentionComponents, :start_cleanup_page},
-        {RetentionComponents, :retention_preview}
+        {RetentionComponents, :retention_preview},
+        {RetentionComponents, :prune_modal}
       ],
       new: ["sections/start_cleanup"],
       normal: [
         {"sections/start_cleanup", "records_to_delete",
          ["Estimated audit changes to delete: 14", "Start the cleanup"]},
         {"sections/start_cleanup", "confirmation_estimate",
-         ["Estimated audit changes to delete: 14"]}
+         ["Estimated audit changes to delete: 14"]},
+        {"sections/start_cleanup", "confirmation",
+         [
+           "Permanently delete old audit history?",
+           "Estimated audit changes to delete: 14",
+           "Keep audit data"
+         ]}
       ],
       empty:
         {"sections/start_cleanup", "nothing_to_delete",
@@ -328,12 +344,14 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       loading: {"sections/start_cleanup", "estimating", ["Estimating deletions…"]},
       error: [
         {"sections/start_cleanup", "failed",
-         ["Deletion estimate is unavailable.", "Estimate deletions"]},
+         ["The deletion estimate isn’t available.", "Estimate deletions"]},
         {"sections/start_cleanup", "start_refused",
          [
-           "Prune could not start because its audit record could not be saved.",
+           "The cleanup didn’t start because your request couldn’t be recorded.",
            "Estimate deletions"
-         ]}
+         ]},
+        {"sections/start_cleanup", "name_did_not_match",
+         ["The policy name did not match. Check the exact name and try again."]}
       ],
       long:
         {"sections/start_cleanup", "large_count",
@@ -366,8 +384,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
          ["Export history could not be loaded.", "Refresh export history"]},
         {"sections/exports/error", "actor_unavailable",
          [
-           "Export history is unavailable because this session has no identifiable actor.",
-           "Refresh export history"
+           "Export history isn’t available because Threadline can’t tell who you are. " <>
+             "Ask your developers to identify signed-in users."
          ]}
       ],
       long:
@@ -424,7 +442,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
          ["No captured changes in this time window", "Threadline has audit data outside it."]},
         {"sections/timeline_results", "unknown-table",
          [
-           "No audited table named `ticket_archive` in the public schema.",
+           "No audited table named “ticket_archive” in the public schema.",
            "Audited tables: ticket_replies, tickets"
          ]}
       ],
@@ -440,7 +458,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
         {"sections/timeline_results", "long-identifiers",
          ["customer_supp..._translations", "enterprise-supp...cme.example.com"]},
         {"sections/timeline_results", "large-export", ["Large export — will stream in chunks."]},
-        {"sections/timeline_results", "truncated-export", ["Truncated to first 10,000 rows."]}
+        {"sections/timeline_results", "truncated-export",
+         ["CSV, JSON and NDJSON downloads stop at 10,000 rows."]}
       ],
       counts: [
         {"sections/timeline_results", "busy-support-shift", 50, ~s([data-testid="timeline-row"])},
@@ -544,8 +563,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       error: [
         {"sections/search_tools", "needs_correction",
          ["Fix the Timeline filters before sharing this search."]},
-        {"sections/search_tools", "delete_failed",
-         ["Could not delete this saved search. Try again."]}
+        {"sections/search_tools", "save_failed", ["Could not save this search. Try again."]}
       ],
       long: {"sections/search_tools", "long_names", [@long_search_name, @long_actor]}
     },
@@ -581,8 +599,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
         {@drawer, "deleted_snapshot",
          ["This row snapshot was deleted at the selected time.", "DELETE"]}
       ],
-      empty:
-        {@drawer, "empty_timeline", ["This row snapshot did not exist at the selected time."]},
+      empty: {@drawer, "empty_timeline", ["No changes are recorded for this record."]},
       loading:
         {:cannot,
          "The history and snapshot are read before the drawer is drawn, so it has no waiting form."},
@@ -774,7 +791,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
     {"Saved result row", [1, 0, 0, 1, 1], 1, 1},
     {"Cleanup history", [3, 0, 0, 4, 2], 1, 1},
     {"Audit cleanup page", [4, 1, 1, 2, 1], 1, 0},
-    {"Start a cleanup", [2, 1, 1, 2, 1], 2, 0},
+    {"Start a cleanup", [3, 1, 1, 3, 1], 3, 0},
     {"Export history", [3, 1, 0, 2, 1], 5, 0},
     {"Export details", [2, 0, 0, 4, 1], 2, 0},
     {"Timeline results", [2, 4, 0, 1, 3], 4, 2},
@@ -807,7 +824,15 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       shipped =
         for %{module: module, name: name} <- StorybookCoverage.components(), do: {module, name}
 
-      assert component_problems(@areas, shipped) == []
+      # A whole page is drawn by its screen stories, which the screen states
+      # test holds.
+      whole_pages =
+        for {{:component, module, name}, {:exempt, _}} <- StorybookCoverageManifest.entries(),
+            name == :page or
+              {module, name} == {Threadline.OperatorSurface.Live.RowHistoryLive, :header},
+            do: {module, name}
+
+      assert component_problems(@areas, shipped, whole_pages) == []
     end
 
     test "leaves no pattern or area waiting for a story" do
@@ -1005,6 +1030,11 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
                {:two_rows, {area, :page}},
                {:unknown_component, {area, :gone}}
              ]
+
+      assert component_problems(rows, shipped, [{area, :list}]) == [
+               {:two_rows, {area, :page}},
+               {:unknown_component, {area, :gone}}
+             ]
     end
   end
 
@@ -1044,7 +1074,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   end
 
   # What is wrong with who the rows speak for. `shipped` is every component.
-  defp component_problems(rows, shipped) do
+  defp component_problems(rows, shipped, whole_pages \\ []) do
     named = Enum.flat_map(rows, & &1.components)
     times = Enum.frequencies(named)
 
@@ -1055,7 +1085,11 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
           do: component
 
     Enum.sort(
-      for(component <- areas, not is_map_key(times, component), do: {:no_row, component}) ++
+      for(
+        component <- areas -- whole_pages,
+        not is_map_key(times, component),
+        do: {:no_row, component}
+      ) ++
         for(component <- areas, Map.get(times, component, 0) > 1, do: {:two_rows, component}) ++
         for(component <- Enum.uniq(named) -- shipped, do: {:unknown_component, component})
     )
@@ -1110,20 +1144,6 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   defp word_problems(path, id, words, state) do
     text = screen_text(state.preview)
     for word <- words, not String.contains?(text, word), do: {:words_absent, path, id, word}
-  end
-
-  # A text field shows its value, so what is typed in one is on screen too.
-  defp screen_text(html) do
-    html
-    |> String.replace(~r/<input\b[^>]*>/, fn input ->
-      with true <- Regex.match?(~r/\stype="(text|datetime-local)"/, input),
-           [_, value] <- Regex.run(~r/\svalue="([^"]*)"/, input) do
-        " #{value} "
-      else
-        _ -> ""
-      end
-    end)
-    |> plain_text()
   end
 
   defp count_problems(counts, stories) do
@@ -1190,120 +1210,5 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
           do: number
 
     Enum.filter(digits ++ words, &(&1 >= 2))
-  end
-
-  @opening_tag ~r/<([a-z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/
-  @selector ~r/\A([a-z][\w-]*)?((?:\.[\w-]+|\[[\w-]+(?:="[^"]*")?\])*)\z/
-
-  # How many opening tags match a tag, classes and attributes.
-  defp match_count(html, selector) do
-    [_, tag, rest] =
-      Regex.run(@selector, selector) ||
-        flunk("#{selector} is not a selector this test can read")
-
-    attributes = Regex.scan(~r/\[([\w-]+)(?:="([^"]*)")?\]/, rest)
-
-    classes =
-      ~r/\.([\w-]+)/
-      |> Regex.scan(String.replace(rest, ~r/\[[^\]]*\]/, ""), capture: :all_but_first)
-      |> List.flatten()
-
-    Enum.count(Regex.scan(@opening_tag, html), fn [_, name, body] ->
-      (tag == "" or tag == name) and classes -- class_list(body) == [] and
-        Enum.all?(attributes, &attribute?(body, &1))
-    end)
-  end
-
-  defp class_list(body) do
-    case Regex.run(~r/\sclass="([^"]*)"/, body) do
-      [_, classes] -> String.split(classes)
-      nil -> []
-    end
-  end
-
-  defp attribute?(body, [_, name]), do: Regex.match?(~r/\s#{name}(?=[\s=\/]|\z)/, body)
-  defp attribute?(body, [_, name, value]), do: String.contains?(body, ~s( #{name}="#{value}"))
-
-  # A story's states and the element ids on its page.
-  defp read_story(path) do
-    case ThreadlinePhoenixWeb.Storybook.load_story(path) do
-      {:ok, story} -> {:ok, read_story(story.storybook_type(), story)}
-      _ -> :error
-    end
-  end
-
-  defp read_story(:page, story) do
-    html =
-      fn assigns -> story.render(assigns) end
-      |> Phoenix.LiveViewTest.render_component(%{})
-      |> on_page()
-
-    %{states: page_states(html), ids: element_ids(html)}
-  end
-
-  defp read_story(:component, story) do
-    states =
-      Map.new(variations(story), fn variation ->
-        {Atom.to_string(variation.id),
-         %{
-           captions: List.wrap(variation.description),
-           preview: story |> markup(variation) |> on_page()
-         }}
-      end)
-
-    %{states: states, ids: states |> Map.values() |> Enum.flat_map(&element_ids(&1.preview))}
-  end
-
-  # Styles, scripts and inert templates draw nothing.
-  defp on_page(html),
-    do: String.replace(html, ~r/<(style|script|template)\b[^>]*>.*?<\/\1>/s, "")
-
-  defp element_ids(html),
-    do: ~r/\sid="([^"]*)"/ |> Regex.scan(html, capture: :all_but_first) |> List.flatten()
-
-  @step ~r/<section\b[^>]*\bclass="[^"]*\bpsb-user-flow__step\b[^"]*"[^>]*>/
-  @caption ~r/<(h2|p)\b[^>]*\bclass="psb-user-flow__(?:step-title|description)"[^>]*>(.*?)<\/\1>/s
-
-  defp page_states(html) do
-    starts = for [{at, _}] <- Regex.scan(@step, html, return: :index), do: at
-    ends = Enum.drop(starts, 1) ++ [byte_size(html)]
-
-    starts
-    |> Enum.zip(ends)
-    |> Map.new(fn {from, to} ->
-      section = binary_part(html, from, to - from)
-      [_, id] = Regex.run(~r/\A<section\b[^>]*?\sid="([^"]*)"/, section)
-      captions = for [_, _, text] <- Regex.scan(@caption, section), do: plain_text(text)
-
-      {id, %{captions: captions, preview: String.replace(section, @caption, "")}}
-    end)
-  end
-
-  defp variations(story) do
-    Enum.flat_map(story.variations(), fn
-      %VariationGroup{variations: grouped} -> grouped
-      variation -> [variation]
-    end)
-  end
-
-  defp markup(story, variation) do
-    ThreadlinePhoenixWeb.Storybook
-    |> RenderingContext.build(story, %{variation | template: false}, %{})
-    |> ComponentRenderer.render()
-    |> Phoenix.HTML.Safe.to_iodata()
-    |> IO.iodata_to_binary()
-  end
-
-  # The words on screen: no tags, entities decoded, spaces collapsed.
-  defp plain_text(html) do
-    html
-    |> String.replace(~r/<[^>]*>/, "")
-    |> String.replace("&#39;", "'")
-    |> String.replace("&quot;", ~s("))
-    |> String.replace("&lt;", "<")
-    |> String.replace("&gt;", ">")
-    |> String.replace("&amp;", "&")
-    |> String.replace(~r/\s+/, " ")
-    |> String.trim()
   end
 end

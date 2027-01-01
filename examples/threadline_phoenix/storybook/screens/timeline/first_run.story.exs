@@ -1,7 +1,7 @@
 defmodule ThreadlinePhoenixWeb.Storybook.Screens.Timeline.FirstRunStory do
   use PhoenixStorybook.Story, :page
 
-  alias ThreadlinePhoenixWeb.Storybook.InvestigationPreview
+  alias ThreadlinePhoenixWeb.Storybook.{Fixtures, InvestigationPreview}
 
   def doc do
     "Timeline before any audit change has been captured."
@@ -9,17 +9,22 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Timeline.FirstRunStory do
 
   def source_doc do
     """
-    First run, no audit history
+    Timeline before any audit change has been captured.
 
-    State: the Timeline empty result with no filters applied.
+    State: no change in the window Timeline opens with,
+    `Fixtures.default_timeline_filters/0`. Mounted path: `TimelineLive` at
+    `/audit/timeline`.
 
-    Static screen: it does not run a query, navigate, or refresh.
+    Static screen: it does not query host data, establish authorization, or
+    record a change.
     """
   end
 
   def render(assigns) do
+    assigns = assign(assigns, :filters, Fixtures.default_timeline_filters())
+
     ~H"""
-    <InvestigationPreview.timeline id_prefix="timeline-first-run" state={:empty} filters={%{}} />
+    <InvestigationPreview.timeline id_prefix="timeline-first-run" filters={@filters} changes={[]} />
     """
   end
 end

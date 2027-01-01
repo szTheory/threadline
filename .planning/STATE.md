@@ -2,21 +2,21 @@
 gsd_state_version: "1.0"
 milestone: v1.58
 milestone_name: Full operator coverage
-current_phase: 275
-current_phase_name: Pattern and Area Stories
+current_phase: 276
+current_phase_name: Screen Stories
 current_plan: 4
 status: verifying
-stopped_at: Completed 275-04-PLAN.md
-last_updated: "2027-01-01T07:25:50.427Z"
+stopped_at: Completed 276-04-PLAN.md
+last_updated: "2027-01-01T16:31:26.638Z"
 last_activity: 2027-01-01
-last_activity_desc: Completed 275-04-PLAN.md
-state_head: 86e4e935fbb3b1eb557b9a4ae0ba3a90bf2c2625
+last_activity_desc: Completed 276-04-PLAN.md
+state_head: c7540f337a4b5e40646d9caadecffee9b9c13b7f
 progress:
   total_phases: 7
-  completed_phases: 4
-  total_plans: 23
-  completed_plans: 23
-  percent: 71
+  completed_phases: 5
+  total_plans: 27
+  completed_plans: 27
+  percent: 86
 closeout_type: override_closeout
 ---
 
@@ -27,17 +27,17 @@ closeout_type: override_closeout
 See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The [v1.57 audit](milestones/v1.57-MILESTONE-AUDIT.md) retains closeout findings and proof limits.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Phase 275 — Pattern and Area Stories (v1.58 Full operator coverage, Phases 271–277). 2.0.0 is released.
+**Current focus:** Phase 276 — Screen Stories (v1.58 Full operator coverage, Phases 271–277). 2.0.0 is released.
 
 ## Current Position
 
-Phase: 275 (Pattern and Area Stories) — EXECUTING
+Phase: 276 (Screen Stories) — EXECUTING
 Current Plan: 4
 Total Plans in Phase: 4
 Status: Phase complete — ready for verification
-Last activity: 2027-01-01 — Completed 275-04-PLAN.md
+Last activity: 2027-01-01 — Completed 276-04-PLAN.md
 
-Progress: [███████░░░] 71%
+Progress: [█████████░] 86%
 
 
 ## Performance Metrics
@@ -77,6 +77,10 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 275 P02 | 40min | 3 tasks | 16 files |
 | Phase 275 P03 | 102min | 3 tasks | 19 files |
 | Phase 275 P04 | 95min | 2 tasks | 18 files |
+| Phase 276 P01 | 55min | 2 tasks | 40 files |
+| Phase 276 P02 | 85min | 2 tasks | 70 files |
+| Phase 276 P03 | 74min | 2 tasks | 56 files |
+| Phase 276 P04 | 232min | 2 tasks | 27 files |
 
 ## Accumulated Context
 
@@ -149,6 +153,16 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 275]: The search-unavailable state stays on results_error so that component has a story; the results_feedback pass-through is held by the parity test.
 - [Phase 275]: The record title wraps in the library stylesheet; shorter story data would have hidden a row history page that scrolls sideways on a phone.
 - [Phase 275]: Every Live.* component outside the stress harness is named by exactly one case row; pattern rows built from primitives name those primitives.
+- [Phase 276]: A window change now reads actor activity presence too, so an empty window reached that way also says when the actor was last active.
+- [Phase 276]: Keeping a saved search clears its error only when a delete dialog is open, so save and correction errors stay in Search tools.
+- [Phase 276]: A scoped read that finds nothing says what is available in the reader's scope, whether or not hidden rows exist.
+- [Phase 276]: A screen state answer may name another screen's state when the same component draws it.
+- [Phase 276]: prune_modal lives in RetentionHistoryLive.Components; events and the canonical policy name stay in the LiveView.
+- [Phase 276]: A screen preview draws a confirmation dialog open through the same component, with its form inert.
+- [Phase 276]: Fixtures shown together on one screen agree: saved results fall inside listed cleanups and hold values the tables can store.
+- [Phase 276]: Home stays the only exempt screen; the table fails on a screen with no row and on a screen story no state lists.
+- [Phase 276]: The Transaction link, return-path and time functions moved to TransactionLive.Helpers, so no file-length exception was added.
+- [Phase 276]: Per-story browser assertions sit in one table keyed by story, with a test that every key names a story.
 
 ### Pending Todos
 
@@ -197,9 +211,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2027-01-01T07:25:49.576Z
+Last session: 2027-01-01T16:31:25.552Z
 
-Stopped at: Completed 275-04-PLAN.md
+Stopped at: Completed 276-04-PLAN.md
 
 Resume file: None
 

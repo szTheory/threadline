@@ -247,7 +247,7 @@ defmodule Threadline.OperatorSurface.ExportsDocContractTest do
 
     test "TimelineLive renders the band-2 warning banner literal at >=10,001" do
       src = SourceFamily.read!(@lv_path)
-      assert String.contains?(src, "Truncated to first 10,000 rows.")
+      assert String.contains?(src, "CSV, JSON and NDJSON downloads stop at 10,000 rows.")
       assert src =~ ~s(<UI.Display.alert variant="warning" role="alert">)
     end
 

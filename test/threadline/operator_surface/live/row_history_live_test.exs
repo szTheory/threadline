@@ -17,6 +17,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
   end
 
+  defmodule Threadline.OperatorSurface.RowHistoryLiveTest.FakeTicketTag do
+    use Ecto.Schema
+
+    @primary_key false
+    schema "ticket_tags" do
+      field(:ticket_id, :string, primary_key: true)
+      field(:tag_id, :string, primary_key: true)
+    end
+  end
+
   defmodule Threadline.OperatorSurface.RowHistoryLiveTest.Router do
     use Threadline.OperatorSurfaceTest.Router
 
@@ -27,6 +37,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         adopter_acknowledges_unauthenticated: true,
         schemas: %{
           "ticket_replies" => Threadline.OperatorSurface.RowHistoryLiveTest.FakeTicketReply,
+          "ticket_tags" => Threadline.OperatorSurface.RowHistoryLiveTest.FakeTicketTag,
           "users" => Threadline.OperatorSurface.RowHistoryLiveTest.FakeUser
         }
       )
@@ -48,7 +59,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       )
     end
 
-    def auth(_socket), do: {:ok, %{source: "support"}}
+    def auth(_socket), do: {:ok, %{source: "support", access: :support_read_only}}
 
     def scope_operator_query(query, %{source: source}, %{surface: :row_history}) do
       source_txn_ids =
@@ -226,6 +237,24 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ "Record did not exist at this time."
     end
 
+    test "a record with no history says that none is recorded", %{conn: conn} do
+      for path <- [
+            "/audit/rows/users/never-written",
+            "/audit/rows/users/never-written?as_of=2026-10-03T12:00:00Z"
+          ] do
+        assert {:ok, lv, html} = live(conn, path)
+
+        assert has_element?(
+                 lv,
+                 ".tl-row-history-drawer__snapshot-note",
+                 "No changes are recorded for this record."
+               )
+
+        refute html =~ "did not exist at the selected time"
+        refute html =~ "Choose a later point in row history."
+      end
+    end
+
     test "deleted snapshot state names the row snapshot and next action", %{conn: conn} do
       created_at = ~U[2026-10-03 12:00:00.000000Z]
       deleted_at = DateTime.add(created_at, 60, :second)
@@ -262,10 +291,68 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ "Record was deleted at this time."
     end
 
+    test "a reply's row history shows its snapshot and timeline", %{conn: conn} do
+      at = ~U[2026-10-03 12:00:00.000000Z]
+      txn = insert_transaction(%{occurred_at: at})
+
+      insert_change(txn, %{
+        table_name: "ticket_replies",
+        table_pk: %{"id" => "reply-snapshot"},
+        op: "insert",
+        data_after: %{
+          "id" => "reply-snapshot",
+          "body" => "Thanks — we're closing this out.",
+          "internal_note_body" => "[REDACTED]"
+        },
+        changed_fields: nil,
+        captured_at: at
+      })
+
+      assert {:ok, lv, html} = live(conn, "/audit/rows/ticket_replies/reply-snapshot")
+
+      assert html =~ "Row history: ticket_replies"
+
+      assert has_element?(
+               lv,
+               ".tl-row-history-drawer__snapshot",
+               "Thanks — we're closing this out."
+             )
+
+      assert has_element?(lv, ".tl-row-history-drawer__snapshot", "[REDACTED]")
+      assert has_element?(lv, ".tl-subview__panel", "Row timeline")
+      assert has_element?(lv, "#row-history-as-of-form", "View snapshot at")
+    end
+
+    test "a key with two parts cannot be read by one value", %{conn: conn} do
+      assert {:ok, lv, _html} = live(conn, "/audit/rows/ticket_tags/4521")
+
+      assert has_element?(lv, "[role=alert]", "Row history could not be loaded for this key:")
+
+      assert has_element?(
+               lv,
+               "[role=alert]",
+               "got a single value; pass a map or keyword list with every key field"
+             )
+
+      refute has_element?(lv, "button", "Retry row history")
+    end
+
+    test "a long record id is shortened in the title and kept whole for copying", %{conn: conn} do
+      record_id = "enterprise-apac-import-2026-05-26-ja-JP-reply-260491"
+
+      assert {:ok, lv, html} = live(conn, "/audit/rows/users/#{record_id}")
+
+      assert html =~ "users / enterprise-apa"
+      assert has_element?(lv, ~s([data-tl-copy="#{record_id}"]))
+    end
+
     test "unmapped table renders mapped-schema error without raising", %{conn: conn} do
       assert {:ok, _lv, html} = live(conn, "/audit/rows/not_mapped/row-1")
 
-      assert html =~ "Table &#39;not_mapped&#39; is not mapped to an Ecto schema"
+      assert html =~
+               "Row history isn’t set up for not_mapped. Ask your developers to add it to the operator surface’s schemas option."
+
+      refute html =~ "auth plug"
     end
 
     test "row-history component does not create atoms from untrusted route input" do
@@ -545,6 +632,105 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ "Row history: users"
       assert html =~ "Scoped Alpha"
       refute html =~ "Admin Secret"
+    end
+
+    test "a support-scoped row history says the account only reads", %{conn: conn} do
+      at = ~U[2026-10-03 12:00:00.000000Z]
+      txn = insert_transaction(%{occurred_at: at, source: "support"})
+
+      insert_change(txn, %{
+        table_pk: %{"id" => "row-support-view"},
+        data_after: %{"id" => "row-support-view", "name" => "Scoped Alpha"},
+        captured_at: at
+      })
+
+      assert {:ok, lv, html} = live(conn, "/audit_scoped/rows/users/row-support-view")
+
+      assert html =~ "Read-only support access"
+      assert has_element?(lv, ".tl-subview__panel", "Row timeline")
+      assert has_element?(lv, "#row-history-as-of-form", "View snapshot at")
+    end
+
+    # A scope can hide every change to a record, so an empty read does not show
+    # that none exist. The drawer must also not differ between the two cases, or
+    # it would tell this reader that there is something they cannot see.
+    test "a scoped reader sees the same words for a hidden history and no history", %{conn: conn} do
+      at = ~U[2026-10-03 12:00:00.000000Z]
+      admin_txn = insert_transaction(%{occurred_at: at, source: "admin"})
+
+      insert_change(admin_txn, %{
+        table_pk: %{"id" => "row-hidden-live"},
+        data_after: %{"id" => "row-hidden-live", "name" => "Admin Secret"},
+        changed_fields: ["id", "name"],
+        captured_at: at
+      })
+
+      for query <- ["", "?as_of=2026-10-03T12:00:00Z"],
+          record_id <- ["row-hidden-live", "row-never-written"] do
+        assert {:ok, lv, html} = live(conn, "/audit_scoped/rows/users/#{record_id}#{query}")
+
+        assert has_element?(
+                 lv,
+                 ".tl-row-history-drawer__snapshot-note",
+                 "No changes for this record are available in your current scope."
+               )
+
+        refute html =~ "No changes are recorded for this record."
+        refute html =~ "did not exist at the selected time"
+        refute html =~ "Admin Secret"
+      end
+
+      [hidden, absent] =
+        for record_id <- ["row-hidden-live", "row-never-written"] do
+          path = "/audit_scoped/rows/users/#{record_id}?as_of=2026-10-03T12:00:00Z"
+          assert {:ok, lv, _html} = live(conn, path)
+
+          lv
+          |> element(~s([data-testid="row-history-drawer"]))
+          |> render()
+          |> String.replace(record_id, "RECORD")
+        end
+
+      assert hidden == absent
+    end
+
+    test "a scoped reader who picks a time before their first change is not told it did not exist",
+         %{conn: conn} do
+      admin_time = ~U[2026-10-03 12:00:00.000000Z]
+      support_time = DateTime.add(admin_time, 60, :second)
+      admin_txn = insert_transaction(%{occurred_at: admin_time, source: "admin"})
+      support_txn = insert_transaction(%{occurred_at: support_time, source: "support"})
+
+      insert_change(admin_txn, %{
+        table_pk: %{"id" => "row-hidden-start"},
+        data_after: %{"id" => "row-hidden-start", "name" => "Admin Secret"},
+        changed_fields: ["id", "name"],
+        captured_at: admin_time
+      })
+
+      for record_id <- ["row-hidden-start", "row-late-start"] do
+        insert_change(support_txn, %{
+          table_pk: %{"id" => record_id},
+          data_after: %{"id" => record_id, "name" => "Scoped Alpha"},
+          changed_fields: ["name"],
+          captured_at: support_time
+        })
+
+        path = "/audit_scoped/rows/users/#{record_id}?as_of=2026-10-03T12:00:30Z"
+        assert {:ok, lv, html} = live(conn, path)
+
+        note = ".tl-row-history-drawer__snapshot-note"
+
+        assert has_element?(
+                 lv,
+                 note,
+                 "No changes up to the selected time are available in your current scope."
+               )
+
+        assert has_element?(lv, note, "Choose a later point in row history.")
+        refute html =~ "did not exist at the selected time"
+        refute html =~ "Admin Secret"
+      end
     end
 
     defp insert_transaction(attrs) do

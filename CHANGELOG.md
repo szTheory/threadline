@@ -116,6 +116,21 @@ coverage data. No public function signature, tuple shape or config key changed.
   `evidence`. Update tests that match the old text.
 - A result your app records as `covered` or `uncovered` now reads Covered or
   Not covered, not Captured or Needs capture.
+- Start a cleanup and Cleanup history say "cleanup" throughout, not "prune",
+  for example "Cleanup request accepted. Follow its status here." Update tests
+  that match the old text.
+- Messages in Threadline Admin that named a setting, a module or an internal
+  part now say what to do: export access denied, export history with no signed-in
+  user, Row history for a table that is not set up, the Timeline message for an
+  unknown table, and a Results link that doesn't point to a saved result.
+- A redaction policy row for a configured table the database doesn't have now
+  says to remove it from the redaction settings or correct its name, on the page
+  and in `mix threadline.policy.show`. It no longer says to rerun
+  `mix threadline.gen.triggers`.
+- The Timeline limit warning reads "CSV, JSON and NDJSON downloads stop at
+  10,000 rows. Narrow the filters to include everything." It is no longer shown
+  where exports are turned off. Export history no longer repeats the opened
+  search in a second summary card.
 - The reference that titles a saved result is 24px, from the new
   `--tl-font-size-subtitle` token, instead of 28px.
 - The Coverage page, its header result and Timeline use one set of words:
@@ -137,6 +152,22 @@ coverage data. No public function signature, tuple shape or config key changed.
 
 - A failed coverage check reads Couldn't check instead of keeping the last
   Ready.
+- Actor activity shows "Actor activity unavailable" with a **Retry** button when
+  a read fails, instead of failing the page, and logs a warning that names the
+  kind of failure and nothing else. A list widened to 30 days no longer says to
+  widen it further, and "+ 1 table" is singular.
+- Start a cleanup now says that a cleanup is already queued or running, instead
+  of disabling its buttons with no reason.
+- A saved result no longer shows a field name in place of its title when it has
+  no label of its own.
+- After a saved search can't be deleted, **Keep saved search** no longer moves
+  the error into Search tools.
+- Row history for a record with no changes says that none are recorded, not to
+  choose a later time. Where `scope_query_fn` narrows what the reader sees, it
+  says that none are available in their current scope, and a time before their
+  first visible change no longer says the record did not exist.
+- Export history no longer offers **Refresh export history** when it can't tell
+  who you are, which refreshing doesn't change.
 - The transaction page no longer reports a capture fault for a deletion, or for
   an update that changed no captured field. It says which of the two happened.
   Actor history no longer adds "0 changes" to an insert or a deletion.

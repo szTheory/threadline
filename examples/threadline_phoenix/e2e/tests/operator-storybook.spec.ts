@@ -54,6 +54,15 @@ const captureState =
   process.env.THREADLINE_PHASE258_CAPTURE_STATE ??
   process.env.THREADLINE_PHASE257_CAPTURE_STATE ??
   "local";
+// Full-page screenshots are evidence for a capture run. Nothing asserts on them,
+// so they are taken only when one of the evidence targets is selected.
+const capturingEvidence = [
+  process.env.THREADLINE_PHASE257_CAPTURE_STATE,
+  process.env.THREADLINE_PHASE258_CAPTURE_STATE,
+  process.env.THREADLINE_PHASE259_CAPTURE_STATE,
+  process.env.THREADLINE_PHASE260_CAPTURE_STATE,
+  process.env.THREADLINE_PHASE261_CAPTURE_STATE,
+].some((state) => state !== undefined);
 const repositoryRoot = resolve(process.cwd(), "../../..");
 const exampleRoot = resolve(repositoryRoot, "examples/threadline_phoenix");
 type StorybookSourceRef = { id: string; path: string; locator: string };
@@ -128,7 +137,7 @@ const representativeStories = [
   {
     category: "transaction excerpt",
     path: "/dev/storybook/screens/transactions/reply_and_close",
-    marker: "Acme ticket #4521",
+    marker: "walk-acme-4521-close",
   },
   {
     category: "Export screen ordinary state",
@@ -182,7 +191,7 @@ let phase260FocusedStories = [
       { id: "zero", componentId: "stat-tile-story-single-zero", role: "generic", name: "", text: "Failures 0", state: "ordinary successful run", fixture: "ordinary retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "one", componentId: "stat-tile-story-single-one", role: "generic", name: "", text: "Failures 1", state: "one failed run", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "many", componentId: "stat-tile-story-single-many", role: "generic", name: "", text: "Rows reported deleted 22,854", state: "sum of available deletion counts", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
-      { id: "long_label", componentId: "stat-tile-story-single-long-label", role: "generic", name: "", text: "Rows reported deleted 9,999,999,999", state: "large count with long label", fixture: "long Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "long_label", componentId: "stat-tile-story-single-long-label", role: "generic", name: "", text: "Rows reported deleted 2,147,483,647", state: "large count with long label", fixture: "long Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "warning", componentId: "stat-tile-story-single-warning", role: "generic", name: "", text: "Cleanups without a deletion count 1", state: "a deletion count is missing", fixture: "illustrative missing count", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "success", componentId: "stat-tile-story-single-success", role: "generic", name: "", text: "Latest cleanup Completed", state: "latest cleanup completed", fixture: "ordinary Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "info", componentId: "stat-tile-story-single-info", role: "generic", name: "", text: "Latest cleanup Queued", state: "latest cleanup waiting to start", fixture: "queued Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
@@ -353,12 +362,12 @@ let phase260FocusedStories = [
     limitation: "Static alerts do not report a live host request or database result.",
     variations: [
       { id: "info", componentId: "alert-story-single-info", role: "status", name: "", text: "Large export — will stream in chunks.", state: "info alert with role=status", fixture: "stable operator label", modifierClass: "tl-alert--info", elementTag: "DIV" },
-      { id: "warning", componentId: "alert-story-single-warning", role: "status", name: "", text: "Truncated to first 10,000 rows. Use mix threadline.export --max-rows N for the full window.", state: "warning alert with role=status", fixture: "stable operator label", modifierClass: "tl-alert--warning", elementTag: "DIV" },
+      { id: "warning", componentId: "alert-story-single-warning", role: "status", name: "", text: "CSV, JSON and NDJSON downloads stop at 10,000 rows. Narrow the filters to include everything.", state: "warning alert with role=status", fixture: "stable operator label", modifierClass: "tl-alert--warning", elementTag: "DIV" },
       { id: "success", componentId: "alert-story-single-success", role: "status", name: "", text: "Export queued. You can follow its status here.", state: "success alert with role=status", fixture: "stable operator label", modifierClass: "tl-alert--success", elementTag: "DIV" },
       { id: "error", componentId: "alert-story-single-error", role: "alert", name: "", text: "Export history could not be loaded. Your saved jobs are unchanged; try refreshing this page.", state: "error alert with role=alert", fixture: "stable operator label", modifierClass: "tl-alert--error", elementTag: "DIV" },
       { id: "with_action", componentId: "alert-story-single-with-action", role: "status", name: "", text: "The latest cleanup failed Rows it already deleted stay deleted. The next cleanup (May 27, 1:00 PM UTC) continues from there. Start a cleanup", state: "warning alert with a titled message and one next step", fixture: "stable operator label", modifierClass: "tl-alert--warning", elementTag: "DIV" },
       { id: "error_with_action", componentId: "alert-story-single-error-with-action", role: "alert", name: "", text: "Export history couldn’t load Your saved jobs are unchanged. Try again", state: "error alert with a titled message and a retry action", fixture: "stable operator label", modifierClass: "tl-alert--error", elementTag: "DIV" },
-      { id: "long_text", componentId: "alert-story-single-long-text", role: "status", name: "", text: "No audited table named `東京_support_ticket_delivery_attempts_archive` in the public schema. Select an audited table or clear the table filter. Audited tables: ticket_replies, tickets", state: "long Unicode table name", fixture: "Timeline unknown-table message", modifierClass: "tl-alert--info", elementTag: "DIV" },
+      { id: "long_text", componentId: "alert-story-single-long-text", role: "status", name: "", text: "No audited table named “東京_support_ticket_delivery_attempts_archive” in the public schema. Select an audited table or clear the table filter. Audited tables: ticket_replies, tickets", state: "long Unicode table name", fixture: "Timeline unknown-table message", modifierClass: "tl-alert--info", elementTag: "DIV" },
     ],
   },
   {
@@ -4019,24 +4028,9 @@ async function collectReportedStoryScenario(
       };
       break;
     }
-    case "/dev/storybook/components/guides/actions_display_page": {
-      const preview = page.locator(".threadline-ui[data-tl-theme]");
-      await expect(preview, "component guide prose stays in Storybook chrome").toHaveCount(0);
-      const docBody = page.locator("[data-storybook-guide]").first();
-      const ownerLinks = docBody.locator('a[href^="/dev/storybook/components/"]');
-      await expect(ownerLinks, "guide links directly to the focused component stories").toHaveCount(31);
-      const hrefs = await ownerLinks.evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
-      expect(new Set(hrefs).size, "component guide links must resolve to unique story owners").toBe(hrefs.length);
-      for (const href of hrefs) expect(href).toMatch(/^\/dev\/storybook\/components\/(actions|display|page)\//);
-      scenario = {
-        focusedComponentLinks: hrefs,
-        nativeDocumentation: await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation),
-      };
-      break;
-    }
     case "/dev/storybook/screens/transactions/reply_and_close": {
       const preview = page.locator('[data-threadline-screen-preview="true"] .threadline-ui').first();
-      await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Acme ticket #4521");
+      await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Transaction");
       await expect(preview.getByTestId("operator-nav-shell")).toBeVisible();
       await expect(preview.locator(".tl-change")).toHaveCount(2);
       scenario = {
@@ -4415,7 +4409,7 @@ test.describe("operator Storybook maintainer lane", () => {
     const stepLink = transactionStep.getByRole("heading", { name: "Inspect the transaction" }).getByRole("link");
     await stepLink.click();
     await expect(page).toHaveURL(/#investigation-step-transaction$/);
-    await expect(transactionStep.getByRole("heading", { level: 1 })).toHaveText("Acme ticket #4521");
+    await expect(transactionStep.getByRole("heading", { level: 1 })).toHaveText("Transaction");
     const relayDeskShortcut = flow
       .locator("#investigation-step-relaydesk")
       .getByRole("link", { name: "Acme ticket #4521 timeline", exact: true });
@@ -4500,6 +4494,156 @@ test.describe("operator Storybook maintainer lane", () => {
     );
   });
 
+// What a story shows once it has opened in the browser. The test after the
+// catalog fails on a key that names no story, so a renamed story cannot leave its
+// assertions behind, unrun.
+const exportJobsIn = (preview: Locator) => preview.locator('[data-testid="export-job"]');
+const exportJobCount = (count: number) => async (preview: Locator) => {
+  await expect(exportJobsIn(preview)).toHaveCount(count);
+};
+const showsText = (text: string) => async (preview: Locator) => {
+  await expect(preview).toContainText(text);
+};
+const showsAlert = (text: string) => async (preview: Locator) => {
+  await expect(preview.getByRole("alert").filter({ hasText: text })).toBeVisible();
+};
+const noExportJobs = async (preview: Locator) => {
+  await expect(exportJobsIn(preview)).toHaveCount(0);
+  await expect(preview.getByRole("heading", { name: "No export jobs", exact: true })).toBeVisible();
+};
+const longExportId = "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113";
+const longExportCorrelation =
+  "The first return label expired before the customer could print it. Maya Chen reopened ticket #4521 and requested a replacement from the carrier.";
+const longExportJob = (jobId: string) => async (preview: Locator) => {
+  const jobs = exportJobsIn(preview);
+  await expect(jobs).toHaveCount(1);
+  await expect(jobs.first()).toHaveAttribute("id", jobId);
+  const copiedValues = await jobs.first().locator("code[data-tl-copy]").evaluateAll((elements) =>
+    elements.map((element) => element.getAttribute("data-tl-copy")),
+  );
+  expect(copiedValues).toContain(longExportCorrelation);
+};
+
+// Every Audit cleanup story keeps its page heading, and shows one thing of its own.
+const cleanupScreen = (title: string, shows: (preview: Locator) => Promise<void>) => async (preview: Locator) => {
+  await expect(preview).toHaveAttribute("data-tl-theme", "storybook");
+  await expect(preview.getByRole("heading", { level: 1 })).toHaveText(title);
+  await shows(preview);
+};
+const cleanupHistory = (shows: (preview: Locator) => Promise<void>) =>
+  cleanupScreen("Audit cleanup", async (preview) => {
+    await expect(preview.getByRole("heading", { name: "Recent cleanups", exact: true })).toBeVisible();
+    await shows(preview);
+  });
+const startCleanup = (shows: (preview: Locator) => Promise<void>) => cleanupScreen("Start a cleanup", shows);
+
+const storyExpectations: Record<string, (preview: Locator) => Promise<void>> = {
+  "groups/detail_header": async (preview) => {
+    await expect(preview.getByRole("heading", { name: "ReplyDock ticket #4521", exact: true })).toBeVisible();
+    await expect(preview.getByRole("heading", { name: "Reply added", exact: true })).toBeVisible();
+    const reference = preview.getByRole("button", { name: "Copy request or job ID" });
+    await expect(reference).toHaveAttribute("title", /req_4521_reply_and_close/);
+    await expect(preview.locator("details")).toHaveCount(0);
+  },
+
+  "sections/exports/empty": noExportJobs,
+  "sections/exports/error": showsAlert("Export history could not be loaded"),
+  "sections/exports/denied": showsText("You don’t have access to exports."),
+  "sections/exports/many": exportJobCount(4),
+  "sections/exports/long_text": longExportJob(`operation-exports-long-text-job-${longExportId}`),
+  "sections/exports/scoped_unavailable": showsText("Export job history isn’t available for this scoped view."),
+
+  "screens/exports/ready_to_download": async (preview) => {
+    await expect(exportJobsIn(preview)).toHaveCount(1);
+    await expect(exportJobsIn(preview).first()).toContainText("Completed");
+  },
+  "screens/exports/no_exports_yet": noExportJobs,
+  "screens/exports/history_cant_load": showsAlert("Export history could not be loaded"),
+  "screens/exports/no_access": showsText("You don’t have access to exports."),
+  "screens/exports/file_unavailable": async (preview) => {
+    await expect(exportJobsIn(preview)).toHaveCount(1);
+    await expect(exportJobsIn(preview).first()).toContainText("File unavailable");
+  },
+  "screens/exports/preparing_and_failed": exportJobCount(4),
+  "screens/exports/long_ids_and_filters": async (preview) => {
+    await expect(exportJobsIn(preview)).toHaveCount(1);
+    const copiedValues = await exportJobsIn(preview).first().locator("code[data-tl-copy]").evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute("data-tl-copy")),
+    );
+    expect(copiedValues).toContain(longExportCorrelation);
+  },
+  "screens/exports/read_only_support_view": showsText("Export job history isn’t available for this scoped view."),
+  "screens/exports/expired": async (preview) => {
+    await expect(exportJobsIn(preview)).toHaveCount(1);
+    await expect(exportJobsIn(preview).first()).toContainText("Export expired");
+    await expect(preview.getByRole("link", { name: "Download export" })).toHaveCount(0);
+  },
+  "screens/exports/from_results_invalid_filters": showsAlert("Results filters couldn’t be applied."),
+
+  "screens/evidence/every_kind": async (preview) => {
+    await expect(preview.locator("article.tl-evidence__record")).toHaveCount(6);
+    await expect(preview.getByRole("link", { name: "Check coverage" })).toHaveCount(1);
+  },
+  "screens/evidence/failed_export": async (preview) => {
+    await expect(preview).toContainText("Failed export");
+    await expect(preview.getByRole("link", { name: "Open exports" })).toHaveCount(1);
+  },
+  "screens/evidence/unsupported_result": async (preview) => {
+    await expect(preview).toContainText("Unsupported");
+    await expect(preview).toContainText("Custom or unrecognized recorded metadata (values hidden).");
+  },
+
+  "screens/redaction/tables_not_configured": showsText("2 deployed tables have no configured policy to compare."),
+
+  "screens/retention/ordinary": cleanupHistory(showsText("Completed")),
+  "screens/retention/empty": cleanupHistory(async (preview) => {
+    await expect(preview.getByRole("heading", { name: "No cleanups recorded", exact: true })).toBeVisible();
+  }),
+  "screens/retention/error": cleanupHistory(showsAlert("Cleanup history could not be loaded")),
+  "screens/retention/partial": cleanupHistory(showsText("Not started")),
+  "screens/retention/many": cleanupHistory(showsText("Failed")),
+  "screens/retention/long_text": cleanupHistory(async (preview) => {
+    await expect(preview).toContainText("2147483647");
+    await expect(preview).toContainText(`service_account/${longExportId}`);
+  }),
+  "screens/retention/loading": cleanupHistory(showsText("Loading cleanup history…")),
+  "screens/retention/running": cleanupHistory(showsText("recorded so far")),
+  "screens/retention/already_running": cleanupHistory(showsText("A cleanup is already running")),
+  "screens/retention/cleanup_off": cleanupHistory(showsText("Automatic cleanup is off")),
+  "screens/retention/not_running": cleanupScreen("Audit cleanup", showsText("until your app starts the cleanup job")),
+  "screens/retention/saved_results": cleanupHistory(async (preview) => {
+    await expect(preview.getByRole("heading", { name: "Cleanup results", exact: true })).toBeVisible();
+  }),
+  "screens/retention/saved_results_cant_load": cleanupHistory(showsText("Cleanup results could not be loaded")),
+  "screens/retention/denied": async (preview) => {
+    await expect(preview).toContainText("Audit cleanup isn’t turned on");
+  },
+  "screens/retention/start_cleanup/loading": startCleanup(async (preview) => {
+    await expect(preview.getByRole("status").filter({ hasText: "Estimating deletions" })).toBeVisible();
+  }),
+  "screens/retention/start_cleanup/zero": startCleanup(async (preview) => {
+    await expect(preview).toContainText("Nothing to delete");
+    await expect(preview.getByRole("button", { name: "Start the cleanup" })).toHaveCount(0);
+  }),
+  "screens/retention/start_cleanup/records_to_delete": startCleanup(async (preview) => {
+    await expect(preview.getByRole("button", { name: "Start the cleanup" })).toHaveCount(1);
+  }),
+  "screens/retention/start_cleanup/estimate_failed": startCleanup(showsText("The deletion estimate isn’t available.")),
+  "screens/retention/start_cleanup/start_refused": startCleanup(showsText("your request couldn’t be recorded")),
+  "screens/retention/start_cleanup/start_unconfirmed": startCleanup(showsAlert("It may still be queued.")),
+  "screens/retention/start_cleanup/cleanup_active": startCleanup(async (preview) => {
+    const start = preview.getByRole("button", { name: "Start the cleanup" });
+    await expect(start).toBeDisabled();
+    await expect(start).toHaveAccessibleDescription(/wait for it to finish before you start another/);
+  }),
+  "screens/retention/start_cleanup/confirm": startCleanup(async (preview) => {
+    await expect(preview.getByRole("dialog")).toContainText("This action cannot be undone.");
+  }),
+  "screens/retention/start_cleanup/name_did_not_match": startCleanup(async (preview) => {
+    await expect(preview.getByRole("dialog")).toContainText("The policy name did not match.");
+  }),
+};
+
 async function exercisePhase261CatalogRoute(
   page: Page,
   testInfo: TestInfo,
@@ -4579,107 +4723,6 @@ async function exercisePhase261CatalogRoute(
     await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
   } else if (hasThreadlinePreview) {
     await expect(page.locator(".threadline-ui[data-tl-theme]:visible").first()).toBeVisible();
-    if (story.routeKey.startsWith("groups/")) {
-      const preview = page.locator(".threadline-ui[data-tl-theme]:visible").first();
-      switch (story.routeKey) {
-        case "groups/detail_header": {
-          await expect(preview.getByRole("heading", { name: "ReplyDock ticket #4521", exact: true })).toBeVisible();
-          await expect(preview.getByRole("heading", { name: "Reply added", exact: true })).toBeVisible();
-          const reference = preview.getByRole("button", { name: "Copy request or job ID" });
-          await expect(reference).toHaveAttribute("title", /req_4521_reply_and_close/);
-          await expect(preview.locator("details")).toHaveCount(0);
-          break;
-        }
-      }
-      if ((story.routeKey.startsWith("sections/exports/") || story.routeKey === "screens/exports/ordinary")) {
-        const exportJobs = preview.locator('[data-testid="export-job"]');
-        switch (story.routeKey) {
-          case "screens/exports/ordinary":
-            await expect(exportJobs).toHaveCount(1);
-            await expect(exportJobs.first()).toContainText("Completed");
-            break;
-          case "sections/exports/empty":
-          case "sections/exports/zero":
-            await expect(exportJobs).toHaveCount(0);
-            await expect(preview.getByRole("heading", { name: "No export jobs", exact: true })).toBeVisible();
-            break;
-          case "sections/exports/error":
-            await expect(preview.getByRole("alert")).toContainText("Export history could not be loaded");
-            break;
-          case "sections/exports/denied":
-            await expect(preview.getByRole("alert")).toContainText("You do not have access to this audit data");
-            break;
-          case "sections/exports/partial":
-            await expect(exportJobs).toHaveCount(1);
-            await expect(exportJobs.first()).toContainText("File unavailable");
-            break;
-          case "sections/exports/many":
-            await expect(exportJobs).toHaveCount(4);
-            break;
-          case "sections/exports/long_text": {
-            const longId = "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113";
-            const longCorrelation =
-              "The first return label expired before the customer could print it. Maya Chen reopened ticket #4521 and requested a replacement from the carrier.";
-            await expect(exportJobs).toHaveCount(1);
-            await expect(exportJobs.first()).toHaveAttribute(
-              "id",
-              `operation-exports-long-text-job-${longId}`,
-            );
-            const copiedValues = await exportJobs.first().locator("code[data-tl-copy]").evaluateAll((elements) =>
-              elements.map((element) => element.getAttribute("data-tl-copy")),
-            );
-            expect(copiedValues).toContain(longCorrelation);
-            break;
-          }
-        }
-      }
-      if (story.routeKey.startsWith("screens/retention/")) {
-        const retentionPreview = page.locator("[data-threadline-screen-preview] .threadline-ui");
-        await expect(retentionPreview).toHaveAttribute("data-tl-theme", "storybook");
-        if (["screens/retention/start_cleanup/zero", "screens/retention/start_cleanup/loading"].includes(story.routeKey)) {
-          await expect(retentionPreview.getByRole("heading", { name: "Start a cleanup" })).toBeVisible();
-        } else if (story.routeKey !== "screens/retention/denied") {
-          await expect(retentionPreview.getByRole("heading", { name: "Audit cleanup" })).toBeVisible();
-          await expect(retentionPreview.getByRole("heading", { name: "Recent cleanups" })).toBeVisible();
-        }
-        switch (story.routeKey) {
-          case "screens/retention/ordinary":
-            await expect(retentionPreview).toContainText("Completed");
-            break;
-          case "screens/retention/empty":
-            await expect(retentionPreview.getByRole("heading", { name: "No cleanups recorded", exact: true })).toBeVisible();
-            break;
-          case "screens/retention/start_cleanup/loading":
-            await expect(retentionPreview.getByRole("status").filter({ hasText: "Estimating deletions" })).toBeVisible();
-            break;
-          case "screens/retention/error":
-            await expect(retentionPreview.getByRole("alert").filter({ hasText: "Cleanup history could not be loaded" })).toBeVisible();
-            break;
-          case "screens/retention/denied":
-            await expect(retentionPreview).toContainText("Audit cleanup isn’t turned on");
-            break;
-          case "screens/retention/partial":
-            await expect(retentionPreview).toContainText("Not started");
-            break;
-          case "screens/retention/start_cleanup/zero":
-            await expect(retentionPreview).toContainText("Nothing to delete");
-            await expect(retentionPreview.getByRole("button", { name: "Start the cleanup" })).toHaveCount(0);
-            break;
-          case "screens/retention/many":
-            await expect(retentionPreview).toContainText("Failed");
-            break;
-          case "screens/retention/long_text": {
-            const longId = "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113";
-            await expect(retentionPreview).toContainText("9999999999");
-            await expect(retentionPreview.locator('button[data-tl-copy]').first()).toHaveAttribute(
-              "data-tl-copy",
-              `retention_run/${longId}`,
-            );
-            break;
-          }
-        }
-      }
-    }
   } else {
     expect(storySource).toContain("Storybook documentation only.");
     await inspectPageStoryDocumentation(page, story.path as keyof typeof pageStoryDocumentation);
@@ -4689,6 +4732,10 @@ async function exercisePhase261CatalogRoute(
   if (expectedContent) {
     await expect(page.locator(".threadline-ui[data-tl-theme]:visible").first()).toContainText(expectedContent);
   }
+
+  // Looked up by exact route key, outside every branch above, so that a story
+  // with assertions cannot skip them.
+  await storyExpectations[story.routeKey]?.(page.locator(".threadline-ui[data-tl-theme]:visible").first());
 
   const sourceOwners = story.sourceRefs.map((reference) => {
     const source = readFileSync(resolve(repositoryRoot, reference.path), "utf8");
@@ -4760,14 +4807,16 @@ async function exercisePhase261CatalogRoute(
         expect(layout.productThemes).toEqual([]);
       }
 
-      const screenshot = await retainEvidence(
-        testInfo,
-        `phase261-${caseKey}-${width}-${shellMode}.png`,
-        await page.screenshot({ animations: "disabled", fullPage: true }),
-        "image/png",
-        target,
-      );
-      screenshots.push({ viewport: width, shellMode, path: screenshot });
+      if (capturingEvidence) {
+        const screenshot = await retainEvidence(
+          testInfo,
+          `phase261-${caseKey}-${width}-${shellMode}.png`,
+          await page.screenshot({ animations: "disabled", fullPage: true }),
+          "image/png",
+          target,
+        );
+        screenshots.push({ viewport: width, shellMode, path: screenshot });
+      }
       observations.push({ shellMode, ...layout });
     }
   }
@@ -4815,9 +4864,21 @@ test("Phase261 native discovery", async ({ page }, testInfo) => {
 
 for (const story of phase261CatalogStories) {
   test(`Phase261 catalog ${story.routeKey}`, async ({ page }, testInfo) => {
+    // The catalog sets its own widths and themes, so on the phone project it
+    // repeats the desktop run. operator-storybook-render.spec.ts opens every
+    // story on the phone and fits it at these widths. A capture records both.
+    test.skip(
+      testInfo.project.name === "mobile-chromium" && !capturingEvidence,
+      "operator-storybook-render.spec.ts checks each story on the phone.",
+    );
     await exercisePhase261CatalogRoute(page, testInfo, story);
   });
 }
+
+test("every per-story assertion names a story in the catalog", () => {
+  const catalog = new Set(phase261CatalogStories.map((story) => story.routeKey));
+  expect(Object.keys(storyExpectations).filter((routeKey) => !catalog.has(routeKey))).toEqual([]);
+});
 
 test("primitive folder names open their component directories", async ({ page, isMobile }) => {
   // The native sidebar is `hidden lg:block`; folder links only exist in the
@@ -5065,14 +5126,16 @@ for (const story of phase260FocusedStories) {
           window.scrollTo(0, 0);
         });
         const observation = await inspectPhase260Viewport(page, story, width, isMobile);
-        const screenshot = await retainEvidence(
-          testInfo,
-          `${story.routeKey}-${width}-${shellMode}.png`,
-          await page.screenshot({ animations: "disabled", fullPage: true }),
-          "image/png",
-          evidenceTarget,
-        );
-        screenshots.push({ viewport: width, shellMode, path: screenshot });
+        if (capturingEvidence) {
+          const screenshot = await retainEvidence(
+            testInfo,
+            `${story.routeKey}-${width}-${shellMode}.png`,
+            await page.screenshot({ animations: "disabled", fullPage: true }),
+            "image/png",
+            evidenceTarget,
+          );
+          screenshots.push({ viewport: width, shellMode, path: screenshot });
+        }
         observations.push({ shellMode, ...observation });
       }
     }
@@ -5483,7 +5546,7 @@ for (const story of representativeStories) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(storyPath);
     await expect(preview).toBeVisible();
-    await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Acme ticket #4521");
+    await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Transaction");
     await expect(preview.getByRole("heading", { name: "2 audit changes" })).toBeVisible();
     const metadata = preview.getByRole("region", { name: "Transaction summary" });
     for (const [label, value] of [

@@ -62,26 +62,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         script
         main_class="tl-page"
       >
-          <UI.Page.page_header
-            title="Row history"
-            breadcrumbs={[
-              %{label: "Timeline", href: "#{@base_path}/timeline"},
-              %{label: "Row history - #{@table}"}
-            ]}
-          >
-            <:lede>Inspect the captured state of one row over time, then jump back to the timeline.</:lede>
-          </UI.Page.page_header>
-          <UI.Page.detail_header title={row_history_detail_title(@table, @record_id)}>
-            <:metadata key="Table"><code><%= @table %></code></:metadata>
-            <:metadata key="Row id">
-              <UI.Display.ref value={@record_id} copy_label="Copy row id" inline />
-            </:metadata>
-            <:metadata :if={@as_of} key="Selected snapshot">
-              <time datetime={Presentation.exact_time(@as_of)} title={Presentation.exact_time(@as_of)}>
-                <%= Presentation.human_time(@as_of) %>
-              </time>
-            </:metadata>
-          </UI.Page.detail_header>
+          <.header base_path={@base_path} table={@table} record_id={@record_id} as_of={@as_of} />
           <.live_component
             module={Threadline.OperatorSurface.Live.RowHistoryComponent}
             id="row-history"
@@ -100,6 +81,40 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             scope_query_fn={@threadline_scope_query_fn}
           />
       </UI.Page.shell>
+      """
+    end
+
+    @doc false
+    # The page behind the drawer. Storybook draws the screen with this, so its
+    # stories cannot drift from the mounted page.
+    attr(:base_path, :string, required: true)
+    attr(:table, :string, required: true)
+    attr(:record_id, :string, required: true)
+    attr(:as_of, :any, default: nil, doc: "The time the URL selects; nil for the latest")
+    attr(:static_preview, :boolean, default: false)
+
+    def header(assigns) do
+      ~H"""
+      <UI.Page.page_header
+        title="Row history"
+        breadcrumbs={[
+          %{label: "Timeline", href: "#{@base_path}/timeline", inert: @static_preview},
+          %{label: "Row history - #{@table}"}
+        ]}
+      >
+        <:lede>Inspect the captured state of one row over time, then jump back to the timeline.</:lede>
+      </UI.Page.page_header>
+      <UI.Page.detail_header title={row_history_detail_title(@table, @record_id)}>
+        <:metadata key="Table"><code><%= @table %></code></:metadata>
+        <:metadata key="Row id">
+          <UI.Display.ref value={@record_id} copy_label="Copy row id" inline />
+        </:metadata>
+        <:metadata :if={@as_of} key="Selected snapshot">
+          <time datetime={Presentation.exact_time(@as_of)} title={Presentation.exact_time(@as_of)}>
+            <%= Presentation.human_time(@as_of) %>
+          </time>
+        </:metadata>
+      </UI.Page.detail_header>
       """
     end
 

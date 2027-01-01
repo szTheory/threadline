@@ -322,6 +322,10 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageTest do
       assert problems == [], Coverage.report(problems)
     end
 
+    test "leaves no story for a later phase to write" do
+      assert Enum.reject(Manifest.entries(), &match?({_, {:exempt, _}}, &1)) == []
+    end
+
     test "is not read as empty", %{tree: tree} do
       assert length(tree.stories) >= 100
       assert length(tree.components) >= 50

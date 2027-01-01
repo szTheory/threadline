@@ -301,7 +301,51 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
   end
 
+  defmodule Threadline.OperatorSurface.TimelineLiveTest.BulkSeed do
+    # Bulk seed via Repo.insert_all/3 — much faster than 5_001+ single inserts.
+    # Use a unique table name so the rows do NOT pollute other tests' windows.
+    alias Threadline.Capture.{AuditChange, AuditTransaction}
+    alias Threadline.Test.{Repo, Txid}
+
+    def insert!(n, opts) when n > 0 and is_list(opts) do
+      table = Keyword.fetch!(opts, :table)
+
+      storage_opts =
+        Threadline.StorageSchema.repo_opts(
+          storage_schema: Keyword.get(opts, :storage_schema, "threadline")
+        )
+
+      txn =
+        Repo.insert!(
+          AuditTransaction.changeset(%{txid: Txid.next(), occurred_at: DateTime.utc_now()}),
+          storage_opts
+        )
+
+      now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
+      changes =
+        for i <- 1..n do
+          %{
+            id: Ecto.UUID.generate(),
+            transaction_id: txn.id,
+            table_schema: "public",
+            table_name: table,
+            table_pk: %{"id" => "#{i}"},
+            op: "insert",
+            data_after: %{"i" => i},
+            captured_at: now
+          }
+        end
+
+      # Insert in batches of 1_000 to stay under PG's bind-parameter limit.
+      changes
+      |> Enum.chunk_every(1_000)
+      |> Enum.each(&Repo.insert_all(AuditChange, &1, storage_opts))
+    end
+  end
+
   defmodule Threadline.OperatorSurface.Live.TimelineLiveTest do
+    alias Threadline.OperatorSurface.TimelineLiveTest.BulkSeed
     alias Threadline.Test.Txid
     use Threadline.DataCase, async: false
 
@@ -391,45 +435,64 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       for _ <- 1..n, do: seed_change!(opts)
     end
 
-    # Bulk seed via Repo.insert_all/3 — much faster than 5_001+ individual seed_change!/1
-    # calls. Pattern source: RESEARCH §P-10 lines 1004-1033. Uses a unique table name so
-    # the inserted rows do NOT pollute other tests' filter windows.
-    defp bulk_seed_changes!(n, opts) when n > 0 and is_list(opts) do
-      repo = Threadline.Test.Repo
-      table = Keyword.fetch!(opts, :table)
-      storage_opts = repo_opts(Keyword.get(opts, :storage_schema, "threadline"))
+    defp bulk_seed_changes!(n, opts), do: BulkSeed.insert!(n, opts)
 
-      txn =
-        repo.insert!(
-          AuditTransaction.changeset(%{
-            txid: Txid.next(),
-            occurred_at: DateTime.utc_now()
-          }),
-          storage_opts
+    # The words the Timeline screen stories show, on the mounted page.
+    @everything "from=2020-01-01T00:00&to=2099-01-01T00:00"
+
+    test "a busy shift lists every change, job and system actors too", %{conn: conn} do
+      table = "busy_shift_#{System.unique_integer([:positive])}"
+      seed_changes!(48, table: table)
+
+      for actor <- [
+            %{"type" => "job", "id" => "staged-attachment-retention"},
+            %{"type" => "system", "id" => "ticket-sla-clock"}
+          ] do
+        seed_change!(table: table, actor_ref: actor)
+      end
+
+      {:ok, _lv, html} = live(conn, "/audit/timeline?#{@everything}&table=#{table}")
+
+      assert html =~ "Showing 50 of 50 matching changes"
+      assert html =~ "staged-attachment-retention"
+      assert html =~ "ticket-sla-clock"
+    end
+
+    test "a reply that closes a ticket lists both changes and who made them", %{conn: conn} do
+      actor = %{"type" => "user", "id" => "closer@acme.example.com"}
+
+      for {table, op} <- [{"ticket_replies", "insert"}, {"tickets", "update"}] do
+        seed_change!(
+          table: table,
+          op: op,
+          actor_ref: actor,
+          correlation_id: "walk-acme-4521-close"
         )
+      end
 
-      now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+      {:ok, _lv, html} = live(conn, "/audit/timeline?correlation_id=walk-acme-4521-close")
 
-      changes =
-        for i <- 1..n do
-          %{
-            id: Ecto.UUID.generate(),
-            transaction_id: txn.id,
-            table_schema: "public",
-            table_name: table,
-            table_pk: %{"id" => "#{i}"},
-            op: "insert",
-            data_after: %{"i" => i},
-            captured_at: now
-          }
-        end
+      assert html =~ "Showing 2 of 2 matching changes"
+      assert html =~ "closer@acme.example.com"
+      assert html =~ "walk-acme-4521-close"
+    end
 
-      # Insert in batches of 1_000 to stay under PG's bind-parameter limit.
-      changes
-      |> Enum.chunk_every(1_000)
-      |> Enum.each(fn chunk ->
-        repo.insert_all(Threadline.Capture.AuditChange, chunk, storage_opts)
-      end)
+    test "a long table name and service account are cut in the middle", %{conn: conn} do
+      table = "customer_support_ticket_reply_translations"
+
+      seed_change!(
+        table: table,
+        actor_ref: %{
+          "type" => "service_account",
+          "id" => "enterprise-support-translation-sync@integrations.acme.example.com"
+        }
+      )
+
+      {:ok, _lv, html} = live(conn, "/audit/timeline?#{@everything}&table=#{table}")
+
+      assert html =~ "customer_supp..._translations"
+      assert html =~ "enterprise-supp...cme.example.com"
+      assert html =~ "Showing 1 of 1 matching changes"
     end
 
     # -------------------------------------------------------------------
@@ -605,7 +668,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert {:ok, _lv, html} = live(conn, "/audit/timeline?table=does_not_exist_xyz")
 
       assert html =~
-               "No audited table named `does_not_exist_xyz` in the public schema. Select an audited table or clear the table filter."
+               "No audited table named “does_not_exist_xyz” in the public schema. Select an audited table or clear the table filter."
 
       refute html =~ "No rows found for this table."
     end
@@ -685,6 +748,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                "Enter an actor ID to apply this filter."
              )
 
+      assert html =~ "Not applied"
       refute html =~ "Fix the time window filter"
       refute html =~ "must-not-render"
       refute html =~ "Export changes"
@@ -1192,7 +1256,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         live(conn, "/audit/timeline?from=2020-01-01T00:00&to=2099-01-01T00:00&table=#{table}")
 
       assert html =~ "Large export — will stream in chunks."
-      refute html =~ "Truncated to first 10,000 rows"
+      refute html =~ "downloads stop at 10,000 rows"
       assert html =~ "tl-alert--info"
     end
 
@@ -1211,12 +1275,27 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       {:ok, _lv, html} =
         live(conn, "/audit/timeline?from=2020-01-01T00:00&to=2099-01-01T00:00&table=#{table}")
 
-      assert html =~ "Truncated to first 10,000 rows"
+      assert html =~
+               "CSV, JSON and NDJSON downloads stop at 10,000 rows. Narrow the filters to include everything."
+
+      refute html =~ "mix threadline.export --max-rows"
       # Status line shows the cap approximation (not the literal integer).
       assert html =~ "10,000+"
       assert html =~ "tl-alert--warning"
       # Bands are mutually exclusive — band 1 must NOT render at the cap.
       refute html =~ "Large export — will stream in chunks."
+    end
+
+    @tag :slow
+    test "exactly 10,000 matches all fit in a download, so there is no warning", %{conn: conn} do
+      table = "bulk_band_exact_#{System.unique_integer([:positive])}"
+      bulk_seed_changes!(10_000, table: table)
+
+      {:ok, _lv, html} =
+        live(conn, "/audit/timeline?from=2020-01-01T00:00&to=2099-01-01T00:00&table=#{table}")
+
+      assert html =~ "Large export — will stream in chunks."
+      refute html =~ "downloads stop at 10,000 rows"
     end
 
     test "filtered empty Timeline uses the approved recovery copy", %{conn: conn} do
@@ -1636,7 +1715,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           {:ok, view, _html} = live(conn, "/audit/timeline?#{query}")
           html = render(view)
 
-          assert html =~ "#{@not_audited} `does_not_exist_xyz` in the public schema.", query
+          assert html =~ "#{@not_audited} “does_not_exist_xyz” in the public schema.", query
           assert html =~ "Audited tables: ", query
         end
       end
@@ -1653,7 +1732,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         {:ok, view, _html} = live(conn, "/audit/timeline?table=elsewhere_logs")
         html = render(view)
 
-        assert html =~ "#{@not_audited} `elsewhere_logs` in the public schema."
+        assert html =~ "#{@not_audited} “elsewhere_logs” in the public schema."
         refute html =~ "is not audited"
       end
 
@@ -1949,6 +2028,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   end
 
   defmodule Threadline.OperatorSurface.Live.TimelineLiveActorBackedTest do
+    alias Threadline.OperatorSurface.TimelineLiveTest.BulkSeed
     use Threadline.DataCase, async: false
 
     use Threadline.OperatorSurfaceCase,
@@ -2025,6 +2105,74 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert view.filters == %{"table" => "posts", "correlation_id" => "committed-42"}
       assert render(lv) =~ "Committed filters"
+    end
+
+    test "keeping a saved search after a failed delete leaves no error in Search tools", %{
+      conn: conn
+    } do
+      {:ok, lv, _html} = mount_actor_audit(conn, "/audit_actor/timeline?table=posts")
+
+      lv
+      |> form("#save-view-form", %{name: "Gone before delete"})
+      |> render_submit()
+
+      view =
+        Repo.get_by!(
+          Threadline.Governance.SavedView,
+          [name: "Gone before delete"],
+          repo_opts()
+        )
+
+      render_click(lv, "delete-view", %{"id" => view.id})
+      Repo.delete!(view, repo_opts())
+      render_click(lv, "confirm-delete-view", %{})
+
+      assert has_element?(
+               lv,
+               "#saved-search-delete-confirm [role=alert]",
+               "This saved search is no longer available."
+             )
+
+      lv |> element("button", "Keep saved search") |> render_click()
+
+      refute render(lv) =~ "This saved search is no longer available."
+      refute has_element?(lv, "#timeline-filters-drawer .tl-alert--error")
+    end
+
+    test "a save error stays in Search tools when no delete dialog is closing", %{conn: conn} do
+      {:ok, lv, _html} = mount_actor_audit(conn, "/audit_actor/timeline?table=posts")
+
+      render_submit(lv, "save-view", %{"name" => ""})
+      render_click(lv, "close-delete-view", %{})
+
+      assert has_element?(
+               lv,
+               "#timeline-filters-drawer .tl-alert--error",
+               "Enter a name for this saved search."
+             )
+    end
+
+    test "the download warning is not shown when exports are turned off", %{conn: conn} do
+      original = Application.get_env(:threadline, :test_timeline_export_auth)
+      Application.put_env(:threadline, :test_timeline_export_auth, {:error, :unauthorized})
+
+      on_exit(fn ->
+        if is_nil(original),
+          do: Application.delete_env(:threadline, :test_timeline_export_auth),
+          else: Application.put_env(:threadline, :test_timeline_export_auth, original)
+      end)
+
+      table = "bulk_exports_off_#{System.unique_integer([:positive])}"
+      BulkSeed.insert!(10_001, table: table)
+
+      {:ok, _lv, html} =
+        mount_actor_audit(
+          conn,
+          "/audit_actor/timeline?from=2020-01-01T00:00&to=2099-01-01T00:00&table=#{table}"
+        )
+
+      assert html =~ "10,000+"
+      refute html =~ "downloads stop at 10,000 rows"
     end
 
     test "saved searches are actor-isolated and blank names produce actionable feedback", %{
@@ -2496,6 +2644,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     use Threadline.OperatorSurfaceCase,
       endpoint: Threadline.OperatorSurface.TimelineLiveTest.SupportScopedEndpoint
 
+    alias Threadline.Capture.{AuditChange, AuditTransaction}
+    alias Threadline.Test.{Repo, Txid}
+
     setup_all do
       start_endpoint!(@endpoint)
       :ok
@@ -2503,6 +2654,60 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     setup do
       {:ok, conn: Phoenix.ConnTest.build_conn()}
+    end
+
+    # The words the support view screen stories show, on the mounted pages.
+    defp support_change!(table, organization_id, actor_id) do
+      transaction =
+        Repo.insert!(
+          AuditTransaction.changeset(%{
+            txid: Txid.next(),
+            occurred_at: DateTime.utc_now(),
+            actor_ref: %{"type" => "user", "id" => actor_id},
+            meta: %{"organization_id" => organization_id}
+          }),
+          repo_opts()
+        )
+
+      Repo.insert!(
+        AuditChange.changeset(%{
+          transaction_id: transaction.id,
+          table_schema: "public",
+          table_name: table,
+          table_pk: %{"id" => "4521"},
+          op: "insert",
+          data_after: %{"title" => "x"},
+          captured_at: DateTime.utc_now()
+        }),
+        repo_opts()
+      )
+
+      transaction
+    end
+
+    test "a support-scoped Timeline says what the account can see", %{conn: conn} do
+      table = "support_view_#{System.unique_integer([:positive])}"
+      support_change!(table, "org_123", "closer@acme.example.com")
+      support_change!(table, "org_other", "outsider@other.example.com")
+
+      {:ok, _lv, html} =
+        live(
+          conn,
+          "/audit_support/timeline?from=2020-01-01T00:00&to=2099-01-01T00:00&table=#{table}"
+        )
+
+      assert html =~ "Read-only support access"
+      assert html =~ "closer@acme.example.com"
+      refute html =~ "outsider@other.example.com"
+    end
+
+    test "a support-scoped Transaction says the account only reads", %{conn: conn} do
+      transaction = support_change!("tickets", "org_123", "closer@acme.example.com")
+
+      {:ok, _lv, html} = live(conn, "/audit_support/transactions/#{transaction.id}")
+
+      assert html =~ "Read-only support access"
+      assert html =~ "closer@acme.example.com"
     end
 
     test "support-scoped mounts hide export affordances when export auth denies access", %{

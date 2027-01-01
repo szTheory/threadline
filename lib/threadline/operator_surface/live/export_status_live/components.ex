@@ -58,18 +58,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <UI.Display.alert variant="error">
         <%= if @actor_unavailable do %>
-          Export history is unavailable because this session has no identifiable actor.
+          Export history isn’t available because Threadline can’t tell who you are. Ask your developers to identify signed-in users.
         <% else %>
           Export history could not be loaded. Your saved jobs are unchanged; try refreshing this page.
+          <button
+            type="button"
+            class="tl-button tl-button--secondary"
+            phx-click="refresh_jobs"
+            inert={@static_preview}
+          >
+            Refresh export history
+          </button>
         <% end %>
-        <button
-          type="button"
-          class="tl-button tl-button--secondary"
-          phx-click="refresh_jobs"
-          inert={@static_preview}
-        >
-          Refresh export history
-        </button>
       </UI.Display.alert>
       """
     end

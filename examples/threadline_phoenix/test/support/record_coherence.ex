@@ -78,14 +78,16 @@ defmodule ThreadlinePhoenix.RecordCoherence do
             {not is_nil(job.started_at), "a start time"},
             {not is_nil(job.completed_at), "an end time"},
             {in_order?(job.started_at, job.completed_at), "an end after its start"},
-            {is_nil(job.error_message), "no error"}
+            {is_nil(job.error_message), "no error"},
+            expiry_rule(job)
           ]
 
         "failed" ->
           [
             # `mark_failed` records why, never a completion time.
             {is_nil(job.completed_at), "no completion time"},
-            {is_binary(job.error_message), "an error"}
+            {is_binary(job.error_message), "an error"},
+            expiry_rule(job)
           ]
 
         _other ->
@@ -94,6 +96,13 @@ defmodule ThreadlinePhoenix.RecordCoherence do
 
     broken("export", job, rules)
   end
+
+  # Every writer of a finished export also writes when it is cleared away:
+  # `mark_completed`, `mark_failed`, the cleanup task and the Exports page.
+  defp expiry_rule(job),
+    do:
+      {match?(%DateTime{}, job.expires_at),
+       "an expiry, which every writer of a finished one sets"}
 
   # A failed run is written in one of four ways, told apart by its error code.
   #

@@ -328,6 +328,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         %{
           table: "ticket_replies",
           operation: :insert,
+          table_pk: %{"id" => "be1762ea-4371-406c-af82-cbbe4dd27126"},
           fields: [
             %{
               name: "body",
@@ -344,6 +345,286 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         }
       ]
     }
+  end
+
+  @doc "A carrier scan on ticket #4521: no application action and no known actor."
+  def carrier_scan_transaction do
+    %{
+      audit_action: nil,
+      actor: "Unknown",
+      correlation: nil,
+      transaction_id: "9b1f0c52-6a2d-4c7e-9d3a-1f5e8c40b7a2",
+      changes: [
+        %{
+          table: "tickets",
+          operation: :update,
+          table_pk: %{"id" => 4521},
+          fields: [
+            %{name: "delivery_status", before_value: "label_created", after_value: "in_transit"}
+          ]
+        }
+      ]
+    }
+  end
+
+  @doc """
+  The transaction behind `imported_support_timeline_change/0`: a translation
+  import that writes a record with a two-part key.
+  """
+  def imported_support_translation_transaction do
+    {_row, change} = imported_support_timeline_change()
+
+    %{
+      audit_action: "customer_support_ticket_reply_translations.import_completed",
+      actor: change.transaction.actor_ref.id,
+      actor_ref: change.transaction.actor_ref,
+      correlation: change.transaction.action.correlation_id,
+      transaction_id: change.transaction_id,
+      captured_at: change.captured_at,
+      changes: [
+        %{
+          table: change.table_name,
+          operation: :update,
+          table_pk: change.table_pk,
+          fields: [
+            %{
+              name: "body",
+              before_value: "返品ラベルを送りました。",
+              after_value: "新しい返品ラベルを送りました。数分で届きます。"
+            }
+          ]
+        }
+      ]
+    }
+  end
+
+  @doc """
+  What the Row history page hands its drawer, by situation: the changes it
+  read, the time it asked for and what `Threadline.as_of/4` returned. The
+  reply is the one on `seeded_acme_4521_close_transaction/0`.
+  """
+  def row_history(:reply) do
+    %{changes: [reply, _ticket]} = seeded_acme_4521_close_transaction()
+    saved_at = ThreadlinePhoenix.Demo.Manifest.last_tuesday()
+
+    record(reply.table, reply.table_pk["id"], %{
+      history: [%{op: "insert", captured_at: saved_at}],
+      as_of_dt: saved_at,
+      snapshot_result: {:ok, Map.new(reply.fields, &{&1.name, &1.after_value})}
+    })
+  end
+
+  def row_history(:no_history) do
+    asked = ThreadlinePhoenix.Demo.Manifest.last_tuesday()
+
+    record("ticket_replies", "7c1d2f9a-3b84-4c6e-9a51-0d2e4f6a8b13", %{
+      as_of: asked,
+      as_of_dt: asked,
+      snapshot_result: {:error, :before_audit_horizon}
+    })
+  end
+
+  def row_history(:deleted) do
+    removed_at = ThreadlinePhoenix.Demo.Manifest.last_tuesday()
+
+    record("tickets", "4518", %{
+      history: [
+        %{op: "delete", captured_at: removed_at},
+        %{op: "insert", captured_at: DateTime.add(removed_at, -2, :day)}
+      ],
+      as_of: removed_at,
+      as_of_dt: removed_at,
+      snapshot_result: {:error, :deleted_record}
+    })
+  end
+
+  def row_history(:not_yet_created) do
+    reply = row_history(:reply)
+    asked = DateTime.add(reply.as_of_dt, -1, :hour)
+
+    %{reply | as_of: asked, as_of_dt: asked, snapshot_result: {:error, :before_audit_horizon}}
+  end
+
+  def row_history(:invalid_time) do
+    %{row_history(:reply) | snapshot_invalid?: true, as_of_dt: nil, snapshot_result: nil}
+  end
+
+  def row_history(:unavailable),
+    do: unread("Row history is unavailable. Retry row history or return to Timeline.")
+
+  def row_history(:unavailable_under_transaction),
+    do: unread("Row history is unavailable. Retry row history or return to the transaction.")
+
+  def row_history(:table_not_set_up) do
+    record("ticket_attachments", "0b6a4d2c-8e15-4f7a-b3c9-1d5e7f902a46", %{
+      error:
+        "Row history isn’t set up for ticket_attachments. Ask your developers to add it to the operator surface’s schemas option."
+    })
+  end
+
+  def row_history(:key_unreadable) do
+    record("ticket_tags", "4521", %{
+      error:
+        "Row history could not be loaded for this key: expected keys [:ticket_id, :tag_id] for ThreadlinePhoenix.HelpDesk.TicketTag, got a single value; pass a map or keyword list with every key field"
+    })
+  end
+
+  # A long table name with a single-column key: a record of a two-part key
+  # table cannot be opened by one value.
+  def row_history(:long_id) do
+    {_row, change} = imported_support_timeline_change()
+
+    record(
+      "customer_support_ticket_import_batches",
+      "enterprise-apac-import-2026-05-26-ja-JP-reply-260491",
+      %{
+        history: [%{op: "insert", captured_at: change.captured_at}],
+        as_of_dt: change.captured_at,
+        snapshot_result: {:ok, %{"locale" => "ja-JP", "status" => "completed"}}
+      }
+    )
+  end
+
+  # A support agent's scope can hide every change, so the two reads below say
+  # nothing about what exists.
+  def row_history(:nothing_in_scope), do: row_history(:no_history)
+
+  def row_history(:nothing_in_scope_yet), do: row_history(:not_yet_created)
+
+  defp record(table, record_id, read) do
+    Map.merge(
+      %{
+        table: table,
+        record_id: record_id,
+        history: [],
+        as_of: nil,
+        as_of_dt: nil,
+        snapshot_invalid?: false,
+        snapshot_result: nil,
+        error: nil,
+        retryable: false
+      },
+      read
+    )
+  end
+
+  defp unread(message) do
+    reply = row_history(:reply)
+    record(reply.table, reply.record_id, %{error: message, retryable: true})
+  end
+
+  @doc """
+  What the Actor activity page holds, by situation. The page's own function
+  builds each row summary from the changes in that transaction.
+  """
+  def actor_activity(:closer) do
+    close = seeded_acme_4521_close_transaction()
+    closed_at = ThreadlinePhoenix.Demo.Manifest.last_tuesday()
+
+    activity({:user, close.actor}, 168, [
+      {close.transaction_id, closed_at, summary_changes(close.changes)},
+      {"2a7c4b1e-9f35-4d28-8b6a-5c1e0d9f3a42", DateTime.add(closed_at, -2, :hour),
+       [%{op: "insert", table_name: "ticket_replies", field_changes: []}]},
+      {"d4e8a1c3-6b72-4f09-9e15-7a3c2b8d5f60", DateTime.add(closed_at, -1, :day),
+       [
+         %{
+           op: "update",
+           table_name: "ticket_assignments",
+           field_changes: ["agent_id", "assigned_at"]
+         }
+       ]}
+    ])
+  end
+
+  def actor_activity(:busy_job) do
+    latest = ThreadlinePhoenix.Demo.Manifest.last_tuesday()
+    change = %{op: "update", table_name: "ticket_sla_deadlines", field_changes: ["breaches_at"]}
+
+    transactions =
+      for number <- 1..50 do
+        suffix = number |> Integer.to_string() |> String.pad_leading(12, "0")
+
+        {"5f0c2e9a-1b47-4c3d-8a21-#{suffix}", DateTime.add(latest, -7 * number, :minute),
+         [change]}
+      end
+
+    %{activity({:job, "ticket-sla-clock"}, 24, transactions) | more?: true}
+  end
+
+  def actor_activity(:never_active),
+    do: activity({:user, "new.hire@acme.example.com"}, 24, [])
+
+  def actor_activity(:quiet_day), do: quiet(24, -2)
+
+  def actor_activity(:quiet_month), do: quiet(720, -40)
+
+  def actor_activity(:invalid_reference),
+    do: %{actor_activity(:never_active) | not_found: true, actor_ref: nil}
+
+  def actor_activity(:unavailable),
+    do: %{actor_activity(:never_active) | unavailable: true}
+
+  def actor_activity(:long_id) do
+    import_transaction = imported_support_translation_transaction()
+
+    activity(
+      {:service_account, "enterprise-support-translation-sync@integrations.acme.example.com"},
+      168,
+      [
+        {import_transaction.transaction_id, import_transaction.captured_at,
+         summary_changes(import_transaction.changes)}
+      ]
+    )
+  end
+
+  # A scoped mount reads no changes for its rows, so each says they are
+  # unavailable.
+  def actor_activity(:support_view),
+    do: %{actor_activity(:closer) | summaries: %{}, scoped: true}
+
+  defp quiet(window_hours, days_since) do
+    close = seeded_acme_4521_close_transaction()
+    seen_at = ThreadlinePhoenix.Demo.Manifest.last_tuesday()
+
+    %{
+      activity({:user, close.actor}, window_hours, [])
+      | has_ever_acted: true,
+        last_activity: DateTime.add(seen_at, days_since, :day)
+    }
+  end
+
+  defp activity({type, id}, window_hours, transactions) do
+    {:ok, actor_ref} = Threadline.Semantics.ActorRef.new(type, id)
+
+    %{
+      not_found: false,
+      unavailable: false,
+      actor_ref: actor_ref,
+      window_hours: window_hours,
+      transactions: Enum.map(transactions, fn {id, at, _} -> %{id: id, occurred_at: at} end),
+      summaries:
+        Map.new(transactions, fn {id, _, changes} ->
+          {id, Threadline.OperatorSurface.Presentation.actor_transaction_summary(changes)}
+        end),
+      has_ever_acted: transactions != [],
+      last_activity: nil,
+      more?: false,
+      scoped: false
+    }
+  end
+
+  # A transaction's changes in the order the page reads them, holding what its
+  # summary counts. Capture records no changed fields for an insert.
+  defp summary_changes(changes) do
+    changes
+    |> Enum.sort_by(& &1.table, :desc)
+    |> Enum.map(fn %{table: table, operation: operation, fields: fields} ->
+      %{
+        op: Atom.to_string(operation),
+        table_name: table,
+        field_changes: if(operation == :insert, do: [], else: Enum.map(fields, & &1.name))
+      }
+    end)
   end
 
   @doc false
@@ -804,6 +1085,59 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
+  # The match above, beside deployed tables the app has no policy for. The page
+  # counts them and lists none of them.
+  def redaction_inspection(:tables_not_configured) do
+    inspection = redaction_inspection(:ordinary)
+    put_in(inspection.report.unconfigured_deployed_count, 2)
+  end
+
+  # A configured table the database doesn't have. `RedactionPresenter.build/1`
+  # learns that from the catalog and says so in the row's hint, which the pure
+  # report cannot know, so the hint is set here. The mounted page's test asserts
+  # the same sentence.
+  def redaction_inspection(:absent_table) do
+    removed = "delivery_stops_2019"
+
+    configured_tables = %{
+      "delivery_attempts" => redaction_fixture_policy("delivery_attempts"),
+      removed => redaction_fixture_policy("delivery_stops")
+    }
+
+    deployed = [
+      redaction_fixture_deployed_row(
+        "delivery_attempts",
+        configured_tables["delivery_attempts"]
+      )
+    ]
+
+    report = Threadline.Policy.RedactionPresenter.build_report(configured_tables, deployed)
+
+    explain = fn
+      %{table_name: ^removed} = row ->
+        %{
+          row
+          | hint:
+              "Configured redaction does not match deployed trigger SQL. " <>
+                "This table isn’t in the database. Remove it from the redaction settings, " <>
+                "or correct its name."
+        }
+
+      row ->
+        row
+    end
+
+    report =
+      Map.merge(report, %{
+        tables: Enum.map(report.tables, explain),
+        grouped:
+          Enum.map(report.grouped, fn {status, rows} -> {status, Enum.map(rows, explain)} end),
+        unconfigured_deployed_count: 0
+      })
+
+    %{redaction_inspection(:no_policy) | report: report}
+  end
+
   @doc false
   def redaction_inspection(scene)
       when scene in [:drift, :partial, :no_policy, :unavailable, :invalid_schema, :long_names] do
@@ -950,6 +1284,148 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           []
       end
 
+    export_scene(scene, jobs)
+  end
+
+  @doc """
+  The `:ordinary` export after its file expired. The export writer gives a
+  finished export seven days by default.
+  """
+  def operations_exports_with_expired_file do
+    scene = operations_exports(:ordinary)
+    [%{jobs: [job]}] = scene.job_groups
+
+    # Finished eight days ago, so the seven days ran out yesterday.
+    ago = fn at -> DateTime.add(at, -8, :day) end
+
+    expired = %{
+      job
+      | inserted_at: ago.(job.inserted_at),
+        started_at: ago.(job.started_at),
+        completed_at: ago.(job.completed_at),
+        updated_at: ago.(job.updated_at),
+        expires_at: ago.(job.expires_at)
+    }
+
+    title = Threadline.OperatorSurface.Presentation.export_readiness_title(expired)
+
+    %{scene | job_groups: [%{title: title, jobs: [expired]}]}
+  end
+
+  @doc "The history right after a Timeline export was queued: the new one waits."
+  def operations_exports_after_queueing do
+    export_scene(:after_queueing, [
+      operation_export(:after_queueing, "pending"),
+      operation_export(:ordinary, "completed")
+    ])
+  end
+
+  @doc """
+  The history after the queue refused a Timeline export. The mounted page records
+  the refusal on the job, which never started.
+  """
+  def operations_exports_with_refused_queue do
+    asked = operation_export(:refused_queue, "pending")
+
+    refused = %{
+      asked
+      | status: "failed",
+        error_message:
+          "Export could not be queued. Check the export status, then try again from Timeline.",
+        expires_at: export_expiry(asked.inserted_at)
+    }
+
+    export_scene(:refused_queue, [refused, operation_export(:ordinary, "completed")])
+  end
+
+  @doc """
+  The assigns `ExportStatusLive.render/1` hands `ExportStatusLive.page/1` for one
+  scene. `from:` is the screen the operator carried filters from (`_invalid` when
+  they can't be applied), `detail:` the status of the one export opened; any
+  other option replaces that assign.
+  """
+  def operations_export_page(scene, opts \\ [])
+
+  def operations_export_page(scene, opts) when is_atom(scene),
+    do: scene |> operations_exports() |> operations_export_page(opts)
+
+  def operations_export_page(%{scene: scene, job_groups: groups}, opts) do
+    jobs =
+      groups
+      |> Enum.flat_map(& &1.jobs)
+      |> Enum.sort_by(& &1.inserted_at, {:desc, DateTime})
+
+    page = %{
+      base_path: "/audit",
+      exports_enabled: scene != :denied,
+      selected_job_id: nil,
+      jobs_state: if(scene in [:loading, :error], do: scene, else: :loaded),
+      jobs_error: if(scene == :error, do: :read_failed),
+      jobs: jobs,
+      job_groups: groups,
+      has_jobs: jobs != [],
+      flash: %{},
+      timeline_export_context: nil,
+      evidence_export_context: nil,
+      threadline_scope: nil,
+      threadline_export_scope: nil,
+      threadline_actor_ref: export_actor(),
+      export_denied_descriptor: Threadline.OperatorSurface.Unsupported.export_denied_descriptor()
+    }
+
+    Enum.reduce(opts, page, fn
+      {:from, from}, page ->
+        Map.merge(page, export_carried_from(from))
+
+      {:detail, status}, page ->
+        job = Enum.find(page.jobs, &(&1.status == status))
+        %{page | selected_job_id: job.id, jobs: [job]}
+
+      {key, value}, page ->
+        Map.replace!(page, key, value)
+    end)
+  end
+
+  defp export_carried_from(:timeline) do
+    query_params = %{"table" => "ticket_replies"}
+
+    %{
+      timeline_export_context: %{
+        status: :valid,
+        query_params: query_params,
+        pairs: Threadline.OperatorSurface.Presentation.query_pairs(query_params)
+      }
+    }
+  end
+
+  defp export_carried_from(:timeline_invalid) do
+    {:error, message} = Threadline.Query.FilterParams.parse(%{"from" => "not-a-date"})
+
+    %{timeline_export_context: %{status: :invalid, error: message}}
+  end
+
+  defp export_carried_from(:results) do
+    %{
+      evidence_export_context: %{
+        status: :valid,
+        pairs: [{"subject", "retention_run"}, {"mode", "latest"}],
+        evidence_path: "/audit/evidence?subject=retention_run"
+      }
+    }
+  end
+
+  # A link from Results naming a subject that doesn't exist. The words are the
+  # mounted page's, and its test asserts them.
+  defp export_carried_from(:results_invalid) do
+    %{
+      evidence_export_context: %{
+        status: :invalid,
+        error: ~s(Unsupported results subject: "not_supported")
+      }
+    }
+  end
+
+  defp export_scene(scene, jobs) do
     groups =
       jobs
       |> Enum.group_by(&Threadline.OperatorSurface.Presentation.export_readiness/1)
@@ -972,23 +1448,23 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
-  @doc """
-  The `:ordinary` export after its file expired. The export writer gives a
-  finished export seven days by default.
-  """
-  def operations_exports_with_expired_file do
-    scene = operations_exports(:ordinary)
-    [%{jobs: [job]}] = scene.job_groups
-    expired = %{job | expires_at: DateTime.add(job.completed_at, 7, :day)}
-
-    title = Threadline.OperatorSurface.Presentation.export_readiness_title(expired)
-
-    %{scene | job_groups: [%{title: title, jobs: [expired]}]}
+  defp export_actor do
+    %Threadline.Semantics.ActorRef{
+      type: :user,
+      id: ThreadlinePhoenix.Demo.Manifest.user_id(:admin)
+    }
   end
+
+  # Exports are dated from today, at a fixed time, so a ready one is never shown
+  # expired and its "Expires" is always ahead.
+  defp export_day, do: DateTime.new!(Date.utc_today(), ~T[01:00:00.000000], "Etc/UTC")
+
+  # `mark_completed` and `mark_failed` keep a finished export for seven days.
+  defp export_expiry(finished_at), do: DateTime.add(finished_at, 7, :day)
 
   defp operation_export(scene, status) do
     alias ThreadlinePhoenix.Demo.Manifest
-    epoch = Manifest.epoch()
+    today = export_day()
 
     id =
       if scene == :ordinary,
@@ -999,6 +1475,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       case {scene, status} do
         {:many, "pending"} -> %{"table" => "ticket_assignments"}
         {:many, "running"} -> %{"table" => "ticket_replies"}
+        {:after_queueing, "pending"} -> %{"table" => "ticket_replies"}
+        {:refused_queue, "pending"} -> %{"table" => "ticket_replies"}
         _ -> %{"correlation_id" => Manifest.correlation_id(:acme_4521_close)}
       end
 
@@ -1010,26 +1488,28 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         "running" -> -12
       end
 
-    requested_at = DateTime.add(epoch, requested_minutes, :minute)
+    requested_at = DateTime.add(today, requested_minutes, :minute)
 
     started_at =
       if status in ["completed", "failed", "running"], do: DateTime.add(requested_at, 1, :minute)
 
     completed_at = if status == "completed", do: DateTime.add(started_at, 2, :minute)
+    failed_at = if status == "failed", do: DateTime.add(started_at, 2, :minute)
+    finished_at = completed_at || failed_at
 
     %Threadline.Governance.ExportJob{
       id: id,
       status: status,
       query_params: query_params,
-      actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: Manifest.user_id(:admin)},
+      actor_ref: export_actor(),
       file_path:
         if(status == "completed", do: "static-example-not-a-created-file.csv", else: nil),
       error_message: if(status == "failed", do: inspect({:storage_error, :enospc}), else: nil),
       started_at: started_at,
       completed_at: completed_at,
-      expires_at: nil,
+      expires_at: finished_at && export_expiry(finished_at),
       inserted_at: requested_at,
-      updated_at: epoch
+      updated_at: finished_at || started_at || requested_at
     }
   end
 
@@ -1107,8 +1587,21 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
             )
           ]
 
+        # The longest the row can be: started by hand by a service account with
+        # a long id, with the largest count the column holds.
         :long_text ->
-          [%{ordinary | id: sample("long_id"), deleted_count: 9_999_999_999}]
+          [
+            %{
+              ordinary
+              | id: operation_id("static/retention/long"),
+                deleted_count: 2_147_483_647,
+                origin: "manual",
+                actor_ref: %Threadline.Semantics.ActorRef{
+                  type: :service_account,
+                  id: sample("long_id")
+                }
+            }
+          ]
 
         _ ->
           []
@@ -1334,14 +1827,43 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         do: ThreadlinePhoenixWeb.Storybook.EvidenceFixtures.saved_cleanup_results(),
         else: []
 
-    scene
-    |> operations_retention()
+    history =
+      if state == :loaded,
+        do: weekly_cleanups(scene, rows),
+        else: operations_retention(scene)
+
+    history
     |> put_in([:retention_actions, :evidence_path], "/audit/evidence?subject=retention_run")
     |> Map.put(:saved_results, %{
       state: state,
       rows: rows,
       more?: Keyword.get(opts, :more?, false)
     })
+  end
+
+  # Your app saves a result as a cleanup ends, and the page asks the operator to
+  # match the two by time. So the log shown with saved results holds a completed
+  # cleanup around each of their times; these cleanups run weekly.
+  defp weekly_cleanups(scene, results) do
+    runs =
+      for result <- results do
+        day = result.recorded_at |> DateTime.to_date() |> Date.to_iso8601()
+
+        retention_run(
+          operation_id("retention_run/saved/#{day}"),
+          "completed",
+          DateTime.add(result.recorded_at, -300, :millisecond),
+          %{deleted_count: 14, duration_ms: 320}
+        )
+      end
+
+    next = DateTime.add(hd(runs).started_at, 7, :day)
+
+    %{
+      retention_scene(scene, runs)
+      | interval_label: "week",
+        next_run_label: Threadline.OperatorSurface.Presentation.human_time(next)
+    }
   end
 
   @doc """
@@ -1403,6 +1925,66 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     :ordinary
     |> operations_retention()
     |> put_in([:preview, :result, :deleted_changes], 12_480_315)
+  end
+
+  @doc """
+  The history after a confirmation while a cleanup was already running: no new
+  one was started, and the page says so above the log.
+  """
+  def operations_retention_after_already_running do
+    Map.put(operations_retention_with_running_cleanup(), :flash, %{
+      info: "A cleanup is already running, so no new one was started."
+    })
+  end
+
+  @doc """
+  Start a cleanup after the server refused the start: the estimate is cleared and
+  the page says why.
+  """
+  def operations_retention_with_refused_start do
+    :ordinary
+    |> operations_retention()
+    |> Map.merge(%{
+      preview_state: :idle,
+      preview: nil,
+      flash: %{error: "The cleanup didn’t start because your request couldn’t be recorded."}
+    })
+  end
+
+  @doc """
+  Start a cleanup when the server can't tell whether the request was accepted.
+  It may still run, so the page does not say it didn't start.
+  """
+  def operations_retention_with_unconfirmed_start do
+    Map.put(operations_retention_with_refused_start(), :flash, %{
+      error:
+        "The cleanup request couldn’t be confirmed. It may still be queued. " <>
+          "Refresh the history before you start another."
+    })
+  end
+
+  @doc """
+  Start a cleanup while another is queued or running: the estimate shows, and the
+  start is held until that one finishes.
+  """
+  def operations_retention_while_a_cleanup_is_active do
+    :ordinary
+    |> operations_retention()
+    |> Map.put(:cleanup_active, true)
+  end
+
+  @doc """
+  Start a cleanup with the confirmation open over the estimate. With
+  `:name_did_not_match`, the server has refused the typed name.
+  """
+  def operations_retention_confirming(refusal \\ nil)
+      when refusal in [nil, :name_did_not_match] do
+    error =
+      if refusal, do: "The policy name did not match. Check the exact name and try again."
+
+    :ordinary
+    |> operations_retention()
+    |> Map.put(:confirm, %{policy_name: "default", error: error})
   end
 
   defp failed_run("invalid_policy", epoch),

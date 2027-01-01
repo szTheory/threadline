@@ -191,7 +191,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           name={:evidence}
           class="tl-page-state__icon"
         />
-        <h1 class="tl-page-state__title">{no_match_title(@request)}</h1>
+        <h1 class="tl-page-state__title">{if @body, do: "Link not recognized", else: no_match_title(@request)}</h1>
         <p class="tl-page-state__body">{@body || no_match_copy(@request)}</p>
       </div>
       """
@@ -297,7 +297,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 data-tl-copy={@row.subject_ref_json}
                 title={@row.subject_ref_json}
               >
-                {@identity.title || @row.proof_label}
+                {@identity.title || @row.subject_ref_json}
               </code>
             </UI.Display.inline_copy>
           </h3>
@@ -554,8 +554,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def reference_label(_ref), do: nil
 
     # The saved result's own name: the run (or policy) it records, with the
-    # organization as context. Subjects without either fall back to the
-    # reference the copy control already carries.
+    # organization as context. A reference with none of these names is shown
+    # whole: the row's status is already on its chip.
     defp record_identity(ref) when is_map(ref) do
       title = Map.get(ref, "run_id") || Map.get(ref, "policy") || Map.get(ref, "org_slug")
       org = Map.get(ref, "org_slug")

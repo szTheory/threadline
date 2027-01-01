@@ -293,7 +293,7 @@ defmodule ThreadlinePhoenixWeb.OperatorSurfaceTest do
       html = html_response(conn, 200)
       assert html =~ "Row history: ticket_replies"
       assert html =~ ~s|data-tl-copy="#{reply_pk}"|
-      refute html =~ "not mapped to an Ecto schema"
+      refute html =~ "Row history isn’t set up for"
 
       Repo.query!(Tables.truncate_sql(), [])
     end)

@@ -610,7 +610,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       # Only `public` was checked, and a blank Table schema queries every one.
       base =
-        "No audited table named `#{table_name}` in the public schema. Select an audited table or clear the table filter."
+        "No audited table named “#{table_name}” in the public schema. Select an audited table or clear the table filter."
 
       case audited_tables do
         [] -> base

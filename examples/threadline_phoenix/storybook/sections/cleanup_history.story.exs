@@ -40,7 +40,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CleanupHistoryStory do
        Fixtures.operations_retention_with_failure("Abandoned")},
       {"capped", "Only the latest cleanups are listed",
        Fixtures.operations_retention_at_the_limit()},
-      {"long_id", "A long cleanup ID", Fixtures.operations_retention(:long_text)}
+      {"long_id", "A long account ID and a large count",
+       Fixtures.operations_retention(:long_text)}
     ]
 
     assigns = assign(assigns, :states, states)
