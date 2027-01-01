@@ -24,3 +24,23 @@
   status: open
   **What:** When cleanup history cannot be read, the page says "Refresh to check the saved results." under "Cleanup history could not be loaded". Saved results are a separate list on the same page with its own error, so the sentence names the wrong thing. Library copy (`RetentionHistoryLive.Components`); not changed here.
   **Found during:** 275-02
+
+- Timeline warnings show literal backticks
+  status: open
+  **What:** The truncated-export warning reads "Use `mix threadline.export --max-rows N` for the full window." and the unknown-table notice reads "No audited table named `ticket_archive`", with the backticks on screen. The first also asks an operator to run a Mix command. Library copy (`TimelineLive`); the Timeline results story shows what renders (D-05, D-09).
+  **Found during:** 275-03
+
+- A failed saved-search delete moves the Search tools layout at desktop width
+  status: open
+  **What:** At 1280px the drawer body is a two-column grid, and the delete error alert takes a cell of its own, so Saved searches moves from the right column to the left. Nothing is lost or overlaps. Library styles; the Search tools story shows the same.
+  **Found during:** 275-03
+
+- The delete error stays in Search tools after the dialog is closed
+  status: open
+  **What:** `handle_event("close-delete-view", ...)` clears the pending search and keeps `@saved_search_error`, so after "Keep saved search" the drawer still says "Could not delete this saved search. Try again." The story draws that state; whether it should stay is a library decision.
+  **Found during:** 275-03
+
+- The Coverage verdict browser test fails since 275-01
+  status: open
+  **What:** `operator-storybook.spec.ts` "renders the representative Coverage readiness story" fails on desktop and phone. It expects one preview holding `.tl-coverage-verdict--tracked-ready` and finds two, because c9a1c6b38 (275-01) added a `warnings` variation to `coverage_verdict.story.exs` that is also tracked-ready. 275-01 and 275-02 ran filtered browser runs only. Not changed in 275-03, whose change does not touch that story. A fix would point the locator at the `tracked_ready` variation's preview and keep the count of one.
+  **Found during:** 275-03
