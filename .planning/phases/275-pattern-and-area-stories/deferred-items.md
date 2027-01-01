@@ -41,6 +41,17 @@
   **Found during:** 275-03
 
 - The Coverage verdict browser test fails since 275-01
-  status: open
+  status: resolved
   **What:** `operator-storybook.spec.ts` "renders the representative Coverage readiness story" fails on desktop and phone. It expects one preview holding `.tl-coverage-verdict--tracked-ready` and finds two, because c9a1c6b38 (275-01) added a `warnings` variation to `coverage_verdict.story.exs` that is also tracked-ready. 275-01 and 275-02 ran filtered browser runs only. Not changed in 275-03, whose change does not touch that story. A fix would point the locator at the `tracked_ready` variation's preview and keep the count of one.
   **Found during:** 275-03
+  **Resolved:** 275-04 (d8dabc008) pointed the locator at the `tracked_ready` example and kept the count of one.
+
+- A deleted row reads as "No row-level changes captured" on the transaction page
+  status: open
+  **What:** `ChangeDiff` returns no field changes for a DELETE, and `TransactionLive.change_list` prints its empty block for any change without fields: "A database transaction was found, but row-level changes were not captured. Check audit readiness for this table". The delete was captured, so the page sends the operator to look for a fault that is not there. Read from the code; not rendered or reproduced here.
+  **Found during:** 275-04
+
+- The toast stories show messages the product never raises
+  status: open
+  **What:** `UI.Overlay.toast` is drawn only by the clipboard templates and the dev stress page. "Export ready", "Export failed", "Timeline couldn’t refresh" and "Audit transaction ready" in the toast component and group stories are written for the stories, which D-05 rules out for messages. They predate this phase; the Toast notifications row points at them as they are. Either the stories keep to the clipboard messages, or the notification form is marked as unused by the product.
+  **Found during:** 275-04

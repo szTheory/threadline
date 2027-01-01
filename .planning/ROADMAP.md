@@ -125,14 +125,14 @@ Plans:
   1. Each reused pattern and area shows its normal, empty, loading, error and long-content cases wherever those can happen.
   2. A case that cannot happen is left out with its reason stated, not staged as an invented state.
   3. The pending gap list contains no pattern or area, and every added story renders the shared production components and passes the both-themes and 390px check.
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans executed
 **UI hint**: yes
 
 Plans:
 - [x] 275-01-PLAN.md — case table test, then Coverage, Redaction and Results areas
 - [x] 275-02-PLAN.md — Audit cleanup, Start a cleanup and export areas
 - [x] 275-03-PLAN.md — Timeline areas, including Search tools and the delete saved search dialog
-- [ ] 275-04-PLAN.md — investigation areas and patterns, completeness check and phase gate
+- [x] 275-04-PLAN.md — investigation areas and patterns, completeness check and phase gate
 
 ### Phase 276: Screen Stories
 **Goal**: A maintainer can review every operator screen in each situation an operator can meet
@@ -166,6 +166,6 @@ Plans:
 | 272. Coverage Gaps Lead to Their Fix | 3/3 | Complete    | 2026-12-31 |
 | 273. Consistent Rules and a Test for Missing Stories | 9/9 | Complete    | 2026-12-31 |
 | 274. Primitive Stories | 3/3 | Complete    | 2027-01-01 |
-| 275. Pattern and Area Stories | 3/4 | In Progress | - |
+| 275. Pattern and Area Stories | 4/4 | In Progress | - |
 | 276. Screen Stories | 0/TBD | Not started | - |
 | 277. Operator Job Walkthroughs | 0/TBD | Not started | - |
