@@ -803,16 +803,12 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.toast/1",
     purpose: "Toast component variations",
-    fixture: "Fixtures.sample(\"stale\") and Fixtures.sample(\"long_string\")",
-    fixtureDetails: "the exact stale timestamp, warning text, and complete long audit summary",
-    limitation: "The Close control dismisses only the local preview; it does not establish a host notification or lifecycle.",
+    fixture: "the two sentences the copy script writes",
+    fixtureDetails: "the clipboard success and failure toasts, as the product raises them",
+    limitation: "The previews are pinned open; on a mounted page each toast closes on its own after a copy.",
     variations: [
-      { id: "info", componentId: "toast-story-single-info", role: "status", name: "", state: "informational toast", fixture: "fixed action-ready copy", modifierClass: "tl-toast--info", elementTag: "DIV", textIncludes: ["Audit transaction ready", "Open the transaction to review its row changes."] },
-      { id: "success", componentId: "toast-story-single-success", role: "status", name: "", state: "success toast", fixture: "completed export", modifierClass: "tl-toast--success", elementTag: "DIV", textIncludes: ["Export ready", "Download the file from Exports."] },
-      { id: "warning", componentId: "toast-story-single-warning", role: "alert", name: "", state: "stale Timeline warning", fixture: "Fixtures.sample(\"stale\").as_of", modifierClass: "tl-toast--warning", elementTag: "DIV", textIncludes: ["Timeline couldn’t refresh", "Showing changes as of 2026-06-27 01:12:00Z."] },
-      { id: "error", componentId: "toast-story-single-error", role: "alert", name: "", state: "export error toast", fixture: "reopen source search guidance", modifierClass: "tl-toast--error", elementTag: "DIV", textIncludes: ["Export failed", "Reopen the source search and try the export again."] },
-      { id: "long_message", componentId: "toast-story-single-long-message", role: "status", name: "", state: "long audit summary toast", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-toast--info", elementTag: "DIV", textIncludes: ["Audit context", "The first return label expired", "replacement from the carrier."] },
-      { id: "no_title", componentId: "toast-story-single-no-title", role: "status", name: "", state: "toast with no title", fixture: "clipboard confirmation words", modifierClass: "tl-toast--success", elementTag: "DIV", textIncludes: ["Copied to clipboard"] },
+      { id: "success", componentSelector: ".tl-copy-toast", role: "status", name: "", state: "value copied", fixture: "clipboard confirmation words", modifierClass: "tl-toast--success", elementTag: "DIV", textIncludes: ["Copied to clipboard"] },
+      { id: "error", componentSelector: ".tl-copy-toast", role: "alert", name: "", state: "copy refused by the browser", fixture: "clipboard failure words", modifierClass: "tl-toast--error", elementTag: "DIV", textIncludes: ["Copy failed. Select the value and copy it manually."] },
     ],
   },
   {
@@ -2480,8 +2476,7 @@ async function inspectPhase260Viewport(
       expect(await component.getAttribute("class")).toContain(variation.modifierClass);
     }
     if (story.routeKey === "components/overlays/toast") {
-      const close = component.getByRole("button", { name: "Close", exact: true });
-      await expect(close, `${variation.id} keeps the production local close control`).toBeVisible();
+      await expect(component.getByRole("button"), `${variation.id} has no control, as a clipboard toast has none`).toHaveCount(0);
       await expect
         .poll(
           () =>
@@ -4608,9 +4603,6 @@ async function exercisePhase261CatalogRoute(
             await expect(exportJobs).toHaveCount(0);
             await expect(preview.getByRole("heading", { name: "No export jobs", exact: true })).toBeVisible();
             break;
-          case "sections/exports/loading":
-            await expect(preview.getByRole("status")).toContainText("Loading");
-            break;
           case "sections/exports/error":
             await expect(preview.getByRole("alert")).toContainText("Export history could not be loaded");
             break;
@@ -5009,23 +5001,6 @@ test("transaction summary handles optional facts, long references, and unavailab
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("4817");
 });
 
-test("distinct toast notifications stack and dismiss independently", async ({ page }) => {
-  await page.goto("/dev/storybook/groups/toast_notifications#two-notifications");
-  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-  const first = page.locator("#story-toast-export");
-  const second = page.locator("#story-toast-refresh");
-  await expect(first.getByRole("status")).toContainText("Export ready");
-  await expect(second).toBeHidden();
-  await page.getByRole("button", { name: "Show Timeline warning" }).click();
-  await expect(second.getByRole("alert")).toContainText("Timeline couldn’t refresh");
-  const [firstBox, secondBox] = await Promise.all([first.boundingBox(), second.boundingBox()]);
-  expect(firstBox!.y + firstBox!.height).toBeLessThan(secondBox!.y);
-  expect(firstBox!.x + firstBox!.width).toBeCloseTo(secondBox!.x + secondBox!.width);
-  await first.getByRole("button", { name: "Close" }).click();
-  await expect(first).toBeHidden();
-  await expect(second).toBeVisible();
-});
-
 test("rapid clipboard copies replace the toast in place", async ({ page }) => {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/dev/storybook/groups/clipboard_feedback#copy-a-reference");
@@ -5100,12 +5075,6 @@ for (const story of phase260FocusedStories) {
         screenshots.push({ viewport: width, shellMode, path: screenshot });
         observations.push({ shellMode, ...observation });
       }
-    }
-
-    if (story.routeKey === "components/overlays/toast") {
-      const toast = page.locator("#toast-story-single-info");
-      await toast.getByRole("button", { name: "Close", exact: true }).click();
-      await expect(toast, "the production close control dismisses only its local preview toast").toBeHidden();
     }
 
     const receipt = {

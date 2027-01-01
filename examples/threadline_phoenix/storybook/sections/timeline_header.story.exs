@@ -10,7 +10,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.TimelineHeaderStory do
   @tables ["ticket_replies", "tickets"]
 
   def doc do
-    "See what the top of Timeline shows with no filters, with filters applied and when a filter needs correcting."
+    "See what the top of Timeline shows when it opens, with filters applied and when a filter needs correcting."
   end
 
   def source_doc do
@@ -22,8 +22,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.TimelineHeaderStory do
     state that needs correcting also renders `results_feedback/1`, which holds
     the message.
 
-    Fixtures: `Fixtures.acme_4521_reply_filters/0` and
-    `Fixtures.long_timeline_filters/0`.
+    Fixtures: `Fixtures.default_timeline_filters/0`,
+    `Fixtures.acme_4521_reply_filters/0` and `Fixtures.long_timeline_filters/0`.
+
+    Timeline opened without filters goes to a 24-hour window before it draws, so
+    the first state has that window filled in.
 
     Static previews: they do not run a search, and their buttons do nothing.
     """
@@ -33,7 +36,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.TimelineHeaderStory do
     {:error, form_error} = Helpers.validate_ui_filter_input(%{"actor_kind" => "user"})
 
     states = [
-      state("default_window", "No filters applied", %{}),
+      state("default_window", "Opened without filters", Fixtures.default_timeline_filters()),
       state("filtered", "Filters applied", Fixtures.acme_4521_reply_filters()),
       state("needs_correction", "Actor ID required", %{"actor_kind" => "user"}, form_error),
       state("long_values", "Long actor and request IDs", Fixtures.long_timeline_filters())

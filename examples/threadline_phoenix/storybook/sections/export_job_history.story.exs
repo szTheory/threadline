@@ -10,9 +10,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.ExportJobHistoryStory do
   def source_doc do
     """
     For `route.exports` and `job.operator-export-status`, the Exports screen (source-exports-6) renders `ExportStatusLive.Components.job_history/1` for authorized admins.
-    The ready, preparing and failed, unavailable, empty, loading and long-value examples use
-    `Fixtures.operations_exports/1`. The mounted page reads the jobs before it first draws, so it does
-    not show the loading text today. The load errors are in the Export history states stories.
+    The ready, preparing and failed, unavailable, empty and long-value examples use
+    `Fixtures.operations_exports/1`. The mounted page reads the jobs before it first draws, so there
+    is no loading example. The load errors are in the Export history states stories.
     A completed job can have an unavailable file. Navigation and download links are inert in these
     static examples, which do not query the database or authorize access. The mounted flow is covered by proof-exports-1 and proof-exports-2.
     """
@@ -26,7 +26,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.ExportJobHistoryStory do
       {"unavailable", "Completed export with no available file",
        Fixtures.operations_exports(:partial)},
       {"no_exports", "No exports yet", Fixtures.operations_exports(:empty)},
-      {"loading", "Loading the history", Fixtures.operations_exports(:loading)},
       {"long_values", "A long request or job ID", Fixtures.operations_exports(:long_text)}
     ]
 
@@ -43,8 +42,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.ExportJobHistoryStory do
           <%= case fixture.scene do %>
             <% :empty -> %>
               <Components.history_empty base_path={fixture.base_path} static_preview />
-            <% :loading -> %>
-              <Components.history_loading />
             <% _jobs -> %>
               <Components.job_history
                 id={"export-job-history-#{id}"}

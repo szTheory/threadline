@@ -48,12 +48,19 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
         UI.Overlay,
         :clipboard_toast_templates,
         "Writes hidden markup that the copy script clones into UI.Overlay.toast/1, which has a story."
-      )
+      ),
+      {{:variant, UI.Overlay, :toast, :kind, "warning"},
+       {:exempt, "The product raises no warning toast; its two toasts are clipboard feedback."}}
     ]
   end
 
   defp areas do
     [
+      exempt(
+        Live.ExportStatusLive.Components,
+        :history_loading,
+        "The jobs are read before the Exports page is drawn, so the mounted page never shows it."
+      ),
       exempt(Live.StressLive.Sections, :ledger_metrics, "Dev-only stress harness, not product."),
       exempt(Live.StressLive.Sections, :page_header, "Dev-only stress harness, not product."),
       exempt(Live.StressLive.Sections, :story_details, "Dev-only stress harness, not product."),

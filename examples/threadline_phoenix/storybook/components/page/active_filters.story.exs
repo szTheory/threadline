@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.ActiveFiltersStory do
   defoverridable doc: 0
 
   alias PhoenixStorybook.Rendering.MarkdownRenderer
-  alias Threadline.OperatorSurface.Live.TimelineLive.Filters
+  alias Threadline.OperatorSurface.Live.TimelineLive.{Filters, Helpers}
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
 
@@ -38,6 +38,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.ActiveFiltersStory do
 
   def variations do
     ordinary = Fixtures.acme_4521_transaction()
+    opened_with = Fixtures.default_timeline_filters()
 
     [
       %Variation{
@@ -63,14 +64,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.ActiveFiltersStory do
       },
       %Variation{
         id: :default_window,
-        description: "No explicit filters: the default 24-hour window has no remove control.",
+        description: "Timeline opens on the last 24 hours, with the window as its only filter.",
         attributes: %{
-          window: %{
-            label: "Last 24h",
-            detail: "Default rolling window",
-            title: "Default rolling 24 hour window"
-          },
-          filters_raw: %{},
+          window: Helpers.filter_window_summary(opened_with),
+          filters_raw: opened_with,
           timeline_path: "/audit/timeline",
           static_preview: true
         }

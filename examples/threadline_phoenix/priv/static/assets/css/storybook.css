@@ -599,13 +599,9 @@ html.psb:not(.psb\:dark) .psb .psb-variation-block > [id$="-component"] {
   min-block-size: 14rem;
 }
 
-.tl-storybook-toast > :is(.tl-toast, .tl-toast-stack) {
+.tl-storybook-toast > .tl-toast {
   position: absolute !important;
   max-inline-size: calc(100% - var(--tl-space-8));
-}
-
-.tl-storybook-toast--stack {
-  min-block-size: 19rem;
 }
 
 /* Keep isolated controls compact vertically. */

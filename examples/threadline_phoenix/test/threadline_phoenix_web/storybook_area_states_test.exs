@@ -357,7 +357,10 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       empty:
         {"sections/export_job_history", "no_exports",
          ["No export jobs", "Start an export from Timeline to see its status here."]},
-      loading: {"sections/export_job_history", "loading", ["Loading export jobs…"]},
+      loading:
+        {:cannot,
+         "The jobs are read before the page is drawn, so the mounted page never shows its " <>
+           "loading text."},
       error: [
         {"sections/exports/error", "could_not_load",
          ["Export history could not be loaded.", "Refresh export history"]},
@@ -450,7 +453,14 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       new: ["sections/timeline_header"],
       normal: [
         {"sections/timeline_header", "default_window",
-         ["Timeline", "Active filters", "Last 24 hours (default)"]},
+         [
+           "Timeline",
+           "Active filters",
+           "Time window",
+           "24h",
+           "2026-05-26T12:00",
+           "2026-05-27T12:00"
+         ]},
         {"sections/timeline_header", "filtered",
          [
            "Time window",
@@ -462,7 +472,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       ],
       empty:
         {:cannot,
-         "The header always states a time window, the last 24 hours when none is chosen, " <>
+         "The header always draws its title, the search form and the Active filters line, " <>
            "so it is never empty."},
       loading:
         {:cannot,
@@ -483,7 +493,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
          ["ticket_replies", "req_4521_reply_and_close", "maya.chen@replydock.example"]}
       ],
       empty:
-        {:cannot, "A blank form is the normal start; there is nothing for it to be empty of."},
+        {:cannot, "Every field is optional, so a blank field is not a separate empty state."},
       loading:
         {:cannot,
          "The form has no waiting form; only the Apply button reads Applying filters… " <>
@@ -684,7 +694,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
         {"groups/app_shell", "full-access", ["public: Ready", "Investigate", "Audit cleanup"]},
         {"groups/app_shell", "support-access", ["Read-only support access", "Timeline"]}
       ],
-      empty: {:cannot, "The top bar always draws the Threadline mark and the Timeline link."},
+      empty: {"components/page/surface_header", "no_tables", ["public: No tables found"]},
       loading:
         {:cannot,
          "The top bar is drawn with the page, from a check already read; it has no waiting form."},
@@ -714,17 +724,18 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       components: [{UI.Overlay, :toast}],
       new: [],
       normal: [
-        {@toast, "success", ["Export ready", "Download the file from Exports."]},
-        {"groups/toast_notifications", "two-notifications",
-         ["Export ready", "Timeline couldn’t refresh"]}
+        {@toast, "success", ["Copied to clipboard"]},
+        {"groups/clipboard_feedback", "pinned", ["Copied to clipboard"]}
       ],
       empty: {:cannot, "With no message, no toast is drawn."},
       loading: {:cannot, "A toast reports something that has happened; it has no waiting form."},
-      error: {@toast, "error", ["Export failed"]},
+      error: [
+        {@toast, "error", [@copy_failed]},
+        {"groups/clipboard_feedback", "copy-failed", [@copy_failed]}
+      ],
       long:
-        {@toast, "long_message",
-         ["The first return label expired", "replacement from the carrier."]},
-      counts: [{"groups/toast_notifications", "two-notifications", 2, "div.tl-toast"}]
+        {:cannot,
+         "The product raises two toasts, each with a fixed sentence; neither carries a long value."}
     },
     %{
       area: "Detail header",
@@ -734,12 +745,14 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
         {@header, "ordinary", ["Transaction"]},
         {@header, "metadata", ["maya.chen@replydock.example", "Request or job ID"]}
       ],
-      empty: {@header, "metadata_only", ["Actor", "Recorded"]},
+      empty:
+        {:cannot,
+         "Both pages that draw the header, row history and actor history, always give it a title."},
       loading: {:cannot, "The header is drawn with the page; it has no waiting form."},
       error:
         {:cannot,
-         "The header states what the page was asked for and has no error form; row history " <>
-           "and actor history report a failed read below it."},
+         "The header has no error form. Row history reports a failed read below it; actor " <>
+           "history has no failed-read state, so no header is drawn."},
       long: [
         {@header, "long_title", ["#{@long_record_table} / "]},
         {@header, "long_reference", ["Request or job ID"]}
@@ -747,7 +760,45 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
     }
   ]
 
+  # What each row holds: how many states show its normal, empty, loading, error
+  # and long cases (0 where a case cannot happen), how many components it names
+  # and how many counts it checks. The checks below cannot see a row built only
+  # from primitives disappear, or a case lose one of several states.
+  @held [
+    {"Coverage check result", [1, 2, 0, 2, 1], 2, 0},
+    {"Coverage page", [1, 1, 0, 3, 1], 2, 0},
+    {"Coverage verdict", [2, 1, 0, 1, 1], 1, 0},
+    {"Coverage by table", [5, 0, 0, 0, 1], 1, 0},
+    {"Redaction page", [3, 1, 0, 2, 1], 2, 0},
+    {"Results page", [2, 2, 0, 2, 1], 1, 0},
+    {"Saved result row", [1, 0, 0, 1, 1], 1, 1},
+    {"Cleanup history", [3, 0, 0, 4, 2], 1, 1},
+    {"Audit cleanup page", [4, 1, 1, 2, 1], 1, 0},
+    {"Start a cleanup", [2, 1, 1, 2, 1], 2, 0},
+    {"Export history", [3, 1, 0, 2, 1], 5, 0},
+    {"Export details", [2, 0, 0, 4, 1], 2, 0},
+    {"Timeline results", [2, 4, 0, 1, 3], 4, 2},
+    {"Timeline header", [2, 0, 0, 1, 1], 2, 0},
+    {"Filter form", [2, 0, 0, 1, 1], 2, 0},
+    {"Record lookup", [1, 0, 0, 1, 1], 1, 0},
+    {"Search tools", [1, 2, 0, 2, 1], 1, 0},
+    {"Delete saved search", [1, 0, 0, 2, 1], 1, 0},
+    {"Row history drawer", [2, 1, 0, 2, 1], 1, 0},
+    {"Transaction summary", [2, 1, 0, 1, 1], 2, 0},
+    {"Audit changes", [2, 2, 0, 1, 1], 1, 2},
+    {"Field comparison", [2, 5, 0, 0, 2], 1, 0},
+    {"App shell", [2, 1, 0, 1, 1], 2, 0},
+    {"Clipboard feedback", [2, 0, 0, 1, 1], 2, 0},
+    {"Toast notifications", [2, 0, 0, 2, 0], 1, 0},
+    {"Detail header", [2, 0, 0, 0, 2], 1, 0}
+  ]
+
   describe "the case table" do
+    # Dropping a row or an entry on purpose means changing @held with it.
+    test "holds every row, state, component and count" do
+      assert Enum.map(@areas, &held/1) == @held
+    end
+
     test "has no problem" do
       assert problems(@areas) == []
     end
@@ -1008,6 +1059,11 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
         for(component <- areas, Map.get(times, component, 0) > 1, do: {:two_rows, component}) ++
         for(component <- Enum.uniq(named) -- shipped, do: {:unknown_component, component})
     )
+  end
+
+  defp held(row) do
+    {row.area, Enum.map(@cases, &length(entries(row, &1))), length(row.components),
+     length(Map.get(row, :counts, []))}
   end
 
   defp entries(row, kind) do

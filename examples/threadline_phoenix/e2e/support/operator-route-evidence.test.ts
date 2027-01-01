@@ -1186,7 +1186,7 @@ test("Storybook native hierarchy covers every authored story and splits operatio
   );
   const catalogPaths = catalogStories.map((reference) => reference.path).sort();
   assert.deepEqual([...new Set(catalogPaths)].sort(), authoredPaths, "the canonical catalog must cover all current stories and no retired story paths");
-  assert.equal(authoredPaths.filter((path) => path.startsWith("examples/threadline_phoenix/storybook/groups/")).length, 5);
+  assert.equal(authoredPaths.filter((path) => path.startsWith("examples/threadline_phoenix/storybook/groups/")).length, 4);
   assert.equal(existsSync(resolve(storybookRoot, "screens/home")), false);
   assert.equal(existsSync(resolve(storybookRoot, "operations/exports.story.exs")), false);
   assert.equal(existsSync(resolve(storybookRoot, "operations/retention.story.exs")), false);
