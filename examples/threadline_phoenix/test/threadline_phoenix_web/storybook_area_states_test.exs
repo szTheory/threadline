@@ -695,7 +695,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
         {:cannot, "Feedback is drawn only after a copy; before one there is nothing to show."},
       loading:
         {:cannot,
-         "The notification is drawn once the copy has answered, so it has no waiting form."},
+         "The notification is drawn once the copy has answered, so it has no waiting form. A " <>
+           "button with a status line reads Copying… for that moment, which only the copy script writes."},
       error: {"groups/clipboard_feedback", "copy-failed", [@copy_failed, @copy_request]},
       long:
         {"groups/clipboard_feedback", "long-value", [@cut_copy_request, "Copied to clipboard"]}
