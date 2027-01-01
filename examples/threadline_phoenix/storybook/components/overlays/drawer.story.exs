@@ -77,7 +77,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
       },
       %Variation{
         id: :immediate_motion,
-        description: "Open the filter drawer without the slide-in animation.",
+        description: "Open a filter drawer that closes without the slide-out animation.",
         attributes: %{
           show: false,
           motion: :immediate,
@@ -91,7 +91,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.DrawerStory do
             :immediate_motion
           )
         ],
-        template: drawer_template(:immediate_motion, "Open filters without animation")
+        template: drawer_template(:immediate_motion, "Open filters that close instantly")
       }
     ]
   end

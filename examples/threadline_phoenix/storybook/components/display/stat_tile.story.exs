@@ -42,9 +42,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.StatTileStory do
     large = Fixtures.operations_retention(:long_text).retention_summary
     queued = Fixtures.operations_retention(:partial).retention_summary
 
-    completed =
-      Enum.count(Fixtures.operations_retention(:many).runs, fn {_id, run} ->
-        run.status == "completed"
+    # The total counts failed cleanups too: they can delete rows before they stop.
+    finished =
+      Enum.frequencies_by(Fixtures.operations_retention(:many).runs, fn {_id, run} ->
+        run.status
       end)
 
     rows_deleted = "Rows reported deleted"
@@ -98,7 +99,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.StatTileStory do
         id: :with_detail,
         description: "Count with the cleanups behind it",
         attributes: %{label: rows_deleted, value: many.total_deleted},
-        slots: [~s|<p class="tl-hint">From #{completed} completed cleanups.</p>|]
+        slots: [
+          ~s|<p class="tl-hint">From #{finished["completed"]} completed cleanups and #{finished["failed"]} that failed.</p>|
+        ]
       },
       %Variation{
         id: :linked_value,

@@ -70,7 +70,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.SurfaceHeaderStory do
       ),
       result(
         :long_schema_name,
-        "A long schema name, shortened before the result",
+        "A long schema name, shortened on a narrow screen",
         snapshot([uncovered: ~w(conversations)], @long_schema),
         %{coverage_schema: @long_schema}
       )

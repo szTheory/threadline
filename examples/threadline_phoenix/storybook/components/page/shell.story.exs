@@ -69,7 +69,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.ShellStory do
       ),
       shell(
         :local_time,
-        "Times shown in the reader’s time zone",
+        "Local time selected in the header",
         "Timeline",
         Map.merge(navigation(), %{current: :timeline, time: "local"})
       )

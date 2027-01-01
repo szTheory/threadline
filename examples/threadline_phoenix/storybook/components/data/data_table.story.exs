@@ -101,6 +101,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.DataTableStory do
         description: "Each captured change has its own link in the last column.",
         attributes: table_attributes("row-actions", rows),
         slots: columns() ++ [view_action()]
+      },
+      %Variation{
+        id: :default_density,
+        description: "The same two changes with the table’s default row spacing.",
+        attributes: Map.delete(table_attributes("default-density", rows), :class),
+        slots: columns()
       }
     ]
   end

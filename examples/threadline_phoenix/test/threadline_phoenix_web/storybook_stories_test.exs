@@ -506,7 +506,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            "components/page/pager.story.exs", :pager,
            ~w(zero one many older_boundary newer_boundary actor_single_page)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.ToolbarStory,
-           "components/page/toolbar.story.exs", :toolbar, ~w(ordinary disabled long_content)a},
+           "components/page/toolbar.story.exs", :toolbar,
+           ~w(ordinary disabled long_content no_actions)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory,
            "components/page/detail_header.story.exs", :detail_header,
            ~w(ordinary metadata with_actions long_reference metadata_only)a},
@@ -1060,7 +1061,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/overlays/toast.story.exs",
       Threadline.OperatorSurface.UI.Overlay,
       :toast,
-      ~w(info success warning error long_message)a,
+      ~w(info success warning error long_message no_title)a,
       "Overlay",
       true
     )
@@ -1229,7 +1230,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/data/data_table.story.exs",
       Threadline.OperatorSurface.UI.Data,
       :data_table,
-      ~w(one many zero repeated_labels long_values mixed_severity row_actions)a,
+      ~w(one many zero repeated_labels long_values mixed_severity row_actions default_density)a,
       "Data",
       true
     )
@@ -1439,7 +1440,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           expected_description =
             cond do
               variation_id == :immediate_motion ->
-                "without the slide-in animation"
+                "closes without the slide-out animation"
 
               module != ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory ->
                 if(variation_id == :default, do: "Open", else: "long")

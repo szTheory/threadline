@@ -65,6 +65,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.ToolbarStory do
           ~s'<Threadline.OperatorSurface.UI.Form.field id="toolbar-story-single-long-content-filter" name="audit_action" label="Audit Action" value="ticket.reopened" help_text="Use the full dot-separated action name." />',
           ~s'<:actions><Threadline.OperatorSurface.UI.Actions.button id="toolbar-story-single-long-content-apply" variant="primary">Apply filters</Threadline.OperatorSurface.UI.Actions.button></:actions>'
         ]
+      },
+      %Variation{
+        id: :no_actions,
+        description: "A filter field with no buttons",
+        attributes: %{disabled: false},
+        slots: [
+          "<Threadline.OperatorSurface.UI.Form.field id=\"toolbar-story-single-no-actions-filter\" name=\"audit_action\" label=\"Audit Action\" value=\"ticket.reopened\" />"
+        ]
       }
     ]
   end

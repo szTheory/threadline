@@ -54,13 +54,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Data.EmptyStateStory do
         slots: [
           "<:title>Couldn’t load changes</:title>",
           "Your filters are still applied.",
-          action("Try again")
+          action("Retry search")
         ]
       },
       %Variation{
         id: :no_variant,
         description: "Only a sentence",
-        slots: ["No changes have been captured for this record."]
+        slots: [
+          "This row snapshot did not exist at the selected time. Choose a later point in row history."
+        ]
       },
       %Variation{
         id: :never,

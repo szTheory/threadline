@@ -25,6 +25,7 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
   alias PhoenixStorybook.Rendering.{ComponentRenderer, RenderingContext}
   alias PhoenixStorybook.Stories.VariationGroup
   alias Threadline.OperatorSurface.{Presentation, UI, Unsupported}
+  alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.StorybookCoverageManifest, as: Manifest
 
   @surface Path.expand("../../../../lib/threadline/operator_surface", __DIR__)
@@ -276,6 +277,14 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
       assert plain, "no plain default"
       refute markup(path, plain) =~ "tl-page-state__fallback"
     end
+
+    test "is shown with its icon and without one" do
+      path = "components/page/unsupported_view"
+      drawn = Enum.map(variations(path), &(markup(path, &1) =~ "tl-page-state__icon"))
+
+      assert true in drawn, "none with an icon"
+      assert false in drawn, "none without an icon"
+    end
   end
 
   describe "Components.SurfaceHeader" do
@@ -305,6 +314,11 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
 
       assert Enum.any?(chips, &(&1 =~ "(1 table)")), "no single table"
       assert Enum.any?(chips, &(&1 =~ ~r/\((?!1 )\d+ tables\)/)), "no several tables"
+
+      schemas = values(variations(@header), :coverage_schema)
+
+      assert Enum.any?(schemas, &(is_binary(&1) and String.length(&1) > 24)),
+             "no long schema name"
     end
 
     test "each permission shape of the navigation is shown" do
@@ -332,7 +346,7 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
     test "every theme and time choice is shown selected" do
       pressed =
         Enum.flat_map(variations(@header), fn variation ->
-          scan(page(@header, variation), ~r/value="(\w+)"[^>]*\saria-pressed="true"/)
+          scan(page(@header, variation), ~r/value="([\w-]+)"[^>]*\saria-pressed="true"/)
         end)
 
       assert display_choices() -- pressed == [], "choices no variation selects"
@@ -454,6 +468,22 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
       assert Enum.any?(shown, &slot?(&1, :value_content)), "no value content"
       assert Enum.any?(shown, & &1.attributes[:numeric]), "no linked value set as a number"
     end
+
+    test "the detail sentence accounts for every cleanup behind the total" do
+      path = "components/display/stat_tile"
+      detail = Enum.find(variations(path), &slot?(&1, :inner_block))
+      runs = Enum.map(Fixtures.operations_retention(:many).runs, &elem(&1, 1))
+
+      counted =
+        Enum.filter(runs, &(&1.status in ~w(completed failed) and is_integer(&1.deleted_count)))
+
+      %{"completed" => completed, "failed" => failed} = Enum.frequencies_by(counted, & &1.status)
+
+      assert detail.attributes.value == counted |> Enum.map(& &1.deleted_count) |> Enum.sum()
+
+      assert markup(path, detail) =~
+               "From #{completed} completed cleanups and #{failed} that failed."
+    end
   end
 
   describe "UI.Display.ref" do
@@ -523,6 +553,13 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
         assert html =~ ~r/<a\b[^>]*\saria-label="/
       end
     end
+
+    test "is shown compact and at its default density" do
+      classes = values(variations("components/data/data_table"), :class)
+
+      assert "tl-table--compact" in classes, "none compact"
+      assert nil in classes, "none at the default density"
+    end
   end
 
   describe "UI.Page.page_header" do
@@ -571,6 +608,28 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
       html = markup(path, unknown)
       assert html =~ ~r/Showing \d+ matching changes/
       refute html =~ ~r/Showing \d+ of /
+    end
+  end
+
+  describe "UI.Page.toolbar" do
+    test "is shown with and without actions" do
+      path = "components/page/toolbar"
+      {with_actions, without} = Enum.split_with(variations(path), &slot?(&1, :actions))
+
+      assert with_actions != [], "none with actions"
+      assert without != [], "none without actions"
+      for variation <- without, do: refute(markup(path, variation) =~ "tl-toolbar__actions")
+    end
+  end
+
+  describe "UI.Overlay.toast" do
+    test "is shown with and without a title" do
+      path = "components/overlays/toast"
+      {titled, untitled} = Enum.split_with(variations(path), & &1.attributes[:title])
+
+      assert titled != []
+      assert untitled != [], "none without a title"
+      for variation <- untitled, do: refute(markup(path, variation) =~ "tl-toast__title")
     end
   end
 
@@ -752,7 +811,7 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
   # The values of the theme and time buttons.
   defp display_choices do
     source = File.read!(Path.join(@surface, "components/surface_header.ex"))
-    choices = scan(source, ~r/\{"(\w+)", "\w+", :\w+\}/)
+    choices = scan(source, ~r/\{"([\w-]+)", "[^"]+", :\w+\}/)
 
     assert choices != [], "surface_header.ex lists no display choice this test can read"
     choices
@@ -761,7 +820,7 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
   # The classes `Presentation.value_token/1` and `change_value_token/2` give.
   defp value_modifiers do
     source = File.read!(Path.join(@surface, "presentation.ex"))
-    modifiers = source |> scan(~r/"(tl-value--\w+)"/) |> Enum.uniq()
+    modifiers = source |> scan(~r/"(tl-value--[\w-]+)"/) |> Enum.uniq()
 
     assert modifiers != [], "presentation.ex names no value class"
     modifiers

@@ -80,6 +80,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.UnsupportedViewStory do
         id: :no_command,
         description: "No reason given and no command to offer",
         attributes: %{}
+      },
+      %Variation{
+        id: :no_icon,
+        description: "No icon above the title",
+        attributes: %{icon: nil}
       }
     ]
   end
