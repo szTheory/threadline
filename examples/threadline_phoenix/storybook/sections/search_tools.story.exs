@@ -62,9 +62,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.SearchToolsStory do
           export_ready: false,
           background_export_ready: false
       }),
-      state("delete_failed", "A saved search wasn't deleted", %{
+      state("save_failed", "A search wasn't saved", %{
         drawer
-        | saved_search_error: "Could not delete this saved search. Try again."
+        | saved_search_error: "Could not save this search. Try again."
       }),
       state("long_names", "Long saved search name", %{
         drawer

@@ -279,6 +279,22 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "No configured policy to compare"
       end
 
+      test "a configured table the database doesn't have says how to fix the settings", %{
+        conn: conn
+      } do
+        prepare_support_tickets!()
+
+        Application.put_env(:threadline, :trigger_capture, tables: %{"support.refunds" => []})
+
+        {:ok, _view, html} = live(conn, "/audit/policy/redaction?schema=support")
+        row = row_html(html, "support.refunds")
+
+        assert row =~
+                 "Configured redaction does not match deployed trigger SQL. This table isn’t in the database. Remove it from the redaction settings, or correct its name."
+
+        refute row =~ "gen.triggers"
+      end
+
       test "unexpected list validation and report errors never render diagnostics or successful time",
            %{conn: conn} do
         {:ok, view, _} = live(conn, "/audit/policy/redaction")

@@ -13,6 +13,7 @@ defmodule Threadline.Policy.RedactionPresenter do
   @introspect_lead "Could not inspect deployed trigger SQL. Do not assume capture is aligned."
   @introspect_hint "Could not inspect deployed trigger SQL. Rerun `mix threadline.gen.triggers`; do not assume capture is aligned."
   @missing_trigger_warning "No deployed Threadline trigger found for configured table."
+  @absent_table_fix "This table isn’t in the database. Remove it from the redaction settings, or correct its name."
 
   @type policy :: %{
           exclude: [String.t()],
@@ -103,14 +104,17 @@ defmodule Threadline.Policy.RedactionPresenter do
   defp advise(row, context) do
     key = key(row)
 
-    # A configured table the database doesn't have has nothing to ask about.
-    with %{^key => %{columns: [_ | _]}} <- context.needs,
-         {_kind, _text} = advice <- FindingFix.rerun_advice(context, key) do
-      %{row | hint: advised(row, advice)}
-    else
-      _plain -> row
+    case context.needs do
+      # A configured table the database doesn't have: the generator has nothing
+      # to add capture to, so a rerun would not help.
+      %{^key => %{columns: []}} -> %{row | hint: "#{lead(row.status)} #{@absent_table_fix}"}
+      %{^key => _need} -> advise_rerun(row, FindingFix.rerun_advice(context, key))
+      _unasked -> row
     end
   end
+
+  defp advise_rerun(row, {_kind, _text} = advice), do: %{row | hint: advised(row, advice)}
+  defp advise_rerun(row, _plain), do: row
 
   defp advised(row, {:also, reminder}), do: "#{row.hint} #{reminder}"
   defp advised(row, {:instead, fix}), do: "#{lead(row.status)} #{fix}"

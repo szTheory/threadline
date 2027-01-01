@@ -56,7 +56,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) and Code.ensure_loaded?(Phoenix.Control
         |> live("/audit_disabled/exports?table=posts&from=2026-05-01T00:00")
 
       assert html =~ "Export access needed"
-      assert html =~ "You do not have access to exports."
+      assert html =~ "You don’t have access to exports."
       refute html =~ "Queue Timeline export"
       refute html =~ "Download export"
       refute html =~ ~s|data-testid="operator-nav-exports"|

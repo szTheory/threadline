@@ -221,7 +221,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <% :error -> %>
               <UI.Data.error_state class="tl-empty--flush">
                 <:title>Cleanup history could not be loaded</:title>
-                Refresh to check the saved results.
+                Refresh to try again.
                 <:actions :if={@refresh_action != []}>{render_slot(@refresh_action)}</:actions>
               </UI.Data.error_state>
             <% :empty -> %>
@@ -408,7 +408,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <p :if={@state == :loading} class="tl-hint" role="status">Estimating deletions…</p>
       <UI.Display.alert :if={@state == :error} variant="error">
-        Deletion estimate is unavailable. Try the preview again or contact your administrator if it keeps failing.
+        The deletion estimate isn’t available. Estimate again, or contact your administrator if it keeps failing.
       </UI.Display.alert>
       <p :if={@state == :ready and not is_nil(@preview) and nothing_to_delete?(@preview, @state)} class="tl-retention-estimate" data-testid="retention-preview">
         Nothing to delete. No audit changes are eligible for cleanup.

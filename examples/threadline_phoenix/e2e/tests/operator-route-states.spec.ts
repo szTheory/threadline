@@ -1622,7 +1622,7 @@ test("Retention confirmation focus and cancel preserve state; Chromium touch nav
     })
     .toMatch(/^(tl-main|estimate-deletions)$/);
   await expect(page.getByTestId("retention-preview")).toHaveCount(0);
-  await expect(page.getByText("Prune request accepted", { exact: false })).toHaveCount(0);
+  await expect(page.getByText("Cleanup request accepted", { exact: false })).toHaveCount(0);
 
   await prepare();
   await open.click();

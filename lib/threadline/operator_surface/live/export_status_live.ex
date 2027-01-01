@@ -158,8 +158,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     def render(assigns) do
-      assigns = assign(assigns, :workflow_summary, export_workflow_summary(assigns))
-
       ~H"""
       <UI.Page.shell
         theme={@threadline_theme}
@@ -196,11 +194,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <UI.Display.alert :if={Phoenix.Flash.get(@flash, :error)} variant="error">
               <%= Phoenix.Flash.get(@flash, :error) %>
             </UI.Display.alert>
-
-            <.workflow_summary
-              :if={@workflow_summary}
-              workflow_summary={@workflow_summary}
-            />
 
             <%= if @timeline_export_context do %>
               <.timeline_context
@@ -242,27 +235,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             />
           <% end %>
       </UI.Page.shell>
-      """
-    end
-
-    attr(:workflow_summary, :map, required: true)
-
-    defp workflow_summary(assigns) do
-      ~H"""
-            <section class="tl-job tl-job--info" aria-label="Export workflow summary">
-              <div class="tl-job__main">
-                <div class="tl-job__summary">
-                  <span class="tl-chip tl-chip--info">Export workflow</span>
-                  <div class="tl-job__title">
-                    <strong><%= @workflow_summary.title %></strong>
-                    <span><%= @workflow_summary.body %></span>
-                  </div>
-                </div>
-                <div class="tl-job__actions">
-                  <span class="tl-hint" role="status"><%= @workflow_summary.status %></span>
-                </div>
-              </div>
-            </section>
       """
     end
 
@@ -482,42 +454,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp mutation_revision do
       System.unique_integer([:positive, :monotonic])
-    end
-
-    defp export_workflow_summary(assigns) do
-      if scope_assigned?(assigns) do
-        nil
-      else
-        context_workflow_summary(assigns)
-      end
-    end
-
-    defp context_workflow_summary(assigns) do
-      cond do
-        match?(%{status: :invalid}, assigns[:timeline_export_context]) ->
-          %{
-            title: "Timeline context needs attention",
-            body: "Fix the Timeline filters before queuing another export.",
-            status: "Invalid context"
-          }
-
-        match?(%{status: :valid}, assigns[:timeline_export_context]) ->
-          %{
-            title: "Timeline search ready to queue",
-            body: "Queue this Timeline search here, then return for the completed export packet.",
-            status: "Ready to queue"
-          }
-
-        match?(%{status: :valid}, assigns[:evidence_export_context]) ->
-          %{
-            title: "Results filters ready",
-            body: "View the same results here while exports run below.",
-            status: "From Results"
-          }
-
-        true ->
-          nil
-      end
     end
 
     defp group_jobs(jobs) do

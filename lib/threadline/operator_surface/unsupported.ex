@@ -50,7 +50,7 @@ defmodule Threadline.OperatorSurface.Unsupported do
     %{
       title: "Export access needed",
       body:
-        "You do not have access to exports. The export surface exists; your account needs `export_authorize_fn` approval.",
+        "You don’t have access to exports. Ask your developers to give your account export access.",
       fallback_label: "Try instead",
       fallback_value: export_fallback_command(exact_filters),
       fallback_kind: if(exact_filters == :generic, do: :generic, else: :exact)

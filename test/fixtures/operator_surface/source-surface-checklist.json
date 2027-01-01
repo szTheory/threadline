@@ -42,6 +42,32 @@
     {
       "anchors": [
         {
+          "anchor": "href={timeline_actor_path(@base_path, @actor_ref)} class=\"tl-button tl-button--compact tl-button--ghost\">",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/actor_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.actor-live.2e118bedc9",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click=\"retry\"",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/actor_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.actor-live.5e7b1cbc82",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "href={timeline_actor_path(@base_path, @actor_ref)} class=\"tl-button tl-button--compact tl-button--secondary\">",
           "kind": "control",
           "occurrence": 1,

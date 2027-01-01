@@ -129,7 +129,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
        put_flash(
          socket,
          :error,
-         "A retention prune is already in progress. Follow its persisted status here."
+         "A cleanup is already in progress. Follow its status here."
        )}
     end
 
@@ -163,7 +163,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           {:noreply,
            socket
            |> clear_preview()
-           |> put_flash(:error, "Retention runtime is unavailable. Refresh and try again.")}
+           |> put_flash(:error, "Audit cleanup isn’t running right now. Refresh and try again.")}
 
         {:error, :acceptance_unknown} ->
           Process.send_after(self(), :refresh, 500)
@@ -174,14 +174,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            |> load_runs()
            |> put_flash(
              :error,
-             "The prune request could not be confirmed. It may still be queued. Refresh the history before making another deliberate request."
+             "The cleanup request couldn’t be confirmed. It may still be queued. Refresh the history before you start another."
            )}
 
         {:error, :unavailable} ->
           {:noreply,
            socket
            |> clear_preview()
-           |> put_flash(:error, "Prune could not be queued. Refresh the history and try again.")}
+           |> put_flash(
+             :error,
+             "The cleanup couldn’t be queued. Refresh the history and try again."
+           )}
 
         {:error, :audit_failed} ->
           {:noreply,
@@ -189,7 +192,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            |> clear_preview()
            |> put_flash(
              :error,
-             "Prune could not start because its audit record could not be saved."
+             "The cleanup didn’t start because your request couldn’t be recorded."
            )}
 
         {:error, :unauthorized} ->
@@ -200,7 +203,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            |> assign(:prune_confirmation_error, nil)
            |> put_flash(
              :error,
-             "You are not authorized to start this retention prune. Refresh the history or contact your administrator."
+             "You don’t have permission to start this cleanup. Refresh the history or contact your administrator."
            )}
 
         false ->
@@ -221,7 +224,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
            |> assign(:prune_confirmation_error, nil)
            |> put_flash(
              :error,
-             "The prune could not start. Refresh the retention history and try again."
+             "The cleanup couldn’t start. Refresh the history and try again."
            )}
       end
     end
@@ -354,7 +357,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       )
     end
 
-    defp accepted_message(:ok), do: "Prune request accepted. Follow its persisted status here."
+    defp accepted_message(:ok), do: "Cleanup request accepted. Follow its status here."
 
     defp accepted_message({:ok, :already_active}),
       do: "A cleanup is already running, so no new one was started."

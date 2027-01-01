@@ -87,7 +87,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
          assign(
            socket,
            :error,
-           "Table '#{assigns.table}' is not mapped to an Ecto schema. Configure :schemas in the auth plug."
+           "Row history isn’t set up for #{assigns.table}. Ask your developers to add it to the operator surface’s schemas option."
          )
          |> assign(:retryable, false)}
       end

@@ -96,7 +96,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         })
 
       assert html =~ "Row history:"
-      assert html =~ "is not mapped to an Ecto schema"
+      assert html =~ "Row history isn’t set up for unknown_table."
     end
 
     test "keeps the full row id copy control inside the row-history drawer" do

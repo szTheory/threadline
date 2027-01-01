@@ -8,7 +8,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.StartCleanupStory do
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
   # What the mounted page shows when it refuses to start a cleanup.
-  @refused "Prune could not start because its audit record could not be saved."
+  @refused "The cleanup didn’t start because your request couldn’t be recorded."
 
   def doc do
     "See what Start a cleanup shows before you confirm, and when it can't estimate or start."

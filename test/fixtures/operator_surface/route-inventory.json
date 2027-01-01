@@ -25,6 +25,16 @@
       "label": "actions patch={@patch}"
     },
     {
+      "id": "control.actor-live.2e118bedc9",
+      "kind": "control",
+      "label": "actor-live href={timeline_actor_path(@base_path, @actor_ref)} class=\"tl-button t"
+    },
+    {
+      "id": "control.actor-live.5e7b1cbc82",
+      "kind": "control",
+      "label": "actor-live phx-click=\"retry\""
+    },
+    {
       "id": "control.actor.href.1165b08259",
       "kind": "control",
       "label": "actor href={timeline_actor_path(@base_path, @actor_ref)} class=\"tl-button tl-button--compact tl-butto"

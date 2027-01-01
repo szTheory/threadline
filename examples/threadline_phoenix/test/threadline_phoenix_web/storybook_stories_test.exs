@@ -1760,7 +1760,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           "Unsupported.export_denied_descriptor/0",
           "does not establish that a host request was authorized or denied"
         ],
-        ["Export access needed", "export_authorize_fn"]
+        ["Export access needed", "Ask your developers to give your account export access."]
       },
       {
         "many",
@@ -2984,7 +2984,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         empty_timeline.attributes
       )
 
-    assert empty_html =~ "did not exist at the selected time"
+    assert empty_html =~ "No changes are recorded for this record."
+    refute empty_html =~ "did not exist at the selected time"
     assert empty_html =~ "Row timeline"
 
     unavailable_html =
@@ -3541,8 +3542,11 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     normalized_doc = Regex.replace(~r/\s+/, doc, " ")
 
     assert html =~ "Export access needed"
-    assert html =~ "You do not have access to exports."
-    assert html =~ "export_authorize_fn"
+
+    assert html =~
+             "You don’t have access to exports. Ask your developers to give your account export access."
+
+    refute html =~ "export_authorize_fn"
     assert html =~ descriptor.fallback_value
     refute html =~ "Back to Timeline"
     assert_storybook_root_theme!(html)

@@ -79,6 +79,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Live.ExportStatusLive
     alias Threadline.Semantics.ActorRef
 
+    @actor_unknown "Export history isn’t available because Threadline can’t tell who you are. Ask your developers to identify signed-in users."
+
+    # The context cards are the whole explanation; no second card repeats them.
+    defp assert_no_workflow_summary(view, html) do
+      refute has_element?(view, ~s|[aria-label="Export workflow summary"]|)
+      refute html =~ "Export workflow"
+      refute html =~ "Ready to queue"
+      refute html =~ "Timeline search ready to queue"
+      refute html =~ "Timeline context needs attention"
+      refute html =~ "Results filters ready"
+    end
+
     setup_all do
       original_interval = Application.get_env(:threadline, :export_status_poll_ms)
       original_allow_exports = Application.get_env(:threadline, :test_allow_exports)
@@ -194,8 +206,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, _view, html} = live(conn, "/audit/exports?table=posts&actor_kind=user&actor_id=42")
         assert html =~ "Export access needed"
-        assert html =~ "You do not have access to exports."
-        assert html =~ "export_authorize_fn"
+
+        assert html =~
+                 "You don’t have access to exports. Ask your developers to give your account export access."
+
+        refute html =~ "export_authorize_fn"
+        refute html =~ "export surface"
         assert html =~ "mix threadline.export --dry-run"
         refute html =~ "--actor_id"
         refute html =~ "--table 'posts'"
@@ -368,6 +384,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "unknown"
         refute html =~ "drop_me"
         refute html =~ "subject_ref_json"
+        assert_no_workflow_summary(view, html)
       end
 
       test "invalid carried Timeline context is visible and cannot queue a job", %{conn: conn} do
@@ -376,6 +393,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert html =~ "Timeline export context"
         assert html =~ "Timeline export context could not be applied"
         refute html =~ "Queue Timeline export"
+        assert_no_workflow_summary(view, html)
 
         assert_raise ArgumentError, fn ->
           view |> element("button", "Queue Timeline export") |> render_click()
@@ -405,8 +423,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         {:ok, view, html} = live(conn, "/audit/exports?table=ticket_replies")
 
-        assert html =~
-                 "Export history is unavailable because this session has no identifiable actor."
+        assert html =~ @actor_unknown
+        refute html =~ "identifiable actor"
+        refute has_element?(view, "button", "Refresh export history")
 
         refute html =~ "Queue Timeline export"
 
@@ -446,11 +465,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html_a =~ "private-anonymous-export"
         refute html_b =~ "private-anonymous-export"
 
-        assert html_a =~
-                 "Export history is unavailable because this session has no identifiable actor."
-
-        assert html_b =~
-                 "Export history is unavailable because this session has no identifiable actor."
+        assert html_a =~ @actor_unknown
+        assert html_b =~ @actor_unknown
+        refute has_element?(view_a, "button", "Refresh export history")
+        refute has_element?(view_b, "button", "Refresh export history")
 
         render_click(view_a, "queue_timeline_export_context", %{})
         render_click(view_b, "queue_timeline_export_context", %{})
@@ -487,9 +505,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                  "View these results"
                )
 
-        assert has_element?(view, ~s|[role="status"]|, "From Results")
-        assert html =~ "Results filters ready"
-        assert html =~ "View the same results here while exports run below."
+        assert_no_workflow_summary(view, html)
 
         for planning_attribute <- ~w(data-earned-flow data-persona data-jtbd) do
           refute has_element?(

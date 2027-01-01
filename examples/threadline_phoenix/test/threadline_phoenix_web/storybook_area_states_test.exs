@@ -329,10 +329,10 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       loading: {"sections/start_cleanup", "estimating", ["Estimating deletions…"]},
       error: [
         {"sections/start_cleanup", "failed",
-         ["Deletion estimate is unavailable.", "Estimate deletions"]},
+         ["The deletion estimate isn’t available.", "Estimate deletions"]},
         {"sections/start_cleanup", "start_refused",
          [
-           "Prune could not start because its audit record could not be saved.",
+           "The cleanup didn’t start because your request couldn’t be recorded.",
            "Estimate deletions"
          ]}
       ],
@@ -367,8 +367,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
          ["Export history could not be loaded.", "Refresh export history"]},
         {"sections/exports/error", "actor_unavailable",
          [
-           "Export history is unavailable because this session has no identifiable actor.",
-           "Refresh export history"
+           "Export history isn’t available because Threadline can’t tell who you are. " <>
+             "Ask your developers to identify signed-in users."
          ]}
       ],
       long:
@@ -425,7 +425,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
          ["No captured changes in this time window", "Threadline has audit data outside it."]},
         {"sections/timeline_results", "unknown-table",
          [
-           "No audited table named `ticket_archive` in the public schema.",
+           "No audited table named “ticket_archive” in the public schema.",
            "Audited tables: ticket_replies, tickets"
          ]}
       ],
@@ -441,7 +441,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
         {"sections/timeline_results", "long-identifiers",
          ["customer_supp..._translations", "enterprise-supp...cme.example.com"]},
         {"sections/timeline_results", "large-export", ["Large export — will stream in chunks."]},
-        {"sections/timeline_results", "truncated-export", ["Truncated to first 10,000 rows."]}
+        {"sections/timeline_results", "truncated-export",
+         ["CSV, JSON and NDJSON downloads stop at 10,000 rows."]}
       ],
       counts: [
         {"sections/timeline_results", "busy-support-shift", 50, ~s([data-testid="timeline-row"])},
@@ -545,8 +546,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       error: [
         {"sections/search_tools", "needs_correction",
          ["Fix the Timeline filters before sharing this search."]},
-        {"sections/search_tools", "delete_failed",
-         ["Could not delete this saved search. Try again."]}
+        {"sections/search_tools", "save_failed", ["Could not save this search. Try again."]}
       ],
       long: {"sections/search_tools", "long_names", [@long_search_name, @long_actor]}
     },
@@ -582,8 +582,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
         {@drawer, "deleted_snapshot",
          ["This row snapshot was deleted at the selected time.", "DELETE"]}
       ],
-      empty:
-        {@drawer, "empty_timeline", ["This row snapshot did not exist at the selected time."]},
+      empty: {@drawer, "empty_timeline", ["No changes are recorded for this record."]},
       loading:
         {:cannot,
          "The history and snapshot are read before the drawer is drawn, so it has no waiting form."},

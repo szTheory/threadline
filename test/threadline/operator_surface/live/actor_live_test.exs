@@ -46,11 +46,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   defmodule Threadline.OperatorSurface.ActorLiveTest.FlakyRepo do
     # Reads the test database until a test switches it to fail, so one mounted
     # page can fail and then recover. The failure text must never be rendered.
+    alias Threadline.Test.Repo
+
     @outage "synthetic actor read outage"
 
     def all(query, opts) do
       case Application.get_env(:threadline, :test_actor_read_failure) do
-        nil -> Threadline.Test.Repo.all(query, opts)
+        nil -> Repo.all(query, opts)
         :raise -> raise @outage
         :exit -> exit({:shutdown, @outage})
       end

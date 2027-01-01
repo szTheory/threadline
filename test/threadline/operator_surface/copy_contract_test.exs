@@ -291,8 +291,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       denied_html = render_component(&UnsupportedView.unsupported_view/1, %{descriptor: denied})
 
       assert denied.title == "Export access needed"
-      assert denied_html =~ "You do not have access to exports."
-      assert denied_html =~ "export_authorize_fn"
+
+      assert denied_html =~
+               "You don’t have access to exports. Ask your developers to give your account export access."
+
+      refute denied_html =~ "export_authorize_fn"
+      refute denied_html =~ "export surface"
       refute denied_html =~ "Action Denied"
     end
 
@@ -305,13 +309,30 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             ~s(cancel_label: "Keep audit data"),
             ~s(submit_label: "Permanently delete"),
             "Recent cleanups",
-            "Retention runtime is unavailable. Refresh and try again.",
+            # The next two answer pruner replies this page cannot be made to
+            # receive, so no mounted test reaches them.
+            "Audit cleanup isn’t running right now. Refresh and try again.",
+            "The cleanup couldn’t start. Refresh the history and try again.",
             "Cleanup history could not be loaded",
             "Refresh cleanup history",
             "No cleanups recorded",
             "Scheduled and manually started cleanups will appear here."
           ] do
         assert source =~ expected
+      end
+
+      for retired <- [
+            "Retention runtime is unavailable",
+            "A retention prune is already",
+            "The prune request",
+            "The prune could not",
+            "Prune could not",
+            "Prune request accepted",
+            "start this retention prune",
+            "Deletion estimate is unavailable",
+            "check the saved results"
+          ] do
+        refute source =~ retired
       end
 
       refute source =~ "Could not prune — confirmation did not match."

@@ -51,7 +51,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.AlertStory do
         description: "Export limit reached",
         attributes: %{variant: "warning"},
         slots: [
-          "Truncated to first 10,000 rows. Use <code>mix threadline.export --max-rows N</code> for the full window."
+          "CSV, JSON and NDJSON downloads stop at 10,000 rows. Narrow the filters to include everything."
         ]
       },
       %Variation{

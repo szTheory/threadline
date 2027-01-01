@@ -226,6 +226,24 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ "Record did not exist at this time."
     end
 
+    test "a record with no history says that none is recorded", %{conn: conn} do
+      for path <- [
+            "/audit/rows/users/never-written",
+            "/audit/rows/users/never-written?as_of=2026-10-03T12:00:00Z"
+          ] do
+        assert {:ok, lv, html} = live(conn, path)
+
+        assert has_element?(
+                 lv,
+                 ".tl-row-history-drawer__snapshot-note",
+                 "No changes are recorded for this record."
+               )
+
+        refute html =~ "did not exist at the selected time"
+        refute html =~ "Choose a later point in row history."
+      end
+    end
+
     test "deleted snapshot state names the row snapshot and next action", %{conn: conn} do
       created_at = ~U[2026-10-03 12:00:00.000000Z]
       deleted_at = DateTime.add(created_at, 60, :second)
@@ -265,7 +283,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     test "unmapped table renders mapped-schema error without raising", %{conn: conn} do
       assert {:ok, _lv, html} = live(conn, "/audit/rows/not_mapped/row-1")
 
-      assert html =~ "Table &#39;not_mapped&#39; is not mapped to an Ecto schema"
+      assert html =~
+               "Row history isn’t set up for not_mapped. Ask your developers to add it to the operator surface’s schemas option."
+
+      refute html =~ "auth plug"
     end
 
     test "row-history component does not create atoms from untrusted route input" do

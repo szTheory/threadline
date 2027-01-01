@@ -282,9 +282,9 @@ Support-scoped row history requires **two host prerequisites**: (1) `scope_query
 
 When a table is not mapped, the row-history slide-over shows:
 
-    Table 'X' is not mapped to an Ecto schema. Configure :schemas in the auth plug.
+    Row history isn’t set up for X. Ask your developers to add it to the operator surface’s schemas option.
 
-Auth and authorization are unaffected; add the missing map entry on `threadline_operator_surface/2` and redeploy. The error copy says "auth plug" for historical grep parity with the UI; the option lives on the mount macro, not a separate plug.
+Auth and authorization are unaffected; add the missing map entry to the `:schemas` option of `threadline_operator_surface/2` and redeploy.
 
 ## First verification steps
 
