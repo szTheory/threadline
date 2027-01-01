@@ -101,7 +101,7 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStates do
     Enum.flat_map(rows, fn row ->
       pages = Map.new(row.states, &{&1.story, io.page.("screens/#{row.screen}/#{&1.story}")})
 
-      kind_problems(row, io) ++
+      kind_problems(row, rows, io) ++
         Enum.flat_map(row.states, &state_problems(row.screen, &1, pages[&1.story], io)) ++
         table_problems(row) ++
         story_problems(row, io) ++
@@ -109,7 +109,7 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStates do
     end)
   end
 
-  defp kind_problems(%{screen: screen, kinds: answers, states: states}, io) do
+  defp kind_problems(%{screen: screen, kinds: answers, states: states}, rows, io) do
     ids = MapSet.new(states, & &1.id)
 
     missing = for kind <- @kinds, not Keyword.has_key?(answers, kind), do: kind
@@ -129,6 +129,11 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStates do
             do: [],
             else: [{:no_area_state, screen, story, state_id}]
 
+        {_kind, {:screen, other, state_id}} ->
+          if other != screen and shows?(rows, other, state_id),
+            do: [],
+            else: [{:no_screen_state, screen, other, state_id}]
+
         {kind, []} ->
           [{:empty_kind, screen, kind}]
 
@@ -137,6 +142,12 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStates do
             {:unknown_state, screen, kind, id}
           end
       end)
+  end
+
+  defp shows?(rows, screen, state_id) do
+    Enum.any?(rows, fn row ->
+      row.screen == screen and Enum.any?(row.states, &(&1.id == state_id))
+    end)
   end
 
   defp state_problems(screen, state, page, io) do

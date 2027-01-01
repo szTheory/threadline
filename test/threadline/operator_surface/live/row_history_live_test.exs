@@ -17,6 +17,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
   end
 
+  defmodule Threadline.OperatorSurface.RowHistoryLiveTest.FakeTicketTag do
+    use Ecto.Schema
+
+    @primary_key false
+    schema "ticket_tags" do
+      field(:ticket_id, :string, primary_key: true)
+      field(:tag_id, :string, primary_key: true)
+    end
+  end
+
   defmodule Threadline.OperatorSurface.RowHistoryLiveTest.Router do
     use Threadline.OperatorSurfaceTest.Router
 
@@ -27,6 +37,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         adopter_acknowledges_unauthenticated: true,
         schemas: %{
           "ticket_replies" => Threadline.OperatorSurface.RowHistoryLiveTest.FakeTicketReply,
+          "ticket_tags" => Threadline.OperatorSurface.RowHistoryLiveTest.FakeTicketTag,
           "users" => Threadline.OperatorSurface.RowHistoryLiveTest.FakeUser
         }
       )
@@ -48,7 +59,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       )
     end
 
-    def auth(_socket), do: {:ok, %{source: "support"}}
+    def auth(_socket), do: {:ok, %{source: "support", access: :support_read_only}}
 
     def scope_operator_query(query, %{source: source}, %{surface: :row_history}) do
       source_txn_ids =
@@ -278,6 +289,61 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ "This row snapshot was deleted at the selected time."
       assert html =~ "Choose an earlier point in row history."
       refute html =~ "Record was deleted at this time."
+    end
+
+    test "a reply's row history shows its snapshot and timeline", %{conn: conn} do
+      at = ~U[2026-10-03 12:00:00.000000Z]
+      txn = insert_transaction(%{occurred_at: at})
+
+      insert_change(txn, %{
+        table_name: "ticket_replies",
+        table_pk: %{"id" => "reply-snapshot"},
+        op: "insert",
+        data_after: %{
+          "id" => "reply-snapshot",
+          "body" => "Thanks — we're closing this out.",
+          "internal_note_body" => "[REDACTED]"
+        },
+        changed_fields: nil,
+        captured_at: at
+      })
+
+      assert {:ok, lv, html} = live(conn, "/audit/rows/ticket_replies/reply-snapshot")
+
+      assert html =~ "Row history: ticket_replies"
+
+      assert has_element?(
+               lv,
+               ".tl-row-history-drawer__snapshot",
+               "Thanks — we're closing this out."
+             )
+
+      assert has_element?(lv, ".tl-row-history-drawer__snapshot", "[REDACTED]")
+      assert has_element?(lv, ".tl-subview__panel", "Row timeline")
+      assert has_element?(lv, "#row-history-as-of-form", "View snapshot at")
+    end
+
+    test "a key with two parts cannot be read by one value", %{conn: conn} do
+      assert {:ok, lv, _html} = live(conn, "/audit/rows/ticket_tags/4521")
+
+      assert has_element?(lv, "[role=alert]", "Row history could not be loaded for this key:")
+
+      assert has_element?(
+               lv,
+               "[role=alert]",
+               "got a single value; pass a map or keyword list with every key field"
+             )
+
+      refute has_element?(lv, "button", "Retry row history")
+    end
+
+    test "a long record id is shortened in the title and kept whole for copying", %{conn: conn} do
+      record_id = "enterprise-apac-import-2026-05-26-ja-JP-reply-260491"
+
+      assert {:ok, lv, html} = live(conn, "/audit/rows/users/#{record_id}")
+
+      assert html =~ "users / enterprise-apa"
+      assert has_element?(lv, ~s([data-tl-copy="#{record_id}"]))
     end
 
     test "unmapped table renders mapped-schema error without raising", %{conn: conn} do
@@ -566,6 +632,23 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert html =~ "Row history: users"
       assert html =~ "Scoped Alpha"
       refute html =~ "Admin Secret"
+    end
+
+    test "a support-scoped row history says the account only reads", %{conn: conn} do
+      at = ~U[2026-10-03 12:00:00.000000Z]
+      txn = insert_transaction(%{occurred_at: at, source: "support"})
+
+      insert_change(txn, %{
+        table_pk: %{"id" => "row-support-view"},
+        data_after: %{"id" => "row-support-view", "name" => "Scoped Alpha"},
+        captured_at: at
+      })
+
+      assert {:ok, lv, html} = live(conn, "/audit_scoped/rows/users/row-support-view")
+
+      assert html =~ "Read-only support access"
+      assert has_element?(lv, ".tl-subview__panel", "Row timeline")
+      assert has_element?(lv, "#row-history-as-of-form", "View snapshot at")
     end
 
     # A scope can hide every change to a record, so an empty read does not show

@@ -24,7 +24,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       )
     end
 
-    def auth(_socket), do: {:ok, %{source: "support"}}
+    def auth(_socket), do: {:ok, %{source: "support", access: :support_read_only}}
 
     def scope_operator_query(query, %{source: source}, %{surface: :actor_history}) do
       where(query, [at], at.source == ^source)
@@ -186,6 +186,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                "No transactions or actions are linked to this actor in the selected time window."
 
       assert html =~ "Widen the time window or open Timeline to adjust actor filters."
+      assert html =~ "This actor was last active"
+      assert html =~ "Widen to 30 days"
       refute html =~ "No events found in the selected time window."
     end
 
@@ -219,6 +221,63 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert html =~ "UPDATE tickets + 1 table - 2 changes"
       refute html =~ "+ 1 tables"
+    end
+
+    test "one person's transactions list what each one changed", %{conn: conn} do
+      actor = %{"type" => "user", "id" => "closer@acme.example.com"}
+      now = DateTime.utc_now()
+
+      closing = insert_transaction(%{actor_ref: actor, occurred_at: now})
+      insert_change(closing, %{table_name: "tickets", changed_fields: ["status"]})
+
+      insert_change(closing, %{
+        table_name: "ticket_replies",
+        op: "insert",
+        changed_fields: nil,
+        changed_from: nil
+      })
+
+      reply =
+        insert_transaction(%{actor_ref: actor, occurred_at: DateTime.add(now, -60, :second)})
+
+      insert_change(reply, %{
+        table_name: "ticket_replies",
+        op: "insert",
+        changed_fields: nil,
+        changed_from: nil
+      })
+
+      {:ok, _lv, html} = live(conn, "/audit/actors/user/closer%40acme.example.com")
+
+      assert html =~ "user actor"
+      assert html =~ "All visible activity"
+      assert html =~ "UPDATE tickets + 1 table - 1 change"
+      assert html =~ "INSERT ticket_replies"
+      assert html =~ "Open transaction"
+    end
+
+    test "a long service account id is cut in the middle and kept whole for copying", %{
+      conn: conn
+    } do
+      id = "enterprise-support-translation-sync@integrations.acme.example.com"
+
+      txn =
+        insert_transaction(%{
+          actor_ref: %{"type" => "service_account", "id" => id},
+          occurred_at: DateTime.utc_now()
+        })
+
+      insert_change(txn, %{
+        table_name: "customer_support_ticket_reply_translations",
+        changed_fields: ["body"]
+      })
+
+      {:ok, lv, html} =
+        live(conn, "/audit/actors/service_account/#{URI.encode_www_form(id)}")
+
+      assert html =~ "service_account actor"
+      assert html =~ "UPDATE customer_support_ticket_reply_translations - 1 change"
+      assert has_element?(lv, ~s([data-tl-copy="#{id}"]))
     end
 
     test "Case 4: Renders actor-linked transactions and their investigation links", %{conn: conn} do
@@ -333,6 +392,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       assert {:ok, lv, html} = live(conn, "/audit/actors/user/paging_51")
       assert count_transaction_rows(html) == 50
+      assert html =~ "50 transactions"
+      assert html =~ "Showing 50 matching changes"
 
       ref = make_ref()
 
@@ -606,8 +667,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       insert_transactions("fails_on_open", 2)
       fail_reads()
 
-      {:ok, lv, _html} = live(conn, "/audit_flaky/actors/user/fails_on_open")
+      {:ok, lv, html} = live(conn, "/audit_flaky/actors/user/fails_on_open")
       assert_unavailable(lv, "fails_on_open")
+      assert html =~ "Actor activity unavailable"
+      assert html =~ "Threadline couldn’t load this actor’s activity. Try again."
 
       lv |> element("button", "Retry") |> render_click()
       assert_unavailable(lv, "fails_on_open")
@@ -742,6 +805,25 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert {:ok, _lv, html} = live(conn, "/audit_scoped/actors/user/scoped_actor")
       assert html =~ "No transactions or actions are linked to this actor yet."
       refute html =~ "View Incident"
+    end
+
+    test "a support-scoped account sees scoped activity without change labels", %{conn: conn} do
+      actor_id = "support_view_#{System.unique_integer([:positive])}"
+
+      txn =
+        insert_transaction(%{
+          actor_ref: %{"type" => "user", "id" => actor_id},
+          source: "support"
+        })
+
+      insert_change(txn, %{table_name: "tickets"})
+
+      {:ok, _lv, html} = live(conn, "/audit_scoped/actors/user/#{actor_id}")
+
+      assert html =~ "Read-only support access"
+      assert html =~ "Scoped activity"
+      assert html =~ "Changes unavailable"
+      refute html =~ "UPDATE tickets"
     end
 
     test "scoped actor rows use honest fallback without leaking table/change labels", %{

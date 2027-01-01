@@ -9,7 +9,9 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
   each of `normal`, `empty`, `loading`, `error`, `denied`, `missing`, `long`
   and `scoped` with the ids of states that show it, `{:cannot, reason}`, or
   `{:area, story, state id}` for a situation that an area control reports
-  without changing the screen. A row's states may also match no kind.
+  without changing the screen, or `{:screen, screen, state id}` for one that
+  the same component shows on another screen. A row's states may also match no
+  kind.
 
   A state is `%{id, story, words, from, proof}`:
 
@@ -31,7 +33,8 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
   import ThreadlinePhoenixWeb.StorybookScreenStates
 
   alias Threadline.OperatorSurface.Components.SurfaceHeader
-  alias Threadline.OperatorSurface.Live.{TimelineLive, TransactionLive}
+  alias Threadline.OperatorSurface.Live.{ActorLive, RowHistoryComponent, RowHistoryLive}
+  alias Threadline.OperatorSurface.Live.{RowHistoryView, TimelineLive, TransactionLive}
   alias Threadline.OperatorSurface.Live.TimelineLive.{Changes, Filters}
   alias Threadline.OperatorSurface.Live.TimelineLive.Helpers, as: TimelineHelpers
   alias Threadline.OperatorSurface.Presentation
@@ -42,7 +45,11 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
   @timeline_test "test/threadline/operator_surface/live/timeline_live_test.exs"
   @transaction_test "test/threadline/operator_surface/transaction_live_test.exs"
 
+  @row_history_test "test/threadline/operator_surface/live/row_history_live_test.exs"
+  @actor_test "test/threadline/operator_surface/live/actor_live_test.exs"
+
   @timeline_row ~s([data-testid="timeline-row"])
+  @actor_row ~s([data-testid="actor-transaction-row"])
   @change_row ~s([data-testid="transaction-change-row"])
 
   @rows [
@@ -312,6 +319,289 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
         {"filters_not_restored", 2, @change_row},
         {"support_view", 2, @change_row}
       ]
+    },
+    %{
+      screen: "transactions/row_history",
+      kinds: [
+        normal: [:record_history],
+        empty: {:screen, "row_history", :no_history},
+        loading: {:cannot, "The row history is read before the drawer is drawn."},
+        error: [:history_unavailable],
+        denied: {:cannot, "A mount that is not authorized redirects away."},
+        missing: {:screen, "row_history", :deleted_at_that_time},
+        long: {:screen, "row_history", :long_record_id},
+        scoped: {:screen, "row_history", :support_view}
+      ],
+      states: [
+        %{
+          id: :record_history,
+          story: "record_history",
+          words: ["View snapshot at", "Row timeline"],
+          from: {RowHistoryView, :drawer},
+          proof: {@transaction_test, "row history opens over its transaction"}
+        },
+        %{
+          id: :history_unavailable,
+          story: "history_unavailable",
+          words: [
+            "Row history is unavailable. Retry row history or return to the transaction.",
+            "Retry row history"
+          ],
+          from: {RowHistoryComponent, :unavailable_message},
+          proof: {@transaction_test, "a failed row history read under a transaction offers retry"}
+        }
+      ],
+      counts: []
+    },
+    %{
+      screen: "row_history",
+      kinds: [
+        normal: [:record_history],
+        empty: [:no_history],
+        loading: {:cannot, "The row history is read before the drawer is drawn."},
+        error: [:history_unavailable, :invalid_time, :table_not_set_up, :key_cannot_be_read],
+        denied: {:cannot, "A mount that is not authorized redirects away."},
+        missing: [:deleted_at_that_time, :not_yet_created],
+        long: [:long_record_id],
+        scoped: [:support_view, :nothing_in_scope, :nothing_in_scope_yet]
+      ],
+      states: [
+        %{
+          id: :record_history,
+          story: "record_history",
+          words: ["Row history: ticket_replies", "Thanks — we're closing this out.", "[REDACTED]"],
+          from: {RowHistoryView, :drawer},
+          proof: {@row_history_test, "a reply's row history shows its snapshot and timeline"}
+        },
+        %{
+          id: :no_history,
+          story: "no_history",
+          words: ["No changes are recorded for this record."],
+          from: {RowHistoryView, :snapshot_result},
+          proof: {@row_history_test, "a record with no history says that none is recorded"}
+        },
+        %{
+          id: :deleted_at_that_time,
+          story: "deleted_at_that_time",
+          words: [
+            "This row snapshot was deleted at the selected time.",
+            "Choose an earlier point in row history."
+          ],
+          from: {RowHistoryView, :snapshot_result},
+          proof:
+            {@row_history_test, "deleted snapshot state names the row snapshot and next action"}
+        },
+        %{
+          id: :not_yet_created,
+          story: "not_yet_created",
+          words: [
+            "This row snapshot did not exist at the selected time.",
+            "Choose a later point in row history."
+          ],
+          from: {RowHistoryView, :snapshot_result},
+          proof:
+            {@row_history_test,
+             "snapshot before audit horizon names the row snapshot and next action"}
+        },
+        %{
+          id: :invalid_time,
+          story: "invalid_time",
+          words: ["This snapshot time is invalid."],
+          from: {RowHistoryView, :snapshot_section},
+          proof:
+            {@row_history_test,
+             "invalid explicit snapshot time is visible and never queries a substituted latest snapshot"}
+        },
+        %{
+          id: :history_unavailable,
+          story: "history_unavailable",
+          words: [
+            "Row history is unavailable. Retry row history or return to Timeline.",
+            "Retry row history"
+          ],
+          from: {RowHistoryComponent, :unavailable_message},
+          proof:
+            {@transaction_test,
+             "direct row-history connection failure offers retry and a safe Timeline return"}
+        },
+        %{
+          id: :table_not_set_up,
+          story: "table_not_set_up",
+          words: [
+            "Row history isn’t set up for",
+            "Ask your developers to add it to the operator surface’s schemas option."
+          ],
+          from: {RowHistoryComponent, :update},
+          proof: {@row_history_test, "unmapped table renders mapped-schema error without raising"}
+        },
+        %{
+          id: :key_cannot_be_read,
+          story: "key_cannot_be_read",
+          words: [
+            "Row history could not be loaded for this key:",
+            "got a single value; pass a map or keyword list with every key field"
+          ],
+          from: {RowHistoryComponent, :update},
+          proof: {@row_history_test, "a key with two parts cannot be read by one value"}
+        },
+        %{
+          id: :long_record_id,
+          story: "long_record_id",
+          words: ["/ enterprise-apa"],
+          from: {RowHistoryLive, :row_history_detail_title},
+          proof:
+            {@row_history_test,
+             "a long record id is shortened in the title and kept whole for copying"}
+        },
+        %{
+          id: :filters_not_restored,
+          story: "filters_not_restored",
+          words: [
+            "Some Timeline filters could not be restored. Return to Timeline to choose filters before continuing."
+          ],
+          from: {RowHistoryView, :drawer},
+          proof:
+            {@row_history_test, "invalid timeline filters discard the entire retained context"}
+        },
+        %{
+          id: :support_view,
+          story: "support_view",
+          words: ["Read-only support access", "Row timeline"],
+          from: {SurfaceHeader, :scope_copy},
+          proof: {@row_history_test, "a support-scoped row history says the account only reads"}
+        },
+        %{
+          id: :nothing_in_scope,
+          story: "nothing_in_scope",
+          words: ["No changes for this record are available in your current scope."],
+          from: {RowHistoryView, :snapshot_result},
+          proof:
+            {@row_history_test,
+             "a scoped reader sees the same words for a hidden history and no history"}
+        },
+        %{
+          id: :nothing_in_scope_yet,
+          story: "nothing_in_scope_yet",
+          words: ["No changes up to the selected time are available in your current scope."],
+          from: {RowHistoryView, :snapshot_result},
+          proof:
+            {@row_history_test,
+             "a scoped reader who picks a time before their first change is not told it did not exist"}
+        }
+      ],
+      counts: []
+    },
+    %{
+      screen: "actor_history",
+      kinds: [
+        normal: [:activity],
+        empty: [:never_active, :quiet_window, :quiet_30_days],
+        loading: {:cannot, "The activity is read before the page is drawn."},
+        error: [:activity_unavailable],
+        denied: {:cannot, "A mount that is not authorized redirects away."},
+        missing: [:invalid_reference],
+        long: [:long_actor_id, :older_pages],
+        scoped: [:support_view]
+      ],
+      states: [
+        %{
+          id: :activity,
+          story: "activity",
+          words: [
+            "UPDATE tickets + 1 table - 1 change",
+            "INSERT ticket_replies",
+            "All visible activity"
+          ],
+          from: {ActorLive, :actor_activity},
+          proof: {@actor_test, "one person's transactions list what each one changed"}
+        },
+        %{
+          id: :older_pages,
+          story: "older_pages",
+          words: ["50 transactions", "Showing 50 matching changes"],
+          from: {ActorLive, :actor_activity},
+          proof:
+            {@actor_test,
+             "Case 5: next-page loads the older page on canonical options with no deprecation warning"}
+        },
+        %{
+          id: :never_active,
+          story: "never_active",
+          words: ["No transactions or actions are linked to this actor yet."],
+          from: {ActorLive, :actor_activity},
+          proof:
+            {@actor_test,
+             "Case 2: Renders distinct empty state if actor has NEVER recorded an event"}
+        },
+        %{
+          id: :quiet_window,
+          story: "quiet_window",
+          words: [
+            "No actor activity in this window",
+            "This actor was last active",
+            "Widen to 30 days"
+          ],
+          from: {ActorLive, :actor_activity},
+          proof:
+            {@actor_test,
+             "Case 3: Renders window empty state if actor has events but none in window"}
+        },
+        %{
+          id: :quiet_30_days,
+          story: "quiet_30_days",
+          words: ["Open Timeline to look further back."],
+          from: {ActorLive, :actor_activity},
+          proof: {@actor_test, "an empty 30-day window does not offer a wider window"}
+        },
+        %{
+          id: :invalid_reference,
+          story: "invalid_reference",
+          words: [
+            "Invalid actor reference",
+            "This actor kind and id could not be parsed as a Threadline actor reference."
+          ],
+          from: {ActorLive, :not_found_state},
+          proof: {@actor_test, "Case 1: renders invalid actor reference with next action"}
+        },
+        %{
+          id: :activity_unavailable,
+          story: "activity_unavailable",
+          words: [
+            "Actor activity unavailable",
+            "Threadline couldn’t load this actor’s activity. Try again."
+          ],
+          from: {ActorLive, :unavailable_state},
+          proof:
+            {@actor_test,
+             "a failed read on open shows the unavailable state and Retry reads again"}
+        },
+        %{
+          id: :long_actor_id,
+          story: "long_actor_id",
+          words: [
+            "service_account actor",
+            "UPDATE customer_support_ticket_reply_translations - 1 change"
+          ],
+          from: {ActorLive, :actor_header},
+          proof:
+            {@actor_test,
+             "a long service account id is cut in the middle and kept whole for copying"}
+        },
+        %{
+          id: :support_view,
+          story: "support_view",
+          words: ["Read-only support access", "Scoped activity", "Changes unavailable"],
+          from: {SurfaceHeader, :scope_copy},
+          proof:
+            {@actor_test, "a support-scoped account sees scoped activity without change labels"}
+        }
+      ],
+      counts: [
+        {"activity", 3, @actor_row},
+        {"older_pages", 50, @actor_row},
+        {"long_actor_id", 1, @actor_row},
+        {"support_view", 3, @actor_row}
+      ]
     }
   ]
 
@@ -363,6 +653,26 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
       {:ok, page} = render_page("screens/transactions/reply_and_close")
 
       assert page.html =~ ~s(data-tl-copy="#{fixture.transaction_id}")
+
+      [reply, _ticket] = fixture.changes
+      closed_at = Presentation.human_time(Manifest.last_tuesday())
+
+      for path <- ~w(screens/transactions/row_history/record_history
+                     screens/row_history/record_history) do
+        {:ok, drawer} = render_page(path)
+
+        assert drawer.html =~ ~s(data-tl-copy="#{reply.table_pk["id"]}"), path
+        assert screen_text(drawer.html) =~ closed_at, path
+      end
+
+      {:ok, behind} = render_page("screens/transactions/row_history/record_history")
+      assert behind.html =~ ~s(data-tl-copy="#{fixture.transaction_id}")
+      assert screen_text(behind.html) =~ fixture.actor
+
+      {:ok, activity} = render_page("screens/actor_history/activity")
+      assert activity.html =~ ~s(data-tl-copy="#{fixture.transaction_id}")
+      assert activity.html =~ ~s(data-tl-copy="#{fixture.actor}")
+      assert screen_text(activity.html) =~ closed_at
     end
   end
 
@@ -535,6 +845,35 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
     test "an area state that does not exist" do
       assert problems([answering(:error, {:area, "components/tickets", "gone"})], made_up()) ==
                [{:no_area_state, "tickets", "components/tickets", "gone"}]
+    end
+
+    test "a state another screen does not show" do
+      other = %{@row | screen: "reports", states: [@busy]}
+
+      io = fn row ->
+        %{
+          made_up()
+          | stories: fn
+              "tickets" -> ["busy", "none"]
+              "reports" -> ["busy"]
+            end,
+            page: fn path ->
+              made_up().page.(String.replace(path, "reports", row))
+            end
+        }
+      end
+
+      pointing = fn screen, state ->
+        problems([answering(:error, {:screen, screen, state}), other], io.("tickets"))
+        |> Enum.filter(&match?({:no_screen_state, _, _, _}, &1))
+      end
+
+      assert pointing.("reports", :busy) == []
+
+      assert pointing.("reports", :none) == [{:no_screen_state, "tickets", "reports", :none}]
+      assert pointing.("gone", :busy) == [{:no_screen_state, "tickets", "gone", :busy}]
+      # A screen answers for its own states by id.
+      assert pointing.("tickets", :busy) == [{:no_screen_state, "tickets", "tickets", :busy}]
     end
 
     test "a duplicate element id" do

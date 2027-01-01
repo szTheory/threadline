@@ -3,9 +3,8 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   Everything the operator surface ships that has no story, one line each, and the
   Storybook folder of each screen.
 
-  `pending` names the phase that writes the story: 276, for screens. A shared
-  primitive, pattern or area is never pending. `exempt` says why none is
-  needed. `storybook_coverage_test.exs` fails when something is missing and not
+  `pending` names the phase that writes the story. A shared primitive, pattern
+  or area is never pending. `exempt` says why none is needed. `storybook_coverage_test.exs` fails when something is missing and not
   listed here, when a listed entry gains its story, when an entry names nothing
   that exists, and when a reason is blank.
 
@@ -20,9 +19,7 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   def entries, do: primitives() ++ areas() ++ screens()
 
   @doc """
-  The folder under `storybook/screens/` that shows each route. A pending screen
-  is mapped to the folder it is expected to get, so that its first story turns
-  the pending entry into a failure.
+  The folder under `storybook/screens/` that shows each route.
   """
   def screen_folders do
     %{
@@ -72,9 +69,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
 
   defp screens do
     [
-      pending_screen(276, Live.TransactionLive, :history),
-      pending_screen(276, Live.RowHistoryLive, :show),
-      pending_screen(276, Live.ActorLive, :show),
       exempt_screen(
         Live.StartLive,
         :index,
@@ -89,9 +83,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   end
 
   defp exempt(module, name, reason), do: {{:component, module, name}, {:exempt, reason}}
-
-  defp pending_screen(phase, module, action),
-    do: {{:screen, module, action}, {:pending, phase}}
 
   defp exempt_screen(module, action, reason),
     do: {{:screen, module, action}, {:exempt, reason}}

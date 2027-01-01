@@ -91,6 +91,32 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       router: Threadline.OperatorSurface.TransactionLiveTest.FailedRouter
   end
 
+  defmodule Threadline.OperatorSurface.TransactionLiveTest.FailedHistoryRouter do
+    use Threadline.OperatorSurfaceTest.Router
+
+    scope "/" do
+      pipe_through(:browser)
+
+      Threadline.OperatorSurface.Router.threadline_operator_surface("/audit_failed_history",
+        authorize_fn: &__MODULE__.auth/1,
+        scope_query_fn: &__MODULE__.fail_history/3,
+        schemas: %{"users" => Threadline.OperatorSurface.TransactionLiveTest.FakeUser}
+      )
+    end
+
+    def auth(_socket), do: {:ok, %{source: "test"}}
+
+    def fail_history(_query, _scope, %{surface: :row_history}),
+      do: raise(DBConnection.ConnectionError, "synthetic row history read failure")
+
+    def fail_history(query, _scope, _context), do: query
+  end
+
+  defmodule Threadline.OperatorSurface.TransactionLiveTest.FailedHistoryEndpoint do
+    use Threadline.OperatorSurfaceTest.Endpoint,
+      router: Threadline.OperatorSurface.TransactionLiveTest.FailedHistoryRouter
+  end
+
   defmodule Threadline.OperatorSurface.TransactionLiveTest.ScopedEndpoint do
     use Threadline.OperatorSurfaceTest.Endpoint,
       router: Threadline.OperatorSurface.TransactionLiveTest.ScopedRouter
@@ -1294,6 +1320,29 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     @tag :transaction_snapshot_intent
+    test "row history opens over its transaction", %{conn: conn} do
+      at = ~U[2026-10-03 12:00:00.000000Z]
+      txn = insert_transaction(%{occurred_at: at, source: "support"})
+
+      insert_change(txn, %{
+        table_pk: %{"id" => "row-under-transaction"},
+        data_after: %{"id" => "row-under-transaction", "name" => "Stored name"},
+        captured_at: at
+      })
+
+      assert {:ok, lv, _html} =
+               live(
+                 conn,
+                 "/audit_scoped/transactions/#{txn.id}/history/users/row-under-transaction"
+               )
+
+      assert has_element?(lv, "h1", "Transaction")
+
+      assert has_element?(lv, ~s([data-testid="row-history-drawer"]), "Row history: users")
+      assert has_element?(lv, ".tl-subview__panel", "Row timeline")
+      assert has_element?(lv, "#row-history-as-of-form", "View snapshot at")
+    end
+
     test "scoped transaction history rejects malformed explicit time and clears without losing context",
          %{conn: conn} do
       at = ~U[2026-10-03 12:00:00.000000Z]
@@ -1362,6 +1411,43 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assert has_element?(lv, ~s|[data-testid="row-history-drawer"] h3|, "Row history: users")
       assert html =~ "Scoped Alpha"
       refute html =~ "Admin Secret"
+    end
+  end
+
+  defmodule Threadline.OperatorSurface.TransactionLiveFailedHistoryTest do
+    alias Threadline.Test.Txid
+    use ExUnit.Case, async: false
+
+    use Threadline.OperatorSurfaceCase,
+      endpoint: Threadline.OperatorSurface.TransactionLiveTest.FailedHistoryEndpoint
+
+    import Threadline.StorageSchemaCase
+
+    alias Threadline.Capture.AuditTransaction
+    alias Threadline.Test.Repo
+
+    setup_all do
+      start_endpoint!(@endpoint)
+      :ok
+    end
+
+    test "a failed row history read under a transaction offers retry" do
+      txn =
+        Repo.insert!(
+          AuditTransaction.changeset(%{txid: Txid.next(), occurred_at: DateTime.utc_now()}),
+          repo_opts()
+        )
+
+      assert {:ok, lv, html} =
+               live(
+                 Phoenix.ConnTest.build_conn(),
+                 "/audit_failed_history/transactions/#{txn.id}/history/users/row-1"
+               )
+
+      assert html =~ "Row history is unavailable. Retry row history or return to the transaction."
+      assert has_element?(lv, ".tl-row-history-drawer__error button", "Retry row history")
+      assert has_element?(lv, "h1", "Transaction")
+      refute html =~ "synthetic row history read failure"
     end
   end
 end
