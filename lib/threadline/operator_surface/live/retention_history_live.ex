@@ -385,7 +385,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       assigns =
         assigns
         |> assign(:retention_actions, retention_contextual_actions(assigns))
-        |> assign(:prune_copy, prune_modal_copy(@canonical_policy_name))
+        |> assign(:policy_name, @canonical_policy_name)
 
       ~H"""
       <UI.Page.shell
@@ -463,9 +463,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   prune_now handler and is never shipped to the client for a
                   client-side comparison. The danger button copy names the
                   irreversible consequence (not "Continue"). --%>
-            <.prune_modal
+            <Components.prune_modal
               :if={@prune_modal_open}
-              prune_copy={@prune_copy}
+              policy_name={@policy_name}
               preview={@preview}
               submitting={@prune_submitting}
               confirmation_error={@prune_confirmation_error}
@@ -476,57 +476,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             />
           <% end %>
       </UI.Page.shell>
-      """
-    end
-
-    attr(:preview, :map, required: true)
-    attr(:prune_copy, :map, required: true)
-    attr(:submitting, :boolean, required: true)
-    attr(:confirmation_error, :string, default: nil)
-
-    defp prune_modal(assigns) do
-      ~H"""
-            <UI.Overlay.modal id="prune-confirm" show={true} on_cancel={JS.push("close_prune_modal") |> JS.focus(to: "#tl-main")}>
-              <h2 id="prune-confirm-title" class="tl-modal__title"><%= @prune_copy.title %></h2>
-              <p id="prune-confirm-description" class="tl-modal__body">
-                <%= @prune_copy.scope_explanation %>
-                To confirm, type the policy name “<%= @prune_copy.policy_name %>” exactly. This action cannot be undone.
-              </p>
-              <Components.retention_preview preview={@preview} state={:ready} />
-              <form phx-submit="prune_now" class="tl-form">
-                <label class="tl-field">
-                  <span class="tl-field__label">Type the policy name “<code><%= @prune_copy.policy_name %></code>” to confirm</span>
-                  <input
-                    id="prune-confirm-input"
-                    type="text"
-                    name="confirm"
-                    autocomplete="off"
-                    class="tl-control"
-                    aria-label="Policy name to confirm"
-                    aria-describedby={if(@confirmation_error, do: "prune-confirm-error", else: nil)}
-                    aria-invalid={@confirmation_error != nil}
-                    required
-                    data-tl-initial-focus
-                  />
-                </label>
-                <UI.Display.alert
-                  :if={@confirmation_error}
-                  id="prune-confirm-error"
-                  variant="error"
-                >
-                  <%= @confirmation_error %>
-                </UI.Display.alert>
-                <div class="tl-modal__actions">
-                  <button type="button" class="tl-button tl-button--secondary" phx-click={JS.push("close_prune_modal") |> JS.focus(to: "#tl-main")}>
-                    <%= @prune_copy.cancel_label %>
-                  </button>
-                  <button type="submit" class="tl-button tl-button--danger" data-tl-mutating data-tl-server-disabled={if(@submitting, do: "true", else: "false")} disabled={@submitting} phx-disable-with="Starting cleanup…">
-                    <Threadline.OperatorSurface.Components.Icon.icon name={:trash} class="tl-button__icon" />
-                    <%= @prune_copy.submit_label %>
-                  </button>
-                </div>
-              </form>
-            </UI.Overlay.modal>
       """
     end
 
@@ -738,18 +687,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         end
 
       %{evidence_path: evidence_path}
-    end
-
-    defp prune_modal_copy(policy_name) do
-      %{
-        open_label: "Permanently delete",
-        title: "Permanently delete old audit history?",
-        scope_explanation:
-          "This cleanup applies to audit history across all tenants in this audit store. It permanently deletes audit changes older than the policy cutoff and may also delete empty audit transactions if the policy allows it.",
-        policy_name: policy_name,
-        cancel_label: "Keep audit data",
-        submit_label: "Permanently delete"
-      }
     end
   end
 end

@@ -36,6 +36,8 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
   alias Threadline.OperatorSurface.Live.{ActorLive, RowHistoryComponent, RowHistoryLive}
   alias Threadline.OperatorSurface.Live.ExportStatusLive
   alias Threadline.OperatorSurface.Live.ExportStatusLive.Components, as: ExportComponents
+  alias Threadline.OperatorSurface.Live.RetentionHistoryLive
+  alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components, as: RetentionComponents
   alias Threadline.OperatorSurface.Live.{RowHistoryView, TimelineLive, TransactionLive}
   alias Threadline.OperatorSurface.Live.TimelineLive.{Changes, Filters}
   alias Threadline.OperatorSurface.Live.TimelineLive.Helpers, as: TimelineHelpers
@@ -51,6 +53,7 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
   @row_history_test "test/threadline/operator_surface/live/row_history_live_test.exs"
   @actor_test "test/threadline/operator_surface/live/actor_live_test.exs"
   @export_test "test/threadline/operator_surface/live/export_status_live_test.exs"
+  @retention_test "test/threadline/operator_surface/live/retention_history_live_test.exs"
 
   @timeline_row ~s([data-testid="timeline-row"])
   @actor_row ~s([data-testid="actor-transaction-row"])
@@ -848,6 +851,237 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
         }
       ],
       counts: []
+    },
+    %{
+      screen: "retention",
+      kinds: [
+        normal: [
+          :latest_finished,
+          :queued,
+          :running,
+          :already_running,
+          :saved_results,
+          :automatic_cleanup_off
+        ],
+        empty: [:no_cleanups],
+        loading: [:loading],
+        error: [:history_cant_load, :with_failure, :saved_results_cant_load, :not_running],
+        denied: [:not_turned_on],
+        missing: {:cannot, "Audit cleanup is a log. It addresses no record."},
+        long: [:long_ids],
+        scoped:
+          {:cannot,
+           "Audit cleanup has its own permission and no row scope: it shows every cleanup."}
+      ],
+      states: [
+        %{
+          id: :latest_finished,
+          story: "ordinary",
+          words: ["Recent cleanups", "Completed"],
+          from: {RetentionComponents, :run_history},
+          proof: {@retention_test, "shows cleanup outcomes without a duplicate summary"}
+        },
+        %{
+          id: :with_failure,
+          story: "many",
+          words: ["4200 before it stopped", "Run cleanup again", "continues from here"],
+          from: {RetentionComponents, :failure_follow_up},
+          proof:
+            {@retention_test,
+             "a failed latest cleanup says what happens next and offers to start one"}
+        },
+        %{
+          id: :queued,
+          story: "partial",
+          words: ["Not started"],
+          from: {RetentionComponents, :count_label},
+          proof:
+            {@retention_test,
+             "Phase252 active and failed checkpoint counts are not final outcomes"}
+        },
+        %{
+          id: :running,
+          story: "running",
+          words: ["recorded so far"],
+          from: {RetentionComponents, :count_label},
+          proof:
+            {@retention_test,
+             "Phase252 active and failed checkpoint counts are not final outcomes"}
+        },
+        %{
+          id: :already_running,
+          story: "already_running",
+          words: ["A cleanup is already running, so no new one was started."],
+          from: {RetentionHistoryLive, :accepted_message},
+          proof:
+            {@retention_test,
+             "confirming while a cleanup is already running says no new one was started"}
+        },
+        %{
+          id: :saved_results,
+          story: "saved_results",
+          words: ["Cleanup results", "separate from the cleanup log.", "View result"],
+          from: {RetentionComponents, :evidence_section},
+          proof:
+            {@retention_test, "lists the latest saved results first and links to the full list"}
+        },
+        %{
+          id: :saved_results_cant_load,
+          story: "saved_results_cant_load",
+          words: ["Cleanup results could not be loaded", "Refresh to try again."],
+          from: {RetentionComponents, :evidence_section},
+          proof:
+            {@retention_test, "a failed read of saved results says so and keeps the cleanup log"}
+        },
+        %{
+          id: :automatic_cleanup_off,
+          story: "cleanup_off",
+          words: [
+            "Audit history keeps growing until you turn cleanup on in your app configuration."
+          ],
+          from: {RetentionComponents, :retention_page},
+          proof: {@retention_test, "a hero says so when cleanup is turned off"}
+        },
+        %{
+          id: :not_running,
+          story: "not_running",
+          words: ["until your app starts the cleanup job"],
+          from: {RetentionComponents, :retention_page},
+          proof:
+            {@retention_test,
+             "a hero says so, and deletion is hidden, when the cleanup job is not running"}
+        },
+        %{
+          id: :no_cleanups,
+          story: "empty",
+          words: [
+            "No cleanups recorded",
+            "Scheduled and manually started cleanups will appear here."
+          ],
+          from: {RetentionComponents, :cleanups_section},
+          proof: {@retention_test, "shows empty state when no runs exist"}
+        },
+        %{
+          id: :loading,
+          story: "loading",
+          words: ["Loading cleanup history…"],
+          from: {RetentionComponents, :cleanups_section},
+          proof: {@retention_test, "the history says it is loading until the cleanups are read"}
+        },
+        %{
+          id: :history_cant_load,
+          story: "error",
+          words: [
+            "Cleanup history could not be loaded",
+            "Refresh to try again.",
+            "Refresh cleanup history"
+          ],
+          from: {RetentionComponents, :cleanups_section},
+          proof:
+            {@retention_test,
+             "a failed history read stays distinct from empty and offers refresh"}
+        },
+        %{
+          id: :not_turned_on,
+          story: "denied",
+          words: ["Audit cleanup isn’t turned on", "Your app hasn’t enabled Audit cleanup"],
+          from: {Unsupported, :descriptor},
+          proof: {@retention_test, "renders unsupported state when policy access is disabled"}
+        },
+        %{
+          id: :long_ids,
+          story: "long_text",
+          words: [
+            "service_account/req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113",
+            "2147483647"
+          ],
+          from: {RetentionComponents, :started_by_label},
+          proof: {@retention_test, "the largest count and a long account ID show in full"}
+        }
+      ]
+    },
+    %{
+      screen: "retention/start_cleanup",
+      kinds: [
+        normal: [:records_to_delete, :confirm],
+        empty: [:nothing_to_delete],
+        loading: [:estimating],
+        error: [:estimate_failed, :name_did_not_match, :start_refused],
+        denied: {:screen, "retention", :not_turned_on},
+        missing: {:cannot, "Start a cleanup addresses no record."},
+        long: {:cannot, "The screen shows one estimated count and fixed copy; nothing grows."},
+        scoped: {:cannot, "A cleanup covers every tenant; there is no row scope."}
+      ],
+      states: [
+        %{
+          id: :records_to_delete,
+          story: "records_to_delete",
+          words: ["Estimated audit changes to delete:", "Start the cleanup"],
+          from: {RetentionComponents, :retention_preview},
+          proof:
+            {@retention_test, "the start screen shows the count and offers to start the cleanup"}
+        },
+        %{
+          id: :confirm,
+          story: "confirm",
+          words: [
+            "Permanently delete old audit history?",
+            "This action cannot be undone.",
+            "Keep audit data"
+          ],
+          from: {RetentionComponents, :prune_modal},
+          proof:
+            {@retention_test,
+             "locks destructive flow labels, consequence copy, and modal focus affordances"}
+        },
+        %{
+          id: :nothing_to_delete,
+          story: "zero",
+          words: ["Nothing to delete"],
+          from: {RetentionComponents, :retention_preview},
+          proof:
+            {@retention_test,
+             "Phase252 disabled cleanup is not presented as zero eligible transactions"}
+        },
+        %{
+          id: :estimating,
+          story: "loading",
+          words: ["Estimating deletions…"],
+          from: {RetentionComponents, :retention_preview},
+          proof:
+            {@retention_test, "the start screen says it is estimating before the count arrives"}
+        },
+        %{
+          id: :estimate_failed,
+          story: "estimate_failed",
+          words: ["The deletion estimate isn’t available.", "Estimate deletions"],
+          from: {RetentionComponents, :retention_preview},
+          proof:
+            {@retention_test,
+             "Phase252 failed count reveals neither partial result nor database detail"}
+        },
+        %{
+          id: :name_did_not_match,
+          story: "name_did_not_match",
+          words: ["The policy name did not match. Check the exact name and try again."],
+          from: {RetentionHistoryLive, :handle_event},
+          proof:
+            {@retention_test,
+             "a forged confirmation token stays in the dialog with corrective feedback"}
+        },
+        %{
+          id: :start_refused,
+          story: "start_refused",
+          words: [
+            "The cleanup didn’t start because your request couldn’t be recorded.",
+            "Estimate deletions"
+          ],
+          from: {RetentionHistoryLive, :handle_event},
+          proof:
+            {@retention_test,
+             "audit persistence failure prevents the prune and returns safe feedback"}
+        }
+      ]
     }
   ]
 

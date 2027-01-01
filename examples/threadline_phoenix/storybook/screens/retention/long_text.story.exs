@@ -4,7 +4,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.LongTextStory do
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, RetentionPreview}
 
   def doc do
-    "Check that long table names and cleanup IDs stay readable."
+    "Check that a long account ID and a large count stay readable."
   end
 
   def source_doc do
@@ -16,10 +16,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.LongTextStory do
     `source-retention-preview`, and `source-retention-6`. Mounted owners are
     `proof-retention-1` and `proof-retention-2`.
 
-    This deterministic fixture preserves the complete `Fixtures.sample("long_id")`
-    run identifier, large recorded count, and existing preview copy without
-    abbreviation. The preview and history values are static fixture data, not
-    SQL results or new outcomes. The page performs no query, prune, scheduling,
+    A cleanup started by hand by a service account whose ID is the complete
+    `Fixtures.sample("long_id")`, shown without abbreviation, with the largest
+    count the table holds. The history values are static fixture data, not SQL
+    results or new outcomes. The page performs no query, prune, scheduling,
     refresh, or mutation, and constructs no destructive confirmation target.
     """
   end

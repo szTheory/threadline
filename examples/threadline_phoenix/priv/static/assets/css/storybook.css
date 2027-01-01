@@ -203,6 +203,25 @@ html.psb.psb\:dark .psb-user-flow__step-title {
   }
 }
 
+/* An open confirmation dialog fills its screen preview, not the Storybook
+   window. */
+[data-threadline-screen-preview] > .threadline-ui:has(.psb-static-modal) {
+  contain: layout paint;
+  isolation: isolate;
+  /* The app shell sets its own minimum height; a short phone needs more than
+     that to show the whole dialog. */
+  min-block-size: max(100dvh, 50rem) !important;
+}
+
+[data-threadline-screen-preview] .psb-static-modal .tl-modal-container {
+  position: absolute !important;
+  inset: 0 !important;
+}
+
+[data-threadline-screen-preview] .psb-static-modal .tl-modal {
+  max-block-size: calc(100% - var(--tl-space-6)) !important;
+}
+
 /* Give the preview most of the space beside the sidebar. The grid overrides
    take precedence over PhoenixStorybook's layout utilities in the app layer. */
 .psb [id^="story-variations-"] {

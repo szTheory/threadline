@@ -33,6 +33,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def one(_query, _opts), do: raise("private preview database canary")
   end
 
+  # Only the read of saved cleanup results fails; the cleanup log still reads.
+  defmodule Threadline.OperatorSurface.RetentionHistoryLiveTest.FailingEvidenceRepo do
+    alias Threadline.Test.Repo
+
+    def all(%{from: %{source: {_, Threadline.Governance.EvidenceRecord}}}, _opts),
+      do: raise("private evidence storage detail")
+
+    def all(query, opts), do: Repo.all(query, opts)
+  end
+
   defmodule Threadline.OperatorSurface.RetentionHistoryLiveTest.Endpoint do
     use Threadline.OperatorSurfaceTest.Endpoint,
       router: Threadline.OperatorSurface.RetentionHistoryLiveTest.Router
@@ -51,6 +61,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Live.RetentionHistoryLive
     alias Threadline.Retention.Pruner
     alias Threadline.Semantics.AuditAction
+    alias Threadline.Test.Txid
 
     @worker_supervisor Threadline.OperatorSurface.RetentionHistoryLiveTest.WorkerSupervisor
     @pruner_lock_key :erlang.phash2("threadline_retention_pruner")
@@ -406,6 +417,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         render_click(view, "preview_retention", %{})
         html = render_async(view)
         assert html =~ @estimate_unavailable
+        assert html =~ "The deletion estimate isn’t available."
+        assert has_element?(view, "button", "Estimate deletions")
         refute html =~ "private preview database canary"
         refute html =~ "Estimated audit changes to delete"
         refute html =~ "Start the cleanup"
@@ -577,8 +590,105 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         end)
 
         html = render(view)
+        assert html =~ "Cleanup history could not be loaded"
+        assert html =~ "Refresh cleanup history"
         assert html =~ "Refresh to try again."
         refute html =~ "Refresh to check the saved results."
+      end
+
+      test "the history says it is loading until the cleanups are read", %{conn: conn} do
+        {:ok, _view, html} = live(conn, "/audit/policy/retention")
+
+        assert html =~ "Loading cleanup history…"
+        refute html =~ "No cleanups recorded"
+      end
+
+      test "the start screen says it is estimating before the count arrives", %{conn: conn} do
+        {:ok, view, html} = live(conn, "/audit/policy/retention/new")
+
+        assert html =~ "Estimating deletions…"
+        assert render_async(view) =~ ~s(data-testid="retention-preview")
+      end
+
+      test "the start screen shows the count and offers to start the cleanup", %{conn: conn} do
+        long_ago = ~U[2001-06-01 00:00:00.000000Z]
+
+        transaction =
+          Repo.insert!(
+            %Threadline.Capture.AuditTransaction{txid: Txid.next(), occurred_at: long_ago},
+            repo_opts()
+          )
+
+        Repo.insert!(
+          %Threadline.Capture.AuditChange{
+            transaction_id: transaction.id,
+            table_schema: "public",
+            table_name: "tickets",
+            table_pk: %{"id" => Ecto.UUID.generate()},
+            op: "insert",
+            captured_at: long_ago,
+            data_after: %{"n" => 1}
+          },
+          repo_opts()
+        )
+
+        {:ok, view, _html} = live_start(conn)
+        html = render_async(view)
+
+        assert html =~ "Estimated audit changes to delete: <strong>1</strong>"
+        assert has_element?(view, "button", "Start the cleanup")
+      end
+
+      test "a failed read of saved results says so and keeps the cleanup log", %{conn: conn} do
+        Application.put_env(:threadline, :test_allow_evidence, true)
+        on_exit(fn -> Application.put_env(:threadline, :test_allow_evidence, false) end)
+
+        Repo.insert!(
+          %RetentionRun{status: "completed", deleted_count: 3, started_at: DateTime.utc_now()},
+          repo_opts()
+        )
+
+        {:ok, view, _html} = live_retention(conn)
+
+        :sys.replace_state(view.pid, fn state ->
+          put_in(
+            state.socket.assigns.threadline_repo,
+            Threadline.OperatorSurface.RetentionHistoryLiveTest.FailingEvidenceRepo
+          )
+        end)
+
+        html = render_click(view, "refresh_runs", %{})
+
+        assert html =~ "Cleanup results could not be loaded"
+        assert html =~ "Refresh to try again."
+        assert has_element?(view, "td[data-label='Rows deleted']", "3")
+        refute html =~ "private evidence storage detail"
+      end
+
+      test "the largest count and a long account ID show in full", %{conn: conn} do
+        account =
+          "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113"
+
+        Repo.insert!(
+          %RetentionRun{
+            status: "completed",
+            deleted_count: 2_147_483_647,
+            started_at: DateTime.utc_now(),
+            origin: "manual",
+            actor_ref: %Threadline.Semantics.ActorRef{type: :service_account, id: account}
+          },
+          repo_opts()
+        )
+
+        {:ok, view, _html} = live_retention(conn)
+
+        assert has_element?(
+                 view,
+                 "td[data-label='Started by']",
+                 "service_account/req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113"
+               )
+
+        assert has_element?(view, "td[data-label='Rows deleted']", "2147483647")
       end
 
       test "displays existing retention runs in a table", %{conn: conn} do
@@ -1130,6 +1240,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           render(view) =~ "The cleanup didn’t start because your request couldn’t be recorded."
         end)
 
+        assert render(view) =~
+                 "The cleanup didn’t start because your request couldn’t be recorded."
+
+        assert has_element?(view, "button#estimate-deletions", "Estimate deletions")
         assert count_audit_actions() == before_actions
         assert Repo.aggregate(RetentionRun, :count, repo_opts()) == 0
       end

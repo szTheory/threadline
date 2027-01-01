@@ -2,6 +2,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
   defmodule Threadline.OperatorSurface.Live.RetentionHistoryLive.Components do
     @moduledoc false
     use Phoenix.Component
+    alias Phoenix.LiveView.JS
+    alias Threadline.OperatorSurface.Components.Icon
     alias Threadline.OperatorSurface.Live.EvidenceLive
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
@@ -157,6 +159,79 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         </div>
       </div>
       """
+    end
+
+    attr(:id, :string, default: "prune-confirm")
+
+    attr(:policy_name, :string,
+      required: true,
+      doc: "The name the operator types. The server keeps its own copy and compares on submit."
+    )
+
+    attr(:preview, :map, required: true)
+    attr(:submitting, :boolean, default: false)
+    attr(:confirmation_error, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
+
+    @doc false
+    def prune_modal(assigns) do
+      assigns = assign(assigns, :copy, prune_modal_copy(assigns.policy_name))
+
+      ~H"""
+      <UI.Overlay.modal id={@id} show={true} static_preview={@static_preview} on_cancel={JS.push("close_prune_modal") |> JS.focus(to: "#tl-main")}>
+        <h2 id={"#{@id}-title"} class="tl-modal__title"><%= @copy.title %></h2>
+        <p id={"#{@id}-description"} class="tl-modal__body">
+          <%= @copy.scope_explanation %>
+          To confirm, type the policy name “<%= @copy.policy_name %>” exactly. This action cannot be undone.
+        </p>
+        <.retention_preview preview={@preview} state={:ready} />
+        <form phx-submit="prune_now" inert={@static_preview} class="tl-form">
+          <label class="tl-field">
+            <span class="tl-field__label">Type the policy name “<code><%= @copy.policy_name %></code>” to confirm</span>
+            <input
+              id={"#{@id}-input"}
+              type="text"
+              name="confirm"
+              autocomplete="off"
+              class="tl-control"
+              aria-label="Policy name to confirm"
+              aria-describedby={if(@confirmation_error, do: "#{@id}-error", else: nil)}
+              aria-invalid={@confirmation_error != nil}
+              required
+              data-tl-initial-focus
+            />
+          </label>
+          <UI.Display.alert
+            :if={@confirmation_error}
+            id={"#{@id}-error"}
+            variant="error"
+          >
+            <%= @confirmation_error %>
+          </UI.Display.alert>
+          <div class="tl-modal__actions">
+            <button type="button" class="tl-button tl-button--secondary" phx-click={unless @static_preview, do: JS.push("close_prune_modal") |> JS.focus(to: "#tl-main")}>
+              <%= @copy.cancel_label %>
+            </button>
+            <button type="submit" class="tl-button tl-button--danger" data-tl-mutating data-tl-server-disabled={if(@submitting, do: "true", else: "false")} disabled={@submitting} phx-disable-with="Starting cleanup…">
+              <Icon.icon name={:trash} class="tl-button__icon" />
+              <%= @copy.submit_label %>
+            </button>
+          </div>
+        </form>
+      </UI.Overlay.modal>
+      """
+    end
+
+    defp prune_modal_copy(policy_name) do
+      %{
+        open_label: "Permanently delete",
+        title: "Permanently delete old audit history?",
+        scope_explanation:
+          "This cleanup applies to audit history across all tenants in this audit store. It permanently deletes audit changes older than the policy cutoff and may also delete empty audit transactions if the policy allows it.",
+        policy_name: policy_name,
+        cancel_label: "Keep audit data",
+        submit_label: "Permanently delete"
+      }
     end
 
     attr(:cleanup_mode, :atom, default: nil)

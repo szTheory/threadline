@@ -6,6 +6,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
 
   alias Threadline.OperatorSurface.Components.UnsupportedView
   alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components
+  alias Threadline.OperatorSurface.UI
   alias Threadline.OperatorSurface.Unsupported
 
   attr(:scene, :map, required: true)
@@ -41,6 +42,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
           saved_results={Map.get(@scene, :saved_results)}
           static_preview
         >
+          <%!-- What the mounted page puts here after a start, from its flash. --%>
+          <:notice :if={Map.get(@scene, :flash)}>
+            <UI.Display.alert :if={@scene.flash[:error]} variant="error">
+              {@scene.flash[:error]}
+            </UI.Display.alert>
+            <UI.Display.alert :if={@scene.flash[:info]} variant="success">
+              {@scene.flash[:info]}
+            </UI.Display.alert>
+          </:notice>
           <:refresh_action>
             <button type="button" class="tl-button tl-button--secondary">
               <Threadline.OperatorSurface.Components.Icon.icon name={:refresh} class="tl-button__icon" />
@@ -55,7 +65,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
 
   attr(:scene, :map, required: true)
 
-  @doc "The screen that opens from Start a cleanup: estimate, then confirm."
+  @doc """
+  The screen that opens from Start a cleanup: estimate, then confirm. A scene
+  with `:flash` shows why the cleanup didn't start; one with `:confirm` has the
+  confirmation dialog open.
+  """
   def start_screen(assigns) do
     ~H"""
     <.operator_screen
@@ -71,6 +85,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
         history_path="/audit/policy/retention"
         static_preview
       >
+        <:notice :if={Map.get(@scene, :flash)}>
+          <UI.Display.alert variant="error">{@scene.flash.error}</UI.Display.alert>
+        </:notice>
         <%!-- The mounted page fills these slots with live buttons; the static
               preview shows the same controls without handlers. --%>
         <:preview_action>
@@ -80,6 +97,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
           <button type="button" class="tl-button tl-button--primary">Start the cleanup</button>
         </:review_action>
       </Components.start_cleanup_page>
+      <%!-- The dialog covers the preview, as it covers the mounted page. --%>
+      <div :if={Map.get(@scene, :confirm)} class="psb-static-modal">
+        <Components.prune_modal
+          id={"#{@scene.table_id}-confirm"}
+          policy_name={@scene.confirm.policy_name}
+          preview={@scene.preview}
+          confirmation_error={@scene.confirm.error}
+          static_preview
+        />
+      </div>
     </.operator_screen>
     """
   end

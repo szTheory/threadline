@@ -69,7 +69,13 @@ defmodule ThreadlinePhoenixWeb.StorybookFixtureCoherenceTest do
 
     records = calls |> Enum.flat_map(fn {_name, result} -> records(result, []) end) |> Enum.uniq()
 
+    saved =
+      for {_name, %{saved_results: %{rows: [_ | _] = rows}, runs: runs}} <- calls,
+          uniq: true,
+          do: {rows, Enum.map(runs, &elem(&1, 1))}
+
     %{
+      saved: saved,
       called: calls |> Enum.map(&elem(&1, 0)) |> Enum.uniq(),
       runs: for({:run, run} <- records, do: run),
       jobs: for({:job, job} <- records, do: job)
@@ -194,6 +200,29 @@ defmodule ThreadlinePhoenixWeb.StorybookFixtureCoherenceTest do
 
     assert Presentation.export_readiness(expired) == :unavailable
     assert DateTime.compare(expired.expires_at, DateTime.utc_now()) == :lt
+  end
+
+  # Saved results sit beside the log of cleanups, to be matched to one by time.
+  test "each saved result shown with a cleanup log was recorded during a listed cleanup",
+       %{saved: saved} do
+    assert saved != []
+
+    for {results, runs} <- saved, result <- results do
+      assert Enum.any?(runs, fn run ->
+               run.status == "completed" and
+                 DateTime.compare(run.started_at, result.recorded_at) != :gt and
+                 DateTime.compare(result.recorded_at, run.completed_at) != :gt
+             end),
+             "no listed cleanup was running at #{result.recorded_at}"
+    end
+  end
+
+  # `threadline_retention_runs` keys a run by a UUID and counts into an `integer`.
+  test "cleanup fixtures hold values the table can hold", %{runs: runs} do
+    for run <- runs do
+      assert {:ok, _} = Ecto.UUID.cast(run.id), inspect(run.id)
+      assert is_nil(run.deleted_count) or run.deleted_count <= 2_147_483_647, inspect(run.id)
+    end
   end
 
   test "cleanup fixtures are records the library writes", %{runs: runs} do

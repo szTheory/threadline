@@ -105,6 +105,11 @@
       "label": "components navigate={\"#{@base_path}/timeline\"} inert={@static_preview} class=\"tl"
     },
     {
+      "id": "control.components.12336dd0a6",
+      "kind": "control",
+      "label": "components phx-click={unless @static_preview, do: JS.push(\"close_prune_modal\") |"
+    },
+    {
       "id": "control.components.1e9345a8c5",
       "kind": "control",
       "label": "components navigate={@start_path} class=\"tl-button tl-button--secondary tl-butto"
@@ -123,6 +128,16 @@
       "id": "control.components.3633b7910e",
       "kind": "control",
       "label": "components navigate={@start_path} class=\"tl-button tl-button--primary\">Start a c"
+    },
+    {
+      "id": "control.components.5ac3ca5d58",
+      "kind": "control",
+      "label": "components phx-submit=\"prune_now\""
+    },
+    {
+      "id": "control.components.a3705e2b8a",
+      "kind": "control",
+      "label": "components phx-disable-with=\"Starting cleanup…\""
     },
     {
       "id": "control.components.af504118de",
@@ -545,16 +560,6 @@
       "label": "record-lookup phx-click={if @held?, do: DisclosureEvents.ask(\"#{@id}-panel\")}"
     },
     {
-      "id": "control.retention-history-live.4adf44b0d2",
-      "kind": "control",
-      "label": "retention-history-live phx-disable-with=\"Starting cleanup…\""
-    },
-    {
-      "id": "control.retention-history-live.dada6c9350",
-      "kind": "control",
-      "label": "retention-history-live phx-click={JS.push(\"close_prune_modal\") |> JS.focus(to: \""
-    },
-    {
       "id": "control.retention-history-live.dbea7e2c72",
       "kind": "control",
       "label": "retention-history-live phx-mounted={JS.focus()} type=\"button\" class=\"tl-button t"
@@ -563,11 +568,6 @@
       "id": "control.retention-history.phx-click.39327fd8b0",
       "kind": "control",
       "label": "retention-history phx-click=\"preview_retention\""
-    },
-    {
-      "id": "control.retention-history.phx-submit.e4adfa4855",
-      "kind": "control",
-      "label": "retention-history phx-submit=\"prune_now\""
     },
     {
       "id": "control.row-history-view.494e10f0a3",

@@ -1956,7 +1956,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       {
         "long_text",
         ThreadlinePhoenixWeb.Storybook.Screens.Retention.LongTextStory,
-        ["9999999999", long_id],
+        ["2147483647", "service_account/" <> long_id],
         ["complete", "long_id", "without abbreviation"]
       }
     ]
@@ -2110,9 +2110,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     long_text = ThreadlinePhoenixWeb.Storybook.Fixtures.operations_retention(:long_text)
     assert long_text.runs_count == 1
     [{_dom_id, long_text_run}] = long_text.runs
-    assert long_text_run.id == long_id
-    assert long_text_run.deleted_count == 9_999_999_999
-    assert long_text.retention_summary.total_deleted == 9_999_999_999
+    assert long_text_run.actor_ref.id == long_id
+    assert long_text_run.deleted_count == 2_147_483_647
+    assert long_text.retention_summary.total_deleted == 2_147_483_647
     assert long_text.preview.result.deleted_changes == 14
   end
 

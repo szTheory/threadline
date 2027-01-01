@@ -182,7 +182,7 @@ let phase260FocusedStories = [
       { id: "zero", componentId: "stat-tile-story-single-zero", role: "generic", name: "", text: "Failures 0", state: "ordinary successful run", fixture: "ordinary retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "one", componentId: "stat-tile-story-single-one", role: "generic", name: "", text: "Failures 1", state: "one failed run", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "many", componentId: "stat-tile-story-single-many", role: "generic", name: "", text: "Rows reported deleted 22,854", state: "sum of available deletion counts", fixture: "many retention runs fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
-      { id: "long_label", componentId: "stat-tile-story-single-long-label", role: "generic", name: "", text: "Rows reported deleted 9,999,999,999", state: "large count with long label", fixture: "long Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
+      { id: "long_label", componentId: "stat-tile-story-single-long-label", role: "generic", name: "", text: "Rows reported deleted 2,147,483,647", state: "large count with long label", fixture: "long Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "warning", componentId: "stat-tile-story-single-warning", role: "generic", name: "", text: "Cleanups without a deletion count 1", state: "a deletion count is missing", fixture: "illustrative missing count", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "success", componentId: "stat-tile-story-single-success", role: "generic", name: "", text: "Latest cleanup Completed", state: "latest cleanup completed", fixture: "ordinary Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
       { id: "info", componentId: "stat-tile-story-single-info", role: "generic", name: "", text: "Latest cleanup Queued", state: "latest cleanup waiting to start", fixture: "queued Retention fixture", modifierClass: "tl-card--metric", elementTag: "DIV" },
@@ -4670,11 +4670,8 @@ async function exercisePhase261CatalogRoute(
             break;
           case "screens/retention/long_text": {
             const longId = "req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113";
-            await expect(retentionPreview).toContainText("9999999999");
-            await expect(retentionPreview.locator('button[data-tl-copy]').first()).toHaveAttribute(
-              "data-tl-copy",
-              `retention_run/${longId}`,
-            );
+            await expect(retentionPreview).toContainText("2147483647");
+            await expect(retentionPreview).toContainText(`service_account/${longId}`);
             break;
           }
         }

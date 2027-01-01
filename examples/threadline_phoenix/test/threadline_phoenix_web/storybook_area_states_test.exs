@@ -276,7 +276,11 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       ],
       long: [
         {"sections/cleanup_history", "capped", ["Showing the latest 40 cleanups."]},
-        {"sections/cleanup_history", "long_id", ["req_4...98113", "9999999999"]}
+        {"sections/cleanup_history", "long_id",
+         [
+           "service_account/req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113",
+           "2147483647"
+         ]}
       ],
       counts: [{"sections/cleanup_history", "capped", 40, "tr[data-status]"}]
     },
@@ -307,20 +311,32 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
          ["Cleanup history could not be loaded", "Refresh cleanup history"]},
         {"sections/audit_cleanup", "results_failed", ["Cleanup results could not be loaded"]}
       ],
-      long: {"sections/audit_cleanup", "long_values", ["req_4...98113", "9999999999"]}
+      long:
+        {"sections/audit_cleanup", "long_values",
+         [
+           "service_account/req_4521_carrier_return_label_regenerate_fr_CA_c786935f20e84a2d8cf5bd62be498113",
+           "2147483647"
+         ]}
     },
     %{
       area: "Start a cleanup",
       components: [
         {RetentionComponents, :start_cleanup_page},
-        {RetentionComponents, :retention_preview}
+        {RetentionComponents, :retention_preview},
+        {RetentionComponents, :prune_modal}
       ],
       new: ["sections/start_cleanup"],
       normal: [
         {"sections/start_cleanup", "records_to_delete",
          ["Estimated audit changes to delete: 14", "Start the cleanup"]},
         {"sections/start_cleanup", "confirmation_estimate",
-         ["Estimated audit changes to delete: 14"]}
+         ["Estimated audit changes to delete: 14"]},
+        {"sections/start_cleanup", "confirmation",
+         [
+           "Permanently delete old audit history?",
+           "Estimated audit changes to delete: 14",
+           "Keep audit data"
+         ]}
       ],
       empty:
         {"sections/start_cleanup", "nothing_to_delete",
@@ -333,7 +349,9 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
          [
            "The cleanup didn’t start because your request couldn’t be recorded.",
            "Estimate deletions"
-         ]}
+         ]},
+        {"sections/start_cleanup", "name_did_not_match",
+         ["The policy name did not match. Check the exact name and try again."]}
       ],
       long:
         {"sections/start_cleanup", "large_count",
@@ -773,7 +791,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
     {"Saved result row", [1, 0, 0, 1, 1], 1, 1},
     {"Cleanup history", [3, 0, 0, 4, 2], 1, 1},
     {"Audit cleanup page", [4, 1, 1, 2, 1], 1, 0},
-    {"Start a cleanup", [2, 1, 1, 2, 1], 2, 0},
+    {"Start a cleanup", [3, 1, 1, 3, 1], 3, 0},
     {"Export history", [3, 1, 0, 2, 1], 5, 0},
     {"Export details", [2, 0, 0, 4, 1], 2, 0},
     {"Timeline results", [2, 4, 0, 1, 3], 4, 2},

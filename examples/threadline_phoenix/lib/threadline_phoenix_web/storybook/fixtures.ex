@@ -1522,8 +1522,21 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
             )
           ]
 
+        # The longest the row can be: started by hand by a service account with
+        # a long id, with the largest count the column holds.
         :long_text ->
-          [%{ordinary | id: sample("long_id"), deleted_count: 9_999_999_999}]
+          [
+            %{
+              ordinary
+              | id: operation_id("static/retention/long"),
+                deleted_count: 2_147_483_647,
+                origin: "manual",
+                actor_ref: %Threadline.Semantics.ActorRef{
+                  type: :service_account,
+                  id: sample("long_id")
+                }
+            }
+          ]
 
         _ ->
           []
@@ -1749,14 +1762,43 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         do: ThreadlinePhoenixWeb.Storybook.EvidenceFixtures.saved_cleanup_results(),
         else: []
 
-    scene
-    |> operations_retention()
+    history =
+      if state == :loaded,
+        do: weekly_cleanups(scene, rows),
+        else: operations_retention(scene)
+
+    history
     |> put_in([:retention_actions, :evidence_path], "/audit/evidence?subject=retention_run")
     |> Map.put(:saved_results, %{
       state: state,
       rows: rows,
       more?: Keyword.get(opts, :more?, false)
     })
+  end
+
+  # Your app saves a result as a cleanup ends, and the page asks the operator to
+  # match the two by time. So the log shown with saved results holds a completed
+  # cleanup around each of their times; these cleanups run weekly.
+  defp weekly_cleanups(scene, results) do
+    runs =
+      for result <- results do
+        day = result.recorded_at |> DateTime.to_date() |> Date.to_iso8601()
+
+        retention_run(
+          operation_id("retention_run/saved/#{day}"),
+          "completed",
+          DateTime.add(result.recorded_at, -300, :millisecond),
+          %{deleted_count: 14, duration_ms: 320}
+        )
+      end
+
+    next = DateTime.add(hd(runs).started_at, 7, :day)
+
+    %{
+      retention_scene(scene, runs)
+      | interval_label: "week",
+        next_run_label: Threadline.OperatorSurface.Presentation.human_time(next)
+    }
   end
 
   @doc """
@@ -1818,6 +1860,44 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     :ordinary
     |> operations_retention()
     |> put_in([:preview, :result, :deleted_changes], 12_480_315)
+  end
+
+  @doc """
+  The history after a confirmation while a cleanup was already running: no new
+  one was started, and the page says so above the log.
+  """
+  def operations_retention_after_already_running do
+    Map.put(operations_retention_with_running_cleanup(), :flash, %{
+      info: "A cleanup is already running, so no new one was started."
+    })
+  end
+
+  @doc """
+  Start a cleanup after the server refused the start: the estimate is cleared and
+  the page says why.
+  """
+  def operations_retention_with_refused_start do
+    :ordinary
+    |> operations_retention()
+    |> Map.merge(%{
+      preview_state: :idle,
+      preview: nil,
+      flash: %{error: "The cleanup didn’t start because your request couldn’t be recorded."}
+    })
+  end
+
+  @doc """
+  Start a cleanup with the confirmation open over the estimate. With
+  `:name_did_not_match`, the server has refused the typed name.
+  """
+  def operations_retention_confirming(refusal \\ nil)
+      when refusal in [nil, :name_did_not_match] do
+    error =
+      if refusal, do: "The policy name did not match. Check the exact name and try again."
+
+    :ordinary
+    |> operations_retention()
+    |> Map.put(:confirm, %{policy_name: "default", error: error})
   end
 
   defp failed_run("invalid_policy", epoch),

@@ -250,6 +250,19 @@
     {
       "anchors": [
         {
+          "anchor": "phx-click={unless @static_preview, do: JS.push(\"close_prune_modal\") |> JS.focus(to: \"#tl-main\")}>",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/retention_history_live/components.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.components.12336dd0a6",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "navigate={@start_path} class=\"tl-button tl-button--secondary tl-button--compact\">Run cleanup again</.link>",
           "kind": "control",
           "occurrence": 1,
@@ -297,6 +310,32 @@
       ],
       "exclusion": "",
       "id": "control.components.3633b7910e",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-submit=\"prune_now\"",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/retention_history_live/components.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.components.5ac3ca5d58",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-disable-with=\"Starting cleanup…\"",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/retention_history_live/components.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.components.a3705e2b8a",
       "kind": "control"
     },
     {
@@ -1380,32 +1419,6 @@
     {
       "anchors": [
         {
-          "anchor": "phx-disable-with=\"Starting cleanup…\"",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/retention_history_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.retention-history-live.4adf44b0d2",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click={JS.push(\"close_prune_modal\") |> JS.focus(to: \"#tl-main\")}>",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/retention_history_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.retention-history-live.dada6c9350",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "phx-mounted={JS.focus()} type=\"button\" class=\"tl-button tl-button--primary\" phx-click={JS.push_focus(to: \"#review-audit-deletion\") |> JS.push(\"open_prune_modal\")} disabled={@prune_submitting}>Start the cleanup</button>",
           "kind": "control",
           "occurrence": 1,
@@ -1427,19 +1440,6 @@
       ],
       "exclusion": "",
       "id": "control.retention-history.phx-click.39327fd8b0",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-submit=\"prune_now\"",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/retention_history_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.retention-history.phx-submit.e4adfa4855",
       "kind": "control"
     },
     {
