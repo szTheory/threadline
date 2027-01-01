@@ -1085,6 +1085,13 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
+  # The match above, beside deployed tables the app has no policy for. The page
+  # counts them and lists none of them.
+  def redaction_inspection(:tables_not_configured) do
+    inspection = redaction_inspection(:ordinary)
+    put_in(inspection.report.unconfigured_deployed_count, 2)
+  end
+
   # A configured table the database doesn't have. `RedactionPresenter.build/1`
   # learns that from the catalog and says so in the row's hint, which the pure
   # report cannot know, so the hint is set here. The mounted page's test asserts

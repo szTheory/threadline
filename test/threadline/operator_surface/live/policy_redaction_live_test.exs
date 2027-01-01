@@ -179,6 +179,42 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute configured_html =~ "No configured policy to compare"
       end
 
+      test "a match still says how many deployed tables have no policy to compare", %{
+        conn: conn
+      } do
+        prepare_support_tickets!()
+        on_exit(fn -> Repo.query!("DROP SCHEMA IF EXISTS support CASCADE") end)
+
+        Repo.query!(
+          TriggerSQL.install_function_for_table("support.tickets",
+            exclude: ["password_hash"],
+            mask: ["email"],
+            mask_placeholder: "[MASKED]",
+            store_changed_from: true
+          )
+        )
+
+        for table <- ["support.ticket_notes", "support.ticket_tags"] do
+          Repo.query!("CREATE TABLE #{table} (id uuid PRIMARY KEY)")
+          Repo.query!(TriggerSQL.create_trigger(table, :default))
+        end
+
+        Application.put_env(:threadline, :trigger_capture,
+          tables: %{
+            "support.tickets" => [
+              exclude: ["password_hash"],
+              mask: ["email"],
+              mask_placeholder: "[MASKED]"
+            ]
+          }
+        )
+
+        {:ok, _view, html} = live(conn, "/audit/policy/redaction?schema=support")
+
+        assert html =~ "Configured policy matches deployed trigger policy"
+        assert html =~ "2 deployed tables have no configured policy to compare."
+      end
+
       test "mixed-case host schemas open; a name that fails the identifier rule is refused",
            %{conn: conn} do
         for schema <- ["PolicyMixed", "policy-dashed"] do

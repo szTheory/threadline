@@ -1463,7 +1463,7 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
     %{
       screen: "redaction",
       kinds: [
-        normal: [:policy_matches, :missing_trigger, :partial_inspection],
+        normal: [:policy_matches, :tables_not_configured, :missing_trigger, :partial_inspection],
         empty: [:no_policy],
         loading: {:cannot, "The policy is inspected before the page is drawn."},
         error: [:inspection_unavailable],
@@ -1480,6 +1480,18 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
           from: {PolicyRedactionLive, :redaction_policy_summary},
           proof:
             {@redaction_test, "deployed empty policy cannot invent selected-schema configuration"}
+        },
+        %{
+          id: :tables_not_configured,
+          story: "tables_not_configured",
+          words: [
+            "Configured policy matches deployed trigger policy",
+            "2 deployed tables have no configured policy to compare."
+          ],
+          from: {PolicyRedactionLive, :redaction_policy_summary},
+          proof:
+            {@redaction_test,
+             "a match still says how many deployed tables have no policy to compare"}
         },
         %{
           id: :missing_trigger,
@@ -1599,7 +1611,7 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
               tr.tl-table__row--uncovered tr.tl-table__row--expected), 13},
           {"redaction", ~r/Tables with drift (\d+) Could not inspect (\d+) Match policy (\d+)/,
            ~w(details.tl-policy__row--drift details.tl-policy__row--introspect
-              details.tl-policy__row--match), 5}
+              details.tl-policy__row--match), 6}
         ] do
       test "every #{folder} summary counts the rows its story draws" do
         checked =

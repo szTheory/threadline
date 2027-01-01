@@ -628,6 +628,7 @@
         {"id":"source-redaction-flow-guide","path":"examples/threadline_phoenix/storybook/user_flows/operator_redaction_inspection.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.OperatorRedactionInspectionStory","kind":"storybook-user-flow"},
         {"id":"source-redaction-story-table-not-in-database","path":"examples/threadline_phoenix/storybook/screens/redaction/table_not_in_database.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.TableNotInDatabaseStory","kind":"storybook-screen"},
         {"id":"source-redaction-story-long-names","path":"examples/threadline_phoenix/storybook/screens/redaction/long_names.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.LongNamesStory","kind":"storybook-screen"},
+        {"id":"source-redaction-story-tables-not-configured","path":"examples/threadline_phoenix/storybook/screens/redaction/tables_not_configured.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.TablesNotConfiguredStory","kind":"storybook-screen"},
         {"id":"source-redaction-story-not-turned-on","path":"examples/threadline_phoenix/storybook/screens/redaction/not_turned_on.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NotTurnedOnStory","kind":"storybook-screen"}
       ],
       "proofRefs": [
@@ -1495,6 +1496,7 @@
         {"id":"catalog-evidence-story-unsupported-result","path":"examples/threadline_phoenix/storybook/screens/evidence/unsupported_result.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Evidence.UnsupportedResultStory","kind":"storybook-screen"},
         {"id":"catalog-redaction-story-table-not-in-database","path":"examples/threadline_phoenix/storybook/screens/redaction/table_not_in_database.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.TableNotInDatabaseStory","kind":"storybook-screen"},
         {"id":"catalog-redaction-story-long-names","path":"examples/threadline_phoenix/storybook/screens/redaction/long_names.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.LongNamesStory","kind":"storybook-screen"},
+        {"id":"catalog-redaction-story-tables-not-configured","path":"examples/threadline_phoenix/storybook/screens/redaction/tables_not_configured.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.TablesNotConfiguredStory","kind":"storybook-screen"},
         {"id":"catalog-redaction-story-not-turned-on","path":"examples/threadline_phoenix/storybook/screens/redaction/not_turned_on.story.exs","locator":"defmodule ThreadlinePhoenixWeb.Storybook.Screens.Redaction.NotTurnedOnStory","kind":"storybook-screen"}
       ]
     },

@@ -4584,6 +4584,8 @@ const storyExpectations: Record<string, (preview: Locator) => Promise<void>> = {
     await expect(preview).toContainText("Custom or unrecognized recorded metadata (values hidden).");
   },
 
+  "screens/redaction/tables_not_configured": showsText("2 deployed tables have no configured policy to compare."),
+
   "screens/retention/ordinary": cleanupHistory(showsText("Completed")),
   "screens/retention/empty": cleanupHistory(async (preview) => {
     await expect(preview.getByRole("heading", { name: "No cleanups recorded", exact: true })).toBeVisible();
