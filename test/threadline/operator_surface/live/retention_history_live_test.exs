@@ -1174,6 +1174,67 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert count_audit_actions() == before_actions
       end
 
+      test "the start screen says why it can't start while a cleanup is queued or running", %{
+        conn: conn
+      } do
+        long_ago = ~U[2001-06-01 00:00:00.000000Z]
+
+        transaction =
+          Repo.insert!(
+            %Threadline.Capture.AuditTransaction{txid: Txid.next(), occurred_at: long_ago},
+            repo_opts()
+          )
+
+        Repo.insert!(
+          %Threadline.Capture.AuditChange{
+            transaction_id: transaction.id,
+            table_schema: "public",
+            table_name: "tickets",
+            table_pk: %{"id" => Ecto.UUID.generate()},
+            op: "insert",
+            captured_at: long_ago,
+            data_after: %{"n" => 1}
+          },
+          repo_opts()
+        )
+
+        for status <- ["queued", "running"] do
+          run =
+            Repo.insert!(
+              %RetentionRun{status: status, started_at: DateTime.utc_now()},
+              repo_opts()
+            )
+
+          {:ok, view, _html} = live_start(conn)
+          html = render_async(view)
+
+          assert html =~
+                   "A cleanup is already queued or running, so wait for it to finish before you start another."
+
+          assert html =~ "Start the cleanup"
+
+          assert has_element?(
+                   view,
+                   "#review-audit-deletion[disabled][aria-describedby=start-cleanup-blocked]"
+                 )
+
+          render_click(view, "close_prune_modal", %{})
+
+          assert has_element?(
+                   view,
+                   "#estimate-deletions[disabled][aria-describedby=start-cleanup-blocked]"
+                 )
+
+          Repo.delete!(run, repo_opts())
+        end
+
+        {:ok, view, _html} = live_start(conn)
+        html = render_async(view)
+
+        refute html =~ "start-cleanup-blocked"
+        refute has_element?(view, "#review-audit-deletion[disabled]")
+      end
+
       test "prune is refused when policy authorization is absent", %{conn: conn} do
         Application.put_env(:threadline, :test_allow_policy, false)
         on_exit(fn -> Application.put_env(:threadline, :test_allow_policy, true) end)
