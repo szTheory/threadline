@@ -125,8 +125,14 @@ Plans:
   1. Each reused pattern and area shows its normal, empty, loading, error and long-content cases wherever those can happen.
   2. A case that cannot happen is left out with its reason stated, not staged as an invented state.
   3. The pending gap list contains no pattern or area, and every added story renders the shared production components and passes the both-themes and 390px check.
-**Plans**: TBD
+**Plans**: 4 plans
 **UI hint**: yes
+
+Plans:
+- [ ] 275-01-PLAN.md — case table test, then Coverage, Redaction and Results areas
+- [ ] 275-02-PLAN.md — Audit cleanup, Start a cleanup and export areas
+- [ ] 275-03-PLAN.md — Timeline areas, including Search tools and the delete saved search dialog
+- [ ] 275-04-PLAN.md — investigation areas and patterns, completeness check and phase gate
 
 ### Phase 276: Screen Stories
 **Goal**: A maintainer can review every operator screen in each situation an operator can meet
