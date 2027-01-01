@@ -15,7 +15,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Live.TimelineLive.Helpers
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
-    alias Threadline.Query.FilterParams
 
     def mount(%{"id" => id}, _session, socket) do
       repo =
@@ -658,88 +657,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       {:noreply, assign(socket, :history_focus_return_id, nil)}
     end
 
-    # `@base_path` is the request path including `/transactions/:id` for
-    # in-LV navigation (history sub-route). The surface header needs the
-    # operator surface mount root (e.g. `/audit`) so the coverage badge
-    # links to `/audit/coverage`, not `/audit/transactions/:id/coverage`.
-    # Strip the `/transactions/...` suffix to recover the mount root.
-    defp timeline_correlation_path(base_path, correlation_id, nil)
-         when is_binary(correlation_id) do
-      "#{base_path}/timeline?#{URI.encode_query(%{"correlation_id" => correlation_id})}"
-    end
-
-    defp timeline_correlation_path(base_path, correlation_id, context_query)
-         when is_binary(correlation_id) and is_binary(context_query) do
-      filters_raw =
-        context_query
-        |> URI.decode_query()
-        |> Map.put("correlation_id", correlation_id)
-        |> FilterParams.filters_raw_from_params()
-
-      query = FilterParams.canonical_query(filters_raw)
-      "#{base_path}/timeline?#{query}"
-    end
-
-    defp timeline_correlation_path(base_path, _correlation_id, _context_query), do: base_path
-
-    defp history_path(base_path, table, record_id, timeline_context_query) do
-      path = "#{base_path}/history/#{encode_segment(table)}/#{encode_segment(record_id)}"
-      append_timeline_context(path, timeline_context_query)
-    end
-
-    defp encode_segment(value), do: URI.encode(to_string(value), &URI.char_unreserved?/1)
-
-    # Reuses the timeline's single-key guard so the two surfaces cannot drift:
-    # a composite table_pk, `{}`, or `{"id" => nil}` is not routeable and
-    # yields no link rather than a link to the wrong row.
-    defp change_history_path(base_path, change, timeline_context_query) do
-      case Helpers.routeable_row_ref(change) do
-        nil ->
-          nil
-
-        record_id ->
-          table = change.change_diff["table_name"]
-          captured_at = change.change_diff["captured_at"]
-          path = "#{base_path}/history/#{encode_segment(table)}/#{encode_segment(record_id)}"
-          context = timeline_origin_query(timeline_context_query)
-
-          as_of_query =
-            if is_nil(captured_at),
-              do: "",
-              else: URI.encode_query(%{"as_of" => change_datetime(captured_at)})
-
-          query = Enum.reject([context, as_of_query], &(&1 == "")) |> Enum.join("&")
-          if query == "", do: path, else: path <> "?" <> query
-      end
-    end
-
-    defp safe_decode_query(query) do
-      URI.decode_query(query)
-    rescue
-      ArgumentError -> %{}
-    end
-
-    defp timeline_return_path(base_path, nil), do: "#{base_path}/timeline"
-    defp timeline_return_path(base_path, ""), do: "#{base_path}/timeline"
-    defp timeline_return_path(base_path, query), do: "#{base_path}/timeline?#{query}"
-
-    defp transaction_return_path(base_path, nil), do: base_path
-    defp transaction_return_path(base_path, ""), do: base_path <> "?origin=timeline"
-
-    defp transaction_return_path(base_path, query),
-      do: base_path <> "?origin=timeline&" <> query
-
-    defp timeline_origin_query(nil), do: ""
-    defp timeline_origin_query(""), do: "origin=timeline"
-    defp timeline_origin_query(query), do: "origin=timeline&" <> query
-
-    defp append_timeline_context(path, query) do
-      case timeline_origin_query(query) do
-        "" -> path
-        context -> path <> "?" <> context
-      end
-    end
-
     defp row_history_focus_id(change, id_prefix) do
       case Helpers.routeable_row_ref(change) do
         nil ->
@@ -777,27 +694,6 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         _ -> value
       end
     end
-
-    defp change_time(value) when is_binary(value) do
-      case DateTime.from_iso8601(value) do
-        {:ok, dt, _offset} -> Presentation.human_time(dt)
-        _ -> value
-      end
-    end
-
-    defp change_time(%DateTime{} = value), do: Presentation.human_time(value)
-    defp change_time(value), do: inspect(value)
-
-    # Semantic <time datetime=…> attributes require UTC-explicit ISO timestamps.
-    defp change_datetime(value) when is_binary(value) do
-      case DateTime.from_iso8601(value) do
-        {:ok, dt, _offset} -> Presentation.exact_time(dt)
-        _ -> value
-      end
-    end
-
-    defp change_datetime(%DateTime{} = value), do: Presentation.exact_time(value)
-    defp change_datetime(value), do: to_string(value)
 
     defp normalized_fields(%{change_diff: %{} = diff}), do: normalized_fields(diff)
 
