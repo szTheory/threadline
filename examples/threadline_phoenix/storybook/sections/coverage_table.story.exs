@@ -10,59 +10,54 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CoverageTableStory do
   end
 
   def render(assigns) do
-    assigns =
-      assign(assigns,
-        ordinary: ordinary_rows(),
-        recorded: Fixtures.coverage_screen(:all_recorded).snapshot,
-        warned: Fixtures.coverage_screen(:with_warning).snapshot,
-        partitioned: Fixtures.coverage_screen(:partitioned_not_recorded).snapshot,
-        partition_fault: Fixtures.coverage_screen(:partition_needs_fix).snapshot
-      )
+    states = [
+      {"needs_fix", "Needs a fix, not covered and expected gap", "ordinary", ordinary_rows(), []},
+      scene_state("covered", "Covered, with a partitioned table", "recorded", :all_recorded),
+      scene_state("warning", "Covered with a warning", "warned", :with_warning),
+      scene_state(
+        "partitioned",
+        "A partitioned table that isn't recorded",
+        "partitioned",
+        :partitioned_not_recorded
+      ),
+      scene_state(
+        "partition_fault",
+        "A partition that needs a fix",
+        "partition-fault",
+        :partition_needs_fix
+      ),
+      long_names_state()
+    ]
+
+    assigns = assign(assigns, :states, states)
 
     ~H"""
-    <.threadline_preview theme_mode="storybook" inset>
-      <h3 class="tl-section__title">Needs a fix, not covered and expected gap</h3>
-      <CoverageLive.coverage_table
-        id_prefix="coverage-section-ordinary"
-        coverage_for_schema={@ordinary}
-        schema_param="public"
-        base_path="/audit"
-        static_preview
-      />
-      <h3 class="tl-section__title">Covered, with a partitioned table</h3>
-      <CoverageLive.coverage_table
-        id_prefix="coverage-section-recorded"
-        coverage_for_schema={@recorded}
-        schema_param="public"
-        base_path="/audit"
-        static_preview
-      />
-      <h3 class="tl-section__title">Covered with a warning</h3>
-      <CoverageLive.coverage_table
-        id_prefix="coverage-section-warned"
-        coverage_for_schema={@warned}
-        schema_param="public"
-        base_path="/audit"
-        static_preview
-      />
-      <h3 class="tl-section__title">A partitioned table that isn't recorded</h3>
-      <CoverageLive.coverage_table
-        id_prefix="coverage-section-partitioned"
-        coverage_for_schema={@partitioned}
-        schema_param="public"
-        base_path="/audit"
-        static_preview
-      />
-      <h3 class="tl-section__title">A partition that needs a fix</h3>
-      <CoverageLive.coverage_table
-        id_prefix="coverage-section-partition-fault"
-        coverage_for_schema={@partition_fault}
-        schema_param="public"
-        base_path="/audit"
-        static_preview
-      />
-    </.threadline_preview>
+    <div class="psb-user-flow psb-section-states">
+      <section :for={{id, title, prefix, snapshot, open_fixes} <- @states} id={id} class="psb-user-flow__step">
+        <h2 class="psb-user-flow__step-title"><a class="psb-example-anchor" href={"#" <> id}>{title}</a></h2>
+        <.threadline_preview theme_mode="storybook" inset>
+          <CoverageLive.coverage_table
+            id_prefix={"coverage-section-" <> prefix}
+            coverage_for_schema={snapshot}
+            schema_param="public"
+            base_path="/audit"
+            open_fixes={open_fixes}
+            static_preview
+          />
+        </.threadline_preview>
+      </section>
+    </div>
     """
+  end
+
+  defp scene_state(id, title, prefix, scene),
+    do: {id, title, prefix, Fixtures.coverage_screen(scene).snapshot, []}
+
+  # The Coverage screen opens both fixes, so the commands carry the long names too.
+  defp long_names_state do
+    scene = Fixtures.coverage_screen(:long_names)
+
+    {"long_names", "Long table names", "long-names", scene.snapshot, scene.open_fixes}
   end
 
   defp ordinary_rows do

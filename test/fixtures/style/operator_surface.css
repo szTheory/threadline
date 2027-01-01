@@ -3186,6 +3186,7 @@
     font-weight: var(--tl-weight-strong);
     text-wrap: balance;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .tl-detail-header__actions {
@@ -4722,6 +4723,7 @@
     font-size: var(--tl-font-size-dense);
     font-weight: var(--tl-weight-regular);
     line-height: var(--tl-line-mono);
+    overflow-wrap: anywhere;
   }
 
   .tl-policy__hint {

@@ -549,19 +549,6 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click={unless @static_preview, do: DisclosureEvents.ask(\"#{@form_id}-more\")}",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.filters.e7af6c69f9",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "phx-click={unless @static_preview, do: JS.push_focus() |> UI.Overlay.show_drawer(\"timeline-filters-drawer\")}",
           "kind": "control",
           "occurrence": 1,
@@ -570,6 +557,19 @@
       ],
       "exclusion": "",
       "id": "control.filters.ca61ed9351",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={unless @static_preview, do: DisclosureEvents.ask(\"#{@form_id}-more\")}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.filters.e7af6c69f9",
       "kind": "control"
     },
     {
@@ -666,7 +666,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click=\"request_background_export\"",
+          "anchor": "phx-click={unless @static_preview, do: \"request_background_export\"}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
@@ -679,7 +679,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click={UI.Overlay.hide_drawer(\"timeline-filters-drawer\")}",
+          "anchor": "phx-click={unless @static_preview, do: UI.Overlay.hide_drawer(@drawer_id)}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
@@ -692,7 +692,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click=\"delete-view\"",
+          "anchor": "phx-click={unless @static_preview, do: \"delete-view\"}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
@@ -705,7 +705,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click=\"apply-view\"",
+          "anchor": "phx-click={unless @static_preview, do: \"apply-view\"}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
@@ -718,7 +718,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-submit=\"save-view\"",
+          "anchor": "phx-submit={unless @static_preview, do: \"save-view\"}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
@@ -880,7 +880,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click={JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible\")}",
+          "anchor": "phx-click={unless @static_preview, do: JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible\")}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/ui/overlay.ex"
@@ -893,7 +893,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}\")}",
+          "anchor": "phx-remove={unless @static_preview, do: JS.exec(\"data-tl-hide\", to: \"##{@id}\")}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/ui/overlay.ex"
@@ -906,7 +906,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-window-keydown={JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))\")}",
+          "anchor": "phx-window-keydown={unless @static_preview, do: JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))\")}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/ui/overlay.ex"
@@ -940,7 +940,7 @@
         {
           "anchor": "phx-click={unless @static_preview, do: JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible\")}",
           "kind": "control",
-          "occurrence": 1,
+          "occurrence": 2,
           "path": "lib/threadline/operator_surface/ui/overlay.ex"
         }
       ],
@@ -966,7 +966,7 @@
         {
           "anchor": "phx-window-keydown={unless @static_preview, do: JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))\")}",
           "kind": "control",
-          "occurrence": 1,
+          "occurrence": 2,
           "path": "lib/threadline/operator_surface/ui/overlay.ex"
         }
       ],
@@ -1005,7 +1005,7 @@
         {
           "anchor": "phx-remove={unless @static_preview, do: JS.exec(\"data-tl-hide\", to: \"##{@id}\")}",
           "kind": "control",
-          "occurrence": 1,
+          "occurrence": 2,
           "path": "lib/threadline/operator_surface/ui/overlay.ex"
         }
       ],
@@ -1107,7 +1107,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-mounted={@show && show_modal(@id)}",
+          "anchor": "phx-mounted={@show && !@static_preview && show_modal(@id)}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/ui/overlay.ex"
@@ -1250,19 +1250,6 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click={unless @static_preview, do: DisclosureEvents.ask(row_id(row.table))}",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/policy_redaction_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.policy-redaction-live.b7451f244f",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "navigate={timeline_table_path(@base_path, row.table_name, row.table_schema)} inert={@static_preview}>",
           "kind": "control",
           "occurrence": 1,
@@ -1284,6 +1271,19 @@
       ],
       "exclusion": "",
       "id": "control.policy-redaction-live.6c73729061",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={unless @static_preview, do: DisclosureEvents.ask(row_id(row.table))}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/policy_redaction_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.policy-redaction-live.b7451f244f",
       "kind": "control"
     },
     {
@@ -1328,19 +1328,6 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click={if @held?, do: DisclosureEvents.ask(\"#{@id}-panel\")}",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/timeline_live/record_lookup.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.record-lookup.7abad44d53",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "phx-submit={if !@editable_preview, do: \"open-row-history\"}",
           "kind": "control",
           "occurrence": 1,
@@ -1349,6 +1336,19 @@
       ],
       "exclusion": "",
       "id": "control.record-lookup.77ce60bf94",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={if @held?, do: DisclosureEvents.ask(\"#{@id}-panel\")}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/timeline_live/record_lookup.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.record-lookup.7abad44d53",
       "kind": "control"
     },
     {
@@ -1536,7 +1536,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click=\"confirm-delete-view\"",
+          "anchor": "phx-click={unless @static_preview, do: \"confirm-delete-view\"} data-tl-mutating>",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/saved_search_modal.ex"
@@ -1549,7 +1549,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click=\"close-delete-view\"",
+          "anchor": "phx-click={unless @static_preview, do: \"close-delete-view\"}>",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/saved_search_modal.ex"
@@ -3884,19 +3884,6 @@
     {
       "anchors": [
         {
-          "anchor": "test(\"distinct toast notifications stack and dismiss independently\"",
-          "kind": "state",
-          "occurrence": 1,
-          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts"
-        }
-      ],
-      "exclusion": "",
-      "id": "state.operator-storybook.12c6b66a43",
-      "kind": "state"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "test(`Phase261 catalog ${story.routeKey}`",
           "kind": "state",
           "occurrence": 1,
@@ -5920,6 +5907,19 @@
       ],
       "exclusion": "",
       "id": "state.probe.fa21db90b340",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(`${story} draws its overlays in place without taking focus or page scroll`",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.probe.storybook-overlays-in-place",
       "kind": "state"
     }
   ]

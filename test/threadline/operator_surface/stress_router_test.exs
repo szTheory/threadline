@@ -476,12 +476,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       group.toolbar.current
     )
 
-    test "all 12 baseline-cohort group stories render without error across the matrix", %{
-      conn: conn
-    } do
+    test "the baseline group cohort holds 12 stories" do
       assert length(@group_story_ids) == 12
+    end
 
-      for story_id <- @group_story_ids do
+    # One test per story, so a slow runner cannot push the whole cohort past one
+    # test's time limit.
+    for story_id <- @group_story_ids do
+      @story_id story_id
+
+      test "group story #{story_id} renders without error across the matrix", %{conn: conn} do
+        story_id = @story_id
+
         assert {:ok, _story} = StressFixtures.by_id(story_id),
                "#{story_id} must resolve in StressFixtures"
 

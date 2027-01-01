@@ -233,6 +233,24 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       """
     end
 
+    attr(:base_path, :string, required: true)
+    attr(:static_preview, :boolean, default: false)
+
+    # Fixed words only: a job id that is unknown, or another actor's, reveals nothing.
+    def job_unavailable(assigns) do
+      ~H"""
+      <UI.Page.page_header
+        title="Export unavailable"
+        breadcrumbs={[
+          %{label: "Exports", href: "#{@base_path}/exports", inert: @static_preview},
+          %{label: "Export details"}
+        ]}
+      >
+        <:lede>Choose another export from the list.</:lede>
+      </UI.Page.page_header>
+      """
+    end
+
     defp visible_filters(params, true), do: Presentation.query_pairs(params)
 
     defp visible_filters(%{"correlation_id" => id} = params, false) do

@@ -73,9 +73,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.RowHistoryDrawerSto
         attributes:
           drawer_attrs("unavailable", "ticket_replies", id, nil,
             history: [],
-            error: "Row history is unavailable. The audit store could not be reached.",
+            error: "Row history is unavailable. Retry row history or return to Timeline.",
             retryable: true,
-            context_lost?: true
+            context_lost?: true,
+            return_label: "Timeline"
           )
       },
       %Variation{

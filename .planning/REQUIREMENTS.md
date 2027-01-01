@@ -27,7 +27,7 @@
 
 - [x] **CAT-01**: A test fails when a shared component, declared variant or operator screen has neither a story nor a stated exemption.
 - [x] **CAT-02**: Every shared primitive has stories showing each variant, size and state it supports.
-- [ ] **CAT-03**: Every reused pattern and area shows its normal, empty, loading, error and long-content cases where those can happen.
+- [x] **CAT-03**: Every reused pattern and area shows its normal, empty, loading, error and long-content cases where those can happen.
 - [ ] **CAT-04**: Every operator screen (including Coverage, Actor history, Row history and Results; Home only redirects to Timeline, so it is exempt) has a story for each situation that changes what the operator concludes or does next.
 - [x] **CAT-05**: Every story renders without error in both themes and fits a 390px width, checked automatically.
 
@@ -73,7 +73,7 @@
 | SWP-04 | Phase 273 | Complete |
 | CAT-01 | Phase 273 | Complete |
 | CAT-02 | Phase 274 | Complete |
-| CAT-03 | Phase 275 | Pending |
+| CAT-03 | Phase 275 | Complete |
 | CAT-04 | Phase 276 | Pending |
 | CAT-05 | Phase 273 | Complete |
 | FLOW-01 | Phase 277 | Pending |

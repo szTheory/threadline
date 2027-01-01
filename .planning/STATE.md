@@ -2,21 +2,21 @@
 gsd_state_version: "1.0"
 milestone: v1.58
 milestone_name: Full operator coverage
-current_phase: 274
-current_phase_name: Primitive Stories
-current_plan: 3
+current_phase: 275
+current_phase_name: Pattern and Area Stories
+current_plan: 4
 status: verifying
-stopped_at: Completed 274-03-PLAN.md
-last_updated: "2027-01-01T01:41:26.256Z"
-last_activity: 2026-12-31
-last_activity_desc: Phase 273 complete, transitioned to Phase 274
-state_head: ee84ae3a409a1c9b664d513b800c50e34476fb80
+stopped_at: Completed 275-04-PLAN.md
+last_updated: "2027-01-01T07:25:50.427Z"
+last_activity: 2027-01-01
+last_activity_desc: Completed 275-04-PLAN.md
+state_head: 86e4e935fbb3b1eb557b9a4ae0ba3a90bf2c2625
 progress:
   total_phases: 7
-  completed_phases: 3
-  total_plans: 19
-  completed_plans: 19
-  percent: 57
+  completed_phases: 4
+  total_plans: 23
+  completed_plans: 23
+  percent: 71
 closeout_type: override_closeout
 ---
 
@@ -27,17 +27,17 @@ closeout_type: override_closeout
 See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The [v1.57 audit](milestones/v1.57-MILESTONE-AUDIT.md) retains closeout findings and proof limits.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** v1.58 Full operator coverage (Phases 271–277). Start with Phase 271, Coverage verdict correctness. 2.0.0 is released.
+**Current focus:** Phase 275 — Pattern and Area Stories (v1.58 Full operator coverage, Phases 271–277). 2.0.0 is released.
 
 ## Current Position
 
-Phase: 274 of 277 (Primitive Stories)
-Current Plan: 3
-Total Plans in Phase: 3
+Phase: 275 (Pattern and Area Stories) — EXECUTING
+Current Plan: 4
+Total Plans in Phase: 4
 Status: Phase complete — ready for verification
-Last activity: 2026-12-31 — Phase 273 complete, transitioned to Phase 274
+Last activity: 2027-01-01 — Completed 275-04-PLAN.md
 
-Progress: [██████░░░░] 57%
+Progress: [███████░░░] 71%
 
 
 ## Performance Metrics
@@ -73,6 +73,10 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 274 P01 | 15min | 2 tasks | 20 files |
 | Phase 274 P02 | 12min | 2 tasks | 13 files |
 | Phase 274 P03 | 155min | 2 tasks | 17 files |
+| Phase 275 P01 | 45 min | 3 tasks | 21 files |
+| Phase 275 P02 | 40min | 3 tasks | 16 files |
+| Phase 275 P03 | 102min | 3 tasks | 19 files |
+| Phase 275 P04 | 95min | 2 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -135,6 +139,16 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 274]: Stat tile signal status is shown as it renders with no new CSS (D-05); the missing style rule is deferred
 - [Phase 274]: Each declared default of a UI primitive must be drawn by a story variation; the one exclusion is the page shell fixed theme mode
 - [Phase 274]: A preview value formatted against the clock is asserted with the year condition stated in the test
+- [Phase 275]: A long table name overflowing the Redaction page on phones was fixed in the library stylesheet, not hidden by shorter story data.
+- [Phase 275]: No Coverage, Redaction or Results area draws a loading case; each reads before it draws and the reason is recorded per row.
+- [Phase 275]: The cleanup record rule encodes what each writer leaves, one shape per error code; the prune_error rules were extended, not relaxed.
+- [Phase 275]: Export history shows its loading state although the mounted page never reaches it, because the component ships and the matrix lists it; the story source doc says so.
+- [Phase 275]: Long export values are asserted as the page cuts them, so state names say request or job ID and promise no export ID, which the page does not show.
+- [Phase 275]: Preview stand-ins for links are separate inert buttons and the mounted link markup is unchanged, which the exports source contract requires.
+- [Phase 275]: Overlays in stories are drawn open in place with static_preview; a preview frame grows to a drawer that is taller than the fixed frame.
+- [Phase 275]: The search-unavailable state stays on results_error so that component has a story; the results_feedback pass-through is held by the parity test.
+- [Phase 275]: The record title wraps in the library stylesheet; shorter story data would have hidden a row history page that scrolls sideways on a phone.
+- [Phase 275]: Every Live.* component outside the stress harness is named by exactly one case row; pattern rows built from primitives name those primitives.
 
 ### Pending Todos
 
@@ -183,9 +197,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2027-01-01T01:41:25.244Z
+Last session: 2027-01-01T07:25:49.576Z
 
-Stopped at: Completed 274-03-PLAN.md
+Stopped at: Completed 275-04-PLAN.md
 
 Resume file: None
 

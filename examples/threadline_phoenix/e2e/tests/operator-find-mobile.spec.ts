@@ -99,7 +99,10 @@ test.describe("operator Find cluster mobile UAT", () => {
     const summary = page.locator(".tl-actor-summary").first();
     await expect(summary).toBeVisible();
     const summaryText = (await summary.textContent()) ?? "";
-    expect(summaryText.includes("Changes unavailable") || summaryText.includes("changes")).toBeTruthy();
+    // The summary names the operation and table. The count is of changed fields, so
+    // an insert or a delete has none rather than "0 changes".
+    expect(summaryText).toMatch(/Changes unavailable|(INSERT|UPDATE|DELETE) \w+/);
+    expect(summaryText).not.toMatch(/\b0 changes\b/);
 
     await expect(page.getByRole("link", { name: "Open transaction" }).first()).toBeVisible();
     await expectNoHorizontalOverflow(page);

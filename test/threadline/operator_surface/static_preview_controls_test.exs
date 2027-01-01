@@ -19,7 +19,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components, as: Retention
     alias Threadline.OperatorSurface.Live.RowHistoryView
     alias Threadline.OperatorSurface.Live.TimelineLive.{Changes, Filters, RecordLookup}
+    alias Threadline.OperatorSurface.Live.TimelineLive.SavedSearchModal
     alias Threadline.OperatorSurface.Live.TransactionLive
+    alias Threadline.Semantics.ActorRef
 
     @at ~U[2026-05-26 14:30:00Z]
     @controls "a[href], button, input:not([type=hidden]), select, textarea, summary"
@@ -57,6 +59,49 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert [{"Retry search", false}] = assert_same_controls(read_failure)
         assert [{_label, false}] = assert_same_controls(empty)
+      end
+
+      test "a failed search keeps Retry search when drawn through the results feedback" do
+        feedback = fn static_preview ->
+          render_component(&Filters.results_feedback/1,
+            form_error: nil,
+            query_error: true,
+            timeline_path: "/audit/timeline",
+            filter_query: "table=tickets",
+            empty_changes: true,
+            unknown_table_attempted: false,
+            filters_raw: %{"table" => "tickets"},
+            audited_tables: ["tickets"],
+            match_count: nil,
+            static_preview: static_preview
+          )
+        end
+
+        assert [{"Retry search", false}] = assert_same_controls(feedback)
+
+        assert [{"Retry search", %{"href" => "/audit/timeline?table=tickets"}}] =
+                 find(feedback.(false), ".tl-empty__actions a")
+      end
+
+      test "the header heading id follows the preview prefix only in a preview" do
+        heading = fn options ->
+          html =
+            render_component(
+              &Filters.timeline_command/1,
+              [filters_raw: %{}, audited_tables: ["tickets"], timeline_path: "/audit/timeline"] ++
+                options
+            )
+
+          [{"Timeline", %{"id" => id}}] = find(html, "h1")
+          assert [_] = find(html, ~s(section.tl-timeline-command[aria-labelledby="#{id}"]))
+          id
+        end
+
+        for options <- [[], [preview_prefix: "shift"], [static_preview: true]] do
+          assert heading.(options) == "timeline-command-title"
+        end
+
+        assert heading.(static_preview: true, preview_prefix: "shift") == "shift-title"
       end
 
       test "the search form keeps Search tools, pointing at no missing drawer" do
@@ -135,6 +180,136 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         end
 
         assert {"Open transaction", false} in assert_same_controls(list)
+      end
+    end
+
+    describe "Search tools" do
+      test "keeps every control, with no event and no host link" do
+        for assigns <- [[], [form_error: "not applied", export_ready: false]] do
+          drawer = &search_tools(&1, assigns)
+          names = drawer |> assert_same_controls() |> Enum.map(&elem(&1, 0))
+
+          assert "Close" in names
+          assert "Apply saved search Ticket replies" in names
+          assert "Delete Ticket replies" in names
+          assert "Save search" in names
+          assert find(drawer.(true), ~s(a[href^="/audit"])) == []
+        end
+
+        assert {"Copy search URL", true} in controls(search_tools(true, form_error: "no"))
+      end
+
+      test "the mounted drawer keeps its events and links" do
+        html = search_tools(false, [])
+
+        for event <- ~w(apply-view delete-view request_background_export) do
+          assert [_] = find(html, ~s(button[phx-click="#{event}"]))
+        end
+
+        assert [_] = find(html, ~s(form#save-view-form[phx-submit="save-view"]))
+        assert [_] = find(html, ~s(a[href="/audit/exports?table=tickets"][data-phx-link]))
+        assert [_, _, _] = find(html, ~s(a[download][href^="/audit/exports/changes."]))
+        assert [_] = find(html, ~s(a[href="/audit/coverage"]))
+        assert [_] = find(html, ~s(a[href="/audit/evidence"]))
+      end
+
+      test "ids carry the given prefix and the mounted ids are unchanged" do
+        ids = fn html ->
+          html
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query("[id]")
+          |> LazyHTML.attribute("id")
+        end
+
+        mounted = ids.(search_tools(false, []))
+
+        for id <- ~w(timeline-filters-drawer timeline-filters-drawer-title
+                     timeline-filters-drawer-description timeline-share-hint save-view-form) do
+          assert id in mounted
+        end
+
+        preview = search_tools(true, id_prefix: "saved", show: true)
+        drawn = ids.(preview)
+
+        assert "saved-timeline-filters-drawer" in drawn
+        assert Enum.all?(drawn, &String.starts_with?(&1, "saved-"))
+
+        for attribute <- ~w(aria-labelledby aria-describedby),
+            {_, attributes} <- find(preview, "[#{attribute}]") do
+          assert attributes[attribute] in drawn
+        end
+
+        assert [{_, container}] = find(preview, "#saved-timeline-filters-drawer")
+        refute container["class"] =~ "hidden"
+        refute Map.has_key?(container, "phx-mounted")
+        assert find(preview, "[aria-modal]") == []
+      end
+    end
+
+    describe "Delete saved search" do
+      @delete_errors [
+        nil,
+        "Could not delete this saved search. Try again.",
+        "This saved search is no longer available."
+      ]
+
+      test "keeps both choices, with nothing bound" do
+        for error <- @delete_errors do
+          names = assert_same_controls(&delete_dialog(&1, error: error))
+
+          assert names == [{"Keep saved search", false}, {"Delete search", false}]
+        end
+      end
+
+      test "the mounted dialog keeps its events and focus handling" do
+        html = delete_dialog(false, [])
+        id = "saved-search-delete-confirm"
+
+        assert [{_, container}] = find(html, "#" <> id)
+
+        for name <- ~w(phx-mounted phx-remove data-tl-hide data-tl-cancel) do
+          assert Map.has_key?(container, name)
+        end
+
+        assert [{_, %{"phx-click" => _}}] = find(html, "##{id}-bg")
+
+        assert [{_, %{"phx-key" => "escape", "tabindex" => "-1"}}] =
+                 find(html, "##{id}-content[phx-window-keydown]")
+
+        assert [{_, %{"aria-modal" => "true", "aria-labelledby" => labelled}}] =
+                 find(html, ~s([role="dialog"]))
+
+        assert labelled == id <> "-title"
+        assert [_] = find(html, ~s(button[phx-click="close-delete-view"]))
+        assert [_] = find(html, ~s(button[phx-click="confirm-delete-view"]))
+      end
+
+      test "a preview is a labelled dialog with no commands" do
+        html = delete_dialog(true, id: "long-delete")
+
+        elements =
+          for node <- html |> LazyHTML.from_fragment() |> LazyHTML.query("*") do
+            node |> LazyHTML.attributes() |> hd() |> Map.new()
+          end
+
+        commands =
+          for attributes <- elements,
+              {name, _} <- attributes,
+              String.starts_with?(name, "phx-") or
+                name in ~w(data-tl-hide data-tl-cancel tabindex aria-modal) do
+            name
+          end
+
+        ids = for %{"id" => id} <- elements, do: id
+
+        assert commands == []
+        assert Enum.all?(ids, &String.starts_with?(&1, "long-delete"))
+
+        assert [{_, dialog}] = find(html, ~s([role="dialog"]))
+        assert dialog["aria-labelledby"] in ids
+        assert dialog["aria-describedby"] in ids
+        assert [{_, container}] = find(html, "#long-delete")
+        refute container["class"] =~ "hidden"
       end
     end
 
@@ -226,6 +401,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         names = detail |> assert_same_controls() |> Enum.map(&elem(&1, 0))
         assert "Exports" in names
         assert "View in Timeline" in names
+      end
+
+      test "an export that is unavailable keeps its way back" do
+        unavailable = fn static_preview ->
+          render_component(&Exports.job_unavailable/1,
+            base_path: "/audit",
+            static_preview: static_preview
+          )
+        end
+
+        assert [{"Exports", false}] = assert_same_controls(unavailable)
+        assert unavailable.(true) =~ "Export unavailable"
+        assert unavailable.(true) =~ "Choose another export from the list."
       end
 
       test "recent exports show their search field" do
@@ -341,6 +529,41 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         request: %{subject: "retention_run", subject_ref: %{"run_id" => "run-1"}, mode: :latest},
         read_unavailable: true,
         static_preview: static_preview
+      )
+    end
+
+    defp search_tools(static_preview, overrides) do
+      render_component(
+        &Filters.timeline_filter_drawer/1,
+        Keyword.merge(
+          [
+            coverage_enabled: true,
+            evidence_enabled: true,
+            exports_enabled: true,
+            actor_ref: %ActorRef{type: :user, id: "maya"},
+            saved_views: [
+              %{id: "view-1", name: "Ticket replies", filters: %{"table" => "tickets"}}
+            ],
+            search_url: "https://example.test/audit/timeline?table=tickets",
+            form_error: nil,
+            base_path: "/audit",
+            filter_query: "table=tickets",
+            export_ready: true,
+            background_export_ready: true,
+            static_preview: static_preview
+          ],
+          overrides
+        )
+      )
+    end
+
+    defp delete_dialog(static_preview, overrides) do
+      render_component(
+        &SavedSearchModal.saved_search_delete_modal/1,
+        Keyword.merge(
+          [view: %{id: "view-1", name: "Ticket replies"}, static_preview: static_preview],
+          overrides
+        )
       )
     end
 

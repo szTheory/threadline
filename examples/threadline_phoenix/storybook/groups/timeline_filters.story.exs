@@ -13,31 +13,26 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.TimelineFiltersStory do
   def source_doc do
     """
     Timeline filter pattern for narrowing a search by time, table, and request or job ID, with actor and
-    schema refinements. The examples show ordinary, combined, anonymous-actor, and long-ID
-    values using the ReplyDock fixture. Edit the controls or open More filters.
-    Apply leaves the example on this page and runs no query.
+    schema refinements. The examples show ordinary, combined, anonymous-actor, and long
+    values using `Fixtures.acme_4521_reply_filters/0` and `Fixtures.long_timeline_filters/0`.
+    Edit the controls or open More filters. Apply leaves the example on this page and runs
+    no query.
     """
   end
 
   def render(assigns) do
     window = %{"from" => "2026-05-26T14:00", "to" => "2026-05-26T15:00"}
-    case_fixture = Fixtures.acme_4521_transaction()
 
     scenes = [
       {"start", "Start with a time window", "Search all audited tables in the chosen window.",
        window},
       {"selected", "Combine filters", "Find the reply by table, request, and support agent.",
-       Map.merge(window, %{
-         "table" => "ticket_replies",
-         "correlation_id" => case_fixture.correlation,
-         "actor_kind" => "user",
-         "actor_id" => case_fixture.actor
-       })},
+       Fixtures.acme_4521_reply_filters()},
       {"anonymous", "Look for anonymous activity", "An anonymous actor has no actor id to enter.",
        Map.put(window, "actor_kind", "anonymous")},
-      {"long", "Keep a long request ID",
-       "The full value stays available in the field at narrow widths.",
-       Map.put(window, "correlation_id", Fixtures.sample("long_id"))}
+      {"long", "Keep long values",
+       "The full values stay available in the fields at narrow widths.",
+       Map.merge(window, Fixtures.long_timeline_filters())}
     ]
 
     {:error, validation_error} = Helpers.validate_ui_filter_input(%{"actor_kind" => "user"})
@@ -55,7 +50,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Patterns.TimelineFiltersStory do
           <div class="tl-toolbar tl-timeline-command">
             <Filters.filter_form
               filters_raw={filters}
-              audited_tables={["tickets", "ticket_replies"]}
+              audited_tables={Enum.uniq(["tickets", "ticket_replies"] ++ List.wrap(filters["table"]))}
               timeline_path="/audit/timeline"
               form_id={"pattern-filters-#{key}"}
               field_prefix={"pattern-filter-#{key}"}

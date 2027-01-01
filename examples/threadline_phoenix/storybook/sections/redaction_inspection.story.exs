@@ -13,6 +13,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.RedactionInspectionStory do
     used on the Redaction screen. The deterministic fixtures cover matching policy, drift,
     partial inspection, no configured policy, unavailable inspection, and invalid schema.
     The mounted route and proof owners are recorded under route.redaction.
+
+    The long names example renders PolicyRedactionLive.inspection/1, the whole page below
+    the app header. Fixtures: `Fixtures.redaction_inspection/1`.
+
+    Static previews: they do not check permissions, read the database or inspect a trigger.
     """
   end
 
@@ -23,7 +28,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.RedactionInspectionStory do
       {:partial, "One table could not be inspected"},
       {:no_policy, "No policy configured"},
       {:unavailable, "Inspection unavailable"},
-      {:invalid_schema, "Schema unavailable"}
+      {:invalid_schema, "Schema unavailable"},
+      {:long_names, "Long table and column names"}
     ]
 
     assigns = assign(assigns, :examples, cases)
@@ -37,6 +43,26 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.RedactionInspectionStory do
         </.threadline_preview>
       </section>
     </div>
+    """
+  end
+
+  # Only one example draws the whole page: its schema form has a fixed id.
+  defp result(%{example: :long_names} = assigns) do
+    assigns = assign(assigns, :fixture, Fixtures.redaction_inspection(:long_names))
+
+    ~H"""
+    <PolicyRedactionLive.inspection
+      report={@fixture.report}
+      schema={@fixture.schema}
+      available_schemas={@fixture.available_schemas}
+      form_error={@fixture.form_error}
+      inspected_at={@fixture.inspected_at}
+      base_path={@fixture.base_path}
+      coverage_enabled={@fixture.coverage_enabled}
+      evidence_enabled={@fixture.evidence_enabled}
+      open_policy_details
+      static_preview
+    />
     """
   end
 

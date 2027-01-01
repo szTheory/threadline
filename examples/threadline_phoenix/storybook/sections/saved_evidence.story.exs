@@ -20,7 +20,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.SavedEvidenceStory do
     run identifier is the block's title and copies the full reference, and the facts
     band carries when and how it was recorded.
 
-    Fixture: `EvidenceFixtures.history/0` and `EvidenceFixtures.long_reference/0`.
+    Fixture: `EvidenceFixtures.history/0`, `EvidenceFixtures.failed/0` and
+    `EvidenceFixtures.long_reference/0`.
     Static state: it does not query host data or establish authorization.
     """
   end
@@ -28,10 +29,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.SavedEvidenceStory do
   def render(assigns) do
     [%{rows: [completed, started]}] = EvidenceFixtures.history().groups
     [%{rows: [long_reference]}] = EvidenceFixtures.long_reference().groups
+    [%{rows: [failed]}] = EvidenceFixtures.failed().groups
 
     examples = [
       {"completed", "Cleanup completed", [completed], true},
       {"running", "Cleanup still running when recorded", [started], true},
+      {"failed", "Cleanup failed", [failed], true},
       {"long-reference", "Result with a long job reference", [long_reference], true},
       {"history", "Two results in a history list", [completed, started], false}
     ]

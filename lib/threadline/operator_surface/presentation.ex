@@ -542,15 +542,20 @@ defmodule Threadline.OperatorSurface.Presentation do
       |> Enum.map(&field_change_count/1)
       |> Enum.sum()
 
+    # The count is of changed fields, and capture records none for an insert or a
+    # delete. "0 changes" would say nothing happened, so no count is shown.
+    count_suffix =
+      if change_count > 0, do: " - #{change_count} #{change_word(change_count)}", else: ""
+
     cond do
       op == "" or table == "" ->
         "Changes unavailable"
 
       length(tables) > 1 ->
-        "#{op} #{table} + #{length(tables) - 1} tables - #{change_count} #{change_word(change_count)}"
+        "#{op} #{table} + #{length(tables) - 1} tables#{count_suffix}"
 
       true ->
-        "#{op} #{table} - #{change_count} #{change_word(change_count)}"
+        "#{op} #{table}#{count_suffix}"
     end
   end
 

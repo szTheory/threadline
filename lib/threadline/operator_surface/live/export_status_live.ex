@@ -181,15 +181,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <% [job] -> %>
                 <Components.job_detail job={job} base_path={@base_path} />
               <% [] -> %>
-                <UI.Page.page_header
-                  title="Export unavailable"
-                  breadcrumbs={[
-                    %{label: "Exports", href: "#{@base_path}/exports"},
-                    %{label: "Export details"}
-                  ]}
-                >
-                  <:lede>Choose another export from the list.</:lede>
-                </UI.Page.page_header>
+                <Components.job_unavailable base_path={@base_path} />
             <% end %>
           <% @threadline_exports_enabled -> %>
             <UI.Page.page_header title="Exports">

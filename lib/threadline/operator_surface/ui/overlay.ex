@@ -10,6 +10,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
     attr(:id, :string, required: true)
     attr(:show, :boolean, default: false)
     attr(:on_cancel, JS, default: %JS{})
+    attr(:static_preview, :boolean, default: false)
     attr(:class, :any, default: nil)
     attr(:rest, :global)
     slot(:inner_block, required: true)
@@ -18,10 +19,10 @@ if Code.ensure_loaded?(Phoenix.Component) do
       ~H"""
       <div
       id={@id}
-      phx-mounted={@show && show_modal(@id)}
-      phx-remove={JS.exec("data-tl-hide", to: "##{@id}")}
-      data-tl-hide={hide_modal(@id)}
-      data-tl-cancel={hide_modal(@on_cancel, @id)}
+      phx-mounted={@show && !@static_preview && show_modal(@id)}
+      phx-remove={unless @static_preview, do: JS.exec("data-tl-hide", to: "##{@id}")}
+      data-tl-hide={unless @static_preview, do: hide_modal(@id)}
+      data-tl-cancel={unless @static_preview, do: hide_modal(@on_cancel, @id)}
       class={[
         "tl-modal-container",
         if(!@show, do: "hidden"),
@@ -33,27 +34,38 @@ if Code.ensure_loaded?(Phoenix.Component) do
         id={"#{@id}-bg"}
         class="tl-modal-scrim"
         aria-hidden="true"
-        phx-click={JS.exec("data-tl-cancel", to: "##{@id}.tl-overlay-visible")}
+        phx-click={unless @static_preview, do: JS.exec("data-tl-cancel", to: "##{@id}.tl-overlay-visible")}
       />
-      <.focus_wrap
-        id={"#{@id}-focus"}
-        class="tl-modal-wrapper"
-        aria-labelledby={"#{@id}-title"}
-        aria-describedby={"#{@id}-description"}
-        role="dialog"
-        aria-modal="true"
-      >
+      <.modal_frame id={@id} static_preview={@static_preview}>
         <div
           id={"#{@id}-content"}
           class={["tl-modal", @class, if(@show, do: "tl-overlay-visible")]}
-          tabindex="-1"
-          phx-window-keydown={JS.exec("data-tl-cancel", to: "##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))")}
-          phx-key="escape"
+          tabindex={unless @static_preview, do: "-1"}
+          phx-window-keydown={unless @static_preview, do: JS.exec("data-tl-cancel", to: "##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))")}
+          phx-key={unless @static_preview, do: "escape"}
         >
           <%= render_slot(@inner_block) %>
         </div>
-      </.focus_wrap>
+      </.modal_frame>
       </div>
+      """
+    end
+
+    attr(:id, :string, required: true)
+    attr(:static_preview, :boolean, required: true)
+    slot(:inner_block, required: true)
+
+    defp modal_frame(assigns) do
+      ~H"""
+      <%= if @static_preview do %>
+        <div id={"#{@id}-focus"} class="tl-modal-wrapper" role="dialog" aria-labelledby={"#{@id}-title"} aria-describedby={"#{@id}-description"}>
+          {render_slot(@inner_block)}
+        </div>
+      <% else %>
+        <.focus_wrap id={"#{@id}-focus"} class="tl-modal-wrapper" aria-labelledby={"#{@id}-title"} aria-describedby={"#{@id}-description"} role="dialog" aria-modal="true">
+          {render_slot(@inner_block)}
+        </.focus_wrap>
+      <% end %>
       """
     end
 

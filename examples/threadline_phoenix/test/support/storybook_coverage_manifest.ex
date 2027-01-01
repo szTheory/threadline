@@ -3,8 +3,8 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   Everything the operator surface ships that has no story, one line each, and the
   Storybook folder of each screen.
 
-  `pending` names the phase that writes the story: 275 patterns and areas, 276
-  screens. A shared primitive is never pending. `exempt` says why none is
+  `pending` names the phase that writes the story: 276, for screens. A shared
+  primitive, pattern or area is never pending. `exempt` says why none is
   needed. `storybook_coverage_test.exs` fails when something is missing and not
   listed here, when a listed entry gains its story, when an entry names nothing
   that exists, and when a reason is blank.
@@ -48,32 +48,19 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
         UI.Overlay,
         :clipboard_toast_templates,
         "Writes hidden markup that the copy script clones into UI.Overlay.toast/1, which has a story."
-      )
+      ),
+      {{:variant, UI.Overlay, :toast, :kind, "warning"},
+       {:exempt, "The product raises no warning toast; its two toasts are clipboard feedback."}}
     ]
   end
 
   defp areas do
     [
-      pending(275, Live.CoverageLive.Components, :check_announcement),
-      pending(275, Live.CoverageLive.Components, :coverage_alert),
-      pending(275, Live.CoverageLive.Page, :body),
-      pending(275, Live.CoverageLive.Page, :invalid_schema),
-      pending(275, Live.EvidenceLive, :presentation),
-      pending(275, Live.ExportStatusLive.Components, :job_detail),
-      pending(275, Live.PolicyRedactionLive, :inspection),
-      pending(275, Live.RetentionHistoryLive.Components, :retention_page),
-      pending(275, Live.RetentionHistoryLive.Components, :retention_page,
-        cleanup_mode: :scheduled
+      exempt(
+        Live.ExportStatusLive.Components,
+        :history_loading,
+        "The jobs are read before the Exports page is drawn, so the mounted page never shows it."
       ),
-      pending(275, Live.RetentionHistoryLive.Components, :retention_page, cleanup_mode: :stopped),
-      pending(275, Live.RetentionHistoryLive.Components, :retention_page, cleanup_mode: :off),
-      pending(275, Live.RetentionHistoryLive.Components, :retention_preview),
-      pending(275, Live.RetentionHistoryLive.Components, :start_cleanup_page),
-      pending(275, Live.TimelineLive.Filters, :results_feedback),
-      pending(275, Live.TimelineLive.Filters, :timeline_command),
-      pending(275, Live.TimelineLive.Filters, :timeline_filter_drawer),
-      pending(275, Live.TimelineLive.SavedSearchModal, :saved_search_delete_modal),
-      pending(275, Live.TransactionLive, :field_comparison),
       exempt(Live.StressLive.Sections, :ledger_metrics, "Dev-only stress harness, not product."),
       exempt(Live.StressLive.Sections, :page_header, "Dev-only stress harness, not product."),
       exempt(Live.StressLive.Sections, :story_details, "Dev-only stress harness, not product."),
@@ -99,11 +86,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
       )
     ]
   end
-
-  defp pending(phase, module, name), do: {{:component, module, name}, {:pending, phase}}
-
-  defp pending(phase, module, name, [{attr, value}]),
-    do: {{:variant, module, name, attr, value}, {:pending, phase}}
 
   defp exempt(module, name, reason), do: {{:component, module, name}, {:exempt, reason}}
 

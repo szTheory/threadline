@@ -18,12 +18,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:filters_raw, :map, required: true)
     attr(:audited_tables, :list, required: true)
     attr(:match_count, :any, required: true)
+    attr(:static_preview, :boolean, default: false)
 
     def results_feedback(assigns) do
       ~H"""
       <.results_validation :if={@form_error} error={@form_error} />
 
-      <.results_error :if={@query_error} timeline_path={@timeline_path} filter_query={@filter_query} />
+      <.results_error :if={@query_error} timeline_path={@timeline_path} filter_query={@filter_query} static_preview={@static_preview} />
 
       <%= if @empty_changes and @unknown_table_attempted do %>
         <UI.Display.alert variant="info">
@@ -122,6 +123,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def timeline_command(assigns) do
       assigns =
         assigns
+        |> assign(:heading_id, heading_id(assigns))
         |> assign(
           :window,
           if is_nil(assigns.form_error) do
@@ -136,9 +138,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         )
 
       ~H"""
-      <section class="tl-toolbar tl-timeline-command" aria-labelledby="timeline-command-title">
+      <section class="tl-toolbar tl-timeline-command" aria-labelledby={@heading_id}>
         <header class="tl-timeline-command__heading">
-          <h1 id="timeline-command-title" class="tl-timeline-command__title">Timeline</h1>
+          <h1 id={@heading_id} class="tl-timeline-command__title">Timeline</h1>
           {render_slot(@lookup)}
         </header>
 
@@ -162,6 +164,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       </section>
       """
     end
+
+    # A preview with a prefix names its own heading, so one page can hold several.
+    defp heading_id(%{static_preview: true, preview_prefix: prefix}) when is_binary(prefix),
+      do: "#{prefix}-title"
+
+    defp heading_id(_assigns), do: "timeline-command-title"
 
     @doc false
     attr(:filters_raw, :map, required: true)
@@ -306,26 +314,37 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:background_export_ready, :boolean, required: true)
 
     attr(:saved_search_error, :any, default: nil)
+    attr(:static_preview, :boolean, default: false)
+    attr(:show, :boolean, default: false)
+    attr(:id_prefix, :string, default: "", doc: "Keeps ids apart when one page draws several")
 
     def timeline_filter_drawer(assigns) do
+      assigns =
+        assigns
+        |> assign(:drawer_id, prefixed(assigns.id_prefix, "timeline-filters-drawer"))
+        |> assign(:share_hint_id, prefixed(assigns.id_prefix, "timeline-share-hint"))
+        |> assign(:save_form_id, prefixed(assigns.id_prefix, "save-view-form"))
+
       ~H"""
       <UI.Overlay.drawer
-        id="timeline-filters-drawer"
+        id={@drawer_id}
         class="tl-timeline-drawer"
+        show={@show}
+        static_preview={@static_preview}
       >
         <div class="tl-timeline-drawer__header">
           <div class="tl-timeline-drawer__heading">
-            <h2 id="timeline-filters-drawer-title" class="tl-modal__title">
+            <h2 id={"#{@drawer_id}-title"} class="tl-modal__title">
               Search tools
             </h2>
-            <p id="timeline-filters-drawer-description" class="tl-modal__body">
+            <p id={"#{@drawer_id}-description"} class="tl-modal__body">
               Save, share, or export the applied Timeline search.
             </p>
           </div>
           <button
             type="button"
             class="tl-button tl-button--secondary"
-            phx-click={UI.Overlay.hide_drawer("timeline-filters-drawer")}
+            phx-click={unless @static_preview, do: UI.Overlay.hide_drawer(@drawer_id)}
             data-tl-initial-focus
           >
             Close
@@ -337,6 +356,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             coverage_enabled={@coverage_enabled}
             evidence_enabled={@evidence_enabled}
             base_path={@base_path}
+            static_preview={@static_preview}
           />
 
           <.export_actions
@@ -345,6 +365,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             filter_query={@filter_query}
             export_ready={@export_ready}
             background_export_ready={@background_export_ready}
+            static_preview={@static_preview}
           />
 
           <section class="tl-utility-group tl-utility-group--share" aria-label="Share search">
@@ -354,7 +375,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               class="tl-button tl-button--secondary"
               data-tl-copy={@search_url}
               disabled={not is_nil(@form_error)}
-              aria-describedby="timeline-share-hint"
+              aria-describedby={@share_hint_id}
               aria-label="Copy search URL"
             >
               <Threadline.OperatorSurface.Components.Icon.icon name={:copy} class="tl-button__icon" />
@@ -368,7 +389,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               aria-live="polite"
               aria-atomic="true"
             ></span>
-            <p id="timeline-share-hint" class="tl-toolbar__hint">
+            <p id={@share_hint_id} class="tl-toolbar__hint">
               <%= if @form_error do %>
                 Fix the Timeline filters before sharing this search.
               <% else %>
@@ -381,9 +402,31 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <%= @saved_search_error %>
           </UI.Display.alert>
 
-          <.saved_views_group actor_ref={@actor_ref} saved_views={@saved_views} />
+          <.saved_views_group
+            actor_ref={@actor_ref}
+            saved_views={@saved_views}
+            form_id={@save_form_id}
+            static_preview={@static_preview}
+          />
         </div>
       </UI.Overlay.drawer>
+      """
+    end
+
+    defp prefixed("", id), do: id
+    defp prefixed(prefix, id), do: prefix <> "-" <> id
+
+    # Stands in for a link in a preview, which has nowhere to go.
+    attr(:icon, :atom, required: true)
+    attr(:class, :string, required: true)
+    slot(:inner_block, required: true)
+
+    defp inert_link(assigns) do
+      ~H"""
+      <button type="button" class={@class}>
+        <Threadline.OperatorSurface.Components.Icon.icon name={@icon} class="tl-button__icon" />
+        {render_slot(@inner_block)}
+      </button>
       """
     end
 
@@ -522,6 +565,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:coverage_enabled, :boolean, required: true)
     attr(:evidence_enabled, :boolean, required: true)
     attr(:base_path, :string, required: true)
+    attr(:static_preview, :boolean, required: true)
 
     defp check_links(assigns) do
       ~H"""
@@ -531,16 +575,22 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         aria-label="Investigation checks"
       >
         <span class="tl-utility-group__label">Check</span>
+        <.inert_link :if={@static_preview and @coverage_enabled and @base_path} icon={:shield} class="tl-button tl-button--secondary">
+          Coverage
+        </.inert_link>
         <a
-          :if={@coverage_enabled and @base_path}
+          :if={!@static_preview and @coverage_enabled and @base_path}
           href={"#{@base_path}/coverage"}
           class="tl-button tl-button--secondary"
         >
           <Threadline.OperatorSurface.Components.Icon.icon name={:shield} class="tl-button__icon" />
           Coverage
         </a>
+        <.inert_link :if={@static_preview and @evidence_enabled and @base_path} icon={:evidence} class="tl-button tl-button--secondary">
+          Results
+        </.inert_link>
         <a
-          :if={@evidence_enabled and @base_path}
+          :if={!@static_preview and @evidence_enabled and @base_path}
           href={"#{@base_path}/evidence"}
           class="tl-button tl-button--secondary"
         >
@@ -556,12 +606,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:filter_query, :string, required: true)
     attr(:export_ready, :boolean, required: true)
     attr(:background_export_ready, :boolean, required: true)
+    attr(:static_preview, :boolean, required: true)
 
     defp export_actions(assigns) do
       ~H"""
       <section :if={@exports_enabled} class="tl-utility-group" aria-label="Export actions">
         <span class="tl-utility-group__label">Export</span>
+        <.inert_link :if={@static_preview} icon={:arrow_right} class="tl-button tl-button--compact tl-button--secondary">
+          Carry to Exports
+        </.inert_link>
         <.link
+          :if={!@static_preview}
           navigate={"#{@base_path}/exports?#{@filter_query}"}
           class="tl-button tl-button--compact tl-button--secondary"
         >
@@ -570,7 +625,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         </.link>
         <button
           :if={@background_export_ready}
-          phx-click="request_background_export"
+          phx-click={unless @static_preview, do: "request_background_export"}
           type="button"
           class="tl-button tl-button--primary"
           data-tl-mutating
@@ -578,8 +633,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <Threadline.OperatorSurface.Components.Icon.icon name={:archive} class="tl-button__icon" />
           Export changes
         </button>
+        <.inert_link :if={@static_preview and @export_ready} icon={:download} class="tl-button tl-button--compact tl-button--secondary">
+          CSV
+        </.inert_link>
         <.link
-          :if={@export_ready}
+          :if={!@static_preview and @export_ready}
           href={"#{@base_path}/exports/changes.csv?#{@filter_query}"}
           download
           class="tl-button tl-button--compact tl-button--secondary"
@@ -587,8 +645,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <Threadline.OperatorSurface.Components.Icon.icon name={:download} class="tl-button__icon" />
           CSV
         </.link>
+        <.inert_link :if={@static_preview and @export_ready} icon={:download} class="tl-button tl-button--compact tl-button--secondary">
+          JSON
+        </.inert_link>
         <.link
-          :if={@export_ready}
+          :if={!@static_preview and @export_ready}
           href={"#{@base_path}/exports/changes.json?#{@filter_query}"}
           download
           class="tl-button tl-button--compact tl-button--secondary"
@@ -596,8 +657,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <Threadline.OperatorSurface.Components.Icon.icon name={:download} class="tl-button__icon" />
           JSON
         </.link>
+        <.inert_link :if={@static_preview and @export_ready} icon={:download} class="tl-button tl-button--compact tl-button--secondary">
+          NDJSON
+        </.inert_link>
         <.link
-          :if={@export_ready}
+          :if={!@static_preview and @export_ready}
           href={"#{@base_path}/exports/changes.ndjson?#{@filter_query}"}
           download
           class="tl-button tl-button--compact tl-button--secondary"
@@ -611,6 +675,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:actor_ref, :any, default: nil)
     attr(:saved_views, :list, required: true)
+    attr(:form_id, :string, required: true)
+    attr(:static_preview, :boolean, required: true)
 
     defp saved_views_group(assigns) do
       ~H"""
@@ -620,7 +686,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         aria-label="Saved searches"
       >
         <span class="tl-utility-group__label">Saved searches</span>
-        <form id="save-view-form" phx-submit="save-view" class="tl-saved-view-form">
+        <form
+          id={@form_id}
+          method={if @static_preview, do: "dialog"}
+          phx-submit={unless @static_preview, do: "save-view"}
+          class="tl-saved-view-form"
+        >
           <input
             type="text"
             name="name"
@@ -629,7 +700,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             required
             class="tl-control"
           />
-          <button type="submit" class="tl-button tl-button--secondary" data-tl-mutating>
+          <button type={if @static_preview, do: "button", else: "submit"} class="tl-button tl-button--secondary" data-tl-mutating>
             <Threadline.OperatorSurface.Components.Icon.icon name={:archive} class="tl-button__icon" />
             Save search
           </button>
@@ -641,8 +712,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <ul :if={@saved_views != []} class="tl-toolbar__saved-list" aria-label="Saved searches">
           <li :for={view <- @saved_views} class="tl-toolbar__saved-item">
             <button
-              phx-click="apply-view"
-              phx-value-id={view.id}
+              phx-click={unless @static_preview, do: "apply-view"}
+              phx-value-id={unless @static_preview, do: view.id}
               type="button"
               class="tl-button tl-button--secondary tl-saved-search__apply"
               aria-label={"Apply saved search " <> view.name}
@@ -654,8 +725,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               </span>
             </button>
             <UI.Actions.icon_button
-              phx-click="delete-view"
-              phx-value-id={view.id}
+              phx-click={unless @static_preview, do: "delete-view"}
+              phx-value-id={unless @static_preview, do: view.id}
               class="tl-button--ghost tl-button--danger"
               aria-label={"Delete " <> view.name}
               data-tl-mutating

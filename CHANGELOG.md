@@ -137,6 +137,9 @@ coverage data. No public function signature, tuple shape or config key changed.
 
 - A failed coverage check reads Couldn't check instead of keeping the last
   Ready.
+- The transaction page no longer reports a capture fault for a deletion, or for
+  an update that changed no captured field. It says which of the two happened.
+  Actor history no longer adds "0 changes" to an insert or a deletion.
 - Timeline no longer says a table "is not audited" when only the `public` schema
   was checked. It says no audited table of that name is in `public`.
 - Every schema the Coverage selector offers now opens, including mixed-case,

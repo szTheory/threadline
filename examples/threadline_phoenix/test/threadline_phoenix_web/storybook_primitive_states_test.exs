@@ -13,8 +13,8 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
     * Drawer `static_preview` - a switch for preview harnesses, not a state an
       operator meets. The same holds for `static_preview` and `script` on the
       page shell and its header: previews stay inert, and `script` draws nothing.
-    * Toast without an `id` - Storybook gives every preview one. The clipboard
-      form of the toast is in `groups/clipboard_feedback`.
+    * Toast with an `id`, a title or the `info` and `warning` kinds - the product
+      raises only the two clipboard toasts, which have none of them.
     * Copy-script-off fallbacks of `ref`, `inline_copy`, `value` and `tabs` -
       that is a setting for the whole app, not a state of one preview.
     * `Script.js`, `Style.css` and `clipboard_toast_templates` - they draw no
@@ -34,7 +34,7 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
   @shell "components/page/shell"
   @storybook Path.expand("../../storybook", __DIR__)
   # Declared defaults no preview draws; the reason is in the moduledoc.
-  @defaults_not_shown [{UI.Page, :shell, :theme_mode}]
+  @defaults_not_shown [{UI.Page, :shell, :theme_mode}, {UI.Overlay, :toast, :kind}]
 
   describe "Components.Icon" do
     test "every icon name has a variation" do
@@ -623,13 +623,21 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
   end
 
   describe "UI.Overlay.toast" do
-    test "is shown with and without a title" do
+    test "is shown as the product raises it: after a copy, with no title or Close button" do
       path = "components/overlays/toast"
-      {titled, untitled} = Enum.split_with(variations(path), & &1.attributes[:title])
+      script = File.read!("../../lib/threadline/operator_surface/interactions.js")
 
-      assert titled != []
-      assert untitled != [], "none without a title"
-      for variation <- untitled, do: refute(markup(path, variation) =~ "tl-toast__title")
+      assert Enum.map(variations(path), & &1.attributes.kind) == ["success", "error"]
+
+      for %{slots: [message]} = variation <- variations(path) do
+        assert script =~ ~s("#{message}")
+
+        # The story's template is what takes Storybook's id away.
+        html = templated_page(path, variation)
+        assert html =~ "tl-copy-toast"
+        refute html =~ "tl-toast__title"
+        refute html =~ "tl-toast__close"
+      end
     end
   end
 
@@ -863,6 +871,18 @@ defmodule ThreadlinePhoenixWeb.StorybookPrimitiveStatesTest do
   # attributes.
   defp page(path, variation),
     do: String.replace(markup(path, variation), ~r/<style\b.*?<\/style>/s, "")
+
+  # What a variation draws inside its story's template, as the story page shows it.
+  defp templated_page(path, variation) do
+    html =
+      ThreadlinePhoenixWeb.Storybook
+      |> RenderingContext.build(story(path), variation, %{})
+      |> ComponentRenderer.render()
+      |> Phoenix.HTML.Safe.to_iodata()
+      |> IO.iodata_to_binary()
+
+    String.replace(html, ~r/<style\b.*?<\/style>/s, "")
+  end
 
   # What a variation draws, by Storybook's renderer, without the preview frame.
   defp markup(path, variation) do

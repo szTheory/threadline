@@ -36,8 +36,8 @@ v1.58 makes every operator screen job work end to end and say only what is true,
 
 - [x] **Phase 271: Coverage Verdicts Are True** - Coverage never reports Ready or Covered when it is not, on the page, in the header and in the Mix task.
 - [x] **Phase 272: Coverage Gaps Lead to Their Fix** - Each table that needs attention states its cause and fix, and the operator can check again.
-- [ ] **Phase 273: Consistent Rules and a Test for Missing Stories** - Resolve the leftover sweep and make missing or broken stories fail automatically.
-- [ ] **Phase 274: Primitive Stories** - Every shared primitive shows each variant, size and state it supports.
+- [x] **Phase 273: Consistent Rules and a Test for Missing Stories** - Resolve the leftover sweep and make missing or broken stories fail automatically.
+- [x] **Phase 274: Primitive Stories** - Every shared primitive shows each variant, size and state it supports.
 - [ ] **Phase 275: Pattern and Area Stories** - Every reused pattern and area shows the cases that can happen to it.
 - [ ] **Phase 276: Screen Stories** - Every operator screen has a story for each situation that changes the operator's conclusion or next step.
 - [ ] **Phase 277: Operator Job Walkthroughs** - Every operator screen job has a flow from entry through decision to outcome.
@@ -125,8 +125,14 @@ Plans:
   1. Each reused pattern and area shows its normal, empty, loading, error and long-content cases wherever those can happen.
   2. A case that cannot happen is left out with its reason stated, not staged as an invented state.
   3. The pending gap list contains no pattern or area, and every added story renders the shared production components and passes the both-themes and 390px check.
-**Plans**: TBD
+**Plans**: 4/4 plans executed
 **UI hint**: yes
+
+Plans:
+- [x] 275-01-PLAN.md — case table test, then Coverage, Redaction and Results areas
+- [x] 275-02-PLAN.md — Audit cleanup, Start a cleanup and export areas
+- [x] 275-03-PLAN.md — Timeline areas, including Search tools and the delete saved search dialog
+- [x] 275-04-PLAN.md — investigation areas and patterns, completeness check and phase gate
 
 ### Phase 276: Screen Stories
 **Goal**: A maintainer can review every operator screen in each situation an operator can meet
@@ -159,7 +165,7 @@ Plans:
 | 271. Coverage Verdicts Are True | 4/4 | Complete    | 2026-12-29 |
 | 272. Coverage Gaps Lead to Their Fix | 3/3 | Complete    | 2026-12-31 |
 | 273. Consistent Rules and a Test for Missing Stories | 9/9 | Complete    | 2026-12-31 |
-| 274. Primitive Stories | 3/3 | In Progress | - |
-| 275. Pattern and Area Stories | 0/TBD | Not started | - |
+| 274. Primitive Stories | 3/3 | Complete    | 2027-01-01 |
+| 275. Pattern and Area Stories | 4/4 | In Progress | - |
 | 276. Screen Stories | 0/TBD | Not started | - |
 | 277. Operator Job Walkthroughs | 0/TBD | Not started | - |

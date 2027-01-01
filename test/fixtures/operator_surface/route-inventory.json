@@ -220,14 +220,14 @@
       "label": "filters patch={@timeline_path} inert={@static_preview} class=\"tl-button tl-butto"
     },
     {
-      "id": "control.filters.e7af6c69f9",
-      "kind": "control",
-      "label": "filters phx-click={unless @static_preview, do: DisclosureEvents.ask(\"#{@form_id}"
-    },
-    {
       "id": "control.filters.ca61ed9351",
       "kind": "control",
       "label": "filters phx-click={unless @static_preview, do: JS.push_focus() |> UI.Overlay.sho"
+    },
+    {
+      "id": "control.filters.e7af6c69f9",
+      "kind": "control",
+      "label": "filters phx-click={unless @static_preview, do: DisclosureEvents.ask(\"#{@form_id}"
     },
     {
       "id": "control.filters.f62b8e9b7a",
@@ -267,27 +267,27 @@
     {
       "id": "control.filters.phx-click.91ff08e109",
       "kind": "control",
-      "label": "filters phx-click=\"request_background_export\""
+      "label": "filters phx-click={unless @static_preview, do: \"request_background_export\"}"
     },
     {
       "id": "control.filters.phx-click.ae1b023ada",
       "kind": "control",
-      "label": "filters phx-click={UI.Overlay.hide_drawer(\"timeline-filters-drawer\")}"
+      "label": "filters phx-click={unless @static_preview, do: UI.Overlay.hide_drawer(@drawer_id"
     },
     {
       "id": "control.filters.phx-click.d71e2a4880",
       "kind": "control",
-      "label": "filters phx-click=\"delete-view\""
+      "label": "filters phx-click={unless @static_preview, do: \"delete-view\"}"
     },
     {
       "id": "control.filters.phx-click.eacdef6b2e",
       "kind": "control",
-      "label": "filters phx-click=\"apply-view\""
+      "label": "filters phx-click={unless @static_preview, do: \"apply-view\"}"
     },
     {
       "id": "control.filters.phx-submit.8f477d0ad2",
       "kind": "control",
-      "label": "filters phx-submit=\"save-view\""
+      "label": "filters phx-submit={unless @static_preview, do: \"save-view\"}"
     },
     {
       "id": "control.form.16f02bfec7",
@@ -352,17 +352,17 @@
     {
       "id": "control.overlay.239.27ed11aa535b",
       "kind": "control",
-      "label": "overlay phx-click={JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible\")}"
+      "label": "overlay phx-click={unless @static_preview, do: JS.exec(\"data-tl-cancel\", to: \"##"
     },
     {
       "id": "control.overlay.239.4fb0fe26cebd",
       "kind": "control",
-      "label": "overlay phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}\")}"
+      "label": "overlay phx-remove={unless @static_preview, do: JS.exec(\"data-tl-hide\", to: \"##{"
     },
     {
       "id": "control.overlay.239.e681d54e77e5",
       "kind": "control",
-      "label": "overlay phx-window-keydown={JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))\")}"
+      "label": "overlay phx-window-keydown={unless @static_preview, do: JS.exec(\"data-tl-cancel\""
     },
     {
       "id": "control.overlay.239.f53dec5b4136",
@@ -442,7 +442,7 @@
     {
       "id": "control.overlay.phx-mounted.e9e1466ec6",
       "kind": "control",
-      "label": "overlay phx-mounted={@show && show_modal(@id)}"
+      "label": "overlay phx-mounted={@show && !@static_preview && show_modal(@id)}"
     },
     {
       "id": "control.page.3524a1b3fa",
@@ -495,11 +495,6 @@
       "label": "retention-history phx-disable-with=\"Generating preview…\""
     },
     {
-      "id": "control.policy-redaction-live.b7451f244f",
-      "kind": "control",
-      "label": "policy-redaction-live phx-click={unless @static_preview, do: DisclosureEvents.as"
-    },
-    {
       "id": "control.policy-redaction-live.64050721f5",
       "kind": "control",
       "label": "policy-redaction-live navigate={timeline_table_path(@base_path, row.table_name, "
@@ -508,6 +503,11 @@
       "id": "control.policy-redaction-live.6c73729061",
       "kind": "control",
       "label": "policy-redaction-live phx-change={if @choosable? and not @static_preview, do: \"s"
+    },
+    {
+      "id": "control.policy-redaction-live.b7451f244f",
+      "kind": "control",
+      "label": "policy-redaction-live phx-click={unless @static_preview, do: DisclosureEvents.as"
     },
     {
       "id": "control.policy-redaction-live.cdbc8bb285",
@@ -525,14 +525,14 @@
       "label": "policy-redaction navigate={policy_path(@base_path, \"public\")} inert={@static_preview} class=\"tl-button tl-button--secondary\">"
     },
     {
-      "id": "control.record-lookup.7abad44d53",
-      "kind": "control",
-      "label": "record-lookup phx-click={if @held?, do: DisclosureEvents.ask(\"#{@id}-panel\")}"
-    },
-    {
       "id": "control.record-lookup.77ce60bf94",
       "kind": "control",
       "label": "record-lookup phx-submit={if !@editable_preview, do: \"open-row-history\"}"
+    },
+    {
+      "id": "control.record-lookup.7abad44d53",
+      "kind": "control",
+      "label": "record-lookup phx-click={if @held?, do: DisclosureEvents.ask(\"#{@id}-panel\")}"
     },
     {
       "id": "control.retention-history-live.4adf44b0d2",
@@ -607,12 +607,12 @@
     {
       "id": "control.saved-search-modal.00f9f9196c",
       "kind": "control",
-      "label": "saved-search-modal phx-click=\"confirm-delete-view\""
+      "label": "saved-search-modal phx-click={unless @static_preview, do: \"confirm-delete-view\"} data-tl-mu"
     },
     {
       "id": "control.saved-search-modal.6a96a90b4b",
       "kind": "control",
-      "label": "saved-search-modal phx-click=\"close-delete-view\""
+      "label": "saved-search-modal phx-click={unless @static_preview, do: \"close-delete-view\"}>"
     },
     {
       "id": "control.sections.239.0167427e6e86",
@@ -1425,11 +1425,6 @@
       "label": "the story directory yields stories"
     },
     {
-      "id": "state.operator-storybook.12c6b66a43",
-      "kind": "state",
-      "label": "distinct toast notifications stack and dismiss independently"
-    },
-    {
       "id": "state.operator-storybook.1bfcbd9d10",
       "kind": "state",
       "label": "test(`Phase261 catalog ${story.routeKey}`"
@@ -2208,6 +2203,11 @@
       "id": "state.probe.fa21db90b340",
       "kind": "state",
       "label": "requires authentication before rendering the stress lab"
+    },
+    {
+      "id": "state.probe.storybook-overlays-in-place",
+      "kind": "state",
+      "label": "Storybook overlays draw in place without taking focus or page scroll"
     }
   ],
   "routes": [

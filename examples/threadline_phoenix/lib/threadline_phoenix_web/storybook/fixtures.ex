@@ -12,6 +12,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   @long_table "customer_satisfaction_survey_response_attachment_archive_2019"
   @long_off_table "outbound_carrier_return_label_delivery_attempt_history"
   @unsafe_table "legacy-helpdesk import"
+  @long_schema "replydock_support_archive_carrier_return_label_delivery_history"
+  @redaction_long_table "customer_satisfaction_survey_response_attachment_archive_2019"
 
   @theme_modes ~w(dark light system)
 
@@ -127,6 +129,68 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
+  @doc """
+  One stored row change for each field comparison state, with the columns
+  `audit_changes` holds. The story reads each through `Threadline.ChangeDiff`,
+  as the transaction page does.
+  """
+  def field_comparison_changes do
+    %{changes: [reply, ticket]} = acme_4521_transaction()
+    [status] = ticket.fields
+
+    %{
+      insert:
+        stored_change("insert", reply.table, Map.new(reply.fields, &{&1.name, &1.after_value})),
+      update: stored_update(ticket.table, status.name, status.before_value, status.after_value),
+      # A table captured without earlier values stores no `changed_from`.
+      not_stored: %{
+        stored_update(ticket.table, status.name, status.before_value, status.after_value)
+        | changed_from: nil
+      },
+      redacted: stored_update(reply.table, "internal_note_body", "[REDACTED]", "[REDACTED]"),
+      null_value: stored_update(ticket.table, "assigned_to", "maya.chen@replydock.example", nil),
+      omitted: %{stored_update(ticket.table, "priority", "normal", "high") | changed_from: %{}},
+      absent: %{stored_update(ticket.table, "priority", "normal", "high") | data_after: %{}},
+      json:
+        stored_update(
+          ticket.table,
+          "delivery_details",
+          %{"carrier" => "PX", "status" => "label_created"},
+          %{
+            "carrier" => "PX",
+            "status" => "in_transit",
+            "reference" => "return-label-4521-東京-warehouse-04"
+          }
+        ),
+      long_text:
+        stored_update(
+          reply.table,
+          "customer_support_message_body",
+          "Your return label is on its way.",
+          sample("long_string")
+        )
+    }
+  end
+
+  defp stored_update(table, column, before, after_value) do
+    %{
+      stored_change("update", table, %{column => after_value})
+      | changed_fields: [column],
+        changed_from: %{column => before}
+    }
+  end
+
+  defp stored_change(op, table, data_after) do
+    %Threadline.Capture.AuditChange{
+      table_schema: "public",
+      table_name: table,
+      table_pk: %{"id" => 4521},
+      op: op,
+      data_after: data_after,
+      captured_at: ~U[2026-05-26 14:30:00.000000Z]
+    }
+  end
+
   @doc false
   def support_shift_timeline_changes do
     scenarios = [
@@ -183,6 +247,74 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
          }
        }
      }}
+  end
+
+  @doc """
+  The filters Timeline opens with: it sends an address with none to one with a
+  window of the last 24 hours before it draws anything.
+  """
+  def default_timeline_filters do
+    %{"from" => "2026-05-26T12:00", "to" => "2026-05-27T12:00"}
+  end
+
+  @doc "The applied filters that find the support agent's reply on ticket #4521."
+  def acme_4521_reply_filters do
+    case_fixture = acme_4521_transaction()
+
+    %{
+      "from" => "2026-05-26T14:00",
+      "to" => "2026-05-26T15:00",
+      "table" => "ticket_replies",
+      "correlation_id" => case_fixture.correlation,
+      "actor_kind" => "user",
+      "actor_id" => case_fixture.actor
+    }
+  end
+
+  @doc "Filters holding the long table, actor and request IDs of the imported reply."
+  def long_timeline_filters do
+    {_row, change} = imported_support_timeline_change()
+
+    %{
+      "table" => change.table_name,
+      "actor_kind" => Atom.to_string(change.transaction.actor_ref.type),
+      "actor_id" => change.transaction.actor_ref.id,
+      "correlation_id" => change.transaction.action.correlation_id
+    }
+  end
+
+  @doc "The support agent's saved Timeline searches."
+  def saved_searches do
+    [
+      %{id: "ticket-4521-reply", name: "Ticket #4521 reply", filters: acme_4521_reply_filters()},
+      %{
+        id: "staged-attachment-cleanup",
+        name: "Staged attachment cleanup",
+        filters: %{
+          "table" => "ticket_attachments",
+          "actor_kind" => "job",
+          "actor_id" => "staged-attachment-retention"
+        }
+      }
+    ]
+  end
+
+  @doc "A saved search whose name and filters are too long for a phone line."
+  def long_saved_search do
+    %{
+      id: "translation-import-review",
+      name: "enterprise-support-translation-import-review-apac-customer-support-ticket-replies",
+      filters: long_timeline_filters()
+    }
+  end
+
+  @doc "A record lookup whose table name and record ID are too long for a phone line."
+  def long_record_lookup do
+    %{
+      table: "customer_support_ticket_reply_translations",
+      record_id: "survey-response-attachment-4521-fr-CA-c786935f20e84a2d8cf5bd62be498113",
+      error: nil
+    }
   end
 
   def seeded_acme_4521_close_transaction do
@@ -496,6 +628,23 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     )
   end
 
+  # A later check of the schema with no tables could not run.
+  def coverage_screen(:no_tables_then_failed),
+    do: failed_later(coverage_screen(:no_tables), :no_tables_then_failed)
+
+  # A schema name as long as PostgreSQL allows.
+  def coverage_screen(:long_schema) do
+    snapshot = coverage_snapshot(covered(~w(tickets ticket_replies)), schema: @long_schema)
+
+    scene(:long_schema, snapshot,
+      schema: @long_schema,
+      available_schemas: ["public", @long_schema]
+    )
+  end
+
+  def coverage_screen(:long_schema_earlier_results),
+    do: failed_later(coverage_screen(:long_schema), :long_schema_earlier_results)
+
   def coverage_screen(:schema_not_found) do
     scene(:schema_not_found, Snapshot.empty(nil),
       schema: "support_2019",
@@ -514,6 +663,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     %{
       before: scene(:capture_off, coverage_after_reply_import(:switched_off)),
       after: scene(:capture_back_on, coverage_after_reply_import(:switched_on))
+    }
+  end
+
+  # The same schema after a check that could not run.
+  defp failed_later(%{snapshot: earlier, schema: schema} = checked, name) do
+    %{
+      checked
+      | scene: name,
+        snapshot: Snapshot.failed(earlier, schema, "The database connection closed.")
     }
   end
 
@@ -648,7 +806,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
   @doc false
   def redaction_inspection(scene)
-      when scene in [:drift, :partial, :no_policy, :unavailable, :invalid_schema] do
+      when scene in [:drift, :partial, :no_policy, :unavailable, :invalid_schema, :long_names] do
     configured_tables =
       case scene do
         :drift ->
@@ -659,6 +817,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
             "delivery_attempts" => redaction_fixture_policy("delivery_attempts"),
             "delivery_stops" => redaction_fixture_policy("delivery_stops")
           }
+
+        :long_names ->
+          %{@redaction_long_table => redaction_fixture_policy(@redaction_long_table)}
 
         _ ->
           %{}
@@ -679,6 +840,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
               function_language: "sql",
               function_source: "private function source sentinel"
             }
+          ]
+
+        :long_names ->
+          [
+            redaction_fixture_deployed_row(
+              @redaction_long_table,
+              configured_tables[@redaction_long_table]
+            )
           ]
 
         _ ->
@@ -709,6 +878,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       base_path: "/audit",
       coverage_enabled: true,
       evidence_enabled: true
+    }
+  end
+
+  defp redaction_fixture_policy(@redaction_long_table) do
+    %{
+      exclude: ["internal_escalation_notes_visible_only_to_support_supervisors"],
+      mask: ["respondent_personal_email_address_at_time_of_survey_submission"],
+      mask_placeholder: "[REDACTED]"
     }
   end
 
@@ -795,6 +972,20 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
+  @doc """
+  The `:ordinary` export after its file expired. The export writer gives a
+  finished export seven days by default.
+  """
+  def operations_exports_with_expired_file do
+    scene = operations_exports(:ordinary)
+    [%{jobs: [job]}] = scene.job_groups
+    expired = %{job | expires_at: DateTime.add(job.completed_at, 7, :day)}
+
+    title = Threadline.OperatorSurface.Presentation.export_readiness_title(expired)
+
+    %{scene | job_groups: [%{title: title, jobs: [expired]}]}
+  end
+
   defp operation_export(scene, status) do
     alias ThreadlinePhoenix.Demo.Manifest
     epoch = Manifest.epoch()
@@ -855,31 +1046,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
              :many,
              :long_text
            ] do
-    alias ThreadlinePhoenix.Demo.Manifest
-    epoch = Manifest.epoch()
-
-    # The demo schedule runs hourly on the hour; `epoch` is the newest scheduled run.
-    run = fn id, status, started_at, attrs ->
-      struct!(
-        Threadline.Governance.RetentionRun,
-        Map.merge(
-          %{
-            id: id,
-            status: status,
-            origin: "scheduled",
-            started_at: started_at,
-            completed_at: DateTime.add(started_at, attrs[:duration_ms] || 0, :millisecond),
-            cutoff_at: DateTime.add(started_at, -30, :day),
-            inserted_at: started_at,
-            updated_at: started_at
-          },
-          attrs
-        )
-      )
-    end
+    epoch = ThreadlinePhoenix.Demo.Manifest.epoch()
 
     ordinary =
-      run.(operation_id("retention_run/completed-small"), "completed", epoch, %{
+      retention_run(operation_id("retention_run/completed-small"), "completed", epoch, %{
         deleted_count: 14,
         duration_ms: 320
       })
@@ -907,18 +1077,18 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           # Newest first: the latest scheduled run failed after deleting some rows,
           # an administrator ran one by hand, and an earlier run found nothing to delete.
           [
-            run.(operation_id("static/retention/failed"), "failed", epoch, %{
+            retention_run(operation_id("static/retention/failed"), "failed", epoch, %{
               deleted_count: 4_200,
               duration_ms: 38_000,
               error_message: "prune_error"
             }),
-            run.(
+            retention_run(
               operation_id("retention_run/completed-hourly"),
               "completed",
               DateTime.add(epoch, -1, :hour),
               %{deleted_count: 312, duration_ms: 4_210}
             ),
-            run.(
+            retention_run(
               operation_id("retention_run/completed-large"),
               "completed",
               DateTime.add(epoch, -78, :minute),
@@ -929,7 +1099,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
                 actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"}
               }
             ),
-            run.(
+            retention_run(
               operation_id("retention_run/completed-empty"),
               "completed",
               DateTime.add(epoch, -2, :hour),
@@ -944,6 +1114,34 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           []
       end
 
+    retention_scene(scene, runs)
+  end
+
+  # The demo schedule runs hourly on the hour; `Manifest.epoch/0` is the newest
+  # scheduled run.
+  defp retention_run(id, status, started_at, attrs) do
+    struct!(
+      Threadline.Governance.RetentionRun,
+      Map.merge(
+        %{
+          id: id,
+          status: status,
+          origin: "scheduled",
+          started_at: started_at,
+          completed_at:
+            started_at && DateTime.add(started_at, attrs[:duration_ms] || 0, :millisecond),
+          cutoff_at: started_at && DateTime.add(started_at, -30, :day),
+          inserted_at: started_at,
+          updated_at: started_at
+        },
+        attrs
+      )
+    )
+  end
+
+  # An Audit cleanup scene for a history, newest run first.
+  defp retention_scene(scene, runs) do
+    epoch = ThreadlinePhoenix.Demo.Manifest.epoch()
     finished_runs = Enum.filter(runs, &(&1.status in ["completed", "failed"]))
     latest_completed = Enum.find(runs, &(&1.status == "completed"))
 
@@ -1144,6 +1342,127 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       rows: rows,
       more?: Keyword.get(opts, :more?, false)
     })
+  end
+
+  @doc """
+  A cleanup history whose newest run was started by hand and is still deleting.
+  """
+  def operations_retention_with_running_cleanup do
+    epoch = ThreadlinePhoenix.Demo.Manifest.epoch()
+
+    running =
+      retention_run(operation_id("retention_run/running"), "running", epoch, %{
+        deleted_count: 2_500,
+        duration_ms: nil,
+        completed_at: nil,
+        origin: "manual",
+        actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"}
+      })
+
+    retention_scene(:running, [running, completed_before(epoch)])
+  end
+
+  @doc """
+  A cleanup history whose newest run failed with `code`, as its writer records it:
+  `invalid_policy` and `disabled` are refused before they start, and `Abandoned`
+  is a run the app stopped during, closed by the next start. `operations_retention(:many)`
+  holds the fourth, `prune_error`.
+  """
+  def operations_retention_with_failure(code)
+      when code in ~w(invalid_policy disabled Abandoned) do
+    epoch = ThreadlinePhoenix.Demo.Manifest.epoch()
+    {scene, failed} = failed_run(code, epoch)
+
+    retention_scene(scene, [failed, completed_before(failed.inserted_at)])
+  end
+
+  @doc """
+  As many hourly cleanups as the history lists, so the page says it shows the
+  latest ones.
+  """
+  def operations_retention_at_the_limit do
+    epoch = ThreadlinePhoenix.Demo.Manifest.epoch()
+
+    runs =
+      for hour <- 0..39 do
+        retention_run(
+          operation_id("static/retention/limit/#{hour}"),
+          "completed",
+          DateTime.add(epoch, -hour, :hour),
+          %{deleted_count: rem(hour * 137 + 14, 900), duration_ms: 300 + rem(hour * 53, 700)}
+        )
+      end
+
+    retention_scene(:at_the_limit, runs)
+  end
+
+  @doc """
+  The Start a cleanup estimate when far more audit changes are eligible.
+  """
+  def operations_retention_with_large_estimate do
+    :ordinary
+    |> operations_retention()
+    |> put_in([:preview, :result, :deleted_changes], 12_480_315)
+  end
+
+  defp failed_run("invalid_policy", epoch),
+    do: {:invalid_policy, refused_run("invalid_policy", epoch, %{origin: "scheduled"})}
+
+  defp failed_run("disabled", epoch) do
+    by_hand = %{
+      origin: "manual",
+      actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"}
+    }
+
+    {:disabled, refused_run("disabled", epoch, by_hand)}
+  end
+
+  # The sweep closes a run a day or more after it stopped, and records no duration.
+  defp failed_run("Abandoned", epoch) do
+    run =
+      retention_run(
+        operation_id("static/retention/abandoned"),
+        "failed",
+        DateTime.add(epoch, -25, :hour),
+        %{
+          deleted_count: 1_500,
+          duration_ms: nil,
+          error_message: "Abandoned",
+          completed_at: epoch
+        }
+      )
+
+    {:abandoned, run}
+  end
+
+  # A queued run that never started: no start, no cutoff, nothing deleted.
+  defp refused_run(code, queued_at, attrs) do
+    retention_run(
+      operation_id("static/retention/#{code}"),
+      "failed",
+      nil,
+      Map.merge(
+        %{
+          error_message: code,
+          deleted_count: 0,
+          duration_ms: 0,
+          completed_at: queued_at,
+          inserted_at: queued_at,
+          updated_at: queued_at
+        },
+        attrs
+      )
+    )
+  end
+
+  # The scheduled cleanup an hour before `at`.
+  defp completed_before(at) do
+    retention_run(
+      operation_id("retention_run/completed-hourly"),
+      "completed",
+      DateTime.add(at, -1, :hour),
+      %{deleted_count: 312, duration_ms: 4_210}
+    )
   end
 
   defp operation_id(key) do

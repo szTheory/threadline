@@ -49,6 +49,10 @@ Wider platform fonts (Linux) still wrapped it, so below 360px the status now tak
 
 A saved result on Results is titled by its reference in the new 24px subtitle size instead of the 28px page title size, so a long identifier no longer competes with the page heading. This adds one token and changes one declaration.
 
+A table name on Redaction now wraps, so a 61-character name no longer makes the page scroll sideways on a phone. This adds one `overflow-wrap` declaration and changes no other.
+
+A record title now wraps, so a long table name in the row history title no longer makes that page scroll sideways on a phone. This adds one `overflow-wrap` declaration and changes no other.
+
 ## Updating
 
 Only an intentional change to the rendered CSS may update this file. Phase 239 changed decorative Home card kickers from accent styling to neutral tokens, as required by the approved UI contract. That historical responsive follow-up retained the 32px Home lead on mobile, wrapped long active-filter values in a compact rectangular treatment, and kept Timeline fact cards at two columns on tablet before restoring three columns on wide desktop. The current Phase251 heading change supersedes that historical 32px exception. Phase 240 keeps row-history and investigation evidence immediate and puts clipboard status in normal flow so success and recovery messages do not cover values or controls.

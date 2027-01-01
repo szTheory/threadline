@@ -525,6 +525,7 @@ let phase260FocusedStories = [
       { id: "with_actions", componentId: "detail-header-story-single-with-actions", role: "generic", name: "", text: "Transaction Open timeline", state: "detail title with a Timeline link", fixture: "transaction page copy", modifierClass: "tl-detail-header", elementTag: "HEADER" },
       { id: "long_reference", componentId: "detail-header-story-single-long-reference", role: "generic", name: "", textIncludes: ["Transaction", "Request or job ID"], state: "copy a long request or job ID", fixture: "ReplyDock correlation", modifierClass: "tl-detail-header", elementTag: "HEADER", copyLabel: "Copy request or job ID", inlineReferenceValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8" },
       { id: "metadata_only", componentId: "detail-header-story-single-metadata-only", role: "generic", name: "", textIncludes: ["Actor", "maya.chen@replydock.example", "Action", "Recorded", "Jun 27, 1:12 AM UTC"], state: "record details without a title", fixture: "ReplyDock transaction", modifierClass: "tl-detail-header", elementTag: "HEADER" },
+      { id: "long_title", componentId: "detail-header-story-single-long-title", role: "generic", name: "", textIncludes: ["customer_support_ticket_reply_translations / survey-respons", "Table", "Row id"], state: "a long table name in a row history title", fixture: "ReplyDock record lookup", modifierClass: "tl-detail-header", elementTag: "HEADER", copyLabel: "Copy row id", inlineReferenceValue: "survey-response-attachment-4521-fr-CA-c786935f20e84a2d8cf5bd62be498113" },
     ],
   },
   {
@@ -758,6 +759,9 @@ let phase260FocusedStories = [
       { id: "not_ready", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "table not covered", fixture: "deterministic inspected schema", modifierClass: "tl-coverage-verdict--not-ready", elementTag: "SECTION", textIncludes: ["Not ready", "Coverage for public", "Apply each fix outside Threadline, then select Check again."], coverageHeading: "Coverage for public", coverageCounts: [{ label: "Covered", value: "1" }, { label: "Needs a fix", value: "0" }, { label: "Not covered", value: "1" }, { label: "Expected gaps", value: "0" }] },
       { id: "needs_fix", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "disabled capture trigger", fixture: "Fixtures.operations_coverage_disabled_trigger/2", modifierClass: "tl-coverage-verdict--not-ready", elementTag: "SECTION", textIncludes: ["Not ready", "Coverage for public", "Apply each fix outside Threadline, then select Check again."], coverageHeading: "Coverage for public", coverageCounts: [{ label: "Covered", value: "1" }, { label: "Needs a fix", value: "1" }, { label: "Not covered", value: "0" }, { label: "Expected gaps", value: "0" }] },
       { id: "empty", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "inspected empty schema", fixture: "deterministic inspected schema", modifierClass: "tl-coverage-verdict--empty", elementTag: "SECTION", textIncludes: ["No tables found", "Schema support_archive has no tables to check. Choose another schema."] },
+      { id: "warnings", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "ready with a warning", fixture: "Fixtures.coverage_screen(:with_warning)", modifierClass: "tl-coverage-verdict--tracked-ready", elementTag: "SECTION", textIncludes: ["Ready", "Coverage for public", "1 table has a warning. It does not block Ready."], coverageHeading: "Coverage for public", coverageCounts: [{ label: "Covered", value: "6" }, { label: "Needs a fix", value: "0" }, { label: "Not covered", value: "0" }, { label: "Expected gaps", value: "1" }] },
+      { id: "earlier_results", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "failed check with the earlier result", fixture: "Fixtures.coverage_screen(:earlier_results)", modifierClass: "tl-coverage-verdict--unchecked", elementTag: "SECTION", textIncludes: ["Couldn't check", "Coverage for public"], coverageHeading: "Coverage for public", coverageCounts: [{ label: "Covered", value: "5" }, { label: "Needs a fix", value: "0" }, { label: "Not covered", value: "1" }, { label: "Expected gaps", value: "1" }] },
+      { id: "long_schema", componentSelector: ".tl-coverage-verdict", role: "region", name: "Selected schema readiness", state: "long schema name", fixture: "Fixtures.coverage_screen(:long_schema)", modifierClass: "tl-coverage-verdict--ready", elementTag: "SECTION", textIncludes: ["Ready", "Coverage for replydock_support_archive_carrier_return_label_delivery_history"], coverageHeading: "Coverage for replydock_support_archive_carrier_return_label_delivery_history", coverageCounts: [{ label: "Covered", value: "2" }, { label: "Needs a fix", value: "0" }, { label: "Not covered", value: "0" }, { label: "Expected gaps", value: "0" }] },
     ],
   },
   {
@@ -799,16 +803,12 @@ let phase260FocusedStories = [
     productionSourcePath: "lib/threadline/operator_surface/ui/overlay.ex",
     productionFunction: "Threadline.OperatorSurface.UI.Overlay.toast/1",
     purpose: "Toast component variations",
-    fixture: "Fixtures.sample(\"stale\") and Fixtures.sample(\"long_string\")",
-    fixtureDetails: "the exact stale timestamp, warning text, and complete long audit summary",
-    limitation: "The Close control dismisses only the local preview; it does not establish a host notification or lifecycle.",
+    fixture: "the two sentences the copy script writes",
+    fixtureDetails: "the clipboard success and failure toasts, as the product raises them",
+    limitation: "The previews are pinned open; on a mounted page each toast closes on its own after a copy.",
     variations: [
-      { id: "info", componentId: "toast-story-single-info", role: "status", name: "", state: "informational toast", fixture: "fixed action-ready copy", modifierClass: "tl-toast--info", elementTag: "DIV", textIncludes: ["Audit transaction ready", "Open the transaction to review its row changes."] },
-      { id: "success", componentId: "toast-story-single-success", role: "status", name: "", state: "success toast", fixture: "completed export", modifierClass: "tl-toast--success", elementTag: "DIV", textIncludes: ["Export ready", "Download the file from Exports."] },
-      { id: "warning", componentId: "toast-story-single-warning", role: "alert", name: "", state: "stale Timeline warning", fixture: "Fixtures.sample(\"stale\").as_of", modifierClass: "tl-toast--warning", elementTag: "DIV", textIncludes: ["Timeline couldn’t refresh", "Showing changes as of 2026-06-27 01:12:00Z."] },
-      { id: "error", componentId: "toast-story-single-error", role: "alert", name: "", state: "export error toast", fixture: "reopen source search guidance", modifierClass: "tl-toast--error", elementTag: "DIV", textIncludes: ["Export failed", "Reopen the source search and try the export again."] },
-      { id: "long_message", componentId: "toast-story-single-long-message", role: "status", name: "", state: "long audit summary toast", fixture: "Fixtures.sample(\"long_string\")", modifierClass: "tl-toast--info", elementTag: "DIV", textIncludes: ["Audit context", "The first return label expired", "replacement from the carrier."] },
-      { id: "no_title", componentId: "toast-story-single-no-title", role: "status", name: "", state: "toast with no title", fixture: "clipboard confirmation words", modifierClass: "tl-toast--success", elementTag: "DIV", textIncludes: ["Copied to clipboard"] },
+      { id: "success", componentSelector: ".tl-copy-toast", role: "status", name: "", state: "value copied", fixture: "clipboard confirmation words", modifierClass: "tl-toast--success", elementTag: "DIV", textIncludes: ["Copied to clipboard"] },
+      { id: "error", componentSelector: ".tl-copy-toast", role: "alert", name: "", state: "copy refused by the browser", fixture: "clipboard failure words", modifierClass: "tl-toast--error", elementTag: "DIV", textIncludes: ["Copy failed. Select the value and copy it manually."] },
     ],
   },
   {
@@ -2476,8 +2476,7 @@ async function inspectPhase260Viewport(
       expect(await component.getAttribute("class")).toContain(variation.modifierClass);
     }
     if (story.routeKey === "components/overlays/toast") {
-      const close = component.getByRole("button", { name: "Close", exact: true });
-      await expect(close, `${variation.id} keeps the production local close control`).toBeVisible();
+      await expect(component.getByRole("button"), `${variation.id} has no control, as a clipboard toast has none`).toHaveCount(0);
       await expect
         .poll(
           () =>
@@ -3043,7 +3042,8 @@ async function collectOrdinaryCoverageStoryEvidence(
   story: { category: string; path: string; marker: string },
   target: EvidenceTarget,
 ) {
-  const preview = page.locator(".threadline-ui[data-tl-theme]").filter({
+  // The warnings example is tracked-ready too, so look only in the tracked_ready one.
+  const preview = page.locator("#tracked-ready-component .threadline-ui[data-tl-theme]").filter({
     has: page.locator(".tl-coverage-verdict--tracked-ready"),
   });
   const storyContent = preview.locator(".tl-storybook-preview");
@@ -4603,9 +4603,6 @@ async function exercisePhase261CatalogRoute(
             await expect(exportJobs).toHaveCount(0);
             await expect(preview.getByRole("heading", { name: "No export jobs", exact: true })).toBeVisible();
             break;
-          case "sections/exports/loading":
-            await expect(preview.getByRole("status")).toContainText("Loading");
-            break;
           case "sections/exports/error":
             await expect(preview.getByRole("alert")).toContainText("Export history could not be loaded");
             break;
@@ -4861,6 +4858,50 @@ test("primitive folder names open their component directories", async ({ page, i
   await expect(sidebar.locator(`a[href="${tabsPath}"]`)).toHaveCount(0);
 });
 
+// An overlay drawn open where it stands must not behave as an open overlay: it
+// takes no focus, locks no scroll, and on a phone nothing of it is cut off.
+for (const story of ["sections/search_tools", "sections/delete_saved_search"]) {
+  test(`${story} draws its overlays in place without taking focus or page scroll`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(`/dev/storybook/${story}`);
+    await expect(page.locator("[data-phx-main].phx-connected")).toBeAttached();
+
+    const dialogs = page.locator('.tl-storybook-contained-dialog :is(.tl-drawer-wrapper, .tl-modal-wrapper)[role="dialog"]');
+    const sections = await page.locator("section.psb-user-flow__step").count();
+    await expect(dialogs).toHaveCount(sections);
+    // A mount command would have focused the dialog by now.
+    await page.waitForTimeout(500);
+
+    const found = await dialogs.evaluateAll((elements) => ({
+      nothingFocused: document.activeElement === document.body,
+      scrollLocked: document.body.classList.contains("overflow-hidden"),
+      dialogs: elements.map((dialog) => {
+        const panel = dialog.querySelector<HTMLElement>(":scope > :is(.tl-drawer, .tl-modal)")!;
+        const box = panel.getBoundingClientRect();
+        const preview = dialog.closest(".tl-storybook-contained-dialog")!.getBoundingClientRect();
+        return {
+          id: dialog.id,
+          drawn: box.width > 0 && box.height > 0,
+          modal: dialog.hasAttribute("aria-modal"),
+          events: dialog.querySelectorAll("[phx-click], [phx-submit], a[href^='/audit']").length,
+          outsidePreview: Math.max(preview.left - box.left, box.right - preview.right, preview.top - box.top, box.bottom - preview.bottom, 0),
+          cutHeight: panel.scrollHeight - panel.clientHeight,
+          cutWidth: panel.scrollWidth - panel.clientWidth,
+        };
+      }),
+    }));
+
+    expect(found.nothingFocused, "nothing takes focus on load").toBe(true);
+    expect(found.scrollLocked, "the page is not scroll locked").toBe(false);
+    for (const dialog of found.dialogs) {
+      expect(dialog, dialog.id).toMatchObject({ drawn: true, modal: false, events: 0 });
+      expect(dialog.outsidePreview, `${dialog.id} stays inside its preview`).toBeLessThanOrEqual(1);
+      expect(dialog.cutHeight, `${dialog.id} is whole from top to bottom`).toBeLessThanOrEqual(1);
+      expect(dialog.cutWidth, `${dialog.id} is whole from side to side`).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
 test("drawer preview keeps clipboard feedback compact at the bottom right", async ({ page }) => {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/dev/storybook/components/overlays/row_history_drawer#long-values");
@@ -4960,23 +5001,6 @@ test("transaction summary handles optional facts, long references, and unavailab
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("4817");
 });
 
-test("distinct toast notifications stack and dismiss independently", async ({ page }) => {
-  await page.goto("/dev/storybook/groups/toast_notifications#two-notifications");
-  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-  const first = page.locator("#story-toast-export");
-  const second = page.locator("#story-toast-refresh");
-  await expect(first.getByRole("status")).toContainText("Export ready");
-  await expect(second).toBeHidden();
-  await page.getByRole("button", { name: "Show Timeline warning" }).click();
-  await expect(second.getByRole("alert")).toContainText("Timeline couldn’t refresh");
-  const [firstBox, secondBox] = await Promise.all([first.boundingBox(), second.boundingBox()]);
-  expect(firstBox!.y + firstBox!.height).toBeLessThan(secondBox!.y);
-  expect(firstBox!.x + firstBox!.width).toBeCloseTo(secondBox!.x + secondBox!.width);
-  await first.getByRole("button", { name: "Close" }).click();
-  await expect(first).toBeHidden();
-  await expect(second).toBeVisible();
-});
-
 test("rapid clipboard copies replace the toast in place", async ({ page }) => {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/dev/storybook/groups/clipboard_feedback#copy-a-reference");
@@ -5051,12 +5075,6 @@ for (const story of phase260FocusedStories) {
         screenshots.push({ viewport: width, shellMode, path: screenshot });
         observations.push({ shellMode, ...observation });
       }
-    }
-
-    if (story.routeKey === "components/overlays/toast") {
-      const toast = page.locator("#toast-story-single-info");
-      await toast.getByRole("button", { name: "Close", exact: true }).click();
-      await expect(toast, "the production close control dismisses only its local preview toast").toBeHidden();
     }
 
     const receipt = {

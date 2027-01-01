@@ -510,7 +510,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            ~w(ordinary disabled long_content no_actions)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory,
            "components/page/detail_header.story.exs", :detail_header,
-           ~w(ordinary metadata with_actions long_reference metadata_only)a},
+           ~w(ordinary metadata with_actions long_reference metadata_only long_title)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory,
            "components/page/tabs.story.exs", :tabs, ~w(default alternate_selected long_labels)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.SegmentedControlStory,
@@ -1061,9 +1061,8 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/overlays/toast.story.exs",
       Threadline.OperatorSurface.UI.Overlay,
       :toast,
-      ~w(info success warning error long_message no_title)a,
-      "Overlay",
-      true
+      ~w(success error)a,
+      "Overlay"
     )
 
     assert_component_story_contract!(
@@ -1083,9 +1082,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              "entry(\"reconnect_banner\"), do: [name: \"Reconnect Banner\", index: 1]"
 
     toast = story_file!("components/overlays/toast.story.exs")
-    assert toast =~ "Fixtures.sample(\"stale\")"
-    assert toast =~ "Fixtures.sample(\"long_string\")"
-
     assert toast =~ ~s|theme_mode="storybook"|
     assert toast =~ ~s|kind: "success"|
 
@@ -1314,7 +1310,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert {:arity, 1} = :erlang.fun_info(renderer, :arity)
 
     [variation | boundaries] = apply(coverage_module, :variations, [])
-    assert Enum.map(boundaries, & &1.id) == [:ready, :not_ready, :needs_fix, :empty]
+
+    assert Enum.map(boundaries, & &1.id) ==
+             [:ready, :not_ready, :needs_fix, :empty, :warnings, :earlier_results, :long_schema]
+
     assert variation.id == :tracked_ready
     assert variation.description != ""
     assert is_nil(variation.note)
@@ -1637,8 +1636,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
              [
                Path.join(@storybook_root, "groups/app_shell.story.exs"),
                Path.join(@storybook_root, "groups/clipboard_feedback.story.exs"),
-               Path.join(@storybook_root, "groups/timeline_filters.story.exs"),
-               Path.join(@storybook_root, "groups/toast_notifications.story.exs")
+               Path.join(@storybook_root, "groups/timeline_filters.story.exs")
                | Enum.map(@focused_group_contracts, fn {_, _, _, path, _, _, _, _} ->
                    Path.join(@storybook_root, path)
                  end)
@@ -1731,7 +1729,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     end
   end
 
-  test "Phase261 Exports expose ordinary, empty, and loading as focused scene pages" do
+  test "Phase261 Exports expose ordinary, empty, and failed states as focused scene pages" do
     stories = [
       {
         "ordinary",
@@ -1746,13 +1744,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "Components.history_empty",
         ["production empty-state renderer", "does not read host data"],
         ["No export jobs", "Start an export from Timeline"]
-      },
-      {
-        "loading",
-        ThreadlinePhoenixWeb.Storybook.Sections.Exports.LoadingStory,
-        "Components.history_loading",
-        ["production loading renderer", "does not issue a live query"],
-        ["role=\"status\"", "Loading"]
       },
       {
         "error",
@@ -1792,7 +1783,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     operation_cases =
       Enum.map(ThreadlinePhoenixWeb.Storybook.Fixtures.operation_cases(), &Atom.to_string/1)
 
-    assert scenes == operation_cases -- ~w(zero partial)
+    assert scenes == operation_cases -- ~w(zero partial loading)
 
     assert story_file!("sections/export_job_history.story.exs") =~
              "Fixtures.operations_exports(:partial)"
@@ -2222,12 +2213,14 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       surface = Enum.find(inventory["surfaces"], &(&1["routeId"] == route_id))
       assert surface, "#{route_id} must keep its mounted route and proof owners"
 
+      # Exports has no "zero" scene, and no "loading" one: the jobs are read before
+      # the page is drawn, so the mounted page never shows its loading text.
       scene_names =
         ThreadlinePhoenixWeb.Storybook.Fixtures.operation_cases()
         |> Enum.map(&Atom.to_string/1)
-        |> Enum.reject(&(screen_folder == "exports" and &1 == "zero"))
+        |> Enum.reject(&(screen_folder == "exports" and &1 in ["zero", "loading"]))
 
-      assert length(scene_names) == if(screen_folder == "exports", do: 8, else: 9)
+      assert length(scene_names) == if(screen_folder == "exports", do: 7, else: 9)
 
       for scene <- scene_names do
         scene_key = String.replace(scene, "_", "-")
@@ -2867,7 +2860,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
   test "Audit changes section uses production rows for ordinary, composite key, and recovery states" do
     html = render_story(ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory)
-    assert length(Regex.scan(~r/data-testid="transaction-change-row"/, html)) == 7
+    assert length(Regex.scan(~r/data-testid="transaction-change-row"/, html)) == 8
     assert length(Regex.scan(~r/class="tl-meta tl-change__record"/, html)) == 4
 
     assert html =~
@@ -2885,7 +2878,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ ~r/>\s*2026-05-26T14:31:08\.680Z\s*<\/time>/
     assert html =~ "customer_support_ticket_reply_translations"
     assert html =~ "返送用ラベル"
-    assert html =~ "No row-level changes captured"
+    assert html =~ "Deletion recorded"
+    assert html =~ "No captured field changed"
+    refute html =~ "No row-level changes captured"
     assert html =~ "Transaction details unavailable"
 
     assert html =~
@@ -2939,8 +2934,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         default_window.attributes
       )
 
-    assert default_html =~ "Last 24 hours (default)"
-    refute default_html =~ "tl-filter-chip__remove"
+    assert default_html =~ "Time window"
+    assert default_html =~ ~r/>\s*24h\s*</
+    assert default_html =~ ~s|aria-label="Use the last 24 hours"|
+    assert length(Regex.scan(~r/class="tl-filter-chip__remove"/, default_html)) == 1
 
     invalid_actor_html =
       Phoenix.LiveViewTest.render_component(

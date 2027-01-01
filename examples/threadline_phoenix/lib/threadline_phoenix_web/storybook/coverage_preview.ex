@@ -29,19 +29,29 @@ defmodule ThreadlinePhoenixWeb.Storybook.CoveragePreview do
           descriptor={Unsupported.descriptor(:coverage_unavailable)}
         />
       <% else %>
-        <Page.body
-          schema_param={@scene.schema}
-          form_error={@scene.form_error}
-          public?
-          snapshot={@scene.snapshot}
-          available_schemas={@scene.available_schemas}
-          base_path={@scene.base_path}
-          open_fixes={@scene.open_fixes}
-          schema_select_id={"#{@id_prefix}-schema"}
-          static_preview
-        />
+        <.body scene={@scene} id_prefix={@id_prefix} />
       <% end %>
     </.operator_screen>
+    """
+  end
+
+  attr(:scene, :map, required: true)
+  attr(:id_prefix, :string, required: true)
+
+  @doc "The Coverage page below the app header for one scene, with inert controls."
+  def body(assigns) do
+    ~H"""
+    <Page.body
+      schema_param={@scene.schema}
+      form_error={@scene.form_error}
+      public?
+      snapshot={@scene.snapshot}
+      available_schemas={@scene.available_schemas}
+      base_path={@scene.base_path}
+      open_fixes={@scene.open_fixes}
+      schema_select_id={"#{@id_prefix}-schema"}
+      static_preview
+    />
     """
   end
 end
