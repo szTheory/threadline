@@ -19,7 +19,11 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   `tr.tl-table__row--uncovered` or `[data-testid="export-job"]`. `#4521` is a
   reference, not a number.
 
-  `new` lists the stories this phase adds. None may repeat an element `id`.
+  `new` lists the stories this phase adds, or draws more operator chrome on.
+  None may repeat an element `id`.
+
+  Every pattern and area, the stress harness aside, is named by exactly one row.
+  A row for a pattern built from shared primitives names those instead.
   """
   use ExUnit.Case, async: true
 
@@ -27,15 +31,20 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
 
   alias PhoenixStorybook.Rendering.{ComponentRenderer, RenderingContext}
   alias PhoenixStorybook.Stories.VariationGroup
+  alias Threadline.OperatorSurface.Components.SurfaceHeader
   alias Threadline.OperatorSurface.Live.CoverageLive
   alias Threadline.OperatorSurface.Live.EvidenceLive
   alias Threadline.OperatorSurface.Live.ExportStatusLive.Components, as: ExportComponents
   alias Threadline.OperatorSurface.Live.PolicyRedactionLive
   alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components, as: RetentionComponents
   alias Threadline.OperatorSurface.Live.RowHistoryView
+  alias Threadline.OperatorSurface.Live.StressLive
   alias Threadline.OperatorSurface.Live.TimelineLive.{Changes, Filters, RecordLookup}
   alias Threadline.OperatorSurface.Live.TimelineLive.SavedSearchModal
   alias Threadline.OperatorSurface.Live.TransactionLive
+  alias Threadline.OperatorSurface.UI
+  alias ThreadlinePhoenixWeb.StorybookCoverage
+  alias ThreadlinePhoenixWeb.StorybookCoverageManifest
 
   @cases [:normal, :empty, :loading, :error, :long]
   @levels ~w(components groups sections)
@@ -57,6 +66,17 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   # The long request or job ID, as the transaction summary cuts it.
   @cut_request "acme-enterprise...c-import-260491"
   @drawer "components/overlays/row_history_drawer"
+  @copy_script Path.expand(
+                 "../../../../lib/threadline/operator_surface/interactions.js",
+                 __DIR__
+               )
+  # What the copy script writes when a copy fails.
+  @copy_failed "Copy failed. Select the value and copy it manually."
+  @copy_request "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8"
+  # The same ID, as a short reference cuts it.
+  @cut_copy_request "req_4521_reply_...f24d063114c90f8"
+  @toast "components/overlays/toast"
+  @header "components/page/detail_header"
 
   @areas [
     %{
@@ -647,12 +667,100 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
         {"sections/field_comparison", "long_text",
          ["Show full customer_support_message_body after value"]}
       ]
+    },
+    %{
+      area: "App shell",
+      components: [{UI.Page, :shell}, {SurfaceHeader, :surface_header}],
+      new: ["groups/app_shell"],
+      normal: [
+        {"groups/app_shell", "full-access", ["public: Ready", "Investigate", "Audit cleanup"]},
+        {"groups/app_shell", "support-access", ["Read-only support access", "Timeline"]}
+      ],
+      empty: {:cannot, "The top bar always draws the Threadline mark and the Timeline link."},
+      loading:
+        {:cannot,
+         "The top bar is drawn with the page, from a check already read; it has no waiting form."},
+      error: {"groups/app_shell", "coverage-check-failed", ["public: Couldn't check"]},
+      long: {"groups/app_shell", "long-schema", ["#{@long_schema}: Ready"]}
+    },
+    %{
+      area: "Clipboard feedback",
+      components: [{UI.Display, :ref}, {UI.Display, :inline_copy}],
+      new: ["groups/clipboard_feedback"],
+      normal: [
+        {"groups/clipboard_feedback", "pinned", ["Copied to clipboard"]},
+        {"groups/clipboard_feedback", "copy-a-reference", ["Delivery reference", "Ticket ID"]}
+      ],
+      empty:
+        {:cannot, "Feedback is drawn only after a copy; before one there is nothing to show."},
+      loading:
+        {:cannot,
+         "The notification is drawn once the copy has answered, so it has no waiting form."},
+      error: {"groups/clipboard_feedback", "copy-failed", [@copy_failed, @copy_request]},
+      long:
+        {"groups/clipboard_feedback", "long-value", [@cut_copy_request, "Copied to clipboard"]}
+    },
+    %{
+      area: "Toast notifications",
+      components: [{UI.Overlay, :toast}],
+      new: [],
+      normal: [
+        {@toast, "success", ["Export ready", "Download the file from Exports."]},
+        {"groups/toast_notifications", "two-notifications",
+         ["Export ready", "Timeline couldn’t refresh"]}
+      ],
+      empty: {:cannot, "With no message, no toast is drawn."},
+      loading: {:cannot, "A toast reports something that has happened; it has no waiting form."},
+      error: {@toast, "error", ["Export failed"]},
+      long:
+        {@toast, "long_message",
+         ["The first return label expired", "replacement from the carrier."]},
+      counts: [{"groups/toast_notifications", "two-notifications", 2, "div.tl-toast"}]
+    },
+    %{
+      area: "Detail header",
+      components: [{UI.Page, :detail_header}],
+      new: [],
+      normal: [
+        {@header, "ordinary", ["Transaction"]},
+        {@header, "metadata", ["maya.chen@replydock.example", "Request or job ID"]}
+      ],
+      empty: {@header, "metadata_only", ["Actor", "Recorded"]},
+      loading: {:cannot, "The header is drawn with the page; it has no waiting form."},
+      error:
+        {:cannot,
+         "The header states what the page was asked for and has no error form; row history " <>
+           "and actor history report a failed read below it."},
+      long: [
+        {@header, "long_title", ["#{@long_record_table} / "]},
+        {@header, "long_reference", ["Request or job ID"]}
+      ]
     }
   ]
 
   describe "the case table" do
     test "has no problem" do
       assert problems(@areas) == []
+    end
+
+    test "has every pattern and area in exactly one row" do
+      shipped =
+        for %{module: module, name: name} <- StorybookCoverage.components(), do: {module, name}
+
+      assert component_problems(@areas, shipped) == []
+    end
+
+    test "leaves no pattern or area waiting for a story" do
+      waiting =
+        for {{:component, module, name}, {:pending, _phase}} <-
+              StorybookCoverageManifest.entries(),
+            do: {module, name}
+
+      assert waiting == []
+    end
+
+    test "gives the failed copy the words the copy script writes" do
+      assert File.read!(@copy_script) =~ ~s("#{@copy_failed}")
     end
 
     test "the succeeded check draws no alert" do
@@ -819,6 +927,27 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
     end
   end
 
+  describe "component_problems/2 reports" do
+    test "a pattern or area with no row or two, and a row naming what is not shipped" do
+      area = Threadline.OperatorSurface.Live.Made
+
+      shipped = [
+        {area, :page},
+        {area, :list},
+        {Threadline.OperatorSurface.UI.Made, :button},
+        {StressLive.Sections, :ui_matrix}
+      ]
+
+      rows = [%{components: [{area, :page}, {area, :gone}]}, %{components: [{area, :page}]}]
+
+      assert component_problems(rows, shipped) == [
+               {:no_row, {area, :list}},
+               {:two_rows, {area, :page}},
+               {:unknown_component, {area, :gone}}
+             ]
+    end
+  end
+
   test "a state runs from its section to the next one, nested sections included" do
     html = """
     <div><section id="a" class="psb-user-flow__step"><h2 class="psb-user-flow__step-title"><a>A</a></h2>
@@ -852,6 +981,24 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       count_problems(counts, stories) ++
       caption_problems(named, stories, counts) ++
       id_problems(new, stories)
+  end
+
+  # What is wrong with who the rows speak for. `shipped` is every component.
+  defp component_problems(rows, shipped) do
+    named = Enum.flat_map(rows, & &1.components)
+    times = Enum.frequencies(named)
+
+    areas =
+      for {module, _name} = component <- shipped,
+          not StorybookCoverage.primitive?(module),
+          module != StressLive.Sections,
+          do: component
+
+    Enum.sort(
+      for(component <- areas, not is_map_key(times, component), do: {:no_row, component}) ++
+        for(component <- areas, Map.get(times, component, 0) > 1, do: {:two_rows, component}) ++
+        for(component <- Enum.uniq(named) -- shipped, do: {:unknown_component, component})
+    )
   end
 
   defp entries(row, kind) do

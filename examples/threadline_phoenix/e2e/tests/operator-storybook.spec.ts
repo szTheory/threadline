@@ -525,6 +525,7 @@ let phase260FocusedStories = [
       { id: "with_actions", componentId: "detail-header-story-single-with-actions", role: "generic", name: "", text: "Transaction Open timeline", state: "detail title with a Timeline link", fixture: "transaction page copy", modifierClass: "tl-detail-header", elementTag: "HEADER" },
       { id: "long_reference", componentId: "detail-header-story-single-long-reference", role: "generic", name: "", textIncludes: ["Transaction", "Request or job ID"], state: "copy a long request or job ID", fixture: "ReplyDock correlation", modifierClass: "tl-detail-header", elementTag: "HEADER", copyLabel: "Copy request or job ID", inlineReferenceValue: "req_4521_reply_and_close_bfac351956d64c14bf24d063114c90f8" },
       { id: "metadata_only", componentId: "detail-header-story-single-metadata-only", role: "generic", name: "", textIncludes: ["Actor", "maya.chen@replydock.example", "Action", "Recorded", "Jun 27, 1:12 AM UTC"], state: "record details without a title", fixture: "ReplyDock transaction", modifierClass: "tl-detail-header", elementTag: "HEADER" },
+      { id: "long_title", componentId: "detail-header-story-single-long-title", role: "generic", name: "", textIncludes: ["customer_support_ticket_reply_translations / survey-respons", "Table", "Row id"], state: "a long table name in a row history title", fixture: "ReplyDock record lookup", modifierClass: "tl-detail-header", elementTag: "HEADER", copyLabel: "Copy row id", inlineReferenceValue: "survey-response-attachment-4521-fr-CA-c786935f20e84a2d8cf5bd62be498113" },
     ],
   },
   {

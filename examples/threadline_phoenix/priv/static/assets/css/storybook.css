@@ -116,6 +116,9 @@ html.psb.psb\:dark .psb-user-flow__steps a {
 
 .psb-user-flow__step {
   display: grid;
+  /* A no-wrap child, such as the top bar's coverage chip, truncates instead of
+     widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   padding-top: 1.5rem;
   border-top: 1px solid #C9D3E2;

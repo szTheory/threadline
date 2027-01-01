@@ -510,7 +510,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            ~w(ordinary disabled long_content no_actions)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory,
            "components/page/detail_header.story.exs", :detail_header,
-           ~w(ordinary metadata with_actions long_reference metadata_only)a},
+           ~w(ordinary metadata with_actions long_reference metadata_only long_title)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory,
            "components/page/tabs.story.exs", :tabs, ~w(default alternate_selected long_labels)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.SegmentedControlStory,

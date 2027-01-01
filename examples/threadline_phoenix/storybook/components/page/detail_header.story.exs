@@ -3,6 +3,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
   defoverridable doc: 0
 
   alias PhoenixStorybook.Rendering.MarkdownRenderer
+  alias Threadline.OperatorSurface.Presentation
   alias Threadline.OperatorSurface.UI
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
   alias ThreadlinePhoenixWeb.Storybook.Wrapper
@@ -22,6 +23,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
         The ReplyDock fixture supplies the transaction metadata. Click a request or job ID to copy
         its complete value. Expand a truncated ID to inspect it in place. The Timeline link
         points to a local preview anchor.
+
+        The long title is the one row history draws, a table name and a shortened record ID,
+        from `Fixtures.long_record_lookup()`.
         """)
     }
   end
@@ -43,6 +47,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
   def variations do
     transaction = Fixtures.acme_4521_transaction()
     long_correlation = Fixtures.replydock_correlation_refs().long
+    %{table: long_table, record_id: long_record_id} = Fixtures.long_record_lookup()
 
     [
       %Variation{
@@ -84,6 +89,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
           "<:metadata key=\"Actor\">#{transaction.actor}</:metadata>",
           "<:metadata key=\"Action\">#{transaction.audit_action}</:metadata>",
           "<:metadata key=\"Recorded\">Jun 27, 1:12 AM UTC</:metadata>"
+        ]
+      },
+      %Variation{
+        id: :long_title,
+        description: "A long table name in a row history title",
+        attributes: %{title: "#{long_table} / #{Presentation.short_id(long_record_id, 14)}"},
+        slots: [
+          "<:metadata key=\"Table\"><code>#{long_table}</code></:metadata>",
+          "<:metadata key=\"Row id\"><Threadline.OperatorSurface.UI.Display.ref value=\"#{long_record_id}\" copy_label=\"Copy row id\" inline /></:metadata>"
         ]
       }
     ]
