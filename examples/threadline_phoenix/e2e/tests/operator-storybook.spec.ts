@@ -4864,6 +4864,50 @@ test("primitive folder names open their component directories", async ({ page, i
   await expect(sidebar.locator(`a[href="${tabsPath}"]`)).toHaveCount(0);
 });
 
+// An overlay drawn open where it stands must not behave as an open overlay: it
+// takes no focus, locks no scroll, and on a phone nothing of it is cut off.
+for (const story of ["sections/search_tools"]) {
+  test(`${story} draws its overlays in place without taking focus or page scroll`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(`/dev/storybook/${story}`);
+    await expect(page.locator("[data-phx-main].phx-connected")).toBeAttached();
+
+    const dialogs = page.locator('.tl-storybook-contained-dialog :is(.tl-drawer-wrapper, .tl-modal-wrapper)[role="dialog"]');
+    const sections = await page.locator("section.psb-user-flow__step").count();
+    await expect(dialogs).toHaveCount(sections);
+    // A mount command would have focused the dialog by now.
+    await page.waitForTimeout(500);
+
+    const found = await dialogs.evaluateAll((elements) => ({
+      focused: document.activeElement === document.body,
+      scrollLocked: document.body.classList.contains("overflow-hidden"),
+      dialogs: elements.map((dialog) => {
+        const panel = dialog.querySelector<HTMLElement>(":scope > :is(.tl-drawer, .tl-modal)")!;
+        const box = panel.getBoundingClientRect();
+        const preview = dialog.closest(".tl-storybook-contained-dialog")!.getBoundingClientRect();
+        return {
+          id: dialog.id,
+          drawn: box.width > 0 && box.height > 0,
+          modal: dialog.hasAttribute("aria-modal"),
+          events: dialog.querySelectorAll("[phx-click], [phx-submit], a[href^='/audit']").length,
+          outsidePreview: Math.max(preview.left - box.left, box.right - preview.right, preview.top - box.top, box.bottom - preview.bottom, 0),
+          cutHeight: panel.scrollHeight - panel.clientHeight,
+          cutWidth: panel.scrollWidth - panel.clientWidth,
+        };
+      }),
+    }));
+
+    expect(found.focused, "nothing takes focus on load").toBe(true);
+    expect(found.scrollLocked, "the page is not scroll locked").toBe(false);
+    for (const dialog of found.dialogs) {
+      expect(dialog, dialog.id).toMatchObject({ drawn: true, modal: false, events: 0 });
+      expect(dialog.outsidePreview, `${dialog.id} stays inside its preview`).toBeLessThanOrEqual(1);
+      expect(dialog.cutHeight, `${dialog.id} is whole from top to bottom`).toBeLessThanOrEqual(1);
+      expect(dialog.cutWidth, `${dialog.id} is whole from side to side`).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
 test("drawer preview keeps clipboard feedback compact at the bottom right", async ({ page }) => {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/dev/storybook/components/overlays/row_history_drawer#long-values");

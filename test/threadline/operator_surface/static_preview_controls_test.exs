@@ -20,6 +20,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Live.RowHistoryView
     alias Threadline.OperatorSurface.Live.TimelineLive.{Changes, Filters, RecordLookup}
     alias Threadline.OperatorSurface.Live.TransactionLive
+    alias Threadline.Semantics.ActorRef
 
     @at ~U[2026-05-26 14:30:00Z]
     @controls "a[href], button, input:not([type=hidden]), select, textarea, summary"
@@ -178,6 +179,69 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         end
 
         assert {"Open transaction", false} in assert_same_controls(list)
+      end
+    end
+
+    describe "Search tools" do
+      test "keeps every control, with no event and no host link" do
+        for assigns <- [[], [form_error: "not applied", export_ready: false]] do
+          drawer = &search_tools(&1, assigns)
+          names = drawer |> assert_same_controls() |> Enum.map(&elem(&1, 0))
+
+          assert "Close" in names
+          assert "Apply saved search Ticket replies" in names
+          assert "Delete Ticket replies" in names
+          assert "Save search" in names
+          assert find(drawer.(true), ~s(a[href^="/audit"])) == []
+        end
+
+        assert {"Copy search URL", true} in controls(search_tools(true, form_error: "no"))
+      end
+
+      test "the mounted drawer keeps its events and links" do
+        html = search_tools(false, [])
+
+        for event <- ~w(apply-view delete-view request_background_export) do
+          assert [_] = find(html, ~s(button[phx-click="#{event}"]))
+        end
+
+        assert [_] = find(html, ~s(form#save-view-form[phx-submit="save-view"]))
+        assert [_] = find(html, ~s(a[href="/audit/exports?table=tickets"][data-phx-link]))
+        assert [_, _, _] = find(html, ~s(a[download][href^="/audit/exports/changes."]))
+        assert [_] = find(html, ~s(a[href="/audit/coverage"]))
+        assert [_] = find(html, ~s(a[href="/audit/evidence"]))
+      end
+
+      test "ids carry the given prefix and the mounted ids are unchanged" do
+        ids = fn html ->
+          html
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query("[id]")
+          |> LazyHTML.attribute("id")
+        end
+
+        mounted = ids.(search_tools(false, []))
+
+        for id <- ~w(timeline-filters-drawer timeline-filters-drawer-title
+                     timeline-filters-drawer-description timeline-share-hint save-view-form) do
+          assert id in mounted
+        end
+
+        preview = search_tools(true, id_prefix: "saved", show: true)
+        drawn = ids.(preview)
+
+        assert "saved-timeline-filters-drawer" in drawn
+        assert Enum.all?(drawn, &String.starts_with?(&1, "saved-"))
+
+        for attribute <- ~w(aria-labelledby aria-describedby),
+            {_, attributes} <- find(preview, "[#{attribute}]") do
+          assert attributes[attribute] in drawn
+        end
+
+        assert [{_, container}] = find(preview, "#saved-timeline-filters-drawer")
+        refute container["class"] =~ "hidden"
+        refute Map.has_key?(container, "phx-mounted")
+        assert find(preview, "[aria-modal]") == []
       end
     end
 
@@ -397,6 +461,31 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         request: %{subject: "retention_run", subject_ref: %{"run_id" => "run-1"}, mode: :latest},
         read_unavailable: true,
         static_preview: static_preview
+      )
+    end
+
+    defp search_tools(static_preview, overrides) do
+      render_component(
+        &Filters.timeline_filter_drawer/1,
+        Keyword.merge(
+          [
+            coverage_enabled: true,
+            evidence_enabled: true,
+            exports_enabled: true,
+            actor_ref: %ActorRef{type: :user, id: "maya"},
+            saved_views: [
+              %{id: "view-1", name: "Ticket replies", filters: %{"table" => "tickets"}}
+            ],
+            search_url: "https://example.test/audit/timeline?table=tickets",
+            form_error: nil,
+            base_path: "/audit",
+            filter_query: "table=tickets",
+            export_ready: true,
+            background_export_ready: true,
+            static_preview: static_preview
+          ],
+          overrides
+        )
       )
     end
 

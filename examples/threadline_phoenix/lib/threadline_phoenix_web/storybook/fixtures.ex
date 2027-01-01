@@ -213,6 +213,31 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
+  @doc "The support agent's saved Timeline searches."
+  def saved_searches do
+    [
+      %{id: "ticket-4521-reply", name: "Ticket #4521 reply", filters: acme_4521_reply_filters()},
+      %{
+        id: "staged-attachment-cleanup",
+        name: "Staged attachment cleanup",
+        filters: %{
+          "table" => "ticket_attachments",
+          "actor_kind" => "job",
+          "actor_id" => "staged-attachment-retention"
+        }
+      }
+    ]
+  end
+
+  @doc "A saved search whose name and filters are too long for a phone line."
+  def long_saved_search do
+    %{
+      id: "translation-import-review",
+      name: "enterprise-support-translation-import-review-apac-customer-support-ticket-replies",
+      filters: long_timeline_filters()
+    }
+  end
+
   @doc "A record lookup whose table name and record ID are too long for a phone line."
   def long_record_lookup do
     %{

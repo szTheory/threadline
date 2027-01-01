@@ -49,6 +49,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   @long_record_id "survey-response-attachment-4521-fr-CA-c786935f20e84a2d8cf5bd62be498113"
   @long_actor "enterprise-support-translation-sync@integrations.acme.example.com"
   @long_request "acme-enterprise-support-translation-sync-2026-05-26-apac-import-260491"
+  @long_search_name "enterprise-support-translation-import-review-apac-customer-support-ticket-replies"
 
   @areas [
     %{
@@ -481,6 +482,35 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
         {"sections/timeline_record_lookup", "validation",
          ["Choose a table to open record history."]},
       long: {"sections/timeline_record_lookup", "long", [@long_record_table, @long_record_id]}
+    },
+    %{
+      area: "Search tools",
+      components: [{Filters, :timeline_filter_drawer}],
+      new: ["sections/search_tools"],
+      normal:
+        {"sections/search_tools", "saved_searches",
+         [
+           "Save, share, or export the applied Timeline search.",
+           "Ticket #4521 reply",
+           "Carry to Exports",
+           "Export changes",
+           "Copy search URL"
+         ]},
+      empty: [
+        {"sections/search_tools", "no_saved_searches",
+         ["No saved searches", "Save the applied Timeline filters to return to this search."]},
+        {"sections/search_tools", "anonymous_session", ["Coverage", "Copy search URL"]}
+      ],
+      loading:
+        {:cannot,
+         "Search tools is drawn with the page, from searches already read; it has no waiting form."},
+      error: [
+        {"sections/search_tools", "needs_correction",
+         ["Fix the Timeline filters before sharing this search."]},
+        {"sections/search_tools", "delete_failed",
+         ["Could not delete this saved search. Try again."]}
+      ],
+      long: {"sections/search_tools", "long_names", [@long_search_name, @long_actor]}
     }
   ]
 
@@ -499,6 +529,14 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       {:ok, story} = read_story("sections/start_cleanup")
 
       refute story.states["nothing_to_delete"].preview =~ "Start the cleanup"
+    end
+
+    test "with no identifiable user, Search tools has no saved searches" do
+      {:ok, story} = read_story("sections/search_tools")
+
+      assert story.states["no_saved_searches"].preview =~ "Saved searches"
+      refute story.states["anonymous_session"].preview =~ "Saved searches"
+      refute story.states["anonymous_session"].preview =~ "Save search"
     end
 
     test "the long schema name is as long as PostgreSQL allows" do

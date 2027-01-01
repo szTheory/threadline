@@ -374,6 +374,30 @@ html.psb:not(.psb\:dark) .psb .psb-variation-block > [id$="-component"] {
   min-block-size: 48rem !important;
 }
 
+/* Search tools is taller than a fixed frame on a phone, so its preview grows to
+   the whole drawer instead of scrolling the saved searches out of sight. */
+.psb .tl-storybook-contained-dialog.tl-storybook-whole-drawer {
+  min-block-size: 0 !important;
+  padding: 0;
+}
+
+.psb .tl-storybook-whole-drawer .tl-drawer-container {
+  position: relative !important;
+  inset: auto !important;
+}
+
+.psb .tl-storybook-whole-drawer .tl-drawer-wrapper {
+  position: relative !important;
+  inset: auto !important;
+  margin-inline-start: clamp(1rem, 12%, 3rem);
+  justify-content: flex-end;
+}
+
+.psb .tl-storybook-whole-drawer .tl-drawer {
+  block-size: auto !important;
+  max-block-size: none !important;
+}
+
 .psb .psb-variation-block > [id$="-component"]:has(.tl-storybook-row-history-preview) {
   overflow: hidden;
   padding: 0 !important;
