@@ -24,3 +24,11 @@
   status: open
   **What:** `UI.Display.ref/1` without `inline` down-cases its `copy_label` for the disclosure, so "Copy record ID" opens with "Show full record id". No mounted screen uses the block form today. Library code; not changed here.
   **Found during:** 274-03
+- The row-history clipboard toast browser test fails now and then
+  status: open
+  **What:** `drawer preview keeps clipboard feedback compact at the bottom right` in `operator-storybook.spec.ts` failed once on desktop-chromium in the full run, and once in 15 repeats, both times with an inset of 131px against a limit of 32px. The same test passed on mobile-chromium. Neither the test, its story nor the library changed in the gap fix. The cause was not investigated.
+  **Found during:** 274 gap fix
+- No drawer preview shows the slide-in
+  status: open
+  **What:** the drawer previews insert `UI.Overlay.drawer/1` with `show={true}`, and LiveView's `JS.show` does nothing to an element that is already visible. The standard and immediate motions differ only when closing, and the story now says so.
+  **Found during:** 274 gap fix
