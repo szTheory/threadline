@@ -272,6 +272,36 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
         {"sections/audit_cleanup", "results_failed", ["Cleanup results could not be loaded"]}
       ],
       long: {"sections/audit_cleanup", "long_values", ["req_4...98113", "9999999999"]}
+    },
+    %{
+      area: "Start a cleanup",
+      components: [
+        {RetentionComponents, :start_cleanup_page},
+        {RetentionComponents, :retention_preview}
+      ],
+      new: ["sections/start_cleanup"],
+      normal: [
+        {"sections/start_cleanup", "records_to_delete",
+         ["Estimated audit changes to delete: 14", "Start the cleanup"]},
+        {"sections/start_cleanup", "confirmation_estimate",
+         ["Estimated audit changes to delete: 14"]}
+      ],
+      empty:
+        {"sections/start_cleanup", "nothing_to_delete",
+         ["Nothing to delete. No audit changes are eligible for cleanup."]},
+      loading: {"sections/start_cleanup", "estimating", ["Estimating deletions…"]},
+      error: [
+        {"sections/start_cleanup", "failed",
+         ["Deletion estimate is unavailable.", "Estimate deletions"]},
+        {"sections/start_cleanup", "start_refused",
+         [
+           "Prune could not start because its audit record could not be saved.",
+           "Estimate deletions"
+         ]}
+      ],
+      long:
+        {"sections/start_cleanup", "large_count",
+         ["Estimated audit changes to delete: 12480315", "Start the cleanup"]}
     }
   ]
 
@@ -284,6 +314,12 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       {:ok, story} = read_story("sections/coverage_check")
 
       refute story.states["succeeded"].preview =~ "tl-alert"
+    end
+
+    test "with nothing to delete there is no button to start a cleanup" do
+      {:ok, story} = read_story("sections/start_cleanup")
+
+      refute story.states["nothing_to_delete"].preview =~ "Start the cleanup"
     end
 
     test "the long schema name is as long as PostgreSQL allows" do

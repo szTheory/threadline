@@ -1252,6 +1252,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     retention_scene(:at_the_limit, runs)
   end
 
+  @doc """
+  The Start a cleanup estimate when far more audit changes are eligible.
+  """
+  def operations_retention_with_large_estimate do
+    :ordinary
+    |> operations_retention()
+    |> put_in([:preview, :result, :deleted_changes], 12_480_315)
+  end
+
   defp failed_run("invalid_policy", epoch),
     do: {:invalid_policy, refused_run("invalid_policy", epoch, %{origin: "scheduled"})}
 
