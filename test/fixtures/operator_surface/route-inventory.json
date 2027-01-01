@@ -560,7 +560,7 @@
       "label": "record-lookup phx-click={if @held?, do: DisclosureEvents.ask(\"#{@id}-panel\")}"
     },
     {
-      "id": "control.retention-history-live.dbea7e2c72",
+      "id": "control.retention-history-live.2324f6a475",
       "kind": "control",
       "label": "retention-history-live phx-mounted={JS.focus()} type=\"button\" class=\"tl-button t"
     },

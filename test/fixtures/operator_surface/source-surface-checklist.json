@@ -1419,14 +1419,14 @@
     {
       "anchors": [
         {
-          "anchor": "phx-mounted={JS.focus()} type=\"button\" class=\"tl-button tl-button--primary\" phx-click={JS.push_focus(to: \"#review-audit-deletion\") |> JS.push(\"open_prune_modal\")} disabled={@prune_submitting}>Start the cleanup</button>",
+          "anchor": "phx-mounted={JS.focus()} type=\"button\" class=\"tl-button tl-button--primary\" phx-click={JS.push_focus(to: \"#review-audit-deletion\") |> JS.push(\"open_prune_modal\")} disabled={@prune_submitting} aria-describedby={if @prune_submitting, do: \"start-cleanup-blocked\"}>Start the cleanup</button>",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/retention_history_live.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.retention-history-live.dbea7e2c72",
+      "id": "control.retention-history-live.2324f6a475",
       "kind": "control"
     },
     {
