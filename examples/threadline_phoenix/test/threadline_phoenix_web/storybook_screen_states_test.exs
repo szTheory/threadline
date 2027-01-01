@@ -34,6 +34,10 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
 
   alias Threadline.OperatorSurface.Components.SurfaceHeader
   alias Threadline.OperatorSurface.Live.{ActorLive, RowHistoryComponent, RowHistoryLive}
+  alias Threadline.OperatorSurface.Live.CoverageLive.Components, as: CoverageComponents
+  alias Threadline.OperatorSurface.Live.CoverageLive.Page, as: CoveragePage
+  alias Threadline.OperatorSurface.Live.CoverageLive.Rows, as: CoverageRows
+  alias Threadline.OperatorSurface.Live.{EvidenceLive, PolicyRedactionLive}
   alias Threadline.OperatorSurface.Live.ExportStatusLive
   alias Threadline.OperatorSurface.Live.ExportStatusLive.Components, as: ExportComponents
   alias Threadline.OperatorSurface.Live.RetentionHistoryLive
@@ -43,6 +47,7 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
   alias Threadline.OperatorSurface.Live.TimelineLive.Helpers, as: TimelineHelpers
   alias Threadline.OperatorSurface.Presentation
   alias Threadline.OperatorSurface.Unsupported
+  alias Threadline.Policy.RedactionPresenter
   alias ThreadlinePhoenix.Demo.Manifest
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, InvestigationPreview}
   alias ThreadlinePhoenixWeb.StorybookCoverageManifest
@@ -54,6 +59,10 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
   @actor_test "test/threadline/operator_surface/live/actor_live_test.exs"
   @export_test "test/threadline/operator_surface/live/export_status_live_test.exs"
   @retention_test "test/threadline/operator_surface/live/retention_history_live_test.exs"
+  @coverage_test "test/threadline/operator_surface/live/coverage_live_test.exs"
+  @fix_loop_test "test/threadline/operator_surface/live/coverage_fix_loop_test.exs"
+  @evidence_test "test/threadline/operator_surface/live/evidence_live_test.exs"
+  @redaction_test "test/threadline/operator_surface/live/policy_redaction_live_test.exs"
 
   @timeline_row ~s([data-testid="timeline-row"])
   @actor_row ~s([data-testid="actor-transaction-row"])
@@ -1082,6 +1091,389 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
              "audit persistence failure prevents the prune and returns safe feedback"}
         }
       ]
+    },
+    %{
+      screen: "coverage",
+      kinds: [
+        normal: [
+          :all_recorded,
+          :with_warning,
+          :not_recorded,
+          :no_primary_key,
+          :partitioned_not_recorded,
+          :partition_needs_fix,
+          :capture_off,
+          :recorded_twice,
+          :key_changed,
+          :shared_capture,
+          :fix_by_hand
+        ],
+        empty: [:no_tables],
+        loading: {:cannot, "The check runs before the page is drawn. A recheck keeps the rows."},
+        error: [:couldnt_check, :earlier_results],
+        denied: [:not_enabled],
+        missing: [:schema_not_found],
+        long: [:long_names],
+        scoped: {:cannot, "Coverage has its own permission and no row scope."}
+      ],
+      states: [
+        %{
+          id: :all_recorded,
+          story: "all_recorded",
+          words: ["Ready", "Changes are listed under each partition."],
+          from: {CoverageComponents, :coverage_verdict},
+          proof: {@coverage_test, "a partitioned table points at its partitions, which link"}
+        },
+        %{
+          id: :with_warning,
+          story: "with_warning",
+          words: ["1 table has a warning. It does not block Ready.", "Optional fix for"],
+          from: {CoverageComponents, :next_step},
+          proof: {@coverage_test, "stays Covered, shows why, and leaves the schema Ready"}
+        },
+        %{
+          id: :not_recorded,
+          story: "not_recorded",
+          words: ["No capture, so changes aren't recorded."],
+          from: {CoverageRows, :not_covered_row},
+          proof: {@fix_loop_test, "the copied command adds capture"}
+        },
+        %{
+          id: :no_primary_key,
+          story: "no_primary_key",
+          words: [
+            "No capture, and no primary key to identify rows.",
+            "First add a primary key, or name a unique index as primary_key:"
+          ],
+          from: {CoverageRows, :not_covered_row},
+          proof: {@fix_loop_test, "with no primary key, asks for one first"}
+        },
+        %{
+          id: :partitioned_not_recorded,
+          story: "partitioned_not_recorded",
+          words: [
+            "Partitions below have their own capture,",
+            "so adding it here alone would record their changes twice."
+          ],
+          from: {CoverageRows, :not_covered_row},
+          proof:
+            {@fix_loop_test, "above partitions with their own capture, both parts are copied"}
+        },
+        %{
+          id: :partition_needs_fix,
+          story: "partition_needs_fix",
+          words: ["Fix partition"],
+          from: {CoverageRows, :pointer},
+          proof:
+            {@coverage_test,
+             "a fault on a partition below names the partition and offers nothing"}
+        },
+        %{
+          id: :capture_off,
+          story: "capture_off",
+          words: [
+            "Capture is switched off, so changes aren't recorded.",
+            "Changes made while it was off are not in history."
+          ],
+          from: {CoverageRows, :needs_fix_row},
+          proof:
+            {@fix_loop_test,
+             "the copied ENABLE statement, then Check again, gives Covered and Ready"}
+        },
+        %{
+          id: :recorded_twice,
+          story: "recorded_twice",
+          words: ["2 capture triggers record every change more than once.", "Migration code"],
+          from: {CoverageRows, :fix_block},
+          proof: {@fix_loop_test, "with the canonical trigger present, only the DROP is copied"}
+        },
+        %{
+          id: :key_changed,
+          story: "key_changed",
+          words: ["as the key, but the table's key is"],
+          from: {CoverageRows, :needs_fix_row},
+          proof: {@fix_loop_test, "a changed primary key"}
+        },
+        %{
+          id: :shared_capture,
+          story: "shared_capture",
+          words: ["Shares a capture function with", "so one can apply the other's field rules."],
+          from: {CoverageRows, :needs_fix_row},
+          proof: {@fix_loop_test, "one command lists every affected table"}
+        },
+        %{
+          id: :fix_by_hand,
+          story: "fix_by_hand",
+          words: ["Fix this by hand:", "differs from the trigger Threadline creates."],
+          from: {CoverageRows, :needs_fix_row},
+          proof: {@coverage_test, "an edited trigger is fixed by hand, with nothing to copy"}
+        },
+        %{
+          id: :long_names,
+          story: "long_names",
+          words: [
+            "outbound_carrier_return_label_delivery_attempt_history",
+            "customer_satisfaction_survey_response_attachment_archive_2019",
+            "No command is shown because this name isn't safe to paste into a shell."
+          ],
+          from: {CoverageRows, :not_covered_row},
+          proof:
+            {@coverage_test,
+             "long table names are listed whole, and an unsafe one gets no command"}
+        },
+        %{
+          id: :couldnt_check,
+          story: "couldnt_check",
+          words: [
+            "Couldn't check public",
+            "There is no result for this schema. Select Check again to try again."
+          ],
+          from: {CoverageComponents, :coverage_alert},
+          proof:
+            {@coverage_test, "a first failed inspection reads Couldn't check and shows no result"}
+        },
+        %{
+          id: :earlier_results,
+          story: "earlier_results",
+          words: ["Showing results from", "Select Check again to try again."],
+          from: {CoverageComponents, :coverage_alert},
+          proof:
+            {@coverage_test,
+             "a failed refresh keeps the same schema's rows, dated, and drops Ready"}
+        },
+        %{
+          id: :no_tables,
+          story: "no_tables",
+          words: ["has no tables to check. Choose another schema.", "No tables found"],
+          from: {CoverageComponents, :coverage_verdict},
+          proof:
+            {@coverage_test,
+             "successful empty selected schema keeps its explicit inspection limits"}
+        },
+        %{
+          id: :schema_not_found,
+          story: "schema_not_found",
+          words: ["was not found.", "Use public schema"],
+          from: {CoveragePage, :invalid_schema},
+          proof:
+            {@coverage_test,
+             "?schema=Public is not found when only public exists (no case folding)"}
+        },
+        %{
+          id: :not_enabled,
+          story: "not_enabled",
+          words: ["Coverage isn’t turned on", "Your app hasn’t enabled Coverage."],
+          from: {Unsupported, :descriptor},
+          proof: {@coverage_test, "renders unsupported state if coverage is disabled"}
+        }
+      ]
+    },
+    %{
+      screen: "evidence",
+      kinds: [
+        normal: [:cleanup_completed, :still_running, :saved_results, :history, :failed_cleanup],
+        empty: [:none_yet],
+        loading: {:cannot, "The results are read before the page is drawn."},
+        error: [:could_not_load, :invalid_link],
+        denied: [:not_enabled],
+        missing: [:not_found],
+        long: [:long_reference],
+        scoped: {:cannot, "Results have their own permission and no row scope."}
+      ],
+      states: [
+        %{
+          id: :cleanup_completed,
+          story: "cleanup_completed",
+          words: ["Cleanup results", "Completed", "Recorded by"],
+          from: {EvidenceLive, :saved_evidence},
+          proof: {@evidence_test, "a finished cleanup run shows its status and who recorded it"}
+        },
+        %{
+          id: :still_running,
+          story: "still_running",
+          words: ["Cleanup results", "Running"],
+          from: {EvidenceLive, :saved_evidence},
+          proof: {@evidence_test, "a cleanup run still going reads Running"}
+        },
+        %{
+          id: :saved_results,
+          story: "saved_results",
+          words: ["See only Audit cleanup", "Open Audit cleanup"],
+          from: {EvidenceLive, :evidence_results},
+          proof: {@evidence_test, "saved cleanup results link to the cleanups that made them"}
+        },
+        %{
+          id: :history,
+          story: "history",
+          words: ["All cleanup results", "Back to latest results"],
+          from: {EvidenceLive, :evidence_navigation},
+          proof:
+            {@evidence_test,
+             "history drill-down stays on the mounted route and renders append-only history"}
+        },
+        %{
+          id: :failed_cleanup,
+          story: "failed_cleanup",
+          words: ["Failed", "walk-retention-globex-monthly"],
+          from: {EvidenceLive, :saved_evidence},
+          proof: {@evidence_test, "a failed cleanup run keeps its saved result"}
+        },
+        %{
+          id: :none_yet,
+          story: "none_yet",
+          words: ["No results yet", "Saved results will appear here when your app records them."],
+          from: {EvidenceLive, :evidence_results},
+          proof: {@evidence_test, "an app with no saved result says where they will appear"}
+        },
+        %{
+          id: :could_not_load,
+          story: "could_not_load",
+          words: ["Results unavailable", "Threadline couldn’t load the saved results. Try again."],
+          from: {EvidenceLive, :read_failure},
+          proof: {@evidence_test, "retries a failed read without implying no match"}
+        },
+        %{
+          id: :invalid_link,
+          story: "invalid_link",
+          words: ["Link not recognized", "This link doesn’t point to a saved result."],
+          from: {EvidenceLive, :not_found},
+          proof: {@evidence_test, "an invalid link says the link is not recognized"}
+        },
+        %{
+          id: :not_enabled,
+          story: "not_enabled",
+          words: ["Results aren’t turned on", "Your app hasn’t enabled Results."],
+          from: {Unsupported, :descriptor},
+          proof: {@evidence_test, "renders unsupported state when evidence access is disabled"}
+        },
+        %{
+          id: :not_found,
+          story: "not_found",
+          words: [
+            "Cleanup result not found",
+            "This result doesn’t exist or may have been removed."
+          ],
+          from: {EvidenceLive, :not_found},
+          proof: {@evidence_test, "renders a not-found state for a selected subject reference"}
+        },
+        %{
+          id: :long_reference,
+          story: "long_reference",
+          words: ["walk-retention-north-america-warehouse-north-america-warehouse-"],
+          from: {EvidenceLive, :saved_evidence},
+          proof: {@evidence_test, "a long cleanup job reference is shown whole"}
+        }
+      ],
+      counts: [{"history", 2, "article.tl-evidence__record"}]
+    },
+    %{
+      screen: "redaction",
+      kinds: [
+        normal: [:policy_matches, :missing_trigger, :partial_inspection],
+        empty: [:no_policy],
+        loading: {:cannot, "The policy is inspected before the page is drawn."},
+        error: [:inspection_unavailable],
+        denied: [:not_turned_on],
+        missing: [:table_not_in_database, :schema_unavailable],
+        long: [:long_names],
+        scoped: {:cannot, "Redaction has its own permission and no row scope."}
+      ],
+      states: [
+        %{
+          id: :policy_matches,
+          story: "policy_matches",
+          words: ["Configured policy matches deployed trigger policy"],
+          from: {PolicyRedactionLive, :redaction_policy_summary},
+          proof:
+            {@redaction_test, "deployed empty policy cannot invent selected-schema configuration"}
+        },
+        %{
+          id: :missing_trigger,
+          story: "missing_trigger",
+          words: [
+            "Redaction drift detected",
+            "No deployed Threadline trigger found for configured table."
+          ],
+          from: {PolicyRedactionLive, :inspection_results},
+          proof:
+            {@redaction_test,
+             "renders presenter-driven sections in locked order with safe detail copy"}
+        },
+        %{
+          id: :partial_inspection,
+          story: "partial_inspection",
+          words: [
+            "Deployed policy could not be inspected",
+            "Could not inspect deployed trigger SQL."
+          ],
+          from: {PolicyRedactionLive, :redaction_policy_summary},
+          proof:
+            {@redaction_test, "one trigger that can't be read leaves the schema not inspected"}
+        },
+        %{
+          id: :no_policy,
+          story: "no_policy",
+          words: [
+            "No configured policy to compare",
+            "No configured redaction policies were found for this inspection."
+          ],
+          from: {PolicyRedactionLive, :inspection_results},
+          proof:
+            {@redaction_test,
+             "zero configured policy uses one honest summary and records successful time"}
+        },
+        %{
+          id: :inspection_unavailable,
+          story: "inspection_unavailable",
+          words: [
+            "Policy inspection unavailable",
+            "Retry the inspection before treating policy as matched."
+          ],
+          from: {PolicyRedactionLive, :inspection_results},
+          proof:
+            {@redaction_test,
+             "unexpected list validation and report errors never render diagnostics or successful time"}
+        },
+        %{
+          id: :schema_unavailable,
+          story: "schema_unavailable",
+          words: ["Could not load redaction policy for", "Use public schema"],
+          from: {PolicyRedactionLive, :render_invalid_schema},
+          proof: {@redaction_test, "invalid schema param renders explicit schema error"}
+        },
+        %{
+          id: :table_not_in_database,
+          story: "table_not_in_database",
+          words: [
+            "This table isn’t in the database. Remove it from the redaction settings, or correct its name."
+          ],
+          from: {RedactionPresenter, :check_rerun_advice},
+          proof:
+            {@redaction_test,
+             "a configured table the database doesn't have says how to fix the settings"}
+        },
+        %{
+          id: :long_names,
+          story: "long_names",
+          words: [
+            "customer_satisfaction_survey_response_attachment_archive_2019",
+            "respondent_personal_email_address_at_time_of_survey_submission",
+            "internal_escalation_notes_visible_only_to_support_supervisors"
+          ],
+          from: {PolicyRedactionLive, :inspection_results},
+          proof: {@redaction_test, "long table and column names are shown whole"}
+        },
+        %{
+          id: :not_turned_on,
+          story: "not_turned_on",
+          words: [
+            "Audit field rules aren’t turned on",
+            "Your app hasn’t enabled Audit field rules."
+          ],
+          from: {Unsupported, :descriptor},
+          proof: {@redaction_test, "renders unsupported state when policy access is disabled"}
+        }
+      ]
     }
   ]
 
@@ -1096,6 +1488,33 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
 
       assert screens == Enum.uniq(screens)
       assert screens -- folders == []
+    end
+
+    # The summaries on Coverage and Redaction print one total per kind of row.
+    # A story must draw as many rows of each kind as it says there are.
+    for {folder, summary, rows, stories} <- [
+          {"coverage", ~r/Covered (\d+) Needs a fix (\d+) Not covered (\d+) Expected gaps (\d+)/,
+           ~w(tr.tl-table__row--covered tr.tl-table__row--needs-fix
+              tr.tl-table__row--uncovered tr.tl-table__row--expected), 13},
+          {"redaction", ~r/Tables with drift (\d+) Could not inspect (\d+) Match policy (\d+)/,
+           ~w(details.tl-policy__row--drift details.tl-policy__row--introspect
+              details.tl-policy__row--match), 5}
+        ] do
+      test "every #{folder} summary counts the rows its story draws" do
+        checked =
+          for story <- io().stories.(unquote(folder)),
+              {:ok, page} = render_page("screens/#{unquote(folder)}/#{story}"),
+              text = page.html |> String.replace("<", " <") |> screen_text(),
+              [_ | totals] <- [Regex.run(unquote(Macro.escape(summary)), text)] do
+            drawn = Enum.map(unquote(rows), &match_count(page.html, &1))
+
+            assert Enum.map(totals, &String.to_integer/1) == drawn, story
+            story
+          end
+
+        # A changed summary must not leave this test with nothing to check.
+        assert length(checked) == unquote(stories), inspect(checked)
+      end
     end
 
     test "no Timeline story shows a window the mounted page cannot have" do

@@ -462,6 +462,90 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ ~s|href="/audit/exports?|
       end
 
+      test "a finished cleanup run shows its status and who recorded it", %{conn: conn} do
+        insert_evidence(
+          subject_ref: %{"run_id" => "walk-retention-finished"},
+          summary_status: "completed",
+          provenance: %{"writer" => "threadline", "entrypoint" => "record_retention_run"}
+        )
+
+        {:ok, view, _html} = live(conn, cleanup_result("walk-retention-finished"))
+
+        assert has_element?(view, ".tl-page__header h1", "Cleanup results")
+        assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Completed")
+        assert has_element?(view, ".tl-evidence__record dt", "Recorded by")
+        assert has_element?(view, ".tl-evidence__record dd", "Threadline")
+      end
+
+      test "a cleanup run still going reads Running", %{conn: conn} do
+        insert_evidence(
+          subject_ref: %{"run_id" => "walk-retention-going"},
+          summary_status: "running",
+          detail: %{}
+        )
+
+        {:ok, view, _html} = live(conn, cleanup_result("walk-retention-going"))
+
+        assert has_element?(view, ".tl-page__header h1", "Cleanup results")
+        assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Running")
+      end
+
+      test "a failed cleanup run keeps its saved result", %{conn: conn} do
+        insert_evidence(
+          subject_ref: %{"run_id" => "walk-retention-globex-monthly"},
+          summary_status: "failed",
+          detail: %{"deleted_changes" => 0}
+        )
+
+        {:ok, view, _html} = live(conn, cleanup_result("walk-retention-globex-monthly"))
+
+        assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Failed")
+
+        assert has_element?(
+                 view,
+                 ".tl-evidence__record-title code",
+                 "walk-retention-globex-monthly"
+               )
+      end
+
+      test "a long cleanup job reference is shown whole", %{conn: conn} do
+        reference = "walk-retention-" <> String.duplicate("north-america-warehouse-", 7)
+        insert_evidence(subject_ref: %{"run_id" => reference})
+
+        {:ok, view, _html} = live(conn, cleanup_result(reference))
+
+        assert has_element?(
+                 view,
+                 ".tl-evidence__record-title code",
+                 "walk-retention-north-america-warehouse-north-america-warehouse-"
+               )
+
+        assert has_element?(view, ".tl-evidence__record-title code", reference)
+      end
+
+      test "saved cleanup results link to the cleanups that made them", %{conn: conn} do
+        insert_evidence(subject_ref: %{"run_id" => "walk-retention-weekly"})
+        insert_evidence(subject_ref: %{"run_id" => "walk-retention-monthly"})
+
+        {:ok, view, _html} = live(conn, "/audit/evidence")
+        footer = ".tl-evidence__group-footer a"
+
+        assert has_element?(view, footer, "See only Audit cleanup")
+        assert has_element?(view, footer, "Open Audit cleanup")
+      end
+
+      test "an app with no saved result says where they will appear", %{conn: conn} do
+        {:ok, view, _html} = live(conn, "/audit/evidence")
+
+        assert has_element?(view, ".tl-evidence .tl-empty--flush", "No results yet")
+
+        assert has_element?(
+                 view,
+                 ".tl-evidence .tl-empty--flush",
+                 "Saved results will appear here when your app records them."
+               )
+      end
+
       test "an invalid link says the link is not recognized", %{conn: conn} do
         invalid = [
           "subject=retention_run&mode=history",
@@ -473,6 +557,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           {:ok, view, html} = live(conn, "/audit/evidence?#{query}")
 
           assert has_element?(view, ".tl-page-state h1", "Link not recognized")
+
+          if query =~ "mode=history" do
+            assert has_element?(
+                     view,
+                     ".tl-page-state p",
+                     "This link doesn’t point to a saved result."
+                   )
+          end
+
           assert Regex.scan(~r/<h1\b/, html) |> length() == 1
           refute html =~ "No results yet"
         end
@@ -700,6 +793,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
         assert has_element?(view, ~s(a[href="/audit/coverage"]), "Check coverage")
       end
+    end
+
+    defp cleanup_result(run_id) do
+      "/audit/evidence?" <>
+        URI.encode_query(%{
+          "subject" => "retention_run",
+          "subject_ref_json" => Jason.encode!(%{"run_id" => run_id})
+        })
     end
 
     defp count_occurrences(html, needle) do

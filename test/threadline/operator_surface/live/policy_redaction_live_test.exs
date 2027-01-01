@@ -279,6 +279,62 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ "No configured policy to compare"
       end
 
+      test "one trigger that can't be read leaves the schema not inspected", %{conn: conn} do
+        Application.put_env(:threadline, :trigger_capture,
+          tables: %{
+            @alpha => [exclude: ["password_hash"], mask: ["email"], mask_placeholder: "[MASKED]"],
+            @charlie => [mask: ["email"]]
+          }
+        )
+
+        {:ok, _view, html} = live(conn, "/audit/policy/redaction")
+
+        assert html =~ "Deployed policy could not be inspected"
+        assert row_html(html, @charlie) =~ "Could not inspect deployed trigger SQL."
+        refute html =~ "Redaction drift detected"
+      end
+
+      test "long table and column names are shown whole", %{conn: conn} do
+        table = "customer_satisfaction_survey_response_attachment_archive_2019"
+        masked = "respondent_personal_email_address_at_time_of_survey_submission"
+        excluded = "internal_escalation_notes_visible_only_to_support_supervisors"
+
+        Repo.query!(
+          "CREATE TABLE #{table} (id uuid PRIMARY KEY, #{masked} text, #{excluded} text)"
+        )
+
+        on_exit(fn ->
+          Repo.query!("DROP TABLE IF EXISTS #{table}")
+          Repo.query!(TriggerSQL.drop_function_for_table(table))
+        end)
+
+        install_match_trigger!(table, exclude: [excluded], mask: [masked])
+
+        Application.put_env(:threadline, :trigger_capture,
+          tables: %{table => [exclude: [excluded], mask: [masked]]}
+        )
+
+        {:ok, view, _html} = live(conn, "/audit/policy/redaction")
+
+        assert has_element?(
+                 view,
+                 ".tl-policy__table",
+                 "customer_satisfaction_survey_response_attachment_archive_2019"
+               )
+
+        assert has_element?(
+                 view,
+                 ~s(td[data-label="Configured"]),
+                 "respondent_personal_email_address_at_time_of_survey_submission"
+               )
+
+        assert has_element?(
+                 view,
+                 ~s(td[data-label="Configured"]),
+                 "internal_escalation_notes_visible_only_to_support_supervisors"
+               )
+      end
+
       test "a configured table the database doesn't have says how to fix the settings", %{
         conn: conn
       } do
@@ -321,6 +377,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           assert html =~
                    "Policy inspection is unavailable for schema public. Retry the inspection before treating policy as matched."
 
+          assert html =~ "<h2>Policy inspection unavailable</h2>"
           refute html =~ "private-unexpected-policy-canary-251"
           refute html =~ "Inspected"
         end

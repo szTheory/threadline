@@ -1085,6 +1085,52 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
+  # A configured table the database doesn't have. `RedactionPresenter.build/1`
+  # learns that from the catalog and says so in the row's hint, which the pure
+  # report cannot know, so the hint is set here. The mounted page's test asserts
+  # the same sentence.
+  def redaction_inspection(:absent_table) do
+    removed = "delivery_stops_2019"
+
+    configured_tables = %{
+      "delivery_attempts" => redaction_fixture_policy("delivery_attempts"),
+      removed => redaction_fixture_policy("delivery_stops")
+    }
+
+    deployed = [
+      redaction_fixture_deployed_row(
+        "delivery_attempts",
+        configured_tables["delivery_attempts"]
+      )
+    ]
+
+    report = Threadline.Policy.RedactionPresenter.build_report(configured_tables, deployed)
+
+    explain = fn
+      %{table_name: ^removed} = row ->
+        %{
+          row
+          | hint:
+              "Configured redaction does not match deployed trigger SQL. " <>
+                "This table isn’t in the database. Remove it from the redaction settings, " <>
+                "or correct its name."
+        }
+
+      row ->
+        row
+    end
+
+    report =
+      Map.merge(report, %{
+        tables: Enum.map(report.tables, explain),
+        grouped:
+          Enum.map(report.grouped, fn {status, rows} -> {status, Enum.map(rows, explain)} end),
+        unconfigured_deployed_count: 0
+      })
+
+    %{redaction_inspection(:no_policy) | report: report}
+  end
+
   @doc false
   def redaction_inspection(scene)
       when scene in [:drift, :partial, :no_policy, :unavailable, :invalid_schema, :long_names] do
