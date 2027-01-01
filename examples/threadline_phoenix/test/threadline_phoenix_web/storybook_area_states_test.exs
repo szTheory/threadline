@@ -28,6 +28,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   alias PhoenixStorybook.Rendering.{ComponentRenderer, RenderingContext}
   alias PhoenixStorybook.Stories.VariationGroup
   alias Threadline.OperatorSurface.Live.CoverageLive
+  alias Threadline.OperatorSurface.Live.EvidenceLive
+  alias Threadline.OperatorSurface.Live.PolicyRedactionLive
 
   @cases [:normal, :empty, :loading, :error, :long]
   @levels ~w(components groups sections)
@@ -35,6 +37,9 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   @long_schema "replydock_support_archive_carrier_return_label_delivery_history"
   @long_table "customer_satisfaction_survey_response_attachment_archive_2019"
   @long_off_table "outbound_carrier_return_label_delivery_attempt_history"
+  @long_masked "respondent_personal_email_address_at_time_of_survey_submission"
+  @long_left_out "internal_escalation_notes_visible_only_to_support_supervisors"
+  @long_reference "walk-retention-" <> String.duplicate("north-america-warehouse-", 7)
 
   @areas [
     %{
@@ -127,6 +132,70 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
          "The table has no error form: a failed check keeps the earlier table as it was, " <>
            "or draws none, and the check result says why."},
       long: {"sections/coverage_table", "long_names", [@long_table, @long_off_table]}
+    },
+    %{
+      area: "Redaction page",
+      components: [{PolicyRedactionLive, :inspection}, {PolicyRedactionLive, :inspection_results}],
+      new: ["sections/redaction_inspection"],
+      normal: [
+        {"sections/redaction_inspection", "ordinary",
+         ["Configured policy matches deployed trigger policy"]},
+        {"sections/redaction_inspection", "drift", ["Redaction drift detected"]},
+        {"sections/redaction_inspection", "partial", ["Deployed policy could not be inspected"]}
+      ],
+      empty:
+        {"sections/redaction_inspection", "no_policy",
+         [
+           "No configured policy to compare",
+           "No configured redaction policies were found for this inspection."
+         ]},
+      loading:
+        {:cannot, "The policy is compared before the page is drawn, so it has no waiting form."},
+      error: [
+        {"sections/redaction_inspection", "unavailable",
+         ["Policy inspection is unavailable for schema support."]},
+        {"sections/redaction_inspection", "invalid_schema",
+         ["Could not load redaction policy for missing", "Choose a schema from the list."]}
+      ],
+      long:
+        {"sections/redaction_inspection", "long_names",
+         ["Redaction policy", @long_table, @long_masked, @long_left_out]}
+    },
+    %{
+      area: "Results page",
+      components: [{EvidenceLive, :presentation}],
+      new: ["sections/results_page"],
+      normal: [
+        {"sections/results_page", "saved_results",
+         ["See only Audit cleanup", "walk-retention-globex-weekly"]},
+        {"sections/results_page", "history", ["All cleanup results", "Back to latest results"]}
+      ],
+      empty: [
+        {"sections/results_page", "none_yet",
+         ["No results yet", "Saved results will appear here when your app records them."]},
+        {"sections/results_page", "not_found",
+         ["Cleanup result not found", "This result doesn’t exist or may have been removed."]}
+      ],
+      loading:
+        {:cannot, "Saved results are read before the page is drawn, so it has no waiting form."},
+      error: [
+        {"sections/results_page", "invalid_link", ["This link doesn’t point to a saved result."]},
+        {"sections/results_page", "unavailable", ["Results unavailable", "Retry"]}
+      ],
+      long: {"sections/results_page", "long_reference", [@long_reference]}
+    },
+    %{
+      area: "Saved result row",
+      components: [{EvidenceLive, :saved_evidence}],
+      new: ["sections/saved_evidence"],
+      normal: {"sections/saved_evidence", "completed", ["Completed"]},
+      empty:
+        {:cannot,
+         "A row is one saved result; with none, no row is drawn and the page shows its empty state."},
+      loading: {:cannot, "A row is drawn from a result already read; it has no waiting form."},
+      error: {"sections/saved_evidence", "failed", ["Failed", "walk-retention-globex-monthly"]},
+      long: {"sections/saved_evidence", "long-reference", [@long_reference]},
+      counts: [{"sections/saved_evidence", "history", 2, "article.tl-evidence__record"}]
     }
   ]
 

@@ -13,6 +13,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   @long_off_table "outbound_carrier_return_label_delivery_attempt_history"
   @unsafe_table "legacy-helpdesk import"
   @long_schema "replydock_support_archive_carrier_return_label_delivery_history"
+  @redaction_long_table "customer_satisfaction_survey_response_attachment_archive_2019"
 
   @theme_modes ~w(dark light system)
 
@@ -675,7 +676,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
   @doc false
   def redaction_inspection(scene)
-      when scene in [:drift, :partial, :no_policy, :unavailable, :invalid_schema] do
+      when scene in [:drift, :partial, :no_policy, :unavailable, :invalid_schema, :long_names] do
     configured_tables =
       case scene do
         :drift ->
@@ -686,6 +687,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
             "delivery_attempts" => redaction_fixture_policy("delivery_attempts"),
             "delivery_stops" => redaction_fixture_policy("delivery_stops")
           }
+
+        :long_names ->
+          %{@redaction_long_table => redaction_fixture_policy(@redaction_long_table)}
 
         _ ->
           %{}
@@ -706,6 +710,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
               function_language: "sql",
               function_source: "private function source sentinel"
             }
+          ]
+
+        :long_names ->
+          [
+            redaction_fixture_deployed_row(
+              @redaction_long_table,
+              configured_tables[@redaction_long_table]
+            )
           ]
 
         _ ->
@@ -736,6 +748,14 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       base_path: "/audit",
       coverage_enabled: true,
       evidence_enabled: true
+    }
+  end
+
+  defp redaction_fixture_policy(@redaction_long_table) do
+    %{
+      exclude: ["internal_escalation_notes_visible_only_to_support_supervisors"],
+      mask: ["respondent_personal_email_address_at_time_of_survey_submission"],
+      mask_placeholder: "[REDACTED]"
     }
   end
 

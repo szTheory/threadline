@@ -29,6 +29,39 @@ defmodule ThreadlinePhoenixWeb.Storybook.EvidenceFixtures do
   end
 
   @doc false
+  def saved_results do
+    fixture(
+      request: %{subject: nil, subject_ref: nil, mode: :latest},
+      groups: [%{title: "retention_run", rows: saved_cleanup_results()}]
+    )
+  end
+
+  @doc false
+  def none_yet, do: fixture([])
+
+  # A failed run as `Threadline.Evidence.record_retention_run/3` stores it. It is
+  # its own run, so no other example shows the same run as finished.
+  @doc false
+  def failed do
+    record = evidence_record()
+
+    from_records([
+      %{
+        record
+        | id: "3b8f6c14-91a2-4d57-8c0e-2f5a7d90b6e3",
+          subject_ref: %{
+            "run_id" => "walk-retention-globex-monthly",
+            "org_slug" => Manifest.org_slug(:globex),
+            "organization_id" => Manifest.org_id(:globex)
+          },
+          summary_status: "failed",
+          recorded_at: DateTime.add(record.recorded_at, -14, :day),
+          detail: %{"deleted_changes" => 0}
+      }
+    ])
+  end
+
+  @doc false
   def history do
     completed = evidence_record()
 
