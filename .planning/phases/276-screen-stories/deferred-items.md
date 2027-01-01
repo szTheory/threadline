@@ -85,3 +85,15 @@
 - Seven route evidence unit tests are run by no script, and small leftovers
   status: open
   **What:** toast, filter-chip and `signal` style leftovers, and a LiveView 1.0 lane (276 D-08).
+
+- A copy message raised before the page has joined disappears at once
+  status: open
+  **What:** behaviour, found in 276-04. The value is copied, but the first patch after the join removes the "Copied to clipboard" toast. A browser test raced this and now waits for the join. The toast script is unchanged from `origin/main`.
+
+- Redaction screen stories read "Coverage not inspected" in the header
+  status: open
+  **What:** seen in 276-04 captures. The story draws the app header with no coverage result. It was not compared with the mounted page.
+
+- Two unused-variable warnings print when the root tests compile
+  status: open
+  **What:** `copy_contract_test.exs` (`before_table`, `table_and_after`) and `retention_history_live_test.exs` (`run`). Both lines predate Phase 276.

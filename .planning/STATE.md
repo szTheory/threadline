@@ -5,18 +5,18 @@ milestone_name: Full operator coverage
 current_phase: 276
 current_phase_name: Screen Stories
 current_plan: 4
-status: executing
-stopped_at: Completed 276-03-PLAN.md
-last_updated: "2027-01-01T12:40:01.051Z"
+status: verifying
+stopped_at: Completed 276-04-PLAN.md
+last_updated: "2027-01-01T16:31:26.638Z"
 last_activity: 2027-01-01
-last_activity_desc: Completed 276-03-PLAN.md
-state_head: b38e37f4b6f4edbf3a527f1e261100c52959b66e
+last_activity_desc: Completed 276-04-PLAN.md
+state_head: c7540f337a4b5e40646d9caadecffee9b9c13b7f
 progress:
   total_phases: 7
   completed_phases: 5
   total_plans: 27
-  completed_plans: 26
-  percent: 82
+  completed_plans: 27
+  percent: 86
 closeout_type: override_closeout
 ---
 
@@ -34,10 +34,10 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 Phase: 276 (Screen Stories) — EXECUTING
 Current Plan: 4
 Total Plans in Phase: 4
-Status: In progress
-Last activity: 2027-01-01 — Completed 276-03-PLAN.md
+Status: Phase complete — ready for verification
+Last activity: 2027-01-01 — Completed 276-04-PLAN.md
 
-Progress: [████████░░] 82%
+Progress: [█████████░] 86%
 
 
 ## Performance Metrics
@@ -80,6 +80,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 276 P01 | 55min | 2 tasks | 40 files |
 | Phase 276 P02 | 85min | 2 tasks | 70 files |
 | Phase 276 P03 | 74min | 2 tasks | 56 files |
+| Phase 276 P04 | 232min | 2 tasks | 27 files |
 
 ## Accumulated Context
 
@@ -159,6 +160,9 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 276]: prune_modal lives in RetentionHistoryLive.Components; events and the canonical policy name stay in the LiveView.
 - [Phase 276]: A screen preview draws a confirmation dialog open through the same component, with its form inert.
 - [Phase 276]: Fixtures shown together on one screen agree: saved results fall inside listed cleanups and hold values the tables can store.
+- [Phase 276]: Home stays the only exempt screen; the table fails on a screen with no row and on a screen story no state lists.
+- [Phase 276]: The Transaction link, return-path and time functions moved to TransactionLive.Helpers, so no file-length exception was added.
+- [Phase 276]: Per-story browser assertions sit in one table keyed by story, with a test that every key names a story.
 
 ### Pending Todos
 
@@ -207,9 +211,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2027-01-01T12:39:59.977Z
+Last session: 2027-01-01T16:31:25.552Z
 
-Stopped at: Completed 276-03-PLAN.md
+Stopped at: Completed 276-04-PLAN.md
 
 Resume file: None
 
