@@ -3975,6 +3975,19 @@
     {
       "anchors": [
         {
+          "anchor": "test(\"every per-story assertion names a story in the catalog\"",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.operator-storybook.4f6bbaca63",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "test(\"Phase261 focused component guide (components/guides/overlays)\"",
           "kind": "state",
           "occurrence": 1,

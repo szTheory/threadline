@@ -1460,6 +1460,11 @@
       "label": "Phase261 focused component guide (components/guides/data_display)"
     },
     {
+      "id": "state.operator-storybook.4f6bbaca63",
+      "kind": "state",
+      "label": "every per-story assertion names a story in the catalog"
+    },
+    {
       "id": "state.operator-storybook.5b95494dd0",
       "kind": "state",
       "label": "Phase261 focused component guide (components/guides/overlays)"
