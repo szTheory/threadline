@@ -54,6 +54,15 @@ const captureState =
   process.env.THREADLINE_PHASE258_CAPTURE_STATE ??
   process.env.THREADLINE_PHASE257_CAPTURE_STATE ??
   "local";
+// Full-page screenshots are evidence for a capture run. Nothing asserts on them,
+// so they are taken only when one of the evidence targets is selected.
+const capturingEvidence = [
+  process.env.THREADLINE_PHASE257_CAPTURE_STATE,
+  process.env.THREADLINE_PHASE258_CAPTURE_STATE,
+  process.env.THREADLINE_PHASE259_CAPTURE_STATE,
+  process.env.THREADLINE_PHASE260_CAPTURE_STATE,
+  process.env.THREADLINE_PHASE261_CAPTURE_STATE,
+].some((state) => state !== undefined);
 const repositoryRoot = resolve(process.cwd(), "../../..");
 const exampleRoot = resolve(repositoryRoot, "examples/threadline_phoenix");
 type StorybookSourceRef = { id: string; path: string; locator: string };
@@ -4798,14 +4807,16 @@ async function exercisePhase261CatalogRoute(
         expect(layout.productThemes).toEqual([]);
       }
 
-      const screenshot = await retainEvidence(
-        testInfo,
-        `phase261-${caseKey}-${width}-${shellMode}.png`,
-        await page.screenshot({ animations: "disabled", fullPage: true }),
-        "image/png",
-        target,
-      );
-      screenshots.push({ viewport: width, shellMode, path: screenshot });
+      if (capturingEvidence) {
+        const screenshot = await retainEvidence(
+          testInfo,
+          `phase261-${caseKey}-${width}-${shellMode}.png`,
+          await page.screenshot({ animations: "disabled", fullPage: true }),
+          "image/png",
+          target,
+        );
+        screenshots.push({ viewport: width, shellMode, path: screenshot });
+      }
       observations.push({ shellMode, ...layout });
     }
   }
@@ -4853,6 +4864,13 @@ test("Phase261 native discovery", async ({ page }, testInfo) => {
 
 for (const story of phase261CatalogStories) {
   test(`Phase261 catalog ${story.routeKey}`, async ({ page }, testInfo) => {
+    // The catalog sets its own widths and themes, so on the phone project it
+    // repeats the desktop run. operator-storybook-render.spec.ts opens every
+    // story on the phone and fits it at these widths. A capture records both.
+    test.skip(
+      testInfo.project.name === "mobile-chromium" && !capturingEvidence,
+      "operator-storybook-render.spec.ts checks each story on the phone.",
+    );
     await exercisePhase261CatalogRoute(page, testInfo, story);
   });
 }
@@ -5108,14 +5126,16 @@ for (const story of phase260FocusedStories) {
           window.scrollTo(0, 0);
         });
         const observation = await inspectPhase260Viewport(page, story, width, isMobile);
-        const screenshot = await retainEvidence(
-          testInfo,
-          `${story.routeKey}-${width}-${shellMode}.png`,
-          await page.screenshot({ animations: "disabled", fullPage: true }),
-          "image/png",
-          evidenceTarget,
-        );
-        screenshots.push({ viewport: width, shellMode, path: screenshot });
+        if (capturingEvidence) {
+          const screenshot = await retainEvidence(
+            testInfo,
+            `${story.routeKey}-${width}-${shellMode}.png`,
+            await page.screenshot({ animations: "disabled", fullPage: true }),
+            "image/png",
+            evidenceTarget,
+          );
+          screenshots.push({ viewport: width, shellMode, path: screenshot });
+        }
         observations.push({ shellMode, ...observation });
       }
     }
