@@ -575,6 +575,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           refute html =~ "Queue Timeline export"
         end
 
+        {:ok, _view, html} = live(conn, "/audit/exports?source=evidence&subject=not_supported")
+        assert html =~ "Unsupported results subject: &quot;not_supported&quot;"
+
         assert Repo.all(ExportJob, repo_opts()) == []
       end
 
@@ -1035,10 +1038,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         })
         |> Repo.insert!(repo_opts())
 
-        {:ok, _view, html} = live(conn, "/audit/exports")
+        {:ok, view, html} = live(conn, "/audit/exports")
 
         refute html =~ "Download export"
         assert html =~ "Export expired"
+        assert has_element?(view, ".tl-job-group__title", "Unavailable")
       end
 
       test "shows safe failure copy for failed jobs", %{

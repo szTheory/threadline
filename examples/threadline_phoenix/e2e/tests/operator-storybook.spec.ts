@@ -4564,6 +4564,12 @@ const storyExpectations: Record<string, (preview: Locator) => Promise<void>> = {
     expect(copiedValues).toContain(longExportCorrelation);
   },
   "screens/exports/read_only_support_view": showsText("Export job history isn’t available for this scoped view."),
+  "screens/exports/expired": async (preview) => {
+    await expect(exportJobsIn(preview)).toHaveCount(1);
+    await expect(exportJobsIn(preview).first()).toContainText("Export expired");
+    await expect(preview.getByRole("link", { name: "Download export" })).toHaveCount(0);
+  },
+  "screens/exports/from_results_invalid_filters": showsAlert("Results filters couldn’t be applied."),
 
   "screens/retention/ordinary": cleanupHistory(showsText("Completed")),
   "screens/retention/empty": cleanupHistory(async (preview) => {

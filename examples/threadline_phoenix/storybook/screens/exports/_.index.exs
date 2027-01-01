@@ -7,12 +7,17 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.ExportsIndex do
   def entry("preparing_and_failed"), do: [name: "Preparing and failed exports", index: 1]
   def entry("file_unavailable"), do: [name: "Completed, file unavailable", index: 2]
   def entry("no_exports_yet"), do: [name: "No exports yet", index: 3]
+  def entry("expired"), do: [name: "Export expired", index: 3]
   def entry("from_timeline"), do: [name: "Opened from Timeline", index: 4]
 
   def entry("from_timeline_invalid_filters"),
     do: [name: "Timeline filters can’t be applied", index: 5]
 
   def entry("from_results"), do: [name: "Opened from Results", index: 6]
+
+  def entry("from_results_invalid_filters"),
+    do: [name: "Results filters can’t be applied", index: 6]
+
   def entry("queued"), do: [name: "Export queued", index: 7]
   def entry("could_not_queue"), do: [name: "Export couldn’t be queued", index: 8]
   def entry("details_ready"), do: [name: "Export details", index: 9]

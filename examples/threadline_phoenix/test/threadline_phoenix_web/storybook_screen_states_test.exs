@@ -643,7 +643,9 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
           :could_not_queue,
           :details_failed,
           :file_unavailable,
-          :details_file_unavailable
+          :details_file_unavailable,
+          :expired,
+          :from_results_invalid_filters
         ],
         denied: [:no_access],
         missing: [:export_unavailable],
@@ -686,6 +688,13 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
           proof:
             {@export_test,
              "completed export without a file stays unavailable without a global summary"}
+        },
+        %{
+          id: :expired,
+          story: "expired",
+          words: ["Unavailable", "Export expired"],
+          from: {ExportComponents, :job_history},
+          proof: {@export_test, "hides the download action for expired completed exports"}
         },
         %{
           id: :no_exports_yet,
@@ -751,6 +760,17 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
           proof:
             {@export_test,
              "renders carried Evidence export context separately from Timeline exports"}
+        },
+        %{
+          id: :from_results_invalid_filters,
+          story: "from_results_invalid_filters",
+          words: [
+            "Results filters couldn’t be applied.",
+            "Go to Results and open Exports from there again.",
+            "Unsupported results subject: \"not_supported\""
+          ],
+          from: {ExportStatusLive, :evidence_export_context},
+          proof: {@export_test, "rejects invalid Evidence context without creating ExportJobs"}
         },
         %{
           id: :queued,

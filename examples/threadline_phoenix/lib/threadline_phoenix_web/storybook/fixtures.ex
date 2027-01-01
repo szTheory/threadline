@@ -1333,8 +1333,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
 
   @doc """
   The assigns `ExportStatusLive.render/1` hands `ExportStatusLive.page/1` for one
-  scene. `from:` is the screen the operator carried filters from, `detail:` the
-  status of the one export opened; any other option replaces that assign.
+  scene. `from:` is the screen the operator carried filters from (`_invalid` when
+  they can't be applied), `detail:` the status of the one export opened; any
+  other option replaces that assign.
   """
   def operations_export_page(scene, opts \\ [])
 
@@ -1402,6 +1403,17 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         status: :valid,
         pairs: [{"subject", "retention_run"}, {"mode", "latest"}],
         evidence_path: "/audit/evidence?subject=retention_run"
+      }
+    }
+  end
+
+  # A link from Results naming a subject that doesn't exist. The words are the
+  # mounted page's, and its test asserts them.
+  defp export_carried_from(:results_invalid) do
+    %{
+      evidence_export_context: %{
+        status: :invalid,
+        error: ~s(Unsupported results subject: "not_supported")
       }
     }
   end
