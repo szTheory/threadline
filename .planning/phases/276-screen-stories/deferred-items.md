@@ -131,3 +131,11 @@
   status: open
   **What:** the page then offers no **Check coverage** link. Mounted tests hold both cases.
 
+- The date and time input overflows its story preview at 320px
+  status: open
+  **What:** in `components/forms/input_control`, `.tl-datetime` ends 12px past the preview's edge at a 320px screen, in light and dark, on the phone profile. No existing check fails on it: the document and the preview box both fit, and only content inside the preview overflows. Seen when the phone render check was first pointed at 320px with its stricter inside-preview probe.
+
+- Nine browser support contract tests fail and no workflow runs them
+  status: open
+  **What:** 7 of 21 in `e2e/support/operator-route-evidence.test.ts` and 2 of 24 in `e2e/support/operator-investigation-pair.test.ts` fail. The same nine fail at 0af3e9ed5, before the gap-closing work. `npm run test:unit` runs three other files only.
+
