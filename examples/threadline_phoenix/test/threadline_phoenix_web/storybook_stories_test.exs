@@ -1693,7 +1693,12 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         "Acme ticket #4521",
         ["seeded reply", "ticket closure"],
         ["route.transaction", "proof-4521-db"],
-        ["Transaction", "Acme ticket #4521", "walk-acme-4521-close"],
+        [
+          "Transaction",
+          "ticket_replied_and_closed",
+          "closer@acme.example.com",
+          "walk-acme-4521-close"
+        ],
         []
       }
     ]
@@ -2152,8 +2157,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
     html = render_acme_4521_story(nil)
     assert html =~ ~s|data-tl-theme="storybook"|
-    assert html =~ "Transaction"
-    assert html =~ fixture.ticket
+    # The mounted page's own title; it has no room for a ticket name.
+    assert html =~ ~r/<h1\b[^>]*>\s*Transaction\s*<\/h1>/
+    assert html =~ ~s|data-tl-copy="#{fixture.transaction_id}"|
     assert html =~ fixture.audit_action
     assert html =~ fixture.actor
     assert html =~ fixture.correlation

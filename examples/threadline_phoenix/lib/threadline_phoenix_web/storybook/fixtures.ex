@@ -346,6 +346,57 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
+  @doc "A carrier scan on ticket #4521: no application action and no known actor."
+  def carrier_scan_transaction do
+    %{
+      audit_action: nil,
+      actor: "Unknown",
+      correlation: nil,
+      transaction_id: "9b1f0c52-6a2d-4c7e-9d3a-1f5e8c40b7a2",
+      changes: [
+        %{
+          table: "tickets",
+          operation: :update,
+          table_pk: %{"id" => 4521},
+          fields: [
+            %{name: "delivery_status", before_value: "label_created", after_value: "in_transit"}
+          ]
+        }
+      ]
+    }
+  end
+
+  @doc """
+  The transaction behind `imported_support_timeline_change/0`: a translation
+  import that writes a record with a two-part key.
+  """
+  def imported_support_translation_transaction do
+    {_row, change} = imported_support_timeline_change()
+
+    %{
+      audit_action: "customer_support_ticket_reply_translations.import_completed",
+      actor: change.transaction.actor_ref.id,
+      actor_ref: change.transaction.actor_ref,
+      correlation: change.transaction.action.correlation_id,
+      transaction_id: change.transaction_id,
+      captured_at: change.captured_at,
+      changes: [
+        %{
+          table: change.table_name,
+          operation: :update,
+          table_pk: change.table_pk,
+          fields: [
+            %{
+              name: "body",
+              before_value: "返品ラベルを送りました。",
+              after_value: "新しい返品ラベルを送りました。数分で届きます。"
+            }
+          ]
+        }
+      ]
+    }
+  end
+
   @doc false
   def group_story_ids, do: @group_story_allowlist |> Map.values() |> Enum.sort()
 

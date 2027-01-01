@@ -128,7 +128,7 @@ const representativeStories = [
   {
     category: "transaction excerpt",
     path: "/dev/storybook/screens/transactions/reply_and_close",
-    marker: "Acme ticket #4521",
+    marker: "walk-acme-4521-close",
   },
   {
     category: "Export screen ordinary state",
@@ -4036,7 +4036,7 @@ async function collectReportedStoryScenario(
     }
     case "/dev/storybook/screens/transactions/reply_and_close": {
       const preview = page.locator('[data-threadline-screen-preview="true"] .threadline-ui').first();
-      await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Acme ticket #4521");
+      await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Transaction");
       await expect(preview.getByTestId("operator-nav-shell")).toBeVisible();
       await expect(preview.locator(".tl-change")).toHaveCount(2);
       scenario = {
@@ -4415,7 +4415,7 @@ test.describe("operator Storybook maintainer lane", () => {
     const stepLink = transactionStep.getByRole("heading", { name: "Inspect the transaction" }).getByRole("link");
     await stepLink.click();
     await expect(page).toHaveURL(/#investigation-step-transaction$/);
-    await expect(transactionStep.getByRole("heading", { level: 1 })).toHaveText("Acme ticket #4521");
+    await expect(transactionStep.getByRole("heading", { level: 1 })).toHaveText("Transaction");
     const relayDeskShortcut = flow
       .locator("#investigation-step-relaydesk")
       .getByRole("link", { name: "Acme ticket #4521 timeline", exact: true });
@@ -5483,7 +5483,7 @@ for (const story of representativeStories) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(storyPath);
     await expect(preview).toBeVisible();
-    await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Acme ticket #4521");
+    await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Transaction");
     await expect(preview.getByRole("heading", { name: "2 audit changes" })).toBeVisible();
     const metadata = preview.getByRole("region", { name: "Transaction summary" });
     for (const [label, value] of [

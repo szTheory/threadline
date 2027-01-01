@@ -167,10 +167,7 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
         %{
           id: :support_view,
           story: "support_view",
-          words: [
-            "Read-only support access",
-            "You can view audit history for records in your organization."
-          ],
+          words: ["Read-only support access", "closer@acme.example.com"],
           from: {SurfaceHeader, :scope_copy},
           proof: {@timeline_test, "a support-scoped Timeline says what the account can see"}
         }

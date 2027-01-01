@@ -9,11 +9,13 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Timeline.NoMatchesStory do
 
   def source_doc do
     """
-    No matches
+    A search for a ticket escalation that was never recorded.
 
-    State: the Timeline empty result for an applied filter.
+    State: an applied filter that matches no change. Mounted path:
+    `TimelineLive` at `/audit/timeline`.
 
-    Static screen: it does not run a query, navigate, or refresh.
+    Static screen: it does not query host data, establish authorization, or
+    record a change.
     """
   end
 
@@ -26,7 +28,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Timeline.NoMatchesStory do
       })
 
     ~H"""
-    <InvestigationPreview.timeline id_prefix="timeline-no-matches" state={:empty} filters={@filters} />
+    <InvestigationPreview.timeline id_prefix="timeline-no-matches" filters={@filters} changes={[]} />
     """
   end
 end

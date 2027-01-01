@@ -11,7 +11,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.CarrierScanStory d
     """
     A carrier scan captured without an application action.
 
-    Fixture: `Fixtures.seeded_acme_4521_close_transaction/0` with no action and an unknown actor.
+    Fixtures: `Fixtures.carrier_scan_transaction/0`. Mounted path:
+    `TransactionLive` at `/audit/transactions/:id`.
 
     Static screen: it does not query host data, establish authorization, or
     record a change.
@@ -19,14 +20,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Transactions.CarrierScanStory d
   end
 
   def render(assigns) do
-    fixture = %{
-      Fixtures.seeded_acme_4521_close_transaction()
-      | audit_action: nil,
-        actor: "Unknown",
-        correlation: nil
-    }
-
-    assigns = assign(assigns, :fixture, fixture)
+    assigns = assign(assigns, :fixture, Fixtures.carrier_scan_transaction())
 
     ~H"""
     <InvestigationPreview.transaction id_prefix="transaction-carrier-scan" fixture={@fixture} />

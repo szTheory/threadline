@@ -22,7 +22,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   `new` lists the stories this phase adds, or draws more operator chrome on.
   None may repeat an element `id`.
 
-  Every pattern and area, the stress harness aside, is named by exactly one row.
+  Every pattern and area, the stress harness and whole pages aside, is named by
+  exactly one row.
   A row for a pattern built from shared primitives names those instead.
   """
   use ExUnit.Case, async: true
@@ -805,7 +806,14 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       shipped =
         for %{module: module, name: name} <- StorybookCoverage.components(), do: {module, name}
 
-      assert component_problems(@areas, shipped) == []
+      # A whole page is drawn by its screen stories, which the screen states
+      # test holds.
+      whole_pages =
+        for {{:component, module, name}, {:exempt, _}} <- StorybookCoverageManifest.entries(),
+            name == :page,
+            do: {module, name}
+
+      assert component_problems(@areas, shipped, whole_pages) == []
     end
 
     test "leaves no pattern or area waiting for a story" do
@@ -1003,6 +1011,11 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
                {:two_rows, {area, :page}},
                {:unknown_component, {area, :gone}}
              ]
+
+      assert component_problems(rows, shipped, [{area, :list}]) == [
+               {:two_rows, {area, :page}},
+               {:unknown_component, {area, :gone}}
+             ]
     end
   end
 
@@ -1042,7 +1055,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   end
 
   # What is wrong with who the rows speak for. `shipped` is every component.
-  defp component_problems(rows, shipped) do
+  defp component_problems(rows, shipped, whole_pages \\ []) do
     named = Enum.flat_map(rows, & &1.components)
     times = Enum.frequencies(named)
 
@@ -1053,7 +1066,11 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
           do: component
 
     Enum.sort(
-      for(component <- areas, not is_map_key(times, component), do: {:no_row, component}) ++
+      for(
+        component <- areas -- whole_pages,
+        not is_map_key(times, component),
+        do: {:no_row, component}
+      ) ++
         for(component <- areas, Map.get(times, component, 0) > 1, do: {:two_rows, component}) ++
         for(component <- Enum.uniq(named) -- shipped, do: {:unknown_component, component})
     )

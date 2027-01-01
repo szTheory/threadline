@@ -455,9 +455,19 @@
       "label": "overlay phx-mounted={@show && !@static_preview && show_modal(@id)}"
     },
     {
+      "id": "control.page.182bf81732",
+      "kind": "control",
+      "label": "page phx-click={unless @static_preview, do: @newer_event}"
+    },
+    {
       "id": "control.page.3524a1b3fa",
       "kind": "control",
       "label": "page phx-click={if !@static_preview, do: \"refresh\"}"
+    },
+    {
+      "id": "control.page.65774c1d3d",
+      "kind": "control",
+      "label": "page phx-click={unless @static_preview, do: @older_event}"
     },
     {
       "id": "control.page.68855ee921",
@@ -483,16 +493,6 @@
       "id": "control.page.phx-click.4e46cc0ad7",
       "kind": "control",
       "label": "page phx-click={seg[:\"phx-click\"]}"
-    },
-    {
-      "id": "control.page.phx-click.ded21c9e6a",
-      "kind": "control",
-      "label": "page phx-click={@older_event}"
-    },
-    {
-      "id": "control.page.phx-click.ff7f7c9882",
-      "kind": "control",
-      "label": "page phx-click={@newer_event}"
     },
     {
       "id": "control.phase242.retention.refresh",
@@ -815,11 +815,6 @@
       "label": "transaction-live phx-viewport-top={unless @static_preview, do: \"prev-page\"}"
     },
     {
-      "id": "control.transaction-live.549c5f15b1",
-      "kind": "control",
-      "label": "transaction-live href={timeline_correlation_path(surface_root(@base_path), corre"
-    },
-    {
       "id": "control.transaction-live.8147ce4b7f",
       "kind": "control",
       "label": "transaction-live phx-click={unless @static_preview, do: JS.push_focus()}"
@@ -828,6 +823,11 @@
       "id": "control.transaction-live.8296a7850a",
       "kind": "control",
       "label": "transaction-live href={if @static_preview, do: row_history_path}"
+    },
+    {
+      "id": "control.transaction-live.8f27c5ea46",
+      "kind": "control",
+      "label": "transaction-live href={timeline_correlation_path(surface_root(@base_path), corre"
     },
     {
       "id": "control.transaction-live.bccb966e84",

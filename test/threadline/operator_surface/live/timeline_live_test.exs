@@ -437,6 +437,64 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     defp bulk_seed_changes!(n, opts), do: BulkSeed.insert!(n, opts)
 
+    # The words the Timeline screen stories show, on the mounted page.
+    @everything "from=2020-01-01T00:00&to=2099-01-01T00:00"
+
+    test "a busy shift lists every change, job and system actors too", %{conn: conn} do
+      table = "busy_shift_#{System.unique_integer([:positive])}"
+      seed_changes!(48, table: table)
+
+      for actor <- [
+            %{"type" => "job", "id" => "staged-attachment-retention"},
+            %{"type" => "system", "id" => "ticket-sla-clock"}
+          ] do
+        seed_change!(table: table, actor_ref: actor)
+      end
+
+      {:ok, _lv, html} = live(conn, "/audit/timeline?#{@everything}&table=#{table}")
+
+      assert html =~ "Showing 50 of 50 matching changes"
+      assert html =~ "staged-attachment-retention"
+      assert html =~ "ticket-sla-clock"
+    end
+
+    test "a reply that closes a ticket lists both changes and who made them", %{conn: conn} do
+      actor = %{"type" => "user", "id" => "closer@acme.example.com"}
+
+      for {table, op} <- [{"ticket_replies", "insert"}, {"tickets", "update"}] do
+        seed_change!(
+          table: table,
+          op: op,
+          actor_ref: actor,
+          correlation_id: "walk-acme-4521-close"
+        )
+      end
+
+      {:ok, _lv, html} = live(conn, "/audit/timeline?correlation_id=walk-acme-4521-close")
+
+      assert html =~ "Showing 2 of 2 matching changes"
+      assert html =~ "closer@acme.example.com"
+      assert html =~ "walk-acme-4521-close"
+    end
+
+    test "a long table name and service account are cut in the middle", %{conn: conn} do
+      table = "customer_support_ticket_reply_translations"
+
+      seed_change!(
+        table: table,
+        actor_ref: %{
+          "type" => "service_account",
+          "id" => "enterprise-support-translation-sync@integrations.acme.example.com"
+        }
+      )
+
+      {:ok, _lv, html} = live(conn, "/audit/timeline?#{@everything}&table=#{table}")
+
+      assert html =~ "customer_supp..._translations"
+      assert html =~ "enterprise-supp...cme.example.com"
+      assert html =~ "Showing 1 of 1 matching changes"
+    end
+
     # -------------------------------------------------------------------
     # Case 1 — default_window
     # -------------------------------------------------------------------
@@ -690,6 +748,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                "Enter an actor ID to apply this filter."
              )
 
+      assert html =~ "Not applied"
       refute html =~ "Fix the time window filter"
       refute html =~ "must-not-render"
       refute html =~ "Export changes"
@@ -2592,6 +2651,60 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     setup do
       {:ok, conn: Phoenix.ConnTest.build_conn()}
+    end
+
+    # The words the support view screen stories show, on the mounted pages.
+    defp support_change!(table, organization_id, actor_id) do
+      transaction =
+        Threadline.Test.Repo.insert!(
+          Threadline.Capture.AuditTransaction.changeset(%{
+            txid: Threadline.Test.Txid.next(),
+            occurred_at: DateTime.utc_now(),
+            actor_ref: %{"type" => "user", "id" => actor_id},
+            meta: %{"organization_id" => organization_id}
+          }),
+          repo_opts()
+        )
+
+      Threadline.Test.Repo.insert!(
+        Threadline.Capture.AuditChange.changeset(%{
+          transaction_id: transaction.id,
+          table_schema: "public",
+          table_name: table,
+          table_pk: %{"id" => "4521"},
+          op: "insert",
+          data_after: %{"title" => "x"},
+          captured_at: DateTime.utc_now()
+        }),
+        repo_opts()
+      )
+
+      transaction
+    end
+
+    test "a support-scoped Timeline says what the account can see", %{conn: conn} do
+      table = "support_view_#{System.unique_integer([:positive])}"
+      support_change!(table, "org_123", "closer@acme.example.com")
+      support_change!(table, "org_other", "outsider@other.example.com")
+
+      {:ok, _lv, html} =
+        live(
+          conn,
+          "/audit_support/timeline?from=2020-01-01T00:00&to=2099-01-01T00:00&table=#{table}"
+        )
+
+      assert html =~ "Read-only support access"
+      assert html =~ "closer@acme.example.com"
+      refute html =~ "outsider@other.example.com"
+    end
+
+    test "a support-scoped Transaction says the account only reads", %{conn: conn} do
+      transaction = support_change!("tickets", "org_123", "closer@acme.example.com")
+
+      {:ok, _lv, html} = live(conn, "/audit_support/transactions/#{transaction.id}")
+
+      assert html =~ "Read-only support access"
+      assert html =~ "closer@acme.example.com"
     end
 
     test "support-scoped mounts hide export affordances when export auth denies access", %{

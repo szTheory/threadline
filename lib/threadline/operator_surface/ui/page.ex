@@ -119,6 +119,11 @@ if Code.ensure_loaded?(Phoenix.Component) do
         "aria-label for the pager <nav> landmark; callers on non-timeline surfaces (e.g. the actor page) should pass an accurate label."
     )
 
+    attr(:static_preview, :boolean,
+      default: false,
+      doc: "Draws the controls as they look, sending no event"
+    )
+
     attr(:class, :any, default: nil)
     attr(:rest, :global)
 
@@ -144,7 +149,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
             compact
             icon={:arrow_left}
             class="tl-pager__control"
-            phx-click={@newer_event}
+            phx-click={unless @static_preview, do: @newer_event}
             disabled={!@has_newer}
           >
             Newer
@@ -155,7 +160,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
             compact
             icon={:arrow_right}
             class="tl-pager__control tl-pager__control--older"
-            phx-click={@older_event}
+            phx-click={unless @static_preview, do: @older_event}
             disabled={!@has_older}
           >
             Older

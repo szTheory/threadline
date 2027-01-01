@@ -1146,6 +1146,19 @@
     {
       "anchors": [
         {
+          "anchor": "phx-click={unless @static_preview, do: @newer_event}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/ui/page.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.page.182bf81732",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "phx-click={if !@static_preview, do: \"refresh\"}",
           "kind": "control",
           "occurrence": 1,
@@ -1154,6 +1167,19 @@
       ],
       "exclusion": "",
       "id": "control.page.3524a1b3fa",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={unless @static_preview, do: @older_event}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/ui/page.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.page.65774c1d3d",
       "kind": "control"
     },
     {
@@ -1219,32 +1245,6 @@
       ],
       "exclusion": "",
       "id": "control.page.phx-click.4e46cc0ad7",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click={@older_event}",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/ui/page.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.page.phx-click.ded21c9e6a",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click={@newer_event}",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/ui/page.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.page.phx-click.ff7f7c9882",
       "kind": "control"
     },
     {
@@ -2075,19 +2075,6 @@
     {
       "anchors": [
         {
-          "anchor": "href={timeline_correlation_path(surface_root(@base_path), correlation_id, @timeline_context_query)} class=\"tl-link tl-link--deep\" title=\"View changes with this request or job ID in Timeline\">",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/transaction_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.transaction-live.549c5f15b1",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
           "anchor": "phx-click={unless @static_preview, do: JS.push_focus()}",
           "kind": "control",
           "occurrence": 1,
@@ -2109,6 +2096,19 @@
       ],
       "exclusion": "",
       "id": "control.transaction-live.8296a7850a",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "href={timeline_correlation_path(surface_root(@base_path), correlation_id, @timeline_context_query)} inert={@static_preview} class=\"tl-link tl-link--deep\" title=\"View changes with this request or job ID in Timeline\">",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/transaction_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.transaction-live.8f27c5ea46",
       "kind": "control"
     },
     {

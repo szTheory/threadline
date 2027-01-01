@@ -38,7 +38,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory do
             The shortcut opens Timeline and runs the search for you. Select the <strong>UPDATE</strong> on <code>tickets</code> to see what changed.
           </p>
         </header>
-        <InvestigationPreview.timeline
+        <InvestigationPreview.timeline scoped
           id_prefix="investigation-timeline"
           fixture={Fixtures.seeded_acme_4521_close_transaction()}
           preview_transaction_path="#investigation-step-transaction"
@@ -54,7 +54,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory do
             Select <strong>Row history</strong> on the reply to see what was saved.
           </p>
         </header>
-        <InvestigationPreview.transaction
+        <InvestigationPreview.transaction scoped
           id_prefix="investigation-transaction"
           fixture={Fixtures.seeded_acme_4521_close_transaction()}
           timeline_href="#investigation-step-timeline"

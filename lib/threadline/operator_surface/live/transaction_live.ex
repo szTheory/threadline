@@ -149,57 +149,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         script
         main_class="tl-page tl-container"
       >
-        <UI.Display.alert :if={assigns[:context_lost?] == true and @live_action != :history} variant="warning" data-testid="timeline-context-loss">
-          Some Timeline filters could not be restored. Return to Timeline to choose filters before continuing.
-        </UI.Display.alert>
-        <%= if @not_found do %>
-          <.transaction_not_found timeline_return_path={@timeline_return_path} />
-        <% else %>
-          <%= if @unavailable do %>
-            <div class="tl-transaction tl-short-content">
-              <UI.Page.page_header
-                title="Transaction"
-                breadcrumbs={[
-                %{label: "Timeline", href: @timeline_return_path},
-                  %{label: "Transaction"}
-                ]}
-              >
-                <:lede>Changes captured together in one database transaction. Open row history when you need the record state before or after this moment.</:lede>
-              </UI.Page.page_header>
-
-              <.load_error retry_path={@transaction_return_path} timeline_path={@timeline_return_path} />
-            </div>
-          <% else %>
-            <.transaction_header
-              bundle={@bundle}
-              base_path={@base_path}
-              timeline_context_query={@timeline_context_query}
-              timeline_return_path={@timeline_return_path}
-            />
-
-            <%= if Enum.empty?(@bundle.changes) do %>
-              <UI.Data.empty_state variant="no_data" role="status" icon={:history}>
-                <:title>No row-level changes captured</:title>
-                A database transaction was found, but row-level changes were not captured.
-                Check audit readiness for this table, then return to Timeline.
-                <:actions>
-                  <.link navigate={@timeline_return_path} class="tl-button tl-button--secondary">
-                    <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_left} class="tl-button__icon" />
-                    Open timeline
-                  </.link>
-                </:actions>
-              </UI.Data.empty_state>
-            <% else %>
-              <.change_list
-                changes={@streams.changes}
-                all_changes={@bundle.changes}
-                count={length(@bundle.changes)}
-                base_path={@base_path}
-                timeline_context_query={@timeline_context_query}
-              />
-            <% end %>
-          <% end %>
-        <% end %>
+        <.page
+          not_found={@not_found}
+          unavailable={@unavailable}
+          context_lost?={assigns[:context_lost?] == true and @live_action != :history}
+          bundle={if @not_found or @unavailable, do: nil, else: @bundle}
+          changes={if @not_found or @unavailable, do: [], else: @streams.changes}
+          base_path={@base_path}
+          timeline_context_query={@timeline_context_query}
+          timeline_return_path={@timeline_return_path}
+          transaction_return_path={@transaction_return_path}
+        />
         <%= if @show_history and not @not_found and not @unavailable do %>
           <.live_component
             module={Threadline.OperatorSurface.Live.RowHistoryComponent}
@@ -229,6 +189,87 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       </UI.Page.shell>
       """
     end
+
+    @doc false
+    # Everything under the header bar, apart from row history. Storybook draws
+    # the screen with this, so its stories cannot drift from the mounted page.
+    attr(:not_found, :boolean, default: false)
+    attr(:unavailable, :boolean, default: false)
+    attr(:context_lost?, :boolean, default: false)
+    attr(:bundle, :map, default: nil, doc: "nil when not found or unavailable")
+    attr(:changes, :any, default: [], doc: "`{dom id, change}` pairs, or the stream of them")
+    attr(:base_path, :string, required: true)
+    attr(:timeline_context_query, :string, default: nil)
+    attr(:timeline_return_path, :string, required: true)
+    attr(:transaction_return_path, :string, default: nil)
+    attr(:static_preview, :boolean, default: false)
+    attr(:preview_row_history_path, :string, default: nil)
+    attr(:id_prefix, :string, default: "", doc: "Keeps ids apart when one page draws several")
+
+    def page(assigns) do
+      ~H"""
+      <UI.Display.alert :if={@context_lost?} variant="warning" data-testid="timeline-context-loss">
+        Some Timeline filters could not be restored. Return to Timeline to choose filters before continuing.
+      </UI.Display.alert>
+      <%= if @not_found do %>
+        <.transaction_not_found timeline_return_path={@timeline_return_path} />
+      <% else %>
+        <%= if @unavailable do %>
+          <div class="tl-transaction tl-short-content">
+            <UI.Page.page_header
+              title="Transaction"
+              breadcrumbs={[
+              %{label: "Timeline", href: @timeline_return_path},
+                %{label: "Transaction"}
+              ]}
+            >
+              <:lede>Changes captured together in one database transaction. Open row history when you need the record state before or after this moment.</:lede>
+            </UI.Page.page_header>
+
+            <.load_error retry_path={@transaction_return_path} timeline_path={@timeline_return_path} static_preview={@static_preview} />
+          </div>
+        <% else %>
+          <.transaction_header
+            bundle={@bundle}
+            base_path={@base_path}
+            timeline_context_query={@timeline_context_query}
+            timeline_return_path={@timeline_return_path}
+            static_preview={@static_preview}
+            id_prefix={@id_prefix}
+          />
+
+          <%= if Enum.empty?(@bundle.changes) do %>
+            <UI.Data.empty_state variant="no_data" role="status" icon={:history}>
+              <:title>No row-level changes captured</:title>
+              A database transaction was found, but row-level changes were not captured.
+              Check audit readiness for this table, then return to Timeline.
+              <:actions>
+                <.link navigate={@timeline_return_path} class="tl-button tl-button--secondary">
+                  <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_left} class="tl-button__icon" />
+                  Open timeline
+                </.link>
+              </:actions>
+            </UI.Data.empty_state>
+          <% else %>
+            <.change_list
+              id={prefixed(@id_prefix, "changes-list")}
+              id_prefix={@id_prefix}
+              changes={@changes}
+              all_changes={@bundle.changes}
+              count={length(@bundle.changes)}
+              base_path={@base_path}
+              timeline_context_query={@timeline_context_query}
+              static_preview={@static_preview}
+              preview_row_history_path={@preview_row_history_path}
+            />
+          <% end %>
+        <% end %>
+      <% end %>
+      """
+    end
+
+    defp prefixed("", id), do: id
+    defp prefixed(prefix, id), do: prefix <> "-" <> id
 
     @doc false
     attr(:retry_path, :string, default: nil)
@@ -286,11 +327,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:base_path, :string, default: nil)
     attr(:timeline_context_query, :string, default: nil)
     attr(:timeline_return_path, :string, required: true)
+    attr(:static_preview, :boolean, default: false)
+    attr(:id_prefix, :string, default: "")
 
     defp transaction_header(assigns) do
       ~H"""
       <.transaction_summary
-        id="transaction-summary"
+        id={prefixed(@id_prefix, "transaction-summary")}
         title="Transaction"
         timeline_href={@timeline_return_path}
         captured_at={transaction_time(@bundle.transaction)}
@@ -303,6 +346,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <a
               :if={path = transaction_actor_path(surface_root(@base_path), @bundle.transaction)}
               href={path}
+              inert={@static_preview}
               class="tl-link tl-link--deep"
               title="View actor activity"
             >Actor timeline</a>
@@ -321,7 +365,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             class="tl-transaction__correlation"
             inline
           />
-          <a href={timeline_correlation_path(surface_root(@base_path), correlation_id, @timeline_context_query)} class="tl-link tl-link--deep" title="View changes with this request or job ID in Timeline">
+          <a href={timeline_correlation_path(surface_root(@base_path), correlation_id, @timeline_context_query)} inert={@static_preview} class="tl-link tl-link--deep" title="View changes with this request or job ID in Timeline">
             <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
             Open timeline
           </a>
