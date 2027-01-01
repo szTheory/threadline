@@ -27,10 +27,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   """
   use ExUnit.Case, async: true
 
-  require Phoenix.LiveViewTest
+  import ThreadlinePhoenixWeb.StorybookRender
 
-  alias PhoenixStorybook.Rendering.{ComponentRenderer, RenderingContext}
-  alias PhoenixStorybook.Stories.VariationGroup
   alias Threadline.OperatorSurface.Components.SurfaceHeader
   alias Threadline.OperatorSurface.Live.CoverageLive
   alias Threadline.OperatorSurface.Live.EvidenceLive
@@ -1112,20 +1110,6 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
     for word <- words, not String.contains?(text, word), do: {:words_absent, path, id, word}
   end
 
-  # A text field shows its value, so what is typed in one is on screen too.
-  defp screen_text(html) do
-    html
-    |> String.replace(~r/<input\b[^>]*>/, fn input ->
-      with true <- Regex.match?(~r/\stype="(text|datetime-local)"/, input),
-           [_, value] <- Regex.run(~r/\svalue="([^"]*)"/, input) do
-        " #{value} "
-      else
-        _ -> ""
-      end
-    end)
-    |> plain_text()
-  end
-
   defp count_problems(counts, stories) do
     Enum.flat_map(counts, fn {path, id, number, selector} ->
       with {:ok, story} <- Map.get(stories, path, :error),
@@ -1190,120 +1174,5 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
           do: number
 
     Enum.filter(digits ++ words, &(&1 >= 2))
-  end
-
-  @opening_tag ~r/<([a-z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/
-  @selector ~r/\A([a-z][\w-]*)?((?:\.[\w-]+|\[[\w-]+(?:="[^"]*")?\])*)\z/
-
-  # How many opening tags match a tag, classes and attributes.
-  defp match_count(html, selector) do
-    [_, tag, rest] =
-      Regex.run(@selector, selector) ||
-        flunk("#{selector} is not a selector this test can read")
-
-    attributes = Regex.scan(~r/\[([\w-]+)(?:="([^"]*)")?\]/, rest)
-
-    classes =
-      ~r/\.([\w-]+)/
-      |> Regex.scan(String.replace(rest, ~r/\[[^\]]*\]/, ""), capture: :all_but_first)
-      |> List.flatten()
-
-    Enum.count(Regex.scan(@opening_tag, html), fn [_, name, body] ->
-      (tag == "" or tag == name) and classes -- class_list(body) == [] and
-        Enum.all?(attributes, &attribute?(body, &1))
-    end)
-  end
-
-  defp class_list(body) do
-    case Regex.run(~r/\sclass="([^"]*)"/, body) do
-      [_, classes] -> String.split(classes)
-      nil -> []
-    end
-  end
-
-  defp attribute?(body, [_, name]), do: Regex.match?(~r/\s#{name}(?=[\s=\/]|\z)/, body)
-  defp attribute?(body, [_, name, value]), do: String.contains?(body, ~s( #{name}="#{value}"))
-
-  # A story's states and the element ids on its page.
-  defp read_story(path) do
-    case ThreadlinePhoenixWeb.Storybook.load_story(path) do
-      {:ok, story} -> {:ok, read_story(story.storybook_type(), story)}
-      _ -> :error
-    end
-  end
-
-  defp read_story(:page, story) do
-    html =
-      fn assigns -> story.render(assigns) end
-      |> Phoenix.LiveViewTest.render_component(%{})
-      |> on_page()
-
-    %{states: page_states(html), ids: element_ids(html)}
-  end
-
-  defp read_story(:component, story) do
-    states =
-      Map.new(variations(story), fn variation ->
-        {Atom.to_string(variation.id),
-         %{
-           captions: List.wrap(variation.description),
-           preview: story |> markup(variation) |> on_page()
-         }}
-      end)
-
-    %{states: states, ids: states |> Map.values() |> Enum.flat_map(&element_ids(&1.preview))}
-  end
-
-  # Styles, scripts and inert templates draw nothing.
-  defp on_page(html),
-    do: String.replace(html, ~r/<(style|script|template)\b[^>]*>.*?<\/\1>/s, "")
-
-  defp element_ids(html),
-    do: ~r/\sid="([^"]*)"/ |> Regex.scan(html, capture: :all_but_first) |> List.flatten()
-
-  @step ~r/<section\b[^>]*\bclass="[^"]*\bpsb-user-flow__step\b[^"]*"[^>]*>/
-  @caption ~r/<(h2|p)\b[^>]*\bclass="psb-user-flow__(?:step-title|description)"[^>]*>(.*?)<\/\1>/s
-
-  defp page_states(html) do
-    starts = for [{at, _}] <- Regex.scan(@step, html, return: :index), do: at
-    ends = Enum.drop(starts, 1) ++ [byte_size(html)]
-
-    starts
-    |> Enum.zip(ends)
-    |> Map.new(fn {from, to} ->
-      section = binary_part(html, from, to - from)
-      [_, id] = Regex.run(~r/\A<section\b[^>]*?\sid="([^"]*)"/, section)
-      captions = for [_, _, text] <- Regex.scan(@caption, section), do: plain_text(text)
-
-      {id, %{captions: captions, preview: String.replace(section, @caption, "")}}
-    end)
-  end
-
-  defp variations(story) do
-    Enum.flat_map(story.variations(), fn
-      %VariationGroup{variations: grouped} -> grouped
-      variation -> [variation]
-    end)
-  end
-
-  defp markup(story, variation) do
-    ThreadlinePhoenixWeb.Storybook
-    |> RenderingContext.build(story, %{variation | template: false}, %{})
-    |> ComponentRenderer.render()
-    |> Phoenix.HTML.Safe.to_iodata()
-    |> IO.iodata_to_binary()
-  end
-
-  # The words on screen: no tags, entities decoded, spaces collapsed.
-  defp plain_text(html) do
-    html
-    |> String.replace(~r/<[^>]*>/, "")
-    |> String.replace("&#39;", "'")
-    |> String.replace("&quot;", ~s("))
-    |> String.replace("&lt;", "<")
-    |> String.replace("&gt;", ">")
-    |> String.replace("&amp;", "&")
-    |> String.replace(~r/\s+/, " ")
-    |> String.trim()
   end
 end
