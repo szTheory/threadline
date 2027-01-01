@@ -2870,7 +2870,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
   test "Audit changes section uses production rows for ordinary, composite key, and recovery states" do
     html = render_story(ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory)
-    assert length(Regex.scan(~r/data-testid="transaction-change-row"/, html)) == 7
+    assert length(Regex.scan(~r/data-testid="transaction-change-row"/, html)) == 8
     assert length(Regex.scan(~r/class="tl-meta tl-change__record"/, html)) == 4
 
     assert html =~
@@ -2888,7 +2888,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert html =~ ~r/>\s*2026-05-26T14:31:08\.680Z\s*<\/time>/
     assert html =~ "customer_support_ticket_reply_translations"
     assert html =~ "返送用ラベル"
-    assert html =~ "No row-level changes captured"
+    assert html =~ "Deletion recorded"
+    assert html =~ "No captured field changed"
+    refute html =~ "No row-level changes captured"
     assert html =~ "Transaction details unavailable"
 
     assert html =~

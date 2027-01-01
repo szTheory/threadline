@@ -61,10 +61,17 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory do
         history: nil
       },
       %{
-        id: "missing-field-evidence",
-        title: "Missing field values",
-        description: "A legacy import captured the table update without field values.",
-        changes: [legacy_import_change()],
+        id: "deleted-reply",
+        title: "Delete a duplicate reply",
+        description: "Support removed a reply that had been saved twice.",
+        changes: [deleted_reply_change()],
+        history: "/dev/storybook/user_flows/acme_4521_investigation#investigation-step-history"
+      },
+      %{
+        id: "unchanged-save",
+        title: "Save that changed nothing",
+        description: "A job saved ticket #4387 again with the same values.",
+        changes: [unchanged_save_change()],
         history: nil
       }
     ]
@@ -141,8 +148,24 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory do
      }}
   end
 
-  defp legacy_import_change do
-    id = "legacy-import-ticket-4387"
+  defp deleted_reply_change do
+    id = "deleted-reply-9913"
+
+    {id,
+     %{
+       change_diff: %{
+         "id" => id,
+         "op" => "DELETE",
+         "table_name" => "ticket_replies",
+         "table_pk" => %{"id" => 9913},
+         "captured_at" => ~U[2026-05-26 14:35:12Z],
+         "field_changes" => []
+       }
+     }}
+  end
+
+  defp unchanged_save_change do
+    id = "unchanged-save-ticket-4387"
 
     {id,
      %{
@@ -150,7 +173,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory do
          "id" => id,
          "op" => "UPDATE",
          "table_name" => "tickets",
-         "table_pk" => %{},
+         "table_pk" => %{"id" => 4387},
          "captured_at" => ~U[2026-05-26 12:18:00Z],
          "field_changes" => []
        }

@@ -618,8 +618,16 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
         {"sections/audit_changes", "similar-ticket-updates",
          ["3 audit changes", "Record ID 4817"]}
       ],
-      empty:
-        {"sections/audit_changes", "missing-field-evidence", ["No row-level changes captured"]},
+      empty: [
+        {"sections/audit_changes", "deleted-reply",
+         [
+           "Deleted from ticket_replies",
+           "Deletion recorded",
+           "Any earlier values of this record are in Row history."
+         ]},
+        {"sections/audit_changes", "unchanged-save",
+         ["Updated tickets", "No captured field changed"]}
+      ],
       loading:
         {:cannot,
          "The changes are read with the transaction before the list is drawn, so it has no " <>

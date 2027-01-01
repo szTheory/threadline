@@ -390,5 +390,21 @@ defmodule Threadline.OperatorSurface.PresentationTest do
                %{"op" => "update", "table_name" => "accounts", "field_changes" => [6, 7]}
              ]) == "UPDATE tickets + 2 tables - 7 changes"
     end
+
+    test "actor_transaction_summary/1 does not count zero changes for a captured delete or insert" do
+      # Capture stores no changed fields for an insert or a delete, and "0 changes"
+      # would read as though nothing happened.
+      for op <- ["delete", "insert", "update"] do
+        assert Presentation.actor_transaction_summary([
+                 %{op: op, table_name: "ticket_replies", field_changes: []}
+               ]) == "#{String.upcase(op)} ticket_replies"
+      end
+
+      assert Presentation.actor_transaction_summary([
+               %{op: "delete", table_name: "ticket_replies", field_changes: []},
+               %{op: "delete", table_name: "tickets", field_changes: []},
+               %{op: "delete", table_name: "orders", field_changes: []}
+             ]) == "DELETE ticket_replies + 2 tables"
+    end
   end
 end

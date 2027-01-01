@@ -525,12 +525,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 </div>
                 <div class="tl-change__fields tl-diff">
                   <%= if normalized_fields(change) == [] do %>
+                    <% {title, body} = no_fields_message(change.change_diff["op"], row_history_path) %>
                     <div class="tl-empty">
-                      <h3 class="tl-empty__title">No row-level changes captured</h3>
-                      <p class="tl-empty__body">
-                        A database transaction was found, but row-level changes were not captured.
-                        Check audit readiness for this table, then return to Timeline.
-                      </p>
+                      <h3 class="tl-empty__title">{title}</h3>
+                      <p class="tl-empty__body">{body}</p>
                     </div>
                   <% else %>
                     <%= for field <- normalized_fields(change) do %>
@@ -574,6 +572,27 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         "UPDATE" -> "Updated"
         "DELETE" -> "Deleted from"
         _ -> "Changed"
+      end
+    end
+
+    # Capture stores no field values for a delete, and no changed fields for an
+    # update that left every field as it was. Neither is a capture fault, so only
+    # the remaining case sends the operator to check audit readiness.
+    defp no_fields_message(operation, row_history_path) do
+      case Presentation.operation_label(operation) do
+        "DELETE" when is_nil(row_history_path) ->
+          {"Deletion recorded", "A deletion stores no field values."}
+
+        "DELETE" ->
+          {"Deletion recorded", "Any earlier values of this record are in Row history."}
+
+        "UPDATE" ->
+          {"No captured field changed", "The update was recorded."}
+
+        _ ->
+          {"No row-level changes captured",
+           "A database transaction was found, but row-level changes were not captured. " <>
+             "Check audit readiness for this table, then return to Timeline."}
       end
     end
 

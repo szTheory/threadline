@@ -104,8 +104,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       endpoint: Threadline.OperatorSurface.TransactionLiveTest.Endpoint
 
     import Threadline.StorageSchemaCase
+    import Ecto.Query, only: [from: 2]
 
-    alias Threadline.Capture.{AuditChange, AuditTransaction}
+    alias Threadline.Capture.{AuditChange, AuditTransaction, TriggerSQL}
     alias Threadline.Semantics.AuditAction
     alias Threadline.Test.Repo
 
@@ -743,8 +744,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           transaction_id: txn.id,
           table_schema: "public",
           table_name: "users",
-          table_pk: %{"id" => "user-delete-1"},
-          op: "delete",
+          table_pk: %{"id" => "user-insert-1"},
+          op: "insert",
           data_after: nil,
           changed_fields: nil,
           changed_from: nil,
@@ -761,6 +762,86 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                "A database transaction was found, but row-level changes were not captured."
 
       assert html =~ "Check audit readiness for this table, then return to Timeline."
+    end
+
+    describe "a change with no field values to show" do
+      @captured_table "threadline_tx_live_captured"
+
+      setup do
+        drop = "DROP TABLE IF EXISTS public.#{@captured_table}"
+        Repo.query!(drop)
+        Repo.query!("CREATE TABLE public.#{@captured_table} (id text PRIMARY KEY, body text)")
+        Repo.query!(TriggerSQL.create_trigger(@captured_table))
+        on_exit(fn -> Repo.query!(drop) end)
+
+        Repo.query!("INSERT INTO public.#{@captured_table} VALUES ('reply-1', 'Sent')")
+        :ok
+      end
+
+      test "a captured delete says the deletion was recorded, not that capture failed",
+           %{conn: conn} do
+        Repo.query!("DELETE FROM public.#{@captured_table} WHERE id = 'reply-1'")
+
+        assert {:ok, lv, html} =
+                 live(conn, "/audit/transactions/#{captured_transaction_id("delete")}")
+
+        assert html =~ "1 audit change"
+        assert html =~ "Deletion recorded"
+        assert html =~ "Any earlier values of this record are in Row history."
+        assert has_element?(lv, ~s|a[data-testid="row-history-link"]|)
+        refute html =~ "No row-level changes captured"
+        refute html =~ "Check audit readiness"
+      end
+
+      test "a captured update that changed nothing says no captured field changed",
+           %{conn: conn} do
+        Repo.query!("UPDATE public.#{@captured_table} SET body = body WHERE id = 'reply-1'")
+
+        assert {:ok, _lv, html} =
+                 live(conn, "/audit/transactions/#{captured_transaction_id("update")}")
+
+        assert html =~ "No captured field changed"
+        assert html =~ "The update was recorded."
+        refute html =~ "No row-level changes captured"
+        refute html =~ "Check audit readiness"
+      end
+
+      test "a delete with no row history link does not send the operator to one", %{conn: conn} do
+        txn =
+          Repo.insert!(
+            AuditTransaction.changeset(%{txid: Txid.next(), occurred_at: DateTime.utc_now()}),
+            repo_opts()
+          )
+
+        Repo.insert!(
+          AuditChange.changeset(%{
+            transaction_id: txn.id,
+            table_schema: "public",
+            table_name: "memberships",
+            table_pk: %{"tenant_id" => "1", "user_id" => "5"},
+            op: "delete",
+            captured_at: DateTime.utc_now()
+          }),
+          repo_opts()
+        )
+
+        assert {:ok, lv, html} = live(conn, "/audit/transactions/#{txn.id}")
+
+        assert html =~ "Deletion recorded"
+        assert html =~ "A deletion stores no field values."
+        refute html =~ "are in Row history"
+        refute has_element?(lv, ~s|a[data-testid="row-history-link"]|)
+      end
+
+      defp captured_transaction_id(op) do
+        Repo.one!(
+          from(change in AuditChange,
+            where: change.table_name == ^@captured_table and change.op == ^op,
+            select: change.transaction_id
+          ),
+          repo_opts()
+        )
+      end
     end
 
     test "renders verifiable secondary refs and enabled copy affordances", %{conn: conn} do
