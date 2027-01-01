@@ -2644,6 +2644,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     use Threadline.OperatorSurfaceCase,
       endpoint: Threadline.OperatorSurface.TimelineLiveTest.SupportScopedEndpoint
 
+    alias Threadline.Capture.{AuditChange, AuditTransaction}
+    alias Threadline.Test.{Repo, Txid}
+
     setup_all do
       start_endpoint!(@endpoint)
       :ok
@@ -2656,9 +2659,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     # The words the support view screen stories show, on the mounted pages.
     defp support_change!(table, organization_id, actor_id) do
       transaction =
-        Threadline.Test.Repo.insert!(
-          Threadline.Capture.AuditTransaction.changeset(%{
-            txid: Threadline.Test.Txid.next(),
+        Repo.insert!(
+          AuditTransaction.changeset(%{
+            txid: Txid.next(),
             occurred_at: DateTime.utc_now(),
             actor_ref: %{"type" => "user", "id" => actor_id},
             meta: %{"organization_id" => organization_id}
@@ -2666,8 +2669,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           repo_opts()
         )
 
-      Threadline.Test.Repo.insert!(
-        Threadline.Capture.AuditChange.changeset(%{
+      Repo.insert!(
+        AuditChange.changeset(%{
           transaction_id: transaction.id,
           table_schema: "public",
           table_name: table,
