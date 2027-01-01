@@ -67,10 +67,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
 
   @doc """
   The screen that opens from Start a cleanup: estimate, then confirm. A scene
-  with `:flash` shows why the cleanup didn't start; one with `:confirm` has the
-  confirmation dialog open.
+  with `:flash` shows why the cleanup didn't start, one with `:confirm` has the
+  confirmation dialog open, and one with `:cleanup_active` holds the start.
   """
   def start_screen(assigns) do
+    assigns = assign(assigns, :active, Map.get(assigns.scene, :cleanup_active, false))
+
     ~H"""
     <.operator_screen
       current={:retention}
@@ -83,6 +85,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
         preview_state={@scene.preview_state}
         window_label={Map.get(@scene, :window_label)}
         history_path="/audit/policy/retention"
+        cleanup_active={@active}
         static_preview
       >
         <:notice :if={Map.get(@scene, :flash)}>
@@ -91,10 +94,17 @@ defmodule ThreadlinePhoenixWeb.Storybook.RetentionPreview do
         <%!-- The mounted page fills these slots with live buttons; the static
               preview shows the same controls without handlers. --%>
         <:preview_action>
-          <button type="button" class="tl-button tl-button--secondary">Estimate deletions</button>
+          <button type="button" class="tl-button tl-button--secondary" disabled={@active}>Estimate deletions</button>
         </:preview_action>
         <:review_action>
-          <button type="button" class="tl-button tl-button--primary">Start the cleanup</button>
+          <button
+            type="button"
+            class="tl-button tl-button--primary"
+            disabled={@active}
+            aria-describedby={if @active, do: "start-cleanup-blocked"}
+          >
+            Start the cleanup
+          </button>
         </:review_action>
       </Components.start_cleanup_page>
       <%!-- The dialog covers the preview, as it covers the mounted page. --%>

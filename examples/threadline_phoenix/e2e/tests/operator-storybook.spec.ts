@@ -4607,6 +4607,11 @@ const storyExpectations: Record<string, (preview: Locator) => Promise<void>> = {
   "screens/retention/start_cleanup/estimate_failed": startCleanup(showsText("The deletion estimate isn’t available.")),
   "screens/retention/start_cleanup/start_refused": startCleanup(showsText("your request couldn’t be recorded")),
   "screens/retention/start_cleanup/start_unconfirmed": startCleanup(showsAlert("It may still be queued.")),
+  "screens/retention/start_cleanup/cleanup_active": startCleanup(async (preview) => {
+    const start = preview.getByRole("button", { name: "Start the cleanup" });
+    await expect(start).toBeDisabled();
+    await expect(start).toHaveAccessibleDescription(/wait for it to finish before you start another/);
+  }),
   "screens/retention/start_cleanup/confirm": startCleanup(async (preview) => {
     await expect(preview.getByRole("dialog")).toContainText("This action cannot be undone.");
   }),

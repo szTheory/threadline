@@ -1957,6 +1957,16 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   end
 
   @doc """
+  Start a cleanup while another is queued or running: the estimate shows, and the
+  start is held until that one finishes.
+  """
+  def operations_retention_while_a_cleanup_is_active do
+    :ordinary
+    |> operations_retention()
+    |> Map.put(:cleanup_active, true)
+  end
+
+  @doc """
   Start a cleanup with the confirmation open over the estimate. With
   `:name_did_not_match`, the server has refused the typed name.
   """

@@ -1032,7 +1032,7 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
     %{
       screen: "retention/start_cleanup",
       kinds: [
-        normal: [:records_to_delete, :confirm],
+        normal: [:records_to_delete, :confirm, :waiting_for_cleanup],
         empty: [:nothing_to_delete],
         loading: [:estimating],
         error: [:estimate_failed, :name_did_not_match, :start_refused, :start_unconfirmed],
@@ -1049,6 +1049,18 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
           from: {RetentionComponents, :retention_preview},
           proof:
             {@retention_test, "the start screen shows the count and offers to start the cleanup"}
+        },
+        %{
+          id: :waiting_for_cleanup,
+          story: "cleanup_active",
+          words: [
+            "A cleanup is already queued or running, so wait for it to finish before you start another.",
+            "Start the cleanup"
+          ],
+          from: {RetentionComponents, :start_cleanup_page},
+          proof:
+            {@retention_test,
+             "the start screen says why it can't start while a cleanup is queued or running"}
         },
         %{
           id: :confirm,
