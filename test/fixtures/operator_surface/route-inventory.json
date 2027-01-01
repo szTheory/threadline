@@ -200,6 +200,11 @@
       "label": "evidence patch={subject_path(@base_path, group.title)}"
     },
     {
+      "id": "control.export-status-live.543959c7a8",
+      "kind": "control",
+      "label": "export-status-live phx-click={unless @static_preview, do: \"queue_timeline_export"
+    },
+    {
       "id": "control.export-status.navigate.81c4385aef",
       "kind": "control",
       "label": "export-status navigate={@evidence_export_context.evidence_path}"
@@ -208,11 +213,6 @@
       "id": "control.export-status.navigate.9bc87f46f7",
       "kind": "control",
       "label": "export-status navigate={\"#{@base_path}/timeline?#{FilterParams.canonical_query(@timeline_export_context.query"
-    },
-    {
-      "id": "control.export-status.phx-click.b40cbe9307",
-      "kind": "control",
-      "label": "export-status phx-click=\"queue_timeline_export_context\""
     },
     {
       "id": "control.filters.239.be344aac56f3",

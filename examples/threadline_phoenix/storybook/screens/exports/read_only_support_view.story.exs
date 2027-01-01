@@ -2,8 +2,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Exports.ReadOnlySupportViewStor
   use PhoenixStorybook.Story, :page
 
   import ThreadlinePhoenixWeb.Storybook.Wrapper
-  alias Threadline.OperatorSurface.UI
-  alias Threadline.OperatorSurface.Live.ExportStatusLive.Components
+  alias Threadline.OperatorSurface.Live.ExportStatusLive
+  alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
   def doc do
     "Export history in a read-only support view."
@@ -13,11 +13,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Exports.ReadOnlySupportViewStor
     """
     Read-only support view
 
-    State: `Components.scoped_history_unavailable/1`.
+    Fixture: `Fixtures.operations_export_page/2` for a scoped account.
 
     Source: `route.exports`, `job.operator-export-status`, and `source-exports-6`.
 
-    Renderer: `ExportStatusLive.Components.job_history/1`; mounted owners `proof-exports-1` and `proof-exports-2`.
+    Renderer: `ExportStatusLive.page/1`, which the mounted page calls, drawing
+    `Components.scoped_history_unavailable/1`; mounted owners `proof-exports-1` and `proof-exports-2`.
 
     Static screen: it does not read host data, authorize a request, create or
     download a file, or establish persistence.
@@ -25,12 +26,20 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Exports.ReadOnlySupportViewStor
   end
 
   def render(assigns) do
+    assigns =
+      assign(
+        assigns,
+        :page,
+        Fixtures.operations_export_page(:empty,
+          jobs_state: :scoped_unavailable,
+          jobs_error: :scoped_unavailable,
+          threadline_scope: %{access: :support_read_only}
+        )
+      )
+
     ~H"""
     <.operator_screen current={:exports} exports_enabled policy_enabled evidence_enabled id_prefix="exports-scoped">
-      <UI.Page.page_header title="Exports">
-        <:lede>Download the files you requested from Timeline.</:lede>
-      </UI.Page.page_header>
-      <Components.scoped_history_unavailable base_path="/audit" static_preview={true} />
+      <ExportStatusLive.page {@page} static_preview />
     </.operator_screen>
     """
   end

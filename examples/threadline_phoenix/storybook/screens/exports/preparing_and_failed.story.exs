@@ -2,12 +2,11 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Exports.PreparingAndFailedStory
   use PhoenixStorybook.Story, :page
 
   import ThreadlinePhoenixWeb.Storybook.Wrapper
-  alias Threadline.OperatorSurface.UI
-  alias Threadline.OperatorSurface.Live.ExportStatusLive.Components
+  alias Threadline.OperatorSurface.Live.ExportStatusLive
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
   def doc do
-    "A queue with completed, preparing and failed exports."
+    "Exports still being prepared, beside a finished and a failed one."
   end
 
   def source_doc do
@@ -18,7 +17,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Exports.PreparingAndFailedStory
 
     Source: `route.exports`, `job.operator-export-status`, and `source-exports-6`.
 
-    Renderer: `ExportStatusLive.Components.job_history/1`; mounted owners `proof-exports-1` and `proof-exports-2`.
+    Renderer: `ExportStatusLive.page/1`, which the mounted page calls, drawing
+    `ExportStatusLive.Components.job_history/1`; mounted owners `proof-exports-1` and `proof-exports-2`.
 
     Static screen: it does not read host data, authorize a request, create or
     download a file, or establish persistence.
@@ -26,14 +26,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Exports.PreparingAndFailedStory
   end
 
   def render(assigns) do
-    assigns = assign(assigns, :scene, Fixtures.operations_exports(:many))
+    assigns =
+      assign(assigns, :page, Fixtures.operations_export_page(Fixtures.operations_exports(:many)))
 
     ~H"""
-    <.operator_screen current={:exports} exports_enabled policy_enabled evidence_enabled id_prefix="exports-preparing">
-      <UI.Page.page_header title="Exports">
-        <:lede>Download the files you requested from Timeline.</:lede>
-      </UI.Page.page_header>
-      <Components.job_history id="exports-preparing-jobs" job_groups={@scene.job_groups} base_path={@scene.base_path} static_preview />
+    <.operator_screen current={:exports} exports_enabled policy_enabled evidence_enabled id_prefix="exports-many">
+      <ExportStatusLive.page {@page} static_preview />
     </.operator_screen>
     """
   end

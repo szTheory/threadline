@@ -497,6 +497,19 @@
     {
       "anchors": [
         {
+          "anchor": "phx-click={unless @static_preview, do: \"queue_timeline_export_context\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/export_status_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.export-status-live.543959c7a8",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
           "anchor": "navigate={@evidence_export_context.evidence_path}",
           "kind": "control",
           "occurrence": 1,
@@ -518,19 +531,6 @@
       ],
       "exclusion": "",
       "id": "control.export-status.navigate.9bc87f46f7",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click=\"queue_timeline_export_context\"",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/export_status_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.export-status.phx-click.b40cbe9307",
       "kind": "control"
     },
     {

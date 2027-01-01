@@ -1231,6 +1231,136 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           []
       end
 
+    export_scene(scene, jobs)
+  end
+
+  @doc """
+  The `:ordinary` export after its file expired. The export writer gives a
+  finished export seven days by default.
+  """
+  def operations_exports_with_expired_file do
+    scene = operations_exports(:ordinary)
+    [%{jobs: [job]}] = scene.job_groups
+
+    # Finished eight days ago, so the seven days ran out yesterday.
+    ago = fn at -> DateTime.add(at, -8, :day) end
+
+    expired = %{
+      job
+      | inserted_at: ago.(job.inserted_at),
+        started_at: ago.(job.started_at),
+        completed_at: ago.(job.completed_at),
+        updated_at: ago.(job.updated_at),
+        expires_at: ago.(job.expires_at)
+    }
+
+    title = Threadline.OperatorSurface.Presentation.export_readiness_title(expired)
+
+    %{scene | job_groups: [%{title: title, jobs: [expired]}]}
+  end
+
+  @doc "The history right after a Timeline export was queued: the new one waits."
+  def operations_exports_after_queueing do
+    export_scene(:after_queueing, [
+      operation_export(:after_queueing, "pending"),
+      operation_export(:ordinary, "completed")
+    ])
+  end
+
+  @doc """
+  The history after the queue refused a Timeline export. The mounted page records
+  the refusal on the job, which never started.
+  """
+  def operations_exports_with_refused_queue do
+    asked = operation_export(:refused_queue, "pending")
+
+    refused = %{
+      asked
+      | status: "failed",
+        error_message:
+          "Export could not be queued. Check the export status, then try again from Timeline.",
+        expires_at: export_expiry(asked.inserted_at)
+    }
+
+    export_scene(:refused_queue, [refused, operation_export(:ordinary, "completed")])
+  end
+
+  @doc """
+  The assigns `ExportStatusLive.render/1` hands `ExportStatusLive.page/1` for one
+  scene. `from:` is the screen the operator carried filters from, `detail:` the
+  status of the one export opened; any other option replaces that assign.
+  """
+  def operations_export_page(scene, opts \\ [])
+
+  def operations_export_page(scene, opts) when is_atom(scene),
+    do: scene |> operations_exports() |> operations_export_page(opts)
+
+  def operations_export_page(%{scene: scene, job_groups: groups}, opts) do
+    jobs =
+      groups
+      |> Enum.flat_map(& &1.jobs)
+      |> Enum.sort_by(& &1.inserted_at, {:desc, DateTime})
+
+    page = %{
+      base_path: "/audit",
+      exports_enabled: scene != :denied,
+      selected_job_id: nil,
+      jobs_state: if(scene in [:loading, :error], do: scene, else: :loaded),
+      jobs_error: if(scene == :error, do: :read_failed),
+      jobs: jobs,
+      job_groups: groups,
+      has_jobs: jobs != [],
+      flash: %{},
+      timeline_export_context: nil,
+      evidence_export_context: nil,
+      threadline_scope: nil,
+      threadline_export_scope: nil,
+      threadline_actor_ref: export_actor(),
+      export_denied_descriptor: Threadline.OperatorSurface.Unsupported.export_denied_descriptor()
+    }
+
+    Enum.reduce(opts, page, fn
+      {:from, from}, page ->
+        Map.merge(page, export_carried_from(from))
+
+      {:detail, status}, page ->
+        job = Enum.find(page.jobs, &(&1.status == status))
+        %{page | selected_job_id: job.id, jobs: [job]}
+
+      {key, value}, page ->
+        Map.replace!(page, key, value)
+    end)
+  end
+
+  defp export_carried_from(:timeline) do
+    query_params = %{"table" => "ticket_replies"}
+
+    %{
+      timeline_export_context: %{
+        status: :valid,
+        query_params: query_params,
+        pairs: Threadline.OperatorSurface.Presentation.query_pairs(query_params)
+      }
+    }
+  end
+
+  defp export_carried_from(:timeline_invalid) do
+    {:error, message} = Threadline.Query.FilterParams.parse(%{"from" => "not-a-date"})
+
+    %{timeline_export_context: %{status: :invalid, error: message}}
+  end
+
+  defp export_carried_from(:results) do
+    %{
+      evidence_export_context: %{
+        status: :valid,
+        pairs: [{"subject", "retention_run"}, {"mode", "latest"}],
+        evidence_path: "/audit/evidence?subject=retention_run"
+      }
+    }
+  end
+
+  defp export_scene(scene, jobs) do
     groups =
       jobs
       |> Enum.group_by(&Threadline.OperatorSurface.Presentation.export_readiness/1)
@@ -1253,23 +1383,23 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
-  @doc """
-  The `:ordinary` export after its file expired. The export writer gives a
-  finished export seven days by default.
-  """
-  def operations_exports_with_expired_file do
-    scene = operations_exports(:ordinary)
-    [%{jobs: [job]}] = scene.job_groups
-    expired = %{job | expires_at: DateTime.add(job.completed_at, 7, :day)}
-
-    title = Threadline.OperatorSurface.Presentation.export_readiness_title(expired)
-
-    %{scene | job_groups: [%{title: title, jobs: [expired]}]}
+  defp export_actor do
+    %Threadline.Semantics.ActorRef{
+      type: :user,
+      id: ThreadlinePhoenix.Demo.Manifest.user_id(:admin)
+    }
   end
+
+  # Exports are dated from today, at a fixed time, so a ready one is never shown
+  # expired and its "Expires" is always ahead.
+  defp export_day, do: DateTime.new!(Date.utc_today(), ~T[01:00:00.000000], "Etc/UTC")
+
+  # `mark_completed` and `mark_failed` keep a finished export for seven days.
+  defp export_expiry(finished_at), do: DateTime.add(finished_at, 7, :day)
 
   defp operation_export(scene, status) do
     alias ThreadlinePhoenix.Demo.Manifest
-    epoch = Manifest.epoch()
+    today = export_day()
 
     id =
       if scene == :ordinary,
@@ -1280,6 +1410,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       case {scene, status} do
         {:many, "pending"} -> %{"table" => "ticket_assignments"}
         {:many, "running"} -> %{"table" => "ticket_replies"}
+        {:after_queueing, "pending"} -> %{"table" => "ticket_replies"}
+        {:refused_queue, "pending"} -> %{"table" => "ticket_replies"}
         _ -> %{"correlation_id" => Manifest.correlation_id(:acme_4521_close)}
       end
 
@@ -1291,26 +1423,28 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         "running" -> -12
       end
 
-    requested_at = DateTime.add(epoch, requested_minutes, :minute)
+    requested_at = DateTime.add(today, requested_minutes, :minute)
 
     started_at =
       if status in ["completed", "failed", "running"], do: DateTime.add(requested_at, 1, :minute)
 
     completed_at = if status == "completed", do: DateTime.add(started_at, 2, :minute)
+    failed_at = if status == "failed", do: DateTime.add(started_at, 2, :minute)
+    finished_at = completed_at || failed_at
 
     %Threadline.Governance.ExportJob{
       id: id,
       status: status,
       query_params: query_params,
-      actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: Manifest.user_id(:admin)},
+      actor_ref: export_actor(),
       file_path:
         if(status == "completed", do: "static-example-not-a-created-file.csv", else: nil),
       error_message: if(status == "failed", do: inspect({:storage_error, :enospc}), else: nil),
       started_at: started_at,
       completed_at: completed_at,
-      expires_at: nil,
+      expires_at: finished_at && export_expiry(finished_at),
       inserted_at: requested_at,
-      updated_at: epoch
+      updated_at: finished_at || started_at || requested_at
     }
   end
 

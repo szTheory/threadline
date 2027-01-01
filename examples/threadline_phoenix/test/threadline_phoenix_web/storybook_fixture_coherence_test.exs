@@ -8,6 +8,7 @@ defmodule ThreadlinePhoenixWeb.StorybookFixtureCoherenceTest do
 
   use ExUnit.Case, async: true
 
+  alias Threadline.OperatorSurface.Presentation
   alias ThreadlinePhoenix.RecordCoherence
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
@@ -159,6 +160,42 @@ defmodule ThreadlinePhoenixWeb.StorybookFixtureCoherenceTest do
     Map.merge(%{id: "made", status: "failed", origin: "manual", inserted_at: @started}, attrs)
   end
 
+  test "a finished export without an expiry is not one the library writes" do
+    completed = %{
+      id: "made",
+      status: "completed",
+      started_at: @started,
+      completed_at: @day_later,
+      file_path: "made.csv",
+      error_message: nil,
+      expires_at: @day_later
+    }
+
+    failed = %{completed | status: "failed", completed_at: nil, error_message: "prune_error"}
+
+    for job <- [completed, failed] do
+      assert RecordCoherence.job_problems(job) == []
+      assert RecordCoherence.job_problems(%{job | expires_at: nil}) != []
+    end
+  end
+
+  test "an export shown as ready to download has not expired" do
+    for scene <- [:ordinary, :many] do
+      completed = Enum.filter(export_jobs(Fixtures.operations_exports(scene)), & &1.file_path)
+      assert completed != []
+
+      for job <- completed do
+        assert Presentation.export_readiness(job) == :ready, inspect({scene, job.expires_at})
+        assert DateTime.compare(job.expires_at, DateTime.utc_now()) == :gt
+      end
+    end
+
+    [expired] = export_jobs(Fixtures.operations_exports_with_expired_file())
+
+    assert Presentation.export_readiness(expired) == :unavailable
+    assert DateTime.compare(expired.expires_at, DateTime.utc_now()) == :lt
+  end
+
   test "cleanup fixtures are records the library writes", %{runs: runs} do
     assert Enum.flat_map(runs, &RecordCoherence.run_problems/1) == []
   end
@@ -166,6 +203,8 @@ defmodule ThreadlinePhoenixWeb.StorybookFixtureCoherenceTest do
   test "export fixtures are records the library writes", %{jobs: jobs} do
     assert Enum.flat_map(jobs, &RecordCoherence.job_problems/1) == []
   end
+
+  defp export_jobs(scene), do: Enum.flat_map(scene.job_groups, & &1.jobs)
 
   defp fixture_modules do
     {:ok, modules} = :application.get_key(:threadline_phoenix, :modules)

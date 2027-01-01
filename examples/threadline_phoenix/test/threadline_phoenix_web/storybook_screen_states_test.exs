@@ -34,10 +34,13 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
 
   alias Threadline.OperatorSurface.Components.SurfaceHeader
   alias Threadline.OperatorSurface.Live.{ActorLive, RowHistoryComponent, RowHistoryLive}
+  alias Threadline.OperatorSurface.Live.ExportStatusLive
+  alias Threadline.OperatorSurface.Live.ExportStatusLive.Components, as: ExportComponents
   alias Threadline.OperatorSurface.Live.{RowHistoryView, TimelineLive, TransactionLive}
   alias Threadline.OperatorSurface.Live.TimelineLive.{Changes, Filters}
   alias Threadline.OperatorSurface.Live.TimelineLive.Helpers, as: TimelineHelpers
   alias Threadline.OperatorSurface.Presentation
+  alias Threadline.OperatorSurface.Unsupported
   alias ThreadlinePhoenix.Demo.Manifest
   alias ThreadlinePhoenixWeb.Storybook.{Fixtures, InvestigationPreview}
   alias ThreadlinePhoenixWeb.StorybookCoverageManifest
@@ -47,6 +50,7 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
 
   @row_history_test "test/threadline/operator_surface/live/row_history_live_test.exs"
   @actor_test "test/threadline/operator_surface/live/actor_live_test.exs"
+  @export_test "test/threadline/operator_surface/live/export_status_live_test.exs"
 
   @timeline_row ~s([data-testid="timeline-row"])
   @actor_row ~s([data-testid="actor-transaction-row"])
@@ -605,6 +609,245 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
         {"long_actor_id", 1, @actor_row},
         {"support_view", 3, @actor_row}
       ]
+    },
+    %{
+      screen: "exports",
+      kinds: [
+        normal: [
+          :ready_to_download,
+          :preparing_and_failed,
+          :from_timeline,
+          :from_results,
+          :queued,
+          :details_ready,
+          :details_preparing
+        ],
+        empty: [:no_exports_yet],
+        loading: {:cannot, "The jobs are read before the page is drawn."},
+        error: [
+          :history_cant_load,
+          :signed_in_user_unknown,
+          :from_timeline_invalid_filters,
+          :could_not_queue,
+          :details_failed,
+          :file_unavailable,
+          :details_file_unavailable
+        ],
+        denied: [:no_access],
+        missing: [:export_unavailable],
+        long: [:long_ids_and_filters],
+        scoped: [:support_view]
+      ],
+      states: [
+        %{
+          id: :ready_to_download,
+          story: "ready_to_download",
+          words: [
+            "Ready to download",
+            "Download export"
+          ],
+          from: {ExportComponents, :job_history},
+          proof:
+            {@export_test, "ready history keeps its download without a repeated global summary"}
+        },
+        %{
+          id: :preparing_and_failed,
+          story: "preparing_and_failed",
+          words: [
+            "Preparing",
+            "Processing",
+            "Needs attention"
+          ],
+          from: {ExportComponents, :job_history},
+          proof:
+            {@export_test,
+             "groups readiness without repeating row recovery guidance in a global summary"}
+        },
+        %{
+          id: :file_unavailable,
+          story: "file_unavailable",
+          words: [
+            "Unavailable",
+            "File unavailable"
+          ],
+          from: {ExportComponents, :job_history},
+          proof:
+            {@export_test,
+             "completed export without a file stays unavailable without a global summary"}
+        },
+        %{
+          id: :no_exports_yet,
+          story: "no_exports_yet",
+          words: [
+            "No export jobs",
+            "Start an export from Timeline to see its status here."
+          ],
+          from: {ExportComponents, :history_empty},
+          proof: {@export_test, "empty history shows its guidance without a second job summary"}
+        },
+        %{
+          id: :history_cant_load,
+          story: "history_cant_load",
+          words: [
+            "Export history could not be loaded",
+            "Refresh export history"
+          ],
+          from: {ExportComponents, :history_error},
+          proof: {@export_test, "a failed actor-owned history read is not presented as empty"}
+        },
+        %{
+          id: :signed_in_user_unknown,
+          story: "signed_in_user_unknown",
+          words: [
+            "Threadline can’t tell who you are",
+            "Ask your developers to identify signed-in users."
+          ],
+          from: {ExportComponents, :history_error},
+          proof: {@export_test, "actorless mounts hide and reject Timeline context queue actions"}
+        },
+        %{
+          id: :from_timeline,
+          story: "from_timeline",
+          words: [
+            "Timeline handoff",
+            "Queue Timeline export"
+          ],
+          from: {ExportStatusLive, :timeline_context},
+          proof:
+            {@export_test,
+             "renders carried Timeline export context with canonical allowed filters"}
+        },
+        %{
+          id: :from_timeline_invalid_filters,
+          story: "from_timeline_invalid_filters",
+          words: [
+            "Timeline export context could not be applied",
+            "Fix the Timeline filters, then carry them to Exports again."
+          ],
+          from: {ExportStatusLive, :timeline_filter_context},
+          proof:
+            {@export_test, "invalid carried Timeline context is visible and cannot queue a job"}
+        },
+        %{
+          id: :from_results,
+          story: "from_results",
+          words: [
+            "From Results",
+            "View these results"
+          ],
+          from: {ExportStatusLive, :evidence_export_context},
+          proof:
+            {@export_test,
+             "renders carried Evidence export context separately from Timeline exports"}
+        },
+        %{
+          id: :queued,
+          story: "queued",
+          words: [
+            "Export queued. You can follow its status here.",
+            "Queued"
+          ],
+          from: {ExportStatusLive, :handle_event},
+          proof:
+            {@export_test, "a queued Timeline export lands on the history with what happened"}
+        },
+        %{
+          id: :could_not_queue,
+          story: "could_not_queue",
+          words: [
+            "Export could not be queued. Check the export status, then try again from Timeline.",
+            "Needs attention"
+          ],
+          from: {ExportStatusLive, :background_export_error_message},
+          proof: {@export_test, "an export that cannot be queued says so and is listed as failed"}
+        },
+        %{
+          id: :details_ready,
+          story: "details_ready",
+          words: [
+            "Export details",
+            "Expires",
+            "Download export"
+          ],
+          from: {ExportComponents, :job_detail},
+          proof:
+            {@export_test, "ready history keeps its download without a repeated global summary"}
+        },
+        %{
+          id: :details_preparing,
+          story: "details_preparing",
+          words: [
+            "Export details",
+            "Processing"
+          ],
+          from: {ExportComponents, :job_detail},
+          proof: {@export_test, "the details of an export still being prepared offer no download"}
+        },
+        %{
+          id: :details_failed,
+          story: "details_failed",
+          words: [
+            "Export details",
+            "Export failed.",
+            "Return to Timeline to try again with the same filters."
+          ],
+          from: {ExportComponents, :job_detail},
+          proof: {@export_test, "shows safe failure copy for failed jobs"}
+        },
+        %{
+          id: :details_file_unavailable,
+          story: "details_file_unavailable",
+          words: [
+            "Export details",
+            "File unavailable"
+          ],
+          from: {ExportComponents, :job_detail},
+          proof: {@export_test, "the details of a finished export without its file say so"}
+        },
+        %{
+          id: :export_unavailable,
+          story: "export_unavailable",
+          words: [
+            "Export unavailable",
+            "Choose another export from the list."
+          ],
+          from: {ExportComponents, :job_unavailable},
+          proof:
+            {@export_test, "ready history keeps its download without a repeated global summary"}
+        },
+        %{
+          id: :no_access,
+          story: "no_access",
+          words: [
+            "Export access needed",
+            "You don’t have access to exports. Ask your developers to give your account export access."
+          ],
+          from: {Unsupported, :export_denied_descriptor},
+          proof: {@export_test, "denied exports show only the Export capability fallback"}
+        },
+        %{
+          id: :support_view,
+          story: "read_only_support_view",
+          words: [
+            "Export job history isn’t available for this scoped view."
+          ],
+          from: {ExportComponents, :scoped_history_unavailable},
+          proof: {@export_test, "a support-scoped account is told why Exports has no history"}
+        },
+        %{
+          id: :long_ids_and_filters,
+          story: "long_ids_and_filters",
+          words: [
+            "Request or job ID",
+            "The first retur...om the carrier."
+          ],
+          from: {ExportComponents, :job_history},
+          proof:
+            {@export_test,
+             "a long correlation id is cut in the middle and kept whole for copying"}
+        }
+      ],
+      counts: []
     }
   ]
 
