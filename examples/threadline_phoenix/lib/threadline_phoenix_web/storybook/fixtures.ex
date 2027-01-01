@@ -249,7 +249,6 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
      }}
   end
 
-  @doc "The applied filters that find the support agent's reply on ticket #4521."
   @doc """
   The filters Timeline opens with: it sends an address with none to one with a
   window of the last 24 hours before it draws anything.
@@ -258,6 +257,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     %{"from" => "2026-05-26T12:00", "to" => "2026-05-27T12:00"}
   end
 
+  @doc "The applied filters that find the support agent's reply on ticket #4521."
   def acme_4521_reply_filters do
     case_fixture = acme_4521_transaction()
 
