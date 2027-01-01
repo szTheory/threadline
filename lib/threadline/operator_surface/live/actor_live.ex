@@ -27,47 +27,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
       with {:ok, type} <- safe_actor_kind(kind),
            {:ok, actor_ref} <- ActorRef.new(type, id) do
-        from_time = DateTime.utc_now() |> DateTime.add(-24, :hour)
-
-        page =
-          Threadline.Query.actor_history(
-            actor_ref,
-            [
-              repo: repo,
-              from: from_time,
-              scope: socket.assigns[:threadline_scope],
-              scope_query_fn: socket.assigns[:threadline_scope_query_fn],
-              surface: :actor_history,
-              params: %{actor_ref: actor_ref, from: from_time}
-            ] ++ storage_schema_opts(socket)
-          )
-
-        {has_ever_acted, last_activity} =
-          activity_presence(page.entries, actor_ref, repo, socket)
-
-        actor_summaries =
-          actor_summaries(
-            page.entries,
-            repo,
-            socket.assigns[:threadline_scope],
-            storage_schema_opts(socket)
-          )
-
         {:ok,
          socket
          |> assign(:not_found, false)
          |> assign(:actor_ref, actor_ref)
          |> assign(:repo, repo)
-         |> assign(:actor_summaries, actor_summaries)
-         |> assign(:from_time, from_time)
-         |> assign(:time_window_hours, 24)
-         |> assign(:has_ever_acted, has_ever_acted)
-         |> assign(:last_activity, last_activity)
-         |> assign(:next_cursor, page.cursor)
-         |> assign(:prev_cursor, nil)
-         |> assign(:shown_count, length(page.entries))
          |> stream_configure(:transactions, dom_id: fn tx -> "tx-#{tx.id}" end)
-         |> stream(:transactions, page.entries)}
+         |> load_window(24)}
       else
         _ ->
           {:ok, assign(socket, :not_found, true)}
@@ -107,26 +73,30 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <%= if @not_found do %>
           <.not_found_state base_path={@base_path} />
         <% else %>
-          <.actor_header
-            base_path={@base_path}
-            actor_ref={@actor_ref}
-            time_window_hours={@time_window_hours}
-            shown_count={@shown_count}
-            threadline_scope={assigns[:threadline_scope]}
-          />
+          <%= if @unavailable do %>
+            <.unavailable_state base_path={@base_path} actor_ref={@actor_ref} />
+          <% else %>
+            <.actor_header
+              base_path={@base_path}
+              actor_ref={@actor_ref}
+              time_window_hours={@time_window_hours}
+              shown_count={@shown_count}
+              threadline_scope={assigns[:threadline_scope]}
+            />
 
-          <.actor_activity
-            base_path={@base_path}
-            actor_ref={@actor_ref}
-            streams={@streams}
-            actor_summaries={@actor_summaries}
-            time_window_hours={@time_window_hours}
-            has_ever_acted={@has_ever_acted}
-            last_activity={@last_activity}
-            shown_count={@shown_count}
-            next_cursor={@next_cursor}
-            prev_cursor={@prev_cursor}
-          />
+            <.actor_activity
+              base_path={@base_path}
+              actor_ref={@actor_ref}
+              streams={@streams}
+              actor_summaries={@actor_summaries}
+              time_window_hours={@time_window_hours}
+              has_ever_acted={@has_ever_acted}
+              last_activity={@last_activity}
+              shown_count={@shown_count}
+              next_cursor={@next_cursor}
+              prev_cursor={@prev_cursor}
+            />
+          <% end %>
         <% end %>
       </UI.Page.shell>
       """
@@ -158,6 +128,36 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 </.link>
               </:actions>
             </UI.Data.error_state>
+          </div>
+      """
+    end
+
+    attr(:base_path, :string, required: true)
+    attr(:actor_ref, ActorRef, required: true)
+
+    # A failed read keeps the way back and offers another try. No header, window
+    # or rows: none of them were read.
+    defp unavailable_state(assigns) do
+      ~H"""
+          <div class="tl-transaction">
+            <UI.Page.breadcrumbs crumbs={[
+              %{label: "Timeline", href: "#{@base_path}/timeline"},
+              %{label: "Actor - #{@actor_ref.type}/#{@actor_ref.id}"}
+            ]} />
+
+            <div class="tl-page-state" role="alert" data-testid="actor-unavailable">
+              <Threadline.OperatorSurface.Components.Icon.icon name={:cloud_off} class="tl-page-state__icon" />
+              <h1 class="tl-page-state__title">Actor activity unavailable</h1>
+              <p class="tl-page-state__body">Threadline couldn’t load this actor’s activity. Try again.</p>
+              <div class="tl-page-state__actions">
+                <button type="button" class="tl-button tl-button--compact tl-button--secondary" phx-click="retry">
+                  Retry
+                </button>
+                <a href={timeline_actor_path(@base_path, @actor_ref)} class="tl-button tl-button--compact tl-button--ghost">
+                  Open timeline
+                </a>
+              </div>
+            </div>
           </div>
       """
     end
@@ -238,7 +238,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 <:title>No actor activity in this window</:title>
                 No transactions or actions are linked to this actor in the selected time window.
                 <%= if @last_activity do %>This actor was last active <%= Presentation.human_time(@last_activity) %>.<% end %>
-                Widen the time window or open Timeline to adjust actor filters.
+                <%= if @time_window_hours == 720 do %>
+                  Open Timeline to look further back.
+                <% else %>
+                  Widen the time window or open Timeline to adjust actor filters.
+                <% end %>
                 <:actions>
                   <button :if={@time_window_hours != 720} type="button" phx-click="set-window" phx-value-hours="720" class="tl-button tl-button--secondary">
                     <Threadline.OperatorSurface.Components.Icon.icon name={:history} class="tl-button__icon" />
@@ -295,7 +299,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def handle_event("set-window", %{"hours" => hours_str}, socket) when is_binary(hours_str) do
       case Integer.parse(hours_str) do
         {hours, ""} when hours in @supported_window_hours ->
-          set_window(socket, hours)
+          {:noreply, load_window(socket, hours)}
 
         _ ->
           {:noreply, put_flash(socket, :error, "Choose a supported actor activity window.")}
@@ -306,43 +310,26 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       {:noreply, put_flash(socket, :error, "Choose a supported actor activity window.")}
     end
 
+    def handle_event("retry", _params, %{assigns: %{unavailable: true}} = socket) do
+      {:noreply, load_window(socket, socket.assigns.time_window_hours)}
+    end
+
+    def handle_event("retry", _params, socket), do: {:noreply, socket}
+
     def handle_event("next-page", _, socket) do
       if socket.assigns.next_cursor do
-        page =
-          Threadline.Query.actor_history(
-            socket.assigns.actor_ref,
-            [
-              repo: socket.assigns.repo,
-              from: socket.assigns.from_time,
-              cursor: socket.assigns.next_cursor,
-              scope: socket.assigns[:threadline_scope],
-              scope_query_fn: socket.assigns[:threadline_scope_query_fn],
-              surface: :actor_history,
-              params: %{
-                actor_ref: socket.assigns.actor_ref,
-                from: socket.assigns.from_time,
-                cursor: socket.assigns.next_cursor
-              }
-            ] ++ storage_schema_opts(socket)
-          )
+        case read_further(socket, socket.assigns.next_cursor) do
+          {:ok, {page, summaries}} ->
+            {:noreply,
+             socket
+             |> assign(:actor_summaries, Map.merge(socket.assigns.actor_summaries, summaries))
+             |> assign(:next_cursor, page.cursor)
+             |> Phoenix.Component.update(:shown_count, &(&1 + length(page.entries)))
+             |> stream(:transactions, page.entries, at: -1)}
 
-        actor_summaries =
-          Map.merge(
-            socket.assigns.actor_summaries,
-            actor_summaries(
-              page.entries,
-              socket.assigns.repo,
-              socket.assigns[:threadline_scope],
-              storage_schema_opts(socket)
-            )
-          )
-
-        {:noreply,
-         socket
-         |> assign(:actor_summaries, actor_summaries)
-         |> assign(:next_cursor, page.cursor)
-         |> Phoenix.Component.update(:shown_count, &(&1 + length(page.entries)))
-         |> stream(:transactions, page.entries, at: -1)}
+          {:error, :unavailable} ->
+            {:noreply, unavailable(socket)}
+        end
       else
         {:noreply, socket}
       end
@@ -350,79 +337,99 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     def handle_event("prev-page", _, socket) do
       if socket.assigns.prev_cursor do
-        page =
-          Threadline.Query.actor_history(
-            socket.assigns.actor_ref,
-            [
-              repo: socket.assigns.repo,
-              from: socket.assigns.from_time,
-              cursor: {:before, socket.assigns.prev_cursor},
-              scope: socket.assigns[:threadline_scope],
-              scope_query_fn: socket.assigns[:threadline_scope_query_fn],
-              surface: :actor_history,
-              params: %{
-                actor_ref: socket.assigns.actor_ref,
-                from: socket.assigns.from_time,
-                cursor: {:before, socket.assigns.prev_cursor}
-              }
-            ] ++ storage_schema_opts(socket)
-          )
+        case read_further(socket, {:before, socket.assigns.prev_cursor}) do
+          {:ok, {page, summaries}} ->
+            {:noreply,
+             socket
+             |> assign(:actor_summaries, Map.merge(socket.assigns.actor_summaries, summaries))
+             |> assign(:prev_cursor, prev_cursor_from_page(page.cursor))
+             |> Phoenix.Component.update(:shown_count, &(&1 + length(page.entries)))
+             |> stream(:transactions, page.entries, at: 0)}
 
-        actor_summaries =
-          Map.merge(
-            socket.assigns.actor_summaries,
-            actor_summaries(
-              page.entries,
-              socket.assigns.repo,
-              socket.assigns[:threadline_scope],
-              storage_schema_opts(socket)
-            )
-          )
-
-        {:noreply,
-         socket
-         |> assign(:actor_summaries, actor_summaries)
-         |> assign(:prev_cursor, prev_cursor_from_page(page.cursor))
-         |> Phoenix.Component.update(:shown_count, &(&1 + length(page.entries)))
-         |> stream(:transactions, page.entries, at: 0)}
+          {:error, :unavailable} ->
+            {:noreply, unavailable(socket)}
+        end
       else
         {:noreply, socket}
       end
     end
 
-    defp set_window(socket, hours) do
+    # The first page of a window: on open, on a window change and on Retry.
+    defp load_window(socket, hours) do
       from_time = DateTime.utc_now() |> DateTime.add(-hours, :hour)
 
-      page =
-        Threadline.Query.actor_history(
-          socket.assigns.actor_ref,
-          [
-            repo: socket.assigns.repo,
-            from: from_time,
-            scope: socket.assigns[:threadline_scope],
-            scope_query_fn: socket.assigns[:threadline_scope_query_fn],
-            surface: :actor_history,
-            params: %{actor_ref: socket.assigns.actor_ref, from: from_time}
-          ] ++ storage_schema_opts(socket)
-        )
+      socket =
+        socket
+        |> assign(:time_window_hours, hours)
+        |> assign(:from_time, from_time)
 
-      actor_summaries =
-        actor_summaries(
-          page.entries,
-          socket.assigns.repo,
-          socket.assigns[:threadline_scope],
-          storage_schema_opts(socket)
-        )
+      read =
+        safe_read(fn ->
+          page = read_history(socket, %{from: from_time}, from: from_time)
+          presence = activity_presence(page.entries, socket)
+          {page, presence, summaries(page.entries, socket)}
+        end)
 
-      {:noreply,
-       socket
-       |> assign(:time_window_hours, hours)
-       |> assign(:from_time, from_time)
-       |> assign(:actor_summaries, actor_summaries)
-       |> assign(:next_cursor, page.cursor)
-       |> assign(:prev_cursor, nil)
-       |> assign(:shown_count, length(page.entries))
-       |> stream(:transactions, page.entries, reset: true)}
+      case read do
+        {:ok, {page, {has_ever_acted, last_activity}, summaries}} ->
+          socket
+          |> assign(:unavailable, false)
+          |> assign(:actor_summaries, summaries)
+          |> assign(:has_ever_acted, has_ever_acted)
+          |> assign(:last_activity, last_activity)
+          |> assign(:next_cursor, page.cursor)
+          |> assign(:prev_cursor, nil)
+          |> assign(:shown_count, length(page.entries))
+          |> stream(:transactions, page.entries, reset: true)
+
+        {:error, :unavailable} ->
+          unavailable(socket)
+      end
+    end
+
+    defp read_further(socket, cursor) do
+      safe_read(fn ->
+        from_time = socket.assigns.from_time
+        params = %{from: from_time, cursor: cursor}
+        page = read_history(socket, params, from: from_time, cursor: cursor)
+        {page, summaries(page.entries, socket)}
+      end)
+    end
+
+    defp read_history(socket, params, query_opts) do
+      actor_ref = socket.assigns.actor_ref
+
+      Threadline.Query.actor_history(
+        actor_ref,
+        [
+          repo: socket.assigns.repo,
+          scope: socket.assigns[:threadline_scope],
+          scope_query_fn: socket.assigns[:threadline_scope_query_fn],
+          surface: :actor_history,
+          params: Map.put(params, :actor_ref, actor_ref)
+        ] ++ query_opts ++ storage_schema_opts(socket)
+      )
+    end
+
+    # Every read on this page goes through here, so a failed one draws the
+    # unavailable state instead of ending the LiveView. The failure is not
+    # rendered: its text can name tables, columns or hosts.
+    defp safe_read(read_fn) do
+      {:ok, read_fn.()}
+    rescue
+      _error -> {:error, :unavailable}
+    catch
+      _kind, _reason -> {:error, :unavailable}
+    end
+
+    # No rows or cursors survive a failed read, so a late page request finds
+    # nothing to ask for. Retry reads the selected window again.
+    defp unavailable(socket) do
+      socket
+      |> assign(:unavailable, true)
+      |> assign(:next_cursor, nil)
+      |> assign(:prev_cursor, nil)
+      |> stream(:transactions, [], reset: true)
     end
 
     defp prev_cursor_from_page({:before, cursor}), do: cursor
@@ -430,24 +437,14 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     # An empty window still needs to tell "never acted" apart from "acted
     # outside this window", so look up the latest activity at any time.
-    defp activity_presence([], actor_ref, repo, socket) do
-      case Threadline.Query.actor_history(
-             actor_ref,
-             [
-               repo: repo,
-               page_size: 1,
-               scope: socket.assigns[:threadline_scope],
-               scope_query_fn: socket.assigns[:threadline_scope_query_fn],
-               surface: :actor_history,
-               params: %{actor_ref: actor_ref}
-             ] ++ storage_schema_opts(socket)
-           ) do
+    defp activity_presence([], socket) do
+      case read_history(socket, %{}, page_size: 1) do
         %{entries: [latest | _]} -> {true, latest.occurred_at}
         _ -> {false, nil}
       end
     end
 
-    defp activity_presence(_entries, _actor_ref, _repo, _socket), do: {true, nil}
+    defp activity_presence(_entries, _socket), do: {true, nil}
 
     defp safe_actor_kind(kind) when is_binary(kind) do
       case Enum.find(@actor_kinds, &(Atom.to_string(&1) == kind)) do
@@ -483,6 +480,15 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     end
 
     defp storage_schema_opts(_socket), do: [storage_schema: StorageSchema.get()]
+
+    defp summaries(transactions, socket) do
+      actor_summaries(
+        transactions,
+        socket.assigns.repo,
+        socket.assigns[:threadline_scope],
+        storage_schema_opts(socket)
+      )
+    end
 
     defp actor_summaries(_transactions, _repo, scope, _storage_schema_opts)
          when not is_nil(scope),

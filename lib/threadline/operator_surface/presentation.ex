@@ -552,12 +552,15 @@ defmodule Threadline.OperatorSurface.Presentation do
         "Changes unavailable"
 
       length(tables) > 1 ->
-        "#{op} #{table} + #{length(tables) - 1} tables#{count_suffix}"
+        "#{op} #{table} + #{other_tables(length(tables) - 1)}#{count_suffix}"
 
       true ->
         "#{op} #{table}#{count_suffix}"
     end
   end
+
+  defp other_tables(1), do: "1 table"
+  defp other_tables(count), do: "#{count} tables"
 
   defp secondary_ref_value(%Threadline.Semantics.ActorRef{type: type, id: id})
        when not is_nil(id),

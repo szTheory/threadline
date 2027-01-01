@@ -216,7 +216,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       loading:
         {:cannot, "Saved results are read before the page is drawn, so it has no waiting form."},
       error: [
-        {"sections/results_page", "invalid_link", ["This link doesn’t point to a saved result."]},
+        {"sections/results_page", "invalid_link",
+         ["Link not recognized", "This link doesn’t point to a saved result."]},
         {"sections/results_page", "unavailable", ["Results unavailable", "Retry"]}
       ],
       long: {"sections/results_page", "long_reference", [@long_reference]}

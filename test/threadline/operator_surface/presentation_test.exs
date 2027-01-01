@@ -389,6 +389,11 @@ defmodule Threadline.OperatorSurface.PresentationTest do
                %{"op" => "update", "table_name" => "ticket_replies", "field_changes" => [4, 5]},
                %{"op" => "update", "table_name" => "accounts", "field_changes" => [6, 7]}
              ]) == "UPDATE tickets + 2 tables - 7 changes"
+
+      assert Presentation.actor_transaction_summary([
+               %{"op" => "update", "table_name" => "tickets", "field_changes" => [1]},
+               %{"op" => "update", "table_name" => "ticket_replies", "field_changes" => [2]}
+             ]) == "UPDATE tickets + 1 table - 2 changes"
     end
 
     test "actor_transaction_summary/1 does not count zero changes for a captured delete or insert" do

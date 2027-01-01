@@ -462,6 +462,41 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute html =~ ~s|href="/audit/exports?|
       end
 
+      test "an invalid link says the link is not recognized", %{conn: conn} do
+        invalid = [
+          "subject=retention_run&mode=history",
+          "subject=nonsense",
+          "subject=retention_run&subject_ref_json=not-json"
+        ]
+
+        for query <- invalid do
+          {:ok, view, html} = live(conn, "/audit/evidence?#{query}")
+
+          assert has_element?(view, ".tl-page-state h1", "Link not recognized")
+          assert Regex.scan(~r/<h1\b/, html) |> length() == 1
+          refute html =~ "No results yet"
+        end
+      end
+
+      test "a result with no run, policy or organization is titled with its reference", %{
+        conn: conn
+      } do
+        insert_evidence(
+          subject: "export_delivery",
+          subject_ref: %{"export_id" => "export-123"},
+          summary_status: "completed",
+          detail: %{"status" => "completed"}
+        )
+
+        {:ok, view, _html} = live(conn, "/audit/evidence?subject=export_delivery")
+
+        title = ".tl-evidence__record-title code"
+
+        assert has_element?(view, title, ~s({"export_id":"export-123"}))
+        refute has_element?(view, title, "Completed")
+        assert has_element?(view, ".tl-evidence__record-status .tl-chip", "Completed")
+      end
+
       test "subject query param narrows to one subject family", %{conn: conn} do
         insert_evidence(
           subject: "retention_run",
