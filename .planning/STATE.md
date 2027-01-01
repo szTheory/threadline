@@ -4,19 +4,19 @@ milestone: v1.58
 milestone_name: Full operator coverage
 current_phase: 275
 current_phase_name: Pattern and Area Stories
-current_plan: 2
+current_plan: 3
 status: executing
-stopped_at: Completed 275-01-PLAN.md
-last_updated: "2027-01-01T03:22:08.203Z"
+stopped_at: Completed 275-02-PLAN.md
+last_updated: "2027-01-01T04:01:15.263Z"
 last_activity: 2026-12-31
-last_activity_desc: Completed 275-01-PLAN.md
-state_head: 16ad30af98f5de57705814699d3e70876956584f
+last_activity_desc: Completed 275-02-PLAN.md
+state_head: 9a5c94502885dd81e053beac4391453bc48cb0d3
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 23
-  completed_plans: 20
-  percent: 61
+  completed_plans: 21
+  percent: 64
 closeout_type: override_closeout
 ---
 
@@ -32,12 +32,12 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 ## Current Position
 
 Phase: 275 (Pattern and Area Stories) — EXECUTING
-Current Plan: 2
+Current Plan: 3
 Total Plans in Phase: 4
 Status: In progress
-Last activity: 2026-12-31 — Completed 275-01-PLAN.md
+Last activity: 2026-12-31 — Completed 275-02-PLAN.md
 
-Progress: [██████░░░░] 61%
+Progress: [██████░░░░] 64%
 
 
 ## Performance Metrics
@@ -74,6 +74,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 274 P02 | 12min | 2 tasks | 13 files |
 | Phase 274 P03 | 155min | 2 tasks | 17 files |
 | Phase 275 P01 | 45 min | 3 tasks | 21 files |
+| Phase 275 P02 | 40min | 3 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -138,6 +139,9 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 274]: A preview value formatted against the clock is asserted with the year condition stated in the test
 - [Phase 275]: A long table name overflowing the Redaction page on phones was fixed in the library stylesheet, not hidden by shorter story data.
 - [Phase 275]: No Coverage, Redaction or Results area draws a loading case; each reads before it draws and the reason is recorded per row.
+- [Phase 275]: The cleanup record rule encodes what each writer leaves, one shape per error code; the prune_error rules were extended, not relaxed.
+- [Phase 275]: Export history shows its loading state although the mounted page never reaches it, because the component ships and the matrix lists it; the story source doc says so.
+- [Phase 275]: Long export values are asserted as the page cuts them, so state names say request or job ID and promise no export ID, which the page does not show.
 
 ### Pending Todos
 
@@ -186,9 +190,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2027-01-01T03:22:07.386Z
+Last session: 2027-01-01T04:01:14.442Z
 
-Stopped at: Completed 275-01-PLAN.md
+Stopped at: Completed 275-02-PLAN.md
 
 Resume file: None
 
