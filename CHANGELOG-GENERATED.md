@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.0.1](https://github.com/szTheory/threadline/compare/v2.0.0...v2.0.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **coverage:** give each Coverage gap its cause and a safe fix ([#129](https://github.com/szTheory/threadline/issues/129)) ([9d2ae2c](https://github.com/szTheory/threadline/commit/9d2ae2cfedf49001d76b730033f11478e5a0a00e))
+* **coverage:** make coverage verdicts true and gate coverage data ([#128](https://github.com/szTheory/threadline/issues/128)) ([00be376](https://github.com/szTheory/threadline/commit/00be376fcae036e68366f66ab3120da56f211d57))
+* **operator:** correct misleading screen messages; show every screen's situations in Storybook ([#135](https://github.com/szTheory/threadline/issues/135)) ([0c4da87](https://github.com/szTheory/threadline/commit/0c4da8717b57743ef511da98169f064ac216a426))
+* **operator:** hold disclosures open, make fix messages safe, and fail on missing stories ([#131](https://github.com/szTheory/threadline/issues/131)) ([560a063](https://github.com/szTheory/threadline/commit/560a06399b021bbd33c1db9bd3043590802ea008))
+* **operator:** stop reporting a recorded deletion as a capture fault; show every area's cases ([#134](https://github.com/szTheory/threadline/issues/134)) ([5415520](https://github.com/szTheory/threadline/commit/5415520440aae7ac9b68e79d616c9236f6a7ff55))
+
+
+### Dependencies
+
+* clear Hex advisories across all three lockfiles ([#126](https://github.com/szTheory/threadline/issues/126)) ([2eff42c](https://github.com/szTheory/threadline/commit/2eff42cafa9f61fb16dbf30be3634458e0e70c83))
+
 ## [2.0.0](https://github.com/szTheory/threadline/compare/v1.2.0...v2.0.0) (2026-12-28)
 
 
