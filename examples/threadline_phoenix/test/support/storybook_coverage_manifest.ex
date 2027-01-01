@@ -3,8 +3,8 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   Everything the operator surface ships that has no story, one line each, and the
   Storybook folder of each screen.
 
-  `pending` names the phase that writes the story: 275 patterns and areas, 276
-  screens. A shared primitive is never pending. `exempt` says why none is
+  `pending` names the phase that writes the story: 276, for screens. A shared
+  primitive, pattern or area is never pending. `exempt` says why none is
   needed. `storybook_coverage_test.exs` fails when something is missing and not
   listed here, when a listed entry gains its story, when an entry names nothing
   that exists, and when a reason is blank.
@@ -54,7 +54,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
 
   defp areas do
     [
-      pending(275, Live.TransactionLive, :field_comparison),
       exempt(Live.StressLive.Sections, :ledger_metrics, "Dev-only stress harness, not product."),
       exempt(Live.StressLive.Sections, :page_header, "Dev-only stress harness, not product."),
       exempt(Live.StressLive.Sections, :story_details, "Dev-only stress harness, not product."),
@@ -80,8 +79,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
       )
     ]
   end
-
-  defp pending(phase, module, name), do: {{:component, module, name}, {:pending, phase}}
 
   defp exempt(module, name, reason), do: {{:component, module, name}, {:exempt, reason}}
 

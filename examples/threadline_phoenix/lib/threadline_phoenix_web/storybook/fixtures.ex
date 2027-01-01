@@ -129,6 +129,68 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
+  @doc """
+  One stored row change for each field comparison state, with the columns
+  `audit_changes` holds. The story reads each through `Threadline.ChangeDiff`,
+  as the transaction page does.
+  """
+  def field_comparison_changes do
+    %{changes: [reply, ticket]} = acme_4521_transaction()
+    [status] = ticket.fields
+
+    %{
+      insert:
+        stored_change("insert", reply.table, Map.new(reply.fields, &{&1.name, &1.after_value})),
+      update: stored_update(ticket.table, status.name, status.before_value, status.after_value),
+      # A table captured without earlier values stores no `changed_from`.
+      not_stored: %{
+        stored_update(ticket.table, status.name, status.before_value, status.after_value)
+        | changed_from: nil
+      },
+      redacted: stored_update(reply.table, "internal_note_body", "[REDACTED]", "[REDACTED]"),
+      null_value: stored_update(ticket.table, "assigned_to", "maya.chen@replydock.example", nil),
+      omitted: %{stored_update(ticket.table, "priority", "normal", "high") | changed_from: %{}},
+      absent: %{stored_update(ticket.table, "priority", "normal", "high") | data_after: %{}},
+      json:
+        stored_update(
+          ticket.table,
+          "delivery_details",
+          %{"carrier" => "PX", "status" => "label_created"},
+          %{
+            "carrier" => "PX",
+            "status" => "in_transit",
+            "reference" => "return-label-4521-東京-warehouse-04"
+          }
+        ),
+      long_text:
+        stored_update(
+          reply.table,
+          "customer_support_message_body",
+          "Your return label is on its way.",
+          sample("long_string")
+        )
+    }
+  end
+
+  defp stored_update(table, column, before, after_value) do
+    %{
+      stored_change("update", table, %{column => after_value})
+      | changed_fields: [column],
+        changed_from: %{column => before}
+    }
+  end
+
+  defp stored_change(op, table, data_after) do
+    %Threadline.Capture.AuditChange{
+      table_schema: "public",
+      table_name: table,
+      table_pk: %{"id" => 4521},
+      op: op,
+      data_after: data_after,
+      captured_at: ~U[2026-05-26 14:30:00.000000Z]
+    }
+  end
+
   @doc false
   def support_shift_timeline_changes do
     scenarios = [

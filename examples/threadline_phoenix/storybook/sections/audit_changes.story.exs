@@ -23,7 +23,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.AuditChangesStory do
         id: "similar-ticket-updates",
         title: "Three updates in the same minute",
         description:
-          "A batch updates two tickets with integer record IDs, then raises the priority of the first ticket before saving.",
+          "A batch updates tickets #4816 and #4817, then raises the priority of #4816 before saving.",
         changes: [
           ticket_update(
             "acme-4816-status",

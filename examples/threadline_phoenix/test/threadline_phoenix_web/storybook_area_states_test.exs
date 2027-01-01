@@ -32,8 +32,10 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   alias Threadline.OperatorSurface.Live.ExportStatusLive.Components, as: ExportComponents
   alias Threadline.OperatorSurface.Live.PolicyRedactionLive
   alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components, as: RetentionComponents
+  alias Threadline.OperatorSurface.Live.RowHistoryView
   alias Threadline.OperatorSurface.Live.TimelineLive.{Changes, Filters, RecordLookup}
   alias Threadline.OperatorSurface.Live.TimelineLive.SavedSearchModal
+  alias Threadline.OperatorSurface.Live.TransactionLive
 
   @cases [:normal, :empty, :loading, :error, :long]
   @levels ~w(components groups sections)
@@ -51,6 +53,10 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   @long_actor "enterprise-support-translation-sync@integrations.acme.example.com"
   @long_request "acme-enterprise-support-translation-sync-2026-05-26-apac-import-260491"
   @long_search_name "enterprise-support-translation-import-review-apac-customer-support-ticket-replies"
+  @long_audit_action "customer_support_ticket_reply_translations.import_completed"
+  # The long request or job ID, as the transaction summary cuts it.
+  @cut_request "acme-enterprise...c-import-260491"
+  @drawer "components/overlays/row_history_drawer"
 
   @areas [
     %{
@@ -534,6 +540,113 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
          ["This saved search is no longer available."]}
       ],
       long: {"sections/delete_saved_search", "long_name", [@long_search_name]}
+    },
+    %{
+      area: "Row history drawer",
+      components: [{RowHistoryView, :drawer}],
+      new: [],
+      normal: [
+        {@drawer, "ordinary",
+         ["Row history: ticket_replies", "internal_note_body [REDACTED]", "Row timeline"]},
+        {@drawer, "deleted_snapshot",
+         ["This row snapshot was deleted at the selected time.", "DELETE"]}
+      ],
+      empty:
+        {@drawer, "empty_timeline", ["This row snapshot did not exist at the selected time."]},
+      loading:
+        {:cannot,
+         "The history and snapshot are read before the drawer is drawn, so it has no waiting form."},
+      error: [
+        {@drawer, "unavailable",
+         [
+           "Row history is unavailable. Retry row history or return to Timeline.",
+           "Retry row history"
+         ]},
+        {@drawer, "invalid_snapshot_time", ["This snapshot time is invalid."]}
+      ],
+      long:
+        {@drawer, "long_values",
+         ["customer_support_ticket_replies_archive", "return-label-4521-東京-warehouse-04"]}
+    },
+    %{
+      area: "Transaction summary",
+      components: [{TransactionLive, :transaction_summary}, {TransactionLive, :load_error}],
+      new: [],
+      normal: [
+        {"sections/transaction_summary", "ticket-reply",
+         ["Acme ticket #4521", "Audit action", "walk-acme-4521-close"]},
+        {"sections/transaction_summary", "integer-actor-id", ["user/8431905117"]}
+      ],
+      empty: {"sections/transaction_summary", "capture-only", ["Shipment PX-8012", "Unknown"]},
+      loading:
+        {:cannot,
+         "The transaction is read before the page is drawn, so the summary has no waiting form."},
+      error:
+        {"sections/transaction_summary", "transaction-unavailable",
+         ["Transaction details unavailable", "Retry or return to Timeline."]},
+      long:
+        {"sections/transaction_summary", "long-references",
+         [@long_actor, @long_audit_action, @cut_request]}
+    },
+    %{
+      area: "Audit changes",
+      components: [{TransactionLive, :change_list}],
+      new: [],
+      normal: [
+        {"sections/audit_changes", "reply-and-close",
+         ["2 audit changes", "Inserted into ticket_replies", "Updated tickets"]},
+        {"sections/audit_changes", "similar-ticket-updates",
+         ["3 audit changes", "Record ID 4817"]}
+      ],
+      empty:
+        {"sections/audit_changes", "missing-field-evidence", ["No row-level changes captured"]},
+      loading:
+        {:cannot,
+         "The changes are read with the transaction before the list is drawn, so it has no " <>
+           "waiting form."},
+      error:
+        {"sections/audit_changes", "transaction-unavailable", ["Transaction details unavailable"]},
+      long:
+        {"sections/audit_changes", "composite-record-key",
+         [
+           "customer_support_ticket_reply_translations",
+           "Show full translated_reply_body after value"
+         ]},
+      counts: [
+        {"sections/audit_changes", "reply-and-close", 2,
+         ~s([data-testid="transaction-change-row"])},
+        {"sections/audit_changes", "similar-ticket-updates", 3,
+         ~s([data-testid="transaction-change-row"])}
+      ]
+    },
+    %{
+      area: "Field comparison",
+      components: [{TransactionLive, :field_comparison}],
+      new: ["sections/field_comparison"],
+      normal: [
+        {"sections/field_comparison", "insert",
+         ["I've sent a new return lab", "internal_note_body [REDACTED]"]},
+        {"sections/field_comparison", "update", ["status Before open After closed"]}
+      ],
+      empty: [
+        {"sections/field_comparison", "not_stored", ["status closed"]},
+        {"sections/field_comparison", "redacted", ["Before [REDACTED] After [REDACTED]"]},
+        {"sections/field_comparison", "null_value", ["After null"]},
+        {"sections/field_comparison", "omitted", ["Before (omitted) After high"]},
+        {"sections/field_comparison", "absent", ["Before normal After (absent)"]}
+      ],
+      loading:
+        {:cannot,
+         "Values are read with the transaction before they are drawn; a field has no waiting form."},
+      error:
+        {:cannot,
+         "A field has no error form: when the read fails, the transaction says its details " <>
+           "are unavailable and no field is drawn."},
+      long: [
+        {"sections/field_comparison", "json", ["Show full delivery_details after value"]},
+        {"sections/field_comparison", "long_text",
+         ["Show full customer_support_message_body after value"]}
+      ]
     }
   ]
 
@@ -560,6 +673,29 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       assert story.states["no_saved_searches"].preview =~ "Saved searches"
       refute story.states["anonymous_session"].preview =~ "Saved searches"
       refute story.states["anonymous_session"].preview =~ "Save search"
+    end
+
+    test "with no history, the drawer lists no changes" do
+      {:ok, story} = read_story(@drawer)
+
+      assert story.states["ordinary"].preview =~ "tl-subview__timeline"
+      refute story.states["empty_timeline"].preview =~ "tl-subview__timeline"
+    end
+
+    test "a transaction without an action or request ID draws neither" do
+      {:ok, story} = read_story("sections/transaction_summary")
+      preview = story.states["capture-only"].preview
+
+      refute preview =~ "Audit action"
+      refute preview =~ "Request or job ID"
+    end
+
+    test "a new row, and a table without earlier values, show no Before column" do
+      {:ok, story} = read_story("sections/field_comparison")
+
+      assert story.states["update"].preview =~ "tl-diff__axis-label"
+      refute story.states["insert"].preview =~ "tl-diff__axis-label"
+      refute story.states["not_stored"].preview =~ "tl-diff__axis-label"
     end
 
     test "the long schema name is as long as PostgreSQL allows" do

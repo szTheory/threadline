@@ -19,6 +19,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.SectionsIndex do
   def entry("exports"), do: [name: "Export history states", index: 6]
   def entry("coverage_verdict"), do: [name: "Coverage readiness", index: 3]
   def entry("audit_changes"), do: [name: "Audit changes", index: 7]
+  def entry("field_comparison"), do: [name: "Field comparison", index: 7]
   def entry("audit_cleanup"), do: [name: "Audit cleanup", index: 10]
   def entry("cleanup_history"), do: [name: "Cleanup history", index: 10]
   def entry("start_cleanup"), do: [name: "Start a cleanup", index: 10]
