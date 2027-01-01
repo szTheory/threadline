@@ -153,8 +153,11 @@ coverage data. No public function signature, tuple shape or config key changed.
 - A failed coverage check reads Couldn't check instead of keeping the last
   Ready.
 - Actor activity shows "Actor activity unavailable" with a **Retry** button when
-  a read fails, instead of failing the page. A list widened to 30 days no longer
-  says to widen it further, and "+ 1 table" is singular.
+  a read fails, instead of failing the page, and logs a warning that names the
+  kind of failure and nothing else. A list widened to 30 days no longer says to
+  widen it further, and "+ 1 table" is singular.
+- Start a cleanup now says that a cleanup is already queued or running, instead
+  of disabling its buttons with no reason.
 - A saved result no longer shows a field name in place of its title when it has
   no label of its own.
 - After a saved search can't be deleted, **Keep saved search** no longer moves

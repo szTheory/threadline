@@ -97,3 +97,37 @@
 - Two unused-variable warnings print when the root tests compile
   status: open
   **What:** `copy_contract_test.exs` (`before_table`, `table_and_after`) and `retention_history_live_test.exs` (`run`). Both lines predate Phase 276.
+
+- A scoped reader who reaches Exports from Timeline has no screen story
+  status: open
+  **What:** the Timeline handoff card offers **Use scoped download** instead of the queue button (`ExportStatusLive.timeline_context/1`). No story draws it (276 verification W6).
+
+- The 10,000-row message does not mention the queued export
+  status: open
+  **What:** "CSV, JSON and NDJSON downloads stop at 10,000 rows. Narrow the filters to include everything." is true, but a queued export is not capped (`timeline_live/filters.ex`) (276 verification W3).
+
+- Some cleanup failures are drawn only by an area story
+  status: open
+  **What:** invalid retention settings, cleanup off, an interrupted cleanup and "Showing the latest 40 cleanups." are states of `sections/cleanup_history`. The Audit cleanup row does not point to them with `{:area, ...}` (276 verification W4).
+
+- The screen state checker matches words, not meaning
+  status: open
+  **What:** it asks that `from` exists in a `Threadline.*` module, that the proof file (not the test) calls `live(`, and that each word is part of a literal the test asserts (276 verification W2).
+
+- The screen state table cannot find a situation nobody listed
+  status: open
+  **What:** the count per screen in `StorybookCoverageManifest.screen_state_counts/0` stops a state being dropped without an edit there. A branch a LiveView gains later is noticed only if someone adds it (276 verification W1).
+
+- Other refusals after confirming a cleanup share one story
+  status: open
+  **What:** "couldn’t be queued", "isn’t running right now", "couldn’t start" and "You don’t have permission to start this cleanup" are not drawn. Each means nothing started, as the drawn request-not-recorded story does; the permission one also says to contact an administrator (`prune_now` in `retention_history_live.ex`).
+
+- The open confirmation disables its button with no reason
+  status: open
+  **Assigned:** Phase 277 (FLOW-03).
+  **What:** if another cleanup is queued while the dialog is open, **Permanently delete** is disabled and the sentence that says why is behind the dialog.
+
+- A saved Audit coverage result without coverage permission has no screen story
+  status: open
+  **What:** the page then offers no **Check coverage** link. Mounted tests hold both cases.
+
