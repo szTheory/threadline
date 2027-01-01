@@ -228,6 +228,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert "View in Timeline" in names
       end
 
+      test "an export that is unavailable keeps its way back" do
+        unavailable = fn static_preview ->
+          render_component(&Exports.job_unavailable/1,
+            base_path: "/audit",
+            static_preview: static_preview
+          )
+        end
+
+        assert [{"Exports", false}] = assert_same_controls(unavailable)
+        assert unavailable.(true) =~ "Export unavailable"
+        assert unavailable.(true) =~ "Choose another export from the list."
+      end
+
       test "recent exports show their search field" do
         history = fn static_preview ->
           render_component(&Exports.job_history/1,

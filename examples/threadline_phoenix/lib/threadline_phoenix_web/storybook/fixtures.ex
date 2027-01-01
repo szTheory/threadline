@@ -842,6 +842,20 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     }
   end
 
+  @doc """
+  The `:ordinary` export after its file expired. The export writer gives a
+  finished export seven days by default.
+  """
+  def operations_exports_with_expired_file do
+    scene = operations_exports(:ordinary)
+    [%{jobs: [job]}] = scene.job_groups
+    expired = %{job | expires_at: DateTime.add(job.completed_at, 7, :day)}
+
+    title = Threadline.OperatorSurface.Presentation.export_readiness_title(expired)
+
+    %{scene | job_groups: [%{title: title, jobs: [expired]}]}
+  end
+
   defp operation_export(scene, status) do
     alias ThreadlinePhoenix.Demo.Manifest
     epoch = Manifest.epoch()

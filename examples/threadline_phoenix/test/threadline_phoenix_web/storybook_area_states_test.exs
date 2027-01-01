@@ -29,6 +29,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   alias PhoenixStorybook.Stories.VariationGroup
   alias Threadline.OperatorSurface.Live.CoverageLive
   alias Threadline.OperatorSurface.Live.EvidenceLive
+  alias Threadline.OperatorSurface.Live.ExportStatusLive.Components, as: ExportComponents
   alias Threadline.OperatorSurface.Live.PolicyRedactionLive
   alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components, as: RetentionComponents
 
@@ -41,6 +42,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   @long_masked "respondent_personal_email_address_at_time_of_survey_submission"
   @long_left_out "internal_escalation_notes_visible_only_to_support_supervisors"
   @long_reference "walk-retention-" <> String.duplicate("north-america-warehouse-", 7)
+  # A long request or job ID, as the export pages cut it.
+  @cut_correlation "The first retur...om the carrier."
 
   @areas [
     %{
@@ -302,6 +305,65 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       long:
         {"sections/start_cleanup", "large_count",
          ["Estimated audit changes to delete: 12480315", "Start the cleanup"]}
+    },
+    %{
+      area: "Export history",
+      components: [
+        {ExportComponents, :job_history},
+        {ExportComponents, :history_loading},
+        {ExportComponents, :history_empty},
+        {ExportComponents, :history_error},
+        {ExportComponents, :scoped_history_unavailable}
+      ],
+      new: [],
+      normal: [
+        {"sections/export_job_history", "ready", ["Ready to download", "Download export"]},
+        {"sections/export_job_history", "failed", ["Processing", "Failed"]},
+        {"sections/export_job_history", "unavailable", ["File unavailable"]}
+      ],
+      empty:
+        {"sections/export_job_history", "no_exports",
+         ["No export jobs", "Start an export from Timeline to see its status here."]},
+      loading: {"sections/export_job_history", "loading", ["Loading export jobs…"]},
+      error: [
+        {"sections/exports/error", "could_not_load",
+         ["Export history could not be loaded.", "Refresh export history"]},
+        {"sections/exports/error", "actor_unavailable",
+         [
+           "Export history is unavailable because this session has no identifiable actor.",
+           "Refresh export history"
+         ]}
+      ],
+      long:
+        {"sections/export_job_history", "long_values", ["Request or job ID", @cut_correlation]}
+    },
+    %{
+      area: "Export details",
+      components: [{ExportComponents, :job_detail}, {ExportComponents, :job_unavailable}],
+      new: ["sections/export_job_details"],
+      normal: [
+        {"sections/export_job_details", "ready",
+         ["Completed", "Download export", "View in Timeline"]},
+        {"sections/export_job_details", "preparing", ["Processing", "ticket_replies"]}
+      ],
+      empty:
+        {:cannot,
+         "Details open one chosen export, so there is no empty form; an id that " <>
+           "matches none shows Export unavailable."},
+      loading:
+        {:cannot,
+         "The export is read before its details are drawn, so they have no waiting form."},
+      error: [
+        {"sections/export_job_details", "failed",
+         ["Failed", "Export failed. Return to Timeline to try again with the same filters."]},
+        {"sections/export_job_details", "file_unavailable", ["File unavailable"]},
+        {"sections/export_job_details", "expired", ["Export expired", "Expires"]},
+        {"sections/export_job_details", "unavailable",
+         ["Export unavailable", "Choose another export from the list."]}
+      ],
+      long:
+        {"sections/export_job_details", "long_values",
+         ["Export details", "Request or job ID", @cut_correlation]}
     }
   ]
 

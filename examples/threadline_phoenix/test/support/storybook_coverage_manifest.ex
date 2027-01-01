@@ -54,7 +54,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
 
   defp areas do
     [
-      pending(275, Live.ExportStatusLive.Components, :job_detail),
       pending(275, Live.TimelineLive.Filters, :results_feedback),
       pending(275, Live.TimelineLive.Filters, :timeline_command),
       pending(275, Live.TimelineLive.Filters, :timeline_filter_drawer),

@@ -7,6 +7,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.SectionsIndex do
   def entry("timeline_record_lookup"), do: [name: "Timeline record lookup", index: 0]
   def entry("timeline_results"), do: [name: "Timeline results", index: 1]
   def entry("export_job_history"), do: [name: "Export job history", index: 2]
+  def entry("export_job_details"), do: [name: "Export details", index: 2]
   def entry("coverage_table"), do: [name: "Coverage by table", index: 4]
   def entry("coverage_check"), do: [name: "Coverage check result", index: 3]
   def entry("coverage_page"), do: [name: "Coverage page", index: 3]
