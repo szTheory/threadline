@@ -143,8 +143,14 @@ Plans:
   2. Home renders no page today (it redirects to Timeline), so it appears as a stated exemption with that reason, and the redirect keeps its mounted test.
   3. No screen story shows a state the mounted screen cannot reach.
   4. The omission test passes with an empty pending gap list; only reasoned permanent exemptions remain.
-**Plans**: TBD
+**Plans**: 4 plans
 **UI hint**: yes
+
+Plans:
+- [ ] 276-01-PLAN.md — screen defects that mislead: actor failed read and misleading messages
+- [ ] 276-02-PLAN.md — screen situation test, then Timeline, Transaction, Row history and Actor history
+- [ ] 276-03-PLAN.md — Exports, Audit cleanup and Start a cleanup situations
+- [ ] 276-04-PLAN.md — Coverage, Results and Redaction, completeness check and phase gate
 
 ### Phase 277: Operator Job Walkthroughs
 **Goal**: An operator's every screen job can be followed from entry through decision to outcome, within their permitted scope
@@ -167,5 +173,5 @@ Plans:
 | 273. Consistent Rules and a Test for Missing Stories | 9/9 | Complete    | 2026-12-31 |
 | 274. Primitive Stories | 3/3 | Complete    | 2027-01-01 |
 | 275. Pattern and Area Stories | 4/4 | In Progress | - |
-| 276. Screen Stories | 0/TBD | Not started | - |
+| 276. Screen Stories | 0/4 | Not started | - |
 | 277. Operator Job Walkthroughs | 0/TBD | Not started | - |
