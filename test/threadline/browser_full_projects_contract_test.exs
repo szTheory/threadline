@@ -510,7 +510,7 @@ defmodule Threadline.BrowserFullProjectsContractTest do
           @ci_rel,
           &String.replace(
             &1,
-            "      - name: Run example Playwright suite\n        timeout-minutes: 30\n",
+            "      - name: Run example Playwright suite\n        timeout-minutes: 45\n",
             "      - name: Run example Playwright suite\n" <>
               "        if: github.event_name == 'schedule'\n        timeout-minutes: 30\n"
           )
