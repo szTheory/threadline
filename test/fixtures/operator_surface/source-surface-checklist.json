@@ -666,7 +666,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click=\"request_background_export\"",
+          "anchor": "phx-click={unless @static_preview, do: \"request_background_export\"}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
@@ -679,7 +679,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click={UI.Overlay.hide_drawer(\"timeline-filters-drawer\")}",
+          "anchor": "phx-click={unless @static_preview, do: UI.Overlay.hide_drawer(@drawer_id)}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
@@ -692,7 +692,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click=\"delete-view\"",
+          "anchor": "phx-click={unless @static_preview, do: \"delete-view\"}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
@@ -705,7 +705,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-click=\"apply-view\"",
+          "anchor": "phx-click={unless @static_preview, do: \"apply-view\"}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
@@ -718,7 +718,7 @@
     {
       "anchors": [
         {
-          "anchor": "phx-submit=\"save-view\"",
+          "anchor": "phx-submit={unless @static_preview, do: \"save-view\"}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/timeline_live/filters.ex"
@@ -5920,6 +5920,19 @@
       ],
       "exclusion": "",
       "id": "state.probe.fa21db90b340",
+      "kind": "state"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "test(`${story} draws its overlays in place without taking focus or page scroll`",
+          "kind": "state",
+          "occurrence": 1,
+          "path": "examples/threadline_phoenix/e2e/tests/operator-storybook.spec.ts"
+        }
+      ],
+      "exclusion": "",
+      "id": "state.probe.storybook-overlays-in-place",
       "kind": "state"
     }
   ]

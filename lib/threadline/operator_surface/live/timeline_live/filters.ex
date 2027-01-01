@@ -416,16 +416,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     defp prefixed("", id), do: id
     defp prefixed(prefix, id), do: prefix <> "-" <> id
 
-    # A link on the page; an inert button in a preview.
-    attr(:static_preview, :boolean, required: true)
+    # Stands in for a link in a preview, which has nowhere to go.
+    attr(:icon, :atom, required: true)
     attr(:class, :string, required: true)
-    attr(:rest, :global, include: ~w(href navigate download))
     slot(:inner_block, required: true)
 
-    defp drawer_link(assigns) do
+    defp inert_link(assigns) do
       ~H"""
-      <button :if={@static_preview} type="button" class={@class}>{render_slot(@inner_block)}</button>
-      <.link :if={!@static_preview} class={@class} {@rest}>{render_slot(@inner_block)}</.link>
+      <button type="button" class={@class}>
+        <Threadline.OperatorSurface.Components.Icon.icon name={@icon} class="tl-button__icon" />
+        {render_slot(@inner_block)}
+      </button>
       """
     end
 
@@ -574,24 +575,28 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         aria-label="Investigation checks"
       >
         <span class="tl-utility-group__label">Check</span>
-        <.drawer_link
-          :if={@coverage_enabled and @base_path}
-          static_preview={@static_preview}
+        <.inert_link :if={@static_preview and @coverage_enabled and @base_path} icon={:shield} class="tl-button tl-button--secondary">
+          Coverage
+        </.inert_link>
+        <a
+          :if={!@static_preview and @coverage_enabled and @base_path}
           href={"#{@base_path}/coverage"}
           class="tl-button tl-button--secondary"
         >
           <Threadline.OperatorSurface.Components.Icon.icon name={:shield} class="tl-button__icon" />
           Coverage
-        </.drawer_link>
-        <.drawer_link
-          :if={@evidence_enabled and @base_path}
-          static_preview={@static_preview}
+        </a>
+        <.inert_link :if={@static_preview and @evidence_enabled and @base_path} icon={:evidence} class="tl-button tl-button--secondary">
+          Results
+        </.inert_link>
+        <a
+          :if={!@static_preview and @evidence_enabled and @base_path}
           href={"#{@base_path}/evidence"}
           class="tl-button tl-button--secondary"
         >
           <Threadline.OperatorSurface.Components.Icon.icon name={:evidence} class="tl-button__icon" />
           Results
-        </.drawer_link>
+        </a>
       </section>
       """
     end
@@ -607,14 +612,17 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
       <section :if={@exports_enabled} class="tl-utility-group" aria-label="Export actions">
         <span class="tl-utility-group__label">Export</span>
-        <.drawer_link
-          static_preview={@static_preview}
+        <.inert_link :if={@static_preview} icon={:arrow_right} class="tl-button tl-button--compact tl-button--secondary">
+          Carry to Exports
+        </.inert_link>
+        <.link
+          :if={!@static_preview}
           navigate={"#{@base_path}/exports?#{@filter_query}"}
           class="tl-button tl-button--compact tl-button--secondary"
         >
           <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
           Carry to Exports
-        </.drawer_link>
+        </.link>
         <button
           :if={@background_export_ready}
           phx-click={unless @static_preview, do: "request_background_export"}
@@ -625,36 +633,42 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
           <Threadline.OperatorSurface.Components.Icon.icon name={:archive} class="tl-button__icon" />
           Export changes
         </button>
-        <.drawer_link
-          :if={@export_ready}
-          static_preview={@static_preview}
+        <.inert_link :if={@static_preview and @export_ready} icon={:download} class="tl-button tl-button--compact tl-button--secondary">
+          CSV
+        </.inert_link>
+        <.link
+          :if={!@static_preview and @export_ready}
           href={"#{@base_path}/exports/changes.csv?#{@filter_query}"}
           download
           class="tl-button tl-button--compact tl-button--secondary"
         >
           <Threadline.OperatorSurface.Components.Icon.icon name={:download} class="tl-button__icon" />
           CSV
-        </.drawer_link>
-        <.drawer_link
-          :if={@export_ready}
-          static_preview={@static_preview}
+        </.link>
+        <.inert_link :if={@static_preview and @export_ready} icon={:download} class="tl-button tl-button--compact tl-button--secondary">
+          JSON
+        </.inert_link>
+        <.link
+          :if={!@static_preview and @export_ready}
           href={"#{@base_path}/exports/changes.json?#{@filter_query}"}
           download
           class="tl-button tl-button--compact tl-button--secondary"
         >
           <Threadline.OperatorSurface.Components.Icon.icon name={:download} class="tl-button__icon" />
           JSON
-        </.drawer_link>
-        <.drawer_link
-          :if={@export_ready}
-          static_preview={@static_preview}
+        </.link>
+        <.inert_link :if={@static_preview and @export_ready} icon={:download} class="tl-button tl-button--compact tl-button--secondary">
+          NDJSON
+        </.inert_link>
+        <.link
+          :if={!@static_preview and @export_ready}
           href={"#{@base_path}/exports/changes.ndjson?#{@filter_query}"}
           download
           class="tl-button tl-button--compact tl-button--secondary"
         >
           <Threadline.OperatorSurface.Components.Icon.icon name={:download} class="tl-button__icon" />
           NDJSON
-        </.drawer_link>
+        </.link>
       </section>
       """
     end

@@ -267,27 +267,27 @@
     {
       "id": "control.filters.phx-click.91ff08e109",
       "kind": "control",
-      "label": "filters phx-click=\"request_background_export\""
+      "label": "filters phx-click={unless @static_preview, do: \"request_background_export\"}"
     },
     {
       "id": "control.filters.phx-click.ae1b023ada",
       "kind": "control",
-      "label": "filters phx-click={UI.Overlay.hide_drawer(\"timeline-filters-drawer\")}"
+      "label": "filters phx-click={unless @static_preview, do: UI.Overlay.hide_drawer(@drawer_id"
     },
     {
       "id": "control.filters.phx-click.d71e2a4880",
       "kind": "control",
-      "label": "filters phx-click=\"delete-view\""
+      "label": "filters phx-click={unless @static_preview, do: \"delete-view\"}"
     },
     {
       "id": "control.filters.phx-click.eacdef6b2e",
       "kind": "control",
-      "label": "filters phx-click=\"apply-view\""
+      "label": "filters phx-click={unless @static_preview, do: \"apply-view\"}"
     },
     {
       "id": "control.filters.phx-submit.8f477d0ad2",
       "kind": "control",
-      "label": "filters phx-submit=\"save-view\""
+      "label": "filters phx-submit={unless @static_preview, do: \"save-view\"}"
     },
     {
       "id": "control.form.16f02bfec7",
@@ -2098,6 +2098,11 @@
       "id": "state.probe.bcc3db85f182",
       "kind": "state",
       "label": "light/system Playwright lane includes only the bounded Storybook smoke"
+    },
+    {
+      "id": "state.probe.storybook-overlays-in-place",
+      "kind": "state",
+      "label": "Storybook overlays draw in place without taking focus or page scroll"
     },
     {
       "id": "state.probe.be96fcfd4771",
