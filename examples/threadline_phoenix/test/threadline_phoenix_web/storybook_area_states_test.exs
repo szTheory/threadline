@@ -33,6 +33,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   alias Threadline.OperatorSurface.Live.PolicyRedactionLive
   alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components, as: RetentionComponents
   alias Threadline.OperatorSurface.Live.TimelineLive.{Changes, Filters, RecordLookup}
+  alias Threadline.OperatorSurface.Live.TimelineLive.SavedSearchModal
 
   @cases [:normal, :empty, :loading, :error, :long]
   @levels ~w(components groups sections)
@@ -511,6 +512,28 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
          ["Could not delete this saved search. Try again."]}
       ],
       long: {"sections/search_tools", "long_names", [@long_search_name, @long_actor]}
+    },
+    %{
+      area: "Delete saved search",
+      components: [{SavedSearchModal, :saved_search_delete_modal}],
+      new: ["sections/delete_saved_search"],
+      normal:
+        {"sections/delete_saved_search", "confirm",
+         [
+           "Delete saved search “Ticket #4521 reply”? This removes it from your saved searches.",
+           "Keep saved search",
+           "Delete search"
+         ]},
+      empty: {:cannot, "The dialog opens for one saved search; it has no empty form."},
+      loading:
+        {:cannot, "The dialog is drawn from a search already read; it has no waiting form."},
+      error: [
+        {"sections/delete_saved_search", "could_not_delete",
+         ["Could not delete this saved search. Try again."]},
+        {"sections/delete_saved_search", "no_longer_available",
+         ["This saved search is no longer available."]}
+      ],
+      long: {"sections/delete_saved_search", "long_name", [@long_search_name]}
     }
   ]
 

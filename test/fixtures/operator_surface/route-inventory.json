@@ -352,17 +352,17 @@
     {
       "id": "control.overlay.239.27ed11aa535b",
       "kind": "control",
-      "label": "overlay phx-click={JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible\")}"
+      "label": "overlay phx-click={unless @static_preview, do: JS.exec(\"data-tl-cancel\", to: \"##"
     },
     {
       "id": "control.overlay.239.4fb0fe26cebd",
       "kind": "control",
-      "label": "overlay phx-remove={JS.exec(\"data-tl-hide\", to: \"##{@id}\")}"
+      "label": "overlay phx-remove={unless @static_preview, do: JS.exec(\"data-tl-hide\", to: \"##{"
     },
     {
       "id": "control.overlay.239.e681d54e77e5",
       "kind": "control",
-      "label": "overlay phx-window-keydown={JS.exec(\"data-tl-cancel\", to: \"##{@id}.tl-overlay-visible:focus-within:not(:has([role=menu]:focus-within))\")}"
+      "label": "overlay phx-window-keydown={unless @static_preview, do: JS.exec(\"data-tl-cancel\""
     },
     {
       "id": "control.overlay.239.f53dec5b4136",
@@ -442,7 +442,7 @@
     {
       "id": "control.overlay.phx-mounted.e9e1466ec6",
       "kind": "control",
-      "label": "overlay phx-mounted={@show && show_modal(@id)}"
+      "label": "overlay phx-mounted={@show && !@static_preview && show_modal(@id)}"
     },
     {
       "id": "control.page.3524a1b3fa",
@@ -607,12 +607,12 @@
     {
       "id": "control.saved-search-modal.00f9f9196c",
       "kind": "control",
-      "label": "saved-search-modal phx-click=\"confirm-delete-view\""
+      "label": "saved-search-modal phx-click={unless @static_preview, do: \"confirm-delete-view\"} data-tl-mu"
     },
     {
       "id": "control.saved-search-modal.6a96a90b4b",
       "kind": "control",
-      "label": "saved-search-modal phx-click=\"close-delete-view\""
+      "label": "saved-search-modal phx-click={unless @static_preview, do: \"close-delete-view\"}>"
     },
     {
       "id": "control.sections.239.0167427e6e86",

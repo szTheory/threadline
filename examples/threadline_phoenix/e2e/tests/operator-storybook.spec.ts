@@ -4866,7 +4866,7 @@ test("primitive folder names open their component directories", async ({ page, i
 
 // An overlay drawn open where it stands must not behave as an open overlay: it
 // takes no focus, locks no scroll, and on a phone nothing of it is cut off.
-for (const story of ["sections/search_tools"]) {
+for (const story of ["sections/search_tools", "sections/delete_saved_search"]) {
   test(`${story} draws its overlays in place without taking focus or page scroll`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(`/dev/storybook/${story}`);
@@ -4879,7 +4879,7 @@ for (const story of ["sections/search_tools"]) {
     await page.waitForTimeout(500);
 
     const found = await dialogs.evaluateAll((elements) => ({
-      focused: document.activeElement === document.body,
+      nothingFocused: document.activeElement === document.body,
       scrollLocked: document.body.classList.contains("overflow-hidden"),
       dialogs: elements.map((dialog) => {
         const panel = dialog.querySelector<HTMLElement>(":scope > :is(.tl-drawer, .tl-modal)")!;
@@ -4897,7 +4897,7 @@ for (const story of ["sections/search_tools"]) {
       }),
     }));
 
-    expect(found.focused, "nothing takes focus on load").toBe(true);
+    expect(found.nothingFocused, "nothing takes focus on load").toBe(true);
     expect(found.scrollLocked, "the page is not scroll locked").toBe(false);
     for (const dialog of found.dialogs) {
       expect(dialog, dialog.id).toMatchObject({ drawn: true, modal: false, events: 0 });

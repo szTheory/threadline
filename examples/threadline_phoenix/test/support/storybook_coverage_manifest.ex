@@ -54,7 +54,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
 
   defp areas do
     [
-      pending(275, Live.TimelineLive.SavedSearchModal, :saved_search_delete_modal),
       pending(275, Live.TransactionLive, :field_comparison),
       exempt(Live.StressLive.Sections, :ledger_metrics, "Dev-only stress harness, not product."),
       exempt(Live.StressLive.Sections, :page_header, "Dev-only stress harness, not product."),

@@ -19,6 +19,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components, as: Retention
     alias Threadline.OperatorSurface.Live.RowHistoryView
     alias Threadline.OperatorSurface.Live.TimelineLive.{Changes, Filters, RecordLookup}
+    alias Threadline.OperatorSurface.Live.TimelineLive.SavedSearchModal
     alias Threadline.OperatorSurface.Live.TransactionLive
     alias Threadline.Semantics.ActorRef
 
@@ -242,6 +243,73 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         refute container["class"] =~ "hidden"
         refute Map.has_key?(container, "phx-mounted")
         assert find(preview, "[aria-modal]") == []
+      end
+    end
+
+    describe "Delete saved search" do
+      @delete_errors [
+        nil,
+        "Could not delete this saved search. Try again.",
+        "This saved search is no longer available."
+      ]
+
+      test "keeps both choices, with nothing bound" do
+        for error <- @delete_errors do
+          names = assert_same_controls(&delete_dialog(&1, error: error))
+
+          assert names == [{"Keep saved search", false}, {"Delete search", false}]
+        end
+      end
+
+      test "the mounted dialog keeps its events and focus handling" do
+        html = delete_dialog(false, [])
+        id = "saved-search-delete-confirm"
+
+        assert [{_, container}] = find(html, "#" <> id)
+
+        for name <- ~w(phx-mounted phx-remove data-tl-hide data-tl-cancel) do
+          assert Map.has_key?(container, name)
+        end
+
+        assert [{_, %{"phx-click" => _}}] = find(html, "##{id}-bg")
+
+        assert [{_, %{"phx-key" => "escape", "tabindex" => "-1"}}] =
+                 find(html, "##{id}-content[phx-window-keydown]")
+
+        assert [{_, %{"aria-modal" => "true", "aria-labelledby" => labelled}}] =
+                 find(html, ~s([role="dialog"]))
+
+        assert labelled == id <> "-title"
+        assert [_] = find(html, ~s(button[phx-click="close-delete-view"]))
+        assert [_] = find(html, ~s(button[phx-click="confirm-delete-view"]))
+      end
+
+      test "a preview is a labelled dialog with no commands" do
+        html = delete_dialog(true, id: "long-delete")
+
+        elements =
+          for node <- html |> LazyHTML.from_fragment() |> LazyHTML.query("*") do
+            node |> LazyHTML.attributes() |> hd() |> Map.new()
+          end
+
+        commands =
+          for attributes <- elements,
+              {name, _} <- attributes,
+              String.starts_with?(name, "phx-") or
+                name in ~w(data-tl-hide data-tl-cancel tabindex aria-modal) do
+            name
+          end
+
+        ids = for %{"id" => id} <- elements, do: id
+
+        assert commands == []
+        assert Enum.all?(ids, &String.starts_with?(&1, "long-delete"))
+
+        assert [{_, dialog}] = find(html, ~s([role="dialog"]))
+        assert dialog["aria-labelledby"] in ids
+        assert dialog["aria-describedby"] in ids
+        assert [{_, container}] = find(html, "#long-delete")
+        refute container["class"] =~ "hidden"
       end
     end
 
@@ -484,6 +552,16 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             background_export_ready: true,
             static_preview: static_preview
           ],
+          overrides
+        )
+      )
+    end
+
+    defp delete_dialog(static_preview, overrides) do
+      render_component(
+        &SavedSearchModal.saved_search_delete_modal/1,
+        Keyword.merge(
+          [view: %{id: "view-1", name: "Ticket replies"}, static_preview: static_preview],
           overrides
         )
       )
