@@ -902,31 +902,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
              :many,
              :long_text
            ] do
-    alias ThreadlinePhoenix.Demo.Manifest
-    epoch = Manifest.epoch()
-
-    # The demo schedule runs hourly on the hour; `epoch` is the newest scheduled run.
-    run = fn id, status, started_at, attrs ->
-      struct!(
-        Threadline.Governance.RetentionRun,
-        Map.merge(
-          %{
-            id: id,
-            status: status,
-            origin: "scheduled",
-            started_at: started_at,
-            completed_at: DateTime.add(started_at, attrs[:duration_ms] || 0, :millisecond),
-            cutoff_at: DateTime.add(started_at, -30, :day),
-            inserted_at: started_at,
-            updated_at: started_at
-          },
-          attrs
-        )
-      )
-    end
+    epoch = ThreadlinePhoenix.Demo.Manifest.epoch()
 
     ordinary =
-      run.(operation_id("retention_run/completed-small"), "completed", epoch, %{
+      retention_run(operation_id("retention_run/completed-small"), "completed", epoch, %{
         deleted_count: 14,
         duration_ms: 320
       })
@@ -954,18 +933,18 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           # Newest first: the latest scheduled run failed after deleting some rows,
           # an administrator ran one by hand, and an earlier run found nothing to delete.
           [
-            run.(operation_id("static/retention/failed"), "failed", epoch, %{
+            retention_run(operation_id("static/retention/failed"), "failed", epoch, %{
               deleted_count: 4_200,
               duration_ms: 38_000,
               error_message: "prune_error"
             }),
-            run.(
+            retention_run(
               operation_id("retention_run/completed-hourly"),
               "completed",
               DateTime.add(epoch, -1, :hour),
               %{deleted_count: 312, duration_ms: 4_210}
             ),
-            run.(
+            retention_run(
               operation_id("retention_run/completed-large"),
               "completed",
               DateTime.add(epoch, -78, :minute),
@@ -976,7 +955,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
                 actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"}
               }
             ),
-            run.(
+            retention_run(
               operation_id("retention_run/completed-empty"),
               "completed",
               DateTime.add(epoch, -2, :hour),
@@ -991,6 +970,34 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
           []
       end
 
+    retention_scene(scene, runs)
+  end
+
+  # The demo schedule runs hourly on the hour; `Manifest.epoch/0` is the newest
+  # scheduled run.
+  defp retention_run(id, status, started_at, attrs) do
+    struct!(
+      Threadline.Governance.RetentionRun,
+      Map.merge(
+        %{
+          id: id,
+          status: status,
+          origin: "scheduled",
+          started_at: started_at,
+          completed_at:
+            started_at && DateTime.add(started_at, attrs[:duration_ms] || 0, :millisecond),
+          cutoff_at: started_at && DateTime.add(started_at, -30, :day),
+          inserted_at: started_at,
+          updated_at: started_at
+        },
+        attrs
+      )
+    )
+  end
+
+  # An Audit cleanup scene for a history, newest run first.
+  defp retention_scene(scene, runs) do
+    epoch = ThreadlinePhoenix.Demo.Manifest.epoch()
     finished_runs = Enum.filter(runs, &(&1.status in ["completed", "failed"]))
     latest_completed = Enum.find(runs, &(&1.status == "completed"))
 
@@ -1191,6 +1198,118 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
       rows: rows,
       more?: Keyword.get(opts, :more?, false)
     })
+  end
+
+  @doc """
+  A cleanup history whose newest run was started by hand and is still deleting.
+  """
+  def operations_retention_with_running_cleanup do
+    epoch = ThreadlinePhoenix.Demo.Manifest.epoch()
+
+    running =
+      retention_run(operation_id("retention_run/running"), "running", epoch, %{
+        deleted_count: 2_500,
+        duration_ms: nil,
+        completed_at: nil,
+        origin: "manual",
+        actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"}
+      })
+
+    retention_scene(:running, [running, completed_before(epoch)])
+  end
+
+  @doc """
+  A cleanup history whose newest run failed with `code`, as its writer records it:
+  `invalid_policy` and `disabled` are refused before they start, and `Abandoned`
+  is a run the app stopped during, closed by the next start. `operations_retention(:many)`
+  holds the fourth, `prune_error`.
+  """
+  def operations_retention_with_failure(code)
+      when code in ~w(invalid_policy disabled Abandoned) do
+    epoch = ThreadlinePhoenix.Demo.Manifest.epoch()
+    {scene, failed} = failed_run(code, epoch)
+
+    retention_scene(scene, [failed, completed_before(failed.inserted_at)])
+  end
+
+  @doc """
+  As many hourly cleanups as the history lists, so the page says it shows the
+  latest ones.
+  """
+  def operations_retention_at_the_limit do
+    epoch = ThreadlinePhoenix.Demo.Manifest.epoch()
+
+    runs =
+      for hour <- 0..39 do
+        retention_run(
+          operation_id("static/retention/limit/#{hour}"),
+          "completed",
+          DateTime.add(epoch, -hour, :hour),
+          %{deleted_count: rem(hour * 137 + 14, 900), duration_ms: 300 + rem(hour * 53, 700)}
+        )
+      end
+
+    retention_scene(:at_the_limit, runs)
+  end
+
+  defp failed_run("invalid_policy", epoch),
+    do: {:invalid_policy, refused_run("invalid_policy", epoch, %{origin: "scheduled"})}
+
+  defp failed_run("disabled", epoch) do
+    by_hand = %{
+      origin: "manual",
+      actor_ref: %Threadline.Semantics.ActorRef{type: :user, id: "ines.moreau"}
+    }
+
+    {:disabled, refused_run("disabled", epoch, by_hand)}
+  end
+
+  # The sweep closes a run a day or more after it stopped, and records no duration.
+  defp failed_run("Abandoned", epoch) do
+    run =
+      retention_run(
+        operation_id("static/retention/abandoned"),
+        "failed",
+        DateTime.add(epoch, -25, :hour),
+        %{
+          deleted_count: 1_500,
+          duration_ms: nil,
+          error_message: "Abandoned",
+          completed_at: epoch
+        }
+      )
+
+    {:abandoned, run}
+  end
+
+  # A queued run that never started: no start, no cutoff, nothing deleted.
+  defp refused_run(code, queued_at, attrs) do
+    retention_run(
+      operation_id("static/retention/#{code}"),
+      "failed",
+      nil,
+      Map.merge(
+        %{
+          error_message: code,
+          deleted_count: 0,
+          duration_ms: 0,
+          completed_at: queued_at,
+          inserted_at: queued_at,
+          updated_at: queued_at
+        },
+        attrs
+      )
+    )
+  end
+
+  # The scheduled cleanup an hour before `at`.
+  defp completed_before(at) do
+    retention_run(
+      operation_id("retention_run/completed-hourly"),
+      "completed",
+      DateTime.add(at, -1, :hour),
+      %{deleted_count: 312, duration_ms: 4_210}
+    )
   end
 
   defp operation_id(key) do

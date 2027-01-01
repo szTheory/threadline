@@ -55,12 +55,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   defp areas do
     [
       pending(275, Live.ExportStatusLive.Components, :job_detail),
-      pending(275, Live.RetentionHistoryLive.Components, :retention_page),
-      pending(275, Live.RetentionHistoryLive.Components, :retention_page,
-        cleanup_mode: :scheduled
-      ),
-      pending(275, Live.RetentionHistoryLive.Components, :retention_page, cleanup_mode: :stopped),
-      pending(275, Live.RetentionHistoryLive.Components, :retention_page, cleanup_mode: :off),
       pending(275, Live.RetentionHistoryLive.Components, :retention_preview),
       pending(275, Live.RetentionHistoryLive.Components, :start_cleanup_page),
       pending(275, Live.TimelineLive.Filters, :results_feedback),
@@ -95,9 +89,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   end
 
   defp pending(phase, module, name), do: {{:component, module, name}, {:pending, phase}}
-
-  defp pending(phase, module, name, [{attr, value}]),
-    do: {{:variant, module, name, attr, value}, {:pending, phase}}
 
   defp exempt(module, name, reason), do: {{:component, module, name}, {:exempt, reason}}
 

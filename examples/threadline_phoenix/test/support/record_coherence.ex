@@ -45,14 +45,7 @@ defmodule ThreadlinePhoenix.RecordCoherence do
           ]
 
         "failed" ->
-          [
-            {not is_nil(run.completed_at), "an end time"},
-            {is_integer(run.duration_ms), "a duration"},
-            {run.error_message == "prune_error", ~s(the error code "prune_error")},
-            {in_order?(run.started_at, run.completed_at), "an end after its start"},
-            {is_integer(run.deleted_count), "a deletion count"},
-            {duration_matches?(run), "a duration that matches its start and end"}
-          ]
+          failed_rules(run)
 
         _other ->
           [{false, "a status the library writes: #{Enum.join(@run_statuses, ", ")}"}]
@@ -101,6 +94,69 @@ defmodule ThreadlinePhoenix.RecordCoherence do
 
     broken("export", job, rules)
   end
+
+  # A failed run is written in one of four ways, told apart by its error code.
+  #
+  #   prune_error              `Retention.persist_failed_run`, after it started,
+  #                            and the Pruner's `mark_worker_start_failed`, for a
+  #                            run that never did
+  #   invalid_policy, disabled `Retention.mark_accepted_run_failed`, which refuses
+  #                            a queued run before it starts
+  #   Abandoned                the Pruner's start-up sweep of runs that have been
+  #                            running or queued for more than a day
+  defp failed_rules(%{error_message: "prune_error"} = run) do
+    rules = [
+      {not is_nil(run.completed_at), "an end time"},
+      {is_integer(run.duration_ms), "a duration"},
+      {in_order?(run.started_at, run.completed_at), "an end after its start"},
+      {is_integer(run.deleted_count), "a deletion count"},
+      {duration_matches?(run), "a duration that matches its start and end"}
+    ]
+
+    if run.started_at, do: rules, else: rules ++ never_started(run) ++ took_no_time(run)
+  end
+
+  defp failed_rules(%{error_message: code} = run) when code in ~w(invalid_policy disabled) do
+    [
+      {is_nil(run.started_at), "no start time, as it is refused before it starts"},
+      {not is_nil(run.completed_at), "an end time"}
+    ] ++ never_started(run) ++ took_no_time(run)
+  end
+
+  defp failed_rules(%{error_message: "Abandoned"} = run) do
+    swept = [
+      {not is_nil(run.completed_at), "an end time"},
+      {is_nil(run.duration_ms), "no duration, which the sweep does not record"}
+    ]
+
+    if run.started_at do
+      swept ++
+        [
+          {is_integer(run.deleted_count), "a deletion count"},
+          {not is_nil(run.cutoff_at), "a cutoff, which is set when a run starts"},
+          {a_day_apart?(run.started_at, run.completed_at), "an end a day or more after its start"}
+        ]
+    else
+      swept ++
+        never_started(run) ++
+        [{a_day_apart?(run.inserted_at, run.completed_at), "an end a day or more after queuing"}]
+    end
+  end
+
+  defp failed_rules(_run),
+    do: [{false, "an error code the library writes for a failed cleanup"}]
+
+  defp never_started(run) do
+    [
+      {run.deleted_count == 0, "a deletion count of 0, as it never started"},
+      {is_nil(run.cutoff_at), "no cutoff, which is set when a run starts"}
+    ]
+  end
+
+  defp took_no_time(run), do: [{run.duration_ms == 0, "a duration of 0, as it never started"}]
+
+  defp a_day_apart?(%DateTime{} = from, %DateTime{} = to), do: DateTime.diff(to, from) >= 86_400
+  defp a_day_apart?(_from, _to), do: false
 
   defp broken(kind, record, rules) do
     for {false, rule} <- rules do

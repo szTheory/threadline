@@ -11,8 +11,51 @@ defmodule ThreadlinePhoenixWeb.StorybookFixtureCoherenceTest do
   alias ThreadlinePhoenix.RecordCoherence
   alias ThreadlinePhoenixWeb.Storybook.Fixtures
 
-  # The scenes, cleanup modes and section states the fixture functions accept.
-  @arguments Fixtures.operation_cases() ++ [:scheduled, :stopped, :off, :loaded, []]
+  # The scenes, cleanup modes, section states and failure codes the fixture
+  # functions accept.
+  @arguments Fixtures.operation_cases() ++
+               [:scheduled, :stopped, :off, :loaded, []] ++
+               ~w(invalid_policy disabled Abandoned)
+
+  @started ~U[2026-03-02 09:00:00.000000Z]
+  @day_later ~U[2026-03-03 10:00:00.000000Z]
+
+  # What each writer of a failed cleanup leaves: `Threadline.Retention` for a run
+  # that fails while deleting or is refused before it starts, and
+  # `Threadline.Retention.Pruner` for a worker that could not start and for the
+  # sweep of unfinished runs.
+  @deleting %{
+    error_message: "prune_error",
+    started_at: @started,
+    completed_at: ~U[2026-03-02 09:00:38.000000Z],
+    duration_ms: 38_000,
+    deleted_count: 4_200,
+    cutoff_at: ~U[2026-01-31 09:00:00.000000Z]
+  }
+  @refused %{
+    error_message: "invalid_policy",
+    started_at: nil,
+    completed_at: @started,
+    duration_ms: 0,
+    deleted_count: 0,
+    cutoff_at: nil
+  }
+  @abandoned_running %{
+    error_message: "Abandoned",
+    started_at: @started,
+    completed_at: @day_later,
+    duration_ms: nil,
+    deleted_count: 1_500,
+    cutoff_at: ~U[2026-01-31 09:00:00.000000Z]
+  }
+  @abandoned_queued %{
+    error_message: "Abandoned",
+    started_at: nil,
+    completed_at: @day_later,
+    duration_ms: nil,
+    deleted_count: 0,
+    cutoff_at: nil
+  }
 
   setup_all do
     calls =
@@ -47,13 +90,73 @@ defmodule ThreadlinePhoenixWeb.StorybookFixtureCoherenceTest do
     assert length(runs) >= 9
     assert length(jobs) >= 6
 
-    for status <- ~w(queued completed failed) do
+    for status <- ~w(queued running completed failed) do
       assert Enum.any?(runs, &(&1.status == status)), "no #{status} cleanup fixture found"
+    end
+
+    for code <- ~w(prune_error invalid_policy disabled Abandoned) do
+      assert Enum.any?(runs, &(&1.status == "failed" and &1.error_message == code)),
+             "no cleanup fixture failed with #{code}"
     end
 
     for status <- ~w(pending running completed failed) do
       assert Enum.any?(jobs, &(&1.status == status)), "no #{status} export fixture found"
     end
+  end
+
+  describe "the cleanup rule for a failed run" do
+    test "accepts what each writer leaves" do
+      for writer <- [
+            @deleting,
+            # The worker could not start, so the run never did.
+            %{@refused | error_message: "prune_error"},
+            @refused,
+            %{@refused | error_message: "disabled"},
+            @abandoned_running,
+            @abandoned_queued
+          ] do
+        assert RecordCoherence.run_problems(failed(writer)) == [], inspect(writer)
+      end
+    end
+
+    test "rejects what no writer leaves" do
+      for shape <- [
+            %{@deleting | error_message: "timeout"},
+            %{@deleting | error_message: nil},
+            %{@deleting | completed_at: nil},
+            %{@deleting | duration_ms: nil},
+            %{@deleting | duration_ms: 12},
+            %{@deleting | deleted_count: nil},
+            %{@deleting | completed_at: ~U[2026-03-02 08:59:59.000000Z]},
+            # A run that never started deleted nothing and took no time.
+            %{@refused | error_message: "prune_error", deleted_count: 5},
+            %{@refused | error_message: "prune_error", duration_ms: 12},
+            %{@refused | started_at: @started},
+            %{@refused | deleted_count: 3},
+            %{@refused | duration_ms: 12},
+            %{@refused | duration_ms: nil},
+            %{@refused | completed_at: nil},
+            %{@refused | cutoff_at: @started},
+            %{@refused | error_message: "disabled", started_at: @started},
+            %{@refused | error_message: "disabled", deleted_count: 3},
+            %{@abandoned_running | duration_ms: 90_000_000},
+            %{@abandoned_running | completed_at: nil},
+            %{@abandoned_running | deleted_count: nil},
+            %{@abandoned_running | cutoff_at: nil},
+            # The sweep only takes a run that has waited a day.
+            %{@abandoned_running | completed_at: ~U[2026-03-02 10:00:00.000000Z]},
+            %{@abandoned_queued | completed_at: ~U[2026-03-02 10:00:00.000000Z]},
+            %{@abandoned_queued | deleted_count: 3},
+            %{@abandoned_queued | duration_ms: 0},
+            %{@abandoned_queued | cutoff_at: @started}
+          ] do
+        assert RecordCoherence.run_problems(failed(shape)) != [], inspect(shape)
+      end
+    end
+  end
+
+  defp failed(attrs) do
+    Map.merge(%{id: "made", status: "failed", origin: "manual", inserted_at: @started}, attrs)
   end
 
   test "cleanup fixtures are records the library writes", %{runs: runs} do

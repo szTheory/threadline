@@ -30,6 +30,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   alias Threadline.OperatorSurface.Live.CoverageLive
   alias Threadline.OperatorSurface.Live.EvidenceLive
   alias Threadline.OperatorSurface.Live.PolicyRedactionLive
+  alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components, as: RetentionComponents
 
   @cases [:normal, :empty, :loading, :error, :long]
   @levels ~w(components groups sections)
@@ -196,6 +197,81 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       error: {"sections/saved_evidence", "failed", ["Failed", "walk-retention-globex-monthly"]},
       long: {"sections/saved_evidence", "long-reference", [@long_reference]},
       counts: [{"sections/saved_evidence", "history", 2, "article.tl-evidence__record"}]
+    },
+    %{
+      area: "Cleanup history",
+      components: [{RetentionComponents, :run_history}],
+      new: [],
+      normal: [
+        {"sections/cleanup_history", "completed", ["Completed", "Automatic"]},
+        {"sections/cleanup_history", "queued",
+         ["Queued", "Not started", "No start time recorded"]},
+        {"sections/cleanup_history", "running", ["Running", "2500 recorded so far"]}
+      ],
+      empty:
+        {:cannot,
+         "The page draws no list with no cleanups; it says No cleanups recorded instead."},
+      loading:
+        {:cannot,
+         "The page reads the cleanups before it draws the list; waiting and a failed " <>
+           "read are shown by the page, not the list."},
+      error: [
+        {"sections/cleanup_history", "mixed",
+         [
+           "Couldn’t finish: error while deleting.",
+           "continues from here.",
+           "4200 before it stopped",
+           "Run cleanup again"
+         ]},
+        {"sections/cleanup_history", "invalid_policy",
+         [
+           "Couldn’t finish: invalid retention settings.",
+           "Ask your developers to fix the retention settings."
+         ]},
+        {"sections/cleanup_history", "disabled",
+         ["Couldn’t finish: cleanup was off.", "Ask your developers to turn cleanup on."]},
+        {"sections/cleanup_history", "abandoned",
+         [
+           "Couldn’t finish: interrupted.",
+           "continues from here.",
+           "1500 before it stopped",
+           "Run cleanup again"
+         ]}
+      ],
+      long: [
+        {"sections/cleanup_history", "capped", ["Showing the latest 40 cleanups."]},
+        {"sections/cleanup_history", "long_id", ["req_4...98113", "9999999999"]}
+      ],
+      counts: [{"sections/cleanup_history", "capped", 40, "tr[data-status]"}]
+    },
+    %{
+      area: "Audit cleanup page",
+      components: [{RetentionComponents, :retention_page}],
+      new: ["sections/audit_cleanup"],
+      normal: [
+        {"sections/audit_cleanup", "scheduled",
+         ["Automatic cleanup", "Every hour", "Next cleanup", "Start a cleanup"]},
+        {"sections/audit_cleanup", "stopped",
+         [
+           "Automatic cleanup isn't running",
+           "Audit history keeps growing until your app starts the cleanup job."
+         ]},
+        {"sections/audit_cleanup", "off",
+         [
+           "Automatic cleanup is off",
+           "Audit history keeps growing until you turn cleanup on in your app configuration."
+         ]},
+        {"sections/audit_cleanup", "with_results",
+         ["Cleanup results", "Recorded by your app, separate from the cleanup log."]}
+      ],
+      empty: {"sections/audit_cleanup", "no_cleanups", ["No cleanups recorded"]},
+      loading: {"sections/audit_cleanup", "loading", ["Loading cleanup history…"]},
+      error: [
+        {"sections/audit_cleanup", "history_failed",
+         ["Cleanup history could not be loaded", "Refresh cleanup history"]},
+        {"sections/audit_cleanup", "results_failed", ["Cleanup results could not be loaded"]}
+      ],
+      long: {"sections/audit_cleanup", "long_values", ["req_4...98113", "9999999999"]}
     }
   ]
 
