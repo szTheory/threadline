@@ -21,6 +21,10 @@
 
 ## Unreleased — highlights
 
+_Nothing yet for the next release._
+
+## [2.0.1] - 2027-01-01
+
 Coverage results are now accurate. A table that Threadline records wrongly no
 longer reads Covered or Ready, and only users with coverage permission see
 coverage data. No public function signature, tuple shape or config key changed.
