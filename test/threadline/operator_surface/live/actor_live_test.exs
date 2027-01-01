@@ -599,6 +599,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     alias Threadline.Capture.AuditTransaction
 
+    # Every test here fails a read on purpose; keep its log line out of the run.
+    @moduletag :capture_log
+
     @unavailable_body "Threadline couldn’t load this actor’s activity. Try again."
 
     setup_all do

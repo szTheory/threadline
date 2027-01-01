@@ -11,6 +11,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     import Ecto.Query
 
+    require Logger
+
     alias Threadline.Capture.AuditChange
     alias Threadline.OperatorSurface.Presentation
     alias Threadline.OperatorSurface.UI
@@ -516,13 +518,20 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     # Every read on this page goes through here, so a failed one draws the
     # unavailable state instead of ending the LiveView. The failure is not
-    # rendered: its text can name tables, columns or hosts.
+    # rendered: its text can name tables, columns or hosts. For the same reason
+    # the log holds only the exception's name, or the kind of exit or throw,
+    # and nothing from the request.
     defp safe_read(read_fn) do
       {:ok, read_fn.()}
     rescue
-      _error -> {:error, :unavailable}
+      error -> failed_read(inspect(error.__struct__))
     catch
-      _kind, _reason -> {:error, :unavailable}
+      kind, _reason -> failed_read(Atom.to_string(kind))
+    end
+
+    defp failed_read(failure) do
+      Logger.warning("threadline actor activity read failed: #{failure}")
+      {:error, :unavailable}
     end
 
     # No rows or cursors survive a failed read, so a late page request finds
