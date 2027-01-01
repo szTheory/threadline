@@ -18,12 +18,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:filters_raw, :map, required: true)
     attr(:audited_tables, :list, required: true)
     attr(:match_count, :any, required: true)
+    attr(:static_preview, :boolean, default: false)
 
     def results_feedback(assigns) do
       ~H"""
       <.results_validation :if={@form_error} error={@form_error} />
 
-      <.results_error :if={@query_error} timeline_path={@timeline_path} filter_query={@filter_query} />
+      <.results_error :if={@query_error} timeline_path={@timeline_path} filter_query={@filter_query} static_preview={@static_preview} />
 
       <%= if @empty_changes and @unknown_table_attempted do %>
         <UI.Display.alert variant="info">
@@ -122,6 +123,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     def timeline_command(assigns) do
       assigns =
         assigns
+        |> assign(:heading_id, heading_id(assigns))
         |> assign(
           :window,
           if is_nil(assigns.form_error) do
@@ -136,9 +138,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         )
 
       ~H"""
-      <section class="tl-toolbar tl-timeline-command" aria-labelledby="timeline-command-title">
+      <section class="tl-toolbar tl-timeline-command" aria-labelledby={@heading_id}>
         <header class="tl-timeline-command__heading">
-          <h1 id="timeline-command-title" class="tl-timeline-command__title">Timeline</h1>
+          <h1 id={@heading_id} class="tl-timeline-command__title">Timeline</h1>
           {render_slot(@lookup)}
         </header>
 
@@ -162,6 +164,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       </section>
       """
     end
+
+    # A preview with a prefix names its own heading, so one page can hold several.
+    defp heading_id(%{static_preview: true, preview_prefix: prefix}) when is_binary(prefix),
+      do: "#{prefix}-title"
+
+    defp heading_id(_assigns), do: "timeline-command-title"
 
     @doc false
     attr(:filters_raw, :map, required: true)

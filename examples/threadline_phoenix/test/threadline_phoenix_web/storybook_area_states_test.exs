@@ -32,6 +32,7 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   alias Threadline.OperatorSurface.Live.ExportStatusLive.Components, as: ExportComponents
   alias Threadline.OperatorSurface.Live.PolicyRedactionLive
   alias Threadline.OperatorSurface.Live.RetentionHistoryLive.Components, as: RetentionComponents
+  alias Threadline.OperatorSurface.Live.TimelineLive.{Changes, Filters, RecordLookup}
 
   @cases [:normal, :empty, :loading, :error, :long]
   @levels ~w(components groups sections)
@@ -44,6 +45,10 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   @long_reference "walk-retention-" <> String.duplicate("north-america-warehouse-", 7)
   # A long request or job ID, as the export pages cut it.
   @cut_correlation "The first retur...om the carrier."
+  @long_record_table "customer_support_ticket_reply_translations"
+  @long_record_id "survey-response-attachment-4521-fr-CA-c786935f20e84a2d8cf5bd62be498113"
+  @long_actor "enterprise-support-translation-sync@integrations.acme.example.com"
+  @long_request "acme-enterprise-support-translation-sync-2026-05-26-apac-import-260491"
 
   @areas [
     %{
@@ -364,6 +369,118 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       long:
         {"sections/export_job_details", "long_values",
          ["Export details", "Request or job ID", @cut_correlation]}
+    },
+    %{
+      area: "Timeline results",
+      components: [
+        {Changes, :change_list},
+        {Filters, :results_feedback},
+        {Filters, :results_empty},
+        {Filters, :results_error}
+      ],
+      new: [],
+      normal: [
+        {"sections/timeline_results", "busy-support-shift",
+         ["Showing 50 of 50 matching changes"]},
+        {"sections/timeline_results", "matching-changes", ["Showing 2 of 2 matching changes"]}
+      ],
+      empty: [
+        {"sections/timeline_results", "no-matches",
+         ["No changes match these filters", "Clear filters"]},
+        {"sections/timeline_results", "first-run",
+         ["No captured changes in this window", "Reset to last 24h"]},
+        {"sections/timeline_results", "future-window",
+         ["No captured changes in this time window", "Threadline has audit data outside it."]},
+        {"sections/timeline_results", "unknown-table",
+         [
+           "No audited table named `ticket_archive` in the public schema.",
+           "Audited tables: ticket_replies, tickets"
+         ]}
+      ],
+      loading:
+        {:cannot,
+         "Changes are read before Timeline is drawn, so the results have no waiting form; " <>
+           "only the Apply button reads Applying filters… meanwhile."},
+      error:
+        {"sections/timeline_results", "search-unavailable",
+         ["Couldn’t load changes", "Your filters are still applied.", "Retry search"]},
+      long: [
+        # The list cuts both in the middle.
+        {"sections/timeline_results", "long-identifiers",
+         ["customer_supp..._translations", "enterprise-supp...cme.example.com"]},
+        {"sections/timeline_results", "large-export", ["Large export — will stream in chunks."]},
+        {"sections/timeline_results", "truncated-export", ["Truncated to first 10,000 rows."]}
+      ],
+      counts: [
+        {"sections/timeline_results", "busy-support-shift", 50, ~s([data-testid="timeline-row"])},
+        {"sections/timeline_results", "matching-changes", 2, ~s([data-testid="timeline-row"])}
+      ]
+    },
+    %{
+      area: "Timeline header",
+      components: [{Filters, :timeline_command}, {Filters, :active_filter_summary}],
+      new: ["sections/timeline_header"],
+      normal: [
+        {"sections/timeline_header", "default_window",
+         ["Timeline", "Active filters", "Last 24 hours (default)"]},
+        {"sections/timeline_header", "filtered",
+         [
+           "Time window",
+           "1h",
+           "ticket_replies",
+           "req_4521_reply_and_close",
+           "maya.chen@replydock.example (user)"
+         ]}
+      ],
+      empty:
+        {:cannot,
+         "The header always states a time window, the last 24 hours when none is chosen, " <>
+           "so it is never empty."},
+      loading:
+        {:cannot,
+         "The header is drawn from the applied filters and has no waiting form; " <>
+           "only the Apply button reads Applying filters… meanwhile."},
+      error:
+        {"sections/timeline_header", "needs_correction",
+         ["Requested filters", "Not applied", "Enter an actor ID to apply this filter."]},
+      long: {"sections/timeline_header", "long_values", [@long_actor, @long_request]}
+    },
+    %{
+      area: "Filter form",
+      components: [{Filters, :filter_form}, {Filters, :results_validation}],
+      new: [],
+      normal: [
+        {"groups/timeline_filters", "filters-start", ["Search Timeline", "More filters"]},
+        {"groups/timeline_filters", "filters-selected",
+         ["ticket_replies", "req_4521_reply_and_close", "maya.chen@replydock.example"]}
+      ],
+      empty:
+        {:cannot, "A blank form is the normal start; there is nothing for it to be empty of."},
+      loading:
+        {:cannot,
+         "The form has no waiting form; only the Apply button reads Applying filters… " <>
+           "while the server works."},
+      error:
+        {"groups/timeline_filters", "filters-need-correction",
+         ["Enter an actor ID to apply this filter."]},
+      long:
+        {"groups/timeline_filters", "filters-long",
+         [@long_record_table, @long_actor, @long_request]}
+    },
+    %{
+      area: "Record lookup",
+      components: [{RecordLookup, :lookup}],
+      new: [],
+      normal:
+        {"sections/timeline_record_lookup", "lookup",
+         ["Look up a record", "ticket_replies", "be1762ea-4371-406c-af82-cbbe4dd27126"]},
+      empty: {:cannot, "With no audited tables the lookup draws nothing at all."},
+      loading:
+        {:cannot, "Opening a record goes to its history page; the lookup has no waiting form."},
+      error:
+        {"sections/timeline_record_lookup", "validation",
+         ["Choose a table to open record history."]},
+      long: {"sections/timeline_record_lookup", "long", [@long_record_table, @long_record_id]}
     }
   ]
 
@@ -471,6 +588,22 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       assert problems([broken], read) == [{:no_words, @counted, "plain"}]
     end
 
+    test "words a state holds only in a field nobody sees", %{row: row} do
+      preview =
+        ~s(<input type="text" value="typed"><input type="hidden" value="unseen">) <>
+          ~s(<input type="radio" value="unpicked">)
+
+      states = %{"field" => %{captions: [], preview: preview}}
+      read = fn _ -> {:ok, %{states: states, ids: []}} end
+      broken = %{row | normal: {@counted, "field", ["typed", "unseen", "unpicked"]}, counts: []}
+
+      assert problems([broken], read) ==
+               [
+                 {:words_absent, @counted, "field", "unseen"},
+                 {:words_absent, @counted, "field", "unpicked"}
+               ]
+    end
+
     test "a number in a caption with no counts entry", %{row: row, read: read} do
       assert problems([%{row | counts: []}], read) ==
                [{:uncounted, @counted, "counted", 2}, {:uncounted, @counted, "counted", 3}]
@@ -566,8 +699,22 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   defp word_problems(path, id, [], _state), do: [{:no_words, path, id}]
 
   defp word_problems(path, id, words, state) do
-    text = plain_text(state.preview)
+    text = screen_text(state.preview)
     for word <- words, not String.contains?(text, word), do: {:words_absent, path, id, word}
+  end
+
+  # A text field shows its value, so what is typed in one is on screen too.
+  defp screen_text(html) do
+    html
+    |> String.replace(~r/<input\b[^>]*>/, fn input ->
+      with true <- Regex.match?(~r/\stype="(text|datetime-local)"/, input),
+           [_, value] <- Regex.run(~r/\svalue="([^"]*)"/, input) do
+        " #{value} "
+      else
+        _ -> ""
+      end
+    end)
+    |> plain_text()
   end
 
   defp count_problems(counts, stories) do

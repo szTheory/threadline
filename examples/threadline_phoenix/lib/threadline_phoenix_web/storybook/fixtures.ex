@@ -187,6 +187,41 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
      }}
   end
 
+  @doc "The applied filters that find the support agent's reply on ticket #4521."
+  def acme_4521_reply_filters do
+    case_fixture = acme_4521_transaction()
+
+    %{
+      "from" => "2026-05-26T14:00",
+      "to" => "2026-05-26T15:00",
+      "table" => "ticket_replies",
+      "correlation_id" => case_fixture.correlation,
+      "actor_kind" => "user",
+      "actor_id" => case_fixture.actor
+    }
+  end
+
+  @doc "Filters holding the long table, actor and request IDs of the imported reply."
+  def long_timeline_filters do
+    {_row, change} = imported_support_timeline_change()
+
+    %{
+      "table" => change.table_name,
+      "actor_kind" => Atom.to_string(change.transaction.actor_ref.type),
+      "actor_id" => change.transaction.actor_ref.id,
+      "correlation_id" => change.transaction.action.correlation_id
+    }
+  end
+
+  @doc "A record lookup whose table name and record ID are too long for a phone line."
+  def long_record_lookup do
+    %{
+      table: "customer_support_ticket_reply_translations",
+      record_id: "survey-response-attachment-4521-fr-CA-c786935f20e84a2d8cf5bd62be498113",
+      error: nil
+    }
+  end
+
   def seeded_acme_4521_close_transaction do
     %{
       ticket: "Acme ticket #4521",

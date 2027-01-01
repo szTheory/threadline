@@ -59,6 +59,49 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         assert [{_label, false}] = assert_same_controls(empty)
       end
 
+      test "a failed search keeps Retry search when drawn through the results feedback" do
+        feedback = fn static_preview ->
+          render_component(&Filters.results_feedback/1,
+            form_error: nil,
+            query_error: true,
+            timeline_path: "/audit/timeline",
+            filter_query: "table=tickets",
+            empty_changes: true,
+            unknown_table_attempted: false,
+            filters_raw: %{"table" => "tickets"},
+            audited_tables: ["tickets"],
+            match_count: nil,
+            static_preview: static_preview
+          )
+        end
+
+        assert [{"Retry search", false}] = assert_same_controls(feedback)
+
+        assert [{"Retry search", %{"href" => "/audit/timeline?table=tickets"}}] =
+                 find(feedback.(false), ".tl-empty__actions a")
+      end
+
+      test "the header heading id follows the preview prefix only in a preview" do
+        heading = fn options ->
+          html =
+            render_component(
+              &Filters.timeline_command/1,
+              [filters_raw: %{}, audited_tables: ["tickets"], timeline_path: "/audit/timeline"] ++
+                options
+            )
+
+          [{"Timeline", %{"id" => id}}] = find(html, "h1")
+          assert [_] = find(html, ~s(section.tl-timeline-command[aria-labelledby="#{id}"]))
+          id
+        end
+
+        for options <- [[], [preview_prefix: "shift"], [static_preview: true]] do
+          assert heading.(options) == "timeline-command-title"
+        end
+
+        assert heading.(static_preview: true, preview_prefix: "shift") == "shift-title"
+      end
+
       test "the search form keeps Search tools, pointing at no missing drawer" do
         form = fn static_preview ->
           render_component(&Filters.filter_form/1,
