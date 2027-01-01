@@ -3046,7 +3046,8 @@ async function collectOrdinaryCoverageStoryEvidence(
   story: { category: string; path: string; marker: string },
   target: EvidenceTarget,
 ) {
-  const preview = page.locator(".threadline-ui[data-tl-theme]").filter({
+  // The warnings example is tracked-ready too, so look only in the tracked_ready one.
+  const preview = page.locator("#tracked-ready-component .threadline-ui[data-tl-theme]").filter({
     has: page.locator(".tl-coverage-verdict--tracked-ready"),
   });
   const storyContent = preview.locator(".tl-storybook-preview");
