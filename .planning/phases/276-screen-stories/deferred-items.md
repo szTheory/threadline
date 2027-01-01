@@ -10,7 +10,7 @@
 
 - Cleanup history wraps mid-word, and the Search tools column shifts at desktop width
   status: open
-  **What:** layout only (276 D-08).
+  **What:** layout only (276 D-08). With a long account ID in Started by, the desktop table also breaks the count 2147483647 across two lines (Audit cleanup, Long IDs and large counts story).
 
 - The deletion estimate button still says "Generating preview…" while it works
   status: open
@@ -26,6 +26,7 @@
 
 - Other screens can still claim absence to a scoped reader
   status: open
+  **Assigned:** Phase 277 (FLOW-03), all three screens: Actor activity, Transaction and first-run Timeline.
   **What:** Actor activity says "No actor activity recorded" when a scope hides every transaction of that actor. Transaction says "No row-level changes captured" and points to audit readiness when a scope hides every change. A scoped first-run Timeline says no changes were captured. Row history was fixed in 276-02; these three were left as they are.
 
 - Actor activity's pager counts "matching changes"
@@ -47,3 +48,7 @@
 - A long table name runs into the Actor activity card padding on a phone
   status: open
   **What:** layout only; seen in the long actor ID story with `customer_support_ticket_reply_translations`. Nothing is cut and the page does not scroll sideways.
+
+- The per-screen browser assertions for Exports and Audit cleanup never run
+  status: open
+  **What:** in `operator-storybook.spec.ts` the `screens/exports/*` and `screens/retention/*` cases sit inside the `routeKey.startsWith("groups/")` branch. The generic catalog and phone checks do run for every screen story.
