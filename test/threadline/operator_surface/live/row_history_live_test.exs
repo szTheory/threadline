@@ -568,6 +568,88 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       refute html =~ "Admin Secret"
     end
 
+    # A scope can hide every change to a record, so an empty read does not show
+    # that none exist. The drawer must also not differ between the two cases, or
+    # it would tell this reader that there is something they cannot see.
+    test "a scoped reader sees the same words for a hidden history and no history", %{conn: conn} do
+      at = ~U[2026-10-03 12:00:00.000000Z]
+      admin_txn = insert_transaction(%{occurred_at: at, source: "admin"})
+
+      insert_change(admin_txn, %{
+        table_pk: %{"id" => "row-hidden-live"},
+        data_after: %{"id" => "row-hidden-live", "name" => "Admin Secret"},
+        changed_fields: ["id", "name"],
+        captured_at: at
+      })
+
+      for query <- ["", "?as_of=2026-10-03T12:00:00Z"],
+          record_id <- ["row-hidden-live", "row-never-written"] do
+        assert {:ok, lv, html} = live(conn, "/audit_scoped/rows/users/#{record_id}#{query}")
+
+        assert has_element?(
+                 lv,
+                 ".tl-row-history-drawer__snapshot-note",
+                 "No changes for this record are available in your current scope."
+               )
+
+        refute html =~ "No changes are recorded for this record."
+        refute html =~ "did not exist at the selected time"
+        refute html =~ "Admin Secret"
+      end
+
+      [hidden, absent] =
+        for record_id <- ["row-hidden-live", "row-never-written"] do
+          path = "/audit_scoped/rows/users/#{record_id}?as_of=2026-10-03T12:00:00Z"
+          assert {:ok, lv, _html} = live(conn, path)
+
+          lv
+          |> element(~s([data-testid="row-history-drawer"]))
+          |> render()
+          |> String.replace(record_id, "RECORD")
+        end
+
+      assert hidden == absent
+    end
+
+    test "a scoped reader who picks a time before their first change is not told it did not exist",
+         %{conn: conn} do
+      admin_time = ~U[2026-10-03 12:00:00.000000Z]
+      support_time = DateTime.add(admin_time, 60, :second)
+      admin_txn = insert_transaction(%{occurred_at: admin_time, source: "admin"})
+      support_txn = insert_transaction(%{occurred_at: support_time, source: "support"})
+
+      insert_change(admin_txn, %{
+        table_pk: %{"id" => "row-hidden-start"},
+        data_after: %{"id" => "row-hidden-start", "name" => "Admin Secret"},
+        changed_fields: ["id", "name"],
+        captured_at: admin_time
+      })
+
+      for record_id <- ["row-hidden-start", "row-late-start"] do
+        insert_change(support_txn, %{
+          table_pk: %{"id" => record_id},
+          data_after: %{"id" => record_id, "name" => "Scoped Alpha"},
+          changed_fields: ["name"],
+          captured_at: support_time
+        })
+
+        path = "/audit_scoped/rows/users/#{record_id}?as_of=2026-10-03T12:00:30Z"
+        assert {:ok, lv, html} = live(conn, path)
+
+        note = ".tl-row-history-drawer__snapshot-note"
+
+        assert has_element?(
+                 lv,
+                 note,
+                 "No changes up to the selected time are available in your current scope."
+               )
+
+        assert has_element?(lv, note, "Choose a later point in row history.")
+        refute html =~ "did not exist at the selected time"
+        refute html =~ "Admin Secret"
+      end
+    end
+
     defp insert_transaction(attrs) do
       defaults = %{txid: Txid.next(), occurred_at: DateTime.utc_now()}
 

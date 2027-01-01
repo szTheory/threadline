@@ -160,7 +160,9 @@ coverage data. No public function signature, tuple shape or config key changed.
 - After a saved search can't be deleted, **Keep saved search** no longer moves
   the error into Search tools.
 - Row history for a record with no changes says that none are recorded, not to
-  choose a later time.
+  choose a later time. Where `scope_query_fn` narrows what the reader sees, it
+  says that none are available in their current scope, and a time before their
+  first visible change no longer says the record did not exist.
 - Export history no longer offers **Refresh export history** when it can't tell
   who you are, which refreshing doesn't change.
 - The transaction page no longer reports a capture fault for a deletion, or for

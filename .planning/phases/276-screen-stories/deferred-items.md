@@ -21,5 +21,5 @@
   **What:** sample copy in `storybook/components/overlays/modal.story.exs`, with browser and story tests that quote it. No Admin screen says this.
 
 - A support-scoped reader can be told that a record has no changes when some are only outside their scope
-  status: open
-  **What:** Row history reads history through `scope_query_fn`, so an empty scoped read shows "No changes are recorded for this record." (the 276-UI-SPEC words). Seen by reading `row_history_component.ex`, not tested. The earlier message was also unqualified.
+  status: resolved
+  **What:** fixed at the start of 276-02. A scoped read that finds nothing, or nothing up to the selected time, now says what is available in the reader's scope, in the same words whether or not hidden rows exist.

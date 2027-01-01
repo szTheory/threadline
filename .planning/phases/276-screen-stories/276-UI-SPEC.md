@@ -44,6 +44,8 @@ Page-level state, the shared `tl-page-state` block, as Results uses for a failed
 | Timeline, 10,000 or more matches | `Truncated to first 10,000 rows. Use ...` | `CSV, JSON and NDJSON downloads stop at 10,000 rows. Narrow the filters to include everything.` Not shown when exports are turned off |
 | Timeline, unknown table | ``No audited table named `x` in the public schema. ...`` | `No audited table named “x” in the public schema. Select an audited table or clear the table filter.` |
 | Row history, record with no history | `This row snapshot did not exist at the selected time. Choose a later point in row history.` | `No changes are recorded for this record.` |
+| Row history, scoped reader, no visible change | `No changes are recorded for this record.` | `No changes for this record are available in your current scope.` (same words whether or not hidden rows exist) |
+| Row history, scoped reader, time before the first visible change | `This row snapshot did not exist at the selected time. Choose a later point in row history.` | `No changes up to the selected time are available in your current scope. Choose a later point in row history.` |
 | Row history, unmapped table | `Table 'x' is not mapped to an Ecto schema. Configure :schemas in the auth plug.` | `Row history isn’t set up for x. Ask your developers to add it to the operator surface’s schemas option.` |
 | Redaction, configured table missing | the rerun hint | `Configured redaction does not match deployed trigger SQL. This table isn’t in the database. Remove it from the redaction settings, or correct its name.` |
 

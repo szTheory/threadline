@@ -19,6 +19,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         |> assign(:table, table)
         |> assign(:record_id, record_id)
         |> assign(:snapshot_invalid?, snapshot_invalid?)
+        |> assign(:scoped, not is_nil(assigns[:scope]))
         |> assign_new(:close_path, fn -> assigns[:base_path] end)
         |> assign_new(:return_label, fn -> "Timeline" end)
         |> assign_new(:context_lost?, fn -> false end)
