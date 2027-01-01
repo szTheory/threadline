@@ -595,6 +595,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     use Threadline.OperatorSurfaceCase,
       endpoint: Threadline.OperatorSurface.ActorLiveTest.FlakyEndpoint
 
+    import ExUnit.CaptureLog
+
     alias Threadline.Capture.AuditTransaction
 
     @unavailable_body "Threadline couldn’t load this actor’s activity. Try again."
@@ -686,8 +688,29 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     test "a read that exits is a failed read too", %{conn: conn} do
       fail_reads(:exit)
 
-      {:ok, lv, _html} = live(conn, "/audit_flaky/actors/user/exits_on_open")
-      assert_unavailable(lv, "exits_on_open")
+      log =
+        capture_log(fn ->
+          {:ok, lv, _html} = live(conn, "/audit_flaky/actors/user/exits_on_open")
+          assert_unavailable(lv, "exits_on_open")
+        end)
+
+      assert log =~ "threadline actor activity read failed: exit"
+      refute log =~ "synthetic actor read outage"
+      refute log =~ "exits_on_open"
+    end
+
+    test "a failed read is logged with its kind and nothing from the request", %{conn: conn} do
+      fail_reads()
+
+      log =
+        capture_log(fn ->
+          {:ok, lv, _html} = live(conn, "/audit_flaky/actors/user/logged_on_open")
+          assert_unavailable(lv, "logged_on_open")
+        end)
+
+      assert log =~ "threadline actor activity read failed: RuntimeError"
+      refute log =~ "synthetic actor read outage"
+      refute log =~ "logged_on_open"
     end
 
     test "a failed window change shows the unavailable state and Retry keeps the window", %{
