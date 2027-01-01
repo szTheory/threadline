@@ -810,7 +810,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
       # test holds.
       whole_pages =
         for {{:component, module, name}, {:exempt, _}} <- StorybookCoverageManifest.entries(),
-            name == :page,
+            name == :page or
+              {module, name} == {Threadline.OperatorSurface.Live.RowHistoryLive, :header},
             do: {module, name}
 
       assert component_problems(@areas, shipped, whole_pages) == []

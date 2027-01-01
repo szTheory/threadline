@@ -70,39 +70,95 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         script
         main_class="tl-page"
       >
-        <%= if @not_found do %>
-          <.not_found_state base_path={@base_path} />
-        <% else %>
-          <%= if @unavailable do %>
-            <.unavailable_state base_path={@base_path} actor_ref={@actor_ref} />
-          <% else %>
-            <.actor_header
+        <%= cond do %>
+          <% @not_found -> %>
+            <.page not_found base_path={@base_path} />
+          <% @unavailable -> %>
+            <.page unavailable base_path={@base_path} actor_ref={@actor_ref} />
+          <% true -> %>
+            <.page
               base_path={@base_path}
               actor_ref={@actor_ref}
               time_window_hours={@time_window_hours}
               shown_count={@shown_count}
               threadline_scope={assigns[:threadline_scope]}
-            />
-
-            <.actor_activity
-              base_path={@base_path}
-              actor_ref={@actor_ref}
-              streams={@streams}
+              transactions={@streams.transactions}
               actor_summaries={@actor_summaries}
-              time_window_hours={@time_window_hours}
               has_ever_acted={@has_ever_acted}
               last_activity={@last_activity}
-              shown_count={@shown_count}
               next_cursor={@next_cursor}
               prev_cursor={@prev_cursor}
             />
-          <% end %>
         <% end %>
       </UI.Page.shell>
       """
     end
 
+    @doc false
+    # Everything under the header bar. Storybook draws the screen with this, so
+    # its stories cannot drift from the mounted page.
+    attr(:not_found, :boolean, default: false)
+    attr(:unavailable, :boolean, default: false)
     attr(:base_path, :string, required: true)
+    attr(:actor_ref, :any, default: nil, doc: "nil when the reference is invalid")
+    attr(:time_window_hours, :integer, default: 24)
+    attr(:shown_count, :integer, default: 0)
+    attr(:threadline_scope, :any, default: nil)
+
+    attr(:transactions, :any,
+      default: [],
+      doc: "`{dom id, transaction}` pairs, or the stream of them"
+    )
+
+    attr(:actor_summaries, :map, default: %{})
+    attr(:has_ever_acted, :boolean, default: false)
+    attr(:last_activity, :any, default: nil)
+    attr(:next_cursor, :any, default: nil)
+    attr(:prev_cursor, :any, default: nil)
+    attr(:static_preview, :boolean, default: false)
+    attr(:id_prefix, :string, default: "")
+
+    def page(assigns) do
+      ~H"""
+      <%= cond do %>
+        <% @not_found -> %>
+          <.not_found_state base_path={@base_path} static_preview={@static_preview} />
+        <% @unavailable -> %>
+          <.unavailable_state
+            base_path={@base_path}
+            actor_ref={@actor_ref}
+            static_preview={@static_preview}
+          />
+        <% true -> %>
+          <.actor_header
+            base_path={@base_path}
+            actor_ref={@actor_ref}
+            time_window_hours={@time_window_hours}
+            shown_count={@shown_count}
+            threadline_scope={@threadline_scope}
+            static_preview={@static_preview}
+          />
+
+          <.actor_activity
+            base_path={@base_path}
+            actor_ref={@actor_ref}
+            transactions={@transactions}
+            actor_summaries={@actor_summaries}
+            time_window_hours={@time_window_hours}
+            has_ever_acted={@has_ever_acted}
+            last_activity={@last_activity}
+            shown_count={@shown_count}
+            next_cursor={@next_cursor}
+            prev_cursor={@prev_cursor}
+            static_preview={@static_preview}
+            id_prefix={@id_prefix}
+          />
+      <% end %>
+      """
+    end
+
+    attr(:base_path, :string, required: true)
+    attr(:static_preview, :boolean, required: true)
 
     defp not_found_state(assigns) do
       ~H"""
@@ -110,7 +166,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <UI.Page.page_header
               title="Actor activity"
               breadcrumbs={[
-                %{label: "Timeline", href: "#{@base_path}/timeline"},
+                Map.put(%{label: "Timeline", href: "#{@base_path}/timeline"}, :inert, @static_preview),
                 %{label: "Actor activity"}
               ]}
             >
@@ -122,7 +178,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               This actor kind and id could not be parsed as a Threadline actor reference.
               Return to Timeline and check the actor reference.
               <:actions>
-                <.link navigate={"#{@base_path}/timeline"} class="tl-button tl-button--secondary">
+                <.link
+                  navigate={"#{@base_path}/timeline"}
+                  inert={@static_preview}
+                  class="tl-button tl-button--secondary"
+                >
                   <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_left} class="tl-button__icon" />
                   Open timeline
                 </.link>
@@ -134,6 +194,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:base_path, :string, required: true)
     attr(:actor_ref, ActorRef, required: true)
+    attr(:static_preview, :boolean, required: true)
 
     # A failed read keeps the way back and offers another try. No header, window
     # or rows: none of them were read.
@@ -141,7 +202,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
       ~H"""
           <div class="tl-transaction">
             <UI.Page.breadcrumbs crumbs={[
-              %{label: "Timeline", href: "#{@base_path}/timeline"},
+              Map.put(%{label: "Timeline", href: "#{@base_path}/timeline"}, :inert, @static_preview),
               %{label: "Actor - #{@actor_ref.type}/#{@actor_ref.id}"}
             ]} />
 
@@ -150,10 +211,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <h1 class="tl-page-state__title">Actor activity unavailable</h1>
               <p class="tl-page-state__body">Threadline couldn’t load this actor’s activity. Try again.</p>
               <div class="tl-page-state__actions">
-                <button type="button" class="tl-button tl-button--compact tl-button--secondary" phx-click="retry">
+                <button
+                  type="button"
+                  class="tl-button tl-button--compact tl-button--secondary"
+                  phx-click={unless @static_preview, do: "retry"}
+                >
                   Retry
                 </button>
-                <a href={timeline_actor_path(@base_path, @actor_ref)} class="tl-button tl-button--compact tl-button--ghost">
+                <a
+                  href={timeline_actor_path(@base_path, @actor_ref)}
+                  inert={@static_preview}
+                  class="tl-button tl-button--compact tl-button--ghost"
+                >
                   Open timeline
                 </a>
               </div>
@@ -167,6 +236,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:time_window_hours, :integer, required: true)
     attr(:shown_count, :integer, required: true)
     attr(:threadline_scope, :any, default: nil)
+    attr(:static_preview, :boolean, required: true)
 
     defp actor_header(assigns) do
       ~H"""
@@ -174,7 +244,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             <UI.Page.page_header
               title="Actor activity"
               breadcrumbs={[
-                %{label: "Timeline", href: "#{@base_path}/timeline"},
+                Map.put(%{label: "Timeline", href: "#{@base_path}/timeline"}, :inert, @static_preview),
                 %{label: "Actor - #{@actor_ref.type}/#{@actor_ref.id}"}
               ]}
             >
@@ -190,7 +260,11 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               <:metadata key="Transactions"><%= actor_transaction_count(@shown_count) %></:metadata>
               <:metadata key="Visible scope"><%= actor_visible_scope(@threadline_scope) %></:metadata>
               <:actions>
-                <a href={timeline_actor_path(@base_path, @actor_ref)} class="tl-button tl-button--compact tl-button--secondary">
+                <a
+                  href={timeline_actor_path(@base_path, @actor_ref)}
+                  inert={@static_preview}
+                  class="tl-button tl-button--compact tl-button--secondary"
+                >
                   <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
                   Open timeline
                 </a>
@@ -198,10 +272,10 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
             </UI.Page.detail_header>
 
             <UI.Page.segmented_control aria-label="Actor activity window">
-              <:segment active={@time_window_hours == 1} phx-click="set-window" phx-value-hours="1">1h</:segment>
-              <:segment active={@time_window_hours == 24} phx-click="set-window" phx-value-hours="24">24h</:segment>
-              <:segment active={@time_window_hours == 168} phx-click="set-window" phx-value-hours="168">7d</:segment>
-              <:segment active={@time_window_hours == 720} phx-click="set-window" phx-value-hours="720">30d</:segment>
+              <:segment active={@time_window_hours == 1} phx-click={unless @static_preview, do: "set-window"} phx-value-hours="1">1h</:segment>
+              <:segment active={@time_window_hours == 24} phx-click={unless @static_preview, do: "set-window"} phx-value-hours="24">24h</:segment>
+              <:segment active={@time_window_hours == 168} phx-click={unless @static_preview, do: "set-window"} phx-value-hours="168">7d</:segment>
+              <:segment active={@time_window_hours == 720} phx-click={unless @static_preview, do: "set-window"} phx-value-hours="720">30d</:segment>
             </UI.Page.segmented_control>
           </div>
       """
@@ -209,7 +283,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
 
     attr(:base_path, :string, required: true)
     attr(:actor_ref, ActorRef, required: true)
-    attr(:streams, :map, required: true)
+    attr(:transactions, :any, required: true)
     attr(:actor_summaries, :map, required: true)
     attr(:time_window_hours, :integer, required: true)
     attr(:has_ever_acted, :boolean, required: true)
@@ -217,6 +291,8 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:shown_count, :integer, required: true)
     attr(:next_cursor, :any, default: nil)
     attr(:prev_cursor, :any, default: nil)
+    attr(:static_preview, :boolean, required: true)
+    attr(:id_prefix, :string, required: true)
 
     defp actor_activity(assigns) do
       ~H"""
@@ -226,14 +302,18 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               No transactions or actions are linked to this actor yet.
               Run an audited transaction or record a semantic action for this actor, then return here.
               <:actions>
-                <a href={timeline_actor_path(@base_path, @actor_ref)} class="tl-button tl-button--secondary">
+                <a
+                  href={timeline_actor_path(@base_path, @actor_ref)}
+                  inert={@static_preview}
+                  class="tl-button tl-button--secondary"
+                >
                   <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
                   Open timeline
                 </a>
               </:actions>
             </UI.Data.empty_state>
           <% else %>
-            <%= if Enum.empty?(@streams.transactions.inserts) do %>
+            <%= if no_rows?(@transactions) do %>
               <UI.Data.empty_state variant="no_data" role="status" icon={:funnel}>
                 <:title>No actor activity in this window</:title>
                 No transactions or actions are linked to this actor in the selected time window.
@@ -244,11 +324,21 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   Widen the time window or open Timeline to adjust actor filters.
                 <% end %>
                 <:actions>
-                  <button :if={@time_window_hours != 720} type="button" phx-click="set-window" phx-value-hours="720" class="tl-button tl-button--secondary">
+                  <button
+                    :if={@time_window_hours != 720}
+                    type="button"
+                    phx-click={unless @static_preview, do: "set-window"}
+                    phx-value-hours="720"
+                    class="tl-button tl-button--secondary"
+                  >
                     <Threadline.OperatorSurface.Components.Icon.icon name={:history} class="tl-button__icon" />
                     Widen to 30 days
                   </button>
-                  <a href={timeline_actor_path(@base_path, @actor_ref)} class="tl-button tl-button--ghost">
+                  <a
+                    href={timeline_actor_path(@base_path, @actor_ref)}
+                    inert={@static_preview}
+                    class="tl-button tl-button--ghost"
+                  >
                     <Threadline.OperatorSurface.Components.Icon.icon name={:search} class="tl-button__icon" />
                     Open timeline
                   </a>
@@ -256,13 +346,13 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
               </UI.Data.empty_state>
             <% else %>
               <div
-                id="transactions-list"
-                phx-update="stream"
-                phx-viewport-top="prev-page"
-                phx-viewport-bottom="next-page"
+                id={prefixed(@id_prefix, "transactions-list")}
+                phx-update={unless @static_preview, do: "stream"}
+                phx-viewport-top={unless @static_preview, do: "prev-page"}
+                phx-viewport-bottom={unless @static_preview, do: "next-page"}
                 class="tl-viewport"
               >
-                <div :for={{dom_id, tx} <- @streams.transactions} id={dom_id} class="tl-change" data-testid="actor-transaction-row">
+                <div :for={{dom_id, tx} <- @transactions} id={dom_id} class="tl-change" data-testid="actor-transaction-row">
                   <div class="tl-change__summary">
                     <div class="tl-change__meta">
                       <span class="tl-actor-summary"><%= Map.get(@actor_summaries, tx.id, Presentation.actor_transaction_summary(nil)) %></span>
@@ -274,7 +364,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                       <span>Transaction <UI.Display.ref value={tx.id} kind="uuid" copy_label="Copy transaction id" inline /></span>
                     </div>
                     <div class="tl-change__actions">
-                      <a href={"#{@base_path}/transactions/#{tx.id}"} class="tl-button tl-button--compact tl-button--secondary" data-testid="transaction-link">
+                      <a
+                        href={"#{@base_path}/transactions/#{tx.id}"}
+                        inert={@static_preview}
+                        class="tl-button tl-button--compact tl-button--secondary"
+                        data-testid="transaction-link"
+                      >
                         <Threadline.OperatorSurface.Components.Icon.icon name={:arrow_right} class="tl-button__icon" />
                         Open transaction
                       </a>
@@ -290,11 +385,19 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 has_newer={@prev_cursor != nil}
                 older_event="next-page"
                 newer_event="prev-page"
+                static_preview={@static_preview}
               />
             <% end %>
           <% end %>
       """
     end
+
+    # A stream holds only what the last render added to it.
+    defp no_rows?(%Phoenix.LiveView.LiveStream{inserts: inserts}), do: Enum.empty?(inserts)
+    defp no_rows?(rows), do: Enum.empty?(rows)
+
+    defp prefixed("", id), do: id
+    defp prefixed(prefix, id), do: "#{prefix}-#{id}"
 
     def handle_event("set-window", %{"hours" => hours_str}, socket) when is_binary(hours_str) do
       case Integer.parse(hours_str) do

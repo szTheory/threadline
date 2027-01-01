@@ -42,183 +42,183 @@
     {
       "anchors": [
         {
-          "anchor": "href={timeline_actor_path(@base_path, @actor_ref)} class=\"tl-button tl-button--compact tl-button--ghost\">",
+          "anchor": "phx-click={unless @static_preview, do: \"set-window\"} phx-value-hours=\"24\">24h</:segment>",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/actor_live.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.actor-live.2e118bedc9",
+      "id": "control.actor-live.0cd9ffc0b0",
       "kind": "control"
     },
     {
       "anchors": [
         {
-          "anchor": "phx-click=\"retry\"",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/actor_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.actor-live.5e7b1cbc82",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "href={timeline_actor_path(@base_path, @actor_ref)} class=\"tl-button tl-button--compact tl-button--secondary\">",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/actor_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.actor.href.1165b08259",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "href={timeline_actor_path(@base_path, @actor_ref)} class=\"tl-button tl-button--secondary\">",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/actor_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.actor.href.823bc480cb",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "href={timeline_actor_path(@base_path, @actor_ref)} class=\"tl-button tl-button--ghost\">",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/actor_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.actor.href.95c861860b",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "href={\"#{@base_path}/transactions/#{tx.id}\"} class=\"tl-button tl-button--compact tl-button--secondary\" data-testid=\"transaction-link\">",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/actor_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.actor.href.9bc92b48d2",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "navigate={\"#{@base_path}/timeline\"} class=\"tl-button tl-button--secondary\">",
-          "kind": "control",
-          "occurrence": 1,
-          "path": "lib/threadline/operator_surface/live/actor_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.actor.navigate.93b3f91828",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click=\"set-window\"",
-          "kind": "control",
-          "occurrence": 2,
-          "path": "lib/threadline/operator_surface/live/actor_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.actor.phx-click.2fa3cabd79",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click=\"set-window\"",
-          "kind": "control",
-          "occurrence": 4,
-          "path": "lib/threadline/operator_surface/live/actor_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.actor.phx-click.3fed9323a5",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click=\"set-window\"",
+          "anchor": "href={timeline_actor_path(@base_path, @actor_ref)}",
           "kind": "control",
           "occurrence": 3,
           "path": "lib/threadline/operator_surface/live/actor_live.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.actor.phx-click.5ed0fd00a3",
+      "id": "control.actor-live.189ba7fb02",
       "kind": "control"
     },
     {
       "anchors": [
         {
-          "anchor": "phx-click=\"set-window\"",
-          "kind": "control",
-          "occurrence": 5,
-          "path": "lib/threadline/operator_surface/live/actor_live.ex"
-        }
-      ],
-      "exclusion": "",
-      "id": "control.actor.phx-click.b73faddd5e",
-      "kind": "control"
-    },
-    {
-      "anchors": [
-        {
-          "anchor": "phx-click=\"set-window\"",
+          "anchor": "phx-click={unless @static_preview, do: \"set-window\"} phx-value-hours=\"168\">7d</:segment>",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/actor_live.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.actor.phx-click.fe19d1f984",
+      "id": "control.actor-live.359e59ebec",
       "kind": "control"
     },
     {
       "anchors": [
         {
-          "anchor": "phx-viewport-bottom=\"next-page\"",
+          "anchor": "href={timeline_actor_path(@base_path, @actor_ref)}",
+          "kind": "control",
+          "occurrence": 4,
+          "path": "lib/threadline/operator_surface/live/actor_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.actor-live.4dd480d817",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "href={\"#{@base_path}/transactions/#{tx.id}\"}",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/actor_live.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.actor.phx-viewport-bottom.2a39161ff3",
+      "id": "control.actor-live.64f32a2301",
       "kind": "control"
     },
     {
       "anchors": [
         {
-          "anchor": "phx-viewport-top=\"prev-page\"",
+          "anchor": "phx-click={unless @static_preview, do: \"set-window\"} phx-value-hours=\"1\">1h</:segment>",
           "kind": "control",
           "occurrence": 1,
           "path": "lib/threadline/operator_surface/live/actor_live.ex"
         }
       ],
       "exclusion": "",
-      "id": "control.actor.phx-viewport-top.b0abed742e",
+      "id": "control.actor-live.96c7fc735b",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-viewport-top={unless @static_preview, do: \"prev-page\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/actor_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.actor-live.9aa0757169",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "href={timeline_actor_path(@base_path, @actor_ref)}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/actor_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.actor-live.a2a4d556fd",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "href={timeline_actor_path(@base_path, @actor_ref)}",
+          "kind": "control",
+          "occurrence": 2,
+          "path": "lib/threadline/operator_surface/live/actor_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.actor-live.b14e4bcf0d",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-viewport-bottom={unless @static_preview, do: \"next-page\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/actor_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.actor-live.b4a86db5c2",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "navigate={\"#{@base_path}/timeline\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/actor_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.actor-live.c9a82d5296",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={unless @static_preview, do: \"set-window\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/actor_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.actor-live.e1a1261120",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={unless @static_preview, do: \"set-window\"} phx-value-hours=\"720\">30d</:segment>",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/actor_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.actor-live.ee22ad64ca",
+      "kind": "control"
+    },
+    {
+      "anchors": [
+        {
+          "anchor": "phx-click={unless @static_preview, do: \"retry\"}",
+          "kind": "control",
+          "occurrence": 1,
+          "path": "lib/threadline/operator_surface/live/actor_live.ex"
+        }
+      ],
+      "exclusion": "",
+      "id": "control.actor-live.f3e1990df6",
       "kind": "control"
     },
     {

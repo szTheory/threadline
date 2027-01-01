@@ -351,7 +351,10 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
           proof: {@transaction_test, "a failed row history read under a transaction offers retry"}
         }
       ],
-      counts: []
+      counts: [
+        {"record_history", 2, @change_row},
+        {"history_unavailable", 2, @change_row}
+      ]
     },
     %{
       screen: "row_history",

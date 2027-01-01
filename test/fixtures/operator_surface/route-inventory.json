@@ -25,74 +25,74 @@
       "label": "actions patch={@patch}"
     },
     {
-      "id": "control.actor-live.2e118bedc9",
+      "id": "control.actor-live.0cd9ffc0b0",
       "kind": "control",
-      "label": "actor-live href={timeline_actor_path(@base_path, @actor_ref)} class=\"tl-button t"
+      "label": "actor-live phx-click={unless @static_preview, do: \"set-window\"} phx-value-hours="
     },
     {
-      "id": "control.actor-live.5e7b1cbc82",
+      "id": "control.actor-live.189ba7fb02",
       "kind": "control",
-      "label": "actor-live phx-click=\"retry\""
+      "label": "actor-live href={timeline_actor_path(@base_path, @actor_ref)}"
     },
     {
-      "id": "control.actor.href.1165b08259",
+      "id": "control.actor-live.359e59ebec",
       "kind": "control",
-      "label": "actor href={timeline_actor_path(@base_path, @actor_ref)} class=\"tl-button tl-button--compact tl-butto"
+      "label": "actor-live phx-click={unless @static_preview, do: \"set-window\"} phx-value-hours="
     },
     {
-      "id": "control.actor.href.823bc480cb",
+      "id": "control.actor-live.4dd480d817",
       "kind": "control",
-      "label": "actor href={timeline_actor_path(@base_path, @actor_ref)} class=\"tl-button tl-button--secondary\">"
+      "label": "actor-live href={timeline_actor_path(@base_path, @actor_ref)}"
     },
     {
-      "id": "control.actor.href.95c861860b",
+      "id": "control.actor-live.64f32a2301",
       "kind": "control",
-      "label": "actor href={timeline_actor_path(@base_path, @actor_ref)} class=\"tl-button tl-button--ghost\">"
+      "label": "actor-live href={\"#{@base_path}/transactions/#{tx.id}\"}"
     },
     {
-      "id": "control.actor.href.9bc92b48d2",
+      "id": "control.actor-live.96c7fc735b",
       "kind": "control",
-      "label": "actor href={\"#{@base_path}/transactions/#{tx.id}\"} class=\"tl-button tl-button--compact tl-button--sec"
+      "label": "actor-live phx-click={unless @static_preview, do: \"set-window\"} phx-value-hours="
     },
     {
-      "id": "control.actor.navigate.93b3f91828",
+      "id": "control.actor-live.9aa0757169",
       "kind": "control",
-      "label": "actor navigate={\"#{@base_path}/timeline\"} class=\"tl-button tl-button--secondary\">"
+      "label": "actor-live phx-viewport-top={unless @static_preview, do: \"prev-page\"}"
     },
     {
-      "id": "control.actor.phx-click.2fa3cabd79",
+      "id": "control.actor-live.a2a4d556fd",
       "kind": "control",
-      "label": "actor phx-click=\"set-window\""
+      "label": "actor-live href={timeline_actor_path(@base_path, @actor_ref)}"
     },
     {
-      "id": "control.actor.phx-click.3fed9323a5",
+      "id": "control.actor-live.b14e4bcf0d",
       "kind": "control",
-      "label": "actor phx-click=\"set-window\""
+      "label": "actor-live href={timeline_actor_path(@base_path, @actor_ref)}"
     },
     {
-      "id": "control.actor.phx-click.5ed0fd00a3",
+      "id": "control.actor-live.b4a86db5c2",
       "kind": "control",
-      "label": "actor phx-click=\"set-window\""
+      "label": "actor-live phx-viewport-bottom={unless @static_preview, do: \"next-page\"}"
     },
     {
-      "id": "control.actor.phx-click.b73faddd5e",
+      "id": "control.actor-live.c9a82d5296",
       "kind": "control",
-      "label": "actor phx-click=\"set-window\""
+      "label": "actor-live navigate={\"#{@base_path}/timeline\"}"
     },
     {
-      "id": "control.actor.phx-click.fe19d1f984",
+      "id": "control.actor-live.e1a1261120",
       "kind": "control",
-      "label": "actor phx-click=\"set-window\""
+      "label": "actor-live phx-click={unless @static_preview, do: \"set-window\"}"
     },
     {
-      "id": "control.actor.phx-viewport-bottom.2a39161ff3",
+      "id": "control.actor-live.ee22ad64ca",
       "kind": "control",
-      "label": "actor phx-viewport-bottom=\"next-page\""
+      "label": "actor-live phx-click={unless @static_preview, do: \"set-window\"} phx-value-hours="
     },
     {
-      "id": "control.actor.phx-viewport-top.b0abed742e",
+      "id": "control.actor-live.f3e1990df6",
       "kind": "control",
-      "label": "actor phx-viewport-top=\"prev-page\""
+      "label": "actor-live phx-click={unless @static_preview, do: \"retry\"}"
     },
     {
       "id": "control.changes.b0dee9dbf0",

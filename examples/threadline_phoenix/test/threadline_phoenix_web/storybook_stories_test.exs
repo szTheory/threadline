@@ -2129,6 +2129,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
                %{
                  table: "ticket_replies",
                  operation: :insert,
+                 table_pk: %{"id" => "be1762ea-4371-406c-af82-cbbe4dd27126"},
                  fields: [
                    %{
                      name: "body",
@@ -3402,7 +3403,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     flows_index_source = story_file!(flows_index_path)
 
     assert screens_index_source =~
-             ~s|def entry("redaction"), do: [name: "Redaction", index: 4]|
+             ~s|def entry("redaction"), do: [name: "Redaction", index: 6]|
 
     actor_screen_entries =
       screens_index_source

@@ -70,7 +70,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.UserFlows.Acme4521InvestigationStory do
             To confirm the customer received it, check the email delivery records.
           </p>
         </header>
-        <InvestigationPreview.row_history_drawer id_prefix="investigation-history" fixture={Fixtures.seeded_acme_4521_close_transaction()} timeline_href="#investigation-step-timeline" />
+        <InvestigationPreview.transaction_row_history scoped
+          id_prefix="investigation-history"
+          record={Fixtures.row_history(:reply)}
+          timeline_href="#investigation-step-timeline"
+          close_href="#investigation-step-transaction"
+        />
       </section>
     </div>
     """

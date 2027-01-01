@@ -328,6 +328,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         %{
           table: "ticket_replies",
           operation: :insert,
+          table_pk: %{"id" => "be1762ea-4371-406c-af82-cbbe4dd27126"},
           fields: [
             %{
               name: "body",
@@ -395,6 +396,235 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
         }
       ]
     }
+  end
+
+  @doc """
+  What the Row history page hands its drawer, by situation: the changes it
+  read, the time it asked for and what `Threadline.as_of/4` returned. The
+  reply is the one on `seeded_acme_4521_close_transaction/0`.
+  """
+  def row_history(:reply) do
+    %{changes: [reply, _ticket]} = seeded_acme_4521_close_transaction()
+    saved_at = ThreadlinePhoenix.Demo.Manifest.last_tuesday()
+
+    record(reply.table, reply.table_pk["id"], %{
+      history: [%{op: "insert", captured_at: saved_at}],
+      as_of_dt: saved_at,
+      snapshot_result: {:ok, Map.new(reply.fields, &{&1.name, &1.after_value})}
+    })
+  end
+
+  def row_history(:no_history) do
+    asked = ThreadlinePhoenix.Demo.Manifest.last_tuesday()
+
+    record("ticket_replies", "7c1d2f9a-3b84-4c6e-9a51-0d2e4f6a8b13", %{
+      as_of: asked,
+      as_of_dt: asked,
+      snapshot_result: {:error, :before_audit_horizon}
+    })
+  end
+
+  def row_history(:deleted) do
+    removed_at = ThreadlinePhoenix.Demo.Manifest.last_tuesday()
+
+    record("tickets", "4518", %{
+      history: [
+        %{op: "delete", captured_at: removed_at},
+        %{op: "insert", captured_at: DateTime.add(removed_at, -2, :day)}
+      ],
+      as_of: removed_at,
+      as_of_dt: removed_at,
+      snapshot_result: {:error, :deleted_record}
+    })
+  end
+
+  def row_history(:not_yet_created) do
+    reply = row_history(:reply)
+    asked = DateTime.add(reply.as_of_dt, -1, :hour)
+
+    %{reply | as_of: asked, as_of_dt: asked, snapshot_result: {:error, :before_audit_horizon}}
+  end
+
+  def row_history(:invalid_time) do
+    %{row_history(:reply) | snapshot_invalid?: true, as_of_dt: nil, snapshot_result: nil}
+  end
+
+  def row_history(:unavailable),
+    do: unread("Row history is unavailable. Retry row history or return to Timeline.")
+
+  def row_history(:unavailable_under_transaction),
+    do: unread("Row history is unavailable. Retry row history or return to the transaction.")
+
+  def row_history(:table_not_set_up) do
+    record("ticket_attachments", "0b6a4d2c-8e15-4f7a-b3c9-1d5e7f902a46", %{
+      error:
+        "Row history isn’t set up for ticket_attachments. Ask your developers to add it to the operator surface’s schemas option."
+    })
+  end
+
+  def row_history(:key_unreadable) do
+    record("ticket_tags", "4521", %{
+      error:
+        "Row history could not be loaded for this key: expected keys [:ticket_id, :tag_id] for ThreadlinePhoenix.HelpDesk.TicketTag, got a single value; pass a map or keyword list with every key field"
+    })
+  end
+
+  # A long table name with a single-column key: a record of a two-part key
+  # table cannot be opened by one value.
+  def row_history(:long_id) do
+    {_row, change} = imported_support_timeline_change()
+
+    record(
+      "customer_support_ticket_import_batches",
+      "enterprise-apac-import-2026-05-26-ja-JP-reply-260491",
+      %{
+        history: [%{op: "insert", captured_at: change.captured_at}],
+        as_of_dt: change.captured_at,
+        snapshot_result: {:ok, %{"locale" => "ja-JP", "status" => "completed"}}
+      }
+    )
+  end
+
+  # A support agent's scope can hide every change, so the two reads below say
+  # nothing about what exists.
+  def row_history(:nothing_in_scope), do: row_history(:no_history)
+
+  def row_history(:nothing_in_scope_yet), do: row_history(:not_yet_created)
+
+  defp record(table, record_id, read) do
+    Map.merge(
+      %{
+        table: table,
+        record_id: record_id,
+        history: [],
+        as_of: nil,
+        as_of_dt: nil,
+        snapshot_invalid?: false,
+        snapshot_result: nil,
+        error: nil,
+        retryable: false
+      },
+      read
+    )
+  end
+
+  defp unread(message) do
+    reply = row_history(:reply)
+    record(reply.table, reply.record_id, %{error: message, retryable: true})
+  end
+
+  @doc """
+  What the Actor activity page holds, by situation. The page's own function
+  builds each row summary from the changes in that transaction.
+  """
+  def actor_activity(:closer) do
+    close = seeded_acme_4521_close_transaction()
+    closed_at = ThreadlinePhoenix.Demo.Manifest.last_tuesday()
+
+    activity({:user, close.actor}, 168, [
+      {close.transaction_id, closed_at, summary_changes(close.changes)},
+      {"2a7c4b1e-9f35-4d28-8b6a-5c1e0d9f3a42", DateTime.add(closed_at, -2, :hour),
+       [%{op: "insert", table_name: "ticket_replies", field_changes: []}]},
+      {"d4e8a1c3-6b72-4f09-9e15-7a3c2b8d5f60", DateTime.add(closed_at, -1, :day),
+       [
+         %{
+           op: "update",
+           table_name: "ticket_assignments",
+           field_changes: ["agent_id", "assigned_at"]
+         }
+       ]}
+    ])
+  end
+
+  def actor_activity(:busy_job) do
+    latest = ThreadlinePhoenix.Demo.Manifest.last_tuesday()
+    change = %{op: "update", table_name: "ticket_sla_deadlines", field_changes: ["breaches_at"]}
+
+    transactions =
+      for number <- 1..50 do
+        suffix = number |> Integer.to_string() |> String.pad_leading(12, "0")
+
+        {"5f0c2e9a-1b47-4c3d-8a21-#{suffix}", DateTime.add(latest, -7 * number, :minute),
+         [change]}
+      end
+
+    %{activity({:job, "ticket-sla-clock"}, 24, transactions) | more?: true}
+  end
+
+  def actor_activity(:never_active),
+    do: activity({:user, "new.hire@acme.example.com"}, 24, [])
+
+  def actor_activity(:quiet_day), do: quiet(24, -2)
+
+  def actor_activity(:quiet_month), do: quiet(720, -40)
+
+  def actor_activity(:invalid_reference),
+    do: %{actor_activity(:never_active) | not_found: true, actor_ref: nil}
+
+  def actor_activity(:unavailable),
+    do: %{actor_activity(:never_active) | unavailable: true}
+
+  def actor_activity(:long_id) do
+    import_transaction = imported_support_translation_transaction()
+
+    activity(
+      {:service_account, "enterprise-support-translation-sync@integrations.acme.example.com"},
+      168,
+      [
+        {import_transaction.transaction_id, import_transaction.captured_at,
+         summary_changes(import_transaction.changes)}
+      ]
+    )
+  end
+
+  # A scoped mount reads no changes for its rows, so each says they are
+  # unavailable.
+  def actor_activity(:support_view),
+    do: %{actor_activity(:closer) | summaries: %{}, scoped: true}
+
+  defp quiet(window_hours, days_since) do
+    close = seeded_acme_4521_close_transaction()
+    seen_at = ThreadlinePhoenix.Demo.Manifest.last_tuesday()
+
+    %{
+      activity({:user, close.actor}, window_hours, [])
+      | has_ever_acted: true,
+        last_activity: DateTime.add(seen_at, days_since, :day)
+    }
+  end
+
+  defp activity({type, id}, window_hours, transactions) do
+    {:ok, actor_ref} = Threadline.Semantics.ActorRef.new(type, id)
+
+    %{
+      not_found: false,
+      unavailable: false,
+      actor_ref: actor_ref,
+      window_hours: window_hours,
+      transactions: Enum.map(transactions, fn {id, at, _} -> %{id: id, occurred_at: at} end),
+      summaries:
+        Map.new(transactions, fn {id, _, changes} ->
+          {id, Threadline.OperatorSurface.Presentation.actor_transaction_summary(changes)}
+        end),
+      has_ever_acted: transactions != [],
+      last_activity: nil,
+      more?: false,
+      scoped: false
+    }
+  end
+
+  # A transaction's changes in the order the page reads them, holding what its
+  # summary counts. Capture records no changed fields for an insert.
+  defp summary_changes(changes) do
+    changes
+    |> Enum.sort_by(& &1.table, :desc)
+    |> Enum.map(fn %{table: table, operation: operation, fields: fields} ->
+      %{
+        op: Atom.to_string(operation),
+        table_name: table,
+        field_changes: if(operation == :insert, do: [], else: Enum.map(fields, & &1.name))
+      }
+    end)
   end
 
   @doc false

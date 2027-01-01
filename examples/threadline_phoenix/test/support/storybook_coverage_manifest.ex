@@ -63,6 +63,12 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
       exempt(Live.StressLive.Sections, :story_details, "Dev-only stress harness, not product."),
       exempt(Live.StressLive.Sections, :story_sidebar, "Dev-only stress harness, not product."),
       exempt(Live.StressLive.Sections, :ui_matrix, "Dev-only stress harness, not product."),
+      exempt(Live.ActorLive, :page, "The whole page; its screen stories draw it."),
+      exempt(
+        Live.RowHistoryLive,
+        :header,
+        "The page behind the drawer; its screen stories draw it."
+      ),
       exempt(Live.TransactionLive, :page, "The whole page; its screen stories draw it.")
     ]
   end
