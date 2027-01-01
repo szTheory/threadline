@@ -355,6 +355,7 @@
     font-size: var(--tl-font-size-dense);
     font-weight: var(--tl-weight-regular);
     line-height: var(--tl-line-mono);
+    overflow-wrap: anywhere;
   }
 
   .tl-policy__hint {
