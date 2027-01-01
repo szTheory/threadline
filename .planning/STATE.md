@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.58
 milestone_name: Full operator coverage
-current_phase: 275
-current_phase_name: Pattern and Area Stories
-current_plan: 4
-status: verifying
-stopped_at: Completed 275-04-PLAN.md
-last_updated: "2027-01-01T07:25:50.427Z"
+current_phase: 276
+current_phase_name: Screen Stories
+current_plan: 2
+status: executing
+stopped_at: Completed 276-01-PLAN.md
+last_updated: "2027-01-01T09:55:52.894Z"
 last_activity: 2027-01-01
-last_activity_desc: Completed 275-04-PLAN.md
-state_head: 86e4e935fbb3b1eb557b9a4ae0ba3a90bf2c2625
+last_activity_desc: Completed 276-01-PLAN.md
+state_head: 83aac703521864b21e00cf63c473a6dd510f9375
 progress:
   total_phases: 7
   completed_phases: 4
-  total_plans: 23
-  completed_plans: 23
+  total_plans: 27
+  completed_plans: 24
   percent: 71
 closeout_type: override_closeout
 ---
@@ -27,15 +27,15 @@ closeout_type: override_closeout
 See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMAP](ROADMAP.md), and the [ranked milestone arc](MILESTONE-ARC.md). The [v1.57 audit](milestones/v1.57-MILESTONE-AUDIT.md) retains closeout findings and proof limits.
 
 **Core value:** Every row mutation that matters is captured durably and linked to who did it and why — without the developer having to remember to opt in.
-**Current focus:** Phase 275 — Pattern and Area Stories (v1.58 Full operator coverage, Phases 271–277). 2.0.0 is released.
+**Current focus:** Phase 276 — Screen Stories (v1.58 Full operator coverage, Phases 271–277). 2.0.0 is released.
 
 ## Current Position
 
-Phase: 275 (Pattern and Area Stories) — EXECUTING
-Current Plan: 4
+Phase: 276 (Screen Stories) — EXECUTING
+Current Plan: 2
 Total Plans in Phase: 4
-Status: Phase complete — ready for verification
-Last activity: 2027-01-01 — Completed 275-04-PLAN.md
+Status: In progress
+Last activity: 2027-01-01 — Completed 276-01-PLAN.md
 
 Progress: [███████░░░] 71%
 
@@ -77,6 +77,7 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 275 P02 | 40min | 3 tasks | 16 files |
 | Phase 275 P03 | 102min | 3 tasks | 19 files |
 | Phase 275 P04 | 95min | 2 tasks | 18 files |
+| Phase 276 P01 | 55min | 2 tasks | 40 files |
 
 ## Accumulated Context
 
@@ -149,6 +150,8 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 275]: The search-unavailable state stays on results_error so that component has a story; the results_feedback pass-through is held by the parity test.
 - [Phase 275]: The record title wraps in the library stylesheet; shorter story data would have hidden a row history page that scrolls sideways on a phone.
 - [Phase 275]: Every Live.* component outside the stress harness is named by exactly one case row; pattern rows built from primitives name those primitives.
+- [Phase 276]: A window change now reads actor activity presence too, so an empty window reached that way also says when the actor was last active.
+- [Phase 276]: Keeping a saved search clears its error only when a delete dialog is open, so save and correction errors stay in Search tools.
 
 ### Pending Todos
 
@@ -197,9 +200,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2027-01-01T07:25:49.576Z
+Last session: 2027-01-01T09:55:51.832Z
 
-Stopped at: Completed 275-04-PLAN.md
+Stopped at: Completed 276-01-PLAN.md
 
 Resume file: None
 
