@@ -963,6 +963,10 @@ test("Copy feedback fits long URLs and redacted values stay non-copyable", async
   await page.goto("/audit/timeline?correlation_id=walk-acme-4521-close");
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await page.getByTestId("timeline-row").first().getByTestId("transaction-link").click();
+  // The link loads a new page. Wait for its join: the first patch after it removes a
+  // toast that was raised on the server-rendered page.
+  await expect(page).toHaveURL(/\/audit\/transactions\//);
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   // Inline references confirm through the toast, which must stay inside the viewport.
   const referenceCopy = page.locator("button.tl-ref__inline[data-tl-copy]").first();
   await expect(referenceCopy).toBeVisible();
