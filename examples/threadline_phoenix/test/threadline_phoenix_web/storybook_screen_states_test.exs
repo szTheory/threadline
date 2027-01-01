@@ -1,0 +1,566 @@
+defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
+  @moduledoc """
+  The states of each operator screen in Storybook (CAT-04). No browser, no
+  database.
+
+  ## The table
+
+  One row per screen folder under `storybook/screens/`. A row's `kinds` answers
+  each of `normal`, `empty`, `loading`, `error`, `denied`, `missing`, `long`
+  and `scoped` with the ids of states that show it, `{:cannot, reason}`, or
+  `{:area, story, state id}` for a situation that an area control reports
+  without changing the screen. A row's states may also match no kind.
+
+  A state is `%{id, story, words, from, proof}`:
+
+    * `story` is a file in the row's folder. Its rendered text holds every word.
+      Every story in the folder belongs to exactly one state.
+    * `from` is the library function on the mounted path that produces the
+      state.
+    * `proof` is `{mounted test file, test name}`. That file drives a mounted
+      screen, and every word is inside a positive `assert` of that test. Words
+      the library cannot show on its own pages therefore cannot be claimed.
+
+  No two states of a screen have the same words. `counts` holds
+  `{story, number, selector}`: the story must hold that many matches, and a
+  total a screen prints needs an entry.
+  """
+  use ExUnit.Case, async: true
+
+  import ThreadlinePhoenixWeb.StorybookRender
+  import ThreadlinePhoenixWeb.StorybookScreenStates
+
+  alias Threadline.OperatorSurface.Components.SurfaceHeader
+  alias Threadline.OperatorSurface.Live.{TimelineLive, TransactionLive}
+  alias Threadline.OperatorSurface.Live.TimelineLive.{Changes, Filters}
+  alias Threadline.OperatorSurface.Live.TimelineLive.Helpers, as: TimelineHelpers
+  alias Threadline.OperatorSurface.Presentation
+  alias ThreadlinePhoenix.Demo.Manifest
+  alias ThreadlinePhoenixWeb.Storybook.{Fixtures, InvestigationPreview}
+  alias ThreadlinePhoenixWeb.StorybookCoverageManifest
+
+  @timeline_test "test/threadline/operator_surface/live/timeline_live_test.exs"
+  @transaction_test "test/threadline/operator_surface/transaction_live_test.exs"
+
+  @timeline_row ~s([data-testid="timeline-row"])
+  @change_row ~s([data-testid="transaction-change-row"])
+
+  @rows [
+    %{
+      screen: "timeline",
+      kinds: [
+        normal: [:busy_shift, :several_changes_one_transaction],
+        empty: [:no_matches, :first_run],
+        loading: {:cannot, "The changes are read before the page is drawn."},
+        error: [:search_unavailable, :filters_need_correction, :unknown_table],
+        denied: {:cannot, "A mount that is not authorized redirects away."},
+        missing: {:cannot, "Timeline is a list. It addresses no record."},
+        long: [:long_identifiers, :more_than_10000_matches],
+        scoped: [:support_view]
+      ],
+      states: [
+        %{
+          id: :busy_shift,
+          story: "busy_shift",
+          words: [
+            "Showing 50 of 50 matching changes",
+            "staged-attachment-retention",
+            "ticket-sla-clock"
+          ],
+          from: {Changes, :change_list},
+          proof: {@timeline_test, "a busy shift lists every change, job and system actors too"}
+        },
+        %{
+          id: :several_changes_one_transaction,
+          story: "several_changes_one_transaction",
+          words: [
+            "Showing 2 of 2 matching changes",
+            "closer@acme.example.com",
+            "walk-acme-4521-close"
+          ],
+          from: {Changes, :change_list},
+          proof:
+            {@timeline_test, "a reply that closes a ticket lists both changes and who made them"}
+        },
+        %{
+          id: :no_matches,
+          story: "no_matches",
+          words: [
+            "No changes match these filters",
+            "Try a wider date range or adjust the filters, then apply again."
+          ],
+          from: {Filters, :results_empty},
+          proof: {@timeline_test, "filtered empty Timeline uses the approved recovery copy"}
+        },
+        %{
+          id: :first_run,
+          story: "first_run",
+          words: ["No captured changes in this window"],
+          from: {Filters, :results_empty},
+          proof:
+            {@timeline_test,
+             "TIME-02: first-run empty and filtered no-data states keep distinct meanings"}
+        },
+        %{
+          id: :search_unavailable,
+          story: "search_unavailable",
+          words: ["Couldn’t load changes", "Your filters are still applied.", "Retry search"],
+          from: {TimelineLive, :query_error},
+          proof:
+            {@timeline_test,
+             "query B failure clears A, retry succeeds under the same scope, and host denial stops before mount"}
+        },
+        %{
+          id: :filters_need_correction,
+          story: "filters_need_correction",
+          words: ["Enter an actor ID to apply this filter.", "Not applied"],
+          from: {TimelineLive, :filter_error},
+          proof:
+            {@timeline_test,
+             "actor kind without actor id renders an error and no unfiltered rows"}
+        },
+        %{
+          id: :unknown_table,
+          story: "unknown_table",
+          words: [
+            "No audited table named",
+            "in the public schema. Select an audited table or clear the table filter."
+          ],
+          from: {TimelineHelpers, :unknown_table_message},
+          proof: {@timeline_test, "Case 7: Unknown table renders the known-tables hint"}
+        },
+        %{
+          id: :window_ahead_of_the_data,
+          story: "window_ahead_of_the_data",
+          words: [
+            "No captured changes in this time window",
+            "Threadline has audit data outside it."
+          ],
+          from: {TimelineLive, :future_window_empty?},
+          proof:
+            {@timeline_test,
+             "F-402: future-window empty state explains data exists outside the selected window"}
+        },
+        %{
+          id: :long_identifiers,
+          story: "long_identifiers",
+          words: [
+            "customer_supp..._translations",
+            "enterprise-supp...cme.example.com",
+            "Showing 1 of 1 matching changes"
+          ],
+          from: {Changes, :change_list},
+          proof: {@timeline_test, "a long table name and service account are cut in the middle"}
+        },
+        %{
+          id: :more_than_10000_matches,
+          story: "more_than_10000_matches",
+          words: [
+            "CSV, JSON and NDJSON downloads stop at 10,000 rows. Narrow the filters to include everything.",
+            "10,000+"
+          ],
+          from: {Filters, :results_feedback},
+          proof:
+            {@timeline_test,
+             "Case 18: Warning truncation banner renders at counts >= 10,001 with '10,000+' approximation"}
+        },
+        %{
+          id: :support_view,
+          story: "support_view",
+          words: [
+            "Read-only support access",
+            "You can view audit history for records in your organization."
+          ],
+          from: {SurfaceHeader, :scope_copy},
+          proof: {@timeline_test, "a support-scoped Timeline says what the account can see"}
+        }
+      ],
+      counts: [
+        {"busy_shift", 50, @timeline_row},
+        {"several_changes_one_transaction", 2, @timeline_row},
+        {"more_than_10000_matches", 50, @timeline_row},
+        {"support_view", 2, @timeline_row}
+      ]
+    },
+    %{
+      screen: "transactions",
+      kinds: [
+        normal: [:reply_and_close, :carrier_scan, :integer_user_id, :redacted_values],
+        empty: [:no_row_level_changes],
+        loading: {:cannot, "The transaction is read before the page is drawn."},
+        error: [:transaction_unavailable],
+        denied: {:cannot, "A mount that is not authorized redirects away."},
+        missing: [:not_found],
+        long: [:long_identifiers],
+        scoped: [:support_view]
+      ],
+      states: [
+        %{
+          id: :reply_and_close,
+          story: "reply_and_close",
+          words: [
+            "ticket_replied_and_closed",
+            "closer@acme.example.com",
+            "walk-acme-4521-close",
+            "2 audit changes"
+          ],
+          from: {TransactionLive, :transaction_header},
+          proof:
+            {@transaction_test, "a reply that closes a ticket shows its action and both changes"}
+        },
+        %{
+          id: :carrier_scan,
+          story: "carrier_scan",
+          words: ["Unknown", "in_transit", "1 audit change"],
+          from: {TransactionLive, :transaction_header},
+          proof:
+            {@transaction_test, "a change with no actor or action shows an unknown actor only"}
+        },
+        %{
+          id: :integer_user_id,
+          story: "integer_user_id",
+          words: ["user/8431905117"],
+          from: {TransactionLive, :transaction_header},
+          proof: {@transaction_test, "an integer user id is shown as it was recorded"}
+        },
+        %{
+          id: :redacted_values,
+          story: "redacted_values",
+          words: ["[REDACTED]", "maya.chen@replydock.example", "req_4521_reply_and_close"],
+          from: {TransactionLive, :field_comparison},
+          proof: {@transaction_test, "a redacted field shows the marker in place of its value"}
+        },
+        %{
+          id: :long_identifiers,
+          story: "long_identifiers",
+          words: [
+            "customer_support_ticket_reply_translations",
+            "locale=ja-JP, reply_id=260491"
+          ],
+          from: {TransactionLive, :change_list},
+          proof: {@transaction_test, "a long table name and a two-part key are shown in full"}
+        },
+        %{
+          id: :transaction_unavailable,
+          story: "transaction_unavailable",
+          words: [
+            "Transaction details unavailable",
+            "The transaction could not be loaded. Retry or return to Timeline."
+          ],
+          from: {TransactionLive, :load_error},
+          proof:
+            {@transaction_test,
+             "renders a recoverable unavailable state when transaction reads fail"}
+        },
+        %{
+          id: :not_found,
+          story: "not_found",
+          words: ["Transaction not found", "No transaction is available at this ID."],
+          from: {TransactionLive, :transaction_not_found},
+          proof:
+            {@transaction_test,
+             "Case 1: renders explicit not-found state for missing transaction ID"}
+        },
+        %{
+          id: :deletion_recorded,
+          story: "deletion_recorded",
+          words: ["Deletion recorded", "Any earlier values of this record are in Row history."],
+          from: {TransactionLive, :no_fields_message},
+          proof:
+            {@transaction_test,
+             "a captured delete says the deletion was recorded, not that capture failed"}
+        },
+        %{
+          id: :no_captured_field_changed,
+          story: "no_captured_field_changed",
+          words: ["No captured field changed", "The update was recorded."],
+          from: {TransactionLive, :no_fields_message},
+          proof:
+            {@transaction_test,
+             "a captured update that changed nothing says no captured field changed"}
+        },
+        %{
+          id: :no_row_level_changes,
+          story: "no_row_level_changes",
+          words: [
+            "No row-level changes captured",
+            "Check audit readiness for this table, then return to Timeline."
+          ],
+          from: {TransactionLive, :page},
+          proof:
+            {@transaction_test,
+             "Case 3: renders no-row-change state when bundle.changes is empty"}
+        },
+        %{
+          id: :filters_not_restored,
+          story: "filters_not_restored",
+          words: ["Some Timeline filters could not be restored."],
+          from: {TransactionLive, :page},
+          proof:
+            {@transaction_test,
+             "lost retained context is disclosed on a loaded transaction but direct defaults remain quiet"}
+        },
+        %{
+          id: :support_view,
+          story: "support_view",
+          words: ["Read-only support access"],
+          from: {SurfaceHeader, :scope_copy},
+          proof: {@timeline_test, "a support-scoped Transaction says the account only reads"}
+        }
+      ],
+      counts: [
+        {"reply_and_close", 2, @change_row},
+        {"integer_user_id", 2, @change_row},
+        {"redacted_values", 2, @change_row},
+        {"filters_not_restored", 2, @change_row},
+        {"support_view", 2, @change_row}
+      ]
+    }
+  ]
+
+  describe "the screen states" do
+    test "have no problem" do
+      assert problems(@rows) == []
+    end
+
+    test "belong to operator screens, one row each" do
+      screens = Enum.map(@rows, & &1.screen)
+      folders = Map.values(StorybookCoverageManifest.screen_folders())
+
+      assert screens == Enum.uniq(screens)
+      assert screens -- folders == []
+    end
+
+    test "no Timeline story shows a window the mounted page cannot have" do
+      for story <- io().stories.("timeline") do
+        refute text("screens/timeline/#{story}") =~ "Last 24 hours (default)", story
+      end
+    end
+
+    test "every Transaction story has the mounted page's title" do
+      for story <- io().stories.("transactions") do
+        {:ok, page} = render_page("screens/transactions/#{story}")
+
+        assert [[_, title]] = Regex.scan(~r/<h1\b[^>]*>(.*?)<\/h1>/s, page.html), story
+        assert plain_text(title) == "Transaction", story
+      end
+    end
+
+    test "the Acme #4521 stories show one transaction" do
+      fixture = Fixtures.seeded_acme_4521_close_transaction()
+
+      for path <- ~w(screens/timeline/several_changes_one_transaction
+                     screens/transactions/reply_and_close) do
+        text = text(path)
+
+        assert text =~ fixture.actor, path
+        assert text =~ fixture.correlation, path
+        assert text =~ Presentation.human_time(Manifest.last_tuesday()), path
+      end
+
+      assert fixture
+             |> InvestigationPreview.timeline_changes()
+             |> Enum.map(fn {_, change} -> change.transaction_id end)
+             |> Enum.uniq() == [fixture.transaction_id]
+
+      {:ok, page} = render_page("screens/transactions/reply_and_close")
+
+      assert page.html =~ ~s(data-tl-copy="#{fixture.transaction_id}")
+    end
+  end
+
+  describe "problems/2 reports" do
+    @source ~S'''
+    test "lists two tickets" do
+      {:ok, view, html} = live(conn, "/audit/tickets")
+      assert html =~ "Two tickets"
+      assert has_element?(view, "p", "Showing 2 of 2")
+      refute html =~ "Closed tickets"
+      assert !(html =~ "Hidden tickets")
+    end
+
+    test "says there are none" do
+      assert render(view) =~ "No tickets"
+    end
+    '''
+
+    @busy %{
+      id: :busy,
+      story: "busy",
+      words: ["Two tickets"],
+      from: {TransactionLive, :load_error},
+      proof: {"tickets_test.exs", "lists two tickets"}
+    }
+
+    @none %{
+      id: :none,
+      story: "none",
+      words: ["No tickets"],
+      from: {TransactionLive, :load_error},
+      proof: {"tickets_test.exs", "says there are none"}
+    }
+
+    @row %{
+      screen: "tickets",
+      kinds: [
+        normal: [:busy],
+        empty: [:none],
+        loading: {:cannot, "Read first."},
+        error: {:area, "components/tickets", "failed"},
+        denied: {:cannot, "Redirects."},
+        missing: {:cannot, "A list."},
+        long: [:busy],
+        scoped: {:cannot, "No scope."}
+      ],
+      states: [@busy, @none],
+      counts: [{"busy", 2, "li"}]
+    }
+
+    @busy_page ~s(<p>Two tickets</p><p>Showing 2 of 2</p><ul><li id="a"></li><li id="b"></li></ul>)
+
+    defp made_up(changes \\ %{}) do
+      pages =
+        Map.merge(
+          %{
+            "screens/tickets/busy" => {:ok, %{html: @busy_page, ids: ["a", "b"]}},
+            "screens/tickets/none" => {:ok, %{html: "<p>No tickets</p>", ids: []}}
+          },
+          Map.get(changes, :pages, %{})
+        )
+
+      %{
+        stories: fn "tickets" -> Map.get(changes, :stories, ["busy", "none"]) end,
+        page: &Map.get(pages, &1, :error),
+        proof: fn
+          "tickets_test.exs" -> {:ok, read_proof(Map.get(changes, :source, @source))}
+          _ -> :error
+        end,
+        area: fn "components/tickets", state -> state == "failed" end
+      }
+    end
+
+    defp with_busy(changes), do: %{@row | states: [Map.merge(@busy, Map.new(changes)), @none]}
+
+    defp answering(kind, answer),
+      do: %{@row | kinds: Keyword.put(@row.kinds, kind, answer)}
+
+    test "nothing for a sound row" do
+      assert problems([@row], made_up()) == []
+    end
+
+    test "a story that does not load" do
+      assert problems([@row], made_up(%{pages: %{"screens/tickets/busy" => :error}})) ==
+               [{:no_story, "tickets", :busy}]
+    end
+
+    test "words the story does not show" do
+      source = String.replace(@source, ~s("Two tickets"), ~s("Three tickets"))
+
+      assert problems([with_busy(words: ["Three tickets"])], made_up(%{source: source})) ==
+               [{:words_absent, "tickets", :busy, "Three tickets"}]
+    end
+
+    test "a state with no words" do
+      assert problems([with_busy(words: [])], made_up()) == [{:no_words, "tickets", :busy}]
+    end
+
+    test "a function the library does not define" do
+      for from <- [{TransactionLive, :nowhere}, {Fixtures, :sample}] do
+        assert problems([with_busy(from: from)], made_up()) ==
+                 [{:unknown_from, "tickets", :busy, from}]
+      end
+    end
+
+    test "a test that does not exist" do
+      assert problems([with_busy(proof: {"tickets_test.exs", "lists tickets"})], made_up()) ==
+               [{:unknown_test, "tickets", :busy, "lists tickets"}]
+
+      assert problems([with_busy(proof: {"gone_test.exs", "lists two tickets"})], made_up()) ==
+               [{:no_proof_file, "tickets", :busy, "gone_test.exs"}]
+    end
+
+    test "a test file that mounts no screen" do
+      source = String.replace(@source, "live(conn", "render_component(conn")
+
+      assert problems([@row], made_up(%{source: source})) |> Enum.sort() == [
+               {:proof_not_mounted, "tickets", :busy, "tickets_test.exs"},
+               {:proof_not_mounted, "tickets", :none, "tickets_test.exs"}
+             ]
+    end
+
+    test "words the test only refutes, negates or leaves out" do
+      for word <- ["Closed tickets", "Hidden tickets", "Open tickets"] do
+        html = @busy_page <> "<p>#{word}</p>"
+        io = made_up(%{pages: %{"screens/tickets/busy" => {:ok, %{html: html, ids: []}}}})
+
+        assert problems([with_busy(words: [word])], io) ==
+                 [{:unproven_word, "tickets", :busy, word}]
+      end
+    end
+
+    test "two states with the same words" do
+      source = String.replace(@source, ~s("No tickets"), ~s("Two tickets"))
+      pages = %{"screens/tickets/none" => {:ok, %{html: "<p>Two tickets</p>", ids: []}}}
+      row = %{@row | states: [@busy, %{@none | words: ["Two tickets"]}]}
+
+      assert problems([row], made_up(%{source: source, pages: pages})) ==
+               [{:same_words, "tickets", [:busy, :none]}]
+    end
+
+    test "a story no state lists, or two list" do
+      assert problems([@row], made_up(%{stories: ["busy", "none", "spare"]})) ==
+               [{:unlisted_story, "tickets", "spare"}]
+
+      row = %{@row | states: [@busy, %{@none | story: "busy", words: ["Two tickets "]}]}
+
+      assert {:listed_twice, "tickets", "busy"} in problems([row], made_up(%{stories: ["busy"]}))
+    end
+
+    test "a blank reason" do
+      assert problems([answering(:loading, {:cannot, " "})], made_up()) ==
+               [{:blank_reason, "tickets", :loading}]
+    end
+
+    test "a kind with no answer, or no state" do
+      row = %{@row | kinds: Keyword.delete(@row.kinds, :missing)}
+
+      assert problems([row], made_up()) == [{:missing_kind, "tickets", :missing}]
+
+      assert problems([answering(:empty, [])], made_up()) == [{:empty_kind, "tickets", :empty}]
+
+      assert problems([answering(:empty, [:gone])], made_up()) ==
+               [{:unknown_state, "tickets", :empty, :gone}]
+
+      assert problems([answering(:filtered, [:busy])], made_up()) ==
+               [{:unknown_kind, "tickets", :filtered}]
+    end
+
+    test "an area state that does not exist" do
+      assert problems([answering(:error, {:area, "components/tickets", "gone"})], made_up()) ==
+               [{:no_area_state, "tickets", "components/tickets", "gone"}]
+    end
+
+    test "a duplicate element id" do
+      pages = %{"screens/tickets/busy" => {:ok, %{html: @busy_page, ids: ["a", "a"]}}}
+
+      assert problems([@row], made_up(%{pages: pages})) ==
+               [{:duplicate_element_id, "tickets", "busy", "a"}]
+    end
+
+    test "a total with no count, or the wrong count" do
+      assert problems([%{@row | counts: []}], made_up()) ==
+               [{:uncounted_total, "tickets", "busy", 2}]
+
+      assert problems([%{@row | counts: [{"busy", 2, "p"}, {"busy", 3, "li"}]}], made_up()) ==
+               [{:wrong_count, "tickets", "busy", 3, "li", 2}]
+
+      assert problems([%{@row | counts: [{"busy", 2, "li"}, {"gone", 2, "li"}]}], made_up()) ==
+               [{:count_without_state, "tickets", "gone"}]
+    end
+  end
+
+  defp text(path) do
+    {:ok, page} = render_page(path)
+    screen_text(page.html)
+  end
+end
