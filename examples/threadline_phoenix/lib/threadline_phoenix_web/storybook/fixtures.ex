@@ -12,6 +12,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   @long_table "customer_satisfaction_survey_response_attachment_archive_2019"
   @long_off_table "outbound_carrier_return_label_delivery_attempt_history"
   @unsafe_table "legacy-helpdesk import"
+  @long_schema "replydock_support_archive_carrier_return_label_delivery_history"
 
   @theme_modes ~w(dark light system)
 
@@ -496,6 +497,23 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     )
   end
 
+  # A later check of the schema with no tables could not run.
+  def coverage_screen(:no_tables_then_failed),
+    do: failed_later(coverage_screen(:no_tables), :no_tables_then_failed)
+
+  # A schema name as long as PostgreSQL allows.
+  def coverage_screen(:long_schema) do
+    snapshot = coverage_snapshot(covered(~w(tickets ticket_replies)), schema: @long_schema)
+
+    scene(:long_schema, snapshot,
+      schema: @long_schema,
+      available_schemas: ["public", @long_schema]
+    )
+  end
+
+  def coverage_screen(:long_schema_earlier_results),
+    do: failed_later(coverage_screen(:long_schema), :long_schema_earlier_results)
+
   def coverage_screen(:schema_not_found) do
     scene(:schema_not_found, Snapshot.empty(nil),
       schema: "support_2019",
@@ -514,6 +532,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
     %{
       before: scene(:capture_off, coverage_after_reply_import(:switched_off)),
       after: scene(:capture_back_on, coverage_after_reply_import(:switched_on))
+    }
+  end
+
+  # The same schema after a check that could not run.
+  defp failed_later(%{snapshot: earlier, schema: schema} = checked, name) do
+    %{
+      checked
+      | scene: name,
+        snapshot: Snapshot.failed(earlier, schema, "The database connection closed.")
     }
   end
 

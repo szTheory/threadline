@@ -54,8 +54,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
 
   defp areas do
     [
-      pending(275, Live.CoverageLive.Components, :check_announcement),
-      pending(275, Live.CoverageLive.Components, :coverage_alert),
       pending(275, Live.CoverageLive.Page, :body),
       pending(275, Live.CoverageLive.Page, :invalid_schema),
       pending(275, Live.EvidenceLive, :presentation),

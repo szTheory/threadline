@@ -1,0 +1,442 @@
+defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
+  @moduledoc """
+  The normal, empty, loading, error and long cases of each reused pattern and
+  area (CAT-03). `storybook_coverage_test.exs` sees that an area has a story, not
+  what the story shows. No browser, no database.
+
+  ## The table
+
+  A row names the components it speaks for and gives every case either the
+  states that show it, each `{story, state id, [words in the preview]}`, or
+  `{:cannot, reason}`. A state is a `psb-user-flow__step` section of a page
+  story, or a variation of a component story. Screen and user-flow stories
+  cannot hold a case.
+
+  A number of two or more in a step title, step description or variation
+  description needs a `counts` entry `{story, state id, number, selector}`, and
+  the preview must hold that many matches. An entry also holds a total that a
+  preview prints. The selector is a tag, classes and attributes, such as
+  `tr.tl-table__row--uncovered` or `[data-testid="export-job"]`. `#4521` is a
+  reference, not a number.
+
+  `new` lists the stories this phase adds. None may repeat an element `id`.
+  """
+  use ExUnit.Case, async: true
+
+  require Phoenix.LiveViewTest
+
+  alias PhoenixStorybook.Rendering.{ComponentRenderer, RenderingContext}
+  alias PhoenixStorybook.Stories.VariationGroup
+  alias Threadline.OperatorSurface.Live.CoverageLive
+
+  @cases [:normal, :empty, :loading, :error, :long]
+  @levels ~w(components groups sections)
+
+  @long_schema "replydock_support_archive_carrier_return_label_delivery_history"
+
+  @areas [
+    %{
+      area: "Coverage check result",
+      components: [
+        {CoverageLive.Components, :check_announcement},
+        {CoverageLive.Components, :coverage_alert}
+      ],
+      new: ["sections/coverage_check"],
+      normal: {"sections/coverage_check", "succeeded", ["public: Ready"]},
+      empty: [
+        {"sections/coverage_check", "no_tables", ["support_archive: No tables found"]},
+        {"sections/coverage_check", "failed_after_no_tables",
+         ["Couldn't check support_archive", "No tables were found at"]}
+      ],
+      loading:
+        {:cannot,
+         "Neither the alert nor the announcement has a waiting form. The check answers " <>
+           "before they are drawn again; only the Check again button reads Checking… meanwhile."},
+      error: [
+        {"sections/coverage_check", "never_checked",
+         ["Couldn't check public", "There is no result for this schema."]},
+        {"sections/coverage_check", "earlier_results",
+         ["Couldn't check public", "Showing results from"]}
+      ],
+      long: {"sections/coverage_check", "long_schema", ["Couldn't check #{@long_schema}"]}
+    }
+  ]
+
+  describe "the case table" do
+    test "has no problem" do
+      assert problems(@areas) == []
+    end
+
+    test "the succeeded check draws no alert" do
+      {:ok, story} = read_story("sections/coverage_check")
+
+      refute story.states["succeeded"].preview =~ "tl-alert"
+    end
+
+    test "the long schema name is as long as PostgreSQL allows" do
+      assert String.length(@long_schema) == 63
+    end
+  end
+
+  # Made-up stories, so each kind of problem is shown to be reported without
+  # depending on a real story having the fault. The made row is sound; each test
+  # breaks one thing.
+  describe "problems/1 reports" do
+    @counted "sections/made"
+
+    setup do
+      states = %{
+        "plain" => %{captions: ["A plain state"], preview: "<p>Tickets &amp; replies</p>"},
+        "counted" => %{
+          captions: ["Three tickets, 2 of them open, about ticket #4521"],
+          preview:
+            ~s(<ul><li class="row a" data-kind="t">one</li><li class="row">two</li><li>x</li></ul>)
+        }
+      }
+
+      read = fn
+        "sections/made" -> {:ok, %{states: states, ids: ["a", "b", "a"]}}
+        _ -> :error
+      end
+
+      row = %{
+        area: "Made",
+        components: [],
+        new: [],
+        normal: {@counted, "plain", ["Tickets & replies"]},
+        empty: {:cannot, "Nothing to be empty of."},
+        loading: {:cannot, "Read before it is drawn."},
+        error: {:cannot, "Nothing to fail."},
+        long: {:cannot, "Fixed words."},
+        counts: [{@counted, "counted", 3, "li"}, {@counted, "counted", 2, "li.row"}]
+      }
+
+      %{row: row, read: read}
+    end
+
+    test "nothing for a sound row", %{row: row, read: read} do
+      assert problems([row], read) == []
+    end
+
+    test "a missing case", %{row: row, read: read} do
+      for broken <- [Map.delete(row, :long), %{row | long: []}] do
+        assert problems([broken], read) == [{:missing_case, "Made", :long}]
+      end
+    end
+
+    test "a blank reason", %{row: row, read: read} do
+      assert problems([%{row | empty: {:cannot, "  \n"}}], read) ==
+               [{:blank_reason, "Made", :empty}]
+    end
+
+    test "a story that does not load", %{row: row, read: read} do
+      broken = %{row | error: {"sections/gone", "plain", ["x"]}}
+
+      assert problems([broken], read) == [{:no_story, "Made", :error, "sections/gone"}]
+    end
+
+    test "a screen or user-flow story", %{row: row, read: read} do
+      for path <- ["screens/coverage/all_recorded", "user_flows/coverage_fix"] do
+        broken = %{row | error: {path, "plain", ["x"]}}
+
+        assert problems([broken], read) == [{:wrong_level, "Made", :error, path}]
+      end
+    end
+
+    test "an unknown state id", %{row: row, read: read} do
+      broken = %{row | error: {@counted, "gone", ["x"]}}
+
+      assert problems([broken], read) == [{:unknown_state, @counted, "gone"}]
+    end
+
+    test "words that are not in the state, its captions aside", %{row: row, read: read} do
+      for word <- ["Comments", "A plain state"] do
+        broken = %{row | error: {@counted, "plain", [word]}}
+
+        assert problems([broken], read) == [{:words_absent, @counted, "plain", word}]
+      end
+
+      broken = %{row | error: {@counted, "plain", []}}
+      assert problems([broken], read) == [{:no_words, @counted, "plain"}]
+    end
+
+    test "a number in a caption with no counts entry", %{row: row, read: read} do
+      assert problems([%{row | counts: []}], read) ==
+               [{:uncounted, @counted, "counted", 2}, {:uncounted, @counted, "counted", 3}]
+    end
+
+    test "a count the preview does not hold", %{row: row, read: read} do
+      selector = ~s(li.row[data-kind="t"])
+      broken = %{row | counts: [{@counted, "counted", 3, selector} | tl(row.counts)]}
+
+      assert problems([broken], read) ==
+               [{:wrong_count, @counted, "counted", selector, 3, 1}]
+    end
+
+    test "a duplicate id in a new story", %{row: row, read: read} do
+      assert problems([%{row | new: [@counted]}], read) == [{:duplicate_id, @counted, "a"}]
+    end
+  end
+
+  test "a state runs from its section to the next one, nested sections included" do
+    html = """
+    <div><section id="a" class="psb-user-flow__step"><h2 class="psb-user-flow__step-title"><a>A</a></h2>
+    <section class="tl-card">inside</section></section>
+    <section id="b" class="psb-user-flow__step"><p class="psb-user-flow__description">Said</p>b</section></div>
+    """
+
+    states = page_states(html)
+
+    assert Map.keys(states) == ["a", "b"]
+    assert states["a"].preview =~ "inside"
+    assert states["a"].captions == ["A"]
+    refute states["a"].preview =~ "psb-user-flow__step-title"
+    assert states["b"].captions == ["Said"]
+    refute states["b"].preview =~ "Said"
+  end
+
+  # Everything wrong with the rows. `read` gives a story's states and ids.
+  defp problems(rows, read \\ &read_story/1) do
+    shown = for row <- rows, kind <- @cases, entry <- entries(row, kind), do: {row, kind, entry}
+
+    named =
+      for {_row, _kind, {story, _state, _words}} <- shown, level?(story), uniq: true, do: story
+
+    new = rows |> Enum.flat_map(& &1.new) |> Enum.uniq()
+    stories = Map.new(Enum.uniq(named ++ new), &{&1, read.(&1)})
+    counts = Enum.flat_map(rows, &Map.get(&1, :counts, []))
+
+    case_problems(rows) ++
+      Enum.flat_map(shown, &state_problems(&1, stories)) ++
+      count_problems(counts, stories) ++
+      caption_problems(named, stories, counts) ++
+      id_problems(new, stories)
+  end
+
+  defp entries(row, kind) do
+    case Map.get(row, kind) do
+      {_story, _state, _words} = entry -> [entry]
+      entries when is_list(entries) -> entries
+      _ -> []
+    end
+  end
+
+  defp case_problems(rows) do
+    for row <- rows, kind <- @cases, problem = case_problem(Map.get(row, kind)), problem do
+      {problem, row.area, kind}
+    end
+  end
+
+  defp case_problem(value) when value in [nil, []], do: :missing_case
+
+  defp case_problem({:cannot, reason}) do
+    if not is_binary(reason) or String.trim(reason) == "", do: :blank_reason
+  end
+
+  defp case_problem(_entries), do: nil
+
+  defp level?(story), do: story |> Path.split() |> hd() |> Kernel.in(@levels)
+
+  defp state_problems({row, kind, {path, id, words}}, stories) do
+    cond do
+      not level?(path) ->
+        [{:wrong_level, row.area, kind, path}]
+
+      stories[path] == :error ->
+        [{:no_story, row.area, kind, path}]
+
+      true ->
+        {:ok, story} = stories[path]
+        word_problems(path, id, words, story.states[id])
+    end
+  end
+
+  defp word_problems(path, id, _words, nil), do: [{:unknown_state, path, id}]
+  defp word_problems(path, id, [], _state), do: [{:no_words, path, id}]
+
+  defp word_problems(path, id, words, state) do
+    text = plain_text(state.preview)
+    for word <- words, not String.contains?(text, word), do: {:words_absent, path, id, word}
+  end
+
+  defp count_problems(counts, stories) do
+    Enum.flat_map(counts, fn {path, id, number, selector} ->
+      with {:ok, story} <- Map.get(stories, path, :error),
+           %{preview: preview} <- story.states[id] do
+        case match_count(preview, selector) do
+          ^number -> []
+          found -> [{:wrong_count, path, id, selector, number, found}]
+        end
+      else
+        _ -> [{:unknown_state, path, id}]
+      end
+    end)
+  end
+
+  defp caption_problems(named, stories, counts) do
+    counted = MapSet.new(counts, fn {path, id, number, _selector} -> {path, id, number} end)
+
+    for path <- Enum.sort(named),
+        {:ok, story} <- [stories[path]],
+        {id, state} <- Enum.sort(story.states),
+        number <- state.captions |> Enum.flat_map(&numbers/1) |> Enum.uniq() |> Enum.sort(),
+        not MapSet.member?(counted, {path, id, number}),
+        do: {:uncounted, path, id, number}
+  end
+
+  defp id_problems(new, stories) do
+    for path <- new,
+        {:ok, story} <- [stories[path]],
+        {id, times} <- Enum.sort(Enum.frequencies(story.ids)),
+        times > 1,
+        do: {:duplicate_id, path, id}
+  end
+
+  @number_words ~w(zero one two three four five six seven eight nine ten eleven twelve thirteen
+                   fourteen fifteen sixteen seventeen eighteen nineteen)
+                |> Enum.with_index()
+                |> Map.new()
+                |> Map.merge(%{
+                  "twenty" => 20,
+                  "thirty" => 30,
+                  "forty" => 40,
+                  "fifty" => 50,
+                  "sixty" => 60,
+                  "seventy" => 70,
+                  "eighty" => 80,
+                  "ninety" => 90,
+                  "hundred" => 100,
+                  "thousand" => 1000
+                })
+
+  # The numbers of two or more a caption states.
+  defp numbers(caption) do
+    text = String.replace(caption, ~r/#\d+/, "")
+
+    digits =
+      for [found] <- Regex.scan(~r/\b\d{1,3}(?:,\d{3})+\b|\b\d+\b/, text),
+          do: found |> String.replace(",", "") |> String.to_integer()
+
+    words =
+      for [found] <- Regex.scan(~r/\b[a-z]+\b/i, text),
+          number = @number_words[String.downcase(found)],
+          do: number
+
+    Enum.filter(digits ++ words, &(&1 >= 2))
+  end
+
+  @opening_tag ~r/<([a-z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/
+  @selector ~r/\A([a-z][\w-]*)?((?:\.[\w-]+|\[[\w-]+(?:="[^"]*")?\])*)\z/
+
+  # How many opening tags match a tag, classes and attributes.
+  defp match_count(html, selector) do
+    [_, tag, rest] =
+      Regex.run(@selector, selector) ||
+        flunk("#{selector} is not a selector this test can read")
+
+    attributes = Regex.scan(~r/\[([\w-]+)(?:="([^"]*)")?\]/, rest)
+
+    classes =
+      ~r/\.([\w-]+)/
+      |> Regex.scan(String.replace(rest, ~r/\[[^\]]*\]/, ""), capture: :all_but_first)
+      |> List.flatten()
+
+    Enum.count(Regex.scan(@opening_tag, html), fn [_, name, body] ->
+      (tag == "" or tag == name) and classes -- class_list(body) == [] and
+        Enum.all?(attributes, &attribute?(body, &1))
+    end)
+  end
+
+  defp class_list(body) do
+    case Regex.run(~r/\sclass="([^"]*)"/, body) do
+      [_, classes] -> String.split(classes)
+      nil -> []
+    end
+  end
+
+  defp attribute?(body, [_, name]), do: Regex.match?(~r/\s#{name}(?=[\s=\/]|\z)/, body)
+  defp attribute?(body, [_, name, value]), do: String.contains?(body, ~s( #{name}="#{value}"))
+
+  # A story's states and the element ids on its page.
+  defp read_story(path) do
+    case ThreadlinePhoenixWeb.Storybook.load_story(path) do
+      {:ok, story} -> {:ok, read_story(story.storybook_type(), story)}
+      _ -> :error
+    end
+  end
+
+  defp read_story(:page, story) do
+    html =
+      fn assigns -> story.render(assigns) end
+      |> Phoenix.LiveViewTest.render_component(%{})
+      |> on_page()
+
+    %{states: page_states(html), ids: element_ids(html)}
+  end
+
+  defp read_story(:component, story) do
+    states =
+      Map.new(variations(story), fn variation ->
+        {Atom.to_string(variation.id),
+         %{
+           captions: List.wrap(variation.description),
+           preview: story |> markup(variation) |> on_page()
+         }}
+      end)
+
+    %{states: states, ids: states |> Map.values() |> Enum.flat_map(&element_ids(&1.preview))}
+  end
+
+  # Styles, scripts and inert templates draw nothing.
+  defp on_page(html),
+    do: String.replace(html, ~r/<(style|script|template)\b[^>]*>.*?<\/\1>/s, "")
+
+  defp element_ids(html),
+    do: ~r/\sid="([^"]*)"/ |> Regex.scan(html, capture: :all_but_first) |> List.flatten()
+
+  @step ~r/<section\b[^>]*\bclass="[^"]*\bpsb-user-flow__step\b[^"]*"[^>]*>/
+  @caption ~r/<(h2|p)\b[^>]*\bclass="psb-user-flow__(?:step-title|description)"[^>]*>(.*?)<\/\1>/s
+
+  defp page_states(html) do
+    starts = for [{at, _}] <- Regex.scan(@step, html, return: :index), do: at
+    ends = Enum.drop(starts, 1) ++ [byte_size(html)]
+
+    starts
+    |> Enum.zip(ends)
+    |> Map.new(fn {from, to} ->
+      section = binary_part(html, from, to - from)
+      [_, id] = Regex.run(~r/\A<section\b[^>]*?\sid="([^"]*)"/, section)
+      captions = for [_, _, text] <- Regex.scan(@caption, section), do: plain_text(text)
+
+      {id, %{captions: captions, preview: String.replace(section, @caption, "")}}
+    end)
+  end
+
+  defp variations(story) do
+    Enum.flat_map(story.variations(), fn
+      %VariationGroup{variations: grouped} -> grouped
+      variation -> [variation]
+    end)
+  end
+
+  defp markup(story, variation) do
+    ThreadlinePhoenixWeb.Storybook
+    |> RenderingContext.build(story, %{variation | template: false}, %{})
+    |> ComponentRenderer.render()
+    |> Phoenix.HTML.Safe.to_iodata()
+    |> IO.iodata_to_binary()
+  end
+
+  # The words on screen: no tags, entities decoded, spaces collapsed.
+  defp plain_text(html) do
+    html
+    |> String.replace(~r/<[^>]*>/, "")
+    |> String.replace("&#39;", "'")
+    |> String.replace("&quot;", ~s("))
+    |> String.replace("&lt;", "<")
+    |> String.replace("&gt;", ">")
+    |> String.replace("&amp;", "&")
+    |> String.replace(~r/\s+/, " ")
+    |> String.trim()
+  end
+end
