@@ -681,6 +681,7 @@
         {"id":"source-retention-screen-start-cleanup-confirm","path":"examples/threadline_phoenix/storybook/screens/retention/start_cleanup/confirm.story.exs","locator":"Fixtures.operations_retention_confirming()","kind":"storybook-screen"},
         {"id":"source-retention-screen-start-cleanup-name-did-not-match","path":"examples/threadline_phoenix/storybook/screens/retention/start_cleanup/name_did_not_match.story.exs","locator":"Fixtures.operations_retention_confirming(:name_did_not_match)","kind":"storybook-screen"},
         {"id":"source-retention-screen-start-cleanup-start-refused","path":"examples/threadline_phoenix/storybook/screens/retention/start_cleanup/start_refused.story.exs","locator":"Fixtures.operations_retention_with_refused_start()","kind":"storybook-screen"},
+        {"id":"source-retention-screen-start-cleanup-start-unconfirmed","path":"examples/threadline_phoenix/storybook/screens/retention/start_cleanup/start_unconfirmed.story.exs","locator":"Fixtures.operations_retention_with_unconfirmed_start()","kind":"storybook-screen"},
         {"id":"source-retention-screen-running","path":"examples/threadline_phoenix/storybook/screens/retention/running.story.exs","locator":"Fixtures.operations_retention_with_running_cleanup()","kind":"storybook-screen"},
         {"id":"source-retention-screen-already-running","path":"examples/threadline_phoenix/storybook/screens/retention/already_running.story.exs","locator":"Fixtures.operations_retention_after_already_running()","kind":"storybook-screen"},
         {"id":"source-retention-screen-saved-results","path":"examples/threadline_phoenix/storybook/screens/retention/saved_results.story.exs","locator":"Fixtures.operations_retention_with_saved_results(:ordinary)","kind":"storybook-screen"},
@@ -854,6 +855,11 @@
           "id": "source-retention-start-screen-start-refused",
           "path": "examples/threadline_phoenix/storybook/screens/retention/start_cleanup/start_refused.story.exs",
           "locator": "Fixtures.operations_retention_with_refused_start()"
+        },
+        {
+          "id": "source-retention-start-screen-start-unconfirmed",
+          "path": "examples/threadline_phoenix/storybook/screens/retention/start_cleanup/start_unconfirmed.story.exs",
+          "locator": "Fixtures.operations_retention_with_unconfirmed_start()"
         },
         {
           "id": "source-retention-start-shared-history",
@@ -1295,6 +1301,7 @@
         {"id":"catalog-retention-screen-start-cleanup-confirm","path":"examples/threadline_phoenix/storybook/screens/retention/start_cleanup/confirm.story.exs","locator":"Fixtures.operations_retention_confirming()","kind":"storybook-screen"},
         {"id":"catalog-retention-screen-start-cleanup-name-did-not-match","path":"examples/threadline_phoenix/storybook/screens/retention/start_cleanup/name_did_not_match.story.exs","locator":"Fixtures.operations_retention_confirming(:name_did_not_match)","kind":"storybook-screen"},
         {"id":"catalog-retention-screen-start-cleanup-start-refused","path":"examples/threadline_phoenix/storybook/screens/retention/start_cleanup/start_refused.story.exs","locator":"Fixtures.operations_retention_with_refused_start()","kind":"storybook-screen"},
+        {"id":"catalog-retention-screen-start-cleanup-start-unconfirmed","path":"examples/threadline_phoenix/storybook/screens/retention/start_cleanup/start_unconfirmed.story.exs","locator":"Fixtures.operations_retention_with_unconfirmed_start()","kind":"storybook-screen"},
         {"id":"storybook-root-index","path":"examples/threadline_phoenix/storybook/_.index.exs","locator":"entry(\"components\")"},
         {"id":"operations-pure-fixtures","path":"examples/threadline_phoenix/lib/threadline_phoenix_web/storybook/fixtures.ex","locator":"def operations_retention(scene)"},
         {"id":"catalog-coverage-table","path":"examples/threadline_phoenix/storybook/sections/coverage_table.story.exs","locator":"CoverageLive.coverage_table","kind":"storybook-section"},

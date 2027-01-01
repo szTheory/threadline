@@ -232,6 +232,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                    "The cleanup request couldn’t be confirmed. It may still be queued. Refresh the history before you start another."
 
           refute html =~ "The cleanup couldn’t be queued."
+          assert html =~ "Estimate deletions"
           assert :sys.get_state(view.pid).socket.assigns.preview == nil
         after
           :telemetry.detach(handler)

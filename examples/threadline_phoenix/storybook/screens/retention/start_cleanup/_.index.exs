@@ -11,4 +11,5 @@ defmodule ThreadlinePhoenixWeb.Storybook.Screens.Retention.StartCleanup.Index do
   def entry("confirm"), do: [name: "Confirmation", index: 4]
   def entry("name_did_not_match"), do: [name: "Confirmation error", index: 5]
   def entry("start_refused"), do: [name: "Cleanup didn’t start", index: 6]
+  def entry("start_unconfirmed"), do: [name: "Cleanup request not confirmed", index: 7]
 end

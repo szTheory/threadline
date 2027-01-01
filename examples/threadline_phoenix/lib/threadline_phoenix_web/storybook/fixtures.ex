@@ -1945,6 +1945,18 @@ defmodule ThreadlinePhoenixWeb.Storybook.Fixtures do
   end
 
   @doc """
+  Start a cleanup when the server can't tell whether the request was accepted.
+  It may still run, so the page does not say it didn't start.
+  """
+  def operations_retention_with_unconfirmed_start do
+    Map.put(operations_retention_with_refused_start(), :flash, %{
+      error:
+        "The cleanup request couldn’t be confirmed. It may still be queued. " <>
+          "Refresh the history before you start another."
+    })
+  end
+
+  @doc """
   Start a cleanup with the confirmation open over the estimate. With
   `:name_did_not_match`, the server has refused the typed name.
   """

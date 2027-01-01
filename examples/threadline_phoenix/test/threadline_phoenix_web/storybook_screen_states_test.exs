@@ -1035,7 +1035,7 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
         normal: [:records_to_delete, :confirm],
         empty: [:nothing_to_delete],
         loading: [:estimating],
-        error: [:estimate_failed, :name_did_not_match, :start_refused],
+        error: [:estimate_failed, :name_did_not_match, :start_refused, :start_unconfirmed],
         denied: {:screen, "retention", :not_turned_on},
         missing: {:cannot, "Start a cleanup addresses no record."},
         long: {:cannot, "The screen shows one estimated count and fixed copy; nothing grows."},
@@ -1109,6 +1109,18 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
           proof:
             {@retention_test,
              "audit persistence failure prevents the prune and returns safe feedback"}
+        },
+        %{
+          id: :start_unconfirmed,
+          story: "start_unconfirmed",
+          words: [
+            "The cleanup request couldn’t be confirmed. It may still be queued. Refresh the history before you start another.",
+            "Estimate deletions"
+          ],
+          from: {RetentionHistoryLive, :handle_event},
+          proof:
+            {@retention_test,
+             "Phase252 acceptance timeout stays uncertain because the original worker may accept later"}
         }
       ]
     },
