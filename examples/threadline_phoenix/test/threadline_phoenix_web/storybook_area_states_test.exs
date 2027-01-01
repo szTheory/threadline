@@ -33,6 +33,8 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
   @levels ~w(components groups sections)
 
   @long_schema "replydock_support_archive_carrier_return_label_delivery_history"
+  @long_table "customer_satisfaction_survey_response_attachment_archive_2019"
+  @long_off_table "outbound_carrier_return_label_delivery_attempt_history"
 
   @areas [
     %{
@@ -59,6 +61,72 @@ defmodule ThreadlinePhoenixWeb.StorybookAreaStatesTest do
          ["Couldn't check public", "Showing results from"]}
       ],
       long: {"sections/coverage_check", "long_schema", ["Couldn't check #{@long_schema}"]}
+    },
+    %{
+      area: "Coverage page",
+      components: [{CoverageLive.Page, :body}, {CoverageLive.Page, :invalid_schema}],
+      new: ["sections/coverage_page"],
+      normal:
+        {"sections/coverage_page", "not_ready",
+         ["Not ready", "No capture, so changes aren't recorded."]},
+      empty:
+        {"sections/coverage_page", "no_tables",
+         ["Schema support_archive has no tables to check. Choose another schema."]},
+      loading:
+        {:cannot,
+         "The page reads the schema before it is drawn and has no waiting form; " <>
+           "only the Check again button reads Checking… meanwhile."},
+      error: [
+        {"sections/coverage_page", "couldnt_check",
+         ["Couldn't check public", "There is no result for this schema."]},
+        {"sections/coverage_page", "schema_not_found",
+         ["Schema support_2019 was not found.", "Use public schema"]},
+        {"sections/coverage_page", "schema_not_found_no_public",
+         ["Schema support_2019 was not found.", "Choose a schema from the list."]}
+      ],
+      long: {"sections/coverage_page", "long_names", [@long_table, @long_off_table]}
+    },
+    %{
+      area: "Coverage verdict",
+      components: [{CoverageLive.Components, :coverage_verdict}],
+      new: [],
+      normal: [
+        {"sections/coverage_verdict", "tracked_ready", ["Coverage for public", "Ready"]},
+        {"sections/coverage_verdict", "warnings",
+         ["1 table has a warning. It does not block Ready."]}
+      ],
+      empty:
+        {"sections/coverage_verdict", "empty",
+         ["No tables found", "Schema support_archive has no tables to check."]},
+      loading:
+        {:cannot,
+         "The verdict is drawn from a finished check; it has no clause for a running one."},
+      error:
+        {"sections/coverage_verdict", "earlier_results",
+         ["Coverage for public", "Couldn't check"]},
+      long: {"sections/coverage_verdict", "long_schema", ["Coverage for #{@long_schema}"]}
+    },
+    %{
+      area: "Coverage by table",
+      components: [{CoverageLive.Rows, :coverage_table}],
+      new: [],
+      normal: [
+        {"sections/coverage_table", "needs_fix", ["Needs a fix", "Not covered", "Expected gap"]},
+        {"sections/coverage_table", "covered", ["Changes are listed under each partition."]},
+        {"sections/coverage_table", "warning", ["Optional fix"]},
+        {"sections/coverage_table", "partitioned",
+         ["Add capture to public.ticket_events to cover this partition"]},
+        {"sections/coverage_table", "partition_fault",
+         ["Fix partition public.ticket_events_2026_12."]}
+      ],
+      empty: {:cannot, "No table is drawn for a schema with no tables; the verdict says so."},
+      loading:
+        {:cannot, "The table is drawn from a finished check; it has no clause for a running one."},
+      error:
+        {:cannot,
+         "The table has no error form: a failed check keeps the earlier table as it was, " <>
+           "or draws none, and the check result says why."},
+      long: {"sections/coverage_table", "long_names", [@long_table, @long_off_table]}
     }
   ]
 

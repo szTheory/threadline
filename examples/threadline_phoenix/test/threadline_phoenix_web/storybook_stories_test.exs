@@ -1314,7 +1314,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert {:arity, 1} = :erlang.fun_info(renderer, :arity)
 
     [variation | boundaries] = apply(coverage_module, :variations, [])
-    assert Enum.map(boundaries, & &1.id) == [:ready, :not_ready, :needs_fix, :empty]
+
+    assert Enum.map(boundaries, & &1.id) ==
+             [:ready, :not_ready, :needs_fix, :empty, :warnings, :earlier_results, :long_schema]
+
     assert variation.id == :tracked_ready
     assert variation.description != ""
     assert is_nil(variation.note)

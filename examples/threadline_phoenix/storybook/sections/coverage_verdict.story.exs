@@ -26,8 +26,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CoverageVerdictStory do
         for individual table statuses and remediation guidance.
         The production renderer has no component `id` attribute; PhoenixStorybook provides the
         direct variation anchor. Additional examples cover a schema where every table is
-        covered, a table that is not covered, a table that needs a fix, and a schema with no
-        tables to check. The Coverage screen reports a failed check above this section.
+        covered, a table that is not covered, a table that needs a fix, a schema with no
+        tables to check, a warning, a failed check with an earlier result and a long schema
+        name. The Coverage screen reports a failed check above this section.
         """)
     }
   end
@@ -88,8 +89,30 @@ defmodule ThreadlinePhoenixWeb.Storybook.Sections.CoverageVerdictStory do
         id: :empty,
         description: "The archived support schema has no tables to check.",
         attributes: %{snapshot: inspected([]), schema: "support_archive"}
-      }
+      },
+      scene_variation(
+        :warnings,
+        "The public schema is Ready, and a warning on organizations does not block that.",
+        :with_warning
+      ),
+      scene_variation(
+        :earlier_results,
+        "The check failed, so the last result stays and offers no next step.",
+        :earlier_results
+      ),
+      scene_variation(:long_schema, "A schema name as long as PostgreSQL allows.", :long_schema)
     ]
+  end
+
+  # The same result the Coverage screen story of this situation draws.
+  defp scene_variation(id, description, scene) do
+    %{snapshot: snapshot, schema: schema} = Fixtures.coverage_screen(scene)
+
+    %Variation{
+      id: id,
+      description: description,
+      attributes: %{snapshot: snapshot, schema: schema}
+    }
   end
 
   defp inspected(tables),
