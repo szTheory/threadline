@@ -38,7 +38,7 @@ v1.58 makes every operator screen job work end to end and say only what is true,
 - [x] **Phase 272: Coverage Gaps Lead to Their Fix** - Each table that needs attention states its cause and fix, and the operator can check again.
 - [x] **Phase 273: Consistent Rules and a Test for Missing Stories** - Resolve the leftover sweep and make missing or broken stories fail automatically.
 - [x] **Phase 274: Primitive Stories** - Every shared primitive shows each variant, size and state it supports.
-- [ ] **Phase 275: Pattern and Area Stories** - Every reused pattern and area shows the cases that can happen to it.
+- [x] **Phase 275: Pattern and Area Stories** - Every reused pattern and area shows the cases that can happen to it.
 - [ ] **Phase 276: Screen Stories** - Every operator screen has a story for each situation that changes the operator's conclusion or next step.
 - [ ] **Phase 277: Operator Job Walkthroughs** - Every operator screen job has a flow from entry through decision to outcome.
 
@@ -172,6 +172,6 @@ Plans:
 | 272. Coverage Gaps Lead to Their Fix | 3/3 | Complete    | 2026-12-31 |
 | 273. Consistent Rules and a Test for Missing Stories | 9/9 | Complete    | 2026-12-31 |
 | 274. Primitive Stories | 3/3 | Complete    | 2027-01-01 |
-| 275. Pattern and Area Stories | 4/4 | In Progress | - |
+| 275. Pattern and Area Stories | 4/4 | Complete    | 2027-01-01 |
 | 276. Screen Stories | 1/4 | In Progress | - |
 | 277. Operator Job Walkthroughs | 0/TBD | Not started | - |
