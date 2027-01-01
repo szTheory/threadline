@@ -1490,6 +1490,13 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
       assert screens -- folders == []
     end
 
+    test "leave out no operator screen and no screen story" do
+      folders = Map.values(StorybookCoverageManifest.screen_folders())
+
+      assert screen_stories() != []
+      assert missing(@rows, folders, screen_stories()) == []
+    end
+
     # The summaries on Coverage and Redaction print one total per kind of row.
     # A story must draw as many rows of each kind as it says there are.
     for {folder, summary, rows, stories} <- [
@@ -1773,6 +1780,15 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
       assert pointing.("gone", :busy) == [{:no_screen_state, "tickets", "gone", :busy}]
       # A screen answers for its own states by id.
       assert pointing.("tickets", :busy) == [{:no_screen_state, "tickets", "tickets", :busy}]
+    end
+
+    test "a screen with no row, and a story no state lists" do
+      stories = ["tickets/busy", "tickets/none", "members/all"]
+
+      assert missing([@row], ["tickets"], ["tickets/busy", "tickets/none"]) == []
+
+      assert missing([@row], ["tickets", "members"], stories) ==
+               [{:no_row, "members"}, {:story_in_no_state, "members/all"}]
     end
 
     test "a duplicate element id" do

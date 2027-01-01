@@ -50,5 +50,38 @@
   **What:** layout only; seen in the long actor ID story with `customer_support_ticket_reply_translations`. Nothing is cut and the page does not scroll sideways.
 
 - The per-screen browser assertions for Exports and Audit cleanup never run
+  status: resolved
+  **What:** fixed in 276-04. The `screens/exports/*`, `screens/retention/*` and `sections/exports/*` cases sat inside the `routeKey.startsWith("groups/")` branch of `operator-storybook.spec.ts`. They are now looked up by exact route key, and a key that names no story fails.
+
+- The mounted Exports page shows a support reader no read-only chip
   status: open
-  **What:** in `operator-storybook.spec.ts` the `screens/exports/*` and `screens/retention/*` cases sit inside the `routeKey.startsWith("groups/")` branch. The generic catalog and phone checks do run for every screen story.
+  **Assigned:** Phase 277 (FLOW-03).
+  **What:** `ExportStatusLive.render/1` does not pass `scoped` to `UI.Page.shell`, which Timeline, Transaction, Row history and Actor activity do. The page does say that job history isn't available for the scoped view. Coverage, Results, Redaction and Audit cleanup pass no `scoped` either. The `read_only_support_view` Exports story matches the mounted page, so it shows no chip.
+
+- Timeline's "Last 24 hours (default)" line cannot be reached
+  status: open
+  **What:** the mounted page always passes a from/to window, so the library line for no window never shows (276 D-08).
+
+- Coverage fix rows and held disclosures can be pressed before a reply or the join
+  status: open
+  **What:** behaviour, not wording (276 D-08).
+
+- The disabled-trigger finding message and `details.statements`
+  status: open
+  **What:** command line and public contract; the Coverage page prints neither (276 D-08).
+
+- Partition drift and hand-edited capture functions
+  status: open
+  **What:** partition drift is judged against its own config entry, and a hand-edited capture function is a verdict design question (276 D-08).
+
+- Invalid actor and transaction-not-found are not page states
+  status: open
+  **What:** both use `error_state` under a page header rather than `tl-page-state`; the next action is the same (276 D-08).
+
+- Scoped actor rows read "Changes unavailable"
+  status: open
+  **What:** deliberate and tested; listed so it is not mistaken for a defect (276 D-08).
+
+- Seven route evidence unit tests are run by no script, and small leftovers
+  status: open
+  **What:** toast, filter-chip and `signal` style leftovers, and a LiveView 1.0 lane (276 D-08).

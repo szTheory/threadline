@@ -96,6 +96,27 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStates do
     found
   end
 
+  @doc """
+  What the table leaves out: a screen folder with no row, and a screen story no
+  state lists. `problems/2` reads only the folders that have a row.
+  """
+  def missing(rows, folders, stories) do
+    screens = MapSet.new(rows, & &1.screen)
+    listed = MapSet.new(for row <- rows, state <- row.states, do: "#{row.screen}/#{state.story}")
+
+    for(folder <- folders, not MapSet.member?(screens, folder), do: {:no_row, folder}) ++
+      for(story <- stories, not MapSet.member?(listed, story), do: {:story_in_no_state, story})
+  end
+
+  @doc "Every screen story on disk, as its folder and name."
+  def screen_stories do
+    @screens
+    |> Path.join("**/*.story.exs")
+    |> Path.wildcard()
+    |> Enum.map(&(&1 |> Path.relative_to(@screens) |> String.replace_suffix(".story.exs", "")))
+    |> Enum.sort()
+  end
+
   @doc "Every problem in the table, in no particular order."
   def problems(rows, io \\ io()) do
     Enum.flat_map(rows, fn row ->

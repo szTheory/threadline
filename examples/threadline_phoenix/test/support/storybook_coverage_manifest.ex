@@ -3,10 +3,11 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   Everything the operator surface ships that has no story, one line each, and the
   Storybook folder of each screen.
 
-  `pending` names the phase that writes the story. A shared primitive, pattern
-  or area is never pending. `exempt` says why none is needed. `storybook_coverage_test.exs` fails when something is missing and not
-  listed here, when a listed entry gains its story, when an entry names nothing
-  that exists, and when a reason is blank.
+  `exempt` says why no story is needed. `storybook_coverage_test.exs` fails when
+  something is missing and not listed here, when a listed entry gains its story,
+  when an entry names nothing that exists, and when a reason is blank. It also
+  fails on a `pending` entry: every story this manifest once waited for is
+  written.
 
   A primitive (`UI.*`, `Components.*`) gets its story from `def function`. A
   pattern or area (`Live.*`) also counts when a components, groups or sections
@@ -79,7 +80,7 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
       exempt_screen(
         Live.StartLive,
         :index,
-        "Redirects to Timeline and renders nothing. A mounted test holds the redirect."
+        "Redirects to Timeline and renders nothing. `start_live_test.exs` holds the redirect."
       ),
       exempt_screen(
         Live.StressLive,
