@@ -25,7 +25,9 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
 
   No two states of a screen have the same words. `counts` holds
   `{story, number, selector}`: the story must hold that many matches, and a
-  total a screen prints needs an entry.
+  total a screen prints needs an entry. The number of states per screen is also
+  recorded in `StorybookCoverageManifest.screen_state_counts/0`, so removing a
+  state takes an edit there too.
   """
   use ExUnit.Case, async: true
 
@@ -1601,6 +1603,14 @@ defmodule ThreadlinePhoenixWeb.StorybookScreenStatesTest do
 
       assert screen_stories() != []
       assert missing(@rows, folders, screen_stories()) == []
+    end
+
+    # A state, its story and the kind that names it can be removed together and
+    # every check above still passes. The count is held in another file, so a
+    # screen cannot lose a state without that file changing too.
+    test "are as many per screen as the manifest records" do
+      assert Map.new(@rows, &{&1.screen, length(&1.states)}) ==
+               StorybookCoverageManifest.screen_state_counts()
     end
 
     # The summaries on Coverage and Redaction print one total per kind of row.

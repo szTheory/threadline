@@ -1,7 +1,7 @@
 defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   @moduledoc """
-  Everything the operator surface ships that has no story, one line each, and the
-  Storybook folder of each screen.
+  Everything the operator surface ships that has no story, one line each, the
+  Storybook folder of each screen, and how many states each screen's stories show.
 
   `exempt` says why no story is needed. `storybook_coverage_test.exs` fails when
   something is missing and not listed here, when a listed entry gains its story,
@@ -35,6 +35,27 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
       {Live.RetentionHistoryLive, :index} => "retention",
       {Live.RetentionHistoryLive, :new} => "retention/start_cleanup",
       {Live.ExportStatusLive, :index} => "exports"
+    }
+  end
+
+  @doc """
+  How many states the table in `storybook_screen_states_test.exs` holds for each
+  screen folder. Change a number only when you add a situation, or when the
+  product can no longer reach one.
+  """
+  def screen_state_counts do
+    %{
+      "timeline" => 11,
+      "transactions" => 12,
+      "transactions/row_history" => 2,
+      "row_history" => 13,
+      "actor_history" => 9,
+      "coverage" => 17,
+      "evidence" => 14,
+      "redaction" => 10,
+      "retention" => 14,
+      "retention/start_cleanup" => 9,
+      "exports" => 21
     }
   end
 
