@@ -282,7 +282,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/actions/button.story.exs",
       Threadline.OperatorSurface.UI.Actions,
       :button,
-      ~w(primary primary_with_icon secondary retry_row_history ghost ghost_with_icon danger disabled)a
+      ~w(primary primary_with_icon secondary retry_row_history ghost ghost_with_icon danger disabled icon_only compact)a
     )
 
     assert_component_story_contract!(
@@ -312,7 +312,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     assert {:arity, 1} = :erlang.fun_info(link_renderer, :arity)
 
     link_variations = apply(link_story, :variations, [])
-    assert Enum.map(link_variations, & &1.id) == [:retention_runs]
+    assert Enum.map(link_variations, & &1.id) == [:retention_runs, :back_to_timeline]
 
     assert Enum.all?(
              link_variations,
@@ -358,7 +358,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
     for {story, path, function, variation_ids} <- [
           {ThreadlinePhoenixWeb.Storybook.Components.Display.BadgeStory,
            "components/display/badge.story.exs", :badge,
-           ~w(info warning danger success accent muted)a},
+           ~w(info warning danger success accent muted neutral)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.AlertStory,
            "components/display/alert.story.exs", :alert,
            ~w(info warning success error with_action error_with_action long_text)a},
@@ -369,15 +369,18 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           {ThreadlinePhoenixWeb.Storybook.Components.Display.AvatarStory,
            "components/display/avatar.story.exs", :avatar, ~w(default descriptive_alt slate)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.CardStory,
-           "components/display/card.story.exs", :card, ~w(title_body with_actions)a},
+           "components/display/card.story.exs", :card,
+           ~w(title_body with_actions body_only with_meta)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.StackStory,
            "components/display/stack.story.exs", :stack, ~w(stack section inline tight)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.ClusterStory,
            "components/display/cluster.story.exs", :cluster, ~w(start end)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.StatTileStory,
-           "components/display/stat_tile.story.exs", :stat_tile, ~w(zero one many long_label)a},
+           "components/display/stat_tile.story.exs", :stat_tile,
+           ~w(zero one many long_label warning success info signal with_detail linked_value)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.RefStory,
-           "components/display/ref.story.exs", :ref, ~w(ordinary long_id non_ascii null_value)a},
+           "components/display/ref.story.exs", :ref,
+           ~w(ordinary long_id non_ascii null_value uuid correlation arn actor hash path email url timestamp table short_label)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Display.FullValueStory,
            "components/display/full_value.story.exs", :full_value,
            ~w(correlation_id request_context)a},
@@ -494,18 +497,20 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
   test "Phase260 Page component stories own their production renderers and variations" do
     for {story, path, function, variation_ids} <- [
           {ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory,
-           "components/page/page_header.story.exs", :page_header, ~w(title_only with_actions)a},
+           "components/page/page_header.story.exs", :page_header,
+           ~w(title_only with_actions display with_trail)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.BreadcrumbsStory,
            "components/page/breadcrumbs.story.exs", :breadcrumbs,
            ~w(transaction long_current_location single_page)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory,
            "components/page/pager.story.exs", :pager,
-           ~w(zero one many older_boundary newer_boundary)a},
+           ~w(zero one many older_boundary newer_boundary actor_single_page)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.ToolbarStory,
-           "components/page/toolbar.story.exs", :toolbar, ~w(ordinary disabled long_content)a},
+           "components/page/toolbar.story.exs", :toolbar,
+           ~w(ordinary disabled long_content no_actions)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory,
            "components/page/detail_header.story.exs", :detail_header,
-           ~w(ordinary metadata with_actions long_reference)a},
+           ~w(ordinary metadata with_actions long_reference metadata_only)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.TabsStory,
            "components/page/tabs.story.exs", :tabs, ~w(default alternate_selected long_labels)a},
           {ThreadlinePhoenixWeb.Storybook.Components.Page.SegmentedControlStory,
@@ -514,7 +519,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
         ] do
       optional_variations =
         case function do
-          :pager -> ~w(actor_single_page)a
           :segmented_control -> ~w(actor_history_window actor_history_window_max)a
           _ -> []
         end
@@ -1014,12 +1018,6 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
           assert caller == "storybook/screens/transactions/reply_and_close.story.exs"
           assert story_sources[caller] =~ "<UI.Display.value"
 
-        "UI.Data.empty_state/1" ->
-          flunk("Use an existing empty state owner for #{caller}")
-
-        "UI.Data.data_state/1" ->
-          flunk("Use the production loading renderer for #{caller}")
-
         _ ->
           owners = Map.get(owner_index, function, [])
 
@@ -1063,7 +1061,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/overlays/toast.story.exs",
       Threadline.OperatorSurface.UI.Overlay,
       :toast,
-      ~w(info success warning error long_message)a,
+      ~w(info success warning error long_message no_title)a,
       "Overlay",
       true
     )
@@ -1232,7 +1230,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/data/data_table.story.exs",
       Threadline.OperatorSurface.UI.Data,
       :data_table,
-      ~w(one many zero repeated_labels long_values mixed_severity)a,
+      ~w(one many zero repeated_labels long_values mixed_severity row_actions default_density)a,
       "Data",
       true
     )
@@ -1295,7 +1293,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       "components/data/stale_banner.story.exs",
       Threadline.OperatorSurface.UI.Data,
       :stale_banner,
-      ~w(ordinary long_object_label)a,
+      ~w(ordinary long_object_label no_timestamp)a,
       "Data",
       true
     )
@@ -1378,7 +1376,10 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
            "Filter the activity list to matching audit actions."},
           {:long_content, "drawer-story-single-long-content-title",
            "drawer-story-single-long-content-description", "drawer-action-long",
-           "The first return label expired"}
+           "The first return label expired"},
+          {:immediate_motion, "drawer-story-single-immediate-motion-title",
+           "drawer-story-single-immediate-motion-description", "drawer-action-immediate",
+           "Filter the activity list to matching audit actions."}
         ],
         "Apply filters"
       }
@@ -1426,7 +1427,7 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
       expected_ids =
         if module == ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory,
           do: [:default, :long_content, :confirmation_error],
-          else: [:default, :long_content]
+          else: [:default, :long_content, :immediate_motion]
 
       assert Enum.map(variations, & &1.id) == expected_ids
 
@@ -1438,6 +1439,9 @@ defmodule ThreadlinePhoenixWeb.StorybookStoriesTest do
 
           expected_description =
             cond do
+              variation_id == :immediate_motion ->
+                "closes without the slide-out animation"
+
               module != ThreadlinePhoenixWeb.Storybook.Components.Overlays.ModalStory ->
                 if(variation_id == :default, do: "Open", else: "long")
 

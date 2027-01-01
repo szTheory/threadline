@@ -33,6 +33,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
     - [Reference](/dev/storybook/components/display/ref)
     - [Key Value](/dev/storybook/components/display/kv)
     - [Code Block](/dev/storybook/components/display/code_block)
+    - [Icon](/dev/storybook/components/display/icon)
+    - [Logo](/dev/storybook/components/display/logo)
+    - [Inline Copy](/dev/storybook/components/display/inline_copy)
+    - [Value](/dev/storybook/components/display/value)
 
     ### Page
 
@@ -43,6 +47,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
     - [Toolbar](/dev/storybook/components/page/toolbar)
     - [Detail Header](/dev/storybook/components/page/detail_header)
     - [Segmented Control](/dev/storybook/components/page/segmented_control)
+    - [Unavailable View](/dev/storybook/components/page/unsupported_view)
+    - [Surface Header](/dev/storybook/components/page/surface_header)
+    - [Page Shell](/dev/storybook/components/page/shell)
 
     Storybook documentation only. Static component previews do not establish mounted host routing or behavior.
     """
@@ -69,6 +76,10 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
         <li><a href="/dev/storybook/components/display/full_value">Full Value</a></li>
         <li><a href="/dev/storybook/components/display/kv">Key Value</a></li>
         <li><a href="/dev/storybook/components/display/code_block">Code Block</a></li>
+        <li><a href="/dev/storybook/components/display/icon">Icon</a></li>
+        <li><a href="/dev/storybook/components/display/logo">Logo</a></li>
+        <li><a href="/dev/storybook/components/display/inline_copy">Inline Copy</a></li>
+        <li><a href="/dev/storybook/components/display/value">Value</a></li>
         <li><a href="/dev/storybook/components/page/page_header">Page Header</a></li>
       <li><a href="/dev/storybook/components/page/active_filters">Active Filters</a></li>
       <li><a href="/dev/storybook/components/page/breadcrumbs">Breadcrumbs</a></li>
@@ -76,6 +87,9 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Guides.ActionsDisplayPageSto
         <li><a href="/dev/storybook/components/page/toolbar">Toolbar</a></li>
         <li><a href="/dev/storybook/components/page/detail_header">Detail Header</a></li>
         <li><a href="/dev/storybook/components/page/segmented_control">Segmented Control</a></li>
+        <li><a href="/dev/storybook/components/page/unsupported_view">Unavailable View</a></li>
+        <li><a href="/dev/storybook/components/page/surface_header">Surface Header</a></li>
+        <li><a href="/dev/storybook/components/page/shell">Page Shell</a></li>
       </ul>
     </nav>
     """

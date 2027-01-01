@@ -80,6 +80,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Overlays.ToastStory do
           title: "Audit context"
         },
         slots: [Fixtures.sample("long_string")]
+      },
+      %Variation{
+        id: :no_title,
+        description: "A message with no title",
+        attributes: %{id: "toast-story-single-no-title", kind: "success"},
+        slots: ["Copied to clipboard"]
       }
     ]
   end

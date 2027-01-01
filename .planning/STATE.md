@@ -2,21 +2,21 @@
 gsd_state_version: "1.0"
 milestone: v1.58
 milestone_name: Full operator coverage
-current_phase: 273
-current_phase_name: Consistent Rules and a Test for Missing Stories
-current_plan: 9
+current_phase: 274
+current_phase_name: Primitive Stories
+current_plan: 3
 status: verifying
-stopped_at: Completed 273-09-PLAN.md
-last_updated: "2026-12-31T20:58:57.564Z"
+stopped_at: Completed 274-03-PLAN.md
+last_updated: "2027-01-01T01:41:26.256Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 273 plan 09 complete
-state_head: 17df7a3a1824bc5ae88635689da3450370437c94
+last_activity_desc: Phase 273 complete, transitioned to Phase 274
+state_head: ee84ae3a409a1c9b664d513b800c50e34476fb80
 progress:
   total_phases: 7
-  completed_phases: 2
-  total_plans: 16
-  completed_plans: 16
-  percent: 43
+  completed_phases: 3
+  total_plans: 19
+  completed_plans: 19
+  percent: 57
 closeout_type: override_closeout
 ---
 
@@ -31,13 +31,13 @@ See [PROJECT](PROJECT.md), the v1.58 [requirements](REQUIREMENTS.md) and [ROADMA
 
 ## Current Position
 
-Phase: 273 of 277 (Consistent Rules and a Test for Missing Stories)
-Current Plan: 9
-Total Plans in Phase: 9
+Phase: 274 of 277 (Primitive Stories)
+Current Plan: 3
+Total Plans in Phase: 3
 Status: Phase complete — ready for verification
-Last activity: 2026-12-31 — Completed 273-09 (opened disclosures stay open; full local gate passed on 17df7a3a1; hosted CI not run, branch not pushed)
+Last activity: 2026-12-31 — Phase 273 complete, transitioned to Phase 274
 
-Progress: [████░░░░░░] 43%
+Progress: [██████░░░░] 57%
 
 
 ## Performance Metrics
@@ -70,6 +70,9 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 | Phase 273 P07 | 80min | 3 tasks | 26 files |
 | Phase 273 P08 | 12min | 2 tasks | 3 files |
 | Phase 273 P09 | 403min | 3 tasks | 43 files |
+| Phase 274 P01 | 15min | 2 tasks | 20 files |
+| Phase 274 P02 | 12min | 2 tasks | 13 files |
+| Phase 274 P03 | 155min | 2 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -125,6 +128,13 @@ Historical context only: v1.53 completed two phases, two plans, and three tasks.
 - [Phase 273]: Missing-story test: a pattern or area counts only from components, groups or sections stories; area variants close in 275; pending screens are mapped to expected folders
 - [Phase 273]: Plan 09: a server-held disclosure sends its toggle from the details element and the summary only asks it to, because LiveView drops a click on an element awaiting its reply while the browser toggles it anyway
 - [Phase 273]: Plan 09: browser specs wait for the join after every page load that goes on to click or press, because the join patch can undo what was done before it
+- [Phase 274]: The icon story groups all names into five previews and prints each name beside its glyph.
+- [Phase 274]: The error state story keeps two examples: each takes focus on mount, and three opened the page scrolled to the last one.
+- [Phase 274]: Retired-story redirects for empty_state, error_state and loading_state were removed; a route test stops a redirect taking a story path.
+- [Phase 274]: Header and shell story previews keep the shell's frame through psb- classes in the example app's storybook.css; operator CSS is unchanged.
+- [Phase 274]: Stat tile signal status is shown as it renders with no new CSS (D-05); the missing style rule is deferred
+- [Phase 274]: Each declared default of a UI primitive must be drawn by a story variation; the one exclusion is the page shell fixed theme mode
+- [Phase 274]: A preview value formatted against the clock is asserted with the year condition stated in the test
 
 ### Pending Todos
 
@@ -173,9 +183,9 @@ The v1.57 pre-close scan acknowledged one Phase 270 carry-forward record through
 
 ## Session Continuity
 
-Last session: 2026-12-31T20:58:57.134Z
+Last session: 2027-01-01T01:41:25.244Z
 
-Stopped at: Completed 273-09-PLAN.md
+Stopped at: Completed 274-03-PLAN.md
 
 Resume file: None
 

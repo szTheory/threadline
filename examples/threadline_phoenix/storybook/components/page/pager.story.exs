@@ -18,6 +18,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory do
       body:
         MarkdownRenderer.markdown_to_html("""
         The pager shows the current result count and the available directions in time.
+        Actor activity has no total, so it shows only the count on the page.
         """)
     }
   end
@@ -100,6 +101,19 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PagerStory do
           older_event: preview_click,
           newer_event: preview_click,
           label: "Audit change pagination"
+        }
+      },
+      %Variation{
+        id: :actor_single_page,
+        description: "Actor activity on one page",
+        attributes: %{
+          shown: one_page_total,
+          match_count: nil,
+          has_older: false,
+          has_newer: false,
+          older_event: preview_click,
+          newer_event: preview_click,
+          label: "Actor activity pagination"
         }
       }
     ]

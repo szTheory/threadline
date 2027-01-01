@@ -91,6 +91,20 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.ButtonStory do
         description: "Export history refresh unavailable",
         attributes: %{variant: "secondary", disabled: true},
         slots: [button.disabled_label]
+      },
+      %Variation{
+        id: :icon_only,
+        description: "Refresh with an icon alone",
+        attributes: %{variant: "icon", "aria-label": button.disabled_label},
+        slots: [
+          ~s|<Threadline.OperatorSurface.Components.Icon.icon name={:refresh} class="tl-button__icon" />|
+        ]
+      },
+      %Variation{
+        id: :compact,
+        description: "Smaller action inside a list row",
+        attributes: %{variant: "secondary", compact: true},
+        slots: ["Download"]
       }
     ]
   end

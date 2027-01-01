@@ -19,4 +19,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.DisplayIndex do
   def entry("full_value"), do: [name: "Full Value", index: 10]
   def entry("kv"), do: [name: "Key Value", index: 11]
   def entry("code_block"), do: [name: "Code Block", index: 12]
+  def entry("icon"), do: [name: "Icon", index: 13]
+  def entry("logo"), do: [name: "Logo", index: 14]
+  def entry("inline_copy"), do: [name: "Inline Copy", index: 15]
+  def entry("value"), do: [name: "Value", index: 16]
 end

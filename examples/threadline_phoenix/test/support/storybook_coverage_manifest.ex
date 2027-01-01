@@ -3,8 +3,8 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   Everything the operator surface ships that has no story, one line each, and the
   Storybook folder of each screen.
 
-  `pending` names the phase that writes the story: 274 primitives and their
-  variants, 275 patterns and areas, 276 screens. `exempt` says why none is
+  `pending` names the phase that writes the story: 275 patterns and areas, 276
+  screens. A shared primitive is never pending. `exempt` says why none is
   needed. `storybook_coverage_test.exs` fails when something is missing and not
   listed here, when a listed entry gains its story, when an entry names nothing
   that exists, and when a reason is blank.
@@ -15,9 +15,9 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
   story writes it in a variation or on a tag.
   """
 
-  alias Threadline.OperatorSurface.{Components, Live, Script, Style, UI}
+  alias Threadline.OperatorSurface.{Live, Script, Style, UI}
 
-  def entries, do: primitives() ++ primitive_variants() ++ areas() ++ screens()
+  def entries, do: primitives() ++ areas() ++ screens()
 
   @doc """
   The folder under `storybook/screens/` that shows each route. A pending screen
@@ -42,18 +42,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
 
   defp primitives do
     [
-      pending(274, Components.Icon, :icon),
-      pending(274, Components.Logo, :compact),
-      pending(274, Components.SurfaceHeader, :surface_header),
-      pending(274, Components.UnsupportedView, :unsupported_view),
-      pending(274, UI.Data, :data_state),
-      pending(274, UI.Data, :empty_state),
-      pending(274, UI.Data, :error_state),
-      pending(274, UI.Data, :loading_state),
-      pending(274, UI.Display, :inline_copy),
-      pending(274, UI.Display, :value),
-      pending(274, UI.Form, :input),
-      pending(274, UI.Page, :shell),
       exempt(Script, :js, "Writes the copy script tag. It draws nothing."),
       exempt(Style, :css, "Writes the stylesheet tag. It draws nothing."),
       exempt(
@@ -61,29 +49,6 @@ defmodule ThreadlinePhoenixWeb.StorybookCoverageManifest do
         :clipboard_toast_templates,
         "Writes hidden markup that the copy script clones into UI.Overlay.toast/1, which has a story."
       )
-    ]
-  end
-
-  defp primitive_variants do
-    [
-      pending(274, UI.Actions, :button, variant: "icon"),
-      pending(274, UI.Actions, :link, variant: "back"),
-      pending(274, UI.Data, :empty_state, variant: "error"),
-      pending(274, UI.Data, :empty_state, variant: "never"),
-      pending(274, UI.Data, :empty_state, variant: "unsupported"),
-      pending(274, UI.Data, :empty_state, variant: "no_data"),
-      pending(274, UI.Data, :empty_state, variant: "permission"),
-      pending(274, UI.Data, :empty_state, variant: "unavailable"),
-      pending(274, UI.Display, :stat_tile, status: "warning"),
-      pending(274, UI.Display, :stat_tile, status: "success"),
-      pending(274, UI.Display, :stat_tile, status: "info"),
-      pending(274, UI.Display, :stat_tile, status: "signal"),
-      pending(274, UI.Overlay, :drawer, motion: :immediate),
-      pending(274, UI.Page, :page_header, variant: "display"),
-      pending(274, UI.Page, :shell, theme_mode: "fixed"),
-      pending(274, UI.Page, :shell, theme_mode: "storybook"),
-      pending(274, UI.Page, :shell, time: "utc"),
-      pending(274, UI.Page, :shell, time: "local")
     ]
   end
 

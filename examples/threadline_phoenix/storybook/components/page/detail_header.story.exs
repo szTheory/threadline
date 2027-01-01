@@ -17,7 +17,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
       body:
         MarkdownRenderer.markdown_to_html("""
         These variations show the production Detail Header with the ReplyDock transaction fixture.
-        The title remains the short page term; actor, action, and request or job IDentify the record.
+        The title remains the short page term; actor, action, and request or job ID identify the record.
 
         The ReplyDock fixture supplies the transaction metadata. Click a request or job ID to copy
         its complete value. Expand a truncated ID to inspect it in place. The Timeline link
@@ -47,7 +47,7 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
     [
       %Variation{
         id: :ordinary,
-        description: "Detail Header with its required title and no optional slots.",
+        description: "Title alone",
         attributes: %{title: "Transaction"}
       },
       %Variation{
@@ -75,6 +75,15 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.DetailHeaderStory do
         attributes: %{title: "Transaction"},
         slots: [
           "<:metadata key=\"Request or job ID\"><Threadline.OperatorSurface.UI.Display.ref value=\"#{long_correlation}\" kind=\"correlation\" copy_label=\"Copy request or job ID\" inline /></:metadata>"
+        ]
+      },
+      %Variation{
+        id: :metadata_only,
+        description: "Record details without a title",
+        slots: [
+          "<:metadata key=\"Actor\">#{transaction.actor}</:metadata>",
+          "<:metadata key=\"Action\">#{transaction.audit_action}</:metadata>",
+          "<:metadata key=\"Recorded\">Jun 27, 1:12 AM UTC</:metadata>"
         ]
       }
     ]

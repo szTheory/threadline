@@ -18,7 +18,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory do
         Links show support people where they can go. Use a short destination label and put any
         identifier in a separate reference when they need to inspect or copy it.
 
-        This preview opens the Retention screen with a failed run in Storybook.
+        This preview opens the Retention screen with a failed run in Storybook. The quieter
+        link leads back to a Timeline preview.
         """)
     }
   end
@@ -44,6 +45,12 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Actions.LinkStory do
         description: "Open cleanup history",
         attributes: %{href: "/dev/storybook/screens/retention/many"},
         slots: ["See recent cleanups"]
+      },
+      %Variation{
+        id: :back_to_timeline,
+        description: "Return to Timeline",
+        attributes: %{variant: "back", href: "/dev/storybook/screens/timeline/busy_shift"},
+        slots: ["Back to Timeline"]
       }
     ]
   end

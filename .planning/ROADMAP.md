@@ -91,7 +91,7 @@ Plans:
   3. Fixtures and demo data show only statuses the library can write, and each scenario's records agree with one another.
   4. Adding a shared component, declared variant or operator screen without a story or stated exemption fails a test; today's gaps are listed by name as pending, and a pending entry whose story now exists also fails the test.
   5. An automated check renders every story in both themes at 390px width and fails on a render error or horizontal overflow.
-**Plans**: 9/9 plans executed
+**Plans**: 9/9 plans complete
 - [x] 273-01-PLAN.md
 - [x] 273-02-PLAN.md
 - [x] 273-03-PLAN.md
@@ -111,7 +111,10 @@ Plans:
   1. Each shared primitive has a Storybook entry with every supported variant, size and state separately inspectable.
   2. The pending gap list contains no primitive or primitive variant, and each remaining exemption states its reason.
   3. Every added primitive story passes the both-themes and 390px check.
-**Plans**: TBD
+**Plans**: 3/3 plans executed
+- [x] 274-01-PLAN.md — Display and data primitive stories, and the test that holds their states
+- [x] 274-02-PLAN.md — Bare input, unavailable view, surface header and page shell stories
+- [x] 274-03-PLAN.md — Missing variants and states in existing stories, then the phase gate
 **UI hint**: yes
 
 ### Phase 275: Pattern and Area Stories
@@ -155,8 +158,8 @@ Plans:
 |-------|----------------|--------|-----------|
 | 271. Coverage Verdicts Are True | 4/4 | Complete    | 2026-12-29 |
 | 272. Coverage Gaps Lead to Their Fix | 3/3 | Complete    | 2026-12-31 |
-| 273. Consistent Rules and a Test for Missing Stories | 9/9 | In Progress | - |
-| 274. Primitive Stories | 0/TBD | Not started | - |
+| 273. Consistent Rules and a Test for Missing Stories | 9/9 | Complete    | 2026-12-31 |
+| 274. Primitive Stories | 3/3 | In Progress | - |
 | 275. Pattern and Area Stories | 0/TBD | Not started | - |
 | 276. Screen Stories | 0/TBD | Not started | - |
 | 277. Operator Job Walkthroughs | 0/TBD | Not started | - |

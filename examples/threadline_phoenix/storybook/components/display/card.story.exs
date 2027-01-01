@@ -59,6 +59,20 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Display.CardStory do
           "<p>Check whether past cleanups finished before starting another one.</p>",
           "<:actions><Threadline.OperatorSurface.UI.Actions.button variant=\"secondary\">View results</Threadline.OperatorSurface.UI.Actions.button></:actions>"
         ]
+      },
+      %Variation{
+        id: :body_only,
+        description: "Ticket reply without a heading",
+        slots: ["<p>#{reply}</p>"]
+      },
+      %Variation{
+        id: :with_meta,
+        description: "Ticket reply with its author",
+        slots: [
+          "<:title>#{transaction.ticket}</:title>",
+          "<:meta>#{transaction.actor}</:meta>",
+          "<p>#{reply}</p>"
+        ]
       }
     ]
   end

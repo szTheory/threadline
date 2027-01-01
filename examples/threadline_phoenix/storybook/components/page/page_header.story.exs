@@ -16,6 +16,8 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory do
       body:
         MarkdownRenderer.markdown_to_html("""
         Use a short page title. Place descriptions and related actions below it.
+        A welcome heading uses the larger size. A record page can show its location
+        trail above the heading and the time of the last check below it.
 
         Give each screen one main heading. Use the section heading for a distinct
         group of content, row headings for individual records, and quieter text for
@@ -53,6 +55,28 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.Page.PageHeaderStory do
         slots: [
           "<:lede>Selected-schema audit readiness and table-level capture gaps.</:lede>",
           ~S'<:actions><Threadline.OperatorSurface.UI.Actions.button icon={:refresh}>Check again</Threadline.OperatorSurface.UI.Actions.button></:actions>'
+        ]
+      },
+      %Variation{
+        id: :display,
+        description: "Larger welcome heading",
+        attributes: %{title: "Find what changed", variant: "display"},
+        slots: ["<:lede>Search captured changes by table, actor, or request or job ID.</:lede>"]
+      },
+      %Variation{
+        id: :with_trail,
+        description: "Record history with its location trail",
+        attributes: %{
+          breadcrumbs: [
+            %{label: "Timeline", href: "/dev/storybook/screens/timeline/busy_shift"},
+            %{label: "Row history"}
+          ]
+        },
+        slots: [
+          "<:heading>History for ticket <code>#4521</code></:heading>",
+          "<:lede>Review each captured change to this record, newest first.</:lede>",
+          "<:meta>Last checked Jun 27, 1:12 AM UTC</:meta>",
+          ~S'<Threadline.OperatorSurface.UI.Display.badge variant="accent">Correlated</Threadline.OperatorSurface.UI.Display.badge>'
         ]
       }
     ]

@@ -18,4 +18,5 @@ defmodule ThreadlinePhoenixWeb.Storybook.Components.FormsIndex do
   def entry("date_time"), do: [name: "Date and time", index: 9]
   def entry("checkbox"), do: [name: "Checkbox", index: 10]
   def entry("textarea"), do: [name: "Textarea", index: 11]
+  def entry("input_control"), do: [name: "Control", index: 12]
 end
