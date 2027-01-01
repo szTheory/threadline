@@ -409,6 +409,7 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                 preview_state={@preview_state}
                 window_label={@window_label}
                 history_path={"#{@base_path}/policy/retention"}
+                cleanup_active={@prune_submitting}
               >
                 <:notice :if={Phoenix.Flash.get(@flash, :error)}>
                   <UI.Display.alert variant="error">
@@ -416,12 +417,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
                   </UI.Display.alert>
                 </:notice>
                 <:preview_action>
-                  <button id="estimate-deletions" type="button" class="tl-button tl-button--secondary" phx-click="preview_retention" disabled={@preview_state == :loading or @prune_submitting} data-tl-mutating data-tl-server-disabled={if(@preview_state == :loading or @prune_submitting, do: "true", else: "false")} phx-disable-with="Generating preview…">
+                  <button id="estimate-deletions" type="button" class="tl-button tl-button--secondary" phx-click="preview_retention" disabled={@preview_state == :loading or @prune_submitting} data-tl-mutating data-tl-server-disabled={if(@preview_state == :loading or @prune_submitting, do: "true", else: "false")} aria-describedby={if @prune_submitting, do: "start-cleanup-blocked"} phx-disable-with="Generating preview…">
                     Estimate deletions
                   </button>
                 </:preview_action>
                 <:review_action>
-                  <button id="review-audit-deletion" phx-mounted={JS.focus()} type="button" class="tl-button tl-button--primary" phx-click={JS.push_focus(to: "#review-audit-deletion") |> JS.push("open_prune_modal")} disabled={@prune_submitting}>Start the cleanup</button>
+                  <button id="review-audit-deletion" phx-mounted={JS.focus()} type="button" class="tl-button tl-button--primary" phx-click={JS.push_focus(to: "#review-audit-deletion") |> JS.push("open_prune_modal")} disabled={@prune_submitting} aria-describedby={if @prune_submitting, do: "start-cleanup-blocked"}>Start the cleanup</button>
                 </:review_action>
               </Components.start_cleanup_page>
             <% else %>

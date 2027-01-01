@@ -124,6 +124,12 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
     attr(:history_path, :string, required: true)
     attr(:static_preview, :boolean, default: false)
     attr(:window_label, :string, default: nil)
+
+    attr(:cleanup_active, :boolean,
+      default: false,
+      doc: "A cleanup is queued or running. The action buttons are disabled; this says why."
+    )
+
     slot(:notice)
     slot(:preview_action)
     slot(:review_action)
@@ -151,6 +157,9 @@ if Code.ensure_loaded?(Phoenix.LiveView) do
         <div :if={@notice != []} class="tl-retention-page__notice">{render_slot(@notice)}</div>
 
         <div class="tl-retention-section tl-retention-section--deletion">
+          <p :if={@cleanup_active} id="start-cleanup-blocked" class="tl-hint">
+            A cleanup is already queued or running, so wait for it to finish before you start another.
+          </p>
           <div :if={@preview_state in [:idle, :error] and @preview_action != []} class="tl-page__actions">{render_slot(@preview_action)}</div>
           <.retention_preview preview={@preview} state={@preview_state} />
           <div :if={@preview_state == :ready and not @nothing_to_delete? and @review_action != []} class="tl-page__actions">
